@@ -91,6 +91,62 @@ describe("generated code standalone compilation", () => {
     expect(stderr).toBe("");
   });
 
+  it("types-only output compiles with exactOptionalPropertyTypes and noUncheckedIndexedAccess", async () => {
+    const doc = await parseContractFile(
+      resolve(FIXTURES, "valid-contract-with-effects.yaml"),
+    );
+    const ctx = normalizeContract(doc);
+    const output = generateTypeScript(ctx, {
+      emitTypes: true,
+      emitClient: false,
+      emitValidators: false,
+      emitProgram: false,
+    });
+
+    const srcDir = join(tmpDir, "src");
+    await mkdir(srcDir, { recursive: true });
+    for (const filename of ["index.ts", "policy.ts", "policy-runtime.ts"]) {
+      expect(output, `${filename} must be generated`).toHaveProperty(filename);
+    }
+    for (const [filename, content] of Object.entries(output)) {
+      await writeFile(join(srcDir, filename), content, "utf-8");
+    }
+
+    const tsconfig = {
+      compilerOptions: {
+        target: "ES2022",
+        module: "NodeNext",
+        moduleResolution: "NodeNext",
+        strict: true,
+        exactOptionalPropertyTypes: true,
+        noUncheckedIndexedAccess: true,
+        noEmit: true,
+        skipLibCheck: true,
+      },
+      include: ["src/**/*"],
+    };
+    await writeFile(
+      join(tmpDir, "tsconfig.json"),
+      JSON.stringify(tsconfig),
+      "utf-8",
+    );
+
+    const tsc = resolve(
+      import.meta.dirname,
+      "../../node_modules/.bin/tsc",
+    );
+
+    // tsc reports diagnostics on stdout; surface them when it exits non-zero.
+    const { stderr } = await execFileAsync(tsc, ["--noEmit"], {
+      cwd: tmpDir,
+      timeout: 30000,
+    }).catch((error: { stdout?: string }) => {
+      throw new Error(`tsc failed:\n${error.stdout ?? ""}`);
+    });
+
+    expect(stderr).toBe("");
+  });
+
   it("policy-runtime.ts is emitted alongside policy.ts", async () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
