@@ -162,6 +162,7 @@ async function runTypeScriptGenerator(
     emitTypes: (options.emitTypes as boolean) ?? true,
     emitClient: (options.emitClient as boolean) ?? true,
     emitValidators: (options.emitValidators as boolean) ?? true,
+    emitProgram: (options.emitProgram as boolean) ?? true,
     contractYaml,
   });
 
