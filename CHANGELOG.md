@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.36.2
+
+### 修正
+
+- 設定ファイルの `generators.typescript.options.emitProgram: false` が生成器に渡されず、`program.ts` が常に生成されていた不具合を修正した。`false` を指定すると `program.ts` は生成されず、`index.ts` も program を export しない。
+
 ## 0.36.1
 
 ### 公開

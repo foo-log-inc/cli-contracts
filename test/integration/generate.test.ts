@@ -85,6 +85,34 @@ describe("generate integration", () => {
     expect(schemas).toContain("export const schemas");
   });
 
+  it("honors emitProgram: false from the generator options", async () => {
+    let doc = await parseContractFile(
+      resolve(FIXTURES, "valid-contract.yaml"),
+    );
+    doc = resolveRefs(doc);
+    const ctx = normalizeContract(doc);
+
+    const outputDir = join(tmpDir, "ts-no-program");
+    const generators: Record<string, GeneratorConfig> = {
+      typescript: {
+        enabled: true,
+        output: outputDir,
+        templates: "builtin:typescript",
+        options: { emitProgram: false },
+      },
+    };
+
+    const result = await runGenerators(ctx, generators);
+    expect(result.generators[0].status).toBe("success");
+
+    const files = await readdir(outputDir);
+    expect(files).toContain("index.ts");
+    expect(files).not.toContain("program.ts");
+
+    const index = await readFile(join(outputDir, "index.ts"), "utf-8");
+    expect(index).not.toContain("program");
+  });
+
   it("skips disabled generators", async () => {
     let doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
