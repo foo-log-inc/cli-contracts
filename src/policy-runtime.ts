@@ -65,23 +65,23 @@ export interface CommandPolicyDefinition {
 // ─── Derived Policy Types ───────────────────────────────────────
 
 export type DerivedReadEffect =
-  | { kind: "option-file"; option: string; path?: string; source: string }
-  | { kind: "semantic"; target: string; description?: string; source: string };
+  | { kind: "option-file"; option: string; path?: string | undefined; source: string }
+  | { kind: "semantic"; target: string; description?: string | undefined; source: string };
 
 export type DerivedWriteEffect =
   | {
       kind: "option-file";
       option: string;
-      path?: string;
+      path?: string | undefined;
       mode: string;
       source: string;
     }
   | {
       kind: "semantic";
       target: string;
-      description?: string;
-      overwrite?: boolean;
-      destructive?: boolean;
+      description?: string | undefined;
+      overwrite?: boolean | undefined;
+      destructive?: boolean | undefined;
       idempotent?: boolean;
       idempotency_key?: string;
       idempotent_note?: string;
@@ -122,12 +122,12 @@ export interface OptionInput {
 
 export interface PolicyDerivationInput {
   command_id: string;
-  command_effects?: Effects;
+  command_effects?: Effects | undefined;
   options: Record<
     string,
     OptionInput & { definition: Option }
   >;
-  env?: Readonly<Record<string, EnvVar>>;
+  env?: Readonly<Record<string, EnvVar>> | undefined;
 }
 
 // ─── Risk Level Ordering ────────────────────────────────────────

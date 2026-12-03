@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.36.3
+
+### 修正
+
+- 生成物の `policy-runtime.ts` が、`exactOptionalPropertyTypes` と `noUncheckedIndexedAccess` を有効にした consumer の tsconfig の型の検査（TS2322・TS2379）を通らない不具合を修正した。省略可能なプロパティの型に `| undefined` を明記した。実行時の挙動は変わらない。
+
 ## 0.36.2
 
 ### 修正
