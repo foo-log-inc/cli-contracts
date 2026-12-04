@@ -36,8 +36,9 @@ const resolveRuntimeDynamicImports = {
  *
  * - src/index.ts: replaces createRequire + package.json read with a constant.
  * - src/cli.ts: strips the source shebang (banner provides it).
- * - src/generators/typescript.ts: inlines policy-runtime.ts content so the
- *   generate command works without the source tree on disk.
+ * - src/generators/typescript.ts: inlines the policy-runtime.ts and
+ *   program-runtime.ts content so the generate command works without the
+ *   source tree on disk.
  */
 const inlineBuildTimeConstants = {
   name: "inline-build-time-constants",
@@ -59,14 +60,19 @@ const inlineBuildTimeConstants = {
       return { contents, loader: "ts" };
     });
 
-    const policyRuntimeContent = readFileSync("src/policy-runtime.ts", "utf8");
+    const runtimeSources = {
+      "policy-runtime.ts": readFileSync("src/policy-runtime.ts", "utf8"),
+      "program-runtime.ts": readFileSync("src/program-runtime.ts", "utf8"),
+    };
     build.onLoad({ filter: /generators[\\/]typescript\.ts$/ }, async (args) => {
       let contents = readFileSync(args.path, "utf8");
 
-      contents = contents.replace(
-        /const __filename = fileURLToPath\(import\.meta\.url\);\nconst __dirname = dirname\(__filename\);\n\nfunction loadPolicyRuntime\(\): string \{\n\s*const pkgRoot = resolve\(__dirname, "\.\.", "\.\."\);\n\s*const runtimePath = resolve\(pkgRoot, "src", "policy-runtime\.ts"\);\n\s*return readFileSync\(runtimePath, "utf-8"\);\n\}/,
-        `function loadPolicyRuntime(): string {\n  return ${JSON.stringify(policyRuntimeContent)};\n}`,
+      const replaced = contents.replace(
+        /const __filename = fileURLToPath\(import\.meta\.url\);\nconst __dirname = dirname\(__filename\);\n\n\/\*\* A runtime source under src\/, copied next to the generated program\. \*\/\nfunction loadRuntime\(file: "policy-runtime\.ts" \| "program-runtime\.ts"\): string \{\n\s*const pkgRoot = resolve\(__dirname, "\.\.", "\.\."\);\n\s*return readFileSync\(resolve\(pkgRoot, "src", file\), "utf-8"\);\n\}/,
+        `function loadRuntime(file: string): string {\n  return (${JSON.stringify(runtimeSources)} as Record<string, string>)[file]!;\n}`,
       );
+      if (replaced === contents) throw new Error("esbuild.bundle.mjs: loadRuntime in typescript.ts was not found");
+      contents = replaced;
 
       return { contents, loader: "ts" };
     });

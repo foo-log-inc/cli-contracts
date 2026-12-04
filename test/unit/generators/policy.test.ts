@@ -96,8 +96,9 @@ describe("--introspect in program.ts", () => {
     const ctx = normalizeContract(doc);
     const output = generateTypeScript(ctx);
     const program = output["program.ts"];
-    expect(program).toContain("globalOpts.introspect");
-    expect(program).toContain("JSON.stringify(policy, null, 2)");
+    // The program hands the policy of the command to the runtime, which calls it for --introspect.
+    expect(program).toContain("introspect: (commandId, globals) => {");
+    expect(program).toContain("JSON.stringify(deriveCommandPolicy(commandId, globals), null, 2)");
   });
 
   it("imports policy module in program.ts when effects exist", async () => {

@@ -26,12 +26,14 @@ const CONSUMER_COMPILER_OPTIONS: ts.CompilerOptions = {
   noUnusedParameters: true,
   noImplicitReturns: true,
   noFallthroughCasesInSwitch: true,
+  exactOptionalPropertyTypes: true,
+  noUncheckedIndexedAccess: true,
   skipLibCheck: true,
   resolveJsonModule: true,
   isolatedModules: true,
   noEmit: true,
-  // Generated code imports commander and uses node globals; resolve both from
-  // this repo regardless of where the generated files were written.
+  // Generated code uses node globals; resolve them from this repo regardless of
+  // where the generated files were written.
   baseUrl: REPO_ROOT,
   paths: { "*": ["node_modules/*"] },
   typeRoots: [join(REPO_ROOT, "node_modules", "@types")],

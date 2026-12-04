@@ -1,5 +1,5 @@
 import type { NormalizedContext } from "../types.js";
-import { buildRuntimeSpec, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
+import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
 import type { TreeNode, TreeOption } from "./commander-tree.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";
 import { buildTypeModel, type Decl, type Field, type TypeExpr, type TypeModel } from "./type-model.js";
@@ -139,11 +139,6 @@ function renderNode(node: TreeNode, indent: string): string {
   if (node.commandSuggestions.length > 0) fields.push(`commandSuggestions: ${phpStrings(node.commandSuggestions)}`);
   if (node.digitShortOption) fields.push("digitShortOption: true");
   return `new Rt\\Command(\n${fields.map((f) => `${i1}${f},`).join("\n")}\n${indent})`;
-}
-
-/** The contract's commands, one per id (a later command of the same id replaces an earlier one, as in TypeScript). */
-function uniqueCommands(spec: RuntimeSpec): SpecCommand[] {
-  return [...new Map(spec.commands.map((cmd) => [cmd.id, cmd])).values()];
 }
 
 function generateHandlers(spec: RuntimeSpec, namespace: string): string {

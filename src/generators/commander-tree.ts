@@ -6,61 +6,20 @@ import {
   type OptionRegistration,
   type ProgramModel,
 } from "./cli-model.js";
+import type { TreeAction, TreeNode, TreeOption } from "../program-runtime.js";
 
 // The command tree of the program a contract generates, as commander builds
-// it. The program's registrations (cli-model.ts) are replayed on commander, the
-// same calls the generated TypeScript program makes, and the tree commander
-// holds is read back: its commands, options, initial option values and the help
-// it writes. The generators of the other languages emit this tree for their
-// runtime, which parses an invocation by commander's rules.
+// it. The program's registrations (cli-model.ts) are replayed on commander and
+// the tree commander holds is read back: its commands, options, initial option
+// values and the help it writes. The generators of every language emit this
+// tree for their runtime, which parses an invocation by commander's rules; the
+// TypeScript runtime is src/program-runtime.ts, which also defines the tree's
+// types.
 
-export interface TreeOption {
-  flags: string;
-  short?: string;
-  long?: string;
-  /** The name commander keys the option's events by (`--dry-run` → `dry-run`). */
-  name: string;
-  /** The key its value is kept under (`dry-run` → `dryRun`; `--no-color` → `color`). */
-  key: string;
-  /** `flag`: sets true. `negate`: sets false. `value`: takes the next argument. */
-  kind: "flag" | "negate" | "value";
-  /** A value option that collects every value given into an array. */
-  variadic: boolean;
-  /** The program's `-V, --version`. */
-  version: boolean;
-}
-
-export type TreeAction =
-  | { kind: "command"; commandId: string; llm: boolean; introspect: boolean }
-  | { kind: "extract" };
-
-export interface TreeNode {
-  name: string;
-  options: TreeOption[];
-  /** Option values before parsing (the defaults), in the order commander holds them. */
-  initialValues: Array<[string, string | boolean | string[]]>;
-  arguments: Array<{ name: string; required: boolean; variadic: boolean }>;
-  commands: TreeNode[];
-  hidden: boolean;
-  defaultCommand?: string;
-  /** The implicit help command's name, when the command has one. */
-  helpCommand?: string;
-  helpShort?: string;
-  helpLong?: string;
-  action?: TreeAction;
-  /** The help commander writes for the command (ends with a newline). */
-  help: string;
-  /** The long flags commander suggests from when an option is unknown. */
-  optionSuggestions: string[];
-  /** The command names commander suggests from when a command is unknown. */
-  commandSuggestions: string[];
-  /** An option of the command or an ancestor has a digit as its short flag (a negative number is then an option). */
-  digitShortOption: boolean;
-}
+export type { TreeAction, TreeNode, TreeOption };
 
 // commander reads a `--no-<x>` flag as negating `--<x>`. An option the
 // contract declares under a `no-` name keeps that name: its flag sets it.
-// (The generated TypeScript program declares the same class.)
 class DeclaredNameOption extends Option {
   readonly key: string;
 
@@ -75,7 +34,16 @@ class DeclaredNameOption extends Option {
   }
 }
 
+// The values the contract allows an option, by the commander option that holds
+// them. commander's own `choices` would change the help the tree carries.
+const choicesOf = new WeakMap<Option, string[]>();
+
 function addOption(cmd: Command, reg: OptionRegistration): void {
+  addRegistration(cmd, reg);
+  if (reg.choices !== undefined) choicesOf.set(cmd.options[cmd.options.length - 1]!, reg.choices);
+}
+
+function addRegistration(cmd: Command, reg: OptionRegistration): void {
   if (reg.kind === "declared") {
     const opt = new DeclaredNameOption(reg.flags, reg.description, reg.key);
     if (reg.defaultValue !== undefined) opt.default(reg.defaultValue);
@@ -104,7 +72,7 @@ function prefixKey(segments: string[]): string {
 
 const noop = (): void => {};
 
-/** Replays the program's registrations on commander, as the generated TypeScript program does. */
+/** Replays the program's registrations on commander. */
 function replay(model: ProgramModel, version: string): { program: Command; actions: Map<Command, TreeAction> } {
   const program = new Command();
   program.configureOutput({
@@ -199,6 +167,7 @@ function readOption(cmd: Command, opt: Option): TreeOption {
     kind: opt.required ? "value" : opt.negate ? "negate" : "flag",
     variadic: opt.variadic,
     version,
+    ...(choicesOf.has(opt) ? { choices: choicesOf.get(opt)! } : {}),
   };
 }
 

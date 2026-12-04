@@ -16,10 +16,8 @@ import {
 } from "../program-options.js";
 
 // The program a contract generates, as the sequence of commander registrations
-// that builds it. Every language's generator renders this one sequence: the
-// TypeScript generator writes it as commander calls, and the other languages'
-// generators replay it on commander to read the resulting command tree
-// (see commander-tree.ts).
+// that builds it. Every language's generator renders the command tree that
+// replaying this sequence on commander gives (see commander-tree.ts).
 
 /** The width every generated program wraps its help at. */
 export const HELP_WIDTH = 80;
@@ -32,6 +30,8 @@ export type OptionRegistration =
       flags: string;
       description?: string;
       defaultValue?: string | boolean | string[];
+      /** The values the contract allows the option. */
+      choices?: string[];
     }
   | {
       /** An option declared under a `no-` name, which keeps that name as its key. */
@@ -40,6 +40,7 @@ export type OptionRegistration =
       description: string;
       key: string;
       defaultValue?: string | boolean | string[];
+      choices?: string[];
     };
 
 export interface ArgumentRegistration {
@@ -104,8 +105,6 @@ export interface ProgramModel {
   /** Global options, in registration order, without the version and help options commander adds. */
   globalOptions: OptionRegistration[];
   steps: ProgramStep[];
-  /** Some registration is a `declared` option. */
-  keepsDeclaredNoName: boolean;
   hasEffects: boolean;
   /** The program has the built-in extract command (the last step). */
   hasExtract: boolean;
@@ -182,9 +181,12 @@ export function optionRegistrations(opt: Option): OptionRegistration[] {
         : optionTakesManyValues(opt)
           ? (Array.isArray(def) ? def : [def]).map(String)
           : String(def);
+  // The values the contract allows a value option (its schema's enum).
+  const allowed = opt.schema?.type !== "boolean" ? opt.schema?.enum : undefined;
+  const choices = allowed === undefined ? {} : { choices: allowed.map(String) };
   const registration: OptionRegistration = noPrefixed
-    ? { kind: "declared", flags, description, key, defaultValue }
-    : { kind: "option", flags, description, defaultValue };
+    ? { kind: "declared", flags, description, key, defaultValue, ...choices }
+    : { kind: "option", flags, description, defaultValue, ...choices };
   return negated === undefined ? [registration] : [registration, { kind: "option", flags: negated }];
 }
 
@@ -282,17 +284,11 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
     });
   }
 
-  const allRegistrations = [
-    ...globalOptions,
-    ...steps.flatMap((step) => (step.kind === "group" ? [] : step.options)),
-  ];
-
   return {
     executable: primaryCs.executable,
     description: primaryCs.summary ?? ctx.info.description ?? "",
     globalOptions,
     steps,
-    keepsDeclaredNoName: allRegistrations.some((reg) => reg.kind === "declared"),
     hasEffects,
     hasExtract,
   };
