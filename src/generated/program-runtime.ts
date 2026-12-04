@@ -372,7 +372,8 @@ class Invocation {
   // From the command up, so an ancestor's value replaces the command's (commander's optsWithGlobals).
   private optsWithGlobals(cmd: TreeNode): Record<string, unknown> {
     const combined: Record<string, unknown> = {};
-    for (let at: TreeNode | undefined = cmd; at; at = this.parents.get(at)) Object.assign(combined, this.valuesOf(at));    return combined;
+    for (let at: TreeNode | undefined = cmd; at; at = this.parents.get(at)) Object.assign(combined, this.valuesOf(at));
+    return combined;
   }
 
   /**

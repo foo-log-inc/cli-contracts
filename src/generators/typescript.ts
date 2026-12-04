@@ -13,15 +13,13 @@ import type {
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { camelCase } from "../policy-runtime.js";
 import {
-  INTROSPECT_OPTION,
-  SHOW_PROMPT_OPTION,
   commandIsLlmPowered,
   commandOptions,
   contextHasEffects,
 } from "../program-options.js";
 import { schemaType, type TypeExpr } from "./type-model.js";
 import { buildPolicyDefinitions } from "./cli-model.js";
-import { buildRuntimeSpec, type RuntimeSpec } from "./runtime-spec.js";
+import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec } from "./runtime-spec.js";
 
 export interface TypeScriptGeneratorOptions {
   emitTypes?: boolean;
@@ -567,7 +565,7 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
   lines.push("");
 
   // The handlers' exit codes the contract declares, by command id (one entry per id, the last wins).
-  const commands = [...new Map(spec.commands.map((cmd) => [cmd.id, cmd])).values()];
+  const commands = uniqueCommands(spec);
   lines.push("// The exit codes the contract declares for each command.");
   lines.push("const EXIT_CODES: Record<string, readonly number[]> = {");
   for (const cmd of commands) lines.push(`  ${JSON.stringify(cmd.id)}: ${JSON.stringify(cmd.exitCodes)},`);
@@ -615,7 +613,6 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
 
   return lines.join("\n");
 }
-
 
 function buildHandlerSignature(cmd: NormalizedCommand): string {
   const params: string[] = [];

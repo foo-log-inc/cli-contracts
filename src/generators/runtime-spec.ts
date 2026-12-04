@@ -74,6 +74,11 @@ export interface RuntimeSpec {
   contract?: { yaml: string; json: string };
 }
 
+/** The contract's commands, one per id (a later command of the same id replaces an earlier one, as in TypeScript). */
+export function uniqueCommands(spec: RuntimeSpec): SpecCommand[] {
+  return [...new Map(spec.commands.map((cmd) => [cmd.id, cmd])).values()];
+}
+
 /** Stands for the time of the invocation in the extract output. */
 export const EXTRACTED_AT = "\u0000cli-contracts:extractedAt\u0000";
 /** `EXTRACTED_AT` as it appears inside a JSON string. */

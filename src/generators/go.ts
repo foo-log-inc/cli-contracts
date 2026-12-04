@@ -1,5 +1,5 @@
 import type { NormalizedContext } from "../types.js";
-import { buildRuntimeSpec, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
+import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
 import type { TreeNode, TreeOption } from "./commander-tree.js";
 import { toPascalCase, toCamelCase } from "./typescript.js";
 import { buildTypeModel, type Decl, type Field, type TypeExpr, type TypeModel } from "./type-model.js";
@@ -178,7 +178,7 @@ function goFields(fields: Array<[string, string] | [string, string, string]>): s
 }
 
 function generateProgram(spec: RuntimeSpec, pkg: string): string {
-  const commands = new Map(spec.commands.map((cmd) => [cmd.id, cmd]));
+  const commands = new Map(uniqueCommands(spec).map((cmd) => [cmd.id, cmd]));
   const lines: string[] = [HEADER, `package ${pkg}`, "", `import rt ${goString(GO_RUNTIME_IMPORT)}`, ""];
 
   for (const cmd of spec.commands) {
