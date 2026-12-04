@@ -312,6 +312,29 @@ command_sets:
       }
       expect(JSON.parse(results[2].stderr).message).toContain("'bogus'");
     }, 30000);
+
+    it("words the violation exactly as the CLI built on commander did, and writes nothing else", async () => {
+      // Recorded from the CLI built from b518b19 (commander's program).
+      const [global, own, twice] = await Promise.all([
+        runCli(["validate"], { format: "xml" as "json" }),
+        runCli(["audit", "--adapter", "x"]),
+        runCli(["audit", "--adapter", "claude", "--adapter", "x"]),
+      ]);
+
+      expect([global.exitCode, global.stdout, global.stderr]).toEqual([
+        2,
+        "",
+        `{\n  "code": "INVALID_ARGS",\n  "message": "error: option '-F, --format <format>' argument 'xml' is invalid. Allowed choices are yaml, json."\n}\n`,
+      ]);
+      expect([own.exitCode, own.stdout, own.stderr]).toEqual([
+        2,
+        "",
+        `{\n  "code": "INVALID_ARGS",\n  "message": "error: option '--adapter <name>' argument 'x' is invalid. Allowed choices are mock, claude, openai, gemini."\n}\n`,
+      ]);
+      // The last value of an option given twice is the one it has.
+      expect(twice.exitCode).toBe(2);
+      expect(JSON.parse(twice.stderr).message).toContain("argument 'x' is invalid");
+    }, 30000);
   });
 
   // ── output larger than a pipe buffer ───────────────────
