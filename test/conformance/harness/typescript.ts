@@ -1,5 +1,5 @@
 // The TypeScript conformance programs: the generated program.ts, bundled with
-// commander, run once per invocation.
+// its runtime, run once per invocation.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
