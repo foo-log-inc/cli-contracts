@@ -135,6 +135,161 @@ type Rows struct {
 	Read  int64   // "read"
 }
 
+type ChoiceCheck struct {
+	Choices []string // "choices"
+	Flags   string   // "flags"
+	Given   []string // "given"
+}
+
+type ExtractResult struct {
+	ExitCode int64  // "exitCode"
+	Stderr   string // "stderr"
+	Stdout   string // "stdout"
+}
+
+type ExtractSpec struct {
+	FilterHead      string       // "filterHead"
+	FilterTail      string       // "filterTail"
+	JsonWithMeta    string       // "jsonWithMeta"
+	JsonWithoutMeta string       // "jsonWithoutMeta"
+	Sets            []ExtractSet // "sets"
+	YamlWithMeta    string       // "yamlWithMeta"
+	YamlWithoutMeta string       // "yamlWithoutMeta"
+}
+
+type ExtractSet struct {
+	After    []string         // "after"
+	Before   []string         // "before"
+	Commands []ExtractCommand // "commands"
+	Id       string           // "id"
+	Key      string           // "key"
+}
+
+type ExtractCommand struct {
+	Id   string // "id"
+	Text string // "text"
+}
+
+type Source struct {
+	Effects    EffectsDef    // "effects"
+	FileReads  []ReadEffect  // "fileReads"
+	FileWrites []WriteEffect // "fileWrites"
+}
+
+type EffectsDef struct {
+	Confirmation   bool            // "confirmation"
+	ExecutionMode  string          // "executionMode"
+	Network        bool            // "network"
+	NetworkEffects []NetworkEffect // "networkEffects"
+	Reads          []ReadEffect    // "reads"
+	RiskLevel      string          // "riskLevel"
+	RiskRank       int64           // "riskRank"
+	Writes         []WriteEffect   // "writes"
+}
+
+type NetworkEffect struct {
+	Description    *string   // "description"
+	Domains        *[]string // "domains"
+	IdempotencyKey *string   // "idempotencyKey"
+	Idempotent     *bool     // "idempotent"
+	IdempotentNote *string   // "idempotentNote"
+	Source         string    // "source"
+}
+
+type ReadEffect struct {
+	Description *string // "description"
+	Kind        string  // "kind"
+	Option      *string // "option"
+	Path        *string // "path"
+	Source      string  // "source"
+	Target      *string // "target"
+}
+
+type WriteEffect struct {
+	Description    *string // "description"
+	Destructive    *bool   // "destructive"
+	IdempotencyKey *string // "idempotencyKey"
+	Idempotent     *bool   // "idempotent"
+	IdempotentNote *string // "idempotentNote"
+	Kind           string  // "kind"
+	Mode           *string // "mode"
+	Option         *string // "option"
+	Overwrite      *bool   // "overwrite"
+	Path           *string // "path"
+	Source         string  // "source"
+	Target         *string // "target"
+}
+
+type Collected struct {
+	Confirmation  bool            // "confirmation"
+	ExecutionMode string          // "executionMode"
+	Network       []NetworkEffect // "network"
+	Reads         []ReadEffect    // "reads"
+	RiskLevel     string          // "riskLevel"
+	RiskRank      int64           // "riskRank"
+	SideEffects   []string        // "sideEffects"
+	Writes        []WriteEffect   // "writes"
+}
+
+type DerivedPolicy struct {
+	ExecutionMode        string          // "executionMode"
+	Idempotent           bool            // "idempotent"
+	Network              []NetworkEffect // "network"
+	Reads                []ReadEffect    // "reads"
+	RequiresConfirmation bool            // "requiresConfirmation"
+	RequiresSecrets      []string        // "requiresSecrets"
+	RiskLevel            string          // "riskLevel"
+	SideEffects          []string        // "sideEffects"
+	Writes               []WriteEffect   // "writes"
+}
+
+type PolicyDef struct {
+	Effects EffectsDef  // "effects"
+	Options []OptionDef // "options"
+	Secrets []string    // "secrets"
+}
+
+type OptionDef struct {
+	Effects    EffectsDef    // "effects"
+	FileReads  []ReadEffect  // "fileReads"
+	FileWrites []WriteEffect // "fileWrites"
+	IsBoolean  bool          // "isBoolean"
+	Key        string        // "key"
+	Name       string        // "name"
+	Repeatable bool          // "repeatable"
+}
+
+type OptionValue struct {
+	Bool    bool     // "bool"
+	Kind    string   // "kind"
+	String  *string  // "string"
+	Strings []string // "strings"
+}
+
+type Introspection struct {
+	ActiveOptions []string      // "activeOptions"
+	Command       string        // "command"
+	Policy        DerivedPolicy // "policy"
+}
+
+type DeclaredExit struct {
+	Code   int64 // "code"
+	Stderr bool  // "stderr"
+	Stdout bool  // "stdout"
+}
+
+type ResolvedExit struct {
+	ExitCode int64  // "exitCode"
+	Format   string // "format"
+	Stream   string // "stream"
+}
+
+type HandlerOutcome struct {
+	ErrorCode string // "errorCode"
+	ExitCode  int64  // "exitCode"
+	Message   string // "message"
+}
+
 // Probe kind consts (the inline de-box compares against these).
 // Probe kinds — the outcome of classifying one wire attribute against a declared field type.
 const (
@@ -593,6 +748,13 @@ func bcExpr_includes[T comparable](a []T, v T) bool {
 	return false
 }
 func bcExpr_join(a []string, sep string) string { return strings.Join(a, sep) }
+func bcExpr_atMap[V any](m map[string]V, k string) *V {
+	v, ok := m[k]
+	if !ok {
+		return nil
+	}
+	return &v
+}
 func bcExpr_atArr[T any](a []T, i int64) *T {
 	if i < 0 || i >= int64(len(a)) {
 		return nil
@@ -1156,8 +1318,714 @@ func SuggestSimilar(ctx context.Context, word string, candidates []string) (stri
 	return ex_203, nil
 }
 
+// CheckChoices — the STRUCT-RETURNING combined read (bc#77/#87): the fully
+// de-plumbed path. Ports are a native struct (direct field assignment); the handler
+// result is materialized straight into the node's outType struct. Node results are typed
+// struct locals; a relation child reads the parent's REAL struct result via direct field
+// access (child-present decision from the real parent value — relation / connection
+// converge). A strictly-sequential plan is a plain statement list (no plan driver); a
+// real-concurrency stage (bc#87) is EXPLICIT static parallel orchestration — one goroutine
+// per statically-known parallel op, bounded by the static plan.concurrency via a semaphore
+// of known size, with a sync.WaitGroup; preflight + interpret are committed in ascending
+// index order so the observed value / op multiset / failure precedence byte-match run_behavior
+// (the goroutine spawn is the ONLY runtime element — the WHAT is baked). The output is a typed
+// struct/value assembled by struct literal + field access — the consumer keeps it native.
+func CheckChoices(ctx context.Context, checks []ChoiceCheck) (string, error) {
+	var ex_204 string = ""
+	for _, ex_205 := range checks {
+		var ex_213 string
+		if (ex_204 != "") {
+			ex_213 = ex_204
+		} else {
+			var ex_206 []string = []string{}
+			for _, ex_207 := range ex_205.Given {
+				if (!bcExpr_includes(ex_205.Choices, ex_207)) {
+					ex_206 = append(ex_206, ex_207)
+				}
+			}
+			ex_208, err_209 := bcExpr_lenArr(ex_206)
+			if err_209 != nil {
+				return "", err_209
+			}
+			var ex_212 string
+			if (ex_208 > int64(0)) {
+				var ex_210 []string = []string{}
+				for _, ex_211 := range ex_205.Given {
+					if (!bcExpr_includes(ex_205.Choices, ex_211)) {
+						ex_210 = append(ex_210, ex_211)
+					}
+				}
+				ex_212 = ("error: option '" + ex_205.Flags + "' argument '" + func() string { if v := bcExpr_atArr(ex_210, int64(0)); v != nil { return *v }; return "" }() + "' is invalid. Allowed choices are " + bcExpr_join(ex_205.Choices, ", ") + ".")
+			} else {
+				ex_212 = ""
+			}
+			ex_213 = ex_212
+		}
+		ex_204 = ex_213
+	}
+	return ex_204, nil
+}
+
+// ExtractDocument — the STRUCT-RETURNING combined read (bc#77/#87): the fully
+// de-plumbed path. Ports are a native struct (direct field assignment); the handler
+// result is materialized straight into the node's outType struct. Node results are typed
+// struct locals; a relation child reads the parent's REAL struct result via direct field
+// access (child-present decision from the real parent value — relation / connection
+// converge). A strictly-sequential plan is a plain statement list (no plan driver); a
+// real-concurrency stage (bc#87) is EXPLICIT static parallel orchestration — one goroutine
+// per statically-known parallel op, bounded by the static plan.concurrency via a semaphore
+// of known size, with a sync.WaitGroup; preflight + interpret are committed in ascending
+// index order so the observed value / op multiset / failure precedence byte-match run_behavior
+// (the goroutine spawn is the ONLY runtime element — the WHAT is baked). The output is a typed
+// struct/value assembled by struct literal + field access — the consumer keeps it native.
+func ExtractDocument(ctx context.Context, spec ExtractSpec, ids []string, all bool, includeMeta bool, format string) (ExtractResult, error) {
+	var t_n0 []string
+	produced_n0 := false
+	_ = t_n0
+	_ = produced_n0
+	// ── expr 'n0' — pure Expression (no handler) ──
+	var ex_214 []string = []string{}
+	for _, ex_215 := range spec.Sets {
+		var ex_216 []ExtractCommand = []ExtractCommand{}
+		for _, ex_217 := range ex_215.Commands {
+			var ex_218 bool = false
+			for _, ex_219 := range ids {
+				ex_218 = ((((ex_219 == ex_217.Id) || (ex_219 == (ex_215.Id + "." + ex_217.Id))) || bcExpr_startsWith(ex_217.Id, (ex_219 + "."))) || ex_218)
+			}
+			if ex_218 {
+				ex_216 = append(ex_216, ex_217)
+			}
+		}
+		ex_220, err_221 := bcExpr_lenArr(ex_216)
+		if err_221 != nil {
+			return ExtractResult{}, err_221
+		}
+		if (ex_220 > int64(0)) {
+			var ex_226 []string = []string{}
+			var ex_222 []ExtractCommand = []ExtractCommand{}
+			for _, ex_223 := range ex_215.Commands {
+				var ex_224 bool = false
+				for _, ex_225 := range ids {
+					ex_224 = ((((ex_225 == ex_223.Id) || (ex_225 == (ex_215.Id + "." + ex_223.Id))) || bcExpr_startsWith(ex_223.Id, (ex_225 + "."))) || ex_224)
+				}
+				if ex_224 {
+					ex_222 = append(ex_222, ex_223)
+				}
+			}
+			for _, ex_227 := range ex_222 {
+				ex_226 = append(ex_226, ex_227.Text)
+			}
+			ex_214 = append(ex_214, (ex_215.Key + "{\n" + bcExpr_join(bcExpr_arrConcat(ex_215.Before, []string{("      \"commands\": {\n" + bcExpr_join(ex_226, ",\n") + "\n      }")}, ex_215.After), ",\n") + "\n    }"))
+		}
+	}
+	t_n0 = ex_214
+	produced_n0 = true
+	ex_228, err_229 := bcExpr_lenArr(ids)
+	if err_229 != nil {
+		return ExtractResult{}, err_229
+	}
+	ex_230, err_231 := bcExpr_lenArr(ids)
+	if err_231 != nil {
+		return ExtractResult{}, err_231
+	}
+	ex_232, err_233 := bcExpr_lenArr(ids)
+	if err_233 != nil {
+		return ExtractResult{}, err_233
+	}
+	var ex_240 string
+	if ((ex_232 == int64(0)) && (!all)) {
+		ex_240 = ""
+	} else {
+		var ex_236 bool = true
+		if !(all) {
+			ex_234, err_235 := bcExpr_lenArr(ids)
+			if err_235 != nil {
+				return ExtractResult{}, err_235
+			}
+			ex_236 = (ex_234 == int64(0))
+		}
+		var ex_239 string
+		if ex_236 {
+			ex_239 = func() string { if (format == "json") { return func() string { if includeMeta { return spec.JsonWithMeta }; return spec.JsonWithoutMeta }() }; return func() string { if includeMeta { return spec.YamlWithMeta }; return spec.YamlWithoutMeta }() }()
+		} else {
+			ex_237, err_238 := bcExpr_lenArr(t_n0)
+			if err_238 != nil {
+				return ExtractResult{}, err_238
+			}
+			ex_239 = (spec.FilterHead + func() string { if (ex_237 > int64(0)) { return ("{\n" + bcExpr_join(t_n0, ",\n") + "\n  }") }; return "{}" }() + spec.FilterTail)
+		}
+		ex_240 = ex_239
+	}
+	return ExtractResult{ExitCode: func() int64 { if ((ex_228 == int64(0)) && (!all)) { return int64(2) }; return int64(0) }(), Stderr: func() string { if ((ex_230 == int64(0)) && (!all)) { return "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n" }; return "" }(), Stdout: ex_240}, nil
+}
+
+// DerivePolicy — the STRUCT-RETURNING combined read (bc#77/#87): the fully
+// de-plumbed path. Ports are a native struct (direct field assignment); the handler
+// result is materialized straight into the node's outType struct. Node results are typed
+// struct locals; a relation child reads the parent's REAL struct result via direct field
+// access (child-present decision from the real parent value — relation / connection
+// converge). A strictly-sequential plan is a plain statement list (no plan driver); a
+// real-concurrency stage (bc#87) is EXPLICIT static parallel orchestration — one goroutine
+// per statically-known parallel op, bounded by the static plan.concurrency via a semaphore
+// of known size, with a sync.WaitGroup; preflight + interpret are committed in ascending
+// index order so the observed value / op multiset / failure precedence byte-match run_behavior
+// (the goroutine spawn is the ONLY runtime element — the WHAT is baked). The output is a typed
+// struct/value assembled by struct literal + field access — the consumer keeps it native.
+func DerivePolicy(ctx context.Context, def PolicyDef, values map[string]OptionValue) (DerivedPolicy, error) {
+	var t_n0 []Source
+	produced_n0 := false
+	_ = t_n0
+	_ = produced_n0
+	var t_n1 Collected
+	produced_n1 := false
+	_ = t_n1
+	_ = produced_n1
+	var t_n2 []WriteEffect
+	produced_n2 := false
+	_ = t_n2
+	_ = produced_n2
+	var t_n3 []NetworkEffect
+	produced_n3 := false
+	_ = t_n3
+	_ = produced_n3
+	// ── expr 'n0' — pure Expression (no handler) ──
+	var ex_241 []Source = []Source{Source{Effects: def.Effects, FileReads: []ReadEffect{}, FileWrites: []WriteEffect{}}}
+	for _, ex_242 := range def.Options {
+		var ex_268 bool
+		if ex_242.IsBoolean {
+			var ex_244 *string
+			if ex_245 := bcExpr_atMap(values, ex_242.Key); ex_245 != nil {
+				ex_246 := (*ex_245).Kind
+				ex_244 = &ex_246
+			} else {
+				ex_244 = nil
+			}
+			var ex_251 bool = false
+			if (func() string { if v := ex_244; v != nil { return *v }; return "" }() == "bool") {
+				var ex_248 *bool
+				if ex_249 := bcExpr_atMap(values, ex_242.Key); ex_249 != nil {
+					ex_250 := (*ex_249).Bool
+					ex_248 = &ex_250
+				} else {
+					ex_248 = nil
+				}
+				ex_251 = func() bool { if v := ex_248; v != nil { return *v }; return false }()
+			}
+			ex_268 = ex_251
+		} else {
+			var ex_267 bool
+			if ex_242.Repeatable {
+				var ex_253 *string
+				if ex_254 := bcExpr_atMap(values, ex_242.Key); ex_254 != nil {
+					ex_255 := (*ex_254).Kind
+					ex_253 = &ex_255
+				} else {
+					ex_253 = nil
+				}
+				var ex_262 bool = false
+				if (func() string { if v := ex_253; v != nil { return *v }; return "" }() == "strings") {
+					var ex_257 *[]string
+					if ex_258 := bcExpr_atMap(values, ex_242.Key); ex_258 != nil {
+						ex_259 := (*ex_258).Strings
+						ex_257 = &ex_259
+					} else {
+						ex_257 = nil
+					}
+					ex_260, err_261 := bcExpr_lenArr(func() []string { if v := ex_257; v != nil { return *v }; return []string{} }())
+					if err_261 != nil {
+						return DerivedPolicy{}, err_261
+					}
+					ex_262 = (ex_260 > int64(0))
+				}
+				ex_267 = ex_262
+			} else {
+				var ex_264 *string
+				if ex_265 := bcExpr_atMap(values, ex_242.Key); ex_265 != nil {
+					ex_266 := (*ex_265).Kind
+					ex_264 = &ex_266
+				} else {
+					ex_264 = nil
+				}
+				ex_267 = (func() string { if v := ex_264; v != nil { return *v }; return "" }() != "")
+			}
+			ex_268 = ex_267
+		}
+		if ex_268 {
+			var ex_269 []ReadEffect = []ReadEffect{}
+			for _, ex_270 := range ex_242.FileReads {
+				var ex_271 *string
+				if ex_272 := bcExpr_atMap(values, ex_242.Key); ex_272 != nil {
+					ex_271 = (*ex_272).String
+				} else {
+					ex_271 = nil
+				}
+				ex_269 = append(ex_269, ReadEffect{Description: ex_270.Description, Kind: ex_270.Kind, Option: ex_270.Option, Path: ex_271, Source: ex_270.Source, Target: ex_270.Target})
+			}
+			var ex_273 []WriteEffect = []WriteEffect{}
+			for _, ex_274 := range ex_242.FileWrites {
+				var ex_275 *string
+				if ex_276 := bcExpr_atMap(values, ex_242.Key); ex_276 != nil {
+					ex_275 = (*ex_276).String
+				} else {
+					ex_275 = nil
+				}
+				ex_273 = append(ex_273, WriteEffect{Description: ex_274.Description, Destructive: ex_274.Destructive, IdempotencyKey: ex_274.IdempotencyKey, Idempotent: ex_274.Idempotent, IdempotentNote: ex_274.IdempotentNote, Kind: ex_274.Kind, Mode: ex_274.Mode, Option: ex_274.Option, Overwrite: ex_274.Overwrite, Path: ex_275, Source: ex_274.Source, Target: ex_274.Target})
+			}
+			ex_241 = append(ex_241, Source{Effects: ex_242.Effects, FileReads: ex_269, FileWrites: ex_273})
+		}
+	}
+	t_n0 = ex_241
+	produced_n0 = true
+	// ── expr 'n1' (parent:n0) — pure Expression (no handler) ──
+	if produced_n0 {
+		var ex_277 Collected = Collected{Confirmation: false, ExecutionMode: "", Network: []NetworkEffect{}, Reads: []ReadEffect{}, RiskLevel: "low", RiskRank: int64(0), SideEffects: []string{}, Writes: []WriteEffect{}}
+		for _, ex_278 := range t_n0 {
+			var ex_284 bool = false
+			if ex_278.Effects.Network {
+				ex_279, err_280 := bcExpr_lenArr(ex_278.FileWrites)
+				if err_280 != nil {
+					return DerivedPolicy{}, err_280
+				}
+				var ex_283 bool = true
+				if !((ex_279 > int64(0))) {
+					ex_281, err_282 := bcExpr_lenArr(ex_278.Effects.Writes)
+					if err_282 != nil {
+						return DerivedPolicy{}, err_282
+					}
+					ex_283 = (ex_281 > int64(0))
+				}
+				ex_284 = (!bcExpr_includes(func() []string { if (ex_283 && (!bcExpr_includes(ex_277.SideEffects, "file_write"))) { return bcExpr_arrConcat(ex_277.SideEffects, []string{"file_write"}) }; return ex_277.SideEffects }(), "network"))
+			}
+			var ex_295 []string
+			if ex_284 {
+				ex_285, err_286 := bcExpr_lenArr(ex_278.FileWrites)
+				if err_286 != nil {
+					return DerivedPolicy{}, err_286
+				}
+				var ex_289 bool = true
+				if !((ex_285 > int64(0))) {
+					ex_287, err_288 := bcExpr_lenArr(ex_278.Effects.Writes)
+					if err_288 != nil {
+						return DerivedPolicy{}, err_288
+					}
+					ex_289 = (ex_287 > int64(0))
+				}
+				ex_295 = bcExpr_arrConcat(func() []string { if (ex_289 && (!bcExpr_includes(ex_277.SideEffects, "file_write"))) { return bcExpr_arrConcat(ex_277.SideEffects, []string{"file_write"}) }; return ex_277.SideEffects }(), []string{"network"})
+			} else {
+				ex_290, err_291 := bcExpr_lenArr(ex_278.FileWrites)
+				if err_291 != nil {
+					return DerivedPolicy{}, err_291
+				}
+				var ex_294 bool = true
+				if !((ex_290 > int64(0))) {
+					ex_292, err_293 := bcExpr_lenArr(ex_278.Effects.Writes)
+					if err_293 != nil {
+						return DerivedPolicy{}, err_293
+					}
+					ex_294 = (ex_292 > int64(0))
+				}
+				ex_295 = func() []string { if (ex_294 && (!bcExpr_includes(ex_277.SideEffects, "file_write"))) { return bcExpr_arrConcat(ex_277.SideEffects, []string{"file_write"}) }; return ex_277.SideEffects }()
+			}
+			ex_277 = Collected{Confirmation: (ex_277.Confirmation || ex_278.Effects.Confirmation), ExecutionMode: func() string { if (ex_277.ExecutionMode != "") { return ex_277.ExecutionMode }; return ex_278.Effects.ExecutionMode }(), Network: bcExpr_arrConcat(ex_277.Network, ex_278.Effects.NetworkEffects), Reads: bcExpr_arrConcat(ex_277.Reads, ex_278.FileReads, ex_278.Effects.Reads), RiskLevel: func() string { if (ex_278.Effects.RiskRank > ex_277.RiskRank) { return ex_278.Effects.RiskLevel }; return ex_277.RiskLevel }(), RiskRank: func() int64 { if (ex_278.Effects.RiskRank > ex_277.RiskRank) { return ex_278.Effects.RiskRank }; return ex_277.RiskRank }(), SideEffects: ex_295, Writes: bcExpr_arrConcat(ex_277.Writes, ex_278.FileWrites, ex_278.Effects.Writes)}
+		}
+		t_n1 = ex_277
+		produced_n1 = true
+	}
+	// ── bc#87 real-concurrency stage {"n2", "n3"} — static parallel
+	// orchestration (goroutine per op, bound=16); preflight+commit in ascending index order.
+	// ── map 'n2' (pure expression, per-element, into:null, parent:n1) ──
+	if produced_n1 {
+		over_n2 := t_n1.Writes
+		t_n2 = make([]WriteEffect, 0, len(over_n2))
+		for _, oel_n2 := range over_n2 {
+			if !(((oel_n2.Kind == "semantic") && (!func() bool { if v := oel_n2.Idempotent; v != nil { return *v }; return false }()))) {
+				continue
+			}
+			t_n2 = append(t_n2, oel_n2)
+		}
+		produced_n2 = true
+	}
+	// ── map 'n3' (pure expression, per-element, into:null, parent:n1) ──
+	if produced_n1 {
+		over_n3 := t_n1.Network
+		t_n3 = make([]NetworkEffect, 0, len(over_n3))
+		for _, oel_n3 := range over_n3 {
+			if !((!func() bool { if v := oel_n3.Idempotent; v != nil { return *v }; return false }())) {
+				continue
+			}
+			t_n3 = append(t_n3, oel_n3)
+		}
+		produced_n3 = true
+	}
+	ex_296, err_297 := bcExpr_lenArr(t_n2)
+	if err_297 != nil {
+		return DerivedPolicy{}, err_297
+	}
+	var ex_300 bool = false
+	if (ex_296 <= int64(0)) {
+		ex_298, err_299 := bcExpr_lenArr(t_n3)
+		if err_299 != nil {
+			return DerivedPolicy{}, err_299
+		}
+		ex_300 = (ex_298 <= int64(0))
+	}
+	return DerivedPolicy{ExecutionMode: t_n1.ExecutionMode, Idempotent: ex_300, Network: t_n1.Network, Reads: t_n1.Reads, RequiresConfirmation: t_n1.Confirmation, RequiresSecrets: def.Secrets, RiskLevel: t_n1.RiskLevel, SideEffects: t_n1.SideEffects, Writes: t_n1.Writes}, nil
+}
+
+// Introspect — the STRUCT-RETURNING combined read (bc#77/#87): the fully
+// de-plumbed path. Ports are a native struct (direct field assignment); the handler
+// result is materialized straight into the node's outType struct. Node results are typed
+// struct locals; a relation child reads the parent's REAL struct result via direct field
+// access (child-present decision from the real parent value — relation / connection
+// converge). A strictly-sequential plan is a plain statement list (no plan driver); a
+// real-concurrency stage (bc#87) is EXPLICIT static parallel orchestration — one goroutine
+// per statically-known parallel op, bounded by the static plan.concurrency via a semaphore
+// of known size, with a sync.WaitGroup; preflight + interpret are committed in ascending
+// index order so the observed value / op multiset / failure precedence byte-match run_behavior
+// (the goroutine spawn is the ONLY runtime element — the WHAT is baked). The output is a typed
+// struct/value assembled by struct literal + field access — the consumer keeps it native.
+func Introspect(ctx context.Context, commandId string, def PolicyDef, values map[string]OptionValue) (Introspection, error) {
+	var t_n0 []Source
+	produced_n0 := false
+	_ = t_n0
+	_ = produced_n0
+	var t_n1 Collected
+	produced_n1 := false
+	_ = t_n1
+	_ = produced_n1
+	var t_n2 []WriteEffect
+	produced_n2 := false
+	_ = t_n2
+	_ = produced_n2
+	var t_n3 []NetworkEffect
+	produced_n3 := false
+	_ = t_n3
+	_ = produced_n3
+	// ── expr 'n0' — pure Expression (no handler) ──
+	var ex_301 []Source = []Source{Source{Effects: def.Effects, FileReads: []ReadEffect{}, FileWrites: []WriteEffect{}}}
+	for _, ex_302 := range def.Options {
+		var ex_328 bool
+		if ex_302.IsBoolean {
+			var ex_304 *string
+			if ex_305 := bcExpr_atMap(values, ex_302.Key); ex_305 != nil {
+				ex_306 := (*ex_305).Kind
+				ex_304 = &ex_306
+			} else {
+				ex_304 = nil
+			}
+			var ex_311 bool = false
+			if (func() string { if v := ex_304; v != nil { return *v }; return "" }() == "bool") {
+				var ex_308 *bool
+				if ex_309 := bcExpr_atMap(values, ex_302.Key); ex_309 != nil {
+					ex_310 := (*ex_309).Bool
+					ex_308 = &ex_310
+				} else {
+					ex_308 = nil
+				}
+				ex_311 = func() bool { if v := ex_308; v != nil { return *v }; return false }()
+			}
+			ex_328 = ex_311
+		} else {
+			var ex_327 bool
+			if ex_302.Repeatable {
+				var ex_313 *string
+				if ex_314 := bcExpr_atMap(values, ex_302.Key); ex_314 != nil {
+					ex_315 := (*ex_314).Kind
+					ex_313 = &ex_315
+				} else {
+					ex_313 = nil
+				}
+				var ex_322 bool = false
+				if (func() string { if v := ex_313; v != nil { return *v }; return "" }() == "strings") {
+					var ex_317 *[]string
+					if ex_318 := bcExpr_atMap(values, ex_302.Key); ex_318 != nil {
+						ex_319 := (*ex_318).Strings
+						ex_317 = &ex_319
+					} else {
+						ex_317 = nil
+					}
+					ex_320, err_321 := bcExpr_lenArr(func() []string { if v := ex_317; v != nil { return *v }; return []string{} }())
+					if err_321 != nil {
+						return Introspection{}, err_321
+					}
+					ex_322 = (ex_320 > int64(0))
+				}
+				ex_327 = ex_322
+			} else {
+				var ex_324 *string
+				if ex_325 := bcExpr_atMap(values, ex_302.Key); ex_325 != nil {
+					ex_326 := (*ex_325).Kind
+					ex_324 = &ex_326
+				} else {
+					ex_324 = nil
+				}
+				ex_327 = (func() string { if v := ex_324; v != nil { return *v }; return "" }() != "")
+			}
+			ex_328 = ex_327
+		}
+		if ex_328 {
+			var ex_329 []ReadEffect = []ReadEffect{}
+			for _, ex_330 := range ex_302.FileReads {
+				var ex_331 *string
+				if ex_332 := bcExpr_atMap(values, ex_302.Key); ex_332 != nil {
+					ex_331 = (*ex_332).String
+				} else {
+					ex_331 = nil
+				}
+				ex_329 = append(ex_329, ReadEffect{Description: ex_330.Description, Kind: ex_330.Kind, Option: ex_330.Option, Path: ex_331, Source: ex_330.Source, Target: ex_330.Target})
+			}
+			var ex_333 []WriteEffect = []WriteEffect{}
+			for _, ex_334 := range ex_302.FileWrites {
+				var ex_335 *string
+				if ex_336 := bcExpr_atMap(values, ex_302.Key); ex_336 != nil {
+					ex_335 = (*ex_336).String
+				} else {
+					ex_335 = nil
+				}
+				ex_333 = append(ex_333, WriteEffect{Description: ex_334.Description, Destructive: ex_334.Destructive, IdempotencyKey: ex_334.IdempotencyKey, Idempotent: ex_334.Idempotent, IdempotentNote: ex_334.IdempotentNote, Kind: ex_334.Kind, Mode: ex_334.Mode, Option: ex_334.Option, Overwrite: ex_334.Overwrite, Path: ex_335, Source: ex_334.Source, Target: ex_334.Target})
+			}
+			ex_301 = append(ex_301, Source{Effects: ex_302.Effects, FileReads: ex_329, FileWrites: ex_333})
+		}
+	}
+	t_n0 = ex_301
+	produced_n0 = true
+	// ── expr 'n1' (parent:n0) — pure Expression (no handler) ──
+	if produced_n0 {
+		var ex_337 Collected = Collected{Confirmation: false, ExecutionMode: "", Network: []NetworkEffect{}, Reads: []ReadEffect{}, RiskLevel: "low", RiskRank: int64(0), SideEffects: []string{}, Writes: []WriteEffect{}}
+		for _, ex_338 := range t_n0 {
+			var ex_344 bool = false
+			if ex_338.Effects.Network {
+				ex_339, err_340 := bcExpr_lenArr(ex_338.FileWrites)
+				if err_340 != nil {
+					return Introspection{}, err_340
+				}
+				var ex_343 bool = true
+				if !((ex_339 > int64(0))) {
+					ex_341, err_342 := bcExpr_lenArr(ex_338.Effects.Writes)
+					if err_342 != nil {
+						return Introspection{}, err_342
+					}
+					ex_343 = (ex_341 > int64(0))
+				}
+				ex_344 = (!bcExpr_includes(func() []string { if (ex_343 && (!bcExpr_includes(ex_337.SideEffects, "file_write"))) { return bcExpr_arrConcat(ex_337.SideEffects, []string{"file_write"}) }; return ex_337.SideEffects }(), "network"))
+			}
+			var ex_355 []string
+			if ex_344 {
+				ex_345, err_346 := bcExpr_lenArr(ex_338.FileWrites)
+				if err_346 != nil {
+					return Introspection{}, err_346
+				}
+				var ex_349 bool = true
+				if !((ex_345 > int64(0))) {
+					ex_347, err_348 := bcExpr_lenArr(ex_338.Effects.Writes)
+					if err_348 != nil {
+						return Introspection{}, err_348
+					}
+					ex_349 = (ex_347 > int64(0))
+				}
+				ex_355 = bcExpr_arrConcat(func() []string { if (ex_349 && (!bcExpr_includes(ex_337.SideEffects, "file_write"))) { return bcExpr_arrConcat(ex_337.SideEffects, []string{"file_write"}) }; return ex_337.SideEffects }(), []string{"network"})
+			} else {
+				ex_350, err_351 := bcExpr_lenArr(ex_338.FileWrites)
+				if err_351 != nil {
+					return Introspection{}, err_351
+				}
+				var ex_354 bool = true
+				if !((ex_350 > int64(0))) {
+					ex_352, err_353 := bcExpr_lenArr(ex_338.Effects.Writes)
+					if err_353 != nil {
+						return Introspection{}, err_353
+					}
+					ex_354 = (ex_352 > int64(0))
+				}
+				ex_355 = func() []string { if (ex_354 && (!bcExpr_includes(ex_337.SideEffects, "file_write"))) { return bcExpr_arrConcat(ex_337.SideEffects, []string{"file_write"}) }; return ex_337.SideEffects }()
+			}
+			ex_337 = Collected{Confirmation: (ex_337.Confirmation || ex_338.Effects.Confirmation), ExecutionMode: func() string { if (ex_337.ExecutionMode != "") { return ex_337.ExecutionMode }; return ex_338.Effects.ExecutionMode }(), Network: bcExpr_arrConcat(ex_337.Network, ex_338.Effects.NetworkEffects), Reads: bcExpr_arrConcat(ex_337.Reads, ex_338.FileReads, ex_338.Effects.Reads), RiskLevel: func() string { if (ex_338.Effects.RiskRank > ex_337.RiskRank) { return ex_338.Effects.RiskLevel }; return ex_337.RiskLevel }(), RiskRank: func() int64 { if (ex_338.Effects.RiskRank > ex_337.RiskRank) { return ex_338.Effects.RiskRank }; return ex_337.RiskRank }(), SideEffects: ex_355, Writes: bcExpr_arrConcat(ex_337.Writes, ex_338.FileWrites, ex_338.Effects.Writes)}
+		}
+		t_n1 = ex_337
+		produced_n1 = true
+	}
+	// ── bc#87 real-concurrency stage {"n2", "n3"} — static parallel
+	// orchestration (goroutine per op, bound=16); preflight+commit in ascending index order.
+	// ── map 'n2' (pure expression, per-element, into:null, parent:n1) ──
+	if produced_n1 {
+		over_n2 := t_n1.Writes
+		t_n2 = make([]WriteEffect, 0, len(over_n2))
+		for _, oel_n2 := range over_n2 {
+			if !(((oel_n2.Kind == "semantic") && (!func() bool { if v := oel_n2.Idempotent; v != nil { return *v }; return false }()))) {
+				continue
+			}
+			t_n2 = append(t_n2, oel_n2)
+		}
+		produced_n2 = true
+	}
+	// ── map 'n3' (pure expression, per-element, into:null, parent:n1) ──
+	if produced_n1 {
+		over_n3 := t_n1.Network
+		t_n3 = make([]NetworkEffect, 0, len(over_n3))
+		for _, oel_n3 := range over_n3 {
+			if !((!func() bool { if v := oel_n3.Idempotent; v != nil { return *v }; return false }())) {
+				continue
+			}
+			t_n3 = append(t_n3, oel_n3)
+		}
+		produced_n3 = true
+	}
+	var ex_356 []string = []string{}
+	for _, ex_357 := range def.Options {
+		var ex_383 bool
+		if ex_357.IsBoolean {
+			var ex_359 *string
+			if ex_360 := bcExpr_atMap(values, ex_357.Key); ex_360 != nil {
+				ex_361 := (*ex_360).Kind
+				ex_359 = &ex_361
+			} else {
+				ex_359 = nil
+			}
+			var ex_366 bool = false
+			if (func() string { if v := ex_359; v != nil { return *v }; return "" }() == "bool") {
+				var ex_363 *bool
+				if ex_364 := bcExpr_atMap(values, ex_357.Key); ex_364 != nil {
+					ex_365 := (*ex_364).Bool
+					ex_363 = &ex_365
+				} else {
+					ex_363 = nil
+				}
+				ex_366 = func() bool { if v := ex_363; v != nil { return *v }; return false }()
+			}
+			ex_383 = ex_366
+		} else {
+			var ex_382 bool
+			if ex_357.Repeatable {
+				var ex_368 *string
+				if ex_369 := bcExpr_atMap(values, ex_357.Key); ex_369 != nil {
+					ex_370 := (*ex_369).Kind
+					ex_368 = &ex_370
+				} else {
+					ex_368 = nil
+				}
+				var ex_377 bool = false
+				if (func() string { if v := ex_368; v != nil { return *v }; return "" }() == "strings") {
+					var ex_372 *[]string
+					if ex_373 := bcExpr_atMap(values, ex_357.Key); ex_373 != nil {
+						ex_374 := (*ex_373).Strings
+						ex_372 = &ex_374
+					} else {
+						ex_372 = nil
+					}
+					ex_375, err_376 := bcExpr_lenArr(func() []string { if v := ex_372; v != nil { return *v }; return []string{} }())
+					if err_376 != nil {
+						return Introspection{}, err_376
+					}
+					ex_377 = (ex_375 > int64(0))
+				}
+				ex_382 = ex_377
+			} else {
+				var ex_379 *string
+				if ex_380 := bcExpr_atMap(values, ex_357.Key); ex_380 != nil {
+					ex_381 := (*ex_380).Kind
+					ex_379 = &ex_381
+				} else {
+					ex_379 = nil
+				}
+				ex_382 = (func() string { if v := ex_379; v != nil { return *v }; return "" }() != "")
+			}
+			ex_383 = ex_382
+		}
+		if ex_383 {
+			ex_356 = append(ex_356, ex_357.Name)
+		}
+	}
+	ex_384, err_385 := bcExpr_lenArr(t_n2)
+	if err_385 != nil {
+		return Introspection{}, err_385
+	}
+	var ex_388 bool = false
+	if (ex_384 <= int64(0)) {
+		ex_386, err_387 := bcExpr_lenArr(t_n3)
+		if err_387 != nil {
+			return Introspection{}, err_387
+		}
+		ex_388 = (ex_386 <= int64(0))
+	}
+	return Introspection{ActiveOptions: ex_356, Command: commandId, Policy: DerivedPolicy{ExecutionMode: t_n1.ExecutionMode, Idempotent: ex_388, Network: t_n1.Network, Reads: t_n1.Reads, RequiresConfirmation: t_n1.Confirmation, RequiresSecrets: def.Secrets, RiskLevel: t_n1.RiskLevel, SideEffects: t_n1.SideEffects, Writes: t_n1.Writes}}, nil
+}
+
+// ResolveExit — the STRUCT-RETURNING combined read (bc#77/#87): the fully
+// de-plumbed path. Ports are a native struct (direct field assignment); the handler
+// result is materialized straight into the node's outType struct. Node results are typed
+// struct locals; a relation child reads the parent's REAL struct result via direct field
+// access (child-present decision from the real parent value — relation / connection
+// converge). A strictly-sequential plan is a plain statement list (no plan driver); a
+// real-concurrency stage (bc#87) is EXPLICIT static parallel orchestration — one goroutine
+// per statically-known parallel op, bounded by the static plan.concurrency via a semaphore
+// of known size, with a sync.WaitGroup; preflight + interpret are committed in ascending
+// index order so the observed value / op multiset / failure precedence byte-match run_behavior
+// (the goroutine spawn is the ONLY runtime element — the WHAT is baked). The output is a typed
+// struct/value assembled by struct literal + field access — the consumer keeps it native.
+func ResolveExit(ctx context.Context, exits []DeclaredExit, formatOption string, outcome HandlerOutcome) (ResolvedExit, error) {
+	var t_n0 []DeclaredExit
+	produced_n0 := false
+	_ = t_n0
+	_ = produced_n0
+	var t_n1 []DeclaredExit
+	produced_n1 := false
+	_ = t_n1
+	_ = produced_n1
+	// ── bc#87 real-concurrency stage {"n0", "n1"} — static parallel
+	// orchestration (goroutine per op, bound=16); preflight+commit in ascending index order.
+	// ── map 'n0' (pure expression, per-element, into:null) ──
+	over_n0 := exits
+	t_n0 = make([]DeclaredExit, 0, len(over_n0))
+	for _, oel_n0 := range over_n0 {
+		if !(((oel_n0.Code == outcome.ExitCode) && oel_n0.Stdout)) {
+			continue
+		}
+		t_n0 = append(t_n0, oel_n0)
+	}
+	produced_n0 = true
+	// ── map 'n1' (pure expression, per-element, into:null) ──
+	over_n1 := exits
+	t_n1 = make([]DeclaredExit, 0, len(over_n1))
+	for _, oel_n1 := range over_n1 {
+		if !(((oel_n1.Code == outcome.ExitCode) && oel_n1.Stderr)) {
+			continue
+		}
+		t_n1 = append(t_n1, oel_n1)
+	}
+	produced_n1 = true
+	var ex_391 bool = false
+	if (outcome.ErrorCode == "") {
+		ex_389, err_390 := bcExpr_lenArr(t_n0)
+		if err_390 != nil {
+			return ResolvedExit{}, err_390
+		}
+		ex_391 = (ex_389 > int64(0))
+	}
+	var ex_397 string
+	if (outcome.ErrorCode != "") {
+		ex_397 = "stderr"
+	} else {
+		ex_392, err_393 := bcExpr_lenArr(t_n0)
+		if err_393 != nil {
+			return ResolvedExit{}, err_393
+		}
+		var ex_396 string
+		if (ex_392 > int64(0)) {
+			ex_396 = "stdout"
+		} else {
+			ex_394, err_395 := bcExpr_lenArr(t_n1)
+			if err_395 != nil {
+				return ResolvedExit{}, err_395
+			}
+			ex_396 = func() string { if (ex_394 > int64(0)) { return "stderr" }; return "none" }()
+		}
+		ex_397 = ex_396
+	}
+	return ResolvedExit{ExitCode: outcome.ExitCode, Format: func() string { if (ex_391 && (formatOption != "json")) { return "yaml" }; return "json" }(), Stream: ex_397}, nil
+}
+
 // ComponentNamesNativeRaw — covered reads exposed on the combined native path (declaration order).
 // Each is a 1:1 entry <Method>(<positional params>) -> (T, error): a native return; the consumer keeps the
 // model native (no Value serialization on the read hot path — the boxing residue bc#77 removes) and
 // supplies the op-agnostic leaf transport symbols the entry calls. See INTEGRATION.md §6.
-var ComponentNamesNativeRaw = []string{"suggestSimilar"}
+var ComponentNamesNativeRaw = []string{"suggestSimilar", "checkChoices", "extractDocument", "derivePolicy", "introspect", "resolveExit"}

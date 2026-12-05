@@ -284,5 +284,436 @@ def suggest_similar(word, candidates):
     return x120
 
 
+def check_choices(checks):
+    x1 = ""
+    for x2 in checks:
+        if (x1 != ""):
+            x9 = x1
+        else:
+            x3 = []
+            for x4 in x2["given"]:
+                if (not _bc_includes(x2["choices"], x4)):
+                    x3.append(x4)
+            x5 = _bc_len(x3)
+            if (x5 > 0):
+                x6 = []
+                for x7 in x2["given"]:
+                    if (not _bc_includes(x2["choices"], x7)):
+                        x6.append(x7)
+                x8 = ("error: option '" + x2["flags"] + "' argument '" + ("" if _bc_at_arr(x6, 0) is None else _bc_at_arr(x6, 0)) + "' is invalid. Allowed choices are " + ", ".join(x2["choices"]) + ".")
+            else:
+                x8 = ""
+            x9 = x8
+        x1 = x9
+    return x1
+
+
+def extract_document(spec, ids, all, includeMeta, format):
+    t_n0 = None
+    produced_n0 = False
+    # expr 'n0'
+    x1 = []
+    for x2 in spec["sets"]:
+        x3 = []
+        for x4 in x2["commands"]:
+            x5 = False
+            for x6 in ids:
+                x5 = ((((x6 == x4["id"]) or (x6 == (x2["id"] + "." + x4["id"]))) or x4["id"].startswith((x6 + "."))) or x5)
+            if x5:
+                x3.append(x4)
+        x7 = _bc_len(x3)
+        if (x7 > 0):
+            x12 = []
+            x8 = []
+            for x9 in x2["commands"]:
+                x10 = False
+                for x11 in ids:
+                    x10 = ((((x11 == x9["id"]) or (x11 == (x2["id"] + "." + x9["id"]))) or x9["id"].startswith((x11 + "."))) or x10)
+                if x10:
+                    x8.append(x9)
+            for x13 in x8:
+                x12.append(x13["text"])
+            x1.append((x2["key"] + "{\n" + ",\n".join((x2["before"] + [("      \"commands\": {\n" + ",\n".join(x12) + "\n      }")] + x2["after"])) + "\n    }"))
+    t_n0 = x1
+    produced_n0 = True
+    x14 = _bc_len(ids)
+    x15 = _bc_len(ids)
+    x16 = _bc_len(ids)
+    if ((x16 == 0) and (not all)):
+        x21 = ""
+    else:
+        if all:
+            x18 = True
+        else:
+            x17 = _bc_len(ids)
+            x18 = (x17 == 0)
+        if x18:
+            x20 = ((spec["jsonWithMeta"] if includeMeta else spec["jsonWithoutMeta"]) if (format == "json") else (spec["yamlWithMeta"] if includeMeta else spec["yamlWithoutMeta"]))
+        else:
+            x19 = _bc_len(t_n0)
+            x20 = (spec["filterHead"] + (("{\n" + ",\n".join(t_n0) + "\n  }") if (x19 > 0) else "{}") + spec["filterTail"])
+        x21 = x20
+    return {"exitCode": (2 if ((x14 == 0) and (not all)) else 0), "stderr": ("{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n" if ((x15 == 0) and (not all)) else ""), "stdout": x21}
+
+
+def derive_policy(def_, values):
+    t_n0 = None
+    produced_n0 = False
+    t_n1 = None
+    produced_n1 = False
+    t_n2 = None
+    produced_n2 = False
+    t_n3 = None
+    produced_n3 = False
+    # expr 'n0'
+    x1 = [{"effects": def_["effects"], "fileReads": [], "fileWrites": []}]
+    for x2 in def_["options"]:
+        if x2["isBoolean"]:
+            x4 = values.get(x2["key"])
+            if x4 is not None:
+                x3 = x4["kind"]
+            else:
+                x3 = None
+            if (("" if x3 is None else x3) == "bool"):
+                x6 = values.get(x2["key"])
+                if x6 is not None:
+                    x5 = x6["bool"]
+                else:
+                    x5 = None
+                x7 = (False if x5 is None else x5)
+            else:
+                x7 = False
+            x17 = x7
+        else:
+            if x2["repeatable"]:
+                x9 = values.get(x2["key"])
+                if x9 is not None:
+                    x8 = x9["kind"]
+                else:
+                    x8 = None
+                if (("" if x8 is None else x8) == "strings"):
+                    x11 = values.get(x2["key"])
+                    if x11 is not None:
+                        x10 = x11["strings"]
+                    else:
+                        x10 = None
+                    x12 = _bc_len(([] if x10 is None else x10))
+                    x13 = (x12 > 0)
+                else:
+                    x13 = False
+                x16 = x13
+            else:
+                x15 = values.get(x2["key"])
+                if x15 is not None:
+                    x14 = x15["kind"]
+                else:
+                    x14 = None
+                x16 = (("" if x14 is None else x14) != "")
+            x17 = x16
+        if x17:
+            x18 = []
+            for x19 in x2["fileReads"]:
+                x21 = values.get(x2["key"])
+                if x21 is not None:
+                    x20 = x21["string"]
+                else:
+                    x20 = None
+                x18.append({"description": x19["description"], "kind": x19["kind"], "option": x19["option"], "path": x20, "source": x19["source"], "target": x19["target"]})
+            x22 = []
+            for x23 in x2["fileWrites"]:
+                x25 = values.get(x2["key"])
+                if x25 is not None:
+                    x24 = x25["string"]
+                else:
+                    x24 = None
+                x22.append({"description": x23["description"], "destructive": x23["destructive"], "idempotencyKey": x23["idempotencyKey"], "idempotent": x23["idempotent"], "idempotentNote": x23["idempotentNote"], "kind": x23["kind"], "mode": x23["mode"], "option": x23["option"], "overwrite": x23["overwrite"], "path": x24, "source": x23["source"], "target": x23["target"]})
+            x1.append({"effects": x2["effects"], "fileReads": x18, "fileWrites": x22})
+    t_n0 = x1
+    produced_n0 = True
+    # expr 'n1'
+    if produced_n0:
+        x26 = {"confirmation": False, "executionMode": "", "network": [], "reads": [], "riskLevel": "low", "riskRank": 0, "sideEffects": [], "writes": []}
+        for x27 in t_n0:
+            if x27["effects"]["network"]:
+                x28 = _bc_len(x27["fileWrites"])
+                if (x28 > 0):
+                    x30 = True
+                else:
+                    x29 = _bc_len(x27["effects"]["writes"])
+                    x30 = (x29 > 0)
+                x31 = (not _bc_includes(((x26["sideEffects"] + ["file_write"]) if (x30 and (not _bc_includes(x26["sideEffects"], "file_write"))) else x26["sideEffects"]), "network"))
+            else:
+                x31 = False
+            if x31:
+                x32 = _bc_len(x27["fileWrites"])
+                if (x32 > 0):
+                    x34 = True
+                else:
+                    x33 = _bc_len(x27["effects"]["writes"])
+                    x34 = (x33 > 0)
+                x38 = (((x26["sideEffects"] + ["file_write"]) if (x34 and (not _bc_includes(x26["sideEffects"], "file_write"))) else x26["sideEffects"]) + ["network"])
+            else:
+                x35 = _bc_len(x27["fileWrites"])
+                if (x35 > 0):
+                    x37 = True
+                else:
+                    x36 = _bc_len(x27["effects"]["writes"])
+                    x37 = (x36 > 0)
+                x38 = ((x26["sideEffects"] + ["file_write"]) if (x37 and (not _bc_includes(x26["sideEffects"], "file_write"))) else x26["sideEffects"])
+            x26 = {"confirmation": (x26["confirmation"] or x27["effects"]["confirmation"]), "executionMode": (x26["executionMode"] if (x26["executionMode"] != "") else x27["effects"]["executionMode"]), "network": (x26["network"] + x27["effects"]["networkEffects"]), "reads": (x26["reads"] + x27["fileReads"] + x27["effects"]["reads"]), "riskLevel": (x27["effects"]["riskLevel"] if (x27["effects"]["riskRank"] > x26["riskRank"]) else x26["riskLevel"]), "riskRank": (x27["effects"]["riskRank"] if (x27["effects"]["riskRank"] > x26["riskRank"]) else x26["riskRank"]), "sideEffects": x38, "writes": (x26["writes"] + x27["fileWrites"] + x27["effects"]["writes"])}
+        t_n1 = x26
+        produced_n1 = True
+    # map 'n2' (pure expression)
+    if produced_n1:
+        over_n2 = t_n1["writes"]
+        col_n2 = []
+        for e_n2 in over_n2:
+            if (not ((e_n2["kind"] == "semantic") and (not (False if e_n2["idempotent"] is None else e_n2["idempotent"])))):
+                continue
+            col_n2.append(e_n2)
+        t_n2 = col_n2
+        produced_n2 = True
+    # map 'n3' (pure expression)
+    if produced_n1:
+        over_n3 = t_n1["network"]
+        col_n3 = []
+        for e_n3 in over_n3:
+            if (not (not (False if e_n3["idempotent"] is None else e_n3["idempotent"]))):
+                continue
+            col_n3.append(e_n3)
+        t_n3 = col_n3
+        produced_n3 = True
+    x39 = _bc_len(t_n2)
+    if (x39 <= 0):
+        x40 = _bc_len(t_n3)
+        x41 = (x40 <= 0)
+    else:
+        x41 = False
+    return {"executionMode": t_n1["executionMode"], "idempotent": x41, "network": t_n1["network"], "reads": t_n1["reads"], "requiresConfirmation": t_n1["confirmation"], "requiresSecrets": def_["secrets"], "riskLevel": t_n1["riskLevel"], "sideEffects": t_n1["sideEffects"], "writes": t_n1["writes"]}
+
+
+def introspect(commandId, def_, values):
+    t_n0 = None
+    produced_n0 = False
+    t_n1 = None
+    produced_n1 = False
+    t_n2 = None
+    produced_n2 = False
+    t_n3 = None
+    produced_n3 = False
+    # expr 'n0'
+    x1 = [{"effects": def_["effects"], "fileReads": [], "fileWrites": []}]
+    for x2 in def_["options"]:
+        if x2["isBoolean"]:
+            x4 = values.get(x2["key"])
+            if x4 is not None:
+                x3 = x4["kind"]
+            else:
+                x3 = None
+            if (("" if x3 is None else x3) == "bool"):
+                x6 = values.get(x2["key"])
+                if x6 is not None:
+                    x5 = x6["bool"]
+                else:
+                    x5 = None
+                x7 = (False if x5 is None else x5)
+            else:
+                x7 = False
+            x17 = x7
+        else:
+            if x2["repeatable"]:
+                x9 = values.get(x2["key"])
+                if x9 is not None:
+                    x8 = x9["kind"]
+                else:
+                    x8 = None
+                if (("" if x8 is None else x8) == "strings"):
+                    x11 = values.get(x2["key"])
+                    if x11 is not None:
+                        x10 = x11["strings"]
+                    else:
+                        x10 = None
+                    x12 = _bc_len(([] if x10 is None else x10))
+                    x13 = (x12 > 0)
+                else:
+                    x13 = False
+                x16 = x13
+            else:
+                x15 = values.get(x2["key"])
+                if x15 is not None:
+                    x14 = x15["kind"]
+                else:
+                    x14 = None
+                x16 = (("" if x14 is None else x14) != "")
+            x17 = x16
+        if x17:
+            x18 = []
+            for x19 in x2["fileReads"]:
+                x21 = values.get(x2["key"])
+                if x21 is not None:
+                    x20 = x21["string"]
+                else:
+                    x20 = None
+                x18.append({"description": x19["description"], "kind": x19["kind"], "option": x19["option"], "path": x20, "source": x19["source"], "target": x19["target"]})
+            x22 = []
+            for x23 in x2["fileWrites"]:
+                x25 = values.get(x2["key"])
+                if x25 is not None:
+                    x24 = x25["string"]
+                else:
+                    x24 = None
+                x22.append({"description": x23["description"], "destructive": x23["destructive"], "idempotencyKey": x23["idempotencyKey"], "idempotent": x23["idempotent"], "idempotentNote": x23["idempotentNote"], "kind": x23["kind"], "mode": x23["mode"], "option": x23["option"], "overwrite": x23["overwrite"], "path": x24, "source": x23["source"], "target": x23["target"]})
+            x1.append({"effects": x2["effects"], "fileReads": x18, "fileWrites": x22})
+    t_n0 = x1
+    produced_n0 = True
+    # expr 'n1'
+    if produced_n0:
+        x26 = {"confirmation": False, "executionMode": "", "network": [], "reads": [], "riskLevel": "low", "riskRank": 0, "sideEffects": [], "writes": []}
+        for x27 in t_n0:
+            if x27["effects"]["network"]:
+                x28 = _bc_len(x27["fileWrites"])
+                if (x28 > 0):
+                    x30 = True
+                else:
+                    x29 = _bc_len(x27["effects"]["writes"])
+                    x30 = (x29 > 0)
+                x31 = (not _bc_includes(((x26["sideEffects"] + ["file_write"]) if (x30 and (not _bc_includes(x26["sideEffects"], "file_write"))) else x26["sideEffects"]), "network"))
+            else:
+                x31 = False
+            if x31:
+                x32 = _bc_len(x27["fileWrites"])
+                if (x32 > 0):
+                    x34 = True
+                else:
+                    x33 = _bc_len(x27["effects"]["writes"])
+                    x34 = (x33 > 0)
+                x38 = (((x26["sideEffects"] + ["file_write"]) if (x34 and (not _bc_includes(x26["sideEffects"], "file_write"))) else x26["sideEffects"]) + ["network"])
+            else:
+                x35 = _bc_len(x27["fileWrites"])
+                if (x35 > 0):
+                    x37 = True
+                else:
+                    x36 = _bc_len(x27["effects"]["writes"])
+                    x37 = (x36 > 0)
+                x38 = ((x26["sideEffects"] + ["file_write"]) if (x37 and (not _bc_includes(x26["sideEffects"], "file_write"))) else x26["sideEffects"])
+            x26 = {"confirmation": (x26["confirmation"] or x27["effects"]["confirmation"]), "executionMode": (x26["executionMode"] if (x26["executionMode"] != "") else x27["effects"]["executionMode"]), "network": (x26["network"] + x27["effects"]["networkEffects"]), "reads": (x26["reads"] + x27["fileReads"] + x27["effects"]["reads"]), "riskLevel": (x27["effects"]["riskLevel"] if (x27["effects"]["riskRank"] > x26["riskRank"]) else x26["riskLevel"]), "riskRank": (x27["effects"]["riskRank"] if (x27["effects"]["riskRank"] > x26["riskRank"]) else x26["riskRank"]), "sideEffects": x38, "writes": (x26["writes"] + x27["fileWrites"] + x27["effects"]["writes"])}
+        t_n1 = x26
+        produced_n1 = True
+    # map 'n2' (pure expression)
+    if produced_n1:
+        over_n2 = t_n1["writes"]
+        col_n2 = []
+        for e_n2 in over_n2:
+            if (not ((e_n2["kind"] == "semantic") and (not (False if e_n2["idempotent"] is None else e_n2["idempotent"])))):
+                continue
+            col_n2.append(e_n2)
+        t_n2 = col_n2
+        produced_n2 = True
+    # map 'n3' (pure expression)
+    if produced_n1:
+        over_n3 = t_n1["network"]
+        col_n3 = []
+        for e_n3 in over_n3:
+            if (not (not (False if e_n3["idempotent"] is None else e_n3["idempotent"]))):
+                continue
+            col_n3.append(e_n3)
+        t_n3 = col_n3
+        produced_n3 = True
+    x39 = []
+    for x40 in def_["options"]:
+        if x40["isBoolean"]:
+            x42 = values.get(x40["key"])
+            if x42 is not None:
+                x41 = x42["kind"]
+            else:
+                x41 = None
+            if (("" if x41 is None else x41) == "bool"):
+                x44 = values.get(x40["key"])
+                if x44 is not None:
+                    x43 = x44["bool"]
+                else:
+                    x43 = None
+                x45 = (False if x43 is None else x43)
+            else:
+                x45 = False
+            x55 = x45
+        else:
+            if x40["repeatable"]:
+                x47 = values.get(x40["key"])
+                if x47 is not None:
+                    x46 = x47["kind"]
+                else:
+                    x46 = None
+                if (("" if x46 is None else x46) == "strings"):
+                    x49 = values.get(x40["key"])
+                    if x49 is not None:
+                        x48 = x49["strings"]
+                    else:
+                        x48 = None
+                    x50 = _bc_len(([] if x48 is None else x48))
+                    x51 = (x50 > 0)
+                else:
+                    x51 = False
+                x54 = x51
+            else:
+                x53 = values.get(x40["key"])
+                if x53 is not None:
+                    x52 = x53["kind"]
+                else:
+                    x52 = None
+                x54 = (("" if x52 is None else x52) != "")
+            x55 = x54
+        if x55:
+            x39.append(x40["name"])
+    x56 = _bc_len(t_n2)
+    if (x56 <= 0):
+        x57 = _bc_len(t_n3)
+        x58 = (x57 <= 0)
+    else:
+        x58 = False
+    return {"activeOptions": x39, "command": commandId, "policy": {"executionMode": t_n1["executionMode"], "idempotent": x58, "network": t_n1["network"], "reads": t_n1["reads"], "requiresConfirmation": t_n1["confirmation"], "requiresSecrets": def_["secrets"], "riskLevel": t_n1["riskLevel"], "sideEffects": t_n1["sideEffects"], "writes": t_n1["writes"]}}
+
+
+def resolve_exit(exits, formatOption, outcome):
+    t_n0 = None
+    produced_n0 = False
+    t_n1 = None
+    produced_n1 = False
+    # map 'n0' (pure expression)
+    over_n0 = exits
+    col_n0 = []
+    for e_n0 in over_n0:
+        if (not ((e_n0["code"] == outcome["exitCode"]) and e_n0["stdout"])):
+            continue
+        col_n0.append(e_n0)
+    t_n0 = col_n0
+    produced_n0 = True
+    # map 'n1' (pure expression)
+    over_n1 = exits
+    col_n1 = []
+    for e_n1 in over_n1:
+        if (not ((e_n1["code"] == outcome["exitCode"]) and e_n1["stderr"])):
+            continue
+        col_n1.append(e_n1)
+    t_n1 = col_n1
+    produced_n1 = True
+    if (outcome["errorCode"] == ""):
+        x1 = _bc_len(t_n0)
+        x2 = (x1 > 0)
+    else:
+        x2 = False
+    if (outcome["errorCode"] != ""):
+        x6 = "stderr"
+    else:
+        x3 = _bc_len(t_n0)
+        if (x3 > 0):
+            x5 = "stdout"
+        else:
+            x4 = _bc_len(t_n1)
+            x5 = ("stderr" if (x4 > 0) else "none")
+        x6 = x5
+    return {"exitCode": outcome["exitCode"], "format": ("yaml" if (x2 and (formatOption != "json")) else "json"), "stream": x6}
+
+
 # The components on the native path (declaration order) — each a 1:1 entry <name>(<positional params>).
-COMPONENT_NAMES_NATIVE = ("suggestSimilar",)
+COMPONENT_NAMES_NATIVE = ("suggestSimilar", "checkChoices", "extractDocument", "derivePolicy", "introspect", "resolveExit")

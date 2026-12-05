@@ -16,14 +16,14 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, conformResultToOutType } from "./bc-runtime/runtime.js";
-import type { AsyncHandlers, Handlers, Scope, Value } from "./bc-runtime/runtime.js";
+import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, conformResultToOutType, runPlan, runPlanAsync, unproducedValue } from "./bc-runtime/runtime.js";
+import type { AsyncExec, AsyncHandlers, Exec, ExecOutcome, Handlers, OpSpec, PortableType, Scope, Value } from "./bc-runtime/runtime.js";
 
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 } as const;
 
 /** Component names exposed by bind(), in IR declaration order. */
-export const COMPONENT_NAMES: readonly string[] = ["suggestSimilar"];
+export const COMPONENT_NAMES: readonly string[] = ["suggestSimilar", "checkChoices", "extractDocument", "derivePolicy", "introspect", "resolveExit"];
 
 // ── load-time fail-closed checks (#208 prepared-artifact discipline, checked ONCE).
 // IR-independent checks only (spec-version envelope pin) — no embedded IR to self-check. ──
@@ -136,6 +136,522 @@ async function run_suggestSimilar_async(input: Scope): Promise<Value> {
   return cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n4"], scope)), cgp.numberLit(1)), () => cgp.concat(["\n(Did you mean one of ", cgp.join(cgp.ref(["n4"], scope), ", "), "?)"]), () => cgp.cond(() => cgp.eq(cgp.len(cgp.ref(["n4"], scope)), cgp.numberLit(1)), () => cgp.concat(["\n(Did you mean ", cgp.coalesce(() => cgp.at(cgp.ref(["n4"], scope), cgp.numberLit(0)), () => ""), "?)"]), () => ""));
 }
 
+function run_checkChoices(input: Scope): Value {
+  const scope: Scope = input;
+  return cgp.fold("", cgp.ref(["checks"], scope), (__fa0, __fe0) => cgp.cond(() => cgp.ne(cgp.ref(["$a0"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), ""), () => cgp.ref(["$a0"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), () => cgp.cond(() => cgp.gt(cgp.len(cgp.fold(cgp.arr([]), cgp.ref(["$e0","given"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.cond(() => cgp.not(cgp.includes(cgp.ref(["$e0","choices"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), cgp.ref(["$e1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }))), () => cgp.arrConcat([cgp.ref(["$a1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), cgp.arr([cgp.ref(["$e1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })])]), () => cgp.ref(["$a1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })))), cgp.numberLit(0)), () => cgp.concat(["error: option '", cgp.ref(["$e0","flags"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), "' argument '", cgp.coalesce(() => cgp.at(cgp.fold(cgp.arr([]), cgp.ref(["$e0","given"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.cond(() => cgp.not(cgp.includes(cgp.ref(["$e0","choices"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 }), cgp.ref(["$e2"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 }))), () => cgp.arrConcat([cgp.ref(["$a2"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 }), cgp.arr([cgp.ref(["$e2"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })])]), () => cgp.ref(["$a2"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 }))), cgp.numberLit(0)), () => ""), "' is invalid. Allowed choices are ", cgp.join(cgp.ref(["$e0","choices"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), ", "), "."]), () => "")));
+}
+
+async function run_checkChoices_async(input: Scope): Promise<Value> {
+  const scope: Scope = input;
+  return cgp.fold("", cgp.ref(["checks"], scope), (__fa0, __fe0) => cgp.cond(() => cgp.ne(cgp.ref(["$a0"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), ""), () => cgp.ref(["$a0"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), () => cgp.cond(() => cgp.gt(cgp.len(cgp.fold(cgp.arr([]), cgp.ref(["$e0","given"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.cond(() => cgp.not(cgp.includes(cgp.ref(["$e0","choices"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), cgp.ref(["$e1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }))), () => cgp.arrConcat([cgp.ref(["$a1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), cgp.arr([cgp.ref(["$e1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })])]), () => cgp.ref(["$a1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })))), cgp.numberLit(0)), () => cgp.concat(["error: option '", cgp.ref(["$e0","flags"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), "' argument '", cgp.coalesce(() => cgp.at(cgp.fold(cgp.arr([]), cgp.ref(["$e0","given"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.cond(() => cgp.not(cgp.includes(cgp.ref(["$e0","choices"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 }), cgp.ref(["$e2"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 }))), () => cgp.arrConcat([cgp.ref(["$a2"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 }), cgp.arr([cgp.ref(["$e2"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })])]), () => cgp.ref(["$a2"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 }))), cgp.numberLit(0)), () => ""), "' is invalid. Allowed choices are ", cgp.join(cgp.ref(["$e0","choices"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), ", "), "."]), () => "")));
+}
+
+function run_extractDocument(input: Scope): Value {
+  const scope: Scope = input;
+  // ── op 'n0' (expr) ──
+  const r_n0: Value = conformResultToOutType("n0", cgp.fold(cgp.arr([]), cgp.ref(["spec","sets"], scope), (__fa0, __fe0) => cgp.cond(() => cgp.gt(cgp.len(cgp.fold(cgp.arr([]), cgp.ref(["$e0","commands"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.cond(() => cgp.fold(false, cgp.ref(["ids"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), (__fa2, __fe2) => cgp.or(() => cgp.or(() => cgp.or(() => cgp.eq(cgp.ref(["$e2"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 }), cgp.ref(["$e1","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 })), () => cgp.eq(cgp.ref(["$e2"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 }), cgp.concat([cgp.ref(["$e0","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 }), ".", cgp.ref(["$e1","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 })]))), () => cgp.startsWith(cgp.ref(["$e1","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 }), cgp.concat([cgp.ref(["$e2"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 }), "."]))), () => cgp.ref(["$a2"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 }))), () => cgp.arrConcat([cgp.ref(["$a1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), cgp.arr([cgp.ref(["$e1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })])]), () => cgp.ref(["$a1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })))), cgp.numberLit(0)), () => cgp.arrConcat([cgp.ref(["$a0"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), cgp.arr([cgp.concat([cgp.ref(["$e0","key"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), "{\n", cgp.join(cgp.arrConcat([cgp.ref(["$e0","before"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), cgp.arr([cgp.concat(["      \"commands\": {\n", cgp.join(cgp.fold(cgp.arr([]), cgp.fold(cgp.arr([]), cgp.ref(["$e0","commands"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), (__fa2, __fe2) => cgp.cond(() => cgp.fold(false, cgp.ref(["ids"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }), (__fa3, __fe3) => cgp.or(() => cgp.or(() => cgp.or(() => cgp.eq(cgp.ref(["$e4"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 }), cgp.ref(["$e3","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 })), () => cgp.eq(cgp.ref(["$e4"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 }), cgp.concat([cgp.ref(["$e0","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 }), ".", cgp.ref(["$e3","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 })]))), () => cgp.startsWith(cgp.ref(["$e3","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 }), cgp.concat([cgp.ref(["$e4"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 }), "."]))), () => cgp.ref(["$a4"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 }))), () => cgp.arrConcat([cgp.ref(["$a3"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }), cgp.arr([cgp.ref(["$e3"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 })])]), () => cgp.ref(["$a3"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }))), (__fa1, __fe1) => cgp.arrConcat([cgp.ref(["$a5"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a5": __fa1, "$e5": __fe1 }), cgp.arr([cgp.ref(["$e5","text"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a5": __fa1, "$e5": __fe1 })])])), ",\n"), "\n      }"])]), cgp.ref(["$e0","after"], { ...scope, "$a0": __fa0, "$e0": __fe0 })]), ",\n"), "\n    }"])])]), () => cgp.ref(["$a0"], { ...scope, "$a0": __fa0, "$e0": __fe0 }))), {"arr":"string"}, false);
+  scope["n0"] = r_n0;
+  return cgp.obj([["exitCode", () => cgp.cond(() => cgp.and(() => cgp.eq(cgp.len(cgp.ref(["ids"], scope)), cgp.numberLit(0)), () => cgp.not(cgp.ref(["all"], scope))), () => cgp.numberLit(2), () => cgp.numberLit(0))], ["stderr", () => cgp.cond(() => cgp.and(() => cgp.eq(cgp.len(cgp.ref(["ids"], scope)), cgp.numberLit(0)), () => cgp.not(cgp.ref(["all"], scope))), () => "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n", () => "")], ["stdout", () => cgp.cond(() => cgp.and(() => cgp.eq(cgp.len(cgp.ref(["ids"], scope)), cgp.numberLit(0)), () => cgp.not(cgp.ref(["all"], scope))), () => "", () => cgp.cond(() => cgp.or(() => cgp.ref(["all"], scope), () => cgp.eq(cgp.len(cgp.ref(["ids"], scope)), cgp.numberLit(0))), () => cgp.cond(() => cgp.eq(cgp.ref(["format"], scope), "json"), () => cgp.cond(() => cgp.ref(["includeMeta"], scope), () => cgp.ref(["spec","jsonWithMeta"], scope), () => cgp.ref(["spec","jsonWithoutMeta"], scope)), () => cgp.cond(() => cgp.ref(["includeMeta"], scope), () => cgp.ref(["spec","yamlWithMeta"], scope), () => cgp.ref(["spec","yamlWithoutMeta"], scope))), () => cgp.concat([cgp.ref(["spec","filterHead"], scope), cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n0"], scope)), cgp.numberLit(0)), () => cgp.concat(["{\n", cgp.join(cgp.ref(["n0"], scope), ",\n"), "\n  }"]), () => "{}"), cgp.ref(["spec","filterTail"], scope)])))]]);
+}
+
+async function run_extractDocument_async(input: Scope): Promise<Value> {
+  const scope: Scope = input;
+  // ── op 'n0' (expr) ──
+  const r_n0: Value = conformResultToOutType("n0", cgp.fold(cgp.arr([]), cgp.ref(["spec","sets"], scope), (__fa0, __fe0) => cgp.cond(() => cgp.gt(cgp.len(cgp.fold(cgp.arr([]), cgp.ref(["$e0","commands"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.cond(() => cgp.fold(false, cgp.ref(["ids"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), (__fa2, __fe2) => cgp.or(() => cgp.or(() => cgp.or(() => cgp.eq(cgp.ref(["$e2"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 }), cgp.ref(["$e1","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 })), () => cgp.eq(cgp.ref(["$e2"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 }), cgp.concat([cgp.ref(["$e0","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 }), ".", cgp.ref(["$e1","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 })]))), () => cgp.startsWith(cgp.ref(["$e1","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 }), cgp.concat([cgp.ref(["$e2"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 }), "."]))), () => cgp.ref(["$a2"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }, "$a2": __fa2, "$e2": __fe2 }))), () => cgp.arrConcat([cgp.ref(["$a1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), cgp.arr([cgp.ref(["$e1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })])]), () => cgp.ref(["$a1"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })))), cgp.numberLit(0)), () => cgp.arrConcat([cgp.ref(["$a0"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), cgp.arr([cgp.concat([cgp.ref(["$e0","key"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), "{\n", cgp.join(cgp.arrConcat([cgp.ref(["$e0","before"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), cgp.arr([cgp.concat(["      \"commands\": {\n", cgp.join(cgp.fold(cgp.arr([]), cgp.fold(cgp.arr([]), cgp.ref(["$e0","commands"], { ...scope, "$a0": __fa0, "$e0": __fe0 }), (__fa2, __fe2) => cgp.cond(() => cgp.fold(false, cgp.ref(["ids"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }), (__fa3, __fe3) => cgp.or(() => cgp.or(() => cgp.or(() => cgp.eq(cgp.ref(["$e4"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 }), cgp.ref(["$e3","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 })), () => cgp.eq(cgp.ref(["$e4"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 }), cgp.concat([cgp.ref(["$e0","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 }), ".", cgp.ref(["$e3","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 })]))), () => cgp.startsWith(cgp.ref(["$e3","id"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 }), cgp.concat([cgp.ref(["$e4"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 }), "."]))), () => cgp.ref(["$a4"], { ...{ ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }, "$a4": __fa3, "$e4": __fe3 }))), () => cgp.arrConcat([cgp.ref(["$a3"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }), cgp.arr([cgp.ref(["$e3"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 })])]), () => cgp.ref(["$a3"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a3": __fa2, "$e3": __fe2 }))), (__fa1, __fe1) => cgp.arrConcat([cgp.ref(["$a5"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a5": __fa1, "$e5": __fe1 }), cgp.arr([cgp.ref(["$e5","text"], { ...{ ...scope, "$a0": __fa0, "$e0": __fe0 }, "$a5": __fa1, "$e5": __fe1 })])])), ",\n"), "\n      }"])]), cgp.ref(["$e0","after"], { ...scope, "$a0": __fa0, "$e0": __fe0 })]), ",\n"), "\n    }"])])]), () => cgp.ref(["$a0"], { ...scope, "$a0": __fa0, "$e0": __fe0 }))), {"arr":"string"}, false);
+  scope["n0"] = r_n0;
+  return cgp.obj([["exitCode", () => cgp.cond(() => cgp.and(() => cgp.eq(cgp.len(cgp.ref(["ids"], scope)), cgp.numberLit(0)), () => cgp.not(cgp.ref(["all"], scope))), () => cgp.numberLit(2), () => cgp.numberLit(0))], ["stderr", () => cgp.cond(() => cgp.and(() => cgp.eq(cgp.len(cgp.ref(["ids"], scope)), cgp.numberLit(0)), () => cgp.not(cgp.ref(["all"], scope))), () => "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n", () => "")], ["stdout", () => cgp.cond(() => cgp.and(() => cgp.eq(cgp.len(cgp.ref(["ids"], scope)), cgp.numberLit(0)), () => cgp.not(cgp.ref(["all"], scope))), () => "", () => cgp.cond(() => cgp.or(() => cgp.ref(["all"], scope), () => cgp.eq(cgp.len(cgp.ref(["ids"], scope)), cgp.numberLit(0))), () => cgp.cond(() => cgp.eq(cgp.ref(["format"], scope), "json"), () => cgp.cond(() => cgp.ref(["includeMeta"], scope), () => cgp.ref(["spec","jsonWithMeta"], scope), () => cgp.ref(["spec","jsonWithoutMeta"], scope)), () => cgp.cond(() => cgp.ref(["includeMeta"], scope), () => cgp.ref(["spec","yamlWithMeta"], scope), () => cgp.ref(["spec","yamlWithoutMeta"], scope))), () => cgp.concat([cgp.ref(["spec","filterHead"], scope), cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n0"], scope)), cgp.numberLit(0)), () => cgp.concat(["{\n", cgp.join(cgp.ref(["n0"], scope), ",\n"), "\n  }"]), () => "{}"), cgp.ref(["spec","filterTail"], scope)])))]]);
+}
+
+function run_derivePolicy(input: Scope): Value {
+  const ops: OpSpec[] = [
+    { id: "n0", parent: null },
+    { id: "n1", parent: 0 },
+    { id: "n2", parent: 1 },
+    { id: "n3", parent: 1 },
+  ];
+  const results: Record<string, Value> = {};
+  const scope = (): Scope => ({ ...input, ...results });
+  const outTypes: Record<string, { t: PortableType; m: boolean }> = {
+    "n0": { t: {"arr":{"name":"Source","obj":{"effects":{"name":"EffectsDef","obj":{"confirmation":"bool","executionMode":"string","network":"bool","networkEffects":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}},"fileReads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"fileWrites":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}}}, m: false },
+    "n1": { t: {"name":"Collected","obj":{"confirmation":"bool","executionMode":"string","network":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","sideEffects":{"arr":"string"},"writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}}, m: false },
+    "n2": { t: {"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}, m: true },
+    "n3": { t: {"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}, m: true },
+  };
+  // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
+  const execs: Record<string, () => ExecOutcome> = {
+    "n0": (): ExecOutcome => {
+      return { ok: cgp.fold(cgp.arr([cgp.obj([["effects", () => cgp.ref(["def","effects"], scope())], ["fileReads", () => cgp.arr([])], ["fileWrites", () => cgp.arr([])]])]), cgp.ref(["def","options"], scope()), (__fa0, __fe0) => cgp.cond(() => cgp.cond(() => cgp.ref(["$e0","isBoolean"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), () => cgp.and(() => cgp.eq(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "kind"), () => ""), "bool"), () => cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "bool"), () => false)), () => cgp.cond(() => cgp.ref(["$e0","repeatable"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), () => cgp.and(() => cgp.eq(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "kind"), () => ""), "strings"), () => cgp.gt(cgp.len(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "strings"), () => cgp.arr([]))), cgp.numberLit(0))), () => cgp.ne(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "kind"), () => ""), ""))), () => cgp.arrConcat([cgp.ref(["$a0"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.arr([cgp.obj([["effects", () => cgp.ref(["$e0","effects"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })], ["fileReads", () => cgp.fold(cgp.arr([]), cgp.ref(["$e0","fileReads"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.arrConcat([cgp.ref(["$a1"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), cgp.arr([cgp.obj([["description", () => cgp.ref(["$e1","description"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })], ["kind", () => cgp.ref(["$e1","kind"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })], ["option", () => cgp.ref(["$e1","option"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })], ["path", () => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), cgp.ref(["$e0","key"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })), "string")], ["source", () => cgp.ref(["$e1","source"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })], ["target", () => cgp.ref(["$e1","target"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })]])])]))], ["fileWrites", () => cgp.fold(cgp.arr([]), cgp.ref(["$e0","fileWrites"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.arrConcat([cgp.ref(["$a2"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 }), cgp.arr([cgp.obj([["description", () => cgp.ref(["$e2","description"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["destructive", () => cgp.ref(["$e2","destructive"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["idempotencyKey", () => cgp.ref(["$e2","idempotencyKey"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["idempotent", () => cgp.ref(["$e2","idempotent"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["idempotentNote", () => cgp.ref(["$e2","idempotentNote"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["kind", () => cgp.ref(["$e2","kind"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["mode", () => cgp.ref(["$e2","mode"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["option", () => cgp.ref(["$e2","option"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["overwrite", () => cgp.ref(["$e2","overwrite"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["path", () => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 }), cgp.ref(["$e0","key"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })), "string")], ["source", () => cgp.ref(["$e2","source"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["target", () => cgp.ref(["$e2","target"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })]])])]))]])])]), () => cgp.ref(["$a0"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }))) };
+    },
+    "n1": (): ExecOutcome => {
+      return { ok: cgp.fold(cgp.obj([["confirmation", () => false], ["executionMode", () => ""], ["network", () => cgp.arr([])], ["reads", () => cgp.arr([])], ["riskLevel", () => "low"], ["riskRank", () => cgp.numberLit(0)], ["sideEffects", () => cgp.arr([])], ["writes", () => cgp.arr([])]]), cgp.ref(["n0"], scope()), (__fa0, __fe0) => cgp.obj([["confirmation", () => cgp.or(() => cgp.ref(["$a3","confirmation"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), () => cgp.ref(["$e3","effects","confirmation"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }))], ["executionMode", () => cgp.cond(() => cgp.ne(cgp.ref(["$a3","executionMode"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), ""), () => cgp.ref(["$a3","executionMode"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), () => cgp.ref(["$e3","effects","executionMode"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }))], ["network", () => cgp.arrConcat([cgp.ref(["$a3","network"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.ref(["$e3","effects","networkEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })])], ["reads", () => cgp.arrConcat([cgp.ref(["$a3","reads"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.ref(["$e3","fileReads"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.ref(["$e3","effects","reads"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })])], ["riskLevel", () => cgp.cond(() => cgp.gt(cgp.ref(["$e3","effects","riskRank"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.ref(["$a3","riskRank"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), () => cgp.ref(["$e3","effects","riskLevel"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), () => cgp.ref(["$a3","riskLevel"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }))], ["riskRank", () => cgp.cond(() => cgp.gt(cgp.ref(["$e3","effects","riskRank"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.ref(["$a3","riskRank"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), () => cgp.ref(["$e3","effects","riskRank"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), () => cgp.ref(["$a3","riskRank"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }))], ["sideEffects", () => cgp.cond(() => cgp.and(() => cgp.ref(["$e3","effects","network"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), () => cgp.not(cgp.includes(cgp.cond(() => cgp.and(() => cgp.or(() => cgp.gt(cgp.len(cgp.ref(["$e3","fileWrites"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), cgp.numberLit(0)), () => cgp.gt(cgp.len(cgp.ref(["$e3","effects","writes"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), cgp.numberLit(0))), () => cgp.not(cgp.includes(cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), "file_write"))), () => cgp.arrConcat([cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.arr(["file_write"])]), () => cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), "network"))), () => cgp.arrConcat([cgp.cond(() => cgp.and(() => cgp.or(() => cgp.gt(cgp.len(cgp.ref(["$e3","fileWrites"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), cgp.numberLit(0)), () => cgp.gt(cgp.len(cgp.ref(["$e3","effects","writes"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), cgp.numberLit(0))), () => cgp.not(cgp.includes(cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), "file_write"))), () => cgp.arrConcat([cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.arr(["file_write"])]), () => cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), cgp.arr(["network"])]), () => cgp.cond(() => cgp.and(() => cgp.or(() => cgp.gt(cgp.len(cgp.ref(["$e3","fileWrites"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), cgp.numberLit(0)), () => cgp.gt(cgp.len(cgp.ref(["$e3","effects","writes"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), cgp.numberLit(0))), () => cgp.not(cgp.includes(cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), "file_write"))), () => cgp.arrConcat([cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.arr(["file_write"])]), () => cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })))], ["writes", () => cgp.arrConcat([cgp.ref(["$a3","writes"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.ref(["$e3","fileWrites"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.ref(["$e3","effects","writes"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })])]])) };
+    },
+    "n2": (): ExecOutcome => {
+      {
+        const over = cgp.ref(["n1","writes"], scope());
+        if (!Array.isArray(over)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n2': 'over' did not evaluate to an array`);
+        const keptIdx: number[] = [];
+        const collected: Value[] = [];
+        for (let mi = 0; mi < (over as Value[]).length; mi++) {
+          const el = (over as Value[])[mi];
+          const mscope = (): Scope => ({ ...scope(), ["$e4"]: el });
+          void mscope;
+          if (cgp.cond(() => cgp.and(() => cgp.eq(cgp.ref(["$e4","kind"], mscope()), "semantic"), () => cgp.eq(cgp.coalesce(() => cgp.ref(["$e4","idempotent"], mscope()), () => false), false)), () => true, () => false) !== true) continue;
+          collected.push(cgp.ref(["$e4"], mscope()));
+        }
+        return { ok: collected };
+      }
+    },
+    "n3": (): ExecOutcome => {
+      {
+        const over = cgp.ref(["n1","network"], scope());
+        if (!Array.isArray(over)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n3': 'over' did not evaluate to an array`);
+        const keptIdx: number[] = [];
+        const collected: Value[] = [];
+        for (let mi = 0; mi < (over as Value[]).length; mi++) {
+          const el = (over as Value[])[mi];
+          const mscope = (): Scope => ({ ...scope(), ["$e5"]: el });
+          void mscope;
+          if (cgp.cond(() => cgp.eq(cgp.coalesce(() => cgp.ref(["$e5","idempotent"], mscope()), () => false), false), () => true, () => false) !== true) continue;
+          collected.push(cgp.ref(["$e5"], mscope()));
+        }
+        return { ok: collected };
+      }
+    },
+  };
+  const exec: Exec = (op) => {
+    const f = execs[op.id];
+    if (!f) throw new BehaviorFailure("UNKNOWN_NODE_KIND", `op '${op.id}' has no generated exec arm (fail-closed)`);
+    const outcome = f();
+    if ("ok" in outcome) {
+      const ot = outTypes[op.id];
+      results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m);
+    }
+    return outcome;
+  };
+  // skip の時点で未生成値を束縛する（run_behavior の bindUnproduced と同一 — 親以外の依存も output も読む）。
+  runPlan({
+    "concurrency": 16,
+    "groups": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ]
+  }, ops, exec, (op) => {
+    results[op.id] = unproducedValue(op.relationKind);
+  });
+  return cgp.obj([["executionMode", () => cgp.ref(["n1","executionMode"], scope())], ["idempotent", () => cgp.and(() => cgp.not(cgp.gt(cgp.len(cgp.ref(["n2"], scope())), cgp.numberLit(0))), () => cgp.not(cgp.gt(cgp.len(cgp.ref(["n3"], scope())), cgp.numberLit(0))))], ["network", () => cgp.ref(["n1","network"], scope())], ["reads", () => cgp.ref(["n1","reads"], scope())], ["requiresConfirmation", () => cgp.ref(["n1","confirmation"], scope())], ["requiresSecrets", () => cgp.ref(["def","secrets"], scope())], ["riskLevel", () => cgp.ref(["n1","riskLevel"], scope())], ["sideEffects", () => cgp.ref(["n1","sideEffects"], scope())], ["writes", () => cgp.ref(["n1","writes"], scope())]]);
+}
+
+async function run_derivePolicy_async(input: Scope): Promise<Value> {
+  const ops: OpSpec[] = [
+    { id: "n0", parent: null },
+    { id: "n1", parent: 0 },
+    { id: "n2", parent: 1 },
+    { id: "n3", parent: 1 },
+  ];
+  const results: Record<string, Value> = {};
+  const scope = (): Scope => ({ ...input, ...results });
+  const outTypes: Record<string, { t: PortableType; m: boolean }> = {
+    "n0": { t: {"arr":{"name":"Source","obj":{"effects":{"name":"EffectsDef","obj":{"confirmation":"bool","executionMode":"string","network":"bool","networkEffects":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}},"fileReads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"fileWrites":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}}}, m: false },
+    "n1": { t: {"name":"Collected","obj":{"confirmation":"bool","executionMode":"string","network":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","sideEffects":{"arr":"string"},"writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}}, m: false },
+    "n2": { t: {"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}, m: true },
+    "n3": { t: {"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}, m: true },
+  };
+  // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
+  const execs: Record<string, () => Promise<ExecOutcome>> = {
+    "n0": async (): Promise<ExecOutcome> => {
+      return { ok: cgp.fold(cgp.arr([cgp.obj([["effects", () => cgp.ref(["def","effects"], scope())], ["fileReads", () => cgp.arr([])], ["fileWrites", () => cgp.arr([])]])]), cgp.ref(["def","options"], scope()), (__fa0, __fe0) => cgp.cond(() => cgp.cond(() => cgp.ref(["$e0","isBoolean"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), () => cgp.and(() => cgp.eq(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "kind"), () => ""), "bool"), () => cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "bool"), () => false)), () => cgp.cond(() => cgp.ref(["$e0","repeatable"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), () => cgp.and(() => cgp.eq(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "kind"), () => ""), "strings"), () => cgp.gt(cgp.len(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "strings"), () => cgp.arr([]))), cgp.numberLit(0))), () => cgp.ne(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "kind"), () => ""), ""))), () => cgp.arrConcat([cgp.ref(["$a0"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.arr([cgp.obj([["effects", () => cgp.ref(["$e0","effects"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })], ["fileReads", () => cgp.fold(cgp.arr([]), cgp.ref(["$e0","fileReads"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.arrConcat([cgp.ref(["$a1"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), cgp.arr([cgp.obj([["description", () => cgp.ref(["$e1","description"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })], ["kind", () => cgp.ref(["$e1","kind"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })], ["option", () => cgp.ref(["$e1","option"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })], ["path", () => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 }), cgp.ref(["$e0","key"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })), "string")], ["source", () => cgp.ref(["$e1","source"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })], ["target", () => cgp.ref(["$e1","target"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a1": __fa1, "$e1": __fe1 })]])])]))], ["fileWrites", () => cgp.fold(cgp.arr([]), cgp.ref(["$e0","fileWrites"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), (__fa1, __fe1) => cgp.arrConcat([cgp.ref(["$a2"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 }), cgp.arr([cgp.obj([["description", () => cgp.ref(["$e2","description"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["destructive", () => cgp.ref(["$e2","destructive"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["idempotencyKey", () => cgp.ref(["$e2","idempotencyKey"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["idempotent", () => cgp.ref(["$e2","idempotent"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["idempotentNote", () => cgp.ref(["$e2","idempotentNote"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["kind", () => cgp.ref(["$e2","kind"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["mode", () => cgp.ref(["$e2","mode"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["option", () => cgp.ref(["$e2","option"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["overwrite", () => cgp.ref(["$e2","overwrite"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["path", () => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 }), cgp.ref(["$e0","key"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })), "string")], ["source", () => cgp.ref(["$e2","source"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["target", () => cgp.ref(["$e2","target"], { ...{ ...scope(), "$a0": __fa0, "$e0": __fe0 }, "$a2": __fa1, "$e2": __fe1 })]])])]))]])])]), () => cgp.ref(["$a0"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }))) };
+    },
+    "n1": async (): Promise<ExecOutcome> => {
+      return { ok: cgp.fold(cgp.obj([["confirmation", () => false], ["executionMode", () => ""], ["network", () => cgp.arr([])], ["reads", () => cgp.arr([])], ["riskLevel", () => "low"], ["riskRank", () => cgp.numberLit(0)], ["sideEffects", () => cgp.arr([])], ["writes", () => cgp.arr([])]]), cgp.ref(["n0"], scope()), (__fa0, __fe0) => cgp.obj([["confirmation", () => cgp.or(() => cgp.ref(["$a3","confirmation"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), () => cgp.ref(["$e3","effects","confirmation"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }))], ["executionMode", () => cgp.cond(() => cgp.ne(cgp.ref(["$a3","executionMode"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), ""), () => cgp.ref(["$a3","executionMode"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), () => cgp.ref(["$e3","effects","executionMode"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }))], ["network", () => cgp.arrConcat([cgp.ref(["$a3","network"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.ref(["$e3","effects","networkEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })])], ["reads", () => cgp.arrConcat([cgp.ref(["$a3","reads"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.ref(["$e3","fileReads"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.ref(["$e3","effects","reads"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })])], ["riskLevel", () => cgp.cond(() => cgp.gt(cgp.ref(["$e3","effects","riskRank"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.ref(["$a3","riskRank"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), () => cgp.ref(["$e3","effects","riskLevel"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), () => cgp.ref(["$a3","riskLevel"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }))], ["riskRank", () => cgp.cond(() => cgp.gt(cgp.ref(["$e3","effects","riskRank"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.ref(["$a3","riskRank"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), () => cgp.ref(["$e3","effects","riskRank"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), () => cgp.ref(["$a3","riskRank"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }))], ["sideEffects", () => cgp.cond(() => cgp.and(() => cgp.ref(["$e3","effects","network"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), () => cgp.not(cgp.includes(cgp.cond(() => cgp.and(() => cgp.or(() => cgp.gt(cgp.len(cgp.ref(["$e3","fileWrites"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), cgp.numberLit(0)), () => cgp.gt(cgp.len(cgp.ref(["$e3","effects","writes"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), cgp.numberLit(0))), () => cgp.not(cgp.includes(cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), "file_write"))), () => cgp.arrConcat([cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.arr(["file_write"])]), () => cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), "network"))), () => cgp.arrConcat([cgp.cond(() => cgp.and(() => cgp.or(() => cgp.gt(cgp.len(cgp.ref(["$e3","fileWrites"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), cgp.numberLit(0)), () => cgp.gt(cgp.len(cgp.ref(["$e3","effects","writes"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), cgp.numberLit(0))), () => cgp.not(cgp.includes(cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), "file_write"))), () => cgp.arrConcat([cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.arr(["file_write"])]), () => cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), cgp.arr(["network"])]), () => cgp.cond(() => cgp.and(() => cgp.or(() => cgp.gt(cgp.len(cgp.ref(["$e3","fileWrites"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), cgp.numberLit(0)), () => cgp.gt(cgp.len(cgp.ref(["$e3","effects","writes"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })), cgp.numberLit(0))), () => cgp.not(cgp.includes(cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), "file_write"))), () => cgp.arrConcat([cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.arr(["file_write"])]), () => cgp.ref(["$a3","sideEffects"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })))], ["writes", () => cgp.arrConcat([cgp.ref(["$a3","writes"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.ref(["$e3","fileWrites"], { ...scope(), "$a3": __fa0, "$e3": __fe0 }), cgp.ref(["$e3","effects","writes"], { ...scope(), "$a3": __fa0, "$e3": __fe0 })])]])) };
+    },
+    "n2": async (): Promise<ExecOutcome> => {
+      {
+        const over = cgp.ref(["n1","writes"], scope());
+        if (!Array.isArray(over)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n2': 'over' did not evaluate to an array`);
+        const keptIdx: number[] = [];
+        const collected: Value[] = [];
+        for (let mi = 0; mi < (over as Value[]).length; mi++) {
+          const el = (over as Value[])[mi];
+          const mscope = (): Scope => ({ ...scope(), ["$e4"]: el });
+          void mscope;
+          if (cgp.cond(() => cgp.and(() => cgp.eq(cgp.ref(["$e4","kind"], mscope()), "semantic"), () => cgp.eq(cgp.coalesce(() => cgp.ref(["$e4","idempotent"], mscope()), () => false), false)), () => true, () => false) !== true) continue;
+          collected.push(cgp.ref(["$e4"], mscope()));
+        }
+        return { ok: collected };
+      }
+    },
+    "n3": async (): Promise<ExecOutcome> => {
+      {
+        const over = cgp.ref(["n1","network"], scope());
+        if (!Array.isArray(over)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n3': 'over' did not evaluate to an array`);
+        const keptIdx: number[] = [];
+        const collected: Value[] = [];
+        for (let mi = 0; mi < (over as Value[]).length; mi++) {
+          const el = (over as Value[])[mi];
+          const mscope = (): Scope => ({ ...scope(), ["$e5"]: el });
+          void mscope;
+          if (cgp.cond(() => cgp.eq(cgp.coalesce(() => cgp.ref(["$e5","idempotent"], mscope()), () => false), false), () => true, () => false) !== true) continue;
+          collected.push(cgp.ref(["$e5"], mscope()));
+        }
+        return { ok: collected };
+      }
+    },
+  };
+  const exec: AsyncExec = async (op) => {
+    const f = execs[op.id];
+    if (!f) throw new BehaviorFailure("UNKNOWN_NODE_KIND", `op '${op.id}' has no generated exec arm (fail-closed)`);
+    const outcome = await f();
+    if ("ok" in outcome) {
+      const ot = outTypes[op.id];
+      results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m);
+    }
+    return outcome;
+  };
+  // skip の時点で未生成値を束縛する（run_behavior の bindUnproduced と同一 — 親以外の依存も output も読む）。
+  await runPlanAsync({
+    "concurrency": 16,
+    "groups": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ]
+  }, ops, exec, (op) => {
+    results[op.id] = unproducedValue(op.relationKind);
+  });
+  return cgp.obj([["executionMode", () => cgp.ref(["n1","executionMode"], scope())], ["idempotent", () => cgp.and(() => cgp.not(cgp.gt(cgp.len(cgp.ref(["n2"], scope())), cgp.numberLit(0))), () => cgp.not(cgp.gt(cgp.len(cgp.ref(["n3"], scope())), cgp.numberLit(0))))], ["network", () => cgp.ref(["n1","network"], scope())], ["reads", () => cgp.ref(["n1","reads"], scope())], ["requiresConfirmation", () => cgp.ref(["n1","confirmation"], scope())], ["requiresSecrets", () => cgp.ref(["def","secrets"], scope())], ["riskLevel", () => cgp.ref(["n1","riskLevel"], scope())], ["sideEffects", () => cgp.ref(["n1","sideEffects"], scope())], ["writes", () => cgp.ref(["n1","writes"], scope())]]);
+}
+
+function run_introspect(input: Scope): Value {
+  const ops: OpSpec[] = [
+    { id: "n0", parent: null },
+    { id: "n1", parent: 0 },
+    { id: "n2", parent: 1 },
+    { id: "n3", parent: 1 },
+  ];
+  const results: Record<string, Value> = {};
+  const scope = (): Scope => ({ ...input, ...results });
+  const outTypes: Record<string, { t: PortableType; m: boolean }> = {
+    "n0": { t: {"arr":{"name":"Source","obj":{"effects":{"name":"EffectsDef","obj":{"confirmation":"bool","executionMode":"string","network":"bool","networkEffects":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}},"fileReads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"fileWrites":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}}}, m: false },
+    "n1": { t: {"name":"Collected","obj":{"confirmation":"bool","executionMode":"string","network":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","sideEffects":{"arr":"string"},"writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}}, m: false },
+    "n2": { t: {"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}, m: true },
+    "n3": { t: {"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}, m: true },
+  };
+  // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
+  const execs: Record<string, () => ExecOutcome> = {
+    "n0": (): ExecOutcome => {
+      return { ok: cgp.fold(cgp.arr([cgp.obj([["effects", () => cgp.ref(["def","effects"], scope())], ["fileReads", () => cgp.arr([])], ["fileWrites", () => cgp.arr([])]])]), cgp.ref(["def","options"], scope()), (__fa0, __fe0) => cgp.cond(() => cgp.cond(() => cgp.ref(["$e1","isBoolean"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), () => cgp.and(() => cgp.eq(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), cgp.ref(["$e1","key"], { ...scope(), "$a1": __fa0, "$e1": __fe0 })), "kind"), () => ""), "bool"), () => cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), cgp.ref(["$e1","key"], { ...scope(), "$a1": __fa0, "$e1": __fe0 })), "bool"), () => false)), () => cgp.cond(() => cgp.ref(["$e1","repeatable"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), () => cgp.and(() => cgp.eq(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), cgp.ref(["$e1","key"], { ...scope(), "$a1": __fa0, "$e1": __fe0 })), "kind"), () => ""), "strings"), () => cgp.gt(cgp.len(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), cgp.ref(["$e1","key"], { ...scope(), "$a1": __fa0, "$e1": __fe0 })), "strings"), () => cgp.arr([]))), cgp.numberLit(0))), () => cgp.ne(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), cgp.ref(["$e1","key"], { ...scope(), "$a1": __fa0, "$e1": __fe0 })), "kind"), () => ""), ""))), () => cgp.arrConcat([cgp.ref(["$a1"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), cgp.arr([cgp.obj([["effects", () => cgp.ref(["$e1","effects"], { ...scope(), "$a1": __fa0, "$e1": __fe0 })], ["fileReads", () => cgp.fold(cgp.arr([]), cgp.ref(["$e1","fileReads"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), (__fa1, __fe1) => cgp.arrConcat([cgp.ref(["$a2"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 }), cgp.arr([cgp.obj([["description", () => cgp.ref(["$e2","description"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["kind", () => cgp.ref(["$e2","kind"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["option", () => cgp.ref(["$e2","option"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["path", () => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 }), cgp.ref(["$e1","key"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 })), "string")], ["source", () => cgp.ref(["$e2","source"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["target", () => cgp.ref(["$e2","target"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 })]])])]))], ["fileWrites", () => cgp.fold(cgp.arr([]), cgp.ref(["$e1","fileWrites"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), (__fa1, __fe1) => cgp.arrConcat([cgp.ref(["$a3"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 }), cgp.arr([cgp.obj([["description", () => cgp.ref(["$e3","description"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["destructive", () => cgp.ref(["$e3","destructive"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["idempotencyKey", () => cgp.ref(["$e3","idempotencyKey"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["idempotent", () => cgp.ref(["$e3","idempotent"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["idempotentNote", () => cgp.ref(["$e3","idempotentNote"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["kind", () => cgp.ref(["$e3","kind"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["mode", () => cgp.ref(["$e3","mode"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["option", () => cgp.ref(["$e3","option"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["overwrite", () => cgp.ref(["$e3","overwrite"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["path", () => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 }), cgp.ref(["$e1","key"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })), "string")], ["source", () => cgp.ref(["$e3","source"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["target", () => cgp.ref(["$e3","target"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })]])])]))]])])]), () => cgp.ref(["$a1"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }))) };
+    },
+    "n1": (): ExecOutcome => {
+      return { ok: cgp.fold(cgp.obj([["confirmation", () => false], ["executionMode", () => ""], ["network", () => cgp.arr([])], ["reads", () => cgp.arr([])], ["riskLevel", () => "low"], ["riskRank", () => cgp.numberLit(0)], ["sideEffects", () => cgp.arr([])], ["writes", () => cgp.arr([])]]), cgp.ref(["n0"], scope()), (__fa0, __fe0) => cgp.obj([["confirmation", () => cgp.or(() => cgp.ref(["$a4","confirmation"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), () => cgp.ref(["$e4","effects","confirmation"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }))], ["executionMode", () => cgp.cond(() => cgp.ne(cgp.ref(["$a4","executionMode"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), ""), () => cgp.ref(["$a4","executionMode"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), () => cgp.ref(["$e4","effects","executionMode"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }))], ["network", () => cgp.arrConcat([cgp.ref(["$a4","network"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.ref(["$e4","effects","networkEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })])], ["reads", () => cgp.arrConcat([cgp.ref(["$a4","reads"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.ref(["$e4","fileReads"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.ref(["$e4","effects","reads"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })])], ["riskLevel", () => cgp.cond(() => cgp.gt(cgp.ref(["$e4","effects","riskRank"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.ref(["$a4","riskRank"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), () => cgp.ref(["$e4","effects","riskLevel"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), () => cgp.ref(["$a4","riskLevel"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }))], ["riskRank", () => cgp.cond(() => cgp.gt(cgp.ref(["$e4","effects","riskRank"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.ref(["$a4","riskRank"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), () => cgp.ref(["$e4","effects","riskRank"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), () => cgp.ref(["$a4","riskRank"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }))], ["sideEffects", () => cgp.cond(() => cgp.and(() => cgp.ref(["$e4","effects","network"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), () => cgp.not(cgp.includes(cgp.cond(() => cgp.and(() => cgp.or(() => cgp.gt(cgp.len(cgp.ref(["$e4","fileWrites"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), cgp.numberLit(0)), () => cgp.gt(cgp.len(cgp.ref(["$e4","effects","writes"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), cgp.numberLit(0))), () => cgp.not(cgp.includes(cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), "file_write"))), () => cgp.arrConcat([cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.arr(["file_write"])]), () => cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), "network"))), () => cgp.arrConcat([cgp.cond(() => cgp.and(() => cgp.or(() => cgp.gt(cgp.len(cgp.ref(["$e4","fileWrites"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), cgp.numberLit(0)), () => cgp.gt(cgp.len(cgp.ref(["$e4","effects","writes"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), cgp.numberLit(0))), () => cgp.not(cgp.includes(cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), "file_write"))), () => cgp.arrConcat([cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.arr(["file_write"])]), () => cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), cgp.arr(["network"])]), () => cgp.cond(() => cgp.and(() => cgp.or(() => cgp.gt(cgp.len(cgp.ref(["$e4","fileWrites"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), cgp.numberLit(0)), () => cgp.gt(cgp.len(cgp.ref(["$e4","effects","writes"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), cgp.numberLit(0))), () => cgp.not(cgp.includes(cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), "file_write"))), () => cgp.arrConcat([cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.arr(["file_write"])]), () => cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })))], ["writes", () => cgp.arrConcat([cgp.ref(["$a4","writes"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.ref(["$e4","fileWrites"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.ref(["$e4","effects","writes"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })])]])) };
+    },
+    "n2": (): ExecOutcome => {
+      {
+        const over = cgp.ref(["n1","writes"], scope());
+        if (!Array.isArray(over)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n2': 'over' did not evaluate to an array`);
+        const keptIdx: number[] = [];
+        const collected: Value[] = [];
+        for (let mi = 0; mi < (over as Value[]).length; mi++) {
+          const el = (over as Value[])[mi];
+          const mscope = (): Scope => ({ ...scope(), ["$e5"]: el });
+          void mscope;
+          if (cgp.cond(() => cgp.and(() => cgp.eq(cgp.ref(["$e5","kind"], mscope()), "semantic"), () => cgp.eq(cgp.coalesce(() => cgp.ref(["$e5","idempotent"], mscope()), () => false), false)), () => true, () => false) !== true) continue;
+          collected.push(cgp.ref(["$e5"], mscope()));
+        }
+        return { ok: collected };
+      }
+    },
+    "n3": (): ExecOutcome => {
+      {
+        const over = cgp.ref(["n1","network"], scope());
+        if (!Array.isArray(over)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n3': 'over' did not evaluate to an array`);
+        const keptIdx: number[] = [];
+        const collected: Value[] = [];
+        for (let mi = 0; mi < (over as Value[]).length; mi++) {
+          const el = (over as Value[])[mi];
+          const mscope = (): Scope => ({ ...scope(), ["$e6"]: el });
+          void mscope;
+          if (cgp.cond(() => cgp.eq(cgp.coalesce(() => cgp.ref(["$e6","idempotent"], mscope()), () => false), false), () => true, () => false) !== true) continue;
+          collected.push(cgp.ref(["$e6"], mscope()));
+        }
+        return { ok: collected };
+      }
+    },
+  };
+  const exec: Exec = (op) => {
+    const f = execs[op.id];
+    if (!f) throw new BehaviorFailure("UNKNOWN_NODE_KIND", `op '${op.id}' has no generated exec arm (fail-closed)`);
+    const outcome = f();
+    if ("ok" in outcome) {
+      const ot = outTypes[op.id];
+      results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m);
+    }
+    return outcome;
+  };
+  // skip の時点で未生成値を束縛する（run_behavior の bindUnproduced と同一 — 親以外の依存も output も読む）。
+  runPlan({
+    "concurrency": 16,
+    "groups": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ]
+  }, ops, exec, (op) => {
+    results[op.id] = unproducedValue(op.relationKind);
+  });
+  return cgp.obj([["activeOptions", () => cgp.fold(cgp.arr([]), cgp.ref(["def","options"], scope()), (__fa0, __fe0) => cgp.cond(() => cgp.cond(() => cgp.ref(["$e0","isBoolean"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), () => cgp.and(() => cgp.eq(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "kind"), () => ""), "bool"), () => cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "bool"), () => false)), () => cgp.cond(() => cgp.ref(["$e0","repeatable"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), () => cgp.and(() => cgp.eq(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "kind"), () => ""), "strings"), () => cgp.gt(cgp.len(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "strings"), () => cgp.arr([]))), cgp.numberLit(0))), () => cgp.ne(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "kind"), () => ""), ""))), () => cgp.arrConcat([cgp.ref(["$a0"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.arr([cgp.ref(["$e0","name"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })])]), () => cgp.ref(["$a0"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })))], ["command", () => cgp.ref(["commandId"], scope())], ["policy", () => cgp.obj([["executionMode", () => cgp.ref(["n1","executionMode"], scope())], ["idempotent", () => cgp.and(() => cgp.not(cgp.gt(cgp.len(cgp.ref(["n2"], scope())), cgp.numberLit(0))), () => cgp.not(cgp.gt(cgp.len(cgp.ref(["n3"], scope())), cgp.numberLit(0))))], ["network", () => cgp.ref(["n1","network"], scope())], ["reads", () => cgp.ref(["n1","reads"], scope())], ["requiresConfirmation", () => cgp.ref(["n1","confirmation"], scope())], ["requiresSecrets", () => cgp.ref(["def","secrets"], scope())], ["riskLevel", () => cgp.ref(["n1","riskLevel"], scope())], ["sideEffects", () => cgp.ref(["n1","sideEffects"], scope())], ["writes", () => cgp.ref(["n1","writes"], scope())]])]]);
+}
+
+async function run_introspect_async(input: Scope): Promise<Value> {
+  const ops: OpSpec[] = [
+    { id: "n0", parent: null },
+    { id: "n1", parent: 0 },
+    { id: "n2", parent: 1 },
+    { id: "n3", parent: 1 },
+  ];
+  const results: Record<string, Value> = {};
+  const scope = (): Scope => ({ ...input, ...results });
+  const outTypes: Record<string, { t: PortableType; m: boolean }> = {
+    "n0": { t: {"arr":{"name":"Source","obj":{"effects":{"name":"EffectsDef","obj":{"confirmation":"bool","executionMode":"string","network":"bool","networkEffects":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}},"fileReads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"fileWrites":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}}}, m: false },
+    "n1": { t: {"name":"Collected","obj":{"confirmation":"bool","executionMode":"string","network":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","sideEffects":{"arr":"string"},"writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}}, m: false },
+    "n2": { t: {"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}, m: true },
+    "n3": { t: {"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}, m: true },
+  };
+  // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
+  const execs: Record<string, () => Promise<ExecOutcome>> = {
+    "n0": async (): Promise<ExecOutcome> => {
+      return { ok: cgp.fold(cgp.arr([cgp.obj([["effects", () => cgp.ref(["def","effects"], scope())], ["fileReads", () => cgp.arr([])], ["fileWrites", () => cgp.arr([])]])]), cgp.ref(["def","options"], scope()), (__fa0, __fe0) => cgp.cond(() => cgp.cond(() => cgp.ref(["$e1","isBoolean"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), () => cgp.and(() => cgp.eq(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), cgp.ref(["$e1","key"], { ...scope(), "$a1": __fa0, "$e1": __fe0 })), "kind"), () => ""), "bool"), () => cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), cgp.ref(["$e1","key"], { ...scope(), "$a1": __fa0, "$e1": __fe0 })), "bool"), () => false)), () => cgp.cond(() => cgp.ref(["$e1","repeatable"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), () => cgp.and(() => cgp.eq(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), cgp.ref(["$e1","key"], { ...scope(), "$a1": __fa0, "$e1": __fe0 })), "kind"), () => ""), "strings"), () => cgp.gt(cgp.len(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), cgp.ref(["$e1","key"], { ...scope(), "$a1": __fa0, "$e1": __fe0 })), "strings"), () => cgp.arr([]))), cgp.numberLit(0))), () => cgp.ne(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), cgp.ref(["$e1","key"], { ...scope(), "$a1": __fa0, "$e1": __fe0 })), "kind"), () => ""), ""))), () => cgp.arrConcat([cgp.ref(["$a1"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), cgp.arr([cgp.obj([["effects", () => cgp.ref(["$e1","effects"], { ...scope(), "$a1": __fa0, "$e1": __fe0 })], ["fileReads", () => cgp.fold(cgp.arr([]), cgp.ref(["$e1","fileReads"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), (__fa1, __fe1) => cgp.arrConcat([cgp.ref(["$a2"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 }), cgp.arr([cgp.obj([["description", () => cgp.ref(["$e2","description"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["kind", () => cgp.ref(["$e2","kind"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["option", () => cgp.ref(["$e2","option"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["path", () => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 }), cgp.ref(["$e1","key"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 })), "string")], ["source", () => cgp.ref(["$e2","source"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 })], ["target", () => cgp.ref(["$e2","target"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a2": __fa1, "$e2": __fe1 })]])])]))], ["fileWrites", () => cgp.fold(cgp.arr([]), cgp.ref(["$e1","fileWrites"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }), (__fa1, __fe1) => cgp.arrConcat([cgp.ref(["$a3"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 }), cgp.arr([cgp.obj([["description", () => cgp.ref(["$e3","description"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["destructive", () => cgp.ref(["$e3","destructive"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["idempotencyKey", () => cgp.ref(["$e3","idempotencyKey"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["idempotent", () => cgp.ref(["$e3","idempotent"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["idempotentNote", () => cgp.ref(["$e3","idempotentNote"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["kind", () => cgp.ref(["$e3","kind"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["mode", () => cgp.ref(["$e3","mode"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["option", () => cgp.ref(["$e3","option"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["overwrite", () => cgp.ref(["$e3","overwrite"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["path", () => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 }), cgp.ref(["$e1","key"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })), "string")], ["source", () => cgp.ref(["$e3","source"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })], ["target", () => cgp.ref(["$e3","target"], { ...{ ...scope(), "$a1": __fa0, "$e1": __fe0 }, "$a3": __fa1, "$e3": __fe1 })]])])]))]])])]), () => cgp.ref(["$a1"], { ...scope(), "$a1": __fa0, "$e1": __fe0 }))) };
+    },
+    "n1": async (): Promise<ExecOutcome> => {
+      return { ok: cgp.fold(cgp.obj([["confirmation", () => false], ["executionMode", () => ""], ["network", () => cgp.arr([])], ["reads", () => cgp.arr([])], ["riskLevel", () => "low"], ["riskRank", () => cgp.numberLit(0)], ["sideEffects", () => cgp.arr([])], ["writes", () => cgp.arr([])]]), cgp.ref(["n0"], scope()), (__fa0, __fe0) => cgp.obj([["confirmation", () => cgp.or(() => cgp.ref(["$a4","confirmation"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), () => cgp.ref(["$e4","effects","confirmation"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }))], ["executionMode", () => cgp.cond(() => cgp.ne(cgp.ref(["$a4","executionMode"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), ""), () => cgp.ref(["$a4","executionMode"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), () => cgp.ref(["$e4","effects","executionMode"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }))], ["network", () => cgp.arrConcat([cgp.ref(["$a4","network"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.ref(["$e4","effects","networkEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })])], ["reads", () => cgp.arrConcat([cgp.ref(["$a4","reads"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.ref(["$e4","fileReads"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.ref(["$e4","effects","reads"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })])], ["riskLevel", () => cgp.cond(() => cgp.gt(cgp.ref(["$e4","effects","riskRank"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.ref(["$a4","riskRank"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), () => cgp.ref(["$e4","effects","riskLevel"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), () => cgp.ref(["$a4","riskLevel"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }))], ["riskRank", () => cgp.cond(() => cgp.gt(cgp.ref(["$e4","effects","riskRank"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.ref(["$a4","riskRank"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), () => cgp.ref(["$e4","effects","riskRank"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), () => cgp.ref(["$a4","riskRank"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }))], ["sideEffects", () => cgp.cond(() => cgp.and(() => cgp.ref(["$e4","effects","network"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), () => cgp.not(cgp.includes(cgp.cond(() => cgp.and(() => cgp.or(() => cgp.gt(cgp.len(cgp.ref(["$e4","fileWrites"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), cgp.numberLit(0)), () => cgp.gt(cgp.len(cgp.ref(["$e4","effects","writes"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), cgp.numberLit(0))), () => cgp.not(cgp.includes(cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), "file_write"))), () => cgp.arrConcat([cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.arr(["file_write"])]), () => cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), "network"))), () => cgp.arrConcat([cgp.cond(() => cgp.and(() => cgp.or(() => cgp.gt(cgp.len(cgp.ref(["$e4","fileWrites"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), cgp.numberLit(0)), () => cgp.gt(cgp.len(cgp.ref(["$e4","effects","writes"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), cgp.numberLit(0))), () => cgp.not(cgp.includes(cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), "file_write"))), () => cgp.arrConcat([cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.arr(["file_write"])]), () => cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), cgp.arr(["network"])]), () => cgp.cond(() => cgp.and(() => cgp.or(() => cgp.gt(cgp.len(cgp.ref(["$e4","fileWrites"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), cgp.numberLit(0)), () => cgp.gt(cgp.len(cgp.ref(["$e4","effects","writes"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })), cgp.numberLit(0))), () => cgp.not(cgp.includes(cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), "file_write"))), () => cgp.arrConcat([cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.arr(["file_write"])]), () => cgp.ref(["$a4","sideEffects"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })))], ["writes", () => cgp.arrConcat([cgp.ref(["$a4","writes"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.ref(["$e4","fileWrites"], { ...scope(), "$a4": __fa0, "$e4": __fe0 }), cgp.ref(["$e4","effects","writes"], { ...scope(), "$a4": __fa0, "$e4": __fe0 })])]])) };
+    },
+    "n2": async (): Promise<ExecOutcome> => {
+      {
+        const over = cgp.ref(["n1","writes"], scope());
+        if (!Array.isArray(over)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n2': 'over' did not evaluate to an array`);
+        const keptIdx: number[] = [];
+        const collected: Value[] = [];
+        for (let mi = 0; mi < (over as Value[]).length; mi++) {
+          const el = (over as Value[])[mi];
+          const mscope = (): Scope => ({ ...scope(), ["$e5"]: el });
+          void mscope;
+          if (cgp.cond(() => cgp.and(() => cgp.eq(cgp.ref(["$e5","kind"], mscope()), "semantic"), () => cgp.eq(cgp.coalesce(() => cgp.ref(["$e5","idempotent"], mscope()), () => false), false)), () => true, () => false) !== true) continue;
+          collected.push(cgp.ref(["$e5"], mscope()));
+        }
+        return { ok: collected };
+      }
+    },
+    "n3": async (): Promise<ExecOutcome> => {
+      {
+        const over = cgp.ref(["n1","network"], scope());
+        if (!Array.isArray(over)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n3': 'over' did not evaluate to an array`);
+        const keptIdx: number[] = [];
+        const collected: Value[] = [];
+        for (let mi = 0; mi < (over as Value[]).length; mi++) {
+          const el = (over as Value[])[mi];
+          const mscope = (): Scope => ({ ...scope(), ["$e6"]: el });
+          void mscope;
+          if (cgp.cond(() => cgp.eq(cgp.coalesce(() => cgp.ref(["$e6","idempotent"], mscope()), () => false), false), () => true, () => false) !== true) continue;
+          collected.push(cgp.ref(["$e6"], mscope()));
+        }
+        return { ok: collected };
+      }
+    },
+  };
+  const exec: AsyncExec = async (op) => {
+    const f = execs[op.id];
+    if (!f) throw new BehaviorFailure("UNKNOWN_NODE_KIND", `op '${op.id}' has no generated exec arm (fail-closed)`);
+    const outcome = await f();
+    if ("ok" in outcome) {
+      const ot = outTypes[op.id];
+      results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m);
+    }
+    return outcome;
+  };
+  // skip の時点で未生成値を束縛する（run_behavior の bindUnproduced と同一 — 親以外の依存も output も読む）。
+  await runPlanAsync({
+    "concurrency": 16,
+    "groups": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ]
+  }, ops, exec, (op) => {
+    results[op.id] = unproducedValue(op.relationKind);
+  });
+  return cgp.obj([["activeOptions", () => cgp.fold(cgp.arr([]), cgp.ref(["def","options"], scope()), (__fa0, __fe0) => cgp.cond(() => cgp.cond(() => cgp.ref(["$e0","isBoolean"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), () => cgp.and(() => cgp.eq(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "kind"), () => ""), "bool"), () => cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "bool"), () => false)), () => cgp.cond(() => cgp.ref(["$e0","repeatable"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), () => cgp.and(() => cgp.eq(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "kind"), () => ""), "strings"), () => cgp.gt(cgp.len(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "strings"), () => cgp.arr([]))), cgp.numberLit(0))), () => cgp.ne(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["values"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.ref(["$e0","key"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })), "kind"), () => ""), ""))), () => cgp.arrConcat([cgp.ref(["$a0"], { ...scope(), "$a0": __fa0, "$e0": __fe0 }), cgp.arr([cgp.ref(["$e0","name"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })])]), () => cgp.ref(["$a0"], { ...scope(), "$a0": __fa0, "$e0": __fe0 })))], ["command", () => cgp.ref(["commandId"], scope())], ["policy", () => cgp.obj([["executionMode", () => cgp.ref(["n1","executionMode"], scope())], ["idempotent", () => cgp.and(() => cgp.not(cgp.gt(cgp.len(cgp.ref(["n2"], scope())), cgp.numberLit(0))), () => cgp.not(cgp.gt(cgp.len(cgp.ref(["n3"], scope())), cgp.numberLit(0))))], ["network", () => cgp.ref(["n1","network"], scope())], ["reads", () => cgp.ref(["n1","reads"], scope())], ["requiresConfirmation", () => cgp.ref(["n1","confirmation"], scope())], ["requiresSecrets", () => cgp.ref(["def","secrets"], scope())], ["riskLevel", () => cgp.ref(["n1","riskLevel"], scope())], ["sideEffects", () => cgp.ref(["n1","sideEffects"], scope())], ["writes", () => cgp.ref(["n1","writes"], scope())]])]]);
+}
+
+function run_resolveExit(input: Scope): Value {
+  const ops: OpSpec[] = [
+    { id: "n0", parent: null },
+    { id: "n1", parent: null },
+  ];
+  const results: Record<string, Value> = {};
+  const scope = (): Scope => ({ ...input, ...results });
+  const outTypes: Record<string, { t: PortableType; m: boolean }> = {
+    "n0": { t: {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stdout":"bool"}}, m: true },
+    "n1": { t: {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stdout":"bool"}}, m: true },
+  };
+  // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
+  const execs: Record<string, () => ExecOutcome> = {
+    "n0": (): ExecOutcome => {
+      {
+        const over = cgp.ref(["exits"], scope());
+        if (!Array.isArray(over)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n0': 'over' did not evaluate to an array`);
+        const keptIdx: number[] = [];
+        const collected: Value[] = [];
+        for (let mi = 0; mi < (over as Value[]).length; mi++) {
+          const el = (over as Value[])[mi];
+          const mscope = (): Scope => ({ ...scope(), ["$e0"]: el });
+          void mscope;
+          if (cgp.cond(() => cgp.and(() => cgp.eq(cgp.ref(["$e0","code"], mscope()), cgp.ref(["outcome","exitCode"], mscope())), () => cgp.ref(["$e0","stdout"], mscope())), () => true, () => false) !== true) continue;
+          collected.push(cgp.ref(["$e0"], mscope()));
+        }
+        return { ok: collected };
+      }
+    },
+    "n1": (): ExecOutcome => {
+      {
+        const over = cgp.ref(["exits"], scope());
+        if (!Array.isArray(over)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n1': 'over' did not evaluate to an array`);
+        const keptIdx: number[] = [];
+        const collected: Value[] = [];
+        for (let mi = 0; mi < (over as Value[]).length; mi++) {
+          const el = (over as Value[])[mi];
+          const mscope = (): Scope => ({ ...scope(), ["$e1"]: el });
+          void mscope;
+          if (cgp.cond(() => cgp.and(() => cgp.eq(cgp.ref(["$e1","code"], mscope()), cgp.ref(["outcome","exitCode"], mscope())), () => cgp.ref(["$e1","stderr"], mscope())), () => true, () => false) !== true) continue;
+          collected.push(cgp.ref(["$e1"], mscope()));
+        }
+        return { ok: collected };
+      }
+    },
+  };
+  const exec: Exec = (op) => {
+    const f = execs[op.id];
+    if (!f) throw new BehaviorFailure("UNKNOWN_NODE_KIND", `op '${op.id}' has no generated exec arm (fail-closed)`);
+    const outcome = f();
+    if ("ok" in outcome) {
+      const ot = outTypes[op.id];
+      results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m);
+    }
+    return outcome;
+  };
+  // skip の時点で未生成値を束縛する（run_behavior の bindUnproduced と同一 — 親以外の依存も output も読む）。
+  runPlan({
+    "concurrency": 16,
+    "groups": [
+      [
+        0,
+        1
+      ]
+    ]
+  }, ops, exec, (op) => {
+    results[op.id] = unproducedValue(op.relationKind);
+  });
+  return cgp.obj([["exitCode", () => cgp.ref(["outcome","exitCode"], scope())], ["format", () => cgp.cond(() => cgp.and(() => cgp.and(() => cgp.not(cgp.ne(cgp.ref(["outcome","errorCode"], scope()), "")), () => cgp.gt(cgp.len(cgp.ref(["n0"], scope())), cgp.numberLit(0))), () => cgp.ne(cgp.ref(["formatOption"], scope()), "json")), () => "yaml", () => "json")], ["stream", () => cgp.cond(() => cgp.ne(cgp.ref(["outcome","errorCode"], scope()), ""), () => "stderr", () => cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n0"], scope())), cgp.numberLit(0)), () => "stdout", () => cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n1"], scope())), cgp.numberLit(0)), () => "stderr", () => "none")))]]);
+}
+
+async function run_resolveExit_async(input: Scope): Promise<Value> {
+  const ops: OpSpec[] = [
+    { id: "n0", parent: null },
+    { id: "n1", parent: null },
+  ];
+  const results: Record<string, Value> = {};
+  const scope = (): Scope => ({ ...input, ...results });
+  const outTypes: Record<string, { t: PortableType; m: boolean }> = {
+    "n0": { t: {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stdout":"bool"}}, m: true },
+    "n1": { t: {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stdout":"bool"}}, m: true },
+  };
+  // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
+  const execs: Record<string, () => Promise<ExecOutcome>> = {
+    "n0": async (): Promise<ExecOutcome> => {
+      {
+        const over = cgp.ref(["exits"], scope());
+        if (!Array.isArray(over)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n0': 'over' did not evaluate to an array`);
+        const keptIdx: number[] = [];
+        const collected: Value[] = [];
+        for (let mi = 0; mi < (over as Value[]).length; mi++) {
+          const el = (over as Value[])[mi];
+          const mscope = (): Scope => ({ ...scope(), ["$e0"]: el });
+          void mscope;
+          if (cgp.cond(() => cgp.and(() => cgp.eq(cgp.ref(["$e0","code"], mscope()), cgp.ref(["outcome","exitCode"], mscope())), () => cgp.ref(["$e0","stdout"], mscope())), () => true, () => false) !== true) continue;
+          collected.push(cgp.ref(["$e0"], mscope()));
+        }
+        return { ok: collected };
+      }
+    },
+    "n1": async (): Promise<ExecOutcome> => {
+      {
+        const over = cgp.ref(["exits"], scope());
+        if (!Array.isArray(over)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n1': 'over' did not evaluate to an array`);
+        const keptIdx: number[] = [];
+        const collected: Value[] = [];
+        for (let mi = 0; mi < (over as Value[]).length; mi++) {
+          const el = (over as Value[])[mi];
+          const mscope = (): Scope => ({ ...scope(), ["$e1"]: el });
+          void mscope;
+          if (cgp.cond(() => cgp.and(() => cgp.eq(cgp.ref(["$e1","code"], mscope()), cgp.ref(["outcome","exitCode"], mscope())), () => cgp.ref(["$e1","stderr"], mscope())), () => true, () => false) !== true) continue;
+          collected.push(cgp.ref(["$e1"], mscope()));
+        }
+        return { ok: collected };
+      }
+    },
+  };
+  const exec: AsyncExec = async (op) => {
+    const f = execs[op.id];
+    if (!f) throw new BehaviorFailure("UNKNOWN_NODE_KIND", `op '${op.id}' has no generated exec arm (fail-closed)`);
+    const outcome = await f();
+    if ("ok" in outcome) {
+      const ot = outTypes[op.id];
+      results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m);
+    }
+    return outcome;
+  };
+  // skip の時点で未生成値を束縛する（run_behavior の bindUnproduced と同一 — 親以外の依存も output も読む）。
+  await runPlanAsync({
+    "concurrency": 16,
+    "groups": [
+      [
+        0,
+        1
+      ]
+    ]
+  }, ops, exec, (op) => {
+    results[op.id] = unproducedValue(op.relationKind);
+  });
+  return cgp.obj([["exitCode", () => cgp.ref(["outcome","exitCode"], scope())], ["format", () => cgp.cond(() => cgp.and(() => cgp.and(() => cgp.not(cgp.ne(cgp.ref(["outcome","errorCode"], scope()), "")), () => cgp.gt(cgp.len(cgp.ref(["n0"], scope())), cgp.numberLit(0))), () => cgp.ne(cgp.ref(["formatOption"], scope()), "json")), () => "yaml", () => "json")], ["stream", () => cgp.cond(() => cgp.ne(cgp.ref(["outcome","errorCode"], scope()), ""), () => "stderr", () => cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n0"], scope())), cgp.numberLit(0)), () => "stdout", () => cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n1"], scope())), cgp.numberLit(0)), () => "stderr", () => "none")))]]);
+}
+
 function bind_suggestSimilar(handlers: Handlers): (input?: Scope) => Value {
   // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
 
@@ -145,6 +661,61 @@ function bind_suggestSimilar(handlers: Handlers): (input?: Scope) => Value {
 function bindAsync_suggestSimilar(handlers: AsyncHandlers): (input?: Scope) => Promise<Value> {
 
   return (input: Scope = {}) => run_suggestSimilar_async({ ...input });
+}
+
+function bind_checkChoices(handlers: Handlers): (input?: Scope) => Value {
+  // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+
+  return (input: Scope = {}) => run_checkChoices({ ...input });
+}
+
+function bindAsync_checkChoices(handlers: AsyncHandlers): (input?: Scope) => Promise<Value> {
+
+  return (input: Scope = {}) => run_checkChoices_async({ ...input });
+}
+
+function bind_extractDocument(handlers: Handlers): (input?: Scope) => Value {
+  // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+
+  return (input: Scope = {}) => run_extractDocument({ ...input });
+}
+
+function bindAsync_extractDocument(handlers: AsyncHandlers): (input?: Scope) => Promise<Value> {
+
+  return (input: Scope = {}) => run_extractDocument_async({ ...input });
+}
+
+function bind_derivePolicy(handlers: Handlers): (input?: Scope) => Value {
+  // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+
+  return (input: Scope = {}) => run_derivePolicy({ ...input });
+}
+
+function bindAsync_derivePolicy(handlers: AsyncHandlers): (input?: Scope) => Promise<Value> {
+
+  return (input: Scope = {}) => run_derivePolicy_async({ ...input });
+}
+
+function bind_introspect(handlers: Handlers): (input?: Scope) => Value {
+  // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+
+  return (input: Scope = {}) => run_introspect({ ...input });
+}
+
+function bindAsync_introspect(handlers: AsyncHandlers): (input?: Scope) => Promise<Value> {
+
+  return (input: Scope = {}) => run_introspect_async({ ...input });
+}
+
+function bind_resolveExit(handlers: Handlers): (input?: Scope) => Value {
+  // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
+
+  return (input: Scope = {}) => run_resolveExit({ ...input });
+}
+
+function bindAsync_resolveExit(handlers: AsyncHandlers): (input?: Scope) => Promise<Value> {
+
+  return (input: Scope = {}) => run_resolveExit_async({ ...input });
 }
 
 /**
@@ -157,6 +728,11 @@ function bindAsync_suggestSimilar(handlers: AsyncHandlers): (input?: Scope) => P
 export function bind(handlers: Handlers): Record<string, (input?: Scope) => Value> {
   return {
     "suggestSimilar": bind_suggestSimilar(handlers),
+    "checkChoices": bind_checkChoices(handlers),
+    "extractDocument": bind_extractDocument(handlers),
+    "derivePolicy": bind_derivePolicy(handlers),
+    "introspect": bind_introspect(handlers),
+    "resolveExit": bind_resolveExit(handlers),
   };
 }
 
@@ -168,6 +744,11 @@ export function bind(handlers: Handlers): Record<string, (input?: Scope) => Valu
 export function bindAsync(handlers: AsyncHandlers): Record<string, (input?: Scope) => Promise<Value>> {
   return {
     "suggestSimilar": bindAsync_suggestSimilar(handlers),
+    "checkChoices": bindAsync_checkChoices(handlers),
+    "extractDocument": bindAsync_extractDocument(handlers),
+    "derivePolicy": bindAsync_derivePolicy(handlers),
+    "introspect": bindAsync_introspect(handlers),
+    "resolveExit": bindAsync_resolveExit(handlers),
   };
 }
 
@@ -208,8 +789,193 @@ export interface Rows {
   "read": bigint;
 }
 
+export interface ChoiceCheck {
+  "choices": string[];
+  "flags": string;
+  "given": string[];
+}
+
+export interface ExtractResult {
+  "exitCode": bigint;
+  "stderr": string;
+  "stdout": string;
+}
+
+export interface ExtractSpec {
+  "filterHead": string;
+  "filterTail": string;
+  "jsonWithMeta": string;
+  "jsonWithoutMeta": string;
+  "sets": ExtractSet[];
+  "yamlWithMeta": string;
+  "yamlWithoutMeta": string;
+}
+
+export interface ExtractSet {
+  "after": string[];
+  "before": string[];
+  "commands": ExtractCommand[];
+  "id": string;
+  "key": string;
+}
+
+export interface ExtractCommand {
+  "id": string;
+  "text": string;
+}
+
+export interface Source {
+  "effects": EffectsDef;
+  "fileReads": ReadEffect[];
+  "fileWrites": WriteEffect[];
+}
+
+export interface EffectsDef {
+  "confirmation": boolean;
+  "executionMode": string;
+  "network": boolean;
+  "networkEffects": NetworkEffect[];
+  "reads": ReadEffect[];
+  "riskLevel": string;
+  "riskRank": bigint;
+  "writes": WriteEffect[];
+}
+
+export interface NetworkEffect {
+  "description": (string | null);
+  "domains": (string[] | null);
+  "idempotencyKey": (string | null);
+  "idempotent": (boolean | null);
+  "idempotentNote": (string | null);
+  "source": string;
+}
+
+export interface ReadEffect {
+  "description": (string | null);
+  "kind": string;
+  "option": (string | null);
+  "path": (string | null);
+  "source": string;
+  "target": (string | null);
+}
+
+export interface WriteEffect {
+  "description": (string | null);
+  "destructive": (boolean | null);
+  "idempotencyKey": (string | null);
+  "idempotent": (boolean | null);
+  "idempotentNote": (string | null);
+  "kind": string;
+  "mode": (string | null);
+  "option": (string | null);
+  "overwrite": (boolean | null);
+  "path": (string | null);
+  "source": string;
+  "target": (string | null);
+}
+
+export interface Collected {
+  "confirmation": boolean;
+  "executionMode": string;
+  "network": NetworkEffect[];
+  "reads": ReadEffect[];
+  "riskLevel": string;
+  "riskRank": bigint;
+  "sideEffects": string[];
+  "writes": WriteEffect[];
+}
+
+export interface DerivedPolicy {
+  "executionMode": string;
+  "idempotent": boolean;
+  "network": NetworkEffect[];
+  "reads": ReadEffect[];
+  "requiresConfirmation": boolean;
+  "requiresSecrets": string[];
+  "riskLevel": string;
+  "sideEffects": string[];
+  "writes": WriteEffect[];
+}
+
+export interface PolicyDef {
+  "effects": EffectsDef;
+  "options": OptionDef[];
+  "secrets": string[];
+}
+
+export interface OptionDef {
+  "effects": EffectsDef;
+  "fileReads": ReadEffect[];
+  "fileWrites": WriteEffect[];
+  "isBoolean": boolean;
+  "key": string;
+  "name": string;
+  "repeatable": boolean;
+}
+
+export interface OptionValue {
+  "bool": boolean;
+  "kind": string;
+  "string": (string | null);
+  "strings": string[];
+}
+
+export interface Introspection {
+  "activeOptions": string[];
+  "command": string;
+  "policy": DerivedPolicy;
+}
+
+export interface DeclaredExit {
+  "code": bigint;
+  "stderr": boolean;
+  "stdout": boolean;
+}
+
+export interface ResolvedExit {
+  "exitCode": bigint;
+  "format": string;
+  "stream": string;
+}
+
+export interface HandlerOutcome {
+  "errorCode": string;
+  "exitCode": bigint;
+  "message": string;
+}
+
 export function typedView_suggestSimilar(scope: Record<string, Value>): string {
 
   const __out: string = typedOracle<string>();
+  return __out;
+}
+
+export function typedView_checkChoices(scope: Record<string, Value>): string {
+
+  const __out: string = typedOracle<string>();
+  return __out;
+}
+
+export function typedView_extractDocument(scope: Record<string, Value>): ExtractResult {
+
+  const __out: ExtractResult = { "exitCode": typedOracle<bigint>(), "stderr": typedOracle<string>(), "stdout": typedOracle<string>() };
+  return __out;
+}
+
+export function typedView_derivePolicy(scope: Record<string, Value>): DerivedPolicy {
+
+  const __out: DerivedPolicy = { "executionMode": ((scope["n1"] as any)["executionMode"] as unknown as string), "idempotent": typedOracle<boolean>(), "network": ((scope["n1"] as any)["network"] as unknown as NetworkEffect[]), "reads": ((scope["n1"] as any)["reads"] as unknown as ReadEffect[]), "requiresConfirmation": ((scope["n1"] as any)["confirmation"] as unknown as boolean), "requiresSecrets": ((scope["def"] as any)["secrets"] as unknown as string[]), "riskLevel": ((scope["n1"] as any)["riskLevel"] as unknown as string), "sideEffects": ((scope["n1"] as any)["sideEffects"] as unknown as string[]), "writes": ((scope["n1"] as any)["writes"] as unknown as WriteEffect[]) };
+  return __out;
+}
+
+export function typedView_introspect(scope: Record<string, Value>): Introspection {
+
+  const __out: Introspection = { "activeOptions": typedOracle<string[]>(), "command": (scope["commandId"] as unknown as string), "policy": { "executionMode": ((scope["n1"] as any)["executionMode"] as unknown as string), "idempotent": typedOracle<boolean>(), "network": ((scope["n1"] as any)["network"] as unknown as NetworkEffect[]), "reads": ((scope["n1"] as any)["reads"] as unknown as ReadEffect[]), "requiresConfirmation": ((scope["n1"] as any)["confirmation"] as unknown as boolean), "requiresSecrets": ((scope["def"] as any)["secrets"] as unknown as string[]), "riskLevel": ((scope["n1"] as any)["riskLevel"] as unknown as string), "sideEffects": ((scope["n1"] as any)["sideEffects"] as unknown as string[]), "writes": ((scope["n1"] as any)["writes"] as unknown as WriteEffect[]) } };
+  return __out;
+}
+
+export function typedView_resolveExit(scope: Record<string, Value>): ResolvedExit {
+
+  const __out: ResolvedExit = { "exitCode": ((scope["outcome"] as any)["exitCode"] as unknown as bigint), "format": typedOracle<string>(), "stream": typedOracle<string>() };
   return __out;
 }

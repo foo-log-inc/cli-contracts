@@ -215,6 +215,218 @@ pub struct Rows {
     pub read: i64, // "read"
 }
 
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct ChoiceCheck {
+    pub choices: Vec<String>, // "choices"
+    pub flags: String, // "flags"
+    pub given: Vec<String>, // "given"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct ExtractResult {
+    pub exitCode: i64, // "exitCode"
+    pub stderr: String, // "stderr"
+    pub stdout: String, // "stdout"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct ExtractSpec {
+    pub filterHead: String, // "filterHead"
+    pub filterTail: String, // "filterTail"
+    pub jsonWithMeta: String, // "jsonWithMeta"
+    pub jsonWithoutMeta: String, // "jsonWithoutMeta"
+    pub sets: Vec<ExtractSet>, // "sets"
+    pub yamlWithMeta: String, // "yamlWithMeta"
+    pub yamlWithoutMeta: String, // "yamlWithoutMeta"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct ExtractSet {
+    pub after: Vec<String>, // "after"
+    pub before: Vec<String>, // "before"
+    pub commands: Vec<ExtractCommand>, // "commands"
+    pub id: String, // "id"
+    pub key: String, // "key"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct ExtractCommand {
+    pub id: String, // "id"
+    pub text: String, // "text"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct Source {
+    pub effects: EffectsDef, // "effects"
+    pub fileReads: Vec<ReadEffect>, // "fileReads"
+    pub fileWrites: Vec<WriteEffect>, // "fileWrites"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct EffectsDef {
+    pub confirmation: bool, // "confirmation"
+    pub executionMode: String, // "executionMode"
+    pub network: bool, // "network"
+    pub networkEffects: Vec<NetworkEffect>, // "networkEffects"
+    pub reads: Vec<ReadEffect>, // "reads"
+    pub riskLevel: String, // "riskLevel"
+    pub riskRank: i64, // "riskRank"
+    pub writes: Vec<WriteEffect>, // "writes"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct NetworkEffect {
+    pub description: Option<String>, // "description"
+    pub domains: Option<Vec<String>>, // "domains"
+    pub idempotencyKey: Option<String>, // "idempotencyKey"
+    pub idempotent: Option<bool>, // "idempotent"
+    pub idempotentNote: Option<String>, // "idempotentNote"
+    pub source: String, // "source"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct ReadEffect {
+    pub description: Option<String>, // "description"
+    pub kind: String, // "kind"
+    pub option: Option<String>, // "option"
+    pub path: Option<String>, // "path"
+    pub source: String, // "source"
+    pub target: Option<String>, // "target"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct WriteEffect {
+    pub description: Option<String>, // "description"
+    pub destructive: Option<bool>, // "destructive"
+    pub idempotencyKey: Option<String>, // "idempotencyKey"
+    pub idempotent: Option<bool>, // "idempotent"
+    pub idempotentNote: Option<String>, // "idempotentNote"
+    pub kind: String, // "kind"
+    pub mode: Option<String>, // "mode"
+    pub option: Option<String>, // "option"
+    pub overwrite: Option<bool>, // "overwrite"
+    pub path: Option<String>, // "path"
+    pub source: String, // "source"
+    pub target: Option<String>, // "target"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct Collected {
+    pub confirmation: bool, // "confirmation"
+    pub executionMode: String, // "executionMode"
+    pub network: Vec<NetworkEffect>, // "network"
+    pub reads: Vec<ReadEffect>, // "reads"
+    pub riskLevel: String, // "riskLevel"
+    pub riskRank: i64, // "riskRank"
+    pub sideEffects: Vec<String>, // "sideEffects"
+    pub writes: Vec<WriteEffect>, // "writes"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct DerivedPolicy {
+    pub executionMode: String, // "executionMode"
+    pub idempotent: bool, // "idempotent"
+    pub network: Vec<NetworkEffect>, // "network"
+    pub reads: Vec<ReadEffect>, // "reads"
+    pub requiresConfirmation: bool, // "requiresConfirmation"
+    pub requiresSecrets: Vec<String>, // "requiresSecrets"
+    pub riskLevel: String, // "riskLevel"
+    pub sideEffects: Vec<String>, // "sideEffects"
+    pub writes: Vec<WriteEffect>, // "writes"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct PolicyDef {
+    pub effects: EffectsDef, // "effects"
+    pub options: Vec<OptionDef>, // "options"
+    pub secrets: Vec<String>, // "secrets"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct OptionDef {
+    pub effects: EffectsDef, // "effects"
+    pub fileReads: Vec<ReadEffect>, // "fileReads"
+    pub fileWrites: Vec<WriteEffect>, // "fileWrites"
+    pub isBoolean: bool, // "isBoolean"
+    pub key: String, // "key"
+    pub name: String, // "name"
+    pub repeatable: bool, // "repeatable"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct OptionValue {
+    pub bool: bool, // "bool"
+    pub kind: String, // "kind"
+    pub string: Option<String>, // "string"
+    pub strings: Vec<String>, // "strings"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct Introspection {
+    pub activeOptions: Vec<String>, // "activeOptions"
+    pub command: String, // "command"
+    pub policy: DerivedPolicy, // "policy"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct DeclaredExit {
+    pub code: i64, // "code"
+    pub stderr: bool, // "stderr"
+    pub stdout: bool, // "stdout"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct ResolvedExit {
+    pub exitCode: i64, // "exitCode"
+    pub format: String, // "format"
+    pub stream: String, // "stream"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct HandlerOutcome {
+    pub errorCode: String, // "errorCode"
+    pub exitCode: i64, // "exitCode"
+    pub message: String, // "message"
+}
+
 #[allow(dead_code)]
 fn unknown_component(component: &str) -> BehaviorError {
     BehaviorError::new(
@@ -381,6 +593,9 @@ fn bc_expr_includes<T: PartialEq>(a: &[T], v: T) -> bool {
 }
 fn bc_expr_join(a: &[String], sep: &str) -> String {
     a.join(sep)
+}
+fn bc_expr_at_map<V: Clone>(m: &std::collections::BTreeMap<String, V>, k: &str) -> Option<V> {
+    m.get(k).cloned()
 }
 fn bc_expr_at_arr<T: Clone>(a: &[T], i: i64) -> Option<T> {
     usize::try_from(i).ok().and_then(|i| a.get(i)).cloned()
@@ -705,8 +920,358 @@ pub fn suggestSimilar(
 }
 
 #[rustfmt::skip]
+// checkChoices — the STRUCT-RETURNING combined read (bc#77/#87/#94): the fully
+// de-plumbed CONCRETE path. At each covered node's execution point it calls the op-agnostic leaf
+// TRANSPORT symbol DIRECTLY (the node's port fields spread — no per-node handler indirection) and
+// de-boxes the returned wire INLINE (match wire.as_*() { … } fully unrolled — no decode helper) into
+// the node's outType struct cell — no boxed handler result, no generic enum crossing, no dispatch on a dynamic value on the covered plane. Node
+// results are typed struct cells; a relation child reads the parent's REAL struct result via
+// direct field access (child-present decision from the real parent value — relation /
+// connection converge). A real-concurrency stage (bc#87) is static parallel orchestration —
+// scoped worker threads (bounded by the static plan.concurrency) call the transport; preflight +
+// interpret are committed in ascending index order so the value / op multiset / failure
+// precedence byte-match run_behavior. The output is a typed struct/value assembled by struct
+// literal + field access — the consumer keeps it native.
+pub fn checkChoices(
+    checks: Vec<ChoiceCheck>,
+) -> Result<String, BehaviorError> {
+    let mut ex_120: String = "".to_string();
+    for ex_121 in checks.iter() {
+        let ex_128: String = if ex_120 != "" {  ex_120.clone() } else { let mut ex_122: Vec<String> = { let __v: Vec<String> = vec![]; __v }; for ex_123 in ex_121.given.iter() {     if !bc_expr_includes(ex_121.choices.as_slice(), ex_123.clone()) {         ex_122.push(ex_123.clone());     } } let ex_124 = bc_expr_len_arr(&ex_122)?; let ex_127: String = if ex_124 > 0i64 { let mut ex_125: Vec<String> = { let __v: Vec<String> = vec![]; __v }; for ex_126 in ex_121.given.iter() {     if !bc_expr_includes(ex_121.choices.as_slice(), ex_126.clone()) {         ex_125.push(ex_126.clone());     } } ["error: option '", (ex_121.flags.clone()).as_str(), "' argument '", (bc_expr_at_arr(ex_125.as_slice(), 0i64).unwrap_or_default()).as_str(), "' is invalid. Allowed choices are ", (bc_expr_join(ex_121.choices.as_slice(), ", ")).as_str(), "."].concat() } else {  "".to_string() }; ex_127 };
+        ex_120 = ex_128;
+    }
+    let __out = ex_120;
+    Ok(__out)
+}
+
+#[rustfmt::skip]
+// extractDocument — the STRUCT-RETURNING combined read (bc#77/#87/#94): the fully
+// de-plumbed CONCRETE path. At each covered node's execution point it calls the op-agnostic leaf
+// TRANSPORT symbol DIRECTLY (the node's port fields spread — no per-node handler indirection) and
+// de-boxes the returned wire INLINE (match wire.as_*() { … } fully unrolled — no decode helper) into
+// the node's outType struct cell — no boxed handler result, no generic enum crossing, no dispatch on a dynamic value on the covered plane. Node
+// results are typed struct cells; a relation child reads the parent's REAL struct result via
+// direct field access (child-present decision from the real parent value — relation /
+// connection converge). A real-concurrency stage (bc#87) is static parallel orchestration —
+// scoped worker threads (bounded by the static plan.concurrency) call the transport; preflight +
+// interpret are committed in ascending index order so the value / op multiset / failure
+// precedence byte-match run_behavior. The output is a typed struct/value assembled by struct
+// literal + field access — the consumer keeps it native.
+#[allow(clippy::nonminimal_bool)]
+pub fn extractDocument(
+    spec: ExtractSpec,
+    ids: Vec<String>,
+    all: bool,
+    includeMeta: bool,
+    format: String,
+) -> Result<ExtractResult, BehaviorError> {
+    let cell_n0: RefCell<Vec<String>> = RefCell::new(Default::default());
+    let produced_n0 = std::cell::Cell::new(false);
+    let _ = &produced_n0;
+    // ── expr 'n0' — pure Expression (no handler) ──
+    let mut ex_129: Vec<String> = { let __v: Vec<String> = vec![]; __v };
+    for ex_130 in spec.sets.iter() {
+        let mut ex_131: Vec<ExtractCommand> = { let __v: Vec<ExtractCommand> = vec![]; __v };
+        for ex_132 in ex_130.commands.iter() {
+            let mut ex_133: bool = false;
+            for ex_134 in ids.iter() {
+                ex_133 = (((ex_134 == ex_132.id) || (ex_134 == [(ex_130.id.clone()).as_str(), ".", (ex_132.id.clone()).as_str()].concat())) || bc_expr_starts_with(ex_132.id.as_str(), [(ex_134.clone()).as_str(), "."].concat().as_str())) || ex_133;
+            }
+            if ex_133 {
+                ex_131.push(ex_132.clone());
+            }
+        }
+        let ex_135 = bc_expr_len_arr(&ex_131)?;
+        if ex_135 > 0i64 {
+            let mut ex_140: Vec<String> = { let __v: Vec<String> = vec![]; __v };
+            let mut ex_136: Vec<ExtractCommand> = { let __v: Vec<ExtractCommand> = vec![]; __v };
+            for ex_137 in ex_130.commands.iter() {
+                let mut ex_138: bool = false;
+                for ex_139 in ids.iter() {
+                    ex_138 = (((ex_139 == ex_137.id) || (ex_139 == [(ex_130.id.clone()).as_str(), ".", (ex_137.id.clone()).as_str()].concat())) || bc_expr_starts_with(ex_137.id.as_str(), [(ex_139.clone()).as_str(), "."].concat().as_str())) || ex_138;
+                }
+                if ex_138 {
+                    ex_136.push(ex_137.clone());
+                }
+            }
+            for ex_141 in ex_136.iter() {
+                ex_140.push(ex_141.text.clone());
+            }
+            ex_129.push([(ex_130.key.clone()).as_str(), "{\n", (bc_expr_join(bc_expr_arr_concat(vec![ex_130.before.clone(), { let __v: Vec<String> = vec![["      \"commands\": {\n", (bc_expr_join(ex_140.as_slice(), ",\n")).as_str(), "\n      }"].concat()]; __v }, ex_130.after.clone()]).as_slice(), ",\n")).as_str(), "\n    }"].concat());
+        }
+    }
+    *cell_n0.borrow_mut() = ex_129;
+    produced_n0.set(true);
+    let ex_142 = bc_expr_len_arr(&ids.clone())?;
+    let ex_143 = bc_expr_len_arr(&ids.clone())?;
+    let ex_144 = bc_expr_len_arr(&ids.clone())?;
+    let ex_149: String = if (ex_144 == 0i64) && (!all) {  "".to_string() } else { let ex_146: bool = if all { true } else { let ex_145 = bc_expr_len_arr(&ids.clone())?; ex_145 == 0i64 }; let ex_148: String = if ex_146 {  if format == "json" { if includeMeta { spec.jsonWithMeta.clone() } else { spec.jsonWithoutMeta.clone() } } else { if includeMeta { spec.yamlWithMeta.clone() } else { spec.yamlWithoutMeta.clone() } } } else { let ex_147 = bc_expr_len_arr(&cell_n0.borrow().clone())?; [(spec.filterHead.clone()).as_str(), ((if ex_147 > 0i64 { ["{\n", (bc_expr_join(cell_n0.borrow().as_slice(), ",\n")).as_str(), "\n  }"].concat() } else { "{}".to_string() })).as_str(), (spec.filterTail.clone()).as_str()].concat() }; ex_148 };
+    let __out = ExtractResult { exitCode: (if (ex_142 == 0i64) && (!all) { 2i64 } else { 0i64 }), stderr: (if (ex_143 == 0i64) && (!all) { "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n".to_string() } else { "".to_string() }), stdout: ex_149 };
+    Ok(__out)
+}
+
+#[rustfmt::skip]
+// derivePolicy — the STRUCT-RETURNING combined read (bc#77/#87/#94): the fully
+// de-plumbed CONCRETE path. At each covered node's execution point it calls the op-agnostic leaf
+// TRANSPORT symbol DIRECTLY (the node's port fields spread — no per-node handler indirection) and
+// de-boxes the returned wire INLINE (match wire.as_*() { … } fully unrolled — no decode helper) into
+// the node's outType struct cell — no boxed handler result, no generic enum crossing, no dispatch on a dynamic value on the covered plane. Node
+// results are typed struct cells; a relation child reads the parent's REAL struct result via
+// direct field access (child-present decision from the real parent value — relation /
+// connection converge). A real-concurrency stage (bc#87) is static parallel orchestration —
+// scoped worker threads (bounded by the static plan.concurrency) call the transport; preflight +
+// interpret are committed in ascending index order so the value / op multiset / failure
+// precedence byte-match run_behavior. The output is a typed struct/value assembled by struct
+// literal + field access — the consumer keeps it native.
+#[allow(clippy::nonminimal_bool)]
+pub fn derivePolicy(
+    def: PolicyDef,
+    values: std::collections::BTreeMap<String, OptionValue>,
+) -> Result<DerivedPolicy, BehaviorError> {
+    let cell_n0: RefCell<Vec<Source>> = RefCell::new(Default::default());
+    let produced_n0 = std::cell::Cell::new(false);
+    let _ = &produced_n0;
+    let cell_n1: RefCell<Collected> = RefCell::new(Default::default());
+    let produced_n1 = std::cell::Cell::new(false);
+    let _ = &produced_n1;
+    let cell_n2: RefCell<Vec<WriteEffect>> = RefCell::new(Default::default());
+    let produced_n2 = std::cell::Cell::new(false);
+    let _ = &produced_n2;
+    let cell_n3: RefCell<Vec<NetworkEffect>> = RefCell::new(Default::default());
+    let produced_n3 = std::cell::Cell::new(false);
+    let _ = &produced_n3;
+    // ── expr 'n0' — pure Expression (no handler) ──
+    let mut ex_150: Vec<Source> = { let __v: Vec<Source> = vec![Source { effects: def.effects.clone(), fileReads: { let __v: Vec<ReadEffect> = vec![]; __v }, fileWrites: { let __v: Vec<WriteEffect> = vec![]; __v } }]; __v };
+    for ex_151 in def.options.iter() {
+        let ex_166: bool = if ex_151.isBoolean { let ex_152: Option<String> = match bc_expr_at_map(&values, ex_151.key.as_str()) {     Some(ex_153) => { Some(ex_153.kind) }     None => Option::<String>::None, }; let ex_156: bool = if ex_152.unwrap_or_default() == "bool" { let ex_154: Option<bool> = match bc_expr_at_map(&values, ex_151.key.as_str()) {     Some(ex_155) => { Some(ex_155.bool) }     None => Option::<bool>::None, }; ex_154.unwrap_or(false) } else { false }; ex_156 } else { let ex_165: bool = if ex_151.repeatable { let ex_157: Option<String> = match bc_expr_at_map(&values, ex_151.key.as_str()) {     Some(ex_158) => { Some(ex_158.kind) }     None => Option::<String>::None, }; let ex_162: bool = if ex_157.unwrap_or_default() == "strings" { let ex_159: Option<Vec<String>> = match bc_expr_at_map(&values, ex_151.key.as_str()) {     Some(ex_160) => { Some(ex_160.strings) }     None => Option::<Vec<String>>::None, }; let ex_161 = bc_expr_len_arr(&ex_159.unwrap_or_else(|| { let __v: Vec<String> = vec![]; __v }))?; ex_161 > 0i64 } else { false }; ex_162 } else { let ex_163: Option<String> = match bc_expr_at_map(&values, ex_151.key.as_str()) {     Some(ex_164) => { Some(ex_164.kind) }     None => Option::<String>::None, }; ex_163.unwrap_or_default() != "" }; ex_165 };
+        if ex_166 {
+            let mut ex_167: Vec<ReadEffect> = { let __v: Vec<ReadEffect> = vec![]; __v };
+            for ex_168 in ex_151.fileReads.iter() {
+                let ex_169: Option<String> = match bc_expr_at_map(&values, ex_151.key.as_str()) {
+                    Some(ex_170) => { ex_170.string }
+                    None => Option::<String>::None,
+                };
+                ex_167.push(ReadEffect { description: ex_168.description.clone(), kind: ex_168.kind.clone(), option: ex_168.option.clone(), path: ex_169, source: ex_168.source.clone(), target: ex_168.target.clone() });
+            }
+            let mut ex_171: Vec<WriteEffect> = { let __v: Vec<WriteEffect> = vec![]; __v };
+            for ex_172 in ex_151.fileWrites.iter() {
+                let ex_173: Option<String> = match bc_expr_at_map(&values, ex_151.key.as_str()) {
+                    Some(ex_174) => { ex_174.string }
+                    None => Option::<String>::None,
+                };
+                ex_171.push(WriteEffect { description: ex_172.description.clone(), destructive: ex_172.destructive, idempotencyKey: ex_172.idempotencyKey.clone(), idempotent: ex_172.idempotent, idempotentNote: ex_172.idempotentNote.clone(), kind: ex_172.kind.clone(), mode: ex_172.mode.clone(), option: ex_172.option.clone(), overwrite: ex_172.overwrite, path: ex_173, source: ex_172.source.clone(), target: ex_172.target.clone() });
+            }
+            ex_150.push(Source { effects: ex_151.effects.clone(), fileReads: ex_167, fileWrites: ex_171 });
+        }
+    }
+    *cell_n0.borrow_mut() = ex_150;
+    produced_n0.set(true);
+    // ── expr 'n1' (parent:n0) — pure Expression (no handler) ──
+    if produced_n0.get() {
+        let mut ex_175: Collected = Collected { confirmation: false, executionMode: "".to_string(), network: { let __v: Vec<NetworkEffect> = vec![]; __v }, reads: { let __v: Vec<ReadEffect> = vec![]; __v }, riskLevel: "low".to_string(), riskRank: 0i64, sideEffects: { let __v: Vec<String> = vec![]; __v }, writes: { let __v: Vec<WriteEffect> = vec![]; __v } };
+        for ex_176 in cell_n0.borrow().iter() {
+            let ex_180: bool = if ex_176.effects.network { let ex_177 = bc_expr_len_arr(&ex_176.fileWrites.clone())?; let ex_179: bool = if ex_177 > 0i64 { true } else { let ex_178 = bc_expr_len_arr(&ex_176.effects.writes.clone())?; ex_178 > 0i64 }; !bc_expr_includes((if ex_179 && (!bc_expr_includes(ex_175.sideEffects.as_slice(), "file_write".to_string())) { bc_expr_arr_concat(vec![ex_175.sideEffects.clone(), { let __v: Vec<String> = vec!["file_write".to_string()]; __v }]) } else { ex_175.sideEffects.clone() }).as_slice(), "network".to_string()) } else { false };
+            let ex_187: Vec<String> = if ex_180 { let ex_181 = bc_expr_len_arr(&ex_176.fileWrites.clone())?; let ex_183: bool = if ex_181 > 0i64 { true } else { let ex_182 = bc_expr_len_arr(&ex_176.effects.writes.clone())?; ex_182 > 0i64 }; bc_expr_arr_concat(vec![(if ex_183 && (!bc_expr_includes(ex_175.sideEffects.as_slice(), "file_write".to_string())) { bc_expr_arr_concat(vec![ex_175.sideEffects.clone(), { let __v: Vec<String> = vec!["file_write".to_string()]; __v }]) } else { ex_175.sideEffects.clone() }), { let __v: Vec<String> = vec!["network".to_string()]; __v }]) } else { let ex_184 = bc_expr_len_arr(&ex_176.fileWrites.clone())?; let ex_186: bool = if ex_184 > 0i64 { true } else { let ex_185 = bc_expr_len_arr(&ex_176.effects.writes.clone())?; ex_185 > 0i64 }; if ex_186 && (!bc_expr_includes(ex_175.sideEffects.as_slice(), "file_write".to_string())) { bc_expr_arr_concat(vec![ex_175.sideEffects.clone(), { let __v: Vec<String> = vec!["file_write".to_string()]; __v }]) } else { ex_175.sideEffects.clone() } };
+            ex_175 = Collected { confirmation: (ex_175.confirmation || ex_176.effects.confirmation), executionMode: (if ex_175.executionMode != "" { ex_175.executionMode.clone() } else { ex_176.effects.executionMode.clone() }), network: bc_expr_arr_concat(vec![ex_175.network.clone(), ex_176.effects.networkEffects.clone()]), reads: bc_expr_arr_concat(vec![ex_175.reads.clone(), ex_176.fileReads.clone(), ex_176.effects.reads.clone()]), riskLevel: (if ex_176.effects.riskRank > ex_175.riskRank { ex_176.effects.riskLevel.clone() } else { ex_175.riskLevel.clone() }), riskRank: (if ex_176.effects.riskRank > ex_175.riskRank { ex_176.effects.riskRank } else { ex_175.riskRank }), sideEffects: ex_187, writes: bc_expr_arr_concat(vec![ex_175.writes.clone(), ex_176.fileWrites.clone(), ex_176.effects.writes.clone()]) };
+        }
+        *cell_n1.borrow_mut() = ex_175;
+        produced_n1.set(true);
+    }
+    // ── bc#87 real-concurrency stage {"n2", "n3"} — static parallel
+    // orchestration (scoped threads, bound=16); preflight+commit in ascending index order.
+    // ── map 'n2' (pure expression, per-element, into:null, guarded, parent:n1) ──
+    if produced_n1.get() {
+        {
+            let over_n2 = std::cell::Ref::map(cell_n1.borrow(), |__ov| &__ov.writes);
+            for oel_n2 in over_n2.iter() {
+                let __keep = (oel_n2.kind == "semantic") && (!oel_n2.idempotent.unwrap_or(false));
+                if !__keep { continue; }
+                cell_n2.borrow_mut().push(oel_n2.clone());
+            }
+        }
+        produced_n2.set(true);
+    }
+    // ── map 'n3' (pure expression, per-element, into:null, guarded, parent:n1) ──
+    if produced_n1.get() {
+        {
+            let over_n3 = std::cell::Ref::map(cell_n1.borrow(), |__ov| &__ov.network);
+            for oel_n3 in over_n3.iter() {
+                let __keep = !oel_n3.idempotent.unwrap_or(false);
+                if !__keep { continue; }
+                cell_n3.borrow_mut().push(oel_n3.clone());
+            }
+        }
+        produced_n3.set(true);
+    }
+    let ex_188 = bc_expr_len_arr(&cell_n2.take())?;
+    let ex_190: bool = if ex_188 <= 0i64 { let ex_189 = bc_expr_len_arr(&cell_n3.take())?; ex_189 <= 0i64 } else { false };
+    let __out = DerivedPolicy { executionMode: cell_n1.borrow().executionMode.clone(), idempotent: ex_190, network: cell_n1.borrow().network.clone(), reads: cell_n1.borrow().reads.clone(), requiresConfirmation: cell_n1.borrow().confirmation, requiresSecrets: def.secrets, riskLevel: cell_n1.borrow().riskLevel.clone(), sideEffects: cell_n1.borrow().sideEffects.clone(), writes: cell_n1.borrow().writes.clone() };
+    Ok(__out)
+}
+
+#[rustfmt::skip]
+// introspect — the STRUCT-RETURNING combined read (bc#77/#87/#94): the fully
+// de-plumbed CONCRETE path. At each covered node's execution point it calls the op-agnostic leaf
+// TRANSPORT symbol DIRECTLY (the node's port fields spread — no per-node handler indirection) and
+// de-boxes the returned wire INLINE (match wire.as_*() { … } fully unrolled — no decode helper) into
+// the node's outType struct cell — no boxed handler result, no generic enum crossing, no dispatch on a dynamic value on the covered plane. Node
+// results are typed struct cells; a relation child reads the parent's REAL struct result via
+// direct field access (child-present decision from the real parent value — relation /
+// connection converge). A real-concurrency stage (bc#87) is static parallel orchestration —
+// scoped worker threads (bounded by the static plan.concurrency) call the transport; preflight +
+// interpret are committed in ascending index order so the value / op multiset / failure
+// precedence byte-match run_behavior. The output is a typed struct/value assembled by struct
+// literal + field access — the consumer keeps it native.
+#[allow(clippy::nonminimal_bool)]
+pub fn introspect(
+    commandId: String,
+    def: PolicyDef,
+    values: std::collections::BTreeMap<String, OptionValue>,
+) -> Result<Introspection, BehaviorError> {
+    let cell_n0: RefCell<Vec<Source>> = RefCell::new(Default::default());
+    let produced_n0 = std::cell::Cell::new(false);
+    let _ = &produced_n0;
+    let cell_n1: RefCell<Collected> = RefCell::new(Default::default());
+    let produced_n1 = std::cell::Cell::new(false);
+    let _ = &produced_n1;
+    let cell_n2: RefCell<Vec<WriteEffect>> = RefCell::new(Default::default());
+    let produced_n2 = std::cell::Cell::new(false);
+    let _ = &produced_n2;
+    let cell_n3: RefCell<Vec<NetworkEffect>> = RefCell::new(Default::default());
+    let produced_n3 = std::cell::Cell::new(false);
+    let _ = &produced_n3;
+    // ── expr 'n0' — pure Expression (no handler) ──
+    let mut ex_191: Vec<Source> = { let __v: Vec<Source> = vec![Source { effects: def.effects.clone(), fileReads: { let __v: Vec<ReadEffect> = vec![]; __v }, fileWrites: { let __v: Vec<WriteEffect> = vec![]; __v } }]; __v };
+    for ex_192 in def.options.iter() {
+        let ex_207: bool = if ex_192.isBoolean { let ex_193: Option<String> = match bc_expr_at_map(&values, ex_192.key.as_str()) {     Some(ex_194) => { Some(ex_194.kind) }     None => Option::<String>::None, }; let ex_197: bool = if ex_193.unwrap_or_default() == "bool" { let ex_195: Option<bool> = match bc_expr_at_map(&values, ex_192.key.as_str()) {     Some(ex_196) => { Some(ex_196.bool) }     None => Option::<bool>::None, }; ex_195.unwrap_or(false) } else { false }; ex_197 } else { let ex_206: bool = if ex_192.repeatable { let ex_198: Option<String> = match bc_expr_at_map(&values, ex_192.key.as_str()) {     Some(ex_199) => { Some(ex_199.kind) }     None => Option::<String>::None, }; let ex_203: bool = if ex_198.unwrap_or_default() == "strings" { let ex_200: Option<Vec<String>> = match bc_expr_at_map(&values, ex_192.key.as_str()) {     Some(ex_201) => { Some(ex_201.strings) }     None => Option::<Vec<String>>::None, }; let ex_202 = bc_expr_len_arr(&ex_200.unwrap_or_else(|| { let __v: Vec<String> = vec![]; __v }))?; ex_202 > 0i64 } else { false }; ex_203 } else { let ex_204: Option<String> = match bc_expr_at_map(&values, ex_192.key.as_str()) {     Some(ex_205) => { Some(ex_205.kind) }     None => Option::<String>::None, }; ex_204.unwrap_or_default() != "" }; ex_206 };
+        if ex_207 {
+            let mut ex_208: Vec<ReadEffect> = { let __v: Vec<ReadEffect> = vec![]; __v };
+            for ex_209 in ex_192.fileReads.iter() {
+                let ex_210: Option<String> = match bc_expr_at_map(&values, ex_192.key.as_str()) {
+                    Some(ex_211) => { ex_211.string }
+                    None => Option::<String>::None,
+                };
+                ex_208.push(ReadEffect { description: ex_209.description.clone(), kind: ex_209.kind.clone(), option: ex_209.option.clone(), path: ex_210, source: ex_209.source.clone(), target: ex_209.target.clone() });
+            }
+            let mut ex_212: Vec<WriteEffect> = { let __v: Vec<WriteEffect> = vec![]; __v };
+            for ex_213 in ex_192.fileWrites.iter() {
+                let ex_214: Option<String> = match bc_expr_at_map(&values, ex_192.key.as_str()) {
+                    Some(ex_215) => { ex_215.string }
+                    None => Option::<String>::None,
+                };
+                ex_212.push(WriteEffect { description: ex_213.description.clone(), destructive: ex_213.destructive, idempotencyKey: ex_213.idempotencyKey.clone(), idempotent: ex_213.idempotent, idempotentNote: ex_213.idempotentNote.clone(), kind: ex_213.kind.clone(), mode: ex_213.mode.clone(), option: ex_213.option.clone(), overwrite: ex_213.overwrite, path: ex_214, source: ex_213.source.clone(), target: ex_213.target.clone() });
+            }
+            ex_191.push(Source { effects: ex_192.effects.clone(), fileReads: ex_208, fileWrites: ex_212 });
+        }
+    }
+    *cell_n0.borrow_mut() = ex_191;
+    produced_n0.set(true);
+    // ── expr 'n1' (parent:n0) — pure Expression (no handler) ──
+    if produced_n0.get() {
+        let mut ex_216: Collected = Collected { confirmation: false, executionMode: "".to_string(), network: { let __v: Vec<NetworkEffect> = vec![]; __v }, reads: { let __v: Vec<ReadEffect> = vec![]; __v }, riskLevel: "low".to_string(), riskRank: 0i64, sideEffects: { let __v: Vec<String> = vec![]; __v }, writes: { let __v: Vec<WriteEffect> = vec![]; __v } };
+        for ex_217 in cell_n0.borrow().iter() {
+            let ex_221: bool = if ex_217.effects.network { let ex_218 = bc_expr_len_arr(&ex_217.fileWrites.clone())?; let ex_220: bool = if ex_218 > 0i64 { true } else { let ex_219 = bc_expr_len_arr(&ex_217.effects.writes.clone())?; ex_219 > 0i64 }; !bc_expr_includes((if ex_220 && (!bc_expr_includes(ex_216.sideEffects.as_slice(), "file_write".to_string())) { bc_expr_arr_concat(vec![ex_216.sideEffects.clone(), { let __v: Vec<String> = vec!["file_write".to_string()]; __v }]) } else { ex_216.sideEffects.clone() }).as_slice(), "network".to_string()) } else { false };
+            let ex_228: Vec<String> = if ex_221 { let ex_222 = bc_expr_len_arr(&ex_217.fileWrites.clone())?; let ex_224: bool = if ex_222 > 0i64 { true } else { let ex_223 = bc_expr_len_arr(&ex_217.effects.writes.clone())?; ex_223 > 0i64 }; bc_expr_arr_concat(vec![(if ex_224 && (!bc_expr_includes(ex_216.sideEffects.as_slice(), "file_write".to_string())) { bc_expr_arr_concat(vec![ex_216.sideEffects.clone(), { let __v: Vec<String> = vec!["file_write".to_string()]; __v }]) } else { ex_216.sideEffects.clone() }), { let __v: Vec<String> = vec!["network".to_string()]; __v }]) } else { let ex_225 = bc_expr_len_arr(&ex_217.fileWrites.clone())?; let ex_227: bool = if ex_225 > 0i64 { true } else { let ex_226 = bc_expr_len_arr(&ex_217.effects.writes.clone())?; ex_226 > 0i64 }; if ex_227 && (!bc_expr_includes(ex_216.sideEffects.as_slice(), "file_write".to_string())) { bc_expr_arr_concat(vec![ex_216.sideEffects.clone(), { let __v: Vec<String> = vec!["file_write".to_string()]; __v }]) } else { ex_216.sideEffects.clone() } };
+            ex_216 = Collected { confirmation: (ex_216.confirmation || ex_217.effects.confirmation), executionMode: (if ex_216.executionMode != "" { ex_216.executionMode.clone() } else { ex_217.effects.executionMode.clone() }), network: bc_expr_arr_concat(vec![ex_216.network.clone(), ex_217.effects.networkEffects.clone()]), reads: bc_expr_arr_concat(vec![ex_216.reads.clone(), ex_217.fileReads.clone(), ex_217.effects.reads.clone()]), riskLevel: (if ex_217.effects.riskRank > ex_216.riskRank { ex_217.effects.riskLevel.clone() } else { ex_216.riskLevel.clone() }), riskRank: (if ex_217.effects.riskRank > ex_216.riskRank { ex_217.effects.riskRank } else { ex_216.riskRank }), sideEffects: ex_228, writes: bc_expr_arr_concat(vec![ex_216.writes.clone(), ex_217.fileWrites.clone(), ex_217.effects.writes.clone()]) };
+        }
+        *cell_n1.borrow_mut() = ex_216;
+        produced_n1.set(true);
+    }
+    // ── bc#87 real-concurrency stage {"n2", "n3"} — static parallel
+    // orchestration (scoped threads, bound=16); preflight+commit in ascending index order.
+    // ── map 'n2' (pure expression, per-element, into:null, guarded, parent:n1) ──
+    if produced_n1.get() {
+        {
+            let over_n2 = std::cell::Ref::map(cell_n1.borrow(), |__ov| &__ov.writes);
+            for oel_n2 in over_n2.iter() {
+                let __keep = (oel_n2.kind == "semantic") && (!oel_n2.idempotent.unwrap_or(false));
+                if !__keep { continue; }
+                cell_n2.borrow_mut().push(oel_n2.clone());
+            }
+        }
+        produced_n2.set(true);
+    }
+    // ── map 'n3' (pure expression, per-element, into:null, guarded, parent:n1) ──
+    if produced_n1.get() {
+        {
+            let over_n3 = std::cell::Ref::map(cell_n1.borrow(), |__ov| &__ov.network);
+            for oel_n3 in over_n3.iter() {
+                let __keep = !oel_n3.idempotent.unwrap_or(false);
+                if !__keep { continue; }
+                cell_n3.borrow_mut().push(oel_n3.clone());
+            }
+        }
+        produced_n3.set(true);
+    }
+    let mut ex_229: Vec<String> = { let __v: Vec<String> = vec![]; __v };
+    for ex_230 in def.options.iter() {
+        let ex_245: bool = if ex_230.isBoolean { let ex_231: Option<String> = match bc_expr_at_map(&values, ex_230.key.as_str()) {     Some(ex_232) => { Some(ex_232.kind) }     None => Option::<String>::None, }; let ex_235: bool = if ex_231.unwrap_or_default() == "bool" { let ex_233: Option<bool> = match bc_expr_at_map(&values, ex_230.key.as_str()) {     Some(ex_234) => { Some(ex_234.bool) }     None => Option::<bool>::None, }; ex_233.unwrap_or(false) } else { false }; ex_235 } else { let ex_244: bool = if ex_230.repeatable { let ex_236: Option<String> = match bc_expr_at_map(&values, ex_230.key.as_str()) {     Some(ex_237) => { Some(ex_237.kind) }     None => Option::<String>::None, }; let ex_241: bool = if ex_236.unwrap_or_default() == "strings" { let ex_238: Option<Vec<String>> = match bc_expr_at_map(&values, ex_230.key.as_str()) {     Some(ex_239) => { Some(ex_239.strings) }     None => Option::<Vec<String>>::None, }; let ex_240 = bc_expr_len_arr(&ex_238.unwrap_or_else(|| { let __v: Vec<String> = vec![]; __v }))?; ex_240 > 0i64 } else { false }; ex_241 } else { let ex_242: Option<String> = match bc_expr_at_map(&values, ex_230.key.as_str()) {     Some(ex_243) => { Some(ex_243.kind) }     None => Option::<String>::None, }; ex_242.unwrap_or_default() != "" }; ex_244 };
+        if ex_245 {
+            ex_229.push(ex_230.name.clone());
+        }
+    }
+    let ex_246 = bc_expr_len_arr(&cell_n2.take())?;
+    let ex_248: bool = if ex_246 <= 0i64 { let ex_247 = bc_expr_len_arr(&cell_n3.take())?; ex_247 <= 0i64 } else { false };
+    let __out = Introspection { activeOptions: ex_229, command: commandId, policy: DerivedPolicy { executionMode: cell_n1.borrow().executionMode.clone(), idempotent: ex_248, network: cell_n1.borrow().network.clone(), reads: cell_n1.borrow().reads.clone(), requiresConfirmation: cell_n1.borrow().confirmation, requiresSecrets: def.secrets.clone(), riskLevel: cell_n1.borrow().riskLevel.clone(), sideEffects: cell_n1.borrow().sideEffects.clone(), writes: cell_n1.borrow().writes.clone() } };
+    Ok(__out)
+}
+
+#[rustfmt::skip]
+// resolveExit — the STRUCT-RETURNING combined read (bc#77/#87/#94): the fully
+// de-plumbed CONCRETE path. At each covered node's execution point it calls the op-agnostic leaf
+// TRANSPORT symbol DIRECTLY (the node's port fields spread — no per-node handler indirection) and
+// de-boxes the returned wire INLINE (match wire.as_*() { … } fully unrolled — no decode helper) into
+// the node's outType struct cell — no boxed handler result, no generic enum crossing, no dispatch on a dynamic value on the covered plane. Node
+// results are typed struct cells; a relation child reads the parent's REAL struct result via
+// direct field access (child-present decision from the real parent value — relation /
+// connection converge). A real-concurrency stage (bc#87) is static parallel orchestration —
+// scoped worker threads (bounded by the static plan.concurrency) call the transport; preflight +
+// interpret are committed in ascending index order so the value / op multiset / failure
+// precedence byte-match run_behavior. The output is a typed struct/value assembled by struct
+// literal + field access — the consumer keeps it native.
+#[allow(clippy::nonminimal_bool)]
+pub fn resolveExit(
+    exits: Vec<DeclaredExit>,
+    formatOption: String,
+    outcome: HandlerOutcome,
+) -> Result<ResolvedExit, BehaviorError> {
+    let cell_n0: RefCell<Vec<DeclaredExit>> = RefCell::new(Default::default());
+    let produced_n0 = std::cell::Cell::new(false);
+    let _ = &produced_n0;
+    let cell_n1: RefCell<Vec<DeclaredExit>> = RefCell::new(Default::default());
+    let produced_n1 = std::cell::Cell::new(false);
+    let _ = &produced_n1;
+    // ── bc#87 real-concurrency stage {"n0", "n1"} — static parallel
+    // orchestration (scoped threads, bound=16); preflight+commit in ascending index order.
+    // ── map 'n0' (pure expression, per-element, into:null, guarded) ──
+    {
+        let over_n0 = &exits;
+        for oel_n0 in over_n0.iter() {
+            let __keep = (oel_n0.code == outcome.exitCode) && oel_n0.stdout;
+            if !__keep { continue; }
+            cell_n0.borrow_mut().push(oel_n0.clone());
+        }
+    }
+    produced_n0.set(true);
+    // ── map 'n1' (pure expression, per-element, into:null, guarded) ──
+    {
+        let over_n1 = &exits;
+        for oel_n1 in over_n1.iter() {
+            let __keep = (oel_n1.code == outcome.exitCode) && oel_n1.stderr;
+            if !__keep { continue; }
+            cell_n1.borrow_mut().push(oel_n1.clone());
+        }
+    }
+    produced_n1.set(true);
+    let ex_250: bool = if outcome.errorCode == "" { let ex_249 = bc_expr_len_arr(&cell_n0.borrow().clone())?; ex_249 > 0i64 } else { false };
+    let ex_254: String = if outcome.errorCode != "" {  "stderr".to_string() } else { let ex_251 = bc_expr_len_arr(&cell_n0.borrow().clone())?; let ex_253: String = if ex_251 > 0i64 {  "stdout".to_string() } else { let ex_252 = bc_expr_len_arr(&cell_n1.take())?; if ex_252 > 0i64 { "stderr".to_string() } else { "none".to_string() } }; ex_253 };
+    let __out = ResolvedExit { exitCode: outcome.exitCode, format: (if ex_250 && (formatOption != "json") { "yaml".to_string() } else { "json".to_string() }), stream: ex_254 };
+    Ok(__out)
+}
+
+#[rustfmt::skip]
 // COMPONENT_NAMES_NATIVE_RAW — covered reads exposed on the combined struct-native path. Each is a
 // 1:1 entry <method>(<positional params>) -> Result<T, BehaviorError>: a STRUCT return (the consumer calls
 // it with the authored args + supplies the op-agnostic leaf transport symbols the entry calls).
 // See INTEGRATION.md §6.
-pub const COMPONENT_NAMES_NATIVE_RAW: [&str; 1] = ["suggestSimilar"];
+pub const COMPONENT_NAMES_NATIVE_RAW: [&str; 6] = ["suggestSimilar", "checkChoices", "extractDocument", "derivePolicy", "introspect", "resolveExit"];

@@ -37,7 +37,7 @@ namespace {
         public const EXPECTED_SPEC_VERSIONS = ['behavior' => 6, 'expression' => 2, 'plan' => 1];
 
         /** The components on the native path (declaration order) — each a 1:1 entry <name>(<positional params>). */
-        public const COMPONENT_NAMES_NATIVE = ["suggestSimilar"];
+        public const COMPONENT_NAMES_NATIVE = ["suggestSimilar", "checkChoices", "extractDocument", "derivePolicy", "introspect", "resolveExit"];
 
         public static function suggestSimilar(mixed $word, mixed $candidates): mixed
         {
@@ -318,6 +318,537 @@ namespace {
             return $x120;
         }
 
+        public static function checkChoices(mixed $checks): mixed
+        {
+            $x1 = "";
+            foreach ($checks as $x2) {
+                if (($x1 !== "")) {
+                    $x9 = $x1;
+                } else {
+                    $x3 = [];
+                    foreach ($x2->given as $x4) {
+                        if ((!\in_array($x4, $x2->choices, true))) {
+                            $x3[] = $x4;
+                        }
+                    }
+                    $x5 = \count($x3);
+                    if (($x5 > 0)) {
+                        $x6 = [];
+                        foreach ($x2->given as $x7) {
+                            if ((!\in_array($x7, $x2->choices, true))) {
+                                $x6[] = $x7;
+                            }
+                        }
+                        $x8 = ("error: option '" . $x2->flags . "' argument '" . (self::vocabAtArr($x6, 0) ?? "") . "' is invalid. Allowed choices are " . \implode(", ", $x2->choices) . ".");
+                    } else {
+                        $x8 = "";
+                    }
+                    $x9 = $x8;
+                }
+                $x1 = $x9;
+            }
+            return $x1;
+        }
+
+        public static function extractDocument(mixed $spec, mixed $ids, mixed $all, mixed $includeMeta, mixed $format): mixed
+        {
+            $t_n0 = null;
+            $produced_n0 = false;
+            // expr 'n0'
+            $x1 = [];
+            foreach ($spec->sets as $x2) {
+                $x3 = [];
+                foreach ($x2->commands as $x4) {
+                    $x5 = false;
+                    foreach ($ids as $x6) {
+                        $x5 = (((($x6 === $x4->id) || ($x6 === ($x2->id . "." . $x4->id))) || \str_starts_with($x4->id, ($x6 . "."))) || $x5);
+                    }
+                    if ($x5) {
+                        $x3[] = $x4;
+                    }
+                }
+                $x7 = \count($x3);
+                if (($x7 > 0)) {
+                    $x12 = [];
+                    $x8 = [];
+                    foreach ($x2->commands as $x9) {
+                        $x10 = false;
+                        foreach ($ids as $x11) {
+                            $x10 = (((($x11 === $x9->id) || ($x11 === ($x2->id . "." . $x9->id))) || \str_starts_with($x9->id, ($x11 . "."))) || $x10);
+                        }
+                        if ($x10) {
+                            $x8[] = $x9;
+                        }
+                    }
+                    foreach ($x8 as $x13) {
+                        $x12[] = $x13->text;
+                    }
+                    $x1[] = ($x2->key . "{\n" . \implode(",\n", \array_merge($x2->before, [("      \"commands\": {\n" . \implode(",\n", $x12) . "\n      }")], $x2->after)) . "\n    }");
+                }
+            }
+            $t_n0 = $x1;
+            $produced_n0 = true;
+            $x14 = \count($ids);
+            $x15 = \count($ids);
+            $x16 = \count($ids);
+            if ((($x16 === 0) && (!$all))) {
+                $x21 = "";
+            } else {
+                if ($all) {
+                    $x18 = true;
+                } else {
+                    $x17 = \count($ids);
+                    $x18 = ($x17 === 0);
+                }
+                if ($x18) {
+                    $x20 = (($format === "json") ? ($includeMeta ? $spec->jsonWithMeta : $spec->jsonWithoutMeta) : ($includeMeta ? $spec->yamlWithMeta : $spec->yamlWithoutMeta));
+                } else {
+                    $x19 = \count($t_n0);
+                    $x20 = ($spec->filterHead . (($x19 > 0) ? ("{\n" . \implode(",\n", $t_n0) . "\n  }") : "{}") . $spec->filterTail);
+                }
+                $x21 = $x20;
+            }
+            return (object) ["exitCode" => ((($x14 === 0) && (!$all)) ? 2 : 0), "stderr" => ((($x15 === 0) && (!$all)) ? "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n" : ""), "stdout" => $x21];
+        }
+
+        public static function derivePolicy(mixed $def, mixed $values): mixed
+        {
+            $t_n0 = null;
+            $produced_n0 = false;
+            $t_n1 = null;
+            $produced_n1 = false;
+            $t_n2 = null;
+            $produced_n2 = false;
+            $t_n3 = null;
+            $produced_n3 = false;
+            // expr 'n0'
+            $x1 = [(object) ["effects" => $def->effects, "fileReads" => [], "fileWrites" => []]];
+            foreach ($def->options as $x2) {
+                if ($x2->isBoolean) {
+                    $x4 = self::vocabAtMap($values, $x2->key);
+                    if ($x4 !== null) {
+                        $x3 = $x4->kind;
+                    } else {
+                        $x3 = null;
+                    }
+                    if ((($x3 ?? "") === "bool")) {
+                        $x6 = self::vocabAtMap($values, $x2->key);
+                        if ($x6 !== null) {
+                            $x5 = $x6->bool;
+                        } else {
+                            $x5 = null;
+                        }
+                        $x7 = ($x5 ?? false);
+                    } else {
+                        $x7 = false;
+                    }
+                    $x17 = $x7;
+                } else {
+                    if ($x2->repeatable) {
+                        $x9 = self::vocabAtMap($values, $x2->key);
+                        if ($x9 !== null) {
+                            $x8 = $x9->kind;
+                        } else {
+                            $x8 = null;
+                        }
+                        if ((($x8 ?? "") === "strings")) {
+                            $x11 = self::vocabAtMap($values, $x2->key);
+                            if ($x11 !== null) {
+                                $x10 = $x11->strings;
+                            } else {
+                                $x10 = null;
+                            }
+                            $x12 = \count(($x10 ?? []));
+                            $x13 = ($x12 > 0);
+                        } else {
+                            $x13 = false;
+                        }
+                        $x16 = $x13;
+                    } else {
+                        $x15 = self::vocabAtMap($values, $x2->key);
+                        if ($x15 !== null) {
+                            $x14 = $x15->kind;
+                        } else {
+                            $x14 = null;
+                        }
+                        $x16 = (($x14 ?? "") !== "");
+                    }
+                    $x17 = $x16;
+                }
+                if ($x17) {
+                    $x18 = [];
+                    foreach ($x2->fileReads as $x19) {
+                        $x21 = self::vocabAtMap($values, $x2->key);
+                        if ($x21 !== null) {
+                            $x20 = $x21->string;
+                        } else {
+                            $x20 = null;
+                        }
+                        $x18[] = (object) ["description" => $x19->description, "kind" => $x19->kind, "option" => $x19->option, "path" => $x20, "source" => $x19->source, "target" => $x19->target];
+                    }
+                    $x22 = [];
+                    foreach ($x2->fileWrites as $x23) {
+                        $x25 = self::vocabAtMap($values, $x2->key);
+                        if ($x25 !== null) {
+                            $x24 = $x25->string;
+                        } else {
+                            $x24 = null;
+                        }
+                        $x22[] = (object) ["description" => $x23->description, "destructive" => $x23->destructive, "idempotencyKey" => $x23->idempotencyKey, "idempotent" => $x23->idempotent, "idempotentNote" => $x23->idempotentNote, "kind" => $x23->kind, "mode" => $x23->mode, "option" => $x23->option, "overwrite" => $x23->overwrite, "path" => $x24, "source" => $x23->source, "target" => $x23->target];
+                    }
+                    $x1[] = (object) ["effects" => $x2->effects, "fileReads" => $x18, "fileWrites" => $x22];
+                }
+            }
+            $t_n0 = $x1;
+            $produced_n0 = true;
+            // expr 'n1'
+            if ($produced_n0) {
+                $x26 = (object) ["confirmation" => false, "executionMode" => "", "network" => [], "reads" => [], "riskLevel" => "low", "riskRank" => 0, "sideEffects" => [], "writes" => []];
+                foreach ($t_n0 as $x27) {
+                    if ($x27->effects->network) {
+                        $x28 = \count($x27->fileWrites);
+                        if (($x28 > 0)) {
+                            $x30 = true;
+                        } else {
+                            $x29 = \count($x27->effects->writes);
+                            $x30 = ($x29 > 0);
+                        }
+                        $x31 = (!\in_array("network", (($x30 && (!\in_array("file_write", $x26->sideEffects, true))) ? \array_merge($x26->sideEffects, ["file_write"]) : $x26->sideEffects), true));
+                    } else {
+                        $x31 = false;
+                    }
+                    if ($x31) {
+                        $x32 = \count($x27->fileWrites);
+                        if (($x32 > 0)) {
+                            $x34 = true;
+                        } else {
+                            $x33 = \count($x27->effects->writes);
+                            $x34 = ($x33 > 0);
+                        }
+                        $x38 = \array_merge((($x34 && (!\in_array("file_write", $x26->sideEffects, true))) ? \array_merge($x26->sideEffects, ["file_write"]) : $x26->sideEffects), ["network"]);
+                    } else {
+                        $x35 = \count($x27->fileWrites);
+                        if (($x35 > 0)) {
+                            $x37 = true;
+                        } else {
+                            $x36 = \count($x27->effects->writes);
+                            $x37 = ($x36 > 0);
+                        }
+                        $x38 = (($x37 && (!\in_array("file_write", $x26->sideEffects, true))) ? \array_merge($x26->sideEffects, ["file_write"]) : $x26->sideEffects);
+                    }
+                    $x26 = (object) ["confirmation" => ($x26->confirmation || $x27->effects->confirmation), "executionMode" => (($x26->executionMode !== "") ? $x26->executionMode : $x27->effects->executionMode), "network" => \array_merge($x26->network, $x27->effects->networkEffects), "reads" => \array_merge($x26->reads, $x27->fileReads, $x27->effects->reads), "riskLevel" => (($x27->effects->riskRank > $x26->riskRank) ? $x27->effects->riskLevel : $x26->riskLevel), "riskRank" => (($x27->effects->riskRank > $x26->riskRank) ? $x27->effects->riskRank : $x26->riskRank), "sideEffects" => $x38, "writes" => \array_merge($x26->writes, $x27->fileWrites, $x27->effects->writes)];
+                }
+                $t_n1 = $x26;
+                $produced_n1 = true;
+            }
+            // map 'n2' (pure expression)
+            if ($produced_n1) {
+                $over_n2 = $t_n1->writes;
+                $col_n2 = [];
+                foreach ($over_n2 as $e_n2) {
+                    if ((!(($e_n2->kind === "semantic") && (!($e_n2->idempotent ?? false))))) {
+                        continue;
+                    }
+                    $col_n2[] = $e_n2;
+                }
+                $t_n2 = $col_n2;
+                $produced_n2 = true;
+            }
+            // map 'n3' (pure expression)
+            if ($produced_n1) {
+                $over_n3 = $t_n1->network;
+                $col_n3 = [];
+                foreach ($over_n3 as $e_n3) {
+                    if ((!(!($e_n3->idempotent ?? false)))) {
+                        continue;
+                    }
+                    $col_n3[] = $e_n3;
+                }
+                $t_n3 = $col_n3;
+                $produced_n3 = true;
+            }
+            $x39 = \count($t_n2);
+            if (($x39 <= 0)) {
+                $x40 = \count($t_n3);
+                $x41 = ($x40 <= 0);
+            } else {
+                $x41 = false;
+            }
+            return (object) ["executionMode" => $t_n1->executionMode, "idempotent" => $x41, "network" => $t_n1->network, "reads" => $t_n1->reads, "requiresConfirmation" => $t_n1->confirmation, "requiresSecrets" => $def->secrets, "riskLevel" => $t_n1->riskLevel, "sideEffects" => $t_n1->sideEffects, "writes" => $t_n1->writes];
+        }
+
+        public static function introspect(mixed $commandId, mixed $def, mixed $values): mixed
+        {
+            $t_n0 = null;
+            $produced_n0 = false;
+            $t_n1 = null;
+            $produced_n1 = false;
+            $t_n2 = null;
+            $produced_n2 = false;
+            $t_n3 = null;
+            $produced_n3 = false;
+            // expr 'n0'
+            $x1 = [(object) ["effects" => $def->effects, "fileReads" => [], "fileWrites" => []]];
+            foreach ($def->options as $x2) {
+                if ($x2->isBoolean) {
+                    $x4 = self::vocabAtMap($values, $x2->key);
+                    if ($x4 !== null) {
+                        $x3 = $x4->kind;
+                    } else {
+                        $x3 = null;
+                    }
+                    if ((($x3 ?? "") === "bool")) {
+                        $x6 = self::vocabAtMap($values, $x2->key);
+                        if ($x6 !== null) {
+                            $x5 = $x6->bool;
+                        } else {
+                            $x5 = null;
+                        }
+                        $x7 = ($x5 ?? false);
+                    } else {
+                        $x7 = false;
+                    }
+                    $x17 = $x7;
+                } else {
+                    if ($x2->repeatable) {
+                        $x9 = self::vocabAtMap($values, $x2->key);
+                        if ($x9 !== null) {
+                            $x8 = $x9->kind;
+                        } else {
+                            $x8 = null;
+                        }
+                        if ((($x8 ?? "") === "strings")) {
+                            $x11 = self::vocabAtMap($values, $x2->key);
+                            if ($x11 !== null) {
+                                $x10 = $x11->strings;
+                            } else {
+                                $x10 = null;
+                            }
+                            $x12 = \count(($x10 ?? []));
+                            $x13 = ($x12 > 0);
+                        } else {
+                            $x13 = false;
+                        }
+                        $x16 = $x13;
+                    } else {
+                        $x15 = self::vocabAtMap($values, $x2->key);
+                        if ($x15 !== null) {
+                            $x14 = $x15->kind;
+                        } else {
+                            $x14 = null;
+                        }
+                        $x16 = (($x14 ?? "") !== "");
+                    }
+                    $x17 = $x16;
+                }
+                if ($x17) {
+                    $x18 = [];
+                    foreach ($x2->fileReads as $x19) {
+                        $x21 = self::vocabAtMap($values, $x2->key);
+                        if ($x21 !== null) {
+                            $x20 = $x21->string;
+                        } else {
+                            $x20 = null;
+                        }
+                        $x18[] = (object) ["description" => $x19->description, "kind" => $x19->kind, "option" => $x19->option, "path" => $x20, "source" => $x19->source, "target" => $x19->target];
+                    }
+                    $x22 = [];
+                    foreach ($x2->fileWrites as $x23) {
+                        $x25 = self::vocabAtMap($values, $x2->key);
+                        if ($x25 !== null) {
+                            $x24 = $x25->string;
+                        } else {
+                            $x24 = null;
+                        }
+                        $x22[] = (object) ["description" => $x23->description, "destructive" => $x23->destructive, "idempotencyKey" => $x23->idempotencyKey, "idempotent" => $x23->idempotent, "idempotentNote" => $x23->idempotentNote, "kind" => $x23->kind, "mode" => $x23->mode, "option" => $x23->option, "overwrite" => $x23->overwrite, "path" => $x24, "source" => $x23->source, "target" => $x23->target];
+                    }
+                    $x1[] = (object) ["effects" => $x2->effects, "fileReads" => $x18, "fileWrites" => $x22];
+                }
+            }
+            $t_n0 = $x1;
+            $produced_n0 = true;
+            // expr 'n1'
+            if ($produced_n0) {
+                $x26 = (object) ["confirmation" => false, "executionMode" => "", "network" => [], "reads" => [], "riskLevel" => "low", "riskRank" => 0, "sideEffects" => [], "writes" => []];
+                foreach ($t_n0 as $x27) {
+                    if ($x27->effects->network) {
+                        $x28 = \count($x27->fileWrites);
+                        if (($x28 > 0)) {
+                            $x30 = true;
+                        } else {
+                            $x29 = \count($x27->effects->writes);
+                            $x30 = ($x29 > 0);
+                        }
+                        $x31 = (!\in_array("network", (($x30 && (!\in_array("file_write", $x26->sideEffects, true))) ? \array_merge($x26->sideEffects, ["file_write"]) : $x26->sideEffects), true));
+                    } else {
+                        $x31 = false;
+                    }
+                    if ($x31) {
+                        $x32 = \count($x27->fileWrites);
+                        if (($x32 > 0)) {
+                            $x34 = true;
+                        } else {
+                            $x33 = \count($x27->effects->writes);
+                            $x34 = ($x33 > 0);
+                        }
+                        $x38 = \array_merge((($x34 && (!\in_array("file_write", $x26->sideEffects, true))) ? \array_merge($x26->sideEffects, ["file_write"]) : $x26->sideEffects), ["network"]);
+                    } else {
+                        $x35 = \count($x27->fileWrites);
+                        if (($x35 > 0)) {
+                            $x37 = true;
+                        } else {
+                            $x36 = \count($x27->effects->writes);
+                            $x37 = ($x36 > 0);
+                        }
+                        $x38 = (($x37 && (!\in_array("file_write", $x26->sideEffects, true))) ? \array_merge($x26->sideEffects, ["file_write"]) : $x26->sideEffects);
+                    }
+                    $x26 = (object) ["confirmation" => ($x26->confirmation || $x27->effects->confirmation), "executionMode" => (($x26->executionMode !== "") ? $x26->executionMode : $x27->effects->executionMode), "network" => \array_merge($x26->network, $x27->effects->networkEffects), "reads" => \array_merge($x26->reads, $x27->fileReads, $x27->effects->reads), "riskLevel" => (($x27->effects->riskRank > $x26->riskRank) ? $x27->effects->riskLevel : $x26->riskLevel), "riskRank" => (($x27->effects->riskRank > $x26->riskRank) ? $x27->effects->riskRank : $x26->riskRank), "sideEffects" => $x38, "writes" => \array_merge($x26->writes, $x27->fileWrites, $x27->effects->writes)];
+                }
+                $t_n1 = $x26;
+                $produced_n1 = true;
+            }
+            // map 'n2' (pure expression)
+            if ($produced_n1) {
+                $over_n2 = $t_n1->writes;
+                $col_n2 = [];
+                foreach ($over_n2 as $e_n2) {
+                    if ((!(($e_n2->kind === "semantic") && (!($e_n2->idempotent ?? false))))) {
+                        continue;
+                    }
+                    $col_n2[] = $e_n2;
+                }
+                $t_n2 = $col_n2;
+                $produced_n2 = true;
+            }
+            // map 'n3' (pure expression)
+            if ($produced_n1) {
+                $over_n3 = $t_n1->network;
+                $col_n3 = [];
+                foreach ($over_n3 as $e_n3) {
+                    if ((!(!($e_n3->idempotent ?? false)))) {
+                        continue;
+                    }
+                    $col_n3[] = $e_n3;
+                }
+                $t_n3 = $col_n3;
+                $produced_n3 = true;
+            }
+            $x39 = [];
+            foreach ($def->options as $x40) {
+                if ($x40->isBoolean) {
+                    $x42 = self::vocabAtMap($values, $x40->key);
+                    if ($x42 !== null) {
+                        $x41 = $x42->kind;
+                    } else {
+                        $x41 = null;
+                    }
+                    if ((($x41 ?? "") === "bool")) {
+                        $x44 = self::vocabAtMap($values, $x40->key);
+                        if ($x44 !== null) {
+                            $x43 = $x44->bool;
+                        } else {
+                            $x43 = null;
+                        }
+                        $x45 = ($x43 ?? false);
+                    } else {
+                        $x45 = false;
+                    }
+                    $x55 = $x45;
+                } else {
+                    if ($x40->repeatable) {
+                        $x47 = self::vocabAtMap($values, $x40->key);
+                        if ($x47 !== null) {
+                            $x46 = $x47->kind;
+                        } else {
+                            $x46 = null;
+                        }
+                        if ((($x46 ?? "") === "strings")) {
+                            $x49 = self::vocabAtMap($values, $x40->key);
+                            if ($x49 !== null) {
+                                $x48 = $x49->strings;
+                            } else {
+                                $x48 = null;
+                            }
+                            $x50 = \count(($x48 ?? []));
+                            $x51 = ($x50 > 0);
+                        } else {
+                            $x51 = false;
+                        }
+                        $x54 = $x51;
+                    } else {
+                        $x53 = self::vocabAtMap($values, $x40->key);
+                        if ($x53 !== null) {
+                            $x52 = $x53->kind;
+                        } else {
+                            $x52 = null;
+                        }
+                        $x54 = (($x52 ?? "") !== "");
+                    }
+                    $x55 = $x54;
+                }
+                if ($x55) {
+                    $x39[] = $x40->name;
+                }
+            }
+            $x56 = \count($t_n2);
+            if (($x56 <= 0)) {
+                $x57 = \count($t_n3);
+                $x58 = ($x57 <= 0);
+            } else {
+                $x58 = false;
+            }
+            return (object) ["activeOptions" => $x39, "command" => $commandId, "policy" => (object) ["executionMode" => $t_n1->executionMode, "idempotent" => $x58, "network" => $t_n1->network, "reads" => $t_n1->reads, "requiresConfirmation" => $t_n1->confirmation, "requiresSecrets" => $def->secrets, "riskLevel" => $t_n1->riskLevel, "sideEffects" => $t_n1->sideEffects, "writes" => $t_n1->writes]];
+        }
+
+        public static function resolveExit(mixed $exits, mixed $formatOption, mixed $outcome): mixed
+        {
+            $t_n0 = null;
+            $produced_n0 = false;
+            $t_n1 = null;
+            $produced_n1 = false;
+            // map 'n0' (pure expression)
+            $over_n0 = $exits;
+            $col_n0 = [];
+            foreach ($over_n0 as $e_n0) {
+                if ((!(($e_n0->code === $outcome->exitCode) && $e_n0->stdout))) {
+                    continue;
+                }
+                $col_n0[] = $e_n0;
+            }
+            $t_n0 = $col_n0;
+            $produced_n0 = true;
+            // map 'n1' (pure expression)
+            $over_n1 = $exits;
+            $col_n1 = [];
+            foreach ($over_n1 as $e_n1) {
+                if ((!(($e_n1->code === $outcome->exitCode) && $e_n1->stderr))) {
+                    continue;
+                }
+                $col_n1[] = $e_n1;
+            }
+            $t_n1 = $col_n1;
+            $produced_n1 = true;
+            if (($outcome->errorCode === "")) {
+                $x1 = \count($t_n0);
+                $x2 = ($x1 > 0);
+            } else {
+                $x2 = false;
+            }
+            if (($outcome->errorCode !== "")) {
+                $x6 = "stderr";
+            } else {
+                $x3 = \count($t_n0);
+                if (($x3 > 0)) {
+                    $x5 = "stdout";
+                } else {
+                    $x4 = \count($t_n1);
+                    $x5 = (($x4 > 0) ? "stderr" : "none");
+                }
+                $x6 = $x5;
+            }
+            return (object) ["exitCode" => $outcome->exitCode, "format" => (($x2 && ($formatOption !== "json")) ? "yaml" : "json"), "stream" => $x6];
+        }
+
         /** php widens an int that leaves i64 to a float — that widening IS the overflow. */
         private static function i64(mixed $r): int
         {
@@ -335,6 +866,11 @@ namespace {
             $from = $rel($a);
             $to = $b === null ? $n : $rel($b);
             return $from >= $to ? '' : \mb_substr($s, $from, $to - $from, 'UTF-8');
+        }
+
+        private static function vocabAtMap(\stdClass $m, string $k): mixed
+        {
+            return \property_exists($m, $k) ? $m->{$k} : null;
         }
 
         private static function vocabAtArr(array $a, int $i): mixed
