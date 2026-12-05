@@ -10,6 +10,8 @@
   "files": [
     "mycli/summary.txt",
     "mycli/my-tool_commands.txt",
-    "mycli/adminTool_commands.txt"
+    "mycli/adminTool_commands.txt",
+    "mycli/my-tool_unlisted.txt",
+    "mycli/adminTool_unlisted.txt"
   ]
 }

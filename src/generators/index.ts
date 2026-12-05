@@ -2,16 +2,13 @@ import { mkdir, writeFile, rm } from "node:fs/promises";
 import { resolve, dirname, basename } from "node:path";
 import type { GeneratorOutput, GenerateResult } from "../generated/types.js";
 import type { GeneratorConfig, NormalizedContext } from "../generated/contract-types.js";
-import { generateMarkdown } from "../contract-source.js";
+import { generateMarkdown, renderCustomTemplates } from "../contract-source.js";
+import { loadCustomEntries } from "../custom-templates.js";
 import { generateTypeScript } from "./typescript.js";
 import { generateGo } from "./go.js";
 import { generateRust } from "./rust.js";
 import { generatePython } from "./python.js";
 import { generatePhp } from "./php.js";
-import {
-  loadGeneratorManifest,
-  renderCustomTemplates,
-} from "./handlebars-engine.js";
 
 export async function runGenerators(
   ctx: NormalizedContext,
@@ -95,7 +92,8 @@ async function runSingleGenerator(
     return writeFiles(outputPath, language(ctx, options, contractYaml), dryRun);
   }
 
-  return runCustomGenerator(templates, ctx, outputPath, options, dryRun);
+  const rendered = await renderCustomTemplates(ctx, await loadCustomEntries(templates), options);
+  return writeFiles(outputPath, Object.fromEntries(rendered.map((file) => [file.path, file.content])), dryRun);
 }
 
 function requiredOption(options: Record<string, unknown>, name: string, templates: string): string {
@@ -148,33 +146,4 @@ async function runTypeScriptGenerator(
   });
 
   return writeFiles(outputPath, output, dryRun);
-}
-
-async function runCustomGenerator(
-  templateDir: string,
-  ctx: NormalizedContext,
-  outputPath: string,
-  options: Record<string, unknown>,
-  dryRun: boolean,
-): Promise<string[]> {
-  const manifestPath = resolve(templateDir, "generator.yaml");
-  const manifest = await loadGeneratorManifest(manifestPath);
-  const renderResults = await renderCustomTemplates(
-    templateDir,
-    manifest,
-    ctx,
-    outputPath,
-    options,
-  );
-
-  const files: string[] = [];
-  for (const result of renderResults) {
-    files.push(result.outputPath);
-    if (!dryRun) {
-      await mkdir(dirname(result.outputPath), { recursive: true });
-      await writeFile(result.outputPath, result.content, "utf-8");
-    }
-  }
-
-  return files;
 }

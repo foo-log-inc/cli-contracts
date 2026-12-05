@@ -25,4 +25,4 @@
 - 全ての helper（eq・ne・json・pascalCase・camelCase・snakeCase・upper・lower・join）を使う。`{{x}}` は HTML のエスケープを行い（`&lt;`・`&amp;`・`&quot;`）、`{{{x}}}` は行わない。json の出力もエスケープされる。
 - join は、配列でない値に空の文字列を返し、区切りが文字列でない場合は `, ` を使う。
 - generator.yaml の `each: commandSets` は、コマンドの集合ごとに 1 ファイルを作り、変数名は `commandSet` になる。
-- README の例の欠陥: generator.yaml の `each: command_sets`（README の綴り）は、反復の対象を得られず、ファイルを 1 件も作らない（誤りにもならない）。fixture の unlisted.txt.hbs の entry がこれにあたり、基準には出力が無い。修正は段階 3 の U3-4 で行い、その時に期待値の差分として改める（https://github.com/foo-log-inc/cli-contracts/issues/165 ）。
+- README の例の欠陥（記録した起点の挙動）: generator.yaml の `each: command_sets`（README の綴り）は、反復の対象を得られず、ファイルを 1 件も作らない（誤りにもならない）。fixture の unlisted.txt.hbs の entry がこれにあたり、起点の基準には出力が無かった。段階 3 の U3-4 で綴りの規則を「契約の項目名 `command_sets`、またはその camelCase `commandSets`」に決めて実装し（https://github.com/foo-log-inc/cli-contracts/issues/165 ）、templates-basic-* の 3 項目の期待値に unlisted の 2 ファイル（my-tool_unlisted.txt・adminTool_unlisted.txt）を加えた。他のファイルの期待値は変えていない。

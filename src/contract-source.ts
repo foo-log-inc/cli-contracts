@@ -1,7 +1,7 @@
 /**
  * The one module that calls ssot-contracts. It checks a value against a Contract of contracts/ (the structure of a
  * document, of a configuration, of an x-agent) and reports the violations of the Schema. It also renders the markdown
- * reference with the Renderer Contract of renderers/.
+ * reference with the Renderer Contract of renderers/, and the templates of a user with Renderer Contracts that it builds for them.
  *
  * The Contracts, the Schemas they refer to, the bindings, the Renderer Contracts and their templates are the files of
  * contracts/, schemas/ and renderers/. They are given to ssot-contracts as a memory source, so neither the check nor the
@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { generate, memorySource, parseYaml, ResolveError, validate } from "ssot-contracts";
 import type { Config } from "ssot-contracts";
 import type { MarkdownGeneratorOptions, NormalizedContext } from "./generated/contract-types.js";
+import type { CustomEntry } from "./custom-templates.js";
 import { cliHelpers } from "./render-helpers.js";
 
 /** The path of the checked value in the memory source. */
@@ -124,8 +125,47 @@ export function knownKeys(name: string): Set<string> {
 
 const REFERENCE_VIEW = "cli.reference-view";
 const REFERENCE_RENDERER = "renderers/cli-reference.renderer.yaml";
-/** The path the generated markdown is written to in the memory source. */
-const REFERENCE_OUTPUT = "cli-reference.md";
+/** The ID of the one Instance of the rendering, which the output path of the markdown reference takes its name from. */
+const REFERENCE_ID = "cli-reference";
+
+/** A binding of `generate` (docs/render.md of ssot-contracts). */
+type GenerateBinding = NonNullable<Config["generate"]>[number];
+
+/** A file that the rendering wrote: the path (relative to the root of the rendering) and the text. */
+export interface RenderedFile {
+  path: string;
+  content: string;
+}
+
+/**
+ * Runs `generate` of ssot-contracts for the normalized contract `ctx`, which is the one Instance of the Contract cli.reference-view
+ * (the Instance whose bindings `generate` selects). `files` are the files of the Renderer Contracts and their templates besides those of
+ * renderers/, `helpers` the helpers that the templates call besides the standard helpers. Returns the written files in the order of `generate`.
+ */
+async function renderView(
+  ctx: NormalizedContext,
+  files: Record<string, unknown>,
+  generateBindings: (contract: string) => GenerateBinding[],
+  helpers: Record<string, (...args: any[]) => unknown>,
+): Promise<RenderedFile[]> {
+  const { files: sources, bindings: all } = staticParts();
+  const view = all.filter((b) => b.contract.startsWith(`${REFERENCE_VIEW}@`));
+  const contract = view[0]?.contract;
+  if (contract === undefined) throw new Error(`contracts/bindings.yaml has no binding of the Contract "${REFERENCE_VIEW}"`);
+
+  const source = memorySource({
+    config: {
+      contracts: ["contracts"],
+      instances: view.map((b) => ({ ...b, id: REFERENCE_ID, files: [INSTANCE_FILE] })),
+      generate: generateBindings(contract),
+    },
+    // The normalized contract keeps a key whose value is absent in the document as `undefined`, which is not a JSON value.
+    files: { ...sources, ...files, [INSTANCE_FILE]: JSON.parse(JSON.stringify(ctx)) },
+  });
+  const report = await generate(source, {}, { helpers });
+  const written = source.files();
+  return report.files.map((file) => ({ path: file.path, content: written[file.path] as string }));
+}
 
 /**
  * The markdown reference of a normalized contract: the Renderer Contract renderers/cli-reference.renderer.yaml run by
@@ -133,31 +173,82 @@ const REFERENCE_OUTPUT = "cli-reference.md";
  * are the `values` of the binding that the template reads as `options`.
  */
 export async function generateMarkdown(ctx: NormalizedContext, options: MarkdownGeneratorOptions = {}): Promise<string> {
-  const { files, bindings: all } = staticParts();
   const { includeExamples = true, includeSchemas = true, includeExtensions = true, includeToc = true } = options;
-  const view = all.filter((b) => b.contract.startsWith(`${REFERENCE_VIEW}@`));
-  if (view.length === 0) throw new Error(`contracts/bindings.yaml has no binding of the Contract "${REFERENCE_VIEW}"`);
-
-  const source = memorySource({
-    config: {
-      contracts: ["contracts"],
-      instances: view.map((b) => ({ ...b, files: [INSTANCE_FILE] })),
-      generate: [
-        {
-          renderer: REFERENCE_RENDERER,
-          // Only `forEach` gives the input an object (the view with the `values` added) and a value for the output path; `info` is the one element it selects.
-          input: {
-            contract: view[0]?.contract as string,
-            forEach: { select: "/info", as: "selectedInfo" },
-            values: { options: { includeExamples, includeSchemas, includeExtensions, includeToc }, file: REFERENCE_OUTPUT },
-          },
-          output: "{file}",
+  const [rendered] = await renderView(
+    ctx,
+    {},
+    (contract) => [
+      {
+        renderer: REFERENCE_RENDERER,
+        input: {
+          contract,
+          forEach: "instance",
+          values: { options: { includeExamples, includeSchemas, includeExtensions, includeToc } },
         },
-      ],
-    },
-    // The normalized contract keeps a key whose value is absent in the document as `undefined`, which is not a JSON value.
-    files: { ...files, [INSTANCE_FILE]: JSON.parse(JSON.stringify(ctx)) },
-  });
-  await generate(source, {}, { helpers: cliHelpers });
-  return source.files()[REFERENCE_OUTPUT] as string;
+        output: "{id}.md",
+      },
+    ],
+    cliHelpers,
+  );
+  return (rendered as RenderedFile).content;
+}
+
+/** The directory of the memory source that holds the Renderer Contract and the template of the entry `index`. */
+const customDirectory = (index: number): string => `custom/${index}`;
+
+/** Names of the data of an entry that renders once (it has no list of its own to iterate). */
+const ONCE_ELEMENT = "entry";
+const ONCE_OUTPUT = "outputFile";
+
+/**
+ * Renders the entries of the templates of a user (src/custom-templates.ts) with the Renderer Contracts that this function builds for them: one
+ * Renderer Contract and one binding of `generate` for each entry, with the template as the resource. The data of a template are the normalized
+ * contract with `options` (the options of the generator) and, for an entry with `each`, the element as its `as` variable.
+ *
+ * The helpers of a template are the standard helpers of ssot-contracts only, as they were (eq, ne, json, pascalCase, camelCase, snakeCase, upper,
+ * lower and join). The Renderer Contracts declare `text/html` as the media type, as the value of `{{ }}` is escaped like HTML in the templates of a user.
+ * An entry without `each` renders once: ssot-contracts takes the data and the placeholders of the output path only for a binding with `forEach`, so the entry
+ * selects `/info` as `entry`, and gives a path without a placeholder as the value `outputFile`.
+ */
+export async function renderCustomTemplates(
+  ctx: NormalizedContext,
+  entries: readonly CustomEntry[],
+  options: Record<string, unknown>,
+): Promise<RenderedFile[]> {
+  const files: Record<string, unknown> = {};
+  for (const [index, entry] of entries.entries()) {
+    files[`${customDirectory(index)}/renderer.yaml`] = {
+      apiVersion: "render-contracts/v1",
+      kind: "Renderer",
+      id: `custom-${index}`,
+      input: {
+        allOf: [{ $ref: REFERENCE_VIEW }, { type: "object", properties: { options: { type: "object" } }, required: ["options"] }],
+      },
+      renderer: { engine: "handlebars", template: { $ref: "template.hbs" } },
+      output: { mediaType: "text/html" },
+    };
+    files[`${customDirectory(index)}/template.hbs`] = entry.template;
+  }
+  return renderView(
+    ctx,
+    files,
+    (contract) =>
+      entries.map((entry, index): GenerateBinding => {
+        const renderer = `${customDirectory(index)}/renderer.yaml`;
+        if (entry.each !== undefined) {
+          return { renderer, input: { contract, forEach: entry.each, values: { options } }, output: entry.output };
+        }
+        const hasPlaceholder = /\{[^{}]*\}/.test(entry.output);
+        return {
+          renderer,
+          input: {
+            contract,
+            forEach: { select: "/info", as: ONCE_ELEMENT },
+            values: hasPlaceholder ? { options } : { options, [ONCE_OUTPUT]: entry.output },
+          },
+          output: hasPlaceholder ? entry.output : `{${ONCE_OUTPUT}}`,
+        };
+      }),
+    {},
+  );
 }

@@ -827,6 +827,8 @@ entrypoints:
     each: command_sets
 ```
 
+`each` names a list of the contract (`command_sets`, or `commandSets` in camelCase; any other value is an error), and the entry writes one file for each element, which the template reads as `commandSet`. The data of a template, the output paths and the helpers are in [docs/custom-templates.md](docs/custom-templates.md).
+
 ## Contract Tests
 
 Contract tests verify that a real CLI implementation conforms to the contract by executing the actual command and checking its outputs.

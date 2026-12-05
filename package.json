@@ -36,6 +36,7 @@
     "src/program-runtime.ts",
     "cli-contract.yaml",
     "docs/cli-reference.md",
+    "docs/custom-templates.md",
     "README.md",
     "LICENSE"
   ],
@@ -89,6 +90,7 @@
   },
   "dependencies": {
     "commander": "^14.0.3",
+    "handlebars": "^4.7.10",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
@@ -98,7 +100,6 @@
     "ajv": "^8.17.1",
     "behavior-contracts": "0.13.5",
     "esbuild": "^0.28.2",
-    "handlebars": "^4.7.10",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^4.1.12"
