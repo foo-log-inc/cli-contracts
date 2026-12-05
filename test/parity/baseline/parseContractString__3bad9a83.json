@@ -1,0 +1,28 @@
+{
+  "id": "parseContractString__3bad9a83",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/typescript.test.ts:438 generateTypeScript > generates intersection type for inline allOf in jsonSchemaToTs"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  foo:\n    commands:\n      run:\n        summary: Run.\n        exits:\n          '0':\n            description: OK.\n            stdout:\n              format: json\n              schema:\n                type: object\n                required: [data]\n                properties:\n                  data:\n                    allOf:\n                      - $ref: '#/components/schemas/Base'\n                      - type: object\n                        properties:\n                          extra:\n                            type: string\ncomponents:\n  schemas:\n    Base:\n      type: object\n      required: [id]\n      properties:\n        id:\n          type: string\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "f6b0fca159283ea2",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "parseContractFile__tmp-assist-contract-yaml-0de988db",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/unit/commands/test.test.ts:84 runContractTests > spells each option as the contract declares it, false for a default-true boolean as --no-<name>",
+    "test/unit/commands/test.test.ts:104 runContractTests > finds a case's command set in any of the contract files",
+    "test/unit/commands/test.test.ts:121 runContractTests > spells the options the generated program adds to the contract's",
+    "test/unit/commands/test.test.ts:149 runContractTests > rejects a case whose option the contract does not declare"
+  ],
+  "input": {
+    "file": "<tmp>/assist-contract.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "246ad6762c16ff70",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

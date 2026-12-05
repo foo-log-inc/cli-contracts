@@ -1,0 +1,25 @@
+{
+  "id": "validateRefs__4529550f",
+  "of": "validateRefs__4529550f",
+  "fn": "validateRefs",
+  "group": "redo",
+  "note": "文書を文字列で渡し、未解決の参照は unresolved-ref の診断として観測する",
+  "spec": {
+    "run": "parseString",
+    "content": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"Valid Refs\",\n    \"version\": \"0.1.0\"\n  },\n  \"command_sets\": {\n    \"x\": {\n      \"commands\": {\n        \"hello\": {\n          \"summary\": \"Hello.\",\n          \"exits\": {\n            \"0\": {\n              \"description\": \"OK.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Result\"\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"schemas\": {\n      \"Result\": {\n        \"type\": \"object\"\n      }\n    }\n  }\n}\n",
+    "basePath": "baseline/inputs/repo"
+  },
+  "compareSha": false,
+  "containment": {
+    "partialDiagnostics": [],
+    "notContained": []
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "c17109d5082c876b",
+    "diagnostics": [],
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 0
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "parseContractString__9025c0ae",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/resolver.test.ts:201 parseContractString with extends > rejects documents with extends field"
+  ],
+  "input": {
+    "content": "\nextends: base.yaml\ncli_contracts: 0.1.0\ninfo:\n  title: X\n  version: 1.0.0\ncommand_sets:\n  x:\n    commands:\n      a:\n        summary: A\n        exits:\n          '0':\n            description: OK\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "throw",
+    "name": "ParseError",
+    "message": "<string>: Document has 'extends' field; use resolveContractString() for overlay resolution"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

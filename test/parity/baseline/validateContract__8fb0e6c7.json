@@ -1,0 +1,47 @@
+{
+  "id": "validateContract__8fb0e6c7",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator.test.ts:307 validateContract > warns on an unknown key on a command set"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "tool": {
+          "commands": {
+            "build": {
+              "summary": "Build.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            }
+          },
+          "executabl": "tool"
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "unknown-key",
+      "path": "/command_sets/tool/executabl",
+      "message": "Unknown key \"executabl\" is not a recognized field and will be ignored. Did you mean \"executable\"?",
+      "severity": "warning"
+    }
+  ]
+}

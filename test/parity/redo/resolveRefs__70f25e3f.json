@@ -1,0 +1,37 @@
+{
+  "id": "resolveRefs__70f25e3f",
+  "of": "resolveRefs__70f25e3f",
+  "fn": "resolveRefs",
+  "group": "redo",
+  "note": "文書を文字列で渡し、構文解析の診断と、展開（resolveRefs）の結果の sha を観測する。基準の一時のフォルダは、外部の参照を持たない固定のフォルダに置き換えた",
+  "spec": {
+    "run": "parseString",
+    "content": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"T\",\n    \"version\": \"0.1.0\"\n  },\n  \"command_sets\": {\n    \"tool\": {\n      \"commands\": {\n        \"build\": {\n          \"summary\": \"Build.\",\n          \"options\": [\n            {\n              \"name\": \"manifest\",\n              \"schema\": {\n                \"type\": \"boolean\",\n                \"default\": true\n              }\n            },\n            {\n              \"name\": \"dry-run\",\n              \"schema\": {\n                \"type\": \"boolean\",\n                \"default\": false\n              }\n            },\n            {\n              \"name\": \"out-dir\",\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"OK.\"\n            }\n          }\n        }\n      },\n      \"global_options\": [\n        {\n          \"name\": \"color\",\n          \"schema\": {\n            \"type\": \"boolean\",\n            \"default\": true\n          }\n        }\n      ]\n    }\n  }\n}\n",
+    "basePath": "baseline/inputs/repo"
+  },
+  "runOptions": {
+    "resolveRefs": {
+      "basePath": "baseline/inputs/repo"
+    }
+  },
+  "compareSha": true,
+  "containment": {
+    "partialOutcome": {
+      "kind": "return",
+      "sha": "663eb98a6b6ee7a0"
+    },
+    "sameAsPartial": true
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "663eb98a6b6ee7a0",
+    "diagnostics": [],
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 0,
+    "resolveRefs": {
+      "kind": "return",
+      "sha": "663eb98a6b6ee7a0"
+    }
+  }
+}

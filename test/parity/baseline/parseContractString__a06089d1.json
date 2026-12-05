@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__a06089d1",
+  "fn": "parseContractString",
+  "sources": [
+    "test/integration/generated-standalone.test.ts:418 generated code standalone compilation > --introspect derives the policy from the global options given with the command"
+  ],
+  "input": {
+    "content": "cli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  tool:\n    global_options:\n      - name: force\n        schema:\n          type: boolean\n        effects:\n          risk_level: critical\n          requires_confirmation: true\n      - name: log-file\n        schema:\n          type: string\n        file:\n          mode: write\n    commands:\n      deploy:\n        summary: Deploy.\n        effects:\n          risk_level: low\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "dbc1561d40068e00",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

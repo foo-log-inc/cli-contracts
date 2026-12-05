@@ -1,0 +1,27 @@
+{
+  "id": "parseContractFile__tmp-cli-contract-yaml-841a4744",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/integration/generated-standalone.test.ts:301 generated code standalone compilation > an onUsageError given to createProgram ends commander's argument errors with the exit and stderr it gives them"
+  ],
+  "input": {
+    "file": "<tmp>/cli-contract.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "c562a6001cc14834",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

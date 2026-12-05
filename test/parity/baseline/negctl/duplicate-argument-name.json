@@ -1,0 +1,21 @@
+{
+  "id": "duplicate-argument-name",
+  "fn": "validateContract",
+  "input": "inputs/duplicate-argument-name.yaml",
+  "target_code": "duplicate-argument-name",
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": false,
+  "error_count": 1,
+  "warning_count": 0,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "duplicate-argument-name",
+      "path": "/command_sets/t/commands/a/arguments/1",
+      "message": "Duplicate argument name \"file\"",
+      "severity": "error"
+    }
+  ]
+}

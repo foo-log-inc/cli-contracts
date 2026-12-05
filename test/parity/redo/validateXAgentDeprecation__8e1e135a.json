@@ -1,0 +1,235 @@
+{
+  "id": "validateXAgentDeprecation__8e1e135a",
+  "of": "validateXAgentDeprecation__8e1e135a",
+  "fn": "validateXAgentDeprecation",
+  "group": "redo",
+  "note": "x-agent を command の x-agent に置き、旧版が非推奨の診断を出す条件（effects の宣言）として command に effects を加えた",
+  "spec": {
+    "run": "validate",
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "0.1.0"
+      },
+      "command_sets": {
+        "s": {
+          "commands": {
+            "c": {
+              "summary": "C.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "effects": {
+                "description": "Declares effects."
+              },
+              "x-agent": {
+                "risk_level": "low",
+                "side_effects": [
+                  "file_write"
+                ],
+                "sideEffectNote": "only with --fix",
+                "requires_confirmation": false,
+                "requiresConfirmationWhen": "always",
+                "dangerousOptions": [
+                  "force"
+                ],
+                "safe_dry_run_option": "--dry-run",
+                "requires_network": true,
+                "requires_secrets": [
+                  "API_KEY"
+                ],
+                "reads": [
+                  "config"
+                ],
+                "writes": [
+                  "output"
+                ],
+                "idempotent": true,
+                "idempotent_note": "same input same output"
+              }
+            }
+          }
+        }
+      }
+    },
+    "basePath": "baseline/inputs/repo"
+  },
+  "compareSha": false,
+  "pathMap": {
+    "from": "/test/cmd",
+    "to": "/command_sets/s/commands/c"
+  },
+  "containment": {
+    "partialDiagnostics": [
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/risk_level",
+        "message": "x-agent.risk_level is deprecated when effects are declared; use effects.risk_level + max aggregation instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/side_effects",
+        "message": "x-agent.side_effects is deprecated when effects are declared; use effects.writes / effects.network + file.mode instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/sideEffectNote",
+        "message": "x-agent.sideEffectNote is deprecated when effects are declared; use effects.writes[].description instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/requires_confirmation",
+        "message": "x-agent.requires_confirmation is deprecated when effects are declared; use risk_level >= high (auto-derived from effects) instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/requiresConfirmationWhen",
+        "message": "x-agent.requiresConfirmationWhen is deprecated when effects are declared; use option-level effects instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/dangerousOptions",
+        "message": "x-agent.dangerousOptions is deprecated when effects are declared; use option-level effects.risk_level instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/safe_dry_run_option",
+        "message": "x-agent.safe_dry_run_option is deprecated when effects are declared; use --introspect global option instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/requires_network",
+        "message": "x-agent.requires_network is deprecated when effects are declared; use effects.network instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/requires_secrets",
+        "message": "x-agent.requires_secrets is deprecated when effects are declared; use env[].sensitive instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/reads",
+        "message": "x-agent.reads is deprecated when effects are declared; use effects.reads / file.mode instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/writes",
+        "message": "x-agent.writes is deprecated when effects are declared; use effects.writes / file.mode instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/idempotent",
+        "message": "x-agent.idempotent is deprecated when effects are declared; use effects.writes[].idempotent / effects.network.idempotent instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/idempotent_note",
+        "message": "x-agent.idempotent_note is deprecated when effects are declared; use effects.writes[].idempotent_note / effects.network.idempotent_note instead",
+        "severity": "warning"
+      }
+    ],
+    "notContained": []
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "c0b518bf9c6f7985",
+    "diagnostics": [
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/risk_level",
+        "message": "x-agent.risk_level is deprecated when effects are declared; use effects.risk_level + max aggregation instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/side_effects",
+        "message": "x-agent.side_effects is deprecated when effects are declared; use effects.writes / effects.network + file.mode instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/sideEffectNote",
+        "message": "x-agent.sideEffectNote is deprecated when effects are declared; use effects.writes[].description instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/requires_confirmation",
+        "message": "x-agent.requires_confirmation is deprecated when effects are declared; use risk_level >= high (auto-derived from effects) instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/requiresConfirmationWhen",
+        "message": "x-agent.requiresConfirmationWhen is deprecated when effects are declared; use option-level effects instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/dangerousOptions",
+        "message": "x-agent.dangerousOptions is deprecated when effects are declared; use option-level effects.risk_level instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/safe_dry_run_option",
+        "message": "x-agent.safe_dry_run_option is deprecated when effects are declared; use --introspect global option instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/requires_network",
+        "message": "x-agent.requires_network is deprecated when effects are declared; use effects.network instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/requires_secrets",
+        "message": "x-agent.requires_secrets is deprecated when effects are declared; use env[].sensitive instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/reads",
+        "message": "x-agent.reads is deprecated when effects are declared; use effects.reads / file.mode instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/writes",
+        "message": "x-agent.writes is deprecated when effects are declared; use effects.writes / file.mode instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/idempotent",
+        "message": "x-agent.idempotent is deprecated when effects are declared; use effects.writes[].idempotent / effects.network.idempotent instead",
+        "severity": "warning"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/idempotent_note",
+        "message": "x-agent.idempotent_note is deprecated when effects are declared; use effects.writes[].idempotent_note / effects.network.idempotent_note instead",
+        "severity": "warning"
+      }
+    ],
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 13
+  }
+}

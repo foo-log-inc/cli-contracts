@@ -1,0 +1,37 @@
+{
+  "id": "resolveRefs__ea267de4",
+  "of": "resolveRefs__ea267de4",
+  "fn": "resolveRefs",
+  "group": "redo",
+  "note": "文書を文字列で渡し、構文解析の診断と、展開（resolveRefs）の結果の sha を観測する。基準の一時のフォルダは、外部の参照を持たない固定のフォルダに置き換えた",
+  "spec": {
+    "run": "parseString",
+    "content": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"Circular\",\n    \"version\": \"0.1.0\"\n  },\n  \"command_sets\": {\n    \"x\": {\n      \"commands\": {\n        \"hello\": {\n          \"summary\": \"Hello.\",\n          \"exits\": {\n            \"0\": {\n              \"description\": \"OK.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/A\"\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"schemas\": {\n      \"A\": {\n        \"$ref\": \"#/components/schemas/B\"\n      },\n      \"B\": {\n        \"$ref\": \"#/components/schemas/A\"\n      }\n    }\n  }\n}\n",
+    "basePath": "baseline/inputs/repo"
+  },
+  "runOptions": {
+    "resolveRefs": {
+      "basePath": "baseline/inputs/repo"
+    }
+  },
+  "compareSha": true,
+  "containment": {
+    "partialOutcome": {
+      "kind": "throw",
+      "name": "RefResolutionError"
+    },
+    "sameAsPartial": true
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "050eec562af7e6c9",
+    "diagnostics": [],
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 0,
+    "resolveRefs": {
+      "kind": "throw",
+      "name": "RefResolutionError"
+    }
+  }
+}

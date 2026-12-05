@@ -1,0 +1,38 @@
+{
+  "id": "parseContractFile__test-fixtures-valid-contract-with-xagent-yaml",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/unit/auditor/context-builder.test.ts:18 buildPolicyAuditContext > builds context from a contract with x-agent",
+    "test/unit/auditor/context-builder.test.ts:43 buildPolicyAuditContext > includes command arguments and options",
+    "test/unit/auditor/context-builder.test.ts:136 buildTestProposalContext > includes x-agent details",
+    "test/unit/auditor/context-builder.test.ts:148 buildDiffExplainContext > builds context from diff result",
+    "test/unit/auditor/context-builder.test.ts:161 buildDiffExplainContext > includes diff changes",
+    "test/unit/commands/explain-diff.test.ts:8 explain-diff command > returns show-prompt result with diff explanation context",
+    "test/unit/commands/explain-diff.test.ts:19 explain-diff command > show-prompt context includes diff summary and changes",
+    "test/unit/commands/explain-diff.test.ts:32 explain-diff command > show-prompt context includes diff data",
+    "test/unit/commands/propose-tests.test.ts:30 propose-tests command > show-prompt context includes x-agent and file contract details",
+    "test/unit/commands/propose-agent-policy.test.ts:8 propose-agent-policy command > returns show-prompt result with prompt context",
+    "test/unit/commands/propose-agent-policy.test.ts:42 propose-agent-policy command > accepts --file option override",
+    "test/unit/validator-xagent.test.ts:10 x-agent validation > validates a contract with complete x-agent policies"
+  ],
+  "input": {
+    "file": "test/fixtures/valid-contract-with-xagent.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "4f7828176e980b54",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

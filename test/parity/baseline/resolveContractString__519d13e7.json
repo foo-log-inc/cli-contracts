@@ -1,0 +1,27 @@
+{
+  "id": "resolveContractString__519d13e7",
+  "fn": "resolveContractString",
+  "sources": [
+    "test/unit/resolver.test.ts:225 resolveContractString > resolves inline overlay with file path context"
+  ],
+  "input": {
+    "content": "\nextends: /Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clicommon-epic/test/fixtures/base-contract.yaml\ncli_contracts: 0.1.0\ninfo:\n  title: Inline Overlay\n  version: 3.0.0\ncommand_sets:\n  base-cli:\n    commands:\n      extra:\n        summary: Extra command.\n        exits:\n          '0':\n            description: Success.\n",
+    "filePath": "/Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clicommon-epic/test/fixtures/base-contract.yaml"
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "c90dc1ae3571dd7d",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

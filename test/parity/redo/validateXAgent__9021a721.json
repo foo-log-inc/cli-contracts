@@ -1,0 +1,53 @@
+{
+  "id": "validateXAgent__9021a721",
+  "of": "validateXAgent__9021a721",
+  "fn": "validateXAgent",
+  "group": "redo",
+  "note": "部分の値を command の位置に置いた",
+  "spec": {
+    "run": "validate",
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "0.1.0"
+      },
+      "command_sets": {
+        "s": {
+          "commands": {
+            "c": {
+              "summary": "C.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "x-agent": {
+                "risk_level": "low",
+                "dsl_task": "audit-something"
+              }
+            }
+          }
+        }
+      }
+    },
+    "basePath": "baseline/inputs/repo"
+  },
+  "compareSha": false,
+  "pathMap": {
+    "from": "/test",
+    "to": "/command_sets/s/commands/c"
+  },
+  "containment": {
+    "partialDiagnostics": [],
+    "notContained": []
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "285f9f61ab0ca7e0",
+    "diagnostics": [],
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 0
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "id": "resolveRefs__f134c3ef",
+  "fn": "resolveRefs",
+  "sources": [
+    "test/integration/generated-typecheck.test.ts generated TypeScript compiles under a strict consumer tsconfig > compiles strict-typecheck-contract.yaml with zero diagnostics",
+    "test/integration/generated-typecheck.test.ts:150 generated TypeScript compiles under a strict consumer tsconfig > merges allOf branches that re-declare a base property"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "Strict Typecheck CLI",
+          "version": "1.0.0",
+          "description": "Contract whose generated TypeScript is compiled under a strict consumer tsconfig."
+        },
+        "command_sets": {
+          "strict-cli": {
+            "executable": "strict-cli",
+            "summary": "Strict typecheck CLI tool.",
+            "commands": {
+              "check": {
+                "summary": "Verify local state.",
+                "exits": {
+                  "0": {
+                    "description": "Success.",
+                    "stdout": {
+                      "format": "text"
+                    }
+                  }
+                }
+              },
+              "render": {
+                "path": [],
+                "summary": "Render one input.",
+                "arguments": [
+                  {
+                    "name": "input",
+                    "index": 0,
+                    "required": false,
+                    "description": "Input file.",
+                    "schema": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "options": [
+                  {
+                    "name": "output",
+                    "aliases": [
+                      "o"
+                    ],
+                    "description": "Output path.",
+                    "schema": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "exits": {
+                  "0": {
+                    "description": "Success.",
+                    "stdout": {
+                      "format": "text"
+                    }
+                  }
+                }
+              },
+              "show": {
+                "summary": "Show one record.",
+                "arguments": [
+                  {
+                    "name": "id",
+                    "index": 0,
+                    "required": true,
+                    "description": "Record id.",
+                    "schema": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "exits": {
+                  "0": {
+                    "description": "Success.",
+                    "stdout": {
+                      "format": "text"
+                    }
+                  }
+                }
+              },
+              "propose": {
+                "summary": "Propose a phased change.",
+                "options": [
+                  {
+                    "name": "dry-run",
+                    "aliases": [
+                      "n"
+                    ],
+                    "description": "Do not write anything.",
+                    "schema": {
+                      "type": "boolean",
+                      "default": false
+                    }
+                  },
+                  {
+                    "name": "no-cache",
+                    "description": "Do not read or write the cache.",
+                    "schema": {
+                      "type": "boolean",
+                      "default": false
+                    }
+                  }
+                ],
+                "exits": {
+                  "0": {
+                    "description": "Success.",
+                    "stdout": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/Proposal"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "BaseResult": {
+              "type": "object",
+              "required": [
+                "summary",
+                "riskLevel"
+              ],
+              "properties": {
+                "summary": {
+                  "type": "string",
+                  "description": "One-line summary."
+                },
+                "riskLevel": {
+                  "type": "string",
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "critical"
+                  ],
+                  "description": "Risk level."
+                },
+                "notes": {
+                  "type": "string",
+                  "description": "Free-form notes."
+                }
+              }
+            },
+            "Proposal": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/BaseResult"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "phases"
+                  ],
+                  "properties": {
+                    "summary": {
+                      "type": "string",
+                      "description": "Overview of the proposed decomposition."
+                    },
+                    "riskLevel": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "critical"
+                      ],
+                      "description": "Risk level of the original change."
+                    },
+                    "phases": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "name",
+                          "sql"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "enum": [
+                              "expand",
+                              "contract"
+                            ]
+                          },
+                          "sql": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "description": "Ordered list of phases."
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "basePath": "/Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clicommon-epic/test/fixtures"
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "6dbfd4ba0913f6ea",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

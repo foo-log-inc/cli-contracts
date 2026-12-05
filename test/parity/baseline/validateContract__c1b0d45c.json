@@ -1,0 +1,51 @@
+{
+  "id": "validateContract__c1b0d45c",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator.test.ts:833 validateContract > warns when a groups entry references a path with no commands under it"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "tool": {
+          "commands": {
+            "components.build": {
+              "summary": "Build components.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            }
+          },
+          "groups": {
+            "nonexistent": {
+              "description": "Nothing here."
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "orphan-group",
+      "path": "/command_sets/tool/groups/nonexistent",
+      "message": "Group \"nonexistent\" has no commands nested under it; the group description will not be emitted",
+      "severity": "warning"
+    }
+  ]
+}

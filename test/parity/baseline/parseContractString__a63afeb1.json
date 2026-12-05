@@ -1,0 +1,29 @@
+{
+  "id": "parseContractString__a63afeb1",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/program.test.ts:888 the contract's enum for an option > lets a value in the enum, and the default, through to the handler",
+    "test/unit/generators/program.test.ts:901 the contract's enum for an option > rejects a value outside the enum as an invalid argument, before the handler runs",
+    "test/unit/generators/program.test.ts:919 the contract's enum for an option > checks the options of the command's ancestors too, and in the program's global options"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  tool:\n    commands:\n      convert:\n        summary: Convert.\n        options:\n          - name: to\n            aliases: [t]\n            value_name: format\n            schema:\n              type: string\n              enum: [json, yaml]\n              default: json\n          - name: level\n            value_name: level\n            repeatable: true\n            schema:\n              type: array\n              items:\n                type: string\n              enum: [low, high]\n        exits:\n          '0':\n            description: OK.\n      group.leaf:\n        summary: A leaf of a group.\n        exits:\n          '0':\n            description: OK.\n    global_options:\n      - name: mode\n        value_name: mode\n        schema:\n          type: string\n          enum: [fast, slow]\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "a9c43f344863edfa",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

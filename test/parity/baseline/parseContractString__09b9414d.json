@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__09b9414d",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/typescript.test.ts:104 generateTypeScript > generates exit code union types"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  foo:\n    commands:\n      users.import:\n        summary: Import.\n        exits:\n          '0':\n            description: OK.\n          '2':\n            description: Error.\n          '10':\n            description: Partial.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "b4a03b13e66a35eb",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

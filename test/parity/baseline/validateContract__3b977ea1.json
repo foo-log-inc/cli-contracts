@@ -1,0 +1,57 @@
+{
+  "id": "validateContract__3b977ea1",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator.test.ts:778 validateContract > errors when a constraint references an unknown argument name"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "tool": {
+          "commands": {
+            "build": {
+              "summary": "Build.",
+              "arguments": [
+                {
+                  "name": "target"
+                }
+              ],
+              "constraints": {
+                "requiredOneOf": [
+                  "target",
+                  "ghost"
+                ]
+              },
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": false,
+  "error_count": 1,
+  "warning_count": 0,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "constraint-unknown-reference",
+      "path": "/command_sets/tool/commands/build/constraints/requiredOneOf/1",
+      "message": "Constraint references unknown option/argument name \"ghost\"; it does not match any option, alias, or argument on this command",
+      "severity": "error"
+    }
+  ]
+}

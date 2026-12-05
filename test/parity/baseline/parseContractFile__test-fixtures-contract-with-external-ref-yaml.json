@@ -1,0 +1,31 @@
+{
+  "id": "parseContractFile__test-fixtures-contract-with-external-ref-yaml",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/unit/auditor/context-builder.test.ts:175 $ref resolution for LLM context > buildDesignAuditContext includes resolved external schema",
+    "test/unit/auditor/context-builder.test.ts:187 $ref resolution for LLM context > unresolved doc leaks $ref path instead of schema",
+    "test/unit/auditor/context-builder.test.ts:197 $ref resolution for LLM context > buildReferenceCheckContext includes resolved external schema",
+    "test/unit/auditor/context-builder.test.ts:208 $ref resolution for LLM context > buildPolicyAuditContext works with resolved doc",
+    "test/unit/auditor/context-builder.test.ts:219 $ref resolution for LLM context > buildTestProposalContext works with resolved doc"
+  ],
+  "input": {
+    "file": "test/fixtures/contract-with-external-ref.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "06bd2e498db1e471",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

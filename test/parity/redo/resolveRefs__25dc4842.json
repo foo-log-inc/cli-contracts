@@ -1,0 +1,37 @@
+{
+  "id": "resolveRefs__25dc4842",
+  "of": "resolveRefs__25dc4842",
+  "fn": "resolveRefs",
+  "group": "redo",
+  "note": "文書を文字列で渡し、構文解析の診断と、展開（resolveRefs）の結果の sha を観測する。基準の一時のフォルダは、外部の参照を持たない固定のフォルダに置き換えた",
+  "spec": {
+    "run": "parseString",
+    "content": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"X-Agent Test CLI\",\n    \"version\": \"1.0.0\",\n    \"description\": \"Fixture with complete x-agent policies.\"\n  },\n  \"command_sets\": {\n    \"xagent-test\": {\n      \"summary\": \"Test CLI with x-agent policies.\",\n      \"commands\": {\n        \"safe-read\": {\n          \"summary\": \"Read data safely.\",\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Success.\"\n            }\n          },\n          \"x-agent\": {\n            \"risk_level\": \"low\",\n            \"requires_confirmation\": false,\n            \"idempotent\": true,\n            \"side_effects\": []\n          }\n        },\n        \"dangerous-write\": {\n          \"summary\": \"Write data to database.\",\n          \"arguments\": [\n            {\n              \"name\": \"input\",\n              \"required\": true,\n              \"schema\": {\n                \"type\": \"string\"\n              },\n              \"file\": {\n                \"mode\": \"read\",\n                \"exists\": true,\n                \"media_type\": \"text/csv\",\n                \"encoding\": \"utf-8\"\n              }\n            }\n          ],\n          \"options\": [\n            {\n              \"name\": \"dry-run\",\n              \"aliases\": [\n                \"n\"\n              ],\n              \"description\": \"Validate only.\",\n              \"schema\": {\n                \"type\": \"boolean\",\n                \"default\": false\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Import succeeded.\"\n            },\n            \"1\": {\n              \"description\": \"Unexpected error.\"\n            }\n          },\n          \"x-agent\": {\n            \"risk_level\": \"high\",\n            \"requires_confirmation\": true,\n            \"idempotent\": false,\n            \"side_effects\": [\n              \"database_write\"\n            ],\n            \"safe_dry_run_option\": \"dry-run\",\n            \"recommended_before_use\": [\n              \"Run with --dry-run first.\",\n              \"Validate input file.\"\n            ]\n          }\n        },\n        \"network-op\": {\n          \"summary\": \"Call external API.\",\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Success.\"\n            },\n            \"1\": {\n              \"description\": \"Error.\"\n            }\n          },\n          \"x-agent\": {\n            \"risk_level\": \"medium\",\n            \"requires_confirmation\": false,\n            \"idempotent\": true,\n            \"side_effects\": [\n              \"api_call\"\n            ],\n            \"requires_network\": true,\n            \"requires_secrets\": [\n              \"API_KEY\"\n            ]\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "basePath": "baseline/inputs/repo/test/fixtures"
+  },
+  "runOptions": {
+    "resolveRefs": {
+      "basePath": "baseline/inputs/repo/test/fixtures"
+    }
+  },
+  "compareSha": true,
+  "containment": {
+    "partialOutcome": {
+      "kind": "return",
+      "sha": "4f7828176e980b54"
+    },
+    "sameAsPartial": true
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "4f7828176e980b54",
+    "diagnostics": [],
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 0,
+    "resolveRefs": {
+      "kind": "return",
+      "sha": "4f7828176e980b54"
+    }
+  }
+}

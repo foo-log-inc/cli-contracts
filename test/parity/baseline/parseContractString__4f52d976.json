@@ -1,0 +1,18 @@
+{
+  "id": "parseContractString__4f52d976",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/parser.test.ts:81 parseContractString > throws on missing commandSets"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: X\n  version: 0.1.0\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "throw",
+    "name": "ParseError",
+    "message": "<string>: Schema validation failed:\n  command_sets: Invalid input: expected record, received undefined"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

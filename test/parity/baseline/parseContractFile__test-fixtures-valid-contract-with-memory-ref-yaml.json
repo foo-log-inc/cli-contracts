@@ -1,0 +1,28 @@
+{
+  "id": "parseContractFile__test-fixtures-valid-contract-with-memory-ref-yaml",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/unit/validator-memory-ref.test.ts:14 memory_ref schema > parses a valid contract with memory_ref",
+    "test/unit/validator-memory-ref.test.ts:63 validateMemoryRef > validates command with memory_ref input and output"
+  ],
+  "input": {
+    "file": "test/fixtures/valid-contract-with-memory-ref.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "82eef3e6c804d790",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

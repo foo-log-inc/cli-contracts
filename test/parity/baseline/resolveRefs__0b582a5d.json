@@ -1,0 +1,50 @@
+{
+  "id": "resolveRefs__0b582a5d",
+  "fn": "resolveRefs",
+  "sources": [
+    "test/unit/diff.test.ts:17 runDiff > detects added command sets",
+    "test/unit/diff.test.ts:28 runDiff > detects removed command sets",
+    "test/unit/diff.test.ts:40 runDiff > breakingOnly filters non-breaking changes"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "Minimal CLI",
+          "version": "0.1.0"
+        },
+        "command_sets": {
+          "minimal": {
+            "commands": {
+              "hello": {
+                "summary": "Say hello.",
+                "exits": {
+                  "0": {
+                    "description": "Success."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "basePath": "/Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clicommon-epic/test/fixtures"
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "4217d78b1f56ebd9",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -1,0 +1,43 @@
+{
+  "id": "validateContract__bed8781d",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator-xagent.test.ts:69 x-agent validation > does not warn when high riskLevel has requires_confirmation: true"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "Test",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "x": {
+          "commands": {
+            "safe-danger": {
+              "summary": "Confirmed dangerous command.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "x-agent": {
+                "risk_level": "high",
+                "requires_confirmation": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

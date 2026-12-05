@@ -1,0 +1,76 @@
+{
+  "id": "validateContract__a6b36974",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator.test.ts:407 validateContract > treats a valid constraints block as a known field and round-trips it"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "tool": {
+          "commands": {
+            "build": {
+              "summary": "Build.",
+              "constraints": {
+                "mutuallyExclusive": [
+                  [
+                    "contract",
+                    "file"
+                  ]
+                ],
+                "requiredOneOf": [
+                  "from-readme",
+                  "from-help"
+                ]
+              },
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": false,
+  "error_count": 4,
+  "warning_count": 0,
+  "diagnostic_count": 4,
+  "diagnostics": [
+    {
+      "code": "constraint-unknown-reference",
+      "path": "/command_sets/tool/commands/build/constraints/mutuallyExclusive/0/0",
+      "message": "Constraint references unknown option/argument name \"contract\"; it does not match any option, alias, or argument on this command",
+      "severity": "error"
+    },
+    {
+      "code": "constraint-unknown-reference",
+      "path": "/command_sets/tool/commands/build/constraints/mutuallyExclusive/0/1",
+      "message": "Constraint references unknown option/argument name \"file\"; it does not match any option, alias, or argument on this command",
+      "severity": "error"
+    },
+    {
+      "code": "constraint-unknown-reference",
+      "path": "/command_sets/tool/commands/build/constraints/requiredOneOf/0",
+      "message": "Constraint references unknown option/argument name \"from-readme\"; it does not match any option, alias, or argument on this command",
+      "severity": "error"
+    },
+    {
+      "code": "constraint-unknown-reference",
+      "path": "/command_sets/tool/commands/build/constraints/requiredOneOf/1",
+      "message": "Constraint references unknown option/argument name \"from-help\"; it does not match any option, alias, or argument on this command",
+      "severity": "error"
+    }
+  ]
+}

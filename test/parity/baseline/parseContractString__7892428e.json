@@ -1,0 +1,28 @@
+{
+  "id": "parseContractString__7892428e",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/ref-resolver.test.ts:50 validateRefs > validates all internal refs resolve"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: Valid Refs\n  version: 0.1.0\ncommand_sets:\n  x:\n    commands:\n      hello:\n        summary: Hello.\n        exits:\n          '0':\n            description: OK.\n            stdout:\n              format: json\n              schema:\n                $ref: '#/components/schemas/Result'\ncomponents:\n  schemas:\n    Result:\n      type: object\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "c17109d5082c876b",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

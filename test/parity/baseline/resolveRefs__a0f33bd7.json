@@ -1,0 +1,59 @@
+{
+  "id": "resolveRefs__a0f33bd7",
+  "fn": "resolveRefs",
+  "sources": [
+    "test/unit/commands/test.test.ts:84 runContractTests > spells each option as the contract declares it, false for a default-true boolean as --no-<name>"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "Assist",
+          "version": "0.1.0"
+        },
+        "command_sets": {
+          "assist": {
+            "commands": {
+              "review": {
+                "summary": "Review.",
+                "options": [
+                  {
+                    "name": "adapter",
+                    "schema": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "effects": {
+                  "network": true
+                },
+                "exits": {
+                  "0": {
+                    "description": "OK."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "basePath": "/tmp/cli-contracts-runner-AjkDyt"
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "246ad6762c16ff70",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

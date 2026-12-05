@@ -1,0 +1,28 @@
+{
+  "id": "parseContractString__0334644b",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/typescript.test.ts:399 generateTypeScript > generates type alias for allOf with only $refs"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  foo:\n    commands:\n      run:\n        summary: Run.\n        exits:\n          '0':\n            description: OK.\ncomponents:\n  schemas:\n    A:\n      type: object\n      required: [x]\n      properties:\n        x:\n          type: string\n    B:\n      type: object\n      required: [y]\n      properties:\n        y:\n          type: number\n    Combined:\n      allOf:\n        - $ref: '#/components/schemas/A'\n        - $ref: '#/components/schemas/B'\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "1fb1c76f4683385b",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

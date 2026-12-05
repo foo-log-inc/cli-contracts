@@ -1,0 +1,24 @@
+{
+  "id": "parseConfigString__6c8ba284",
+  "fn": "parseConfigString",
+  "sources": [
+    "test/unit/parser.test.ts:101 parseConfigString > parses valid config YAML"
+  ],
+  "input": {
+    "content": "\nversion: 0.1.0\ninput:\n  files:\n    - cli-contract.yaml\ngenerators:\n  markdown:\n    enabled: true\n    output: ./docs/cli.md\n    templates: builtin:markdown\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "bb37298a572c406f",
+      "topKeys": [
+        "version",
+        "input",
+        "generators"
+      ]
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__f6f2be88",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/program.test.ts:397 generateTypeScript program.ts > an option declared under a no- name reaches the handler under that name, set by its own flag"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  tool:\n    commands:\n      build:\n        summary: Build.\n        options:\n          - name: no-cache\n            description: Disable the cache.\n            schema:\n              type: boolean\n              default: false\n            effects:\n              risk_level: medium\n        exits:\n          '0':\n            description: OK.\n    global_options:\n      - name: no-color\n        schema:\n          type: boolean\n          default: false\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "ca7c8d0ed824ef00",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

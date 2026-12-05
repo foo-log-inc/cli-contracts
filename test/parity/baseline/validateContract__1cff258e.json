@@ -1,0 +1,47 @@
+{
+  "id": "validateContract__1cff258e",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator.test.ts:534 validateContract > warns on a typo'd (unknown non-x-) key on an exit, naming key and path"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "tool": {
+          "commands": {
+            "build": {
+              "summary": "Build.",
+              "exits": {
+                "0": {
+                  "description": "OK.",
+                  "descriptn": "Typo of description."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "unknown-key",
+      "path": "/command_sets/tool/commands/build/exits/0/descriptn",
+      "message": "Unknown key \"descriptn\" is not a recognized field and will be ignored. Did you mean \"description\"?",
+      "severity": "warning"
+    }
+  ]
+}

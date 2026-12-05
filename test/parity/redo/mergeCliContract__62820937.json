@@ -1,0 +1,23 @@
+{
+  "id": "mergeCliContract__62820937",
+  "of": "mergeCliContract__62820937",
+  "fn": "mergeCliContract",
+  "group": "redo",
+  "note": "親と子の 2 ファイルを extends でつないだ",
+  "spec": {
+    "run": "resolveFile",
+    "path": "redo/inputs/merge-62820937/child.yaml"
+  },
+  "compareSha": true,
+  "containment": {
+    "mergeResultIsSubsetOfDocument": true
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "e326176ffd70943e",
+    "diagnostics": [],
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 0
+  }
+}

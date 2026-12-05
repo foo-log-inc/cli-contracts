@@ -1,0 +1,40 @@
+{
+  "id": "parseContractString__efb879d8",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/validator-effects.test.ts:154 x-agent deprecation warnings > errors when x-agent.risk_level contradicts effects derivation"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: Test\n  version: 1.0.0\ncommand_sets:\n  x:\n    commands:\n      deploy:\n        summary: Deploy app.\n        effects:\n          risk_level: high\n        exits:\n          '0':\n            description: OK.\n        x-agent:\n          risk_level: low\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "c6e5fe2afb77029d",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": false,
+  "error_count": 1,
+  "warning_count": 1,
+  "diagnostic_count": 2,
+  "diagnostics": [
+    {
+      "code": "xagent-effects-contradiction",
+      "path": "/command_sets/x/commands/deploy/x-agent/risk_level",
+      "message": "x-agent.risk_level \"low\" contradicts effects-derived risk_level \"high\"",
+      "severity": "error"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/x/commands/deploy/x-agent/risk_level",
+      "message": "x-agent.risk_level is deprecated when effects are declared; use effects.risk_level + max aggregation instead",
+      "severity": "warning"
+    }
+  ]
+}

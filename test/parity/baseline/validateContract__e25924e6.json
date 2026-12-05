@@ -1,0 +1,59 @@
+{
+  "id": "validateContract__e25924e6",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator.test.ts:748 validateContract > errors when requiredTogether references an unknown name"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "tool": {
+          "commands": {
+            "build": {
+              "summary": "Build.",
+              "options": [
+                {
+                  "name": "cert"
+                }
+              ],
+              "constraints": {
+                "requiredTogether": [
+                  [
+                    "cert",
+                    "key"
+                  ]
+                ]
+              },
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": false,
+  "error_count": 1,
+  "warning_count": 0,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "constraint-unknown-reference",
+      "path": "/command_sets/tool/commands/build/constraints/requiredTogether/0/1",
+      "message": "Constraint references unknown option/argument name \"key\"; it does not match any option, alias, or argument on this command",
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "mergeCliContract__62820937",
+  "fn": "mergeCliContract",
+  "sources": [
+    "test/unit/resolver.test.ts:47 mergeCliContract > replaces scalar fields from overlay"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "A",
+          "version": "1"
+        }
+      },
+      {
+        "extends": "base.yaml",
+        "cli_contracts": "0.2.0",
+        "info": {
+          "title": "B"
+        }
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "cli_contracts": "0.2.0",
+      "info": {
+        "title": "B",
+        "version": "1"
+      }
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

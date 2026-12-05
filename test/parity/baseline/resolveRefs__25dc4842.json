@@ -1,0 +1,138 @@
+{
+  "id": "resolveRefs__25dc4842",
+  "fn": "resolveRefs",
+  "sources": [
+    "test/unit/auditor/context-builder.test.ts:148 buildDiffExplainContext > builds context from diff result",
+    "test/unit/auditor/context-builder.test.ts:161 buildDiffExplainContext > includes diff changes",
+    "test/unit/commands/explain-diff.test.ts:8 explain-diff command > returns show-prompt result with diff explanation context",
+    "test/unit/commands/explain-diff.test.ts:19 explain-diff command > show-prompt context includes diff summary and changes",
+    "test/unit/commands/explain-diff.test.ts:32 explain-diff command > show-prompt context includes diff data",
+    "test/unit/commands/propose-tests.test.ts:30 propose-tests command > show-prompt context includes x-agent and file contract details",
+    "test/unit/commands/propose-agent-policy.test.ts:8 propose-agent-policy command > returns show-prompt result with prompt context",
+    "test/unit/commands/propose-agent-policy.test.ts:42 propose-agent-policy command > accepts --file option override"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "X-Agent Test CLI",
+          "version": "1.0.0",
+          "description": "Fixture with complete x-agent policies."
+        },
+        "command_sets": {
+          "xagent-test": {
+            "summary": "Test CLI with x-agent policies.",
+            "commands": {
+              "safe-read": {
+                "summary": "Read data safely.",
+                "exits": {
+                  "0": {
+                    "description": "Success."
+                  }
+                },
+                "x-agent": {
+                  "risk_level": "low",
+                  "requires_confirmation": false,
+                  "idempotent": true,
+                  "side_effects": []
+                }
+              },
+              "dangerous-write": {
+                "summary": "Write data to database.",
+                "arguments": [
+                  {
+                    "name": "input",
+                    "required": true,
+                    "schema": {
+                      "type": "string"
+                    },
+                    "file": {
+                      "mode": "read",
+                      "exists": true,
+                      "media_type": "text/csv",
+                      "encoding": "utf-8"
+                    }
+                  }
+                ],
+                "options": [
+                  {
+                    "name": "dry-run",
+                    "aliases": [
+                      "n"
+                    ],
+                    "description": "Validate only.",
+                    "schema": {
+                      "type": "boolean",
+                      "default": false
+                    }
+                  }
+                ],
+                "exits": {
+                  "0": {
+                    "description": "Import succeeded."
+                  },
+                  "1": {
+                    "description": "Unexpected error."
+                  }
+                },
+                "x-agent": {
+                  "risk_level": "high",
+                  "requires_confirmation": true,
+                  "idempotent": false,
+                  "side_effects": [
+                    "database_write"
+                  ],
+                  "safe_dry_run_option": "dry-run",
+                  "recommended_before_use": [
+                    "Run with --dry-run first.",
+                    "Validate input file."
+                  ]
+                }
+              },
+              "network-op": {
+                "summary": "Call external API.",
+                "exits": {
+                  "0": {
+                    "description": "Success."
+                  },
+                  "1": {
+                    "description": "Error."
+                  }
+                },
+                "x-agent": {
+                  "risk_level": "medium",
+                  "requires_confirmation": false,
+                  "idempotent": true,
+                  "side_effects": [
+                    "api_call"
+                  ],
+                  "requires_network": true,
+                  "requires_secrets": [
+                    "API_KEY"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "basePath": "/Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clicommon-epic/test/fixtures"
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "4f7828176e980b54",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "resolveRefs__60945548",
+  "of": "resolveRefs__60945548",
+  "fn": "resolveRefs",
+  "group": "redo",
+  "note": "文書を文字列で渡し、構文解析の診断と、展開（resolveRefs）の結果の sha を観測する。基準の一時のフォルダは、外部の参照を持たない固定のフォルダに置き換えた",
+  "spec": {
+    "run": "parseString",
+    "content": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"Resolve Test\",\n    \"version\": \"0.1.0\"\n  },\n  \"command_sets\": {\n    \"x\": {\n      \"commands\": {\n        \"hello\": {\n          \"summary\": \"Hello.\",\n          \"exits\": {\n            \"0\": {\n              \"description\": \"OK.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Result\"\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"schemas\": {\n      \"Result\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"status\"\n        ],\n        \"properties\": {\n          \"status\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "basePath": "baseline/inputs/repo"
+  },
+  "runOptions": {
+    "resolveRefs": {
+      "basePath": "baseline/inputs/repo"
+    }
+  },
+  "compareSha": true,
+  "containment": {
+    "partialOutcome": {
+      "kind": "return",
+      "sha": "c079589536d95965"
+    },
+    "sameAsPartial": true
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "2e251e720174351b",
+    "diagnostics": [],
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 0,
+    "resolveRefs": {
+      "kind": "return",
+      "sha": "c079589536d95965"
+    }
+  }
+}

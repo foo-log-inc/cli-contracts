@@ -1,0 +1,63 @@
+{
+  "id": "validateContract__97ec6b41",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator.test.ts:587 validateContract > does not flag known fields on fully-populated arguments / options / exits"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "tool": {
+          "commands": {
+            "build": {
+              "summary": "Build.",
+              "arguments": [
+                {
+                  "name": "target",
+                  "index": 0,
+                  "required": true,
+                  "description": "The build target.",
+                  "variadic": false
+                }
+              ],
+              "options": [
+                {
+                  "name": "force",
+                  "aliases": [
+                    "f"
+                  ],
+                  "required": false,
+                  "value_name": "FORCE",
+                  "description": "Force the build.",
+                  "repeatable": false
+                }
+              ],
+              "exits": {
+                "0": {
+                  "description": "OK.",
+                  "stdout": {
+                    "format": "text"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

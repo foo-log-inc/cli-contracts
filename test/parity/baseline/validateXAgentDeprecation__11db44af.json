@@ -1,0 +1,28 @@
+{
+  "id": "validateXAgentDeprecation__11db44af",
+  "fn": "validateXAgentDeprecation",
+  "sources": [
+    "test/unit/validator-effects.test.ts:231 validateXAgentDeprecation standalone > returns empty for non-deprecated fields only"
+  ],
+  "input": {
+    "args": [
+      {
+        "recommended_before_use": [
+          "check first"
+        ],
+        "rollback": {
+          "supported": true
+        },
+        "human_review": {
+          "required": false
+        }
+      },
+      "/test/cmd"
+    ]
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

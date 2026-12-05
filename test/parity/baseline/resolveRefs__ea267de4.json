@@ -1,0 +1,55 @@
+{
+  "id": "resolveRefs__ea267de4",
+  "fn": "resolveRefs",
+  "sources": [
+    "test/unit/ref-resolver.test.ts:141 resolveRefs > throws on circular refs"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "Circular",
+          "version": "0.1.0"
+        },
+        "command_sets": {
+          "x": {
+            "commands": {
+              "hello": {
+                "summary": "Hello.",
+                "exits": {
+                  "0": {
+                    "description": "OK.",
+                    "stdout": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/A"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "A": {
+              "$ref": "#/components/schemas/B"
+            },
+            "B": {
+              "$ref": "#/components/schemas/A"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "throw",
+    "name": "RefResolutionError",
+    "message": "Cannot resolve $ref \"#/components/schemas/A\": Circular reference detected"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

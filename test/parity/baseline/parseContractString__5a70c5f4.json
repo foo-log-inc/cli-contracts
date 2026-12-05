@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__5a70c5f4",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/program.test.ts:665 generateTypeScript program.ts > a value option takes the next argument as its value, a negative number included"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  tool:\n    commands:\n      page:\n        summary: Page.\n        options:\n          - name: limit\n            schema:\n              type: integer\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "5d8db593529d70a8",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

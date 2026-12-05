@@ -1,0 +1,68 @@
+{
+  "id": "validateXAgent__91d21ce7",
+  "of": "validateXAgent__91d21ce7",
+  "fn": "validateXAgent",
+  "group": "redo",
+  "note": "部分の値を command の位置に置いた",
+  "spec": {
+    "run": "validate",
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "0.1.0"
+      },
+      "command_sets": {
+        "s": {
+          "commands": {
+            "c": {
+              "summary": "C.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "x-agent": {
+                "risk_level": "low",
+                "dsl_task": "audit-task",
+                "dsl_workflow": "audit-workflow"
+              }
+            }
+          }
+        }
+      }
+    },
+    "basePath": "baseline/inputs/repo"
+  },
+  "compareSha": false,
+  "pathMap": {
+    "from": "/test",
+    "to": "/command_sets/s/commands/c"
+  },
+  "containment": {
+    "partialDiagnostics": [
+      {
+        "code": "xagent-schema-error",
+        "path": "/command_sets/s/commands/c/x-agent/",
+        "message": "dsl_task and dsl_workflow are mutually exclusive — specify one or the other",
+        "severity": "error"
+      }
+    ],
+    "notContained": []
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "93dc10863d08769d",
+    "diagnostics": [
+      {
+        "code": "xagent-schema-error",
+        "path": "/command_sets/s/commands/c/x-agent/",
+        "message": "dsl_task and dsl_workflow are mutually exclusive — specify one or the other",
+        "severity": "error"
+      }
+    ],
+    "valid": false,
+    "error_count": 1,
+    "warning_count": 0
+  }
+}

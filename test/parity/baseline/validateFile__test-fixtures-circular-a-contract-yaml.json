@@ -1,0 +1,17 @@
+{
+  "id": "validateFile__test-fixtures-circular-a-contract-yaml",
+  "fn": "validateFile",
+  "sources": [
+    "test/fixtures/circular-a-contract.yaml (ファイル)"
+  ],
+  "input": {
+    "file": "test/fixtures/circular-a-contract.yaml"
+  },
+  "outcome": {
+    "kind": "throw",
+    "name": "ResolveError",
+    "message": "<ROOT>/test/fixtures/circular-b-contract.yaml: Circular extends detected: <ROOT>/test/fixtures/circular-b-contract.yaml"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -1,0 +1,46 @@
+{
+  "id": "validateContract__c583a755",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator-xagent.test.ts:120 x-agent validation > does not warn when sideEffects has idempotent declared"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "Test",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "x": {
+          "commands": {
+            "side-effect-cmd": {
+              "summary": "Has side effects.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "x-agent": {
+                "risk_level": "medium",
+                "side_effects": [
+                  "database_write"
+                ],
+                "idempotent": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__60eb9ae1",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/program.test.ts:359 generateTypeScript program.ts > --introspect finds the value of an option whose name has a hyphen"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  tool:\n    commands:\n      deploy:\n        summary: Deploy.\n        options:\n          - name: force-push\n            schema:\n              type: boolean\n              default: false\n            effects:\n              risk_level: high\n              writes:\n                - target: remote\n                  destructive: true\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "630c944cf61eab51",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

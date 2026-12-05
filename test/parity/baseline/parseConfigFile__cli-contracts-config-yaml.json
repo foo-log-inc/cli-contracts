@@ -1,0 +1,23 @@
+{
+  "id": "parseConfigFile__cli-contracts-config-yaml",
+  "fn": "parseConfigFile",
+  "sources": [
+    "cli-contracts.config.yaml (ファイル)"
+  ],
+  "input": {
+    "file": "cli-contracts.config.yaml"
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "296c2bef59f8f33f",
+      "topKeys": [
+        "version",
+        "input",
+        "generators"
+      ]
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

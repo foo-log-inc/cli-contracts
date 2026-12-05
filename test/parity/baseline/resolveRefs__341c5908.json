@@ -1,0 +1,66 @@
+{
+  "id": "resolveRefs__341c5908",
+  "fn": "resolveRefs",
+  "sources": [
+    "test/unit/resolver.test.ts:254 runDiff with extends > diffs resolved contracts"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "Overlay CLI",
+          "version": "2.0.0",
+          "description": "Base contract for extends tests."
+        },
+        "command_sets": {
+          "base-cli": {
+            "summary": "Base command set.",
+            "commands": {
+              "hello": {
+                "summary": "Say hello (customized).",
+                "exits": {
+                  "0": {
+                    "description": "Success."
+                  }
+                }
+              },
+              "goodbye": {
+                "summary": "Say goodbye.",
+                "exits": {
+                  "0": {
+                    "description": "Success."
+                  }
+                }
+              },
+              "greet": {
+                "summary": "Greet someone.",
+                "exits": {
+                  "0": {
+                    "description": "Success."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "basePath": "/Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clicommon-epic/test/fixtures"
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "746c8562af28d9e2",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

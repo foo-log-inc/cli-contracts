@@ -1,0 +1,34 @@
+{
+  "id": "parseContractString__4048fefa",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/normalizer.test.ts:148 normalizeContract > extracts x- extension properties"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  x:\n    commands:\n      hello:\n        summary: Hello.\n        x-agent:\n          risk_level: high\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "2662f766736bd510",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "xagent-high-risk-no-confirmation",
+      "path": "/command_sets/x/commands/hello/x-agent",
+      "message": "risk_level is \"high\" but requires_confirmation is not true",
+      "severity": "warning"
+    }
+  ]
+}

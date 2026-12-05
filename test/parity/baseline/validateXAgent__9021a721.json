@@ -1,0 +1,21 @@
+{
+  "id": "validateXAgent__9021a721",
+  "fn": "validateXAgent",
+  "sources": [
+    "test/unit/validator-xagent.test.ts:181 x-agent DSL binding fields > accepts dsl_task alone"
+  ],
+  "input": {
+    "args": [
+      {
+        "risk_level": "low",
+        "dsl_task": "audit-something"
+      },
+      "/test"
+    ]
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

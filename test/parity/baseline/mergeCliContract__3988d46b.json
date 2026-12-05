@@ -1,0 +1,52 @@
+{
+  "id": "mergeCliContract__3988d46b",
+  "fn": "mergeCliContract",
+  "sources": [
+    "test/unit/resolver.test.ts:82 mergeCliContract > replaces arrays with $replace operator"
+  ],
+  "input": {
+    "args": [
+      {
+        "command_sets": {
+          "cli": {
+            "global_options": [
+              {
+                "name": "help"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "extends": "base.yaml",
+        "command_sets": {
+          "cli": {
+            "global_options": {
+              "$replace": [
+                {
+                  "name": "verbose"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "command_sets": {
+        "cli": {
+          "global_options": [
+            {
+              "name": "verbose"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

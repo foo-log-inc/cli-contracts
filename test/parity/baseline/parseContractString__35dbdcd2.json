@@ -1,0 +1,18 @@
+{
+  "id": "parseContractString__35dbdcd2",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/validator.test.ts:67 validateContract > rejects empty commandSets at parse time"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: Test\n  version: 1.0.0\ncommand_sets: {}\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "throw",
+    "name": "ParseError",
+    "message": "<string>: Schema validation failed:\n  command_sets: At least one command set is required"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

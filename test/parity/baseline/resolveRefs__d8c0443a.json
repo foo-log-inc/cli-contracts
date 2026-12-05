@@ -1,0 +1,79 @@
+{
+  "id": "resolveRefs__d8c0443a",
+  "fn": "resolveRefs",
+  "sources": [
+    "test/unit/commands/test.test.ts:84 runContractTests > spells each option as the contract declares it, false for a default-true boolean as --no-<name>"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "T",
+          "version": "0.1.0"
+        },
+        "command_sets": {
+          "tool": {
+            "commands": {
+              "build": {
+                "summary": "Build.",
+                "options": [
+                  {
+                    "name": "manifest",
+                    "schema": {
+                      "type": "boolean",
+                      "default": true
+                    }
+                  },
+                  {
+                    "name": "dry-run",
+                    "schema": {
+                      "type": "boolean",
+                      "default": false
+                    }
+                  },
+                  {
+                    "name": "out-dir",
+                    "schema": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "exits": {
+                  "0": {
+                    "description": "OK."
+                  }
+                }
+              }
+            },
+            "global_options": [
+              {
+                "name": "color",
+                "schema": {
+                  "type": "boolean",
+                  "default": true
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "basePath": "/tmp/cli-contracts-runner-AjkDyt"
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "663eb98a6b6ee7a0",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

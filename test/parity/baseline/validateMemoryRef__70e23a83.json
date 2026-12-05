@@ -1,0 +1,34 @@
+{
+  "id": "validateMemoryRef__70e23a83",
+  "fn": "validateMemoryRef",
+  "sources": [
+    "test/unit/validator-memory-ref.test.ts:63 validateMemoryRef > validates command with memory_ref input and output"
+  ],
+  "input": {
+    "args": [
+      {
+        "summary": "Analyze with resumable context",
+        "effects": {
+          "risk_level": "low",
+          "reads": [],
+          "writes": []
+        },
+        "memory_ref": {
+          "input": true,
+          "output": true
+        },
+        "exits": {
+          "0": {
+            "description": "Success"
+          }
+        }
+      },
+      "/command_sets/test-tool/commands/analyze"
+    ]
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

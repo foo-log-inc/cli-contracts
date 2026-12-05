@@ -1,0 +1,29 @@
+{
+  "id": "parseContractFile__test-fixtures-overlay-contract-yaml",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/unit/resolver.test.ts:181 parseContractFile with extends > returns resolved document",
+    "test/unit/resolver.test.ts:189 parseContractFile with extends > validates resolved contract",
+    "test/unit/resolver.test.ts:254 runDiff with extends > diffs resolved contracts"
+  ],
+  "input": {
+    "file": "test/fixtures/overlay-contract.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "746c8562af28d9e2",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

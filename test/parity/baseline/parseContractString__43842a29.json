@@ -1,0 +1,28 @@
+{
+  "id": "parseContractString__43842a29",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/typescript.test.ts:349 generateTypeScript > generates interface extends for allOf with $ref + object"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  foo:\n    commands:\n      run:\n        summary: Run.\n        exits:\n          '0':\n            description: OK.\n            stdout:\n              format: json\n              schema:\n                $ref: '#/components/schemas/ExtendedResult'\ncomponents:\n  schemas:\n    BaseResult:\n      type: object\n      required: [summary]\n      properties:\n        summary:\n          type: string\n        details:\n          type: string\n    ExtendedResult:\n      allOf:\n        - $ref: '#/components/schemas/BaseResult'\n        - type: object\n          required: [changedFiles]\n          properties:\n            changedFiles:\n              type: array\n              items:\n                type: string\n            notes:\n              type: string\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "70b7cab84ec71584",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

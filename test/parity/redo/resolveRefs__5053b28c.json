@@ -1,0 +1,37 @@
+{
+  "id": "resolveRefs__5053b28c",
+  "of": "resolveRefs__5053b28c",
+  "fn": "resolveRefs",
+  "group": "redo",
+  "note": "文書を文字列で渡し、構文解析の診断と、展開（resolveRefs）の結果の sha を観測する。基準の一時のフォルダは、外部の参照を持たない固定のフォルダに置き換えた",
+  "spec": {
+    "run": "parseString",
+    "content": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"Base CLI\",\n    \"version\": \"1.0.0\",\n    \"description\": \"Base contract for extends tests.\"\n  },\n  \"command_sets\": {\n    \"base-cli\": {\n      \"summary\": \"Base command set.\",\n      \"commands\": {\n        \"hello\": {\n          \"summary\": \"Say hello.\",\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Success.\"\n            }\n          }\n        },\n        \"goodbye\": {\n          \"summary\": \"Say goodbye.\",\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Success.\"\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "basePath": "baseline/inputs/repo/test/fixtures"
+  },
+  "runOptions": {
+    "resolveRefs": {
+      "basePath": "baseline/inputs/repo/test/fixtures"
+    }
+  },
+  "compareSha": true,
+  "containment": {
+    "partialOutcome": {
+      "kind": "return",
+      "sha": "cd0b92b0a22acf17"
+    },
+    "sameAsPartial": true
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "cd0b92b0a22acf17",
+    "diagnostics": [],
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 0,
+    "resolveRefs": {
+      "kind": "return",
+      "sha": "cd0b92b0a22acf17"
+    }
+  }
+}

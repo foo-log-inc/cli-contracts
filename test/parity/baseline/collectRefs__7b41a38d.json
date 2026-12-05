@@ -1,0 +1,66 @@
+{
+  "id": "collectRefs__7b41a38d",
+  "fn": "collectRefs",
+  "sources": [
+    "test/unit/ref-resolver.test.ts:11 collectRefs > collects all $ref strings"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "Ref Test",
+          "version": "0.1.0"
+        },
+        "command_sets": {
+          "x": {
+            "commands": {
+              "hello": {
+                "summary": "Hello.",
+                "exits": {
+                  "0": {
+                    "description": "OK.",
+                    "stdout": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/Result"
+                      }
+                    }
+                  },
+                  "2": {
+                    "description": "Error.",
+                    "stderr": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/Error"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "Result": {
+              "type": "object"
+            },
+            "Error": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": [
+      "#/components/schemas/Result",
+      "#/components/schemas/Error"
+    ]
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

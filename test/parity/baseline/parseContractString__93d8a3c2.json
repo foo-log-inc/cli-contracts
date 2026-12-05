@@ -1,0 +1,28 @@
+{
+  "id": "parseContractString__93d8a3c2",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/typescript.test.ts:512 generateTypeScript > fails the generation for a contract name that cannot be a TypeScript identifier"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  tool:\n    commands:\n      \"run now\":\n        summary: S.\n        exits:\n          '0':\n            description: OK.\ncomponents:\n  schemas:\n    \"Good\":\n      type: string\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "f64b38bb2910e327",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

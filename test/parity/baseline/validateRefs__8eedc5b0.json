@@ -1,0 +1,49 @@
+{
+  "id": "validateRefs__8eedc5b0",
+  "fn": "validateRefs",
+  "sources": [
+    "test/unit/ref-resolver.test.ts:78 validateRefs > detects unresolved refs"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "Bad Refs",
+          "version": "0.1.0"
+        },
+        "command_sets": {
+          "x": {
+            "commands": {
+              "hello": {
+                "summary": "Hello.",
+                "exits": {
+                  "0": {
+                    "description": "OK.",
+                    "stdout": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/Missing"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "valid": false,
+      "unresolvedRefs": [
+        "#/components/schemas/Missing"
+      ]
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

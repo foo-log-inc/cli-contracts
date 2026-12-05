@@ -1,0 +1,58 @@
+{
+  "id": "validateMemoryRef__70e23a83",
+  "of": "validateMemoryRef__70e23a83",
+  "fn": "validateMemoryRef",
+  "group": "redo",
+  "note": "部分の値を command の位置に置いた",
+  "spec": {
+    "run": "validate",
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "0.1.0"
+      },
+      "command_sets": {
+        "test-tool": {
+          "commands": {
+            "analyze": {
+              "summary": "Analyze with resumable context",
+              "effects": {
+                "risk_level": "low",
+                "reads": [],
+                "writes": []
+              },
+              "memory_ref": {
+                "input": true,
+                "output": true
+              },
+              "exits": {
+                "0": {
+                  "description": "Success"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "basePath": "baseline/inputs/repo"
+  },
+  "compareSha": false,
+  "pathMap": {
+    "from": "/command_sets/test-tool/commands/analyze",
+    "to": "/command_sets/test-tool/commands/analyze"
+  },
+  "containment": {
+    "partialDiagnostics": [],
+    "notContained": []
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "8657575068c3a32a",
+    "diagnostics": [],
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 0
+  }
+}

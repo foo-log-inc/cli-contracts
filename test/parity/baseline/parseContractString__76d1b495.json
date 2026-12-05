@@ -1,0 +1,28 @@
+{
+  "id": "parseContractString__76d1b495",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/ref-resolver.test.ts:141 resolveRefs > throws on circular refs"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: Circular\n  version: 0.1.0\ncommand_sets:\n  x:\n    commands:\n      hello:\n        summary: Hello.\n        exits:\n          '0':\n            description: OK.\n            stdout:\n              format: json\n              schema:\n                $ref: '#/components/schemas/A'\ncomponents:\n  schemas:\n    A:\n      $ref: '#/components/schemas/B'\n    B:\n      $ref: '#/components/schemas/A'\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "050eec562af7e6c9",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

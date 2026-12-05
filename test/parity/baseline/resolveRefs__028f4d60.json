@@ -1,0 +1,75 @@
+{
+  "id": "resolveRefs__028f4d60",
+  "fn": "resolveRefs",
+  "sources": [
+    "test/unit/auditor/context-builder.test.ts:175 $ref resolution for LLM context > buildDesignAuditContext includes resolved external schema",
+    "test/unit/auditor/context-builder.test.ts:197 $ref resolution for LLM context > buildReferenceCheckContext includes resolved external schema",
+    "test/unit/auditor/context-builder.test.ts:208 $ref resolution for LLM context > buildPolicyAuditContext works with resolved doc",
+    "test/unit/auditor/context-builder.test.ts:219 $ref resolution for LLM context > buildTestProposalContext works with resolved doc"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "External Ref CLI",
+          "version": "1.0.0",
+          "description": "Contract with external $ref for testing."
+        },
+        "command_sets": {
+          "audit": {
+            "summary": "Audit tool.",
+            "commands": {
+              "run": {
+                "summary": "Run audit.",
+                "options": [
+                  {
+                    "name": "format",
+                    "schema": {
+                      "type": "string",
+                      "enum": [
+                        "json",
+                        "text"
+                      ],
+                      "default": "json"
+                    }
+                  }
+                ],
+                "exits": {
+                  "0": {
+                    "description": "Success.",
+                    "stdout": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "./external-components.yaml#/schemas/AuditResult"
+                      }
+                    }
+                  },
+                  "2": {
+                    "description": "Invalid argument."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "basePath": "/Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clicommon-epic/test/fixtures"
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "2f785542b26fee50",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

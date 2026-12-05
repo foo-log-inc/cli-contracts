@@ -1,0 +1,95 @@
+{
+  "id": "validateContract__8bebcb70",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator-effects.test.ts:54 x-agent deprecation warnings > warns when deprecated x-agent fields co-exist with effects"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "Test",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "x": {
+          "commands": {
+            "lint": {
+              "summary": "Lint files.",
+              "options": [
+                {
+                  "name": "fix",
+                  "schema": {
+                    "type": "boolean"
+                  },
+                  "effects": {
+                    "risk_level": "medium",
+                    "writes": [
+                      {
+                        "target": "source files",
+                        "overwrite": true
+                      }
+                    ]
+                  }
+                }
+              ],
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "x-agent": {
+                "risk_level": "low",
+                "side_effects": [
+                  "file_write"
+                ],
+                "sideEffectNote": "only when --fix",
+                "idempotent": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": false,
+  "error_count": 1,
+  "warning_count": 4,
+  "diagnostic_count": 5,
+  "diagnostics": [
+    {
+      "code": "xagent-effects-contradiction",
+      "path": "/command_sets/x/commands/lint/x-agent/risk_level",
+      "message": "x-agent.risk_level \"low\" contradicts effects-derived risk_level \"medium\"",
+      "severity": "error"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/x/commands/lint/x-agent/risk_level",
+      "message": "x-agent.risk_level is deprecated when effects are declared; use effects.risk_level + max aggregation instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/x/commands/lint/x-agent/side_effects",
+      "message": "x-agent.side_effects is deprecated when effects are declared; use effects.writes / effects.network + file.mode instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/x/commands/lint/x-agent/sideEffectNote",
+      "message": "x-agent.sideEffectNote is deprecated when effects are declared; use effects.writes[].description instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/x/commands/lint/x-agent/idempotent",
+      "message": "x-agent.idempotent is deprecated when effects are declared; use effects.writes[].idempotent / effects.network.idempotent instead",
+      "severity": "warning"
+    }
+  ]
+}

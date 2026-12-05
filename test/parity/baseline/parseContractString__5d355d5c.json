@@ -1,0 +1,28 @@
+{
+  "id": "parseContractString__5d355d5c",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/typescript.test.ts:129 generateTypeScript > generates discriminated union result types"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  foo:\n    commands:\n      users.import:\n        summary: Import.\n        exits:\n          '0':\n            description: OK.\n            stdout:\n              format: json\n              schema:\n                $ref: '#/components/schemas/Result'\n          '2':\n            description: Error.\n            stderr:\n              format: json\n              schema:\n                $ref: '#/components/schemas/Error'\ncomponents:\n  schemas:\n    Result:\n      type: object\n    Error:\n      type: object\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "f726f53ed0e2df23",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

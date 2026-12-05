@@ -1,0 +1,26 @@
+{
+  "id": "validateFile__test-conformance-contracts-fmt-yaml",
+  "fn": "validateFile",
+  "sources": [
+    "test/conformance/contracts/fmt.yaml (ファイル)"
+  ],
+  "input": {
+    "file": "test/conformance/contracts/fmt.yaml"
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "b63db5d62cd5bceb",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

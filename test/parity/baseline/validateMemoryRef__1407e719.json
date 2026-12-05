@@ -1,0 +1,35 @@
+{
+  "id": "validateMemoryRef__1407e719",
+  "fn": "validateMemoryRef",
+  "sources": [
+    "test/unit/validator-memory-ref.test.ts:79 validateMemoryRef > warns when memory_ref.output lacks side-effect declaration"
+  ],
+  "input": {
+    "args": [
+      {
+        "summary": "Run without effects.",
+        "memory_ref": {
+          "output": true
+        },
+        "exits": {
+          "0": {
+            "description": "OK."
+          }
+        }
+      },
+      "/command_sets/x/commands/run"
+    ]
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "memory-ref-output-no-side-effects",
+      "path": "/command_sets/x/commands/run/memory_ref",
+      "message": "memory_ref.output is true but no side-effect declaration found; declare effects or x-agent side_effects for external memory store writes",
+      "severity": "warning"
+    }
+  ]
+}

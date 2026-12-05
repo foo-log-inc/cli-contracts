@@ -1,0 +1,49 @@
+{
+  "id": "validateContract__e9677fb8",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator-memory-ref.test.ts:63 validateMemoryRef > validates command with memory_ref input and output"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "test-tool-with-memory",
+        "version": "1.0.0",
+        "description": "Test CLI tool with memory_ref support"
+      },
+      "command_sets": {
+        "test-tool": {
+          "commands": {
+            "analyze": {
+              "summary": "Analyze with resumable context",
+              "effects": {
+                "risk_level": "low",
+                "reads": [],
+                "writes": []
+              },
+              "memory_ref": {
+                "input": true,
+                "output": true
+              },
+              "exits": {
+                "0": {
+                  "description": "Success"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

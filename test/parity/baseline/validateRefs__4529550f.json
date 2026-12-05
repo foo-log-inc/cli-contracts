@@ -1,0 +1,54 @@
+{
+  "id": "validateRefs__4529550f",
+  "fn": "validateRefs",
+  "sources": [
+    "test/unit/ref-resolver.test.ts:50 validateRefs > validates all internal refs resolve"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "Valid Refs",
+          "version": "0.1.0"
+        },
+        "command_sets": {
+          "x": {
+            "commands": {
+              "hello": {
+                "summary": "Hello.",
+                "exits": {
+                  "0": {
+                    "description": "OK.",
+                    "stdout": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/Result"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "Result": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "valid": true,
+      "unresolvedRefs": []
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

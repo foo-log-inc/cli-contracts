@@ -1,0 +1,6 @@
+id	target_code	outcome	diagnostics	errors	warnings	target_hits	off_target_errors	off_target_warnings
+duplicate-argument-name	duplicate-argument-name	return	1	1	0	1	0	0
+empty-commands	empty-commands	return	1	0	1	1	0	0
+slot-reference-without-artifact-slots	slot-reference-without-artifact-slots	return	1	0	1	1	0	0
+undefined-slot-reference-reads	undefined-slot-reference	return	1	1	0	1	0	0
+undefined-slot-reference-writes	undefined-slot-reference	return	1	1	0	1	0	0

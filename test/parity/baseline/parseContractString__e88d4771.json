@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__e88d4771",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/markdown.test.ts:457 generateMarkdown > renders a Constraints section with mutuallyExclusive / requiredOneOf / requiredTogether"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  x:\n    commands:\n      run:\n        summary: Run.\n        arguments:\n          - name: contract\n            index: 0\n            schema:\n              type: string\n        options:\n          - name: file\n            schema:\n              type: string\n          - name: json\n            schema:\n              type: boolean\n          - name: yaml\n            schema:\n              type: boolean\n          - name: user\n            schema:\n              type: string\n          - name: token\n            schema:\n              type: string\n        constraints:\n          mutuallyExclusive: [[contract, file], [json, yaml]]\n          requiredOneOf: [json, yaml]\n          requiredTogether: [[user, token]]\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "693b67ffed58badf",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "validateXAgent__563b2bbe",
+  "fn": "validateXAgent",
+  "sources": [
+    "test/unit/validator-xagent.test.ts:163 validateXAgent standalone > returns empty for valid x-agent"
+  ],
+  "input": {
+    "args": [
+      {
+        "risk_level": "low",
+        "idempotent": true,
+        "side_effects": []
+      },
+      "/test"
+    ]
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

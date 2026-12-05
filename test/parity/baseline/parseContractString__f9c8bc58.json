@@ -1,0 +1,18 @@
+{
+  "id": "parseContractString__f9c8bc58",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/parser.test.ts:95 parseContractString > throws on non-object YAML"
+  ],
+  "input": {
+    "content": "just a string",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "throw",
+    "name": "ParseError",
+    "message": "<string>: Schema validation failed:\n  (root): Invalid input: expected object, received string"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

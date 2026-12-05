@@ -1,0 +1,21 @@
+{
+  "id": "empty-commands",
+  "fn": "validateContract",
+  "input": "inputs/empty-commands.yaml",
+  "target_code": "empty-commands",
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "empty-commands",
+      "path": "/command_sets/t/commands",
+      "message": "Command set \"t\" has no commands",
+      "severity": "warning"
+    }
+  ]
+}

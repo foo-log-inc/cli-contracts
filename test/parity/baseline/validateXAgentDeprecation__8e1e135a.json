@@ -1,0 +1,121 @@
+{
+  "id": "validateXAgentDeprecation__8e1e135a",
+  "fn": "validateXAgentDeprecation",
+  "sources": [
+    "test/unit/validator-effects.test.ts:210 validateXAgentDeprecation standalone > flags all known deprecated fields"
+  ],
+  "input": {
+    "args": [
+      {
+        "risk_level": "low",
+        "side_effects": [
+          "file_write"
+        ],
+        "sideEffectNote": "only with --fix",
+        "requires_confirmation": false,
+        "requiresConfirmationWhen": "always",
+        "dangerousOptions": [
+          "force"
+        ],
+        "safe_dry_run_option": "--dry-run",
+        "requires_network": true,
+        "requires_secrets": [
+          "API_KEY"
+        ],
+        "reads": [
+          "config"
+        ],
+        "writes": [
+          "output"
+        ],
+        "idempotent": true,
+        "idempotent_note": "same input same output"
+      },
+      "/test/cmd"
+    ]
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "diagnostic_count": 13,
+  "diagnostics": [
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/test/cmd/x-agent/risk_level",
+      "message": "x-agent.risk_level is deprecated when effects are declared; use effects.risk_level + max aggregation instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/test/cmd/x-agent/side_effects",
+      "message": "x-agent.side_effects is deprecated when effects are declared; use effects.writes / effects.network + file.mode instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/test/cmd/x-agent/sideEffectNote",
+      "message": "x-agent.sideEffectNote is deprecated when effects are declared; use effects.writes[].description instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/test/cmd/x-agent/requires_confirmation",
+      "message": "x-agent.requires_confirmation is deprecated when effects are declared; use risk_level >= high (auto-derived from effects) instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/test/cmd/x-agent/requiresConfirmationWhen",
+      "message": "x-agent.requiresConfirmationWhen is deprecated when effects are declared; use option-level effects instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/test/cmd/x-agent/dangerousOptions",
+      "message": "x-agent.dangerousOptions is deprecated when effects are declared; use option-level effects.risk_level instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/test/cmd/x-agent/safe_dry_run_option",
+      "message": "x-agent.safe_dry_run_option is deprecated when effects are declared; use --introspect global option instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/test/cmd/x-agent/requires_network",
+      "message": "x-agent.requires_network is deprecated when effects are declared; use effects.network instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/test/cmd/x-agent/requires_secrets",
+      "message": "x-agent.requires_secrets is deprecated when effects are declared; use env[].sensitive instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/test/cmd/x-agent/reads",
+      "message": "x-agent.reads is deprecated when effects are declared; use effects.reads / file.mode instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/test/cmd/x-agent/writes",
+      "message": "x-agent.writes is deprecated when effects are declared; use effects.writes / file.mode instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/test/cmd/x-agent/idempotent",
+      "message": "x-agent.idempotent is deprecated when effects are declared; use effects.writes[].idempotent / effects.network.idempotent instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/test/cmd/x-agent/idempotent_note",
+      "message": "x-agent.idempotent_note is deprecated when effects are declared; use effects.writes[].idempotent_note / effects.network.idempotent_note instead",
+      "severity": "warning"
+    }
+  ]
+}
