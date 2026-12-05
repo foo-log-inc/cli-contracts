@@ -68,6 +68,14 @@ export declare function cond(c: Thunk, then: Thunk, els: Thunk): Value;
 export declare function len(a: Value): Value;
 /** 文字列・配列・Record の value operator（code point 単位。意味論は expr-eval.ts の value-core）。 */
 export declare function strLen(a: Value): Value;
+/** 整数の 10 進の文字列（expression-ir.md §3.2）。 */
+export declare function intToStr(a: Value): Value;
+/** 不透明な値の型の判定・絞り込み（expression-ir.md §3.2）。 */
+export declare function wireType(a: Value): Value;
+export declare function wireStr(a: Value): Value;
+export declare function wireBool(a: Value): Value;
+export declare function wireInt(a: Value): Value;
+export declare function wireFloat(a: Value): Value;
 export declare function chars(a: Value): Value;
 export declare function startsWith(a: Value, b: Value): Value;
 export declare function indexOf(a: Value, b: Value): Value;
@@ -79,6 +87,7 @@ export declare function flat(a: Value): Value;
 export declare function includes(a: Value, v: Value): Value;
 export declare function join(a: Value, sep: Value): Value;
 export declare function keys(m: Value): Value;
+export declare function sortStr(a: Value): Value;
 export declare function at(c: Value, k: Value): Value;
 /** get / getOpt — 計算式の欄の参照。`key` は欄の名前の文字列リテラル。 */
 export declare function get(e: Value, key: string): Value;

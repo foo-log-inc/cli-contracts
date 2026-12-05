@@ -102,6 +102,8 @@ export declare function assertPortableTypeNotation(node: unknown, path: string):
  * @throws {PortabilityError} 非可搬な構造を検出したとき。
  */
 export declare function assertPortableComponentGraph(ir: unknown, path?: string): void;
+/** 名前が束縛の名前の形か（SSoT。builder の authoring 検査もこの述語を読む）。 */
+export declare function isBindingNameForm(name: string): boolean;
 /**
  * assertPortSchemaType — `PortSchema.type` は閉集合（{@link PORT_SCHEMA_TYPES}）でなければならない。
  *

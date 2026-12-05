@@ -388,6 +388,42 @@ function strLenCore(s) {
     n++;
   return n;
 }
+function intToStrCore(n) {
+  if (typeof n !== "bigint")
+    fail("TYPE_MISMATCH", `intToStr: int expected, got ${typeName(n)}`);
+  return n.toString();
+}
+function wireTypeCore(v) {
+  if (v === null)
+    return "null";
+  if (typeof v === "boolean")
+    return "boolean";
+  if (typeof v === "bigint" || typeof v === "number")
+    return "number";
+  if (typeof v === "string")
+    return "string";
+  return Array.isArray(v) ? "array" : "object";
+}
+function wireStrCore(v) {
+  return typeof v === "string" ? v : null;
+}
+function wireBoolCore(v) {
+  return typeof v === "boolean" ? v : null;
+}
+function wireIntCore(v) {
+  if (typeof v === "bigint")
+    return v;
+  if (typeof v === "number" && Number.isInteger(v) && v >= -(2 ** 63) && v < 2 ** 63)
+    return BigInt(v);
+  return null;
+}
+function wireFloatCore(v) {
+  if (typeof v === "number")
+    return v;
+  if (typeof v === "bigint")
+    return Number(v);
+  return null;
+}
 function charsCore(s) {
   return Array.from(requireString(s, "chars"));
 }
@@ -450,6 +486,9 @@ function joinCore(a, sep) {
 }
 function keysCore(m) {
   return Object.keys(requireObject(m, "keys")).sort(cmpCodePoints);
+}
+function sortStrCore(a) {
+  return requireArray(a, "sortStr").map((e) => requireString(e, "sortStr element")).sort();
 }
 function atCore(c, k) {
   if (Array.isArray(c)) {
@@ -651,8 +690,20 @@ function evaluate(node, scope = {}) {
     // ── 文字列・配列・Record（expression-ir.md §3.2。被演算子は左から右に評価し、構造の検査は評価に先立つ）──
     case "strLen":
       return strLenCore(evaluate(argUnary(op, arg), scope));
+    case "intToStr":
+      return intToStrCore(evaluate(argUnary(op, arg), scope));
     case "chars":
       return charsCore(evaluate(argUnary(op, arg), scope));
+    case "wireType":
+      return wireTypeCore(evaluate(argUnary(op, arg), scope));
+    case "wireStr":
+      return wireStrCore(evaluate(argUnary(op, arg), scope));
+    case "wireBool":
+      return wireBoolCore(evaluate(argUnary(op, arg), scope));
+    case "wireInt":
+      return wireIntCore(evaluate(argUnary(op, arg), scope));
+    case "wireFloat":
+      return wireFloatCore(evaluate(argUnary(op, arg), scope));
     case "startsWith": {
       const [a, b] = evalBinary(op, arg, scope);
       return startsWithCore(a, b);
@@ -690,6 +741,8 @@ function evaluate(node, scope = {}) {
     }
     case "keys":
       return keysCore(evaluate(argUnary(op, arg), scope));
+    case "sortStr":
+      return sortStrCore(evaluate(argUnary(op, arg), scope));
     case "at": {
       const [a, b] = evalBinary(op, arg, scope);
       return atCore(a, b);
@@ -707,6 +760,11 @@ function evaluate(node, scope = {}) {
       const over = evaluate(f.over, scope);
       return foldCore(init, over, (acc, e) => evaluate(f.step, { ...scope, [f.acc]: acc, [f.as]: e }));
     }
+    case "let": {
+      const l = letArgs(arg);
+      const v = evaluate(l.value, scope);
+      return evaluate(l.in, { ...scope, [l.as]: v });
+    }
     default:
       fail("UNKNOWN_OP", `unknown operator: ${op}\uFF08fail-closed\uFF09`);
   }
@@ -721,6 +779,17 @@ function foldArgs(arg) {
   if (typeof arg.acc !== "string" || typeof arg.as !== "string")
     fail("INVALID_NODE", "fold: acc and as must be binding-name strings");
   return { over: arg.over, init: arg.init, acc: arg.acc, as: arg.as, step: arg.step };
+}
+var LET_KEYS = ["as", "value", "type", "in"];
+function letArgs(arg) {
+  if (!isPlainObject(arg))
+    fail("INVALID_NODE", "{let: ...} expects an object");
+  const keys2 = Object.keys(arg);
+  if (keys2.length !== LET_KEYS.length || !LET_KEYS.every((k) => Object.hasOwn(arg, k)))
+    fail("INVALID_NODE", `let expects exactly the keys [${LET_KEYS.join(", ")}], got [${keys2.join(", ")}]`);
+  if (typeof arg.as !== "string")
+    fail("INVALID_NODE", "let: as must be a binding-name string");
+  return { as: arg.as, value: arg.value, in: arg.in };
 }
 function argArray(op, arg) {
   if (!Array.isArray(arg))
@@ -1616,7 +1685,7 @@ function assertConformsToOutType(nodeId, v, t, field, opaque = false) {
       case "value":
         if (opaque)
           return v;
-        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: 'value' is an input-only declared type and cannot appear in an output type (a node needs the explicit output-passthrough flag to carry a 'value' output)`, "typeMismatch", nodeId, field, t, v);
+        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: 'value' (opaque wire) cannot appear in the output type of a node without the output-passthrough flag (a node needs the explicit output-passthrough flag to carry a 'value' output)`, "typeMismatch", nodeId, field, t, v);
     }
   }
   if ("opt" in t) {
@@ -1764,11 +1833,29 @@ function bindUnproduced(results) {
     results[op.id] = unproducedValue(op.relationKind);
   };
 }
+function materializeAbsentOpt(v, t) {
+  if (t === void 0 || typeof t === "string" || v === null || typeof v !== "object")
+    return v;
+  if ("opt" in t)
+    return materializeAbsentOpt(v, t.opt);
+  if ("arr" in t)
+    return Array.isArray(v) ? v.map((e) => materializeAbsentOpt(e, t.arr)) : v;
+  if (Array.isArray(v))
+    return v;
+  const o = v;
+  if ("map" in t)
+    return Object.fromEntries(Object.entries(o).map(([k, mv]) => [k, materializeAbsentOpt(mv, t.map)]));
+  const entries = Object.entries(o).map(([k, mv]) => [k, Object.hasOwn(t.obj, k) ? materializeAbsentOpt(mv, t.obj[k]) : mv]);
+  for (const [k, ft] of Object.entries(t.obj))
+    if (!Object.hasOwn(o, k) && typeof ft === "object" && "opt" in ft)
+      entries.push([k, null]);
+  return Object.fromEntries(entries);
+}
 function bindInputScope(comp, input) {
   const scope = {};
   for (const [name, schema] of Object.entries(comp.inputPorts ?? {})) {
     if (Object.prototype.hasOwnProperty.call(input, name))
-      scope[name] = input[name];
+      scope[name] = materializeAbsentOpt(input[name], portableTypeOfInputPort(schema));
     else if (schema.required === false)
       scope[name] = null;
   }
@@ -2047,10 +2134,18 @@ var PORTABLE_EXPR_OPERATORS = /* @__PURE__ */ new Set([
   "includes",
   "join",
   "keys",
+  "sortStr",
   "at",
   "fold",
   "get",
-  "getOpt"
+  "getOpt",
+  "let",
+  "intToStr",
+  "wireType",
+  "wireStr",
+  "wireBool",
+  "wireInt",
+  "wireFloat"
 ]);
 var PORTABLE_SCALAR_TYPES = /* @__PURE__ */ new Set([
   "string",
@@ -2136,6 +2231,7 @@ function assertPortableComponent(c, path) {
     if (typeof cc.inputPorts !== "object" || cc.inputPorts === null || Array.isArray(cc.inputPorts))
       throw new PortabilityError(`${path}.inputPorts`, `Portability Guard: inputPorts must be an object (at ${path}.inputPorts)`);
     for (const [k, schema] of Object.entries(cc.inputPorts)) {
+      assertInputPortName(k, `${path}.inputPorts.${k}`);
       assertPortSchemaType(schema, `${path}.inputPorts.${k}`);
       if (schema !== null && typeof schema === "object" && "elemType" in schema) {
         const et = schema.elemType;
@@ -2144,6 +2240,14 @@ function assertPortableComponent(c, path) {
       }
     }
   }
+}
+var BINDING_NAME_FORM = /^\$[aev](0|[1-9][0-9]*)$/;
+function isBindingNameForm(name) {
+  return BINDING_NAME_FORM.test(name);
+}
+function assertInputPortName(name, path) {
+  if (isBindingNameForm(name))
+    throw new PortabilityError(path, `Portability Guard: input port name '${name}' has the form of a binding name ($a<N> / $e<N> / $v<N>), which a fold / let binding would hide (fail-closed) at ${path}`);
 }
 function assertPortableBodyNode(n, path) {
   if (!n || typeof n !== "object")
@@ -2320,6 +2424,22 @@ function assertPortableExpr(node, path) {
         assertPortableExpr(f[k], `${path}.fold.${k}`);
       return;
     }
+    if (op === "let") {
+      const arg = node[op];
+      const LET_KEYS2 = ["as", "value", "type", "in"];
+      if (!arg || typeof arg !== "object" || Array.isArray(arg))
+        throw new PortabilityError(path, `Portability Guard: {let: ...} expects an object at ${path}`);
+      const lkeys = Object.keys(arg);
+      if (lkeys.length !== LET_KEYS2.length || !LET_KEYS2.every((k) => Object.hasOwn(arg, k)))
+        throw new PortabilityError(path, `Portability Guard: let expects exactly the keys [${LET_KEYS2.join(", ")}], got [${lkeys.join(", ")}] at ${path}`);
+      const l = arg;
+      if (typeof l.as !== "string")
+        throw new PortabilityError(`${path}.let.as`, `Portability Guard: let 'as' must be a binding-name string at ${path}.let.as`);
+      assertPortableTypeNotation(l.type, `${path}.let.type`);
+      for (const k of ["value", "in"])
+        assertPortableExpr(l[k], `${path}.let.${k}`);
+      return;
+    }
     if (op === "reTest") {
       const args = node[op];
       if (!Array.isArray(args) || args.length !== 2 || typeof args[1] !== "string")
@@ -2385,6 +2505,14 @@ var OPERATOR_TYPE_SIGNATURES = /* @__PURE__ */ Object.freeze({
   // 文字列（code point 単位 — expression-ir.md §3.2）。
   strLen: { arity: "unary", operands: "string", result: "int" },
   chars: { arity: "unary", operands: "string", result: { arr: "string" } },
+  // 整数 → 10 進の文字列（float は対象外 — expression-ir.md §3.2）。
+  intToStr: { arity: "unary", operands: "int", result: "string" },
+  // 不透明な値（`value`）の型の判定・絞り込み（expression-ir.md §3.2）。`opt` の結果は、型が合わないときの null。
+  wireType: { arity: "unary", operands: "value", result: "string" },
+  wireStr: { arity: "unary", operands: "value", result: { opt: "string" } },
+  wireBool: { arity: "unary", operands: "value", result: { opt: "bool" } },
+  wireInt: { arity: "unary", operands: "value", result: { opt: "int" } },
+  wireFloat: { arity: "unary", operands: "value", result: { opt: "float" } },
   startsWith: { arity: "binary", operands: "string", result: "bool" },
   indexOf: { arity: "binary", operands: "string", result: "int" },
   strSlice: { arity: "ternary", operands: ["string", "int", "int-or-null"], result: "string" },
@@ -2396,6 +2524,7 @@ var OPERATOR_TYPE_SIGNATURES = /* @__PURE__ */ Object.freeze({
   includes: { arity: "binary", operands: ["arr-scalar", "elem-of-first"], result: "bool" },
   join: { arity: "binary", operands: ["arr-string", "string"], result: "string" },
   keys: { arity: "unary", operands: ["map"], result: { arr: "string" } },
+  sortStr: { arity: "unary", operands: ["arr-string"], result: { arr: "string" } },
   at: { arity: "binary", operands: ["map-or-arr", "key-of-first"], result: "indexed-at" }
 });
 function isValueOperator(op) {
@@ -2606,6 +2735,7 @@ __export(primitives_exports, {
   includes: () => includes,
   indexOf: () => indexOf,
   intLit: () => intLit,
+  intToStr: () => intToStr,
   join: () => join,
   keys: () => keys,
   le: () => le,
@@ -2624,11 +2754,17 @@ __export(primitives_exports, {
   ref: () => ref,
   refOpt: () => refOpt,
   skipConnection: () => skipConnection,
+  sortStr: () => sortStr,
   startsWith: () => startsWith,
   strLen: () => strLen,
   strSlice: () => strSlice,
   sub: () => sub,
-  unproducedValue: () => unproducedValue2
+  unproducedValue: () => unproducedValue2,
+  wireBool: () => wireBool,
+  wireFloat: () => wireFloat,
+  wireInt: () => wireInt,
+  wireStr: () => wireStr,
+  wireType: () => wireType
 });
 function ref(path, scope) {
   return refCore(path, scope, false);
@@ -2716,6 +2852,24 @@ function len(a) {
 function strLen(a) {
   return strLenCore(a);
 }
+function intToStr(a) {
+  return intToStrCore(a);
+}
+function wireType(a) {
+  return wireTypeCore(a);
+}
+function wireStr(a) {
+  return wireStrCore(a);
+}
+function wireBool(a) {
+  return wireBoolCore(a);
+}
+function wireInt(a) {
+  return wireIntCore(a);
+}
+function wireFloat(a) {
+  return wireFloatCore(a);
+}
 function chars(a) {
   return charsCore(a);
 }
@@ -2745,6 +2899,9 @@ function join(a, sep) {
 }
 function keys(m) {
   return keysCore(m);
+}
+function sortStr(a) {
+  return sortStrCore(a);
 }
 function at(c, k) {
   return atCore(c, k);

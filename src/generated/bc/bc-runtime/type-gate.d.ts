@@ -36,7 +36,7 @@
  * **既に compile 済みの artifact** で `compileBehaviors` を通らないため、このゲートは適用しない
  * （conformance vector の再ペイントを避ける — #128/A6 スコープ）。
  */
-import { type Component, type PortableType, type PortSchema } from "./behavior.js";
+import { type BodyNode, type Component, type PortableType, type PortSchema } from "./behavior.js";
 /**
  * UntypedNodeError — 型未確定ノード/フィールドを検出したときの fail-closed 失敗（SA5・0.8.0 end-state）。
  * offending なノード id / メソッド / フィールドを message で名指す。
@@ -82,6 +82,24 @@ export declare function resolveExprType(node: unknown, nodeTypes: Map<string, Po
  * 他フィールドと同じ正準形に揃える）。
  */
 export declare function canonicalizeType(t: PortableType): PortableType;
+/**
+ * assignLetTypes — 共有の束縛の演算子 `let` の `type`（束縛の型）を決めて書く（組み立ての時点。guard の前）。
+ *
+ * `type` は TypeScript の型からは取らず、BC の型の規則（{@link resolveExprType}。演算子の宣言の署名・確定済みのノード型・入力 port の
+ * 型・外側の束縛の型）で `value` の型を解決して決める。束縛に宣言型（const の型注記・ヘルパの仮引数の型注記）があればそれを期待型として
+ * 渡し（obj のリテラルの名前・空の配列の型が決まる。他の位置の期待型の伝播と同じ規則で、推論ではない）、`value` がその宣言型に適合する
+ * ときは宣言型を `type` にする。型が値と宣言型だけで決まらない束縛（期待型の無い空の配列など）は共有しない（共有の可否を決める唯一の点）:
+ * let を外し、束縛への参照を値で置き換えたインライン展開に戻す（参照の位置の期待型で決まる宣言は従来どおり通る）。
+ *
+ * 式の位置・scope・非 null の絞り込みは {@link assertAllNodeTypesDetermined} と同じ（ノードの種類ごとの式の位置、map・fanout の要素の束縛、
+ * fold の累積値・要素の束縛、外側の let の束縛）。
+ */
+export declare function assignLetTypes(comp: {
+    name: string;
+    inputPorts: Record<string, PortSchema>;
+    body: BodyNode[];
+    output: unknown;
+}, declaredOf: (as: string) => PortableType | undefined): void;
 /**
  * assertAllNodeTypesDetermined — component の全ノード型確定を網羅検査し（未確定は `UNTYPED_NODE`）、
  * 確定済みノード型から `output`（Φ 合成）を辿って `outputType` を導出して返す（構造伝播・非推論）。

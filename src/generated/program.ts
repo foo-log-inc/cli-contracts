@@ -2365,7 +2365,7 @@ const COMMAND_TREE: NodeSpec[] = [
     "digitShortOption": false
   }
 ];
-const PARSE_LEVELS: number[] = [0,0,0,0,0,0];
+const PARSE_LEVELS: number[] = [0,0];
 
 // The exit codes the contract declares for each command.
 const EXIT_CODES: Record<string, readonly number[]> = {

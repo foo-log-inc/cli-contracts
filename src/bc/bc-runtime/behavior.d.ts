@@ -38,11 +38,15 @@ export type PortableScalarType = "string" | "int" | "float" | "bool" | "null";
 /**
  * 汎用不透明値型（bc#156）。DB ドライバ境界の**本質的に generic な**束縛値（`WireValue`）を表す
  * 宣言型で、`value` は単一の不透明値・`{arr: "value"}` は heterogeneous な束縛値列（`Vec<WireValue>`
- * / `[]WireValue`）を表す。出現できる位置は 2 つだけで、どちらもゲートが強制する（§D4b）:
- *   - **入力（leaf-input port）** — 束縛値は境界で正当に generic。
- *   - **ノードの出力ワイヤ透過** — `wirePassthrough:true` のノードの `outType` が `value` /
- *     `{arr:"value"}`（{@link wirePassthroughOutTypeOk} が shape の SSoT）。中間結果を de-box せずに
- *     下流の op 非依存 leaf へ渡す宣言で、鎖の de-box は具体型を宣言した終端 1 箇所だけになる。
+ * / `[]WireValue`）を表す。**宣言型が `value` の位置は de-box しない**（§D4b）。出現できる位置は 2 つで、
+ * どちらもゲートが強制する:
+ *   - **入力（leaf-input port・Behavior の入力）** — 束縛値は境界で正当に generic。struct の member・配列の
+ *     要素・`Record` の値にも置ける。
+ *   - **ノードの出力ワイヤ透過** — `wirePassthrough:true` のノードの `outType` が `value` を含む
+ *     （{@link wirePassthroughOutTypeOk}。位置は出力そのもの・配列の要素・struct の member・map の値のどこでもよい）。
+ *     中間結果を de-box せずに下流の op 非依存 leaf へ渡す宣言で、鎖の de-box は具体型を宣言した
+ *     終端 1 箇所だけになる。値の中身は `wireType`・`wireStr`・`wireBool`・`wireInt`・`wireFloat`
+ *     （expression-ir.md §3.2）で読む。
  * **`component.outputType` には現れない**: component は透過フラグを持たない ＝ 呼び側に de-box 契約が
  * 無いので、不透明のまま終わる鎖は fail-closed（compile 経路は `outputContract`（lowering.ts）、生 IR の
  * adopt は Portability Guard が落とす）。native emitter は宣言点で BC 所有の `WireValue`（#154 の SSoT）へ
@@ -142,9 +146,9 @@ export interface ComponentRefNode {
     /**
      * 出力ワイヤ透過フラグ（bc#164）。additive・省略可。`true` のとき、このノード結果は de-box されず
      * **不透明ワイヤのまま**（`WireValue` / `Vec<WireValue>`）typed cell に格納される（下流の op-agnostic
-     * leaf が per-op の `typed→Value` 再box 無しで消費する）。set 時 `outType` は `value` または
-     * `{arr:"value"}` に限る（{@link wirePassthroughOutTypeOk} で強制）。unset 時は従来どおり `value` を
-     * 出力型に持てない（入力専用）。
+     * leaf が per-op の `typed→Value` 再box 無しで消費する）。set 時 `outType` は `value` を含む型に限る
+     * （位置は問わない。{@link wirePassthroughOutTypeOk} で強制）。unset 時は従来どおり `value` を
+     * 出力型に持てない。
      */
     wirePassthrough?: boolean;
     /**
@@ -540,6 +544,7 @@ export declare function refPathKey(path: readonly string[]): string;
  * `{ne:[<ref>, null]}`（左右どちらの順でも）と、それらの `{and:[…]}`（`and` が真＝各連言が真）。その他の形は
  * 何も寄与しない（保守的 — 未証明 ref は fail-closed のまま）。ref 抽出は {@link bareRefPath}、鍵は
  * {@link refPathKey}（2 つ目の綴りを作らない）。
+ * 共有の束縛の演算子 `let`（`const ok = x !== null; if (ok && …)` の `ok`）は、束縛の参照を束縛する値として読む（共有しても絞り込みが失われない）。
  */
 export declare function narrowedNonNullPaths(cond: unknown): ReadonlySet<string>;
 /**

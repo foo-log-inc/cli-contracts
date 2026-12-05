@@ -24,7 +24,7 @@ interface Best {
 /** A candidate with its edit distance from the word. */
 interface Scored {
   name: string;
-  size: Int;
+  length: Int;
   distance: Int;
 }
 
@@ -402,10 +402,8 @@ interface Level {
   values: Entry[];
   operands: string[];
   unknown: string[];
-  /** 0: the command's options are to be read; 1: what follows from them is to be worked out; 2: what comes of the command is to be decided. */
-  phase: Int;
   scan: Scan;
-  /** What follows from the options having been read; set in the second step. */
+  /** What follows from the options having been read. */
   facts: Facts;
 }
 
@@ -446,11 +444,6 @@ interface Processed {
   items: Argument[];
 }
 
-/** A number being incremented, its digits the lowest first. */
-interface Carry {
-  digits: string[];
-  carry: boolean;
-}
 export class CliProgram {
   /**
    * The "(Did you mean ...?)" of an unknown option or command, by the rules of
@@ -479,13 +472,13 @@ export class CliProgram {
     return candidates.map<string>((c) => (searching ? c.slice(2) : c));
   }
 
-  /** Each distinct name with its size and its distance from the word. */
+  /** Each distinct name with its length and its distance from the word. */
   private static _scoredAll(wordChars: string[], names: string[]): Scored[] {
     return names.reduce<Scored[]>(
       (acc, c) =>
         acc.some((s) => s.name === c)
           ? acc
-          : [...acc, { name: c, size: [...c].length as Int, distance: this._editDistance(wordChars, [...c]) }],
+          : [...acc, { name: c, length: [...c].length as Int, distance: this._editDistance(wordChars, [...c]) }],
       [],
     );
   }
@@ -494,7 +487,7 @@ export class CliProgram {
   private static _best(wordChars: string[], scored: Scored[]): Best {
     return scored.reduce<Best>(
       (acc, s) =>
-        s.size > 1 && 5 * (this._max(wordChars.length as Int, s.size) - s.distance) > 2 * this._max(wordChars.length as Int, s.size)
+        s.length > 1 && 5 * (this._max(wordChars.length as Int, s.length) - s.distance) > 2 * this._max(wordChars.length as Int, s.length)
           ? s.distance < acc.distance
             ? { distance: s.distance, similar: [s.name] }
             : s.distance === acc.distance
@@ -597,12 +590,11 @@ export class CliProgram {
   @behavior
   static extractDocument(spec: ExtractSpec, ids: string[], all: boolean, includeMeta: boolean, format: string): ExtractResult {
     const missing: boolean = ids.length === 0 && !all;
-    const whole: string = this._wholeDocument(spec, includeMeta, format);
-    const filtered: string = this._filteredDocument(spec, ids);
-    const stdout: string = missing ? "" : all || ids.length === 0 ? whole : filtered;
-    const stderr: string = missing ? '{"code":"INVALID_ARGS","message":"Specify command IDs or use --all"}\n' : "";
-    const exitCode: Int = missing ? (2 as Int) : (0 as Int);
-    return { stdout, stderr, exitCode };
+    return {
+      stdout: missing ? "" : all || ids.length === 0 ? this._wholeDocument(spec, includeMeta, format) : this._filteredDocument(spec, ids),
+      stderr: missing ? '{"code":"INVALID_ARGS","message":"Specify command IDs or use --all"}\n' : "",
+      exitCode: missing ? (2 as Int) : (0 as Int),
+    };
   }
 
   /** The document of one of the four outputs, by format and metadata. */
@@ -800,15 +792,12 @@ export class CliProgram {
    * a generated program uses.
    *
    * commander parses a command's options, then hands what it did not read to
-   * the subcommand it names, which parses them again. `levels` has three items per
-   * level of the tree (the generator writes `0` as many times as three times the tree's height plus three): a command's
-   * options are read in the first step, what follows from them is worked out in the second, and what comes of the command
-   * is decided in the third. The arguments of a command are read one by one in an
+   * the subcommand it names, which parses them again. `levels` has an item per
+   * level of the tree (the generator writes `0` as many times as the tree's height plus one): in a step a command's
+   * options are read, what follows from them is worked out, and what comes of the command
+   * is decided. The arguments of a command are read one by one in an
    * inner step per character of what is left (a combined short option's rest is
    * read again as an argument of its own).
-   *
-   * The helpers are single expressions with their values as parameters: a
-   * helper that binds a value in a callback cannot be generated.
    */
   @behavior
   static parseInvocation(tree: NodeSpec[], levels: Int[], version: string, argv: string[]): Invocation {
@@ -822,7 +811,6 @@ export class CliProgram {
         this._nodeAt(tree, "").initial,
         [],
         argv,
-        0 as Int,
         this._noScan(),
         this._noFacts(),
       ),
@@ -832,16 +820,10 @@ export class CliProgram {
 
   /** The parse of the command the invocation has reached, unless it is decided: its options are read, then what follows is worked out, then it is decided. */
   private static _level(tree: NodeSpec[], version: string, st: Level): Level {
-    return st.done.kind !== ""
-      ? st
-      : st.phase === 0
-        ? this._scanned(st)
-        : st.phase === 1
-          ? this._prepared(st)
-          : this._routed(tree, version, st);
+    return st.done.kind !== "" ? st : this._routed(tree, version, this._prepared(this._scanned(st)));
   }
 
-  /** The options of the command are read, into `scan`; the next step works out what follows from them. */
+  /** The options of the command are read, into `scan`. */
   private static _scanned(st: Level): Level {
     return this._levelOf(
       this._pending(),
@@ -851,7 +833,6 @@ export class CliProgram {
       st.values,
       st.operands,
       st.unknown,
-      1 as Int,
       this._scan(st.node, st),
       st.facts,
     );
@@ -871,7 +852,6 @@ export class CliProgram {
       st.values,
       st.operands,
       st.unknown,
-      2 as Int,
       st.scan,
       this._factsOf(st, [...st.operands, ...st.scan.operands, ...st.scan.unknown]),
     );
@@ -1188,7 +1168,6 @@ export class CliProgram {
       this._nodeAt(tree, path).initial,
       operands,
       unknown,
-      0 as Int,
       this._noScan(),
       this._noFacts(),
     );
@@ -1204,7 +1183,6 @@ export class CliProgram {
       st.values,
       [],
       [],
-      0 as Int,
       this._noScan(),
       this._noFacts(),
     );
@@ -1304,25 +1282,20 @@ export class CliProgram {
     return missing !== ""
       ? "error: missing required argument '" + missing + "'"
       : !node.arguments.some((a) => a.variadic) && args.length > node.arguments.length
-        ? this._excess(
-            sub ? " for '" + node.name + "'" : "",
-            this._decimal(node.arguments.map<string>((a) => a.name)),
-            this._decimal(args),
-            node.arguments.length === 1,
-          )
+        ? "error: too many arguments" +
+          (sub ? " for '" + node.name + "'" : "") +
+          ". Expected " +
+          String(node.arguments.length as Int) +
+          (node.arguments.length === 1 ? " argument" : " arguments") +
+          " but got " +
+          String(args.length as Int) +
+          "."
         : "";
   }
 
   /** The code of the error `_argMessage` gives. */
   private static _argCode(node: NodeSpec, args: string[]): string {
     return this._missingName(node, args) !== "" ? "commander.missingArgument" : "commander.excessArguments";
-  }
-
-  /** The message of too many arguments; `one` when the command takes one argument (the noun is then singular). */
-  private static _excess(forName: string, expected: string, got: string, one: boolean): string {
-    return one
-      ? "error: too many arguments" + forName + ". Expected " + expected + " argument but got " + got + "."
-      : "error: too many arguments" + forName + ". Expected " + expected + " arguments but got " + got + ".";
   }
 
   /** The name of the first required argument that `args` does not reach; "" when there is none. */
@@ -1334,38 +1307,6 @@ export class CliProgram {
       }),
       { index: 0 as Int, name: "" },
     ).name;
-  }
-
-  /** The number of items, in decimal (an integer has no text in the vocabulary, so the items are counted). */
-  private static _decimal(items: string[]): string {
-    return items
-      .reduce<string[]>((digits, _x) => this._increment(digits), ["0"])
-      .reduce<string[]>((acc, d) => [d, ...acc], [])
-      .join("");
-  }
-
-  /** A number plus one, its digits the lowest first. */
-  private static _increment(digits: string[]): string[] {
-    return this._carried(
-      digits.reduce<Carry>(
-        (c, d) =>
-          c.carry
-            ? d === "9"
-              ? { digits: [...c.digits, "0"], carry: true }
-              : { digits: [...c.digits, this._next(d)], carry: false }
-            : { digits: [...c.digits, d], carry: false },
-        { digits: [], carry: true },
-      ),
-    );
-  }
-
-  private static _carried(c: Carry): string[] {
-    return c.carry ? [...c.digits, "1"] : c.digits;
-  }
-
-  /** The digit after a digit below 9. */
-  private static _next(d: string): string {
-    return "0123456789".slice("0123456789".indexOf(d) + 1, "0123456789".indexOf(d) + 2);
   }
 
   /** The message of an unknown command, with the commands it may have meant. */
@@ -1507,7 +1448,6 @@ export class CliProgram {
     values: Entry[],
     operands: string[],
     unknown: string[],
-    phase: Int,
     scan: Scan,
     facts: Facts,
   ): Level {
@@ -1519,7 +1459,6 @@ export class CliProgram {
       values: values,
       operands: operands,
       unknown: unknown,
-      phase: phase,
       scan: scan,
       facts: facts,
     };

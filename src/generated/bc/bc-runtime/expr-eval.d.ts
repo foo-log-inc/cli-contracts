@@ -64,6 +64,18 @@ export declare function compareCore(op: "lt" | "le" | "gt" | "ge", a: Value, b: 
 export declare function lenCore(a: Value): Value;
 /** strLen — code point の数。 */
 export declare function strLenCore(s: Value): Value;
+/** intToStr — 整数の 10 進の文字列（負は `-` のみ。float は対象外で TYPE_MISMATCH。expression-ir.md §3.2）。 */
+export declare function intToStrCore(n: Value): Value;
+/** wireType — 値の JSON の型の名前（`"null"`・`"boolean"`・`"number"`・`"string"`・`"array"`・`"object"`。int と float は区別せず `"number"`。expression-ir.md §3.2）。 */
+export declare function wireTypeCore(v: Value): Value;
+/** wireStr — 文字列ならその値、他は null。 */
+export declare function wireStrCore(v: Value): Value;
+/** wireBool — 真偽値ならその値、他は null。 */
+export declare function wireBoolCore(v: Value): Value;
+/** wireInt — int ならその値、小数部の無い float で i64 の範囲ならその整数、他は null。 */
+export declare function wireIntCore(v: Value): Value;
+/** wireFloat — float ならその値、int なら float へ広げた値、他は null。 */
+export declare function wireFloatCore(v: Value): Value;
 /** chars — code point ごとに 1 要素の文字列の配列（空の文字列は空の配列）。 */
 export declare function charsCore(s: Value): Value;
 /** startsWith — code point 列の前方一致（空の接頭辞は true）。 */
@@ -86,6 +98,8 @@ export declare function includesCore(a: Value, v: Value): Value;
 export declare function joinCore(a: Value, sep: Value): Value;
 /** keys — キーを code point 昇順（UTF-8 のバイト順）で並べる。 */
 export declare function keysCore(m: Value): Value;
+/** sortStr — 文字列の配列を UTF-16 の code unit の昇順（JavaScript の既定の `sort` と同じ）に並べた新しい配列。 */
+export declare function sortStrCore(a: Value): Value;
 /** at — map はキーの値（無ければ null）、配列は 0 始まりの添字の要素（負・長さ以上は null）。 */
 export declare function atCore(c: Value, k: Value): Value;
 /**

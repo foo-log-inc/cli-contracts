@@ -276,7 +276,6 @@ type Level struct {
 	Node      NodeSpec   // "node"
 	Operands  []string   // "operands"
 	Path      string     // "path"
-	Phase     int64      // "phase"
 	Scan      Scan       // "scan"
 	Unknown   []string   // "unknown"
 	Values    []Entry    // "values"
@@ -414,19 +413,14 @@ type Best struct {
 
 type Scored struct {
 	Distance int64  // "distance"
+	Length   int64  // "length"
 	Name     string // "name"
-	Size     int64  // "size"
 }
 
 type Rows struct {
 	Prev  []int64 // "prev"
 	Prev2 []int64 // "prev2"
 	Read  int64   // "read"
-}
-
-type Carry struct {
-	Carry  bool     // "carry"
-	Digits []string // "digits"
 }
 
 type Processed struct {
@@ -530,21 +524,21 @@ type WireList struct {
 }
 
 const (
-	wireNull uint8 = 0
-	wireStr  uint8 = 1
-	wireInt  uint8 = 2
+	wireNull  uint8 = 0
+	wireStr   uint8 = 1
+	wireInt   uint8 = 2
 	wireFloat uint8 = 6
-	wireBool uint8 = 3
-	wireRow  uint8 = 4
-	wireList uint8 = 5
+	wireBool  uint8 = 3
+	wireRow   uint8 = 4
+	wireList  uint8 = 5
 )
 
 // constructors the consumer's transport uses to build the result (numbers carried natively).
-func WireStr(s string) WireValue          { return WireValue{kind: wireStr, str: s} }
-func WireInt(n int64) WireValue           { return WireValue{kind: wireInt, i64v: n} }
-func WireFloat(f float64) WireValue       { return WireValue{kind: wireFloat, f64v: f} }
-func WireBool(b bool) WireValue           { return WireValue{kind: wireBool, bl: b} }
-func WireNull() WireValue                 { return WireValue{kind: wireNull} }
+func WireStr(s string) WireValue             { return WireValue{kind: wireStr, str: s} }
+func WireInt(n int64) WireValue              { return WireValue{kind: wireInt, i64v: n} }
+func WireFloat(f float64) WireValue          { return WireValue{kind: wireFloat, f64v: f} }
+func WireBool(b bool) WireValue              { return WireValue{kind: wireBool, bl: b} }
+func WireNull() WireValue                    { return WireValue{kind: wireNull} }
 func WireRowOf(fields []WireField) WireValue { return WireValue{kind: wireRow, Entries: fields} }
 func WireListOf(items []WireValue) WireValue { return WireValue{kind: wireList, Items: items} }
 
@@ -557,6 +551,69 @@ func WireRowOfFields(fields []WireField) WireRow { return WireRow{entries: field
 // IsNull — is this the wire null value? A batched/fanout transport returns a WireList of aligned results; a
 // DANGLING fanout id is a WireNull element (the covered runner classifies it with the row probe).
 func (w WireValue) IsNull() bool { return w.kind == wireNull }
+
+// WireType — the JSON type name of the value: "null", "boolean", "number" (an int and a float alike), "string",
+// "array" or "object". What the covered plane's Wire.typeOf reads.
+func (w WireValue) WireType() string {
+	switch w.kind {
+	case wireStr:
+		return "string"
+	case wireInt, wireFloat:
+		return "number"
+	case wireBool:
+		return "boolean"
+	case wireRow:
+		return "object"
+	case wireList:
+		return "array"
+	default:
+		return "null"
+	}
+}
+
+// StringOrNil / BoolOrNil / IntOrNil / FloatOrNil — narrow the value to one declared type, nil when it is another
+// type. IntOrNil accepts a float with no fractional part inside the int64 range; FloatOrNil widens an int.
+func (w WireValue) StringOrNil() *string {
+	if w.kind != wireStr {
+		return nil
+	}
+	s := w.str
+	return &s
+}
+
+func (w WireValue) BoolOrNil() *bool {
+	if w.kind != wireBool {
+		return nil
+	}
+	b := w.bl
+	return &b
+}
+
+func (w WireValue) IntOrNil() *int64 {
+	switch w.kind {
+	case wireInt:
+		n := w.i64v
+		return &n
+	case wireFloat:
+		if f := w.f64v; f >= -9223372036854775808.0 && f < 9223372036854775808.0 && float64(int64(f)) == f {
+			n := int64(f)
+			return &n
+		}
+	}
+	return nil
+}
+
+func (w WireValue) FloatOrNil() *float64 {
+	switch w.kind {
+	case wireFloat:
+		f := w.f64v
+		return &f
+	case wireInt:
+		f := float64(w.i64v)
+		return &f
+	}
+	return nil
+}
 
 func (w *WireValue) wireTag() string {
 	switch w.kind {
@@ -622,6 +679,7 @@ func (r WireRow) at(field string, pos *int) *WireValue {
 	}
 	return nil
 }
+
 // Entries — the row's fields as they are. A dynamic-keyed map de-box walks these directly instead of
 // materialising a []string of keys per row and then looking each one up again.
 func (r WireRow) Entries() []WireField { return r.entries }
@@ -629,21 +687,40 @@ func (r WireRow) Entries() []WireField { return r.entries }
 // Probe<Kind> — read a field BY NAME, once (the payload read the consumer's leaf transport does: each of
 // its ports is read one time, so there is no position to carry). Probe<Kind>At is the SAME read carrying
 // the result set's resolved position — what the generated per-row de-box calls.
-func (r WireRow) ProbeString(field string) StringProbe { pos := 0; return ProbeStringOf(r.at(field, &pos)) }
-func (r WireRow) ProbeInt(field string) IntProbe       { pos := 0; return ProbeIntOf(r.at(field, &pos)) }
-func (r WireRow) ProbeFloat(field string) FloatProbe   { pos := 0; return ProbeFloatOf(r.at(field, &pos)) }
-func (r WireRow) ProbeBool(field string) BoolProbe     { pos := 0; return ProbeBoolOf(r.at(field, &pos)) }
-func (r WireRow) ProbeRow(field string) RowProbe       { pos := 0; return ProbeRowOf(r.at(field, &pos)) }
-func (r WireRow) ProbeList(field string) ListProbe     { pos := 0; return ProbeListOf(r.at(field, &pos)) }
+func (r WireRow) ProbeString(field string) StringProbe {
+	pos := 0
+	return ProbeStringOf(r.at(field, &pos))
+}
+func (r WireRow) ProbeInt(field string) IntProbe { pos := 0; return ProbeIntOf(r.at(field, &pos)) }
+func (r WireRow) ProbeFloat(field string) FloatProbe {
+	pos := 0
+	return ProbeFloatOf(r.at(field, &pos))
+}
+func (r WireRow) ProbeBool(field string) BoolProbe { pos := 0; return ProbeBoolOf(r.at(field, &pos)) }
+func (r WireRow) ProbeRow(field string) RowProbe   { pos := 0; return ProbeRowOf(r.at(field, &pos)) }
+func (r WireRow) ProbeList(field string) ListProbe { pos := 0; return ProbeListOf(r.at(field, &pos)) }
 
-func (r WireRow) ProbeStringAt(field string, pos *int) StringProbe { return ProbeStringOf(r.at(field, pos)) }
-func (r WireRow) ProbeIntAt(field string, pos *int) IntProbe       { return ProbeIntOf(r.at(field, pos)) }
-func (r WireRow) ProbeFloatAt(field string, pos *int) FloatProbe   { return ProbeFloatOf(r.at(field, pos)) }
-func (r WireRow) ProbeBoolAt(field string, pos *int) BoolProbe     { return ProbeBoolOf(r.at(field, pos)) }
-func (r WireRow) ProbeRowAt(field string, pos *int) RowProbe       { return ProbeRowOf(r.at(field, pos)) }
-func (r WireRow) ProbeListAt(field string, pos *int) ListProbe     { return ProbeListOf(r.at(field, pos)) }
+func (r WireRow) ProbeStringAt(field string, pos *int) StringProbe {
+	return ProbeStringOf(r.at(field, pos))
+}
+func (r WireRow) ProbeIntAt(field string, pos *int) IntProbe { return ProbeIntOf(r.at(field, pos)) }
+func (r WireRow) ProbeFloatAt(field string, pos *int) FloatProbe {
+	return ProbeFloatOf(r.at(field, pos))
+}
+func (r WireRow) ProbeBoolAt(field string, pos *int) BoolProbe { return ProbeBoolOf(r.at(field, pos)) }
+func (r WireRow) ProbeRowAt(field string, pos *int) RowProbe   { return ProbeRowOf(r.at(field, pos)) }
+func (r WireRow) ProbeListAt(field string, pos *int) ListProbe { return ProbeListOf(r.at(field, pos)) }
 
+// ProbeValue / ProbeValueAt / ElemValue — an OPAQUE position (a declared `value`): the wire itself, nil when the producer did not send it.
+func (r WireRow) ProbeValue(field string) *WireValue {
+	pos := 0
+	return r.at(field, &pos)
+}
+func (r WireRow) ProbeValueAt(field string, pos *int) *WireValue { return r.at(field, pos) }
+
+func (l WireList) Items() []WireValue           { return l.items }
 func (l WireList) Len() int                     { return len(l.items) }
+func (l WireList) ElemValue(i int) *WireValue   { return &l.items[i] }
 func (l WireList) ElemString(i int) StringProbe { return ProbeStringOf(&l.items[i]) }
 func (l WireList) ElemInt(i int) IntProbe       { return ProbeIntOf(&l.items[i]) }
 func (l WireList) ElemFloat(i int) FloatProbe   { return ProbeFloatOf(&l.items[i]) }
@@ -792,7 +869,10 @@ func bcExpr_addF(a, b float64) (float64, *BehaviorError) { return bcExpr_checkFi
 func bcExpr_subF(a, b float64) (float64, *BehaviorError) { return bcExpr_checkFinite(a - b) }
 func bcExpr_mulF(a, b float64) (float64, *BehaviorError) { return bcExpr_checkFinite(a * b) }
 func bcExpr_negF(a float64) (float64, *BehaviorError)    { return bcExpr_checkFinite(-a) }
-func bcExpr_modF(a, b float64) (float64, *BehaviorError) { m := math.Mod(a, b); return bcExpr_checkFinite(m) }
+func bcExpr_modF(a, b float64) (float64, *BehaviorError) {
+	m := math.Mod(a, b)
+	return bcExpr_checkFinite(m)
+}
 func bcExpr_modI64(a, b int64) (int64, *BehaviorError) {
 	if b == 0 {
 		return 0, &BehaviorError{Code: "MOD_ZERO", Message: "int mod by zero"}
@@ -813,6 +893,7 @@ func bcExpr_divF(a, b float64) (float64, *BehaviorError) { return bcExpr_checkFi
 func bcExpr_lenArr[T any](a []T) (int64, *BehaviorError) {
 	return int64(len(a)), nil
 }
+
 // code-point (UTF-8 rune) order comparison — matches cmpCodePoints (NOT UTF-16 / byte compare, which
 // Go's native string < already is for valid UTF-8, but we compare rune-by-rune to match exactly).
 func bcExpr_cmpCP(a, b string) int {
@@ -845,6 +926,9 @@ func bcExpr_strGe(a, b string) bool { return bcExpr_cmpCP(a, b) >= 0 }
 
 // native-expr library operators (expression-ir.md §3.1; runtime-free, local to this module).
 func bcExpr_strLen(s string) int64 { return int64(utf8.RuneCountInString(s)) }
+func bcExpr_intToStr(n int64) string {
+	return strconv.FormatInt(n, 10)
+}
 func bcExpr_chars(s string) []string {
 	out := []string{}
 	for _, r := range s {
@@ -860,6 +944,7 @@ func bcExpr_indexOf(s, sub string) int64 {
 	}
 	return int64(utf8.RuneCountInString(s[:i]))
 }
+
 // strSlice — JS String.prototype.slice over code points (negative index from the end, bounds clamped).
 func bcExpr_strSlice(s string, a, b int64) string {
 	r := []rune(s)
@@ -890,6 +975,7 @@ func bcExpr_arrConcat[T any](parts ...[]T) []T {
 	}
 	return out
 }
+
 // includes — == on the element type: a float NaN equals nothing (the interpreter's eq).
 func bcExpr_includes[T comparable](a []T, v T) bool {
 	for _, e := range a {
@@ -929,84 +1015,101 @@ func bcExpr_atArr[T any](a []T, i int64) *T {
 // (the goroutine spawn is the ONLY runtime element — the WHAT is baked). The output is a typed
 // struct/value assembled by struct literal + field access — the consumer keeps it native.
 func ExtractDocument(ctx context.Context, spec ExtractSpec, ids []string, all bool, includeMeta bool, format string) (ExtractResult, error) {
-	var t_n0 []string
-	produced_n0 := false
-	_ = t_n0
-	_ = produced_n0
-	// ── expr 'n0' — pure Expression (no handler) ──
-	var ex_0 []string = []string{}
-	for _, ex_1 := range spec.Sets {
-		var ex_2 []ExtractCommand = []ExtractCommand{}
-		for _, ex_3 := range ex_1.Commands {
-			var ex_4 bool = false
-			for _, ex_5 := range ids {
-				ex_4 = ((((ex_5 == ex_3.Id) || (ex_5 == (ex_1.Id + "." + ex_3.Id))) || bcExpr_startsWith(ex_3.Id, (ex_5 + "."))) || ex_4)
-			}
-			if ex_4 {
-				ex_2 = append(ex_2, ex_3)
-			}
-		}
-		ex_6, err_7 := bcExpr_lenArr(ex_2)
-		if err_7 != nil {
-			return ExtractResult{}, err_7
-		}
-		if (ex_6 > int64(0)) {
-			var ex_12 []string = []string{}
-			var ex_8 []ExtractCommand = []ExtractCommand{}
-			for _, ex_9 := range ex_1.Commands {
-				var ex_10 bool = false
-				for _, ex_11 := range ids {
-					ex_10 = ((((ex_11 == ex_9.Id) || (ex_11 == (ex_1.Id + "." + ex_9.Id))) || bcExpr_startsWith(ex_9.Id, (ex_11 + "."))) || ex_10)
-				}
-				if ex_10 {
-					ex_8 = append(ex_8, ex_9)
-				}
-			}
-			for _, ex_13 := range ex_8 {
-				ex_12 = append(ex_12, ex_13.Text)
-			}
-			ex_0 = append(ex_0, (ex_1.Key + "{\n" + bcExpr_join(bcExpr_arrConcat(ex_1.Before, []string{("      \"commands\": {\n" + bcExpr_join(ex_12, ",\n") + "\n      }")}, ex_1.After), ",\n") + "\n    }"))
-		}
+	ex_0, err_1 := bcExpr_lenArr(ids)
+	if err_1 != nil {
+		return ExtractResult{}, err_1
 	}
-	t_n0 = ex_0
-	produced_n0 = true
-	ex_14, err_15 := bcExpr_lenArr(ids)
-	if err_15 != nil {
-		return ExtractResult{}, err_15
-	}
-	ex_16, err_17 := bcExpr_lenArr(ids)
-	if err_17 != nil {
-		return ExtractResult{}, err_17
-	}
-	ex_18, err_19 := bcExpr_lenArr(ids)
-	if err_19 != nil {
-		return ExtractResult{}, err_19
-	}
-	var ex_26 string
-	if ((ex_18 == int64(0)) && (!all)) {
-		ex_26 = ""
+	var ex_2 bool = ((ex_0 == int64(0)) && (!all))
+	var ex_24 string
+	if ex_2 {
+		ex_24 = ""
 	} else {
-		var ex_22 bool = true
+		var ex_5 bool = true
 		if !(all) {
-			ex_20, err_21 := bcExpr_lenArr(ids)
-			if err_21 != nil {
-				return ExtractResult{}, err_21
+			ex_3, err_4 := bcExpr_lenArr(ids)
+			if err_4 != nil {
+				return ExtractResult{}, err_4
 			}
-			ex_22 = (ex_20 == int64(0))
+			ex_5 = (ex_3 == int64(0))
 		}
-		var ex_25 string
-		if ex_22 {
-			ex_25 = func() string { if (format == "json") { return func() string { if includeMeta { return spec.JsonWithMeta }; return spec.JsonWithoutMeta }() }; return func() string { if includeMeta { return spec.YamlWithMeta }; return spec.YamlWithoutMeta }() }()
+		var ex_23 string
+		if ex_5 {
+			ex_23 = func() string {
+				if format == "json" {
+					return func() string {
+						if includeMeta {
+							return spec.JsonWithMeta
+						}
+						return spec.JsonWithoutMeta
+					}()
+				}
+				return func() string {
+					if includeMeta {
+						return spec.YamlWithMeta
+					}
+					return spec.YamlWithoutMeta
+				}()
+			}()
 		} else {
-			ex_23, err_24 := bcExpr_lenArr(t_n0)
-			if err_24 != nil {
-				return ExtractResult{}, err_24
+			var ex_6 []string = []string{}
+			for _, ex_7 := range spec.Sets {
+				var ex_8 []ExtractCommand = []ExtractCommand{}
+				for _, ex_9 := range ex_7.Commands {
+					var ex_10 bool = false
+					for _, ex_11 := range ids {
+						ex_10 = ((((ex_11 == ex_9.Id) || (ex_11 == (ex_7.Id + "." + ex_9.Id))) || bcExpr_startsWith(ex_9.Id, (ex_11+"."))) || ex_10)
+					}
+					if ex_10 {
+						ex_8 = append(ex_8, ex_9)
+					}
+				}
+				ex_12, err_13 := bcExpr_lenArr(ex_8)
+				if err_13 != nil {
+					return ExtractResult{}, err_13
+				}
+				if ex_12 > int64(0) {
+					var ex_18 []string = []string{}
+					var ex_14 []ExtractCommand = []ExtractCommand{}
+					for _, ex_15 := range ex_7.Commands {
+						var ex_16 bool = false
+						for _, ex_17 := range ids {
+							ex_16 = ((((ex_17 == ex_15.Id) || (ex_17 == (ex_7.Id + "." + ex_15.Id))) || bcExpr_startsWith(ex_15.Id, (ex_17+"."))) || ex_16)
+						}
+						if ex_16 {
+							ex_14 = append(ex_14, ex_15)
+						}
+					}
+					for _, ex_19 := range ex_14 {
+						ex_18 = append(ex_18, ex_19.Text)
+					}
+					ex_6 = append(ex_6, (ex_7.Key + "{\n" + bcExpr_join(bcExpr_arrConcat(ex_7.Before, []string{("      \"commands\": {\n" + bcExpr_join(ex_18, ",\n") + "\n      }")}, ex_7.After), ",\n") + "\n    }"))
+				}
 			}
-			ex_25 = (spec.FilterHead + func() string { if (ex_23 > int64(0)) { return ("{\n" + bcExpr_join(t_n0, ",\n") + "\n  }") }; return "{}" }() + spec.FilterTail)
+			var ex_20 []string = ex_6
+			ex_21, err_22 := bcExpr_lenArr(ex_20)
+			if err_22 != nil {
+				return ExtractResult{}, err_22
+			}
+			ex_23 = (spec.FilterHead + func() string {
+				if ex_21 > int64(0) {
+					return ("{\n" + bcExpr_join(ex_20, ",\n") + "\n  }")
+				}
+				return "{}"
+			}() + spec.FilterTail)
 		}
-		ex_26 = ex_25
+		ex_24 = ex_23
 	}
-	return ExtractResult{ExitCode: func() int64 { if ((ex_14 == int64(0)) && (!all)) { return int64(2) }; return int64(0) }(), Stderr: func() string { if ((ex_16 == int64(0)) && (!all)) { return "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n" }; return "" }(), Stdout: ex_26}, nil
+	return ExtractResult{ExitCode: func() int64 {
+		if ex_2 {
+			return int64(2)
+		}
+		return int64(0)
+	}(), Stderr: func() string {
+		if ex_2 {
+			return "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n"
+		}
+		return ""
+	}(), Stdout: ex_24}, nil
 }
 
 // DerivePolicy — the STRUCT-RETURNING combined read (bc#77/#87): the fully
@@ -1039,146 +1142,163 @@ func DerivePolicy(ctx context.Context, def PolicyDef, values map[string]OptionVa
 	_ = t_n3
 	_ = produced_n3
 	// ── expr 'n0' — pure Expression (no handler) ──
-	var ex_27 []Source = []Source{Source{Effects: def.Effects, FileReads: []ReadEffect{}, FileWrites: []WriteEffect{}}}
-	for _, ex_28 := range def.Options {
-		var ex_54 bool
-		if ex_28.IsBoolean {
-			var ex_30 *string
-			if ex_31 := bcExpr_atMap(values, ex_28.Key); ex_31 != nil {
-				ex_32 := (*ex_31).Kind
-				ex_30 = &ex_32
+	var ex_25 []Source = []Source{Source{Effects: def.Effects, FileReads: []ReadEffect{}, FileWrites: []WriteEffect{}}}
+	for _, ex_26 := range def.Options {
+		var ex_52 bool
+		if ex_26.IsBoolean {
+			var ex_28 *string
+			if ex_29 := bcExpr_atMap(values, ex_26.Key); ex_29 != nil {
+				ex_30 := (*ex_29).Kind
+				ex_28 = &ex_30
 			} else {
-				ex_30 = nil
+				ex_28 = nil
 			}
-			var ex_37 bool = false
-			if (func() string { if v := ex_30; v != nil { return *v }; return "" }() == "bool") {
-				var ex_34 *bool
-				if ex_35 := bcExpr_atMap(values, ex_28.Key); ex_35 != nil {
-					ex_36 := (*ex_35).Bool
-					ex_34 = &ex_36
-				} else {
-					ex_34 = nil
+			var ex_35 bool = false
+			if func() string {
+				if v := ex_28; v != nil {
+					return *v
 				}
-				ex_37 = func() bool { if v := ex_34; v != nil { return *v }; return false }()
+				return ""
+			}() == "bool" {
+				var ex_32 *bool
+				if ex_33 := bcExpr_atMap(values, ex_26.Key); ex_33 != nil {
+					ex_34 := (*ex_33).Bool
+					ex_32 = &ex_34
+				} else {
+					ex_32 = nil
+				}
+				ex_35 = func() bool {
+					if v := ex_32; v != nil {
+						return *v
+					}
+					return false
+				}()
 			}
-			ex_54 = ex_37
+			ex_52 = ex_35
 		} else {
-			var ex_53 bool
-			if ex_28.Repeatable {
-				var ex_39 *string
-				if ex_40 := bcExpr_atMap(values, ex_28.Key); ex_40 != nil {
-					ex_41 := (*ex_40).Kind
-					ex_39 = &ex_41
+			var ex_51 bool
+			if ex_26.Repeatable {
+				var ex_37 *string
+				if ex_38 := bcExpr_atMap(values, ex_26.Key); ex_38 != nil {
+					ex_39 := (*ex_38).Kind
+					ex_37 = &ex_39
 				} else {
-					ex_39 = nil
+					ex_37 = nil
 				}
-				var ex_48 bool = false
-				if (func() string { if v := ex_39; v != nil { return *v }; return "" }() == "strings") {
-					var ex_43 *[]string
-					if ex_44 := bcExpr_atMap(values, ex_28.Key); ex_44 != nil {
-						ex_45 := (*ex_44).Strings
-						ex_43 = &ex_45
+				var ex_46 bool = false
+				if func() string {
+					if v := ex_37; v != nil {
+						return *v
+					}
+					return ""
+				}() == "strings" {
+					var ex_41 *[]string
+					if ex_42 := bcExpr_atMap(values, ex_26.Key); ex_42 != nil {
+						ex_43 := (*ex_42).Strings
+						ex_41 = &ex_43
 					} else {
-						ex_43 = nil
+						ex_41 = nil
 					}
-					ex_46, err_47 := bcExpr_lenArr(func() []string { if v := ex_43; v != nil { return *v }; return []string{} }())
-					if err_47 != nil {
-						return DerivedPolicy{}, err_47
+					ex_44, err_45 := bcExpr_lenArr(func() []string {
+						if v := ex_41; v != nil {
+							return *v
+						}
+						return []string{}
+					}())
+					if err_45 != nil {
+						return DerivedPolicy{}, err_45
 					}
-					ex_48 = (ex_46 > int64(0))
+					ex_46 = (ex_44 > int64(0))
 				}
-				ex_53 = ex_48
+				ex_51 = ex_46
 			} else {
-				var ex_50 *string
-				if ex_51 := bcExpr_atMap(values, ex_28.Key); ex_51 != nil {
-					ex_52 := (*ex_51).Kind
-					ex_50 = &ex_52
+				var ex_48 *string
+				if ex_49 := bcExpr_atMap(values, ex_26.Key); ex_49 != nil {
+					ex_50 := (*ex_49).Kind
+					ex_48 = &ex_50
 				} else {
-					ex_50 = nil
+					ex_48 = nil
 				}
-				ex_53 = (func() string { if v := ex_50; v != nil { return *v }; return "" }() != "")
+				ex_51 = (func() string {
+					if v := ex_48; v != nil {
+						return *v
+					}
+					return ""
+				}() != "")
 			}
-			ex_54 = ex_53
+			ex_52 = ex_51
 		}
-		if ex_54 {
-			var ex_55 []ReadEffect = []ReadEffect{}
-			for _, ex_56 := range ex_28.FileReads {
-				var ex_57 *string
-				if ex_58 := bcExpr_atMap(values, ex_28.Key); ex_58 != nil {
-					ex_57 = (*ex_58).String
+		if ex_52 {
+			var ex_53 []ReadEffect = []ReadEffect{}
+			for _, ex_54 := range ex_26.FileReads {
+				var ex_55 *string
+				if ex_56 := bcExpr_atMap(values, ex_26.Key); ex_56 != nil {
+					ex_55 = (*ex_56).String
 				} else {
-					ex_57 = nil
+					ex_55 = nil
 				}
-				ex_55 = append(ex_55, ReadEffect{Description: ex_56.Description, Kind: ex_56.Kind, Option: ex_56.Option, Path: ex_57, Source: ex_56.Source, Target: ex_56.Target})
+				ex_53 = append(ex_53, ReadEffect{Description: ex_54.Description, Kind: ex_54.Kind, Option: ex_54.Option, Path: ex_55, Source: ex_54.Source, Target: ex_54.Target})
 			}
-			var ex_59 []WriteEffect = []WriteEffect{}
-			for _, ex_60 := range ex_28.FileWrites {
-				var ex_61 *string
-				if ex_62 := bcExpr_atMap(values, ex_28.Key); ex_62 != nil {
-					ex_61 = (*ex_62).String
+			var ex_57 []WriteEffect = []WriteEffect{}
+			for _, ex_58 := range ex_26.FileWrites {
+				var ex_59 *string
+				if ex_60 := bcExpr_atMap(values, ex_26.Key); ex_60 != nil {
+					ex_59 = (*ex_60).String
 				} else {
-					ex_61 = nil
+					ex_59 = nil
 				}
-				ex_59 = append(ex_59, WriteEffect{Description: ex_60.Description, Destructive: ex_60.Destructive, IdempotencyKey: ex_60.IdempotencyKey, Idempotent: ex_60.Idempotent, IdempotentNote: ex_60.IdempotentNote, Kind: ex_60.Kind, Mode: ex_60.Mode, Option: ex_60.Option, Overwrite: ex_60.Overwrite, Path: ex_61, Source: ex_60.Source, Target: ex_60.Target})
+				ex_57 = append(ex_57, WriteEffect{Description: ex_58.Description, Destructive: ex_58.Destructive, IdempotencyKey: ex_58.IdempotencyKey, Idempotent: ex_58.Idempotent, IdempotentNote: ex_58.IdempotentNote, Kind: ex_58.Kind, Mode: ex_58.Mode, Option: ex_58.Option, Overwrite: ex_58.Overwrite, Path: ex_59, Source: ex_58.Source, Target: ex_58.Target})
 			}
-			ex_27 = append(ex_27, Source{Effects: ex_28.Effects, FileReads: ex_55, FileWrites: ex_59})
+			ex_25 = append(ex_25, Source{Effects: ex_26.Effects, FileReads: ex_53, FileWrites: ex_57})
 		}
 	}
-	t_n0 = ex_27
+	t_n0 = ex_25
 	produced_n0 = true
 	// ── expr 'n1' (parent:n0) — pure Expression (no handler) ──
 	if produced_n0 {
-		var ex_63 Collected = Collected{Confirmation: false, ExecutionMode: "", Network: []NetworkEffect{}, Reads: []ReadEffect{}, RiskLevel: "low", RiskRank: int64(0), SideEffects: []string{}, Writes: []WriteEffect{}}
-		for _, ex_64 := range t_n0 {
-			var ex_70 bool = false
-			if ex_64.Effects.Network {
-				ex_65, err_66 := bcExpr_lenArr(ex_64.FileWrites)
+		var ex_61 Collected = Collected{Confirmation: false, ExecutionMode: "", Network: []NetworkEffect{}, Reads: []ReadEffect{}, RiskLevel: "low", RiskRank: int64(0), SideEffects: []string{}, Writes: []WriteEffect{}}
+		for _, ex_62 := range t_n0 {
+			ex_63, err_64 := bcExpr_lenArr(ex_62.FileWrites)
+			if err_64 != nil {
+				return DerivedPolicy{}, err_64
+			}
+			var ex_67 bool = true
+			if !(ex_63 > int64(0)) {
+				ex_65, err_66 := bcExpr_lenArr(ex_62.Effects.Writes)
 				if err_66 != nil {
 					return DerivedPolicy{}, err_66
 				}
-				var ex_69 bool = true
-				if !((ex_65 > int64(0))) {
-					ex_67, err_68 := bcExpr_lenArr(ex_64.Effects.Writes)
-					if err_68 != nil {
-						return DerivedPolicy{}, err_68
-					}
-					ex_69 = (ex_67 > int64(0))
-				}
-				ex_70 = (!bcExpr_includes(func() []string { if (ex_69 && (!bcExpr_includes(ex_63.SideEffects, "file_write"))) { return bcExpr_arrConcat(ex_63.SideEffects, []string{"file_write"}) }; return ex_63.SideEffects }(), "network"))
+				ex_67 = (ex_65 > int64(0))
 			}
-			var ex_81 []string
-			if ex_70 {
-				ex_71, err_72 := bcExpr_lenArr(ex_64.FileWrites)
-				if err_72 != nil {
-					return DerivedPolicy{}, err_72
+			var ex_68 []string = func() []string {
+				if ex_67 && (!bcExpr_includes(ex_61.SideEffects, "file_write")) {
+					return bcExpr_arrConcat(ex_61.SideEffects, []string{"file_write"})
 				}
-				var ex_75 bool = true
-				if !((ex_71 > int64(0))) {
-					ex_73, err_74 := bcExpr_lenArr(ex_64.Effects.Writes)
-					if err_74 != nil {
-						return DerivedPolicy{}, err_74
-					}
-					ex_75 = (ex_73 > int64(0))
+				return ex_61.SideEffects
+			}()
+			ex_61 = Collected{Confirmation: (ex_61.Confirmation || ex_62.Effects.Confirmation), ExecutionMode: func() string {
+				if ex_61.ExecutionMode != "" {
+					return ex_61.ExecutionMode
 				}
-				ex_81 = bcExpr_arrConcat(func() []string { if (ex_75 && (!bcExpr_includes(ex_63.SideEffects, "file_write"))) { return bcExpr_arrConcat(ex_63.SideEffects, []string{"file_write"}) }; return ex_63.SideEffects }(), []string{"network"})
-			} else {
-				ex_76, err_77 := bcExpr_lenArr(ex_64.FileWrites)
-				if err_77 != nil {
-					return DerivedPolicy{}, err_77
+				return ex_62.Effects.ExecutionMode
+			}(), Network: bcExpr_arrConcat(ex_61.Network, ex_62.Effects.NetworkEffects), Reads: bcExpr_arrConcat(ex_61.Reads, ex_62.FileReads, ex_62.Effects.Reads), RiskLevel: func() string {
+				if ex_62.Effects.RiskRank > ex_61.RiskRank {
+					return ex_62.Effects.RiskLevel
 				}
-				var ex_80 bool = true
-				if !((ex_76 > int64(0))) {
-					ex_78, err_79 := bcExpr_lenArr(ex_64.Effects.Writes)
-					if err_79 != nil {
-						return DerivedPolicy{}, err_79
-					}
-					ex_80 = (ex_78 > int64(0))
+				return ex_61.RiskLevel
+			}(), RiskRank: func() int64 {
+				if ex_62.Effects.RiskRank > ex_61.RiskRank {
+					return ex_62.Effects.RiskRank
 				}
-				ex_81 = func() []string { if (ex_80 && (!bcExpr_includes(ex_63.SideEffects, "file_write"))) { return bcExpr_arrConcat(ex_63.SideEffects, []string{"file_write"}) }; return ex_63.SideEffects }()
-			}
-			ex_63 = Collected{Confirmation: (ex_63.Confirmation || ex_64.Effects.Confirmation), ExecutionMode: func() string { if (ex_63.ExecutionMode != "") { return ex_63.ExecutionMode }; return ex_64.Effects.ExecutionMode }(), Network: bcExpr_arrConcat(ex_63.Network, ex_64.Effects.NetworkEffects), Reads: bcExpr_arrConcat(ex_63.Reads, ex_64.FileReads, ex_64.Effects.Reads), RiskLevel: func() string { if (ex_64.Effects.RiskRank > ex_63.RiskRank) { return ex_64.Effects.RiskLevel }; return ex_63.RiskLevel }(), RiskRank: func() int64 { if (ex_64.Effects.RiskRank > ex_63.RiskRank) { return ex_64.Effects.RiskRank }; return ex_63.RiskRank }(), SideEffects: ex_81, Writes: bcExpr_arrConcat(ex_63.Writes, ex_64.FileWrites, ex_64.Effects.Writes)}
+				return ex_61.RiskRank
+			}(), SideEffects: func() []string {
+				if ex_62.Effects.Network && (!bcExpr_includes(ex_68, "network")) {
+					return bcExpr_arrConcat(ex_68, []string{"network"})
+				}
+				return ex_68
+			}(), Writes: bcExpr_arrConcat(ex_61.Writes, ex_62.FileWrites, ex_62.Effects.Writes)}
 		}
-		t_n1 = ex_63
+		t_n1 = ex_61
 		produced_n1 = true
 	}
 	// ── bc#87 real-concurrency stage {"n2", "n3"} — static parallel
@@ -1188,7 +1308,12 @@ func DerivePolicy(ctx context.Context, def PolicyDef, values map[string]OptionVa
 		over_n2 := t_n1.Writes
 		t_n2 = make([]WriteEffect, 0, len(over_n2))
 		for _, oel_n2 := range over_n2 {
-			if !(((oel_n2.Kind == "semantic") && (!func() bool { if v := oel_n2.Idempotent; v != nil { return *v }; return false }()))) {
+			if !((oel_n2.Kind == "semantic") && (!func() bool {
+				if v := oel_n2.Idempotent; v != nil {
+					return *v
+				}
+				return false
+			}())) {
 				continue
 			}
 			t_n2 = append(t_n2, oel_n2)
@@ -1200,26 +1325,31 @@ func DerivePolicy(ctx context.Context, def PolicyDef, values map[string]OptionVa
 		over_n3 := t_n1.Network
 		t_n3 = make([]NetworkEffect, 0, len(over_n3))
 		for _, oel_n3 := range over_n3 {
-			if !((!func() bool { if v := oel_n3.Idempotent; v != nil { return *v }; return false }())) {
+			if !(!func() bool {
+				if v := oel_n3.Idempotent; v != nil {
+					return *v
+				}
+				return false
+			}()) {
 				continue
 			}
 			t_n3 = append(t_n3, oel_n3)
 		}
 		produced_n3 = true
 	}
-	ex_82, err_83 := bcExpr_lenArr(t_n2)
-	if err_83 != nil {
-		return DerivedPolicy{}, err_83
+	ex_69, err_70 := bcExpr_lenArr(t_n2)
+	if err_70 != nil {
+		return DerivedPolicy{}, err_70
 	}
-	var ex_86 bool = false
-	if (ex_82 <= int64(0)) {
-		ex_84, err_85 := bcExpr_lenArr(t_n3)
-		if err_85 != nil {
-			return DerivedPolicy{}, err_85
+	var ex_73 bool = false
+	if ex_69 <= int64(0) {
+		ex_71, err_72 := bcExpr_lenArr(t_n3)
+		if err_72 != nil {
+			return DerivedPolicy{}, err_72
 		}
-		ex_86 = (ex_84 <= int64(0))
+		ex_73 = (ex_71 <= int64(0))
 	}
-	return DerivedPolicy{ExecutionMode: t_n1.ExecutionMode, Idempotent: ex_86, Network: t_n1.Network, Reads: t_n1.Reads, RequiresConfirmation: t_n1.Confirmation, RequiresSecrets: def.Secrets, RiskLevel: t_n1.RiskLevel, SideEffects: t_n1.SideEffects, Writes: t_n1.Writes}, nil
+	return DerivedPolicy{ExecutionMode: t_n1.ExecutionMode, Idempotent: ex_73, Network: t_n1.Network, Reads: t_n1.Reads, RequiresConfirmation: t_n1.Confirmation, RequiresSecrets: def.Secrets, RiskLevel: t_n1.RiskLevel, SideEffects: t_n1.SideEffects, Writes: t_n1.Writes}, nil
 }
 
 // Introspect — the STRUCT-RETURNING combined read (bc#77/#87): the fully
@@ -1252,146 +1382,163 @@ func Introspect(ctx context.Context, commandId string, def PolicyDef, values map
 	_ = t_n3
 	_ = produced_n3
 	// ── expr 'n0' — pure Expression (no handler) ──
-	var ex_87 []Source = []Source{Source{Effects: def.Effects, FileReads: []ReadEffect{}, FileWrites: []WriteEffect{}}}
-	for _, ex_88 := range def.Options {
-		var ex_114 bool
-		if ex_88.IsBoolean {
-			var ex_90 *string
-			if ex_91 := bcExpr_atMap(values, ex_88.Key); ex_91 != nil {
-				ex_92 := (*ex_91).Kind
-				ex_90 = &ex_92
+	var ex_74 []Source = []Source{Source{Effects: def.Effects, FileReads: []ReadEffect{}, FileWrites: []WriteEffect{}}}
+	for _, ex_75 := range def.Options {
+		var ex_101 bool
+		if ex_75.IsBoolean {
+			var ex_77 *string
+			if ex_78 := bcExpr_atMap(values, ex_75.Key); ex_78 != nil {
+				ex_79 := (*ex_78).Kind
+				ex_77 = &ex_79
 			} else {
-				ex_90 = nil
+				ex_77 = nil
 			}
-			var ex_97 bool = false
-			if (func() string { if v := ex_90; v != nil { return *v }; return "" }() == "bool") {
-				var ex_94 *bool
-				if ex_95 := bcExpr_atMap(values, ex_88.Key); ex_95 != nil {
-					ex_96 := (*ex_95).Bool
-					ex_94 = &ex_96
-				} else {
-					ex_94 = nil
+			var ex_84 bool = false
+			if func() string {
+				if v := ex_77; v != nil {
+					return *v
 				}
-				ex_97 = func() bool { if v := ex_94; v != nil { return *v }; return false }()
+				return ""
+			}() == "bool" {
+				var ex_81 *bool
+				if ex_82 := bcExpr_atMap(values, ex_75.Key); ex_82 != nil {
+					ex_83 := (*ex_82).Bool
+					ex_81 = &ex_83
+				} else {
+					ex_81 = nil
+				}
+				ex_84 = func() bool {
+					if v := ex_81; v != nil {
+						return *v
+					}
+					return false
+				}()
 			}
-			ex_114 = ex_97
+			ex_101 = ex_84
 		} else {
-			var ex_113 bool
-			if ex_88.Repeatable {
-				var ex_99 *string
-				if ex_100 := bcExpr_atMap(values, ex_88.Key); ex_100 != nil {
-					ex_101 := (*ex_100).Kind
-					ex_99 = &ex_101
+			var ex_100 bool
+			if ex_75.Repeatable {
+				var ex_86 *string
+				if ex_87 := bcExpr_atMap(values, ex_75.Key); ex_87 != nil {
+					ex_88 := (*ex_87).Kind
+					ex_86 = &ex_88
 				} else {
-					ex_99 = nil
+					ex_86 = nil
 				}
-				var ex_108 bool = false
-				if (func() string { if v := ex_99; v != nil { return *v }; return "" }() == "strings") {
-					var ex_103 *[]string
-					if ex_104 := bcExpr_atMap(values, ex_88.Key); ex_104 != nil {
-						ex_105 := (*ex_104).Strings
-						ex_103 = &ex_105
+				var ex_95 bool = false
+				if func() string {
+					if v := ex_86; v != nil {
+						return *v
+					}
+					return ""
+				}() == "strings" {
+					var ex_90 *[]string
+					if ex_91 := bcExpr_atMap(values, ex_75.Key); ex_91 != nil {
+						ex_92 := (*ex_91).Strings
+						ex_90 = &ex_92
 					} else {
-						ex_103 = nil
+						ex_90 = nil
 					}
-					ex_106, err_107 := bcExpr_lenArr(func() []string { if v := ex_103; v != nil { return *v }; return []string{} }())
-					if err_107 != nil {
-						return Introspection{}, err_107
+					ex_93, err_94 := bcExpr_lenArr(func() []string {
+						if v := ex_90; v != nil {
+							return *v
+						}
+						return []string{}
+					}())
+					if err_94 != nil {
+						return Introspection{}, err_94
 					}
-					ex_108 = (ex_106 > int64(0))
+					ex_95 = (ex_93 > int64(0))
 				}
-				ex_113 = ex_108
+				ex_100 = ex_95
 			} else {
-				var ex_110 *string
-				if ex_111 := bcExpr_atMap(values, ex_88.Key); ex_111 != nil {
-					ex_112 := (*ex_111).Kind
-					ex_110 = &ex_112
+				var ex_97 *string
+				if ex_98 := bcExpr_atMap(values, ex_75.Key); ex_98 != nil {
+					ex_99 := (*ex_98).Kind
+					ex_97 = &ex_99
 				} else {
-					ex_110 = nil
+					ex_97 = nil
 				}
-				ex_113 = (func() string { if v := ex_110; v != nil { return *v }; return "" }() != "")
+				ex_100 = (func() string {
+					if v := ex_97; v != nil {
+						return *v
+					}
+					return ""
+				}() != "")
 			}
-			ex_114 = ex_113
+			ex_101 = ex_100
 		}
-		if ex_114 {
-			var ex_115 []ReadEffect = []ReadEffect{}
-			for _, ex_116 := range ex_88.FileReads {
-				var ex_117 *string
-				if ex_118 := bcExpr_atMap(values, ex_88.Key); ex_118 != nil {
-					ex_117 = (*ex_118).String
+		if ex_101 {
+			var ex_102 []ReadEffect = []ReadEffect{}
+			for _, ex_103 := range ex_75.FileReads {
+				var ex_104 *string
+				if ex_105 := bcExpr_atMap(values, ex_75.Key); ex_105 != nil {
+					ex_104 = (*ex_105).String
 				} else {
-					ex_117 = nil
+					ex_104 = nil
 				}
-				ex_115 = append(ex_115, ReadEffect{Description: ex_116.Description, Kind: ex_116.Kind, Option: ex_116.Option, Path: ex_117, Source: ex_116.Source, Target: ex_116.Target})
+				ex_102 = append(ex_102, ReadEffect{Description: ex_103.Description, Kind: ex_103.Kind, Option: ex_103.Option, Path: ex_104, Source: ex_103.Source, Target: ex_103.Target})
 			}
-			var ex_119 []WriteEffect = []WriteEffect{}
-			for _, ex_120 := range ex_88.FileWrites {
-				var ex_121 *string
-				if ex_122 := bcExpr_atMap(values, ex_88.Key); ex_122 != nil {
-					ex_121 = (*ex_122).String
+			var ex_106 []WriteEffect = []WriteEffect{}
+			for _, ex_107 := range ex_75.FileWrites {
+				var ex_108 *string
+				if ex_109 := bcExpr_atMap(values, ex_75.Key); ex_109 != nil {
+					ex_108 = (*ex_109).String
 				} else {
-					ex_121 = nil
+					ex_108 = nil
 				}
-				ex_119 = append(ex_119, WriteEffect{Description: ex_120.Description, Destructive: ex_120.Destructive, IdempotencyKey: ex_120.IdempotencyKey, Idempotent: ex_120.Idempotent, IdempotentNote: ex_120.IdempotentNote, Kind: ex_120.Kind, Mode: ex_120.Mode, Option: ex_120.Option, Overwrite: ex_120.Overwrite, Path: ex_121, Source: ex_120.Source, Target: ex_120.Target})
+				ex_106 = append(ex_106, WriteEffect{Description: ex_107.Description, Destructive: ex_107.Destructive, IdempotencyKey: ex_107.IdempotencyKey, Idempotent: ex_107.Idempotent, IdempotentNote: ex_107.IdempotentNote, Kind: ex_107.Kind, Mode: ex_107.Mode, Option: ex_107.Option, Overwrite: ex_107.Overwrite, Path: ex_108, Source: ex_107.Source, Target: ex_107.Target})
 			}
-			ex_87 = append(ex_87, Source{Effects: ex_88.Effects, FileReads: ex_115, FileWrites: ex_119})
+			ex_74 = append(ex_74, Source{Effects: ex_75.Effects, FileReads: ex_102, FileWrites: ex_106})
 		}
 	}
-	t_n0 = ex_87
+	t_n0 = ex_74
 	produced_n0 = true
 	// ── expr 'n1' (parent:n0) — pure Expression (no handler) ──
 	if produced_n0 {
-		var ex_123 Collected = Collected{Confirmation: false, ExecutionMode: "", Network: []NetworkEffect{}, Reads: []ReadEffect{}, RiskLevel: "low", RiskRank: int64(0), SideEffects: []string{}, Writes: []WriteEffect{}}
-		for _, ex_124 := range t_n0 {
-			var ex_130 bool = false
-			if ex_124.Effects.Network {
-				ex_125, err_126 := bcExpr_lenArr(ex_124.FileWrites)
-				if err_126 != nil {
-					return Introspection{}, err_126
-				}
-				var ex_129 bool = true
-				if !((ex_125 > int64(0))) {
-					ex_127, err_128 := bcExpr_lenArr(ex_124.Effects.Writes)
-					if err_128 != nil {
-						return Introspection{}, err_128
-					}
-					ex_129 = (ex_127 > int64(0))
-				}
-				ex_130 = (!bcExpr_includes(func() []string { if (ex_129 && (!bcExpr_includes(ex_123.SideEffects, "file_write"))) { return bcExpr_arrConcat(ex_123.SideEffects, []string{"file_write"}) }; return ex_123.SideEffects }(), "network"))
+		var ex_110 Collected = Collected{Confirmation: false, ExecutionMode: "", Network: []NetworkEffect{}, Reads: []ReadEffect{}, RiskLevel: "low", RiskRank: int64(0), SideEffects: []string{}, Writes: []WriteEffect{}}
+		for _, ex_111 := range t_n0 {
+			ex_112, err_113 := bcExpr_lenArr(ex_111.FileWrites)
+			if err_113 != nil {
+				return Introspection{}, err_113
 			}
-			var ex_141 []string
-			if ex_130 {
-				ex_131, err_132 := bcExpr_lenArr(ex_124.FileWrites)
-				if err_132 != nil {
-					return Introspection{}, err_132
+			var ex_116 bool = true
+			if !(ex_112 > int64(0)) {
+				ex_114, err_115 := bcExpr_lenArr(ex_111.Effects.Writes)
+				if err_115 != nil {
+					return Introspection{}, err_115
 				}
-				var ex_135 bool = true
-				if !((ex_131 > int64(0))) {
-					ex_133, err_134 := bcExpr_lenArr(ex_124.Effects.Writes)
-					if err_134 != nil {
-						return Introspection{}, err_134
-					}
-					ex_135 = (ex_133 > int64(0))
-				}
-				ex_141 = bcExpr_arrConcat(func() []string { if (ex_135 && (!bcExpr_includes(ex_123.SideEffects, "file_write"))) { return bcExpr_arrConcat(ex_123.SideEffects, []string{"file_write"}) }; return ex_123.SideEffects }(), []string{"network"})
-			} else {
-				ex_136, err_137 := bcExpr_lenArr(ex_124.FileWrites)
-				if err_137 != nil {
-					return Introspection{}, err_137
-				}
-				var ex_140 bool = true
-				if !((ex_136 > int64(0))) {
-					ex_138, err_139 := bcExpr_lenArr(ex_124.Effects.Writes)
-					if err_139 != nil {
-						return Introspection{}, err_139
-					}
-					ex_140 = (ex_138 > int64(0))
-				}
-				ex_141 = func() []string { if (ex_140 && (!bcExpr_includes(ex_123.SideEffects, "file_write"))) { return bcExpr_arrConcat(ex_123.SideEffects, []string{"file_write"}) }; return ex_123.SideEffects }()
+				ex_116 = (ex_114 > int64(0))
 			}
-			ex_123 = Collected{Confirmation: (ex_123.Confirmation || ex_124.Effects.Confirmation), ExecutionMode: func() string { if (ex_123.ExecutionMode != "") { return ex_123.ExecutionMode }; return ex_124.Effects.ExecutionMode }(), Network: bcExpr_arrConcat(ex_123.Network, ex_124.Effects.NetworkEffects), Reads: bcExpr_arrConcat(ex_123.Reads, ex_124.FileReads, ex_124.Effects.Reads), RiskLevel: func() string { if (ex_124.Effects.RiskRank > ex_123.RiskRank) { return ex_124.Effects.RiskLevel }; return ex_123.RiskLevel }(), RiskRank: func() int64 { if (ex_124.Effects.RiskRank > ex_123.RiskRank) { return ex_124.Effects.RiskRank }; return ex_123.RiskRank }(), SideEffects: ex_141, Writes: bcExpr_arrConcat(ex_123.Writes, ex_124.FileWrites, ex_124.Effects.Writes)}
+			var ex_117 []string = func() []string {
+				if ex_116 && (!bcExpr_includes(ex_110.SideEffects, "file_write")) {
+					return bcExpr_arrConcat(ex_110.SideEffects, []string{"file_write"})
+				}
+				return ex_110.SideEffects
+			}()
+			ex_110 = Collected{Confirmation: (ex_110.Confirmation || ex_111.Effects.Confirmation), ExecutionMode: func() string {
+				if ex_110.ExecutionMode != "" {
+					return ex_110.ExecutionMode
+				}
+				return ex_111.Effects.ExecutionMode
+			}(), Network: bcExpr_arrConcat(ex_110.Network, ex_111.Effects.NetworkEffects), Reads: bcExpr_arrConcat(ex_110.Reads, ex_111.FileReads, ex_111.Effects.Reads), RiskLevel: func() string {
+				if ex_111.Effects.RiskRank > ex_110.RiskRank {
+					return ex_111.Effects.RiskLevel
+				}
+				return ex_110.RiskLevel
+			}(), RiskRank: func() int64 {
+				if ex_111.Effects.RiskRank > ex_110.RiskRank {
+					return ex_111.Effects.RiskRank
+				}
+				return ex_110.RiskRank
+			}(), SideEffects: func() []string {
+				if ex_111.Effects.Network && (!bcExpr_includes(ex_117, "network")) {
+					return bcExpr_arrConcat(ex_117, []string{"network"})
+				}
+				return ex_117
+			}(), Writes: bcExpr_arrConcat(ex_110.Writes, ex_111.FileWrites, ex_111.Effects.Writes)}
 		}
-		t_n1 = ex_123
+		t_n1 = ex_110
 		produced_n1 = true
 	}
 	// ── bc#87 real-concurrency stage {"n2", "n3"} — static parallel
@@ -1401,7 +1548,12 @@ func Introspect(ctx context.Context, commandId string, def PolicyDef, values map
 		over_n2 := t_n1.Writes
 		t_n2 = make([]WriteEffect, 0, len(over_n2))
 		for _, oel_n2 := range over_n2 {
-			if !(((oel_n2.Kind == "semantic") && (!func() bool { if v := oel_n2.Idempotent; v != nil { return *v }; return false }()))) {
+			if !((oel_n2.Kind == "semantic") && (!func() bool {
+				if v := oel_n2.Idempotent; v != nil {
+					return *v
+				}
+				return false
+			}())) {
 				continue
 			}
 			t_n2 = append(t_n2, oel_n2)
@@ -1413,91 +1565,121 @@ func Introspect(ctx context.Context, commandId string, def PolicyDef, values map
 		over_n3 := t_n1.Network
 		t_n3 = make([]NetworkEffect, 0, len(over_n3))
 		for _, oel_n3 := range over_n3 {
-			if !((!func() bool { if v := oel_n3.Idempotent; v != nil { return *v }; return false }())) {
+			if !(!func() bool {
+				if v := oel_n3.Idempotent; v != nil {
+					return *v
+				}
+				return false
+			}()) {
 				continue
 			}
 			t_n3 = append(t_n3, oel_n3)
 		}
 		produced_n3 = true
 	}
-	var ex_142 []string = []string{}
-	for _, ex_143 := range def.Options {
-		var ex_169 bool
-		if ex_143.IsBoolean {
-			var ex_145 *string
-			if ex_146 := bcExpr_atMap(values, ex_143.Key); ex_146 != nil {
-				ex_147 := (*ex_146).Kind
-				ex_145 = &ex_147
+	var ex_118 []string = []string{}
+	for _, ex_119 := range def.Options {
+		var ex_145 bool
+		if ex_119.IsBoolean {
+			var ex_121 *string
+			if ex_122 := bcExpr_atMap(values, ex_119.Key); ex_122 != nil {
+				ex_123 := (*ex_122).Kind
+				ex_121 = &ex_123
 			} else {
-				ex_145 = nil
+				ex_121 = nil
 			}
-			var ex_152 bool = false
-			if (func() string { if v := ex_145; v != nil { return *v }; return "" }() == "bool") {
-				var ex_149 *bool
-				if ex_150 := bcExpr_atMap(values, ex_143.Key); ex_150 != nil {
-					ex_151 := (*ex_150).Bool
-					ex_149 = &ex_151
-				} else {
-					ex_149 = nil
+			var ex_128 bool = false
+			if func() string {
+				if v := ex_121; v != nil {
+					return *v
 				}
-				ex_152 = func() bool { if v := ex_149; v != nil { return *v }; return false }()
+				return ""
+			}() == "bool" {
+				var ex_125 *bool
+				if ex_126 := bcExpr_atMap(values, ex_119.Key); ex_126 != nil {
+					ex_127 := (*ex_126).Bool
+					ex_125 = &ex_127
+				} else {
+					ex_125 = nil
+				}
+				ex_128 = func() bool {
+					if v := ex_125; v != nil {
+						return *v
+					}
+					return false
+				}()
 			}
-			ex_169 = ex_152
+			ex_145 = ex_128
 		} else {
-			var ex_168 bool
-			if ex_143.Repeatable {
-				var ex_154 *string
-				if ex_155 := bcExpr_atMap(values, ex_143.Key); ex_155 != nil {
-					ex_156 := (*ex_155).Kind
-					ex_154 = &ex_156
+			var ex_144 bool
+			if ex_119.Repeatable {
+				var ex_130 *string
+				if ex_131 := bcExpr_atMap(values, ex_119.Key); ex_131 != nil {
+					ex_132 := (*ex_131).Kind
+					ex_130 = &ex_132
 				} else {
-					ex_154 = nil
+					ex_130 = nil
 				}
-				var ex_163 bool = false
-				if (func() string { if v := ex_154; v != nil { return *v }; return "" }() == "strings") {
-					var ex_158 *[]string
-					if ex_159 := bcExpr_atMap(values, ex_143.Key); ex_159 != nil {
-						ex_160 := (*ex_159).Strings
-						ex_158 = &ex_160
+				var ex_139 bool = false
+				if func() string {
+					if v := ex_130; v != nil {
+						return *v
+					}
+					return ""
+				}() == "strings" {
+					var ex_134 *[]string
+					if ex_135 := bcExpr_atMap(values, ex_119.Key); ex_135 != nil {
+						ex_136 := (*ex_135).Strings
+						ex_134 = &ex_136
 					} else {
-						ex_158 = nil
+						ex_134 = nil
 					}
-					ex_161, err_162 := bcExpr_lenArr(func() []string { if v := ex_158; v != nil { return *v }; return []string{} }())
-					if err_162 != nil {
-						return Introspection{}, err_162
+					ex_137, err_138 := bcExpr_lenArr(func() []string {
+						if v := ex_134; v != nil {
+							return *v
+						}
+						return []string{}
+					}())
+					if err_138 != nil {
+						return Introspection{}, err_138
 					}
-					ex_163 = (ex_161 > int64(0))
+					ex_139 = (ex_137 > int64(0))
 				}
-				ex_168 = ex_163
+				ex_144 = ex_139
 			} else {
-				var ex_165 *string
-				if ex_166 := bcExpr_atMap(values, ex_143.Key); ex_166 != nil {
-					ex_167 := (*ex_166).Kind
-					ex_165 = &ex_167
+				var ex_141 *string
+				if ex_142 := bcExpr_atMap(values, ex_119.Key); ex_142 != nil {
+					ex_143 := (*ex_142).Kind
+					ex_141 = &ex_143
 				} else {
-					ex_165 = nil
+					ex_141 = nil
 				}
-				ex_168 = (func() string { if v := ex_165; v != nil { return *v }; return "" }() != "")
+				ex_144 = (func() string {
+					if v := ex_141; v != nil {
+						return *v
+					}
+					return ""
+				}() != "")
 			}
-			ex_169 = ex_168
+			ex_145 = ex_144
 		}
-		if ex_169 {
-			ex_142 = append(ex_142, ex_143.Name)
+		if ex_145 {
+			ex_118 = append(ex_118, ex_119.Name)
 		}
 	}
-	ex_170, err_171 := bcExpr_lenArr(t_n2)
-	if err_171 != nil {
-		return Introspection{}, err_171
+	ex_146, err_147 := bcExpr_lenArr(t_n2)
+	if err_147 != nil {
+		return Introspection{}, err_147
 	}
-	var ex_174 bool = false
-	if (ex_170 <= int64(0)) {
-		ex_172, err_173 := bcExpr_lenArr(t_n3)
-		if err_173 != nil {
-			return Introspection{}, err_173
+	var ex_150 bool = false
+	if ex_146 <= int64(0) {
+		ex_148, err_149 := bcExpr_lenArr(t_n3)
+		if err_149 != nil {
+			return Introspection{}, err_149
 		}
-		ex_174 = (ex_172 <= int64(0))
+		ex_150 = (ex_148 <= int64(0))
 	}
-	return Introspection{ActiveOptions: ex_142, Command: commandId, Policy: DerivedPolicy{ExecutionMode: t_n1.ExecutionMode, Idempotent: ex_174, Network: t_n1.Network, Reads: t_n1.Reads, RequiresConfirmation: t_n1.Confirmation, RequiresSecrets: def.Secrets, RiskLevel: t_n1.RiskLevel, SideEffects: t_n1.SideEffects, Writes: t_n1.Writes}}, nil
+	return Introspection{ActiveOptions: ex_118, Command: commandId, Policy: DerivedPolicy{ExecutionMode: t_n1.ExecutionMode, Idempotent: ex_150, Network: t_n1.Network, Reads: t_n1.Reads, RequiresConfirmation: t_n1.Confirmation, RequiresSecrets: def.Secrets, RiskLevel: t_n1.RiskLevel, SideEffects: t_n1.SideEffects, Writes: t_n1.Writes}}, nil
 }
 
 // ResolveExit — the STRUCT-RETURNING combined read (bc#77/#87): the fully
@@ -1531,7 +1713,7 @@ func ResolveExit(ctx context.Context, exits []DeclaredExit, formatOption string,
 	over_n0 := exits
 	t_n0 = make([]DeclaredExit, 0, len(over_n0))
 	for _, oel_n0 := range over_n0 {
-		if !(((oel_n0.Code == outcome.ExitCode) && oel_n0.Stdout)) {
+		if !((oel_n0.Code == outcome.ExitCode) && oel_n0.Stdout) {
 			continue
 		}
 		t_n0 = append(t_n0, oel_n0)
@@ -1541,7 +1723,7 @@ func ResolveExit(ctx context.Context, exits []DeclaredExit, formatOption string,
 	over_n1 := exits
 	t_n1 = make([]DeclaredExit, 0, len(over_n1))
 	for _, oel_n1 := range over_n1 {
-		if !(((oel_n1.Code == outcome.ExitCode) && oel_n1.Stderr)) {
+		if !((oel_n1.Code == outcome.ExitCode) && oel_n1.Stderr) {
 			continue
 		}
 		t_n1 = append(t_n1, oel_n1)
@@ -1551,47 +1733,60 @@ func ResolveExit(ctx context.Context, exits []DeclaredExit, formatOption string,
 	over_n2 := exits
 	t_n2 = make([]DeclaredExit, 0, len(over_n2))
 	for _, oel_n2 := range over_n2 {
-		if !(((oel_n2.Code == outcome.ExitCode) && (oel_n2.StderrFormat == "text"))) {
+		if !((oel_n2.Code == outcome.ExitCode) && (oel_n2.StderrFormat == "text")) {
 			continue
 		}
 		t_n2 = append(t_n2, oel_n2)
 	}
 	produced_n2 = true
-	var ex_179 string
-	if (outcome.ErrorCode != "") {
-		ex_175, err_176 := bcExpr_lenArr(t_n2)
-		if err_176 != nil {
-			return ResolvedExit{}, err_176
-		}
-		ex_179 = func() string { if (ex_175 > int64(0)) { return "text" }; return "json" }()
-	} else {
-		ex_177, err_178 := bcExpr_lenArr(t_n0)
-		if err_178 != nil {
-			return ResolvedExit{}, err_178
-		}
-		ex_179 = func() string { if ((ex_177 > int64(0)) && (formatOption != "json")) { return "yaml" }; return "json" }()
+	var ex_151 bool = (outcome.ErrorCode != "")
+	ex_152, err_153 := bcExpr_lenArr(t_n0)
+	if err_153 != nil {
+		return ResolvedExit{}, err_153
 	}
-	var ex_185 string
-	if (outcome.ErrorCode != "") {
-		ex_185 = "stderr"
-	} else {
-		ex_180, err_181 := bcExpr_lenArr(t_n0)
-		if err_181 != nil {
-			return ResolvedExit{}, err_181
+	var ex_154 bool = (ex_152 > int64(0))
+	var ex_157 string
+	if ex_151 {
+		ex_155, err_156 := bcExpr_lenArr(t_n2)
+		if err_156 != nil {
+			return ResolvedExit{}, err_156
 		}
-		var ex_184 string
-		if (ex_180 > int64(0)) {
-			ex_184 = "stdout"
-		} else {
-			ex_182, err_183 := bcExpr_lenArr(t_n1)
-			if err_183 != nil {
-				return ResolvedExit{}, err_183
+		ex_157 = func() string {
+			if ex_155 > int64(0) {
+				return "text"
 			}
-			ex_184 = func() string { if (ex_182 > int64(0)) { return "stderr" }; return "none" }()
-		}
-		ex_185 = ex_184
+			return "json"
+		}()
+	} else {
+		ex_157 = func() string {
+			if ex_154 && (formatOption != "json") {
+				return "yaml"
+			}
+			return "json"
+		}()
 	}
-	return ResolvedExit{ExitCode: outcome.ExitCode, Format: ex_179, Stream: ex_185}, nil
+	var ex_161 string
+	if ex_151 {
+		ex_161 = "stderr"
+	} else {
+		var ex_160 string
+		if ex_154 {
+			ex_160 = "stdout"
+		} else {
+			ex_158, err_159 := bcExpr_lenArr(t_n1)
+			if err_159 != nil {
+				return ResolvedExit{}, err_159
+			}
+			ex_160 = func() string {
+				if ex_158 > int64(0) {
+					return "stderr"
+				}
+				return "none"
+			}()
+		}
+		ex_161 = ex_160
+	}
+	return ResolvedExit{ExitCode: outcome.ExitCode, Format: ex_157, Stream: ex_161}, nil
 }
 
 // ParseInvocation — the STRUCT-RETURNING combined read (bc#77/#87): the fully
@@ -1612,6600 +1807,2258 @@ func ParseInvocation(ctx context.Context, tree []NodeSpec, levels []int64, versi
 	_ = t_n0
 	_ = produced_n0
 	// ── expr 'n0' — pure Expression (no handler) ──
-	var ex_186 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
-	for _, ex_187 := range tree {
-		ex_186 = func() NodeSpec { if (ex_187.Path == "") { return ex_187 }; return ex_186 }()
-	}
-	var ex_188 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
-	for _, ex_189 := range tree {
-		ex_188 = func() NodeSpec { if (ex_189.Path == "") { return ex_189 }; return ex_188 }()
-	}
-	var ex_190 Level = Level{Ancestors: []Frame{}, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_186, Operands: []string{}, Path: "", Phase: int64(0), Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: argv, Values: ex_188.Initial}
-	for range levels {
-		var ex_4420 Level
-		if (ex_190.Done.Kind != "") {
-			ex_4420 = ex_190
-		} else {
-			var ex_4419 Level
-			if (ex_190.Phase == int64(0)) {
-				var ex_192 Scan = Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: ex_190.Unknown, Stop: false, ToUnknown: false, Unknown: []string{}, Values: ex_190.Values, Variadic: ""}
-				for range bcExpr_chars((bcExpr_join(ex_190.Unknown, " ") + " ")) {
-					var ex_196 bool = true
-					if !((ex_192.Stop || (ex_192.Halt.Kind != ""))) {
-						ex_194, err_195 := bcExpr_lenArr(ex_192.Queue)
-						if err_195 != nil {
-							return Invocation{}, err_195
-						}
-						ex_196 = (ex_194 == int64(0))
-					}
-					var ex_889 Scan
-					if ex_196 {
-						ex_889 = ex_192
-					} else {
-						var ex_888 Scan
-						if (func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }() == "--") {
-							var ex_201 []string
-							if ex_192.ToUnknown {
-								ex_201 = ex_192.Operands
-							} else {
-								var ex_197 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-								for _, ex_198 := range ex_192.Queue {
-									ex_199, err_200 := bcExpr_addI64(ex_197.Seen, int64(1))
-									if err_200 != nil {
-										return Invocation{}, err_200
-									}
-									ex_197 = Dropped{Items: func() []string { if (ex_197.Seen >= int64(1)) { return bcExpr_arrConcat(ex_197.Items, []string{ex_198}) }; return ex_197.Items }(), Seen: ex_199}
-								}
-								ex_201 = bcExpr_arrConcat(ex_192.Operands, ex_197.Items)
-							}
-							var ex_206 []string
-							if ex_192.ToUnknown {
-								var ex_202 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-								for _, ex_203 := range ex_192.Queue {
-									ex_204, err_205 := bcExpr_addI64(ex_202.Seen, int64(1))
-									if err_205 != nil {
-										return Invocation{}, err_205
-									}
-									ex_202 = Dropped{Items: func() []string { if (ex_202.Seen >= int64(1)) { return bcExpr_arrConcat(ex_202.Items, []string{ex_203}) }; return ex_202.Items }(), Seen: ex_204}
-								}
-								ex_206 = bcExpr_arrConcat(ex_192.Unknown, []string{func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()}, ex_202.Items)
-							} else {
-								ex_206 = ex_192.Unknown
-							}
-							ex_888 = Scan{Given: ex_192.Given, Halt: ex_192.Halt, Operands: ex_201, Queue: []string{}, Stop: true, ToUnknown: ex_192.ToUnknown, Unknown: ex_206, Values: ex_192.Values, Variadic: ex_192.Variadic}
-						} else {
-							var ex_261 bool = false
-							if (ex_192.Variadic != "") {
-								var ex_260 bool = true
-								if !((!((bcExpr_strLen(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) > int64(1)) && bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "-")))) {
-									var ex_259 bool = false
-									if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "-") {
-										var ex_258 bool
-										if (bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e") < int64(0)) {
-											var ex_221 bool
-											if (bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ".") < int64(0)) {
-												var ex_209 bool = false
-												if (bcExpr_strLen(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1))) >= int64(1)) {
-													var ex_207 bool = true
-													for _, ex_208 := range bcExpr_chars(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1))) {
-														ex_207 = (ex_207 && (bcExpr_indexOf("0123456789", ex_208) >= int64(0)))
-													}
-													ex_209 = ex_207
-												}
-												ex_221 = ex_209
-											} else {
-												var ex_212 bool = false
-												if (bcExpr_strLen(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."))) >= int64(0)) {
-													var ex_210 bool = true
-													for _, ex_211 := range bcExpr_chars(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."))) {
-														ex_210 = (ex_210 && (bcExpr_indexOf("0123456789", ex_211) >= int64(0)))
-													}
-													ex_212 = ex_210
-												}
-												var ex_220 bool = false
-												if ex_212 {
-													ex_213, err_214 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."), int64(1))
-													if err_214 != nil {
-														return Invocation{}, err_214
-													}
-													var ex_219 bool = false
-													if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_213)) >= int64(1)) {
-														var ex_217 bool = true
-														ex_215, err_216 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."), int64(1))
-														if err_216 != nil {
-															return Invocation{}, err_216
-														}
-														for _, ex_218 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_215)) {
-															ex_217 = (ex_217 && (bcExpr_indexOf("0123456789", ex_218) >= int64(0)))
-														}
-														ex_219 = ex_217
-													}
-													ex_220 = ex_219
-												}
-												ex_221 = ex_220
-											}
-											ex_258 = ex_221
-										} else {
-											var ex_236 bool
-											if (bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), ".") < int64(0)) {
-												var ex_224 bool = false
-												if (bcExpr_strLen(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"))) >= int64(1)) {
-													var ex_222 bool = true
-													for _, ex_223 := range bcExpr_chars(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"))) {
-														ex_222 = (ex_222 && (bcExpr_indexOf("0123456789", ex_223) >= int64(0)))
-													}
-													ex_224 = ex_222
-												}
-												ex_236 = ex_224
-											} else {
-												var ex_227 bool = false
-												if (bcExpr_strLen(bcExpr_strSlice(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), int64(0), bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."))) >= int64(0)) {
-													var ex_225 bool = true
-													for _, ex_226 := range bcExpr_chars(bcExpr_strSlice(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), int64(0), bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."))) {
-														ex_225 = (ex_225 && (bcExpr_indexOf("0123456789", ex_226) >= int64(0)))
-													}
-													ex_227 = ex_225
-												}
-												var ex_235 bool = false
-												if ex_227 {
-													ex_228, err_229 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."), int64(1))
-													if err_229 != nil {
-														return Invocation{}, err_229
-													}
-													var ex_234 bool = false
-													if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), ex_228)) >= int64(1)) {
-														var ex_232 bool = true
-														ex_230, err_231 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."), int64(1))
-														if err_231 != nil {
-															return Invocation{}, err_231
-														}
-														for _, ex_233 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), ex_230)) {
-															ex_232 = (ex_232 && (bcExpr_indexOf("0123456789", ex_233) >= int64(0)))
-														}
-														ex_234 = ex_232
-													}
-													ex_235 = ex_234
-												}
-												ex_236 = ex_235
-											}
-											var ex_257 bool = false
-											if ex_236 {
-												ex_237, err_238 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-												if err_238 != nil {
-													return Invocation{}, err_238
-												}
-												var ex_241 bool = true
-												if !(bcExpr_startsWith(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_237), "+")) {
-													ex_239, err_240 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-													if err_240 != nil {
-														return Invocation{}, err_240
-													}
-													ex_241 = bcExpr_startsWith(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_239), "-")
-												}
-												var ex_256 bool
-												if ex_241 {
-													ex_242, err_243 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-													if err_243 != nil {
-														return Invocation{}, err_243
-													}
-													var ex_248 bool = false
-													if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_242), int64(1))) >= int64(1)) {
-														var ex_246 bool = true
-														ex_244, err_245 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-														if err_245 != nil {
-															return Invocation{}, err_245
-														}
-														for _, ex_247 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_244), int64(1))) {
-															ex_246 = (ex_246 && (bcExpr_indexOf("0123456789", ex_247) >= int64(0)))
-														}
-														ex_248 = ex_246
-													}
-													ex_256 = ex_248
-												} else {
-													ex_249, err_250 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-													if err_250 != nil {
-														return Invocation{}, err_250
-													}
-													var ex_255 bool = false
-													if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_249)) >= int64(1)) {
-														var ex_253 bool = true
-														ex_251, err_252 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-														if err_252 != nil {
-															return Invocation{}, err_252
-														}
-														for _, ex_254 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_251)) {
-															ex_253 = (ex_253 && (bcExpr_indexOf("0123456789", ex_254) >= int64(0)))
-														}
-														ex_255 = ex_253
-													}
-													ex_256 = ex_255
-												}
-												ex_257 = ex_256
-											}
-											ex_258 = ex_257
-										}
-										ex_259 = ex_258
-									}
-									ex_260 = (ex_259 && (!ex_190.Node.DigitShortOption))
-								}
-								ex_261 = ex_260
-							}
-							var ex_887 Scan
-							if ex_261 {
-								var ex_262 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-								for _, ex_263 := range ex_190.Node.Options {
-									ex_262 = func() OptionSpec { if ((ex_262.Flags == "") && (ex_263.Flags == ex_192.Variadic)) { return ex_263 }; return ex_262 }()
-								}
-								var ex_329 Scan
-								if ex_262.Version {
-									var ex_264 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-									for _, ex_265 := range ex_192.Queue {
-										ex_266, err_267 := bcExpr_addI64(ex_264.Seen, int64(1))
-										if err_267 != nil {
-											return Invocation{}, err_267
-										}
-										ex_264 = Dropped{Items: func() []string { if (ex_264.Seen >= int64(1)) { return bcExpr_arrConcat(ex_264.Items, []string{ex_265}) }; return ex_264.Items }(), Seen: ex_266}
-									}
-									ex_329 = Scan{Given: ex_192.Given, Halt: Halt{Code: "", Kind: "version", Message: ""}, Operands: ex_192.Operands, Queue: ex_264.Items, Stop: ex_192.Stop, ToUnknown: ex_192.ToUnknown, Unknown: ex_192.Unknown, Values: ex_192.Values, Variadic: ex_192.Variadic}
-								} else {
-									var ex_268 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-									for _, ex_269 := range ex_190.Node.Options {
-										ex_268 = func() OptionSpec { if ((ex_268.Flags == "") && (ex_269.Flags == ex_192.Variadic)) { return ex_269 }; return ex_268 }()
-									}
-									var ex_272 []string
-									if bcExpr_includes(ex_192.Given, ex_268.Key) {
-										ex_272 = ex_192.Given
-									} else {
-										var ex_270 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-										for _, ex_271 := range ex_190.Node.Options {
-											ex_270 = func() OptionSpec { if ((ex_270.Flags == "") && (ex_271.Flags == ex_192.Variadic)) { return ex_271 }; return ex_270 }()
-										}
-										ex_272 = bcExpr_arrConcat(ex_192.Given, []string{ex_270.Key})
-									}
-									var ex_273 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-									for _, ex_274 := range ex_192.Queue {
-										ex_275, err_276 := bcExpr_addI64(ex_273.Seen, int64(1))
-										if err_276 != nil {
-											return Invocation{}, err_276
-										}
-										ex_273 = Dropped{Items: func() []string { if (ex_273.Seen >= int64(1)) { return bcExpr_arrConcat(ex_273.Items, []string{ex_274}) }; return ex_273.Items }(), Seen: ex_275}
-									}
-									var ex_277 bool = false
-									for _, ex_278 := range ex_192.Values {
-										var ex_279 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-										for _, ex_280 := range ex_190.Node.Options {
-											ex_279 = func() OptionSpec { if ((ex_279.Flags == "") && (ex_280.Flags == ex_192.Variadic)) { return ex_280 }; return ex_279 }()
-										}
-										ex_277 = ((ex_278.Key == ex_279.Key) || ex_277)
-									}
-									var ex_328 []Entry
-									if ex_277 {
-										var ex_281 []Entry = []Entry{}
-										for _, ex_282 := range ex_192.Values {
-											var ex_283 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-											for _, ex_284 := range ex_190.Node.Options {
-												ex_283 = func() OptionSpec { if ((ex_283.Flags == "") && (ex_284.Flags == ex_192.Variadic)) { return ex_284 }; return ex_283 }()
-											}
-											var ex_306 Entry
-											if (ex_282.Key == ex_283.Key) {
-												var ex_285 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_286 := range ex_190.Node.Options {
-													ex_285 = func() OptionSpec { if ((ex_285.Flags == "") && (ex_286.Flags == ex_192.Variadic)) { return ex_286 }; return ex_285 }()
-												}
-												var ex_287 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_288 := range ex_190.Node.Options {
-													ex_287 = func() OptionSpec { if ((ex_287.Flags == "") && (ex_288.Flags == ex_192.Variadic)) { return ex_288 }; return ex_287 }()
-												}
-												var ex_289 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_290 := range ex_190.Node.Options {
-													ex_289 = func() OptionSpec { if ((ex_289.Flags == "") && (ex_290.Flags == ex_192.Variadic)) { return ex_290 }; return ex_289 }()
-												}
-												var ex_303 []string
-												if ex_289.Variadic {
-													var ex_291 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_292 := range ex_190.Node.Options {
-														ex_291 = func() OptionSpec { if ((ex_291.Flags == "") && (ex_292.Flags == ex_192.Variadic)) { return ex_292 }; return ex_291 }()
-													}
-													var ex_297 bool = false
-													if bcExpr_includes(ex_192.Given, ex_291.Key) {
-														var ex_293 bool = false
-														for _, ex_294 := range ex_192.Values {
-															var ex_295 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_296 := range ex_190.Node.Options {
-																ex_295 = func() OptionSpec { if ((ex_295.Flags == "") && (ex_296.Flags == ex_192.Variadic)) { return ex_296 }; return ex_295 }()
-															}
-															ex_293 = (((ex_294.Key == ex_295.Key) && (ex_294.Kind == "strings")) || ex_293)
-														}
-														ex_297 = ex_293
-													}
-													var ex_302 []string
-													if ex_297 {
-														var ex_298 []string = []string{}
-														for _, ex_299 := range ex_192.Values {
-															var ex_300 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_301 := range ex_190.Node.Options {
-																ex_300 = func() OptionSpec { if ((ex_300.Flags == "") && (ex_301.Flags == ex_192.Variadic)) { return ex_301 }; return ex_300 }()
-															}
-															ex_298 = func() []string { if ((ex_299.Key == ex_300.Key) && (ex_299.Kind == "strings")) { return ex_299.Strings }; return ex_298 }()
-														}
-														ex_302 = bcExpr_arrConcat(ex_298, []string{func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()})
-													} else {
-														ex_302 = []string{func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()}
-													}
-													ex_303 = ex_302
-												} else {
-													ex_303 = []string{}
-												}
-												var ex_304 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_305 := range ex_190.Node.Options {
-													ex_304 = func() OptionSpec { if ((ex_304.Flags == "") && (ex_305.Flags == ex_192.Variadic)) { return ex_305 }; return ex_304 }()
-												}
-												ex_306 = Entry{Bool: false, Key: ex_285.Key, Kind: func() string { if ex_287.Variadic { return "strings" }; return "string" }(), Strings: ex_303, Text: func() string { if ex_304.Variadic { return "" }; return func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }() }()}
-											} else {
-												ex_306 = ex_282
-											}
-											ex_281 = append(ex_281, ex_306)
-										}
-										ex_328 = ex_281
-									} else {
-										var ex_307 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-										for _, ex_308 := range ex_190.Node.Options {
-											ex_307 = func() OptionSpec { if ((ex_307.Flags == "") && (ex_308.Flags == ex_192.Variadic)) { return ex_308 }; return ex_307 }()
-										}
-										var ex_309 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-										for _, ex_310 := range ex_190.Node.Options {
-											ex_309 = func() OptionSpec { if ((ex_309.Flags == "") && (ex_310.Flags == ex_192.Variadic)) { return ex_310 }; return ex_309 }()
-										}
-										var ex_311 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-										for _, ex_312 := range ex_190.Node.Options {
-											ex_311 = func() OptionSpec { if ((ex_311.Flags == "") && (ex_312.Flags == ex_192.Variadic)) { return ex_312 }; return ex_311 }()
-										}
-										var ex_325 []string
-										if ex_311.Variadic {
-											var ex_313 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-											for _, ex_314 := range ex_190.Node.Options {
-												ex_313 = func() OptionSpec { if ((ex_313.Flags == "") && (ex_314.Flags == ex_192.Variadic)) { return ex_314 }; return ex_313 }()
-											}
-											var ex_319 bool = false
-											if bcExpr_includes(ex_192.Given, ex_313.Key) {
-												var ex_315 bool = false
-												for _, ex_316 := range ex_192.Values {
-													var ex_317 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_318 := range ex_190.Node.Options {
-														ex_317 = func() OptionSpec { if ((ex_317.Flags == "") && (ex_318.Flags == ex_192.Variadic)) { return ex_318 }; return ex_317 }()
-													}
-													ex_315 = (((ex_316.Key == ex_317.Key) && (ex_316.Kind == "strings")) || ex_315)
-												}
-												ex_319 = ex_315
-											}
-											var ex_324 []string
-											if ex_319 {
-												var ex_320 []string = []string{}
-												for _, ex_321 := range ex_192.Values {
-													var ex_322 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_323 := range ex_190.Node.Options {
-														ex_322 = func() OptionSpec { if ((ex_322.Flags == "") && (ex_323.Flags == ex_192.Variadic)) { return ex_323 }; return ex_322 }()
-													}
-													ex_320 = func() []string { if ((ex_321.Key == ex_322.Key) && (ex_321.Kind == "strings")) { return ex_321.Strings }; return ex_320 }()
-												}
-												ex_324 = bcExpr_arrConcat(ex_320, []string{func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()})
-											} else {
-												ex_324 = []string{func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()}
-											}
-											ex_325 = ex_324
-										} else {
-											ex_325 = []string{}
-										}
-										var ex_326 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-										for _, ex_327 := range ex_190.Node.Options {
-											ex_326 = func() OptionSpec { if ((ex_326.Flags == "") && (ex_327.Flags == ex_192.Variadic)) { return ex_327 }; return ex_326 }()
-										}
-										ex_328 = bcExpr_arrConcat(ex_192.Values, []Entry{Entry{Bool: false, Key: ex_307.Key, Kind: func() string { if ex_309.Variadic { return "strings" }; return "string" }(), Strings: ex_325, Text: func() string { if ex_326.Variadic { return "" }; return func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }() }()}})
-									}
-									ex_329 = Scan{Given: ex_272, Halt: ex_192.Halt, Operands: ex_192.Operands, Queue: ex_273.Items, Stop: ex_192.Stop, ToUnknown: ex_192.ToUnknown, Unknown: ex_192.Unknown, Values: ex_328, Variadic: ex_192.Variadic}
-								}
-								ex_887 = ex_329
-							} else {
-								var ex_332 bool = false
-								if ((bcExpr_strLen(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) > int64(1)) && bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "-")) {
-									var ex_330 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-									for _, ex_331 := range ex_190.Node.Options {
-										ex_330 = func() OptionSpec { if ((ex_330.Flags == "") && ((ex_331.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_331.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_331 }; return ex_330 }()
-									}
-									ex_332 = (ex_330.Flags != "")
-								}
-								var ex_886 Scan
-								if ex_332 {
-									var ex_333 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-									for _, ex_334 := range ex_190.Node.Options {
-										ex_333 = func() OptionSpec { if ((ex_333.Flags == "") && ((ex_334.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_334.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_334 }; return ex_333 }()
-									}
-									var ex_512 Scan
-									if (ex_333.Kind == "value") {
-										var ex_335 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-										for _, ex_336 := range ex_192.Queue {
-											ex_337, err_338 := bcExpr_addI64(ex_335.Seen, int64(1))
-											if err_338 != nil {
-												return Invocation{}, err_338
-											}
-											ex_335 = Dropped{Items: func() []string { if (ex_335.Seen >= int64(1)) { return bcExpr_arrConcat(ex_335.Items, []string{ex_336}) }; return ex_335.Items }(), Seen: ex_337}
-										}
-										ex_339, err_340 := bcExpr_lenArr(ex_335.Items)
-										if err_340 != nil {
-											return Invocation{}, err_340
-										}
-										var ex_467 Scan
-										if (ex_339 == int64(0)) {
-											var ex_341 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-											for _, ex_342 := range ex_190.Node.Options {
-												ex_341 = func() OptionSpec { if ((ex_341.Flags == "") && ((ex_342.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_342.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_342 }; return ex_341 }()
-											}
-											var ex_343 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-											for _, ex_344 := range ex_192.Queue {
-												ex_345, err_346 := bcExpr_addI64(ex_343.Seen, int64(1))
-												if err_346 != nil {
-													return Invocation{}, err_346
-												}
-												ex_343 = Dropped{Items: func() []string { if (ex_343.Seen >= int64(1)) { return bcExpr_arrConcat(ex_343.Items, []string{ex_344}) }; return ex_343.Items }(), Seen: ex_345}
-											}
-											ex_467 = Scan{Given: ex_192.Given, Halt: Halt{Code: "commander.optionMissingArgument", Kind: "usageError", Message: ("error: option '" + ex_341.Flags + "' argument missing")}, Operands: ex_192.Operands, Queue: ex_343.Items, Stop: ex_192.Stop, ToUnknown: ex_192.ToUnknown, Unknown: ex_192.Unknown, Values: ex_192.Values, Variadic: ""}
-										} else {
-											var ex_347 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-											for _, ex_348 := range ex_190.Node.Options {
-												ex_347 = func() OptionSpec { if ((ex_347.Flags == "") && ((ex_348.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_348.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_348 }; return ex_347 }()
-											}
-											var ex_466 Scan
-											if ex_347.Version {
-												var ex_357 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-												var ex_353 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-												for _, ex_354 := range ex_192.Queue {
-													ex_355, err_356 := bcExpr_addI64(ex_353.Seen, int64(1))
-													if err_356 != nil {
-														return Invocation{}, err_356
-													}
-													ex_353 = Dropped{Items: func() []string { if (ex_353.Seen >= int64(1)) { return bcExpr_arrConcat(ex_353.Items, []string{ex_354}) }; return ex_353.Items }(), Seen: ex_355}
-												}
-												for _, ex_358 := range ex_353.Items {
-													ex_359, err_360 := bcExpr_addI64(ex_357.Seen, int64(1))
-													if err_360 != nil {
-														return Invocation{}, err_360
-													}
-													ex_357 = Dropped{Items: func() []string { if (ex_357.Seen >= int64(1)) { return bcExpr_arrConcat(ex_357.Items, []string{ex_358}) }; return ex_357.Items }(), Seen: ex_359}
-												}
-												var ex_361 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_362 := range ex_190.Node.Options {
-													ex_361 = func() OptionSpec { if ((ex_361.Flags == "") && ((ex_362.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_362.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_362 }; return ex_361 }()
-												}
-												var ex_365 string
-												if ex_361.Variadic {
-													var ex_363 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_364 := range ex_190.Node.Options {
-														ex_363 = func() OptionSpec { if ((ex_363.Flags == "") && ((ex_364.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_364.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_364 }; return ex_363 }()
-													}
-													ex_365 = ex_363.Flags
-												} else {
-													ex_365 = ""
-												}
-												ex_466 = Scan{Given: ex_192.Given, Halt: Halt{Code: "", Kind: "version", Message: ""}, Operands: ex_192.Operands, Queue: ex_357.Items, Stop: ex_192.Stop, ToUnknown: ex_192.ToUnknown, Unknown: ex_192.Unknown, Values: ex_192.Values, Variadic: ex_365}
-											} else {
-												var ex_366 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_367 := range ex_190.Node.Options {
-													ex_366 = func() OptionSpec { if ((ex_366.Flags == "") && ((ex_367.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_367.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_367 }; return ex_366 }()
-												}
-												var ex_370 []string
-												if bcExpr_includes(ex_192.Given, ex_366.Key) {
-													ex_370 = ex_192.Given
-												} else {
-													var ex_368 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_369 := range ex_190.Node.Options {
-														ex_368 = func() OptionSpec { if ((ex_368.Flags == "") && ((ex_369.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_369.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_369 }; return ex_368 }()
-													}
-													ex_370 = bcExpr_arrConcat(ex_192.Given, []string{ex_368.Key})
-												}
-												var ex_379 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-												var ex_375 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-												for _, ex_376 := range ex_192.Queue {
-													ex_377, err_378 := bcExpr_addI64(ex_375.Seen, int64(1))
-													if err_378 != nil {
-														return Invocation{}, err_378
-													}
-													ex_375 = Dropped{Items: func() []string { if (ex_375.Seen >= int64(1)) { return bcExpr_arrConcat(ex_375.Items, []string{ex_376}) }; return ex_375.Items }(), Seen: ex_377}
-												}
-												for _, ex_380 := range ex_375.Items {
-													ex_381, err_382 := bcExpr_addI64(ex_379.Seen, int64(1))
-													if err_382 != nil {
-														return Invocation{}, err_382
-													}
-													ex_379 = Dropped{Items: func() []string { if (ex_379.Seen >= int64(1)) { return bcExpr_arrConcat(ex_379.Items, []string{ex_380}) }; return ex_379.Items }(), Seen: ex_381}
-												}
-												var ex_383 bool = false
-												for _, ex_384 := range ex_192.Values {
-													var ex_385 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_386 := range ex_190.Node.Options {
-														ex_385 = func() OptionSpec { if ((ex_385.Flags == "") && ((ex_386.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_386.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_386 }; return ex_385 }()
-													}
-													ex_383 = ((ex_384.Key == ex_385.Key) || ex_383)
-												}
-												var ex_460 []Entry
-												if ex_383 {
-													var ex_387 []Entry = []Entry{}
-													for _, ex_388 := range ex_192.Values {
-														var ex_389 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-														for _, ex_390 := range ex_190.Node.Options {
-															ex_389 = func() OptionSpec { if ((ex_389.Flags == "") && ((ex_390.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_390.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_390 }; return ex_389 }()
-														}
-														var ex_425 Entry
-														if (ex_388.Key == ex_389.Key) {
-															var ex_391 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_392 := range ex_190.Node.Options {
-																ex_391 = func() OptionSpec { if ((ex_391.Flags == "") && ((ex_392.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_392.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_392 }; return ex_391 }()
-															}
-															var ex_393 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_394 := range ex_190.Node.Options {
-																ex_393 = func() OptionSpec { if ((ex_393.Flags == "") && ((ex_394.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_394.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_394 }; return ex_393 }()
-															}
-															var ex_395 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_396 := range ex_190.Node.Options {
-																ex_395 = func() OptionSpec { if ((ex_395.Flags == "") && ((ex_396.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_396.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_396 }; return ex_395 }()
-															}
-															var ex_417 []string
-															if ex_395.Variadic {
-																var ex_397 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																for _, ex_398 := range ex_190.Node.Options {
-																	ex_397 = func() OptionSpec { if ((ex_397.Flags == "") && ((ex_398.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_398.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_398 }; return ex_397 }()
-																}
-																var ex_403 bool = false
-																if bcExpr_includes(ex_192.Given, ex_397.Key) {
-																	var ex_399 bool = false
-																	for _, ex_400 := range ex_192.Values {
-																		var ex_401 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																		for _, ex_402 := range ex_190.Node.Options {
-																			ex_401 = func() OptionSpec { if ((ex_401.Flags == "") && ((ex_402.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_402.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_402 }; return ex_401 }()
-																		}
-																		ex_399 = (((ex_400.Key == ex_401.Key) && (ex_400.Kind == "strings")) || ex_399)
-																	}
-																	ex_403 = ex_399
-																}
-																var ex_416 []string
-																if ex_403 {
-																	var ex_404 []string = []string{}
-																	for _, ex_405 := range ex_192.Values {
-																		var ex_406 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																		for _, ex_407 := range ex_190.Node.Options {
-																			ex_406 = func() OptionSpec { if ((ex_406.Flags == "") && ((ex_407.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_407.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_407 }; return ex_406 }()
-																		}
-																		ex_404 = func() []string { if ((ex_405.Key == ex_406.Key) && (ex_405.Kind == "strings")) { return ex_405.Strings }; return ex_404 }()
-																	}
-																	var ex_408 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-																	for _, ex_409 := range ex_192.Queue {
-																		ex_410, err_411 := bcExpr_addI64(ex_408.Seen, int64(1))
-																		if err_411 != nil {
-																			return Invocation{}, err_411
-																		}
-																		ex_408 = Dropped{Items: func() []string { if (ex_408.Seen >= int64(1)) { return bcExpr_arrConcat(ex_408.Items, []string{ex_409}) }; return ex_408.Items }(), Seen: ex_410}
-																	}
-																	ex_416 = bcExpr_arrConcat(ex_404, []string{func() string { if v := bcExpr_atArr(ex_408.Items, int64(0)); v != nil { return *v }; return "" }()})
-																} else {
-																	var ex_412 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-																	for _, ex_413 := range ex_192.Queue {
-																		ex_414, err_415 := bcExpr_addI64(ex_412.Seen, int64(1))
-																		if err_415 != nil {
-																			return Invocation{}, err_415
-																		}
-																		ex_412 = Dropped{Items: func() []string { if (ex_412.Seen >= int64(1)) { return bcExpr_arrConcat(ex_412.Items, []string{ex_413}) }; return ex_412.Items }(), Seen: ex_414}
-																	}
-																	ex_416 = []string{func() string { if v := bcExpr_atArr(ex_412.Items, int64(0)); v != nil { return *v }; return "" }()}
-																}
-																ex_417 = ex_416
-															} else {
-																ex_417 = []string{}
-															}
-															var ex_418 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_419 := range ex_190.Node.Options {
-																ex_418 = func() OptionSpec { if ((ex_418.Flags == "") && ((ex_419.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_419.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_419 }; return ex_418 }()
-															}
-															var ex_424 string
-															if ex_418.Variadic {
-																ex_424 = ""
-															} else {
-																var ex_420 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-																for _, ex_421 := range ex_192.Queue {
-																	ex_422, err_423 := bcExpr_addI64(ex_420.Seen, int64(1))
-																	if err_423 != nil {
-																		return Invocation{}, err_423
-																	}
-																	ex_420 = Dropped{Items: func() []string { if (ex_420.Seen >= int64(1)) { return bcExpr_arrConcat(ex_420.Items, []string{ex_421}) }; return ex_420.Items }(), Seen: ex_422}
-																}
-																ex_424 = func() string { if v := bcExpr_atArr(ex_420.Items, int64(0)); v != nil { return *v }; return "" }()
-															}
-															ex_425 = Entry{Bool: false, Key: ex_391.Key, Kind: func() string { if ex_393.Variadic { return "strings" }; return "string" }(), Strings: ex_417, Text: ex_424}
-														} else {
-															ex_425 = ex_388
-														}
-														ex_387 = append(ex_387, ex_425)
-													}
-													ex_460 = ex_387
-												} else {
-													var ex_426 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_427 := range ex_190.Node.Options {
-														ex_426 = func() OptionSpec { if ((ex_426.Flags == "") && ((ex_427.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_427.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_427 }; return ex_426 }()
-													}
-													var ex_428 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_429 := range ex_190.Node.Options {
-														ex_428 = func() OptionSpec { if ((ex_428.Flags == "") && ((ex_429.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_429.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_429 }; return ex_428 }()
-													}
-													var ex_430 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_431 := range ex_190.Node.Options {
-														ex_430 = func() OptionSpec { if ((ex_430.Flags == "") && ((ex_431.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_431.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_431 }; return ex_430 }()
-													}
-													var ex_452 []string
-													if ex_430.Variadic {
-														var ex_432 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-														for _, ex_433 := range ex_190.Node.Options {
-															ex_432 = func() OptionSpec { if ((ex_432.Flags == "") && ((ex_433.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_433.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_433 }; return ex_432 }()
-														}
-														var ex_438 bool = false
-														if bcExpr_includes(ex_192.Given, ex_432.Key) {
-															var ex_434 bool = false
-															for _, ex_435 := range ex_192.Values {
-																var ex_436 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																for _, ex_437 := range ex_190.Node.Options {
-																	ex_436 = func() OptionSpec { if ((ex_436.Flags == "") && ((ex_437.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_437.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_437 }; return ex_436 }()
-																}
-																ex_434 = (((ex_435.Key == ex_436.Key) && (ex_435.Kind == "strings")) || ex_434)
-															}
-															ex_438 = ex_434
-														}
-														var ex_451 []string
-														if ex_438 {
-															var ex_439 []string = []string{}
-															for _, ex_440 := range ex_192.Values {
-																var ex_441 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																for _, ex_442 := range ex_190.Node.Options {
-																	ex_441 = func() OptionSpec { if ((ex_441.Flags == "") && ((ex_442.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_442.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_442 }; return ex_441 }()
-																}
-																ex_439 = func() []string { if ((ex_440.Key == ex_441.Key) && (ex_440.Kind == "strings")) { return ex_440.Strings }; return ex_439 }()
-															}
-															var ex_443 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-															for _, ex_444 := range ex_192.Queue {
-																ex_445, err_446 := bcExpr_addI64(ex_443.Seen, int64(1))
-																if err_446 != nil {
-																	return Invocation{}, err_446
-																}
-																ex_443 = Dropped{Items: func() []string { if (ex_443.Seen >= int64(1)) { return bcExpr_arrConcat(ex_443.Items, []string{ex_444}) }; return ex_443.Items }(), Seen: ex_445}
-															}
-															ex_451 = bcExpr_arrConcat(ex_439, []string{func() string { if v := bcExpr_atArr(ex_443.Items, int64(0)); v != nil { return *v }; return "" }()})
-														} else {
-															var ex_447 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-															for _, ex_448 := range ex_192.Queue {
-																ex_449, err_450 := bcExpr_addI64(ex_447.Seen, int64(1))
-																if err_450 != nil {
-																	return Invocation{}, err_450
-																}
-																ex_447 = Dropped{Items: func() []string { if (ex_447.Seen >= int64(1)) { return bcExpr_arrConcat(ex_447.Items, []string{ex_448}) }; return ex_447.Items }(), Seen: ex_449}
-															}
-															ex_451 = []string{func() string { if v := bcExpr_atArr(ex_447.Items, int64(0)); v != nil { return *v }; return "" }()}
-														}
-														ex_452 = ex_451
-													} else {
-														ex_452 = []string{}
-													}
-													var ex_453 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_454 := range ex_190.Node.Options {
-														ex_453 = func() OptionSpec { if ((ex_453.Flags == "") && ((ex_454.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_454.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_454 }; return ex_453 }()
-													}
-													var ex_459 string
-													if ex_453.Variadic {
-														ex_459 = ""
-													} else {
-														var ex_455 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-														for _, ex_456 := range ex_192.Queue {
-															ex_457, err_458 := bcExpr_addI64(ex_455.Seen, int64(1))
-															if err_458 != nil {
-																return Invocation{}, err_458
-															}
-															ex_455 = Dropped{Items: func() []string { if (ex_455.Seen >= int64(1)) { return bcExpr_arrConcat(ex_455.Items, []string{ex_456}) }; return ex_455.Items }(), Seen: ex_457}
-														}
-														ex_459 = func() string { if v := bcExpr_atArr(ex_455.Items, int64(0)); v != nil { return *v }; return "" }()
-													}
-													ex_460 = bcExpr_arrConcat(ex_192.Values, []Entry{Entry{Bool: false, Key: ex_426.Key, Kind: func() string { if ex_428.Variadic { return "strings" }; return "string" }(), Strings: ex_452, Text: ex_459}})
-												}
-												var ex_461 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_462 := range ex_190.Node.Options {
-													ex_461 = func() OptionSpec { if ((ex_461.Flags == "") && ((ex_462.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_462.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_462 }; return ex_461 }()
-												}
-												var ex_465 string
-												if ex_461.Variadic {
-													var ex_463 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_464 := range ex_190.Node.Options {
-														ex_463 = func() OptionSpec { if ((ex_463.Flags == "") && ((ex_464.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_464.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_464 }; return ex_463 }()
-													}
-													ex_465 = ex_463.Flags
-												} else {
-													ex_465 = ""
-												}
-												ex_466 = Scan{Given: ex_370, Halt: ex_192.Halt, Operands: ex_192.Operands, Queue: ex_379.Items, Stop: ex_192.Stop, ToUnknown: ex_192.ToUnknown, Unknown: ex_192.Unknown, Values: ex_460, Variadic: ex_465}
-											}
-											ex_467 = ex_466
-										}
-										ex_512 = ex_467
-									} else {
-										var ex_468 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-										for _, ex_469 := range ex_190.Node.Options {
-											ex_468 = func() OptionSpec { if ((ex_468.Flags == "") && ((ex_469.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_469.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_469 }; return ex_468 }()
-										}
-										var ex_511 Scan
-										if ex_468.Version {
-											var ex_470 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-											for _, ex_471 := range ex_192.Queue {
-												ex_472, err_473 := bcExpr_addI64(ex_470.Seen, int64(1))
-												if err_473 != nil {
-													return Invocation{}, err_473
-												}
-												ex_470 = Dropped{Items: func() []string { if (ex_470.Seen >= int64(1)) { return bcExpr_arrConcat(ex_470.Items, []string{ex_471}) }; return ex_470.Items }(), Seen: ex_472}
-											}
-											var ex_474 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-											for _, ex_475 := range ex_190.Node.Options {
-												ex_474 = func() OptionSpec { if ((ex_474.Flags == "") && ((ex_475.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_475.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_475 }; return ex_474 }()
-											}
-											var ex_478 string
-											if ex_474.Variadic {
-												var ex_476 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_477 := range ex_190.Node.Options {
-													ex_476 = func() OptionSpec { if ((ex_476.Flags == "") && ((ex_477.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_477.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_477 }; return ex_476 }()
-												}
-												ex_478 = ex_476.Flags
-											} else {
-												ex_478 = ""
-											}
-											ex_511 = Scan{Given: ex_192.Given, Halt: Halt{Code: "", Kind: "version", Message: ""}, Operands: ex_192.Operands, Queue: ex_470.Items, Stop: ex_192.Stop, ToUnknown: ex_192.ToUnknown, Unknown: ex_192.Unknown, Values: ex_192.Values, Variadic: ex_478}
-										} else {
-											var ex_479 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-											for _, ex_480 := range ex_190.Node.Options {
-												ex_479 = func() OptionSpec { if ((ex_479.Flags == "") && ((ex_480.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_480.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_480 }; return ex_479 }()
-											}
-											var ex_483 []string
-											if bcExpr_includes(ex_192.Given, ex_479.Key) {
-												ex_483 = ex_192.Given
-											} else {
-												var ex_481 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_482 := range ex_190.Node.Options {
-													ex_481 = func() OptionSpec { if ((ex_481.Flags == "") && ((ex_482.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_482.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_482 }; return ex_481 }()
-												}
-												ex_483 = bcExpr_arrConcat(ex_192.Given, []string{ex_481.Key})
-											}
-											var ex_484 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-											for _, ex_485 := range ex_192.Queue {
-												ex_486, err_487 := bcExpr_addI64(ex_484.Seen, int64(1))
-												if err_487 != nil {
-													return Invocation{}, err_487
-												}
-												ex_484 = Dropped{Items: func() []string { if (ex_484.Seen >= int64(1)) { return bcExpr_arrConcat(ex_484.Items, []string{ex_485}) }; return ex_484.Items }(), Seen: ex_486}
-											}
-											var ex_488 bool = false
-											for _, ex_489 := range ex_192.Values {
-												var ex_490 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_491 := range ex_190.Node.Options {
-													ex_490 = func() OptionSpec { if ((ex_490.Flags == "") && ((ex_491.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_491.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_491 }; return ex_490 }()
-												}
-												ex_488 = ((ex_489.Key == ex_490.Key) || ex_488)
-											}
-											var ex_505 []Entry
-											if ex_488 {
-												var ex_492 []Entry = []Entry{}
-												for _, ex_493 := range ex_192.Values {
-													var ex_494 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_495 := range ex_190.Node.Options {
-														ex_494 = func() OptionSpec { if ((ex_494.Flags == "") && ((ex_495.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_495.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_495 }; return ex_494 }()
-													}
-													var ex_500 Entry
-													if (ex_493.Key == ex_494.Key) {
-														var ex_496 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-														for _, ex_497 := range ex_190.Node.Options {
-															ex_496 = func() OptionSpec { if ((ex_496.Flags == "") && ((ex_497.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_497.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_497 }; return ex_496 }()
-														}
-														var ex_498 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-														for _, ex_499 := range ex_190.Node.Options {
-															ex_498 = func() OptionSpec { if ((ex_498.Flags == "") && ((ex_499.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_499.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_499 }; return ex_498 }()
-														}
-														ex_500 = Entry{Bool: (ex_496.Kind != "negate"), Key: ex_498.Key, Kind: "bool", Strings: []string{}, Text: ""}
-													} else {
-														ex_500 = ex_493
-													}
-													ex_492 = append(ex_492, ex_500)
-												}
-												ex_505 = ex_492
-											} else {
-												var ex_501 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_502 := range ex_190.Node.Options {
-													ex_501 = func() OptionSpec { if ((ex_501.Flags == "") && ((ex_502.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_502.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_502 }; return ex_501 }()
-												}
-												var ex_503 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_504 := range ex_190.Node.Options {
-													ex_503 = func() OptionSpec { if ((ex_503.Flags == "") && ((ex_504.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_504.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_504 }; return ex_503 }()
-												}
-												ex_505 = bcExpr_arrConcat(ex_192.Values, []Entry{Entry{Bool: (ex_501.Kind != "negate"), Key: ex_503.Key, Kind: "bool", Strings: []string{}, Text: ""}})
-											}
-											var ex_506 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-											for _, ex_507 := range ex_190.Node.Options {
-												ex_506 = func() OptionSpec { if ((ex_506.Flags == "") && ((ex_507.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_507.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_507 }; return ex_506 }()
-											}
-											var ex_510 string
-											if ex_506.Variadic {
-												var ex_508 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_509 := range ex_190.Node.Options {
-													ex_508 = func() OptionSpec { if ((ex_508.Flags == "") && ((ex_509.Short == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) || (ex_509.Long == func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()))) { return ex_509 }; return ex_508 }()
-												}
-												ex_510 = ex_508.Flags
-											} else {
-												ex_510 = ""
-											}
-											ex_511 = Scan{Given: ex_483, Halt: ex_192.Halt, Operands: ex_192.Operands, Queue: ex_484.Items, Stop: ex_192.Stop, ToUnknown: ex_192.ToUnknown, Unknown: ex_192.Unknown, Values: ex_505, Variadic: ex_510}
-										}
-										ex_512 = ex_511
-									}
-									ex_886 = ex_512
-								} else {
-									var ex_515 bool = false
-									if (((bcExpr_strLen(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) > int64(2)) && bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "-")) && (!bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "--"))) {
-										var ex_513 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-										for _, ex_514 := range ex_190.Node.Options {
-											ex_513 = func() OptionSpec { if ((ex_513.Flags == "") && ((ex_514.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_514.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_514 }; return ex_513 }()
-										}
-										ex_515 = (ex_513.Flags != "")
-									}
-									var ex_885 Scan
-									if ex_515 {
-										var ex_516 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-										for _, ex_517 := range ex_190.Node.Options {
-											ex_516 = func() OptionSpec { if ((ex_516.Flags == "") && ((ex_517.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_517.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_517 }; return ex_516 }()
-										}
-										var ex_620 Scan
-										if (ex_516.Kind == "value") {
-											var ex_518 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-											for _, ex_519 := range ex_190.Node.Options {
-												ex_518 = func() OptionSpec { if ((ex_518.Flags == "") && ((ex_519.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_519.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_519 }; return ex_518 }()
-											}
-											var ex_585 Scan
-											if ex_518.Version {
-												var ex_520 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-												for _, ex_521 := range ex_192.Queue {
-													ex_522, err_523 := bcExpr_addI64(ex_520.Seen, int64(1))
-													if err_523 != nil {
-														return Invocation{}, err_523
-													}
-													ex_520 = Dropped{Items: func() []string { if (ex_520.Seen >= int64(1)) { return bcExpr_arrConcat(ex_520.Items, []string{ex_521}) }; return ex_520.Items }(), Seen: ex_522}
-												}
-												ex_585 = Scan{Given: ex_192.Given, Halt: Halt{Code: "", Kind: "version", Message: ""}, Operands: ex_192.Operands, Queue: ex_520.Items, Stop: ex_192.Stop, ToUnknown: ex_192.ToUnknown, Unknown: ex_192.Unknown, Values: ex_192.Values, Variadic: ""}
-											} else {
-												var ex_524 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_525 := range ex_190.Node.Options {
-													ex_524 = func() OptionSpec { if ((ex_524.Flags == "") && ((ex_525.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_525.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_525 }; return ex_524 }()
-												}
-												var ex_528 []string
-												if bcExpr_includes(ex_192.Given, ex_524.Key) {
-													ex_528 = ex_192.Given
-												} else {
-													var ex_526 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_527 := range ex_190.Node.Options {
-														ex_526 = func() OptionSpec { if ((ex_526.Flags == "") && ((ex_527.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_527.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_527 }; return ex_526 }()
-													}
-													ex_528 = bcExpr_arrConcat(ex_192.Given, []string{ex_526.Key})
-												}
-												var ex_529 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-												for _, ex_530 := range ex_192.Queue {
-													ex_531, err_532 := bcExpr_addI64(ex_529.Seen, int64(1))
-													if err_532 != nil {
-														return Invocation{}, err_532
-													}
-													ex_529 = Dropped{Items: func() []string { if (ex_529.Seen >= int64(1)) { return bcExpr_arrConcat(ex_529.Items, []string{ex_530}) }; return ex_529.Items }(), Seen: ex_531}
-												}
-												var ex_533 bool = false
-												for _, ex_534 := range ex_192.Values {
-													var ex_535 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_536 := range ex_190.Node.Options {
-														ex_535 = func() OptionSpec { if ((ex_535.Flags == "") && ((ex_536.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_536.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_536 }; return ex_535 }()
-													}
-													ex_533 = ((ex_534.Key == ex_535.Key) || ex_533)
-												}
-												var ex_584 []Entry
-												if ex_533 {
-													var ex_537 []Entry = []Entry{}
-													for _, ex_538 := range ex_192.Values {
-														var ex_539 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-														for _, ex_540 := range ex_190.Node.Options {
-															ex_539 = func() OptionSpec { if ((ex_539.Flags == "") && ((ex_540.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_540.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_540 }; return ex_539 }()
-														}
-														var ex_562 Entry
-														if (ex_538.Key == ex_539.Key) {
-															var ex_541 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_542 := range ex_190.Node.Options {
-																ex_541 = func() OptionSpec { if ((ex_541.Flags == "") && ((ex_542.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_542.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_542 }; return ex_541 }()
-															}
-															var ex_543 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_544 := range ex_190.Node.Options {
-																ex_543 = func() OptionSpec { if ((ex_543.Flags == "") && ((ex_544.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_544.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_544 }; return ex_543 }()
-															}
-															var ex_545 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_546 := range ex_190.Node.Options {
-																ex_545 = func() OptionSpec { if ((ex_545.Flags == "") && ((ex_546.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_546.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_546 }; return ex_545 }()
-															}
-															var ex_559 []string
-															if ex_545.Variadic {
-																var ex_547 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																for _, ex_548 := range ex_190.Node.Options {
-																	ex_547 = func() OptionSpec { if ((ex_547.Flags == "") && ((ex_548.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_548.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_548 }; return ex_547 }()
-																}
-																var ex_553 bool = false
-																if bcExpr_includes(ex_192.Given, ex_547.Key) {
-																	var ex_549 bool = false
-																	for _, ex_550 := range ex_192.Values {
-																		var ex_551 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																		for _, ex_552 := range ex_190.Node.Options {
-																			ex_551 = func() OptionSpec { if ((ex_551.Flags == "") && ((ex_552.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_552.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_552 }; return ex_551 }()
-																		}
-																		ex_549 = (((ex_550.Key == ex_551.Key) && (ex_550.Kind == "strings")) || ex_549)
-																	}
-																	ex_553 = ex_549
-																}
-																var ex_558 []string
-																if ex_553 {
-																	var ex_554 []string = []string{}
-																	for _, ex_555 := range ex_192.Values {
-																		var ex_556 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																		for _, ex_557 := range ex_190.Node.Options {
-																			ex_556 = func() OptionSpec { if ((ex_556.Flags == "") && ((ex_557.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_557.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_557 }; return ex_556 }()
-																		}
-																		ex_554 = func() []string { if ((ex_555.Key == ex_556.Key) && (ex_555.Kind == "strings")) { return ex_555.Strings }; return ex_554 }()
-																	}
-																	ex_558 = bcExpr_arrConcat(ex_554, []string{bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(2))})
-																} else {
-																	ex_558 = []string{bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(2))}
-																}
-																ex_559 = ex_558
-															} else {
-																ex_559 = []string{}
-															}
-															var ex_560 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_561 := range ex_190.Node.Options {
-																ex_560 = func() OptionSpec { if ((ex_560.Flags == "") && ((ex_561.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_561.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_561 }; return ex_560 }()
-															}
-															ex_562 = Entry{Bool: false, Key: ex_541.Key, Kind: func() string { if ex_543.Variadic { return "strings" }; return "string" }(), Strings: ex_559, Text: func() string { if ex_560.Variadic { return "" }; return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }()}
-														} else {
-															ex_562 = ex_538
-														}
-														ex_537 = append(ex_537, ex_562)
-													}
-													ex_584 = ex_537
-												} else {
-													var ex_563 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_564 := range ex_190.Node.Options {
-														ex_563 = func() OptionSpec { if ((ex_563.Flags == "") && ((ex_564.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_564.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_564 }; return ex_563 }()
-													}
-													var ex_565 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_566 := range ex_190.Node.Options {
-														ex_565 = func() OptionSpec { if ((ex_565.Flags == "") && ((ex_566.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_566.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_566 }; return ex_565 }()
-													}
-													var ex_567 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_568 := range ex_190.Node.Options {
-														ex_567 = func() OptionSpec { if ((ex_567.Flags == "") && ((ex_568.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_568.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_568 }; return ex_567 }()
-													}
-													var ex_581 []string
-													if ex_567.Variadic {
-														var ex_569 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-														for _, ex_570 := range ex_190.Node.Options {
-															ex_569 = func() OptionSpec { if ((ex_569.Flags == "") && ((ex_570.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_570.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_570 }; return ex_569 }()
-														}
-														var ex_575 bool = false
-														if bcExpr_includes(ex_192.Given, ex_569.Key) {
-															var ex_571 bool = false
-															for _, ex_572 := range ex_192.Values {
-																var ex_573 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																for _, ex_574 := range ex_190.Node.Options {
-																	ex_573 = func() OptionSpec { if ((ex_573.Flags == "") && ((ex_574.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_574.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_574 }; return ex_573 }()
-																}
-																ex_571 = (((ex_572.Key == ex_573.Key) && (ex_572.Kind == "strings")) || ex_571)
-															}
-															ex_575 = ex_571
-														}
-														var ex_580 []string
-														if ex_575 {
-															var ex_576 []string = []string{}
-															for _, ex_577 := range ex_192.Values {
-																var ex_578 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																for _, ex_579 := range ex_190.Node.Options {
-																	ex_578 = func() OptionSpec { if ((ex_578.Flags == "") && ((ex_579.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_579.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_579 }; return ex_578 }()
-																}
-																ex_576 = func() []string { if ((ex_577.Key == ex_578.Key) && (ex_577.Kind == "strings")) { return ex_577.Strings }; return ex_576 }()
-															}
-															ex_580 = bcExpr_arrConcat(ex_576, []string{bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(2))})
-														} else {
-															ex_580 = []string{bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(2))}
-														}
-														ex_581 = ex_580
-													} else {
-														ex_581 = []string{}
-													}
-													var ex_582 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_583 := range ex_190.Node.Options {
-														ex_582 = func() OptionSpec { if ((ex_582.Flags == "") && ((ex_583.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_583.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_583 }; return ex_582 }()
-													}
-													ex_584 = bcExpr_arrConcat(ex_192.Values, []Entry{Entry{Bool: false, Key: ex_563.Key, Kind: func() string { if ex_565.Variadic { return "strings" }; return "string" }(), Strings: ex_581, Text: func() string { if ex_582.Variadic { return "" }; return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }()}})
-												}
-												ex_585 = Scan{Given: ex_528, Halt: ex_192.Halt, Operands: ex_192.Operands, Queue: ex_529.Items, Stop: ex_192.Stop, ToUnknown: ex_192.ToUnknown, Unknown: ex_192.Unknown, Values: ex_584, Variadic: ""}
-											}
-											ex_620 = ex_585
-										} else {
-											var ex_586 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-											for _, ex_587 := range ex_190.Node.Options {
-												ex_586 = func() OptionSpec { if ((ex_586.Flags == "") && ((ex_587.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_587.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_587 }; return ex_586 }()
-											}
-											var ex_619 Scan
-											if ex_586.Version {
-												var ex_588 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-												for _, ex_589 := range ex_192.Queue {
-													ex_590, err_591 := bcExpr_addI64(ex_588.Seen, int64(1))
-													if err_591 != nil {
-														return Invocation{}, err_591
-													}
-													ex_588 = Dropped{Items: func() []string { if (ex_588.Seen >= int64(1)) { return bcExpr_arrConcat(ex_588.Items, []string{ex_589}) }; return ex_588.Items }(), Seen: ex_590}
-												}
-												ex_619 = Scan{Given: ex_192.Given, Halt: Halt{Code: "", Kind: "version", Message: ""}, Operands: ex_192.Operands, Queue: bcExpr_arrConcat([]string{("-" + bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(2)))}, ex_588.Items), Stop: ex_192.Stop, ToUnknown: ex_192.ToUnknown, Unknown: ex_192.Unknown, Values: ex_192.Values, Variadic: ""}
-											} else {
-												var ex_592 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_593 := range ex_190.Node.Options {
-													ex_592 = func() OptionSpec { if ((ex_592.Flags == "") && ((ex_593.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_593.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_593 }; return ex_592 }()
-												}
-												var ex_596 []string
-												if bcExpr_includes(ex_192.Given, ex_592.Key) {
-													ex_596 = ex_192.Given
-												} else {
-													var ex_594 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_595 := range ex_190.Node.Options {
-														ex_594 = func() OptionSpec { if ((ex_594.Flags == "") && ((ex_595.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_595.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_595 }; return ex_594 }()
-													}
-													ex_596 = bcExpr_arrConcat(ex_192.Given, []string{ex_594.Key})
-												}
-												var ex_597 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-												for _, ex_598 := range ex_192.Queue {
-													ex_599, err_600 := bcExpr_addI64(ex_597.Seen, int64(1))
-													if err_600 != nil {
-														return Invocation{}, err_600
-													}
-													ex_597 = Dropped{Items: func() []string { if (ex_597.Seen >= int64(1)) { return bcExpr_arrConcat(ex_597.Items, []string{ex_598}) }; return ex_597.Items }(), Seen: ex_599}
-												}
-												var ex_601 bool = false
-												for _, ex_602 := range ex_192.Values {
-													var ex_603 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_604 := range ex_190.Node.Options {
-														ex_603 = func() OptionSpec { if ((ex_603.Flags == "") && ((ex_604.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_604.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_604 }; return ex_603 }()
-													}
-													ex_601 = ((ex_602.Key == ex_603.Key) || ex_601)
-												}
-												var ex_618 []Entry
-												if ex_601 {
-													var ex_605 []Entry = []Entry{}
-													for _, ex_606 := range ex_192.Values {
-														var ex_607 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-														for _, ex_608 := range ex_190.Node.Options {
-															ex_607 = func() OptionSpec { if ((ex_607.Flags == "") && ((ex_608.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_608.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_608 }; return ex_607 }()
-														}
-														var ex_613 Entry
-														if (ex_606.Key == ex_607.Key) {
-															var ex_609 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_610 := range ex_190.Node.Options {
-																ex_609 = func() OptionSpec { if ((ex_609.Flags == "") && ((ex_610.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_610.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_610 }; return ex_609 }()
-															}
-															var ex_611 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_612 := range ex_190.Node.Options {
-																ex_611 = func() OptionSpec { if ((ex_611.Flags == "") && ((ex_612.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_612.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_612 }; return ex_611 }()
-															}
-															ex_613 = Entry{Bool: (ex_609.Kind != "negate"), Key: ex_611.Key, Kind: "bool", Strings: []string{}, Text: ""}
-														} else {
-															ex_613 = ex_606
-														}
-														ex_605 = append(ex_605, ex_613)
-													}
-													ex_618 = ex_605
-												} else {
-													var ex_614 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_615 := range ex_190.Node.Options {
-														ex_614 = func() OptionSpec { if ((ex_614.Flags == "") && ((ex_615.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_615.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_615 }; return ex_614 }()
-													}
-													var ex_616 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_617 := range ex_190.Node.Options {
-														ex_616 = func() OptionSpec { if ((ex_616.Flags == "") && ((ex_617.Short == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))) || (ex_617.Long == ("-" + bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1), int64(2)))))) { return ex_617 }; return ex_616 }()
-													}
-													ex_618 = bcExpr_arrConcat(ex_192.Values, []Entry{Entry{Bool: (ex_614.Kind != "negate"), Key: ex_616.Key, Kind: "bool", Strings: []string{}, Text: ""}})
-												}
-												ex_619 = Scan{Given: ex_596, Halt: ex_192.Halt, Operands: ex_192.Operands, Queue: bcExpr_arrConcat([]string{("-" + bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(2)))}, ex_597.Items), Stop: ex_192.Stop, ToUnknown: ex_192.ToUnknown, Unknown: ex_192.Unknown, Values: ex_618, Variadic: ""}
-											}
-											ex_620 = ex_619
-										}
-										ex_885 = ex_620
-									} else {
-										var ex_623 bool = false
-										if (bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "--") && (bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "=") > int64(2))) {
-											var ex_621 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-											for _, ex_622 := range ex_190.Node.Options {
-												ex_621 = func() OptionSpec { if ((ex_621.Flags == "") && ((ex_622.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_622.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_622 }; return ex_621 }()
-											}
-											ex_623 = (ex_621.Kind == "value")
-										}
-										var ex_884 Scan
-										if ex_623 {
-											var ex_624 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-											for _, ex_625 := range ex_190.Node.Options {
-												ex_624 = func() OptionSpec { if ((ex_624.Flags == "") && ((ex_625.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_625.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_625 }; return ex_624 }()
-											}
-											var ex_705 Scan
-											if ex_624.Version {
-												var ex_626 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-												for _, ex_627 := range ex_192.Queue {
-													ex_628, err_629 := bcExpr_addI64(ex_626.Seen, int64(1))
-													if err_629 != nil {
-														return Invocation{}, err_629
-													}
-													ex_626 = Dropped{Items: func() []string { if (ex_626.Seen >= int64(1)) { return bcExpr_arrConcat(ex_626.Items, []string{ex_627}) }; return ex_626.Items }(), Seen: ex_628}
-												}
-												ex_705 = Scan{Given: ex_192.Given, Halt: Halt{Code: "", Kind: "version", Message: ""}, Operands: ex_192.Operands, Queue: ex_626.Items, Stop: ex_192.Stop, ToUnknown: ex_192.ToUnknown, Unknown: ex_192.Unknown, Values: ex_192.Values, Variadic: ""}
-											} else {
-												var ex_630 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-												for _, ex_631 := range ex_190.Node.Options {
-													ex_630 = func() OptionSpec { if ((ex_630.Flags == "") && ((ex_631.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_631.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_631 }; return ex_630 }()
-												}
-												var ex_634 []string
-												if bcExpr_includes(ex_192.Given, ex_630.Key) {
-													ex_634 = ex_192.Given
-												} else {
-													var ex_632 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_633 := range ex_190.Node.Options {
-														ex_632 = func() OptionSpec { if ((ex_632.Flags == "") && ((ex_633.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_633.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_633 }; return ex_632 }()
-													}
-													ex_634 = bcExpr_arrConcat(ex_192.Given, []string{ex_632.Key})
-												}
-												var ex_635 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-												for _, ex_636 := range ex_192.Queue {
-													ex_637, err_638 := bcExpr_addI64(ex_635.Seen, int64(1))
-													if err_638 != nil {
-														return Invocation{}, err_638
-													}
-													ex_635 = Dropped{Items: func() []string { if (ex_635.Seen >= int64(1)) { return bcExpr_arrConcat(ex_635.Items, []string{ex_636}) }; return ex_635.Items }(), Seen: ex_637}
-												}
-												var ex_639 bool = false
-												for _, ex_640 := range ex_192.Values {
-													var ex_641 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_642 := range ex_190.Node.Options {
-														ex_641 = func() OptionSpec { if ((ex_641.Flags == "") && ((ex_642.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_642.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_642 }; return ex_641 }()
-													}
-													ex_639 = ((ex_640.Key == ex_641.Key) || ex_639)
-												}
-												var ex_704 []Entry
-												if ex_639 {
-													var ex_643 []Entry = []Entry{}
-													for _, ex_644 := range ex_192.Values {
-														var ex_645 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-														for _, ex_646 := range ex_190.Node.Options {
-															ex_645 = func() OptionSpec { if ((ex_645.Flags == "") && ((ex_646.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_646.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_646 }; return ex_645 }()
-														}
-														var ex_675 Entry
-														if (ex_644.Key == ex_645.Key) {
-															var ex_647 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_648 := range ex_190.Node.Options {
-																ex_647 = func() OptionSpec { if ((ex_647.Flags == "") && ((ex_648.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_648.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_648 }; return ex_647 }()
-															}
-															var ex_649 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_650 := range ex_190.Node.Options {
-																ex_649 = func() OptionSpec { if ((ex_649.Flags == "") && ((ex_650.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_650.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_650 }; return ex_649 }()
-															}
-															var ex_651 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_652 := range ex_190.Node.Options {
-																ex_651 = func() OptionSpec { if ((ex_651.Flags == "") && ((ex_652.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_652.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_652 }; return ex_651 }()
-															}
-															var ex_669 []string
-															if ex_651.Variadic {
-																var ex_653 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																for _, ex_654 := range ex_190.Node.Options {
-																	ex_653 = func() OptionSpec { if ((ex_653.Flags == "") && ((ex_654.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_654.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_654 }; return ex_653 }()
-																}
-																var ex_659 bool = false
-																if bcExpr_includes(ex_192.Given, ex_653.Key) {
-																	var ex_655 bool = false
-																	for _, ex_656 := range ex_192.Values {
-																		var ex_657 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																		for _, ex_658 := range ex_190.Node.Options {
-																			ex_657 = func() OptionSpec { if ((ex_657.Flags == "") && ((ex_658.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_658.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_658 }; return ex_657 }()
-																		}
-																		ex_655 = (((ex_656.Key == ex_657.Key) && (ex_656.Kind == "strings")) || ex_655)
-																	}
-																	ex_659 = ex_655
-																}
-																var ex_668 []string
-																if ex_659 {
-																	var ex_660 []string = []string{}
-																	for _, ex_661 := range ex_192.Values {
-																		var ex_662 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																		for _, ex_663 := range ex_190.Node.Options {
-																			ex_662 = func() OptionSpec { if ((ex_662.Flags == "") && ((ex_663.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_663.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_663 }; return ex_662 }()
-																		}
-																		ex_660 = func() []string { if ((ex_661.Key == ex_662.Key) && (ex_661.Kind == "strings")) { return ex_661.Strings }; return ex_660 }()
-																	}
-																	ex_664, err_665 := bcExpr_addI64(bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="), int64(1))
-																	if err_665 != nil {
-																		return Invocation{}, err_665
-																	}
-																	ex_668 = bcExpr_arrConcat(ex_660, []string{bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), ex_664)})
-																} else {
-																	ex_666, err_667 := bcExpr_addI64(bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="), int64(1))
-																	if err_667 != nil {
-																		return Invocation{}, err_667
-																	}
-																	ex_668 = []string{bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), ex_666)}
-																}
-																ex_669 = ex_668
-															} else {
-																ex_669 = []string{}
-															}
-															var ex_670 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-															for _, ex_671 := range ex_190.Node.Options {
-																ex_670 = func() OptionSpec { if ((ex_670.Flags == "") && ((ex_671.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_671.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_671 }; return ex_670 }()
-															}
-															var ex_674 string
-															if ex_670.Variadic {
-																ex_674 = ""
-															} else {
-																ex_672, err_673 := bcExpr_addI64(bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="), int64(1))
-																if err_673 != nil {
-																	return Invocation{}, err_673
-																}
-																ex_674 = bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), ex_672)
-															}
-															ex_675 = Entry{Bool: false, Key: ex_647.Key, Kind: func() string { if ex_649.Variadic { return "strings" }; return "string" }(), Strings: ex_669, Text: ex_674}
-														} else {
-															ex_675 = ex_644
-														}
-														ex_643 = append(ex_643, ex_675)
-													}
-													ex_704 = ex_643
-												} else {
-													var ex_676 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_677 := range ex_190.Node.Options {
-														ex_676 = func() OptionSpec { if ((ex_676.Flags == "") && ((ex_677.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_677.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_677 }; return ex_676 }()
-													}
-													var ex_678 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_679 := range ex_190.Node.Options {
-														ex_678 = func() OptionSpec { if ((ex_678.Flags == "") && ((ex_679.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_679.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_679 }; return ex_678 }()
-													}
-													var ex_680 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_681 := range ex_190.Node.Options {
-														ex_680 = func() OptionSpec { if ((ex_680.Flags == "") && ((ex_681.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_681.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_681 }; return ex_680 }()
-													}
-													var ex_698 []string
-													if ex_680.Variadic {
-														var ex_682 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-														for _, ex_683 := range ex_190.Node.Options {
-															ex_682 = func() OptionSpec { if ((ex_682.Flags == "") && ((ex_683.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_683.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_683 }; return ex_682 }()
-														}
-														var ex_688 bool = false
-														if bcExpr_includes(ex_192.Given, ex_682.Key) {
-															var ex_684 bool = false
-															for _, ex_685 := range ex_192.Values {
-																var ex_686 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																for _, ex_687 := range ex_190.Node.Options {
-																	ex_686 = func() OptionSpec { if ((ex_686.Flags == "") && ((ex_687.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_687.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_687 }; return ex_686 }()
-																}
-																ex_684 = (((ex_685.Key == ex_686.Key) && (ex_685.Kind == "strings")) || ex_684)
-															}
-															ex_688 = ex_684
-														}
-														var ex_697 []string
-														if ex_688 {
-															var ex_689 []string = []string{}
-															for _, ex_690 := range ex_192.Values {
-																var ex_691 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-																for _, ex_692 := range ex_190.Node.Options {
-																	ex_691 = func() OptionSpec { if ((ex_691.Flags == "") && ((ex_692.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_692.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_692 }; return ex_691 }()
-																}
-																ex_689 = func() []string { if ((ex_690.Key == ex_691.Key) && (ex_690.Kind == "strings")) { return ex_690.Strings }; return ex_689 }()
-															}
-															ex_693, err_694 := bcExpr_addI64(bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="), int64(1))
-															if err_694 != nil {
-																return Invocation{}, err_694
-															}
-															ex_697 = bcExpr_arrConcat(ex_689, []string{bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), ex_693)})
-														} else {
-															ex_695, err_696 := bcExpr_addI64(bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="), int64(1))
-															if err_696 != nil {
-																return Invocation{}, err_696
-															}
-															ex_697 = []string{bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), ex_695)}
-														}
-														ex_698 = ex_697
-													} else {
-														ex_698 = []string{}
-													}
-													var ex_699 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
-													for _, ex_700 := range ex_190.Node.Options {
-														ex_699 = func() OptionSpec { if ((ex_699.Flags == "") && ((ex_700.Short == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))) || (ex_700.Long == bcExpr_strSlice(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(0), bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="))))) { return ex_700 }; return ex_699 }()
-													}
-													var ex_703 string
-													if ex_699.Variadic {
-														ex_703 = ""
-													} else {
-														ex_701, err_702 := bcExpr_addI64(bcExpr_indexOf(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "="), int64(1))
-														if err_702 != nil {
-															return Invocation{}, err_702
-														}
-														ex_703 = bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), ex_701)
-													}
-													ex_704 = bcExpr_arrConcat(ex_192.Values, []Entry{Entry{Bool: false, Key: ex_676.Key, Kind: func() string { if ex_678.Variadic { return "strings" }; return "string" }(), Strings: ex_698, Text: ex_703}})
-												}
-												ex_705 = Scan{Given: ex_634, Halt: ex_192.Halt, Operands: ex_192.Operands, Queue: ex_635.Items, Stop: ex_192.Stop, ToUnknown: ex_192.ToUnknown, Unknown: ex_192.Unknown, Values: ex_704, Variadic: ""}
-											}
-											ex_884 = ex_705
-										} else {
-											var ex_763 bool = true
-											if !(ex_192.ToUnknown) {
-												var ex_762 bool = false
-												if ((bcExpr_strLen(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) > int64(1)) && bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "-")) {
-													ex_706, err_707 := bcExpr_lenArr(ex_190.Node.Children)
-													if err_707 != nil {
-														return Invocation{}, err_707
-													}
-													var ex_761 bool = false
-													if (ex_706 == int64(0)) {
-														var ex_760 bool = false
-														if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "-") {
-															var ex_759 bool
-															if (bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e") < int64(0)) {
-																var ex_722 bool
-																if (bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ".") < int64(0)) {
-																	var ex_710 bool = false
-																	if (bcExpr_strLen(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1))) >= int64(1)) {
-																		var ex_708 bool = true
-																		for _, ex_709 := range bcExpr_chars(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1))) {
-																			ex_708 = (ex_708 && (bcExpr_indexOf("0123456789", ex_709) >= int64(0)))
-																		}
-																		ex_710 = ex_708
-																	}
-																	ex_722 = ex_710
-																} else {
-																	var ex_713 bool = false
-																	if (bcExpr_strLen(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."))) >= int64(0)) {
-																		var ex_711 bool = true
-																		for _, ex_712 := range bcExpr_chars(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."))) {
-																			ex_711 = (ex_711 && (bcExpr_indexOf("0123456789", ex_712) >= int64(0)))
-																		}
-																		ex_713 = ex_711
-																	}
-																	var ex_721 bool = false
-																	if ex_713 {
-																		ex_714, err_715 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."), int64(1))
-																		if err_715 != nil {
-																			return Invocation{}, err_715
-																		}
-																		var ex_720 bool = false
-																		if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_714)) >= int64(1)) {
-																			var ex_718 bool = true
-																			ex_716, err_717 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."), int64(1))
-																			if err_717 != nil {
-																				return Invocation{}, err_717
-																			}
-																			for _, ex_719 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_716)) {
-																				ex_718 = (ex_718 && (bcExpr_indexOf("0123456789", ex_719) >= int64(0)))
-																			}
-																			ex_720 = ex_718
-																		}
-																		ex_721 = ex_720
-																	}
-																	ex_722 = ex_721
-																}
-																ex_759 = ex_722
-															} else {
-																var ex_737 bool
-																if (bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), ".") < int64(0)) {
-																	var ex_725 bool = false
-																	if (bcExpr_strLen(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"))) >= int64(1)) {
-																		var ex_723 bool = true
-																		for _, ex_724 := range bcExpr_chars(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"))) {
-																			ex_723 = (ex_723 && (bcExpr_indexOf("0123456789", ex_724) >= int64(0)))
-																		}
-																		ex_725 = ex_723
-																	}
-																	ex_737 = ex_725
-																} else {
-																	var ex_728 bool = false
-																	if (bcExpr_strLen(bcExpr_strSlice(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), int64(0), bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."))) >= int64(0)) {
-																		var ex_726 bool = true
-																		for _, ex_727 := range bcExpr_chars(bcExpr_strSlice(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), int64(0), bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."))) {
-																			ex_726 = (ex_726 && (bcExpr_indexOf("0123456789", ex_727) >= int64(0)))
-																		}
-																		ex_728 = ex_726
-																	}
-																	var ex_736 bool = false
-																	if ex_728 {
-																		ex_729, err_730 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."), int64(1))
-																		if err_730 != nil {
-																			return Invocation{}, err_730
-																		}
-																		var ex_735 bool = false
-																		if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), ex_729)) >= int64(1)) {
-																			var ex_733 bool = true
-																			ex_731, err_732 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."), int64(1))
-																			if err_732 != nil {
-																				return Invocation{}, err_732
-																			}
-																			for _, ex_734 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), ex_731)) {
-																				ex_733 = (ex_733 && (bcExpr_indexOf("0123456789", ex_734) >= int64(0)))
-																			}
-																			ex_735 = ex_733
-																		}
-																		ex_736 = ex_735
-																	}
-																	ex_737 = ex_736
-																}
-																var ex_758 bool = false
-																if ex_737 {
-																	ex_738, err_739 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																	if err_739 != nil {
-																		return Invocation{}, err_739
-																	}
-																	var ex_742 bool = true
-																	if !(bcExpr_startsWith(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_738), "+")) {
-																		ex_740, err_741 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																		if err_741 != nil {
-																			return Invocation{}, err_741
-																		}
-																		ex_742 = bcExpr_startsWith(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_740), "-")
-																	}
-																	var ex_757 bool
-																	if ex_742 {
-																		ex_743, err_744 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																		if err_744 != nil {
-																			return Invocation{}, err_744
-																		}
-																		var ex_749 bool = false
-																		if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_743), int64(1))) >= int64(1)) {
-																			var ex_747 bool = true
-																			ex_745, err_746 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																			if err_746 != nil {
-																				return Invocation{}, err_746
-																			}
-																			for _, ex_748 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_745), int64(1))) {
-																				ex_747 = (ex_747 && (bcExpr_indexOf("0123456789", ex_748) >= int64(0)))
-																			}
-																			ex_749 = ex_747
-																		}
-																		ex_757 = ex_749
-																	} else {
-																		ex_750, err_751 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																		if err_751 != nil {
-																			return Invocation{}, err_751
-																		}
-																		var ex_756 bool = false
-																		if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_750)) >= int64(1)) {
-																			var ex_754 bool = true
-																			ex_752, err_753 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																			if err_753 != nil {
-																				return Invocation{}, err_753
-																			}
-																			for _, ex_755 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_752)) {
-																				ex_754 = (ex_754 && (bcExpr_indexOf("0123456789", ex_755) >= int64(0)))
-																			}
-																			ex_756 = ex_754
-																		}
-																		ex_757 = ex_756
-																	}
-																	ex_758 = ex_757
-																}
-																ex_759 = ex_758
-															}
-															ex_760 = ex_759
-														}
-														ex_761 = (ex_760 && (!ex_190.Node.DigitShortOption))
-													}
-													ex_762 = (!ex_761)
-												}
-												ex_763 = ex_762
-											}
-											var ex_764 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-											for _, ex_765 := range ex_192.Queue {
-												ex_766, err_767 := bcExpr_addI64(ex_764.Seen, int64(1))
-												if err_767 != nil {
-													return Invocation{}, err_767
-												}
-												ex_764 = Dropped{Items: func() []string { if (ex_764.Seen >= int64(1)) { return bcExpr_arrConcat(ex_764.Items, []string{ex_765}) }; return ex_764.Items }(), Seen: ex_766}
-											}
-											var ex_825 bool = true
-											if !(ex_192.ToUnknown) {
-												var ex_824 bool = false
-												if ((bcExpr_strLen(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) > int64(1)) && bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "-")) {
-													ex_768, err_769 := bcExpr_lenArr(ex_190.Node.Children)
-													if err_769 != nil {
-														return Invocation{}, err_769
-													}
-													var ex_823 bool = false
-													if (ex_768 == int64(0)) {
-														var ex_822 bool = false
-														if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "-") {
-															var ex_821 bool
-															if (bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e") < int64(0)) {
-																var ex_784 bool
-																if (bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ".") < int64(0)) {
-																	var ex_772 bool = false
-																	if (bcExpr_strLen(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1))) >= int64(1)) {
-																		var ex_770 bool = true
-																		for _, ex_771 := range bcExpr_chars(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1))) {
-																			ex_770 = (ex_770 && (bcExpr_indexOf("0123456789", ex_771) >= int64(0)))
-																		}
-																		ex_772 = ex_770
-																	}
-																	ex_784 = ex_772
-																} else {
-																	var ex_775 bool = false
-																	if (bcExpr_strLen(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."))) >= int64(0)) {
-																		var ex_773 bool = true
-																		for _, ex_774 := range bcExpr_chars(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."))) {
-																			ex_773 = (ex_773 && (bcExpr_indexOf("0123456789", ex_774) >= int64(0)))
-																		}
-																		ex_775 = ex_773
-																	}
-																	var ex_783 bool = false
-																	if ex_775 {
-																		ex_776, err_777 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."), int64(1))
-																		if err_777 != nil {
-																			return Invocation{}, err_777
-																		}
-																		var ex_782 bool = false
-																		if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_776)) >= int64(1)) {
-																			var ex_780 bool = true
-																			ex_778, err_779 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."), int64(1))
-																			if err_779 != nil {
-																				return Invocation{}, err_779
-																			}
-																			for _, ex_781 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_778)) {
-																				ex_780 = (ex_780 && (bcExpr_indexOf("0123456789", ex_781) >= int64(0)))
-																			}
-																			ex_782 = ex_780
-																		}
-																		ex_783 = ex_782
-																	}
-																	ex_784 = ex_783
-																}
-																ex_821 = ex_784
-															} else {
-																var ex_799 bool
-																if (bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), ".") < int64(0)) {
-																	var ex_787 bool = false
-																	if (bcExpr_strLen(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"))) >= int64(1)) {
-																		var ex_785 bool = true
-																		for _, ex_786 := range bcExpr_chars(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"))) {
-																			ex_785 = (ex_785 && (bcExpr_indexOf("0123456789", ex_786) >= int64(0)))
-																		}
-																		ex_787 = ex_785
-																	}
-																	ex_799 = ex_787
-																} else {
-																	var ex_790 bool = false
-																	if (bcExpr_strLen(bcExpr_strSlice(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), int64(0), bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."))) >= int64(0)) {
-																		var ex_788 bool = true
-																		for _, ex_789 := range bcExpr_chars(bcExpr_strSlice(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), int64(0), bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."))) {
-																			ex_788 = (ex_788 && (bcExpr_indexOf("0123456789", ex_789) >= int64(0)))
-																		}
-																		ex_790 = ex_788
-																	}
-																	var ex_798 bool = false
-																	if ex_790 {
-																		ex_791, err_792 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."), int64(1))
-																		if err_792 != nil {
-																			return Invocation{}, err_792
-																		}
-																		var ex_797 bool = false
-																		if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), ex_791)) >= int64(1)) {
-																			var ex_795 bool = true
-																			ex_793, err_794 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."), int64(1))
-																			if err_794 != nil {
-																				return Invocation{}, err_794
-																			}
-																			for _, ex_796 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), ex_793)) {
-																				ex_795 = (ex_795 && (bcExpr_indexOf("0123456789", ex_796) >= int64(0)))
-																			}
-																			ex_797 = ex_795
-																		}
-																		ex_798 = ex_797
-																	}
-																	ex_799 = ex_798
-																}
-																var ex_820 bool = false
-																if ex_799 {
-																	ex_800, err_801 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																	if err_801 != nil {
-																		return Invocation{}, err_801
-																	}
-																	var ex_804 bool = true
-																	if !(bcExpr_startsWith(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_800), "+")) {
-																		ex_802, err_803 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																		if err_803 != nil {
-																			return Invocation{}, err_803
-																		}
-																		ex_804 = bcExpr_startsWith(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_802), "-")
-																	}
-																	var ex_819 bool
-																	if ex_804 {
-																		ex_805, err_806 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																		if err_806 != nil {
-																			return Invocation{}, err_806
-																		}
-																		var ex_811 bool = false
-																		if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_805), int64(1))) >= int64(1)) {
-																			var ex_809 bool = true
-																			ex_807, err_808 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																			if err_808 != nil {
-																				return Invocation{}, err_808
-																			}
-																			for _, ex_810 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_807), int64(1))) {
-																				ex_809 = (ex_809 && (bcExpr_indexOf("0123456789", ex_810) >= int64(0)))
-																			}
-																			ex_811 = ex_809
-																		}
-																		ex_819 = ex_811
-																	} else {
-																		ex_812, err_813 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																		if err_813 != nil {
-																			return Invocation{}, err_813
-																		}
-																		var ex_818 bool = false
-																		if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_812)) >= int64(1)) {
-																			var ex_816 bool = true
-																			ex_814, err_815 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																			if err_815 != nil {
-																				return Invocation{}, err_815
-																			}
-																			for _, ex_817 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_814)) {
-																				ex_816 = (ex_816 && (bcExpr_indexOf("0123456789", ex_817) >= int64(0)))
-																			}
-																			ex_818 = ex_816
-																		}
-																		ex_819 = ex_818
-																	}
-																	ex_820 = ex_819
-																}
-																ex_821 = ex_820
-															}
-															ex_822 = ex_821
-														}
-														ex_823 = (ex_822 && (!ex_190.Node.DigitShortOption))
-													}
-													ex_824 = (!ex_823)
-												}
-												ex_825 = ex_824
-											}
-											var ex_883 bool = true
-											if !(ex_192.ToUnknown) {
-												var ex_882 bool = false
-												if ((bcExpr_strLen(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()) > int64(1)) && bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "-")) {
-													ex_826, err_827 := bcExpr_lenArr(ex_190.Node.Children)
-													if err_827 != nil {
-														return Invocation{}, err_827
-													}
-													var ex_881 bool = false
-													if (ex_826 == int64(0)) {
-														var ex_880 bool = false
-														if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), "-") {
-															var ex_879 bool
-															if (bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e") < int64(0)) {
-																var ex_842 bool
-																if (bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ".") < int64(0)) {
-																	var ex_830 bool = false
-																	if (bcExpr_strLen(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1))) >= int64(1)) {
-																		var ex_828 bool = true
-																		for _, ex_829 := range bcExpr_chars(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1))) {
-																			ex_828 = (ex_828 && (bcExpr_indexOf("0123456789", ex_829) >= int64(0)))
-																		}
-																		ex_830 = ex_828
-																	}
-																	ex_842 = ex_830
-																} else {
-																	var ex_833 bool = false
-																	if (bcExpr_strLen(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."))) >= int64(0)) {
-																		var ex_831 bool = true
-																		for _, ex_832 := range bcExpr_chars(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."))) {
-																			ex_831 = (ex_831 && (bcExpr_indexOf("0123456789", ex_832) >= int64(0)))
-																		}
-																		ex_833 = ex_831
-																	}
-																	var ex_841 bool = false
-																	if ex_833 {
-																		ex_834, err_835 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."), int64(1))
-																		if err_835 != nil {
-																			return Invocation{}, err_835
-																		}
-																		var ex_840 bool = false
-																		if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_834)) >= int64(1)) {
-																			var ex_838 bool = true
-																			ex_836, err_837 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "."), int64(1))
-																			if err_837 != nil {
-																				return Invocation{}, err_837
-																			}
-																			for _, ex_839 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_836)) {
-																				ex_838 = (ex_838 && (bcExpr_indexOf("0123456789", ex_839) >= int64(0)))
-																			}
-																			ex_840 = ex_838
-																		}
-																		ex_841 = ex_840
-																	}
-																	ex_842 = ex_841
-																}
-																ex_879 = ex_842
-															} else {
-																var ex_857 bool
-																if (bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), ".") < int64(0)) {
-																	var ex_845 bool = false
-																	if (bcExpr_strLen(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"))) >= int64(1)) {
-																		var ex_843 bool = true
-																		for _, ex_844 := range bcExpr_chars(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"))) {
-																			ex_843 = (ex_843 && (bcExpr_indexOf("0123456789", ex_844) >= int64(0)))
-																		}
-																		ex_845 = ex_843
-																	}
-																	ex_857 = ex_845
-																} else {
-																	var ex_848 bool = false
-																	if (bcExpr_strLen(bcExpr_strSlice(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), int64(0), bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."))) >= int64(0)) {
-																		var ex_846 bool = true
-																		for _, ex_847 := range bcExpr_chars(bcExpr_strSlice(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), int64(0), bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."))) {
-																			ex_846 = (ex_846 && (bcExpr_indexOf("0123456789", ex_847) >= int64(0)))
-																		}
-																		ex_848 = ex_846
-																	}
-																	var ex_856 bool = false
-																	if ex_848 {
-																		ex_849, err_850 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."), int64(1))
-																		if err_850 != nil {
-																			return Invocation{}, err_850
-																		}
-																		var ex_855 bool = false
-																		if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), ex_849)) >= int64(1)) {
-																			var ex_853 bool = true
-																			ex_851, err_852 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), "."), int64(1))
-																			if err_852 != nil {
-																				return Invocation{}, err_852
-																			}
-																			for _, ex_854 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSlice(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), int64(0), bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e")), ex_851)) {
-																				ex_853 = (ex_853 && (bcExpr_indexOf("0123456789", ex_854) >= int64(0)))
-																			}
-																			ex_855 = ex_853
-																		}
-																		ex_856 = ex_855
-																	}
-																	ex_857 = ex_856
-																}
-																var ex_878 bool = false
-																if ex_857 {
-																	ex_858, err_859 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																	if err_859 != nil {
-																		return Invocation{}, err_859
-																	}
-																	var ex_862 bool = true
-																	if !(bcExpr_startsWith(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_858), "+")) {
-																		ex_860, err_861 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																		if err_861 != nil {
-																			return Invocation{}, err_861
-																		}
-																		ex_862 = bcExpr_startsWith(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_860), "-")
-																	}
-																	var ex_877 bool
-																	if ex_862 {
-																		ex_863, err_864 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																		if err_864 != nil {
-																			return Invocation{}, err_864
-																		}
-																		var ex_869 bool = false
-																		if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_863), int64(1))) >= int64(1)) {
-																			var ex_867 bool = true
-																			ex_865, err_866 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																			if err_866 != nil {
-																				return Invocation{}, err_866
-																			}
-																			for _, ex_868 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_865), int64(1))) {
-																				ex_867 = (ex_867 && (bcExpr_indexOf("0123456789", ex_868) >= int64(0)))
-																			}
-																			ex_869 = ex_867
-																		}
-																		ex_877 = ex_869
-																	} else {
-																		ex_870, err_871 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																		if err_871 != nil {
-																			return Invocation{}, err_871
-																		}
-																		var ex_876 bool = false
-																		if (bcExpr_strLen(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_870)) >= int64(1)) {
-																			var ex_874 bool = true
-																			ex_872, err_873 := bcExpr_addI64(bcExpr_indexOf(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), "e"), int64(1))
-																			if err_873 != nil {
-																				return Invocation{}, err_873
-																			}
-																			for _, ex_875 := range bcExpr_chars(bcExpr_strSliceFrom(bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }(), int64(1)), ex_872)) {
-																				ex_874 = (ex_874 && (bcExpr_indexOf("0123456789", ex_875) >= int64(0)))
-																			}
-																			ex_876 = ex_874
-																		}
-																		ex_877 = ex_876
-																	}
-																	ex_878 = ex_877
-																}
-																ex_879 = ex_878
-															}
-															ex_880 = ex_879
-														}
-														ex_881 = (ex_880 && (!ex_190.Node.DigitShortOption))
-													}
-													ex_882 = (!ex_881)
-												}
-												ex_883 = ex_882
-											}
-											ex_884 = Scan{Given: ex_192.Given, Halt: ex_192.Halt, Operands: func() []string { if ex_763 { return ex_192.Operands }; return bcExpr_arrConcat(ex_192.Operands, []string{func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()}) }(), Queue: ex_764.Items, Stop: false, ToUnknown: ex_825, Unknown: func() []string { if ex_883 { return bcExpr_arrConcat(ex_192.Unknown, []string{func() string { if v := bcExpr_atArr(ex_192.Queue, int64(0)); v != nil { return *v }; return "" }()}) }; return ex_192.Unknown }(), Values: ex_192.Values, Variadic: ""}
-										}
-										ex_885 = ex_884
-									}
-									ex_886 = ex_885
-								}
-								ex_887 = ex_886
-							}
-							ex_888 = ex_887
-						}
-						ex_889 = ex_888
-					}
-					ex_192 = ex_889
-				}
-				ex_4419 = Level{Ancestors: ex_190.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: ex_190.Facts, Node: ex_190.Node, Operands: ex_190.Operands, Path: ex_190.Path, Phase: int64(1), Scan: ex_192, Unknown: ex_190.Unknown, Values: ex_190.Values}
-			} else {
-				var ex_4418 Level
-				if (ex_190.Phase == int64(1)) {
-					var ex_904 string = ""
-					var ex_890 []ChoiceCheck = []ChoiceCheck{}
-					for _, ex_891 := range ex_190.Ancestors {
-						var ex_894 []ChoiceCheck = []ChoiceCheck{}
-						var ex_892 []OptionSpec = []OptionSpec{}
-						for _, ex_893 := range ex_891.Node.Options {
-							if ex_893.HasChoices {
-								ex_892 = append(ex_892, ex_893)
-							}
-						}
-						for _, ex_895 := range ex_892 {
-							var ex_896 []string = []string{}
-							for _, ex_897 := range ex_891.Values {
-								ex_896 = func() []string { if (ex_897.Key == ex_895.Key) { return func() []string { if (ex_897.Kind == "bool") { return []string{func() string { if ex_897.Bool { return "true" }; return "false" }()} }; return func() []string { if (ex_897.Kind == "string") { return []string{ex_897.Text} }; return ex_897.Strings }() }() }; return ex_896 }()
-							}
-							ex_894 = append(ex_894, ChoiceCheck{Choices: ex_895.Choices, Flags: ex_895.Flags, Given: ex_896})
-						}
-						ex_890 = append(ex_890, ex_894...)
-					}
-					var ex_900 []ChoiceCheck = []ChoiceCheck{}
-					var ex_898 []OptionSpec = []OptionSpec{}
-					for _, ex_899 := range ex_190.Node.Options {
-						if ex_899.HasChoices {
-							ex_898 = append(ex_898, ex_899)
-						}
-					}
-					for _, ex_901 := range ex_898 {
-						var ex_902 []string = []string{}
-						for _, ex_903 := range ex_190.Scan.Values {
-							ex_902 = func() []string { if (ex_903.Key == ex_901.Key) { return func() []string { if (ex_903.Kind == "bool") { return []string{func() string { if ex_903.Bool { return "true" }; return "false" }()} }; return func() []string { if (ex_903.Kind == "string") { return []string{ex_903.Text} }; return ex_903.Strings }() }() }; return ex_902 }()
-						}
-						ex_900 = append(ex_900, ChoiceCheck{Choices: ex_901.Choices, Flags: ex_901.Flags, Given: ex_902})
-					}
-					for _, ex_905 := range bcExpr_arrConcat(ex_890, ex_900) {
-						var ex_913 string
-						if (ex_904 != "") {
-							ex_913 = ex_904
-						} else {
-							var ex_906 []string = []string{}
-							for _, ex_907 := range ex_905.Given {
-								if (!bcExpr_includes(ex_905.Choices, ex_907)) {
-									ex_906 = append(ex_906, ex_907)
-								}
-							}
-							ex_908, err_909 := bcExpr_lenArr(ex_906)
-							if err_909 != nil {
-								return Invocation{}, err_909
-							}
-							var ex_912 string
-							if (ex_908 > int64(0)) {
-								var ex_910 []string = []string{}
-								for _, ex_911 := range ex_905.Given {
-									if (!bcExpr_includes(ex_905.Choices, ex_911)) {
-										ex_910 = append(ex_910, ex_911)
-									}
-								}
-								ex_912 = ("error: option '" + ex_905.Flags + "' argument '" + func() string { if v := bcExpr_atArr(ex_910, int64(0)); v != nil { return *v }; return "" }() + "' is invalid. Allowed choices are " + bcExpr_join(ex_905.Choices, ", ") + ".")
-							} else {
-								ex_912 = ""
-							}
-							ex_913 = ex_912
-						}
-						ex_904 = ex_913
-					}
-					var ex_914 Missing = Missing{Index: int64(0), Name: ""}
-					for _, ex_915 := range ex_190.Node.Arguments {
-						ex_916, err_917 := bcExpr_addI64(ex_914.Index, int64(1))
-						if err_917 != nil {
-							return Invocation{}, err_917
-						}
-						var ex_921 string
-						if (ex_914.Name != "") {
-							ex_921 = ex_914.Name
-						} else {
-							var ex_920 bool = false
-							if ex_915.Required {
-								ex_918, err_919 := bcExpr_lenArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown))
-								if err_919 != nil {
-									return Invocation{}, err_919
-								}
-								ex_920 = (ex_914.Index >= ex_918)
-							}
-							ex_921 = func() string { if ex_920 { return ex_915.Name }; return "" }()
-						}
-						ex_914 = Missing{Index: ex_916, Name: ex_921}
-					}
-					var ex_1324 []string = []string{}
-					var ex_1305 Best = Best{Distance: int64(3), Similar: []string{}}
-					var ex_1125 []Scored = []Scored{}
-					var ex_1123 []string = []string{}
-					for _, ex_1124 := range ex_190.Node.CommandSuggestions {
-						ex_1123 = append(ex_1123, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(ex_1124, int64(2)) }; return ex_1124 }())
-					}
-					for _, ex_1126 := range ex_1123 {
-						var ex_1127 bool = false
-						for _, ex_1128 := range ex_1125 {
-							ex_1127 = ((ex_1128.Name == ex_1126) || ex_1127)
-						}
-						if ex_1127 {
-						} else {
-							ex_1129, err_1130 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-							if err_1130 != nil {
-								return Invocation{}, err_1130
-							}
-							ex_1131, err_1132 := bcExpr_lenArr(bcExpr_chars(ex_1126))
-							if err_1132 != nil {
-								return Invocation{}, err_1132
-							}
-							ex_1133, err_1134 := bcExpr_subI64(ex_1129, ex_1131)
-							if err_1134 != nil {
-								return Invocation{}, err_1134
-							}
-							var ex_1141 bool = true
-							if !((ex_1133 > int64(3))) {
-								ex_1135, err_1136 := bcExpr_lenArr(bcExpr_chars(ex_1126))
-								if err_1136 != nil {
-									return Invocation{}, err_1136
-								}
-								ex_1137, err_1138 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-								if err_1138 != nil {
-									return Invocation{}, err_1138
-								}
-								ex_1139, err_1140 := bcExpr_subI64(ex_1135, ex_1137)
-								if err_1140 != nil {
-									return Invocation{}, err_1140
-								}
-								ex_1141 = (ex_1139 > int64(3))
-							}
-							var ex_1302 int64
-							if ex_1141 {
-								ex_1142, err_1143 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-								if err_1143 != nil {
-									return Invocation{}, err_1143
-								}
-								ex_1144, err_1145 := bcExpr_lenArr(bcExpr_chars(ex_1126))
-								if err_1145 != nil {
-									return Invocation{}, err_1145
-								}
-								var ex_1150 int64
-								if (ex_1142 > ex_1144) {
-									ex_1146, err_1147 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_1147 != nil {
-										return Invocation{}, err_1147
-									}
-									ex_1150 = ex_1146
-								} else {
-									ex_1148, err_1149 := bcExpr_lenArr(bcExpr_chars(ex_1126))
-									if err_1149 != nil {
-										return Invocation{}, err_1149
-									}
-									ex_1150 = ex_1148
-								}
-								ex_1302 = ex_1150
-							} else {
-								var ex_1151 []int64 = []int64{int64(0)}
-								for range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()) {
-									ex_1153, err_1154 := bcExpr_lenArr(ex_1151)
-									if err_1154 != nil {
-										return Invocation{}, err_1154
-									}
-									ex_1151 = bcExpr_arrConcat(ex_1151, []int64{ex_1153})
-								}
-								var ex_1155 Rows = Rows{Prev: ex_1151, Prev2: []int64{}, Read: int64(0)}
-								for _, ex_1156 := range bcExpr_chars(ex_1126) {
-									ex_1157, err_1158 := bcExpr_addI64(ex_1155.Read, int64(1))
-									if err_1158 != nil {
-										return Invocation{}, err_1158
-									}
-									var ex_1159 []int64 = []int64{ex_1157}
-									for _, ex_1160 := range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()) {
-										ex_1161, err_1162 := bcExpr_lenArr(ex_1159)
-										if err_1162 != nil {
-											return Invocation{}, err_1162
-										}
-										ex_1163, err_1164 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1155.Prev, ex_1161); v != nil { return *v }; return int64(0) }(), int64(1))
-										if err_1164 != nil {
-											return Invocation{}, err_1164
-										}
-										ex_1165, err_1166 := bcExpr_lenArr(ex_1159)
-										if err_1166 != nil {
-											return Invocation{}, err_1166
-										}
-										ex_1167, err_1168 := bcExpr_subI64(ex_1165, int64(1))
-										if err_1168 != nil {
-											return Invocation{}, err_1168
-										}
-										ex_1169, err_1170 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1159, ex_1167); v != nil { return *v }; return int64(0) }(), int64(1))
-										if err_1170 != nil {
-											return Invocation{}, err_1170
-										}
-										var ex_1181 int64
-										if (ex_1163 < ex_1169) {
-											ex_1171, err_1172 := bcExpr_lenArr(ex_1159)
-											if err_1172 != nil {
-												return Invocation{}, err_1172
-											}
-											ex_1173, err_1174 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1155.Prev, ex_1171); v != nil { return *v }; return int64(0) }(), int64(1))
-											if err_1174 != nil {
-												return Invocation{}, err_1174
-											}
-											ex_1181 = ex_1173
-										} else {
-											ex_1175, err_1176 := bcExpr_lenArr(ex_1159)
-											if err_1176 != nil {
-												return Invocation{}, err_1176
-											}
-											ex_1177, err_1178 := bcExpr_subI64(ex_1175, int64(1))
-											if err_1178 != nil {
-												return Invocation{}, err_1178
-											}
-											ex_1179, err_1180 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1159, ex_1177); v != nil { return *v }; return int64(0) }(), int64(1))
-											if err_1180 != nil {
-												return Invocation{}, err_1180
-											}
-											ex_1181 = ex_1179
-										}
-										ex_1182, err_1183 := bcExpr_lenArr(ex_1159)
-										if err_1183 != nil {
-											return Invocation{}, err_1183
-										}
-										ex_1184, err_1185 := bcExpr_subI64(ex_1182, int64(1))
-										if err_1185 != nil {
-											return Invocation{}, err_1185
-										}
-										ex_1186, err_1187 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1155.Prev, ex_1184); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_1160 == ex_1156) { return int64(0) }; return int64(1) }())
-										if err_1187 != nil {
-											return Invocation{}, err_1187
-										}
-										ex_1188, err_1189 := bcExpr_lenArr(ex_1159)
-										if err_1189 != nil {
-											return Invocation{}, err_1189
-										}
-										var ex_1192 bool = false
-										if ((ex_1188 > int64(1)) && (ex_1155.Read > int64(0))) {
-											ex_1190, err_1191 := bcExpr_subI64(ex_1155.Read, int64(1))
-											if err_1191 != nil {
-												return Invocation{}, err_1191
-											}
-											ex_1192 = (ex_1160 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_1126), ex_1190); v != nil { return *v }; return "" }())
-										}
-										var ex_1197 bool = false
-										if ex_1192 {
-											ex_1193, err_1194 := bcExpr_lenArr(ex_1159)
-											if err_1194 != nil {
-												return Invocation{}, err_1194
-											}
-											ex_1195, err_1196 := bcExpr_subI64(ex_1193, int64(2))
-											if err_1196 != nil {
-												return Invocation{}, err_1196
-											}
-											ex_1197 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_1195); v != nil { return *v }; return "" }() == ex_1156)
-										}
-										var ex_1204 int64
-										if ex_1197 {
-											ex_1198, err_1199 := bcExpr_lenArr(ex_1159)
-											if err_1199 != nil {
-												return Invocation{}, err_1199
-											}
-											ex_1200, err_1201 := bcExpr_subI64(ex_1198, int64(2))
-											if err_1201 != nil {
-												return Invocation{}, err_1201
-											}
-											ex_1202, err_1203 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1155.Prev2, ex_1200); v != nil { return *v }; return int64(0) }(), int64(1))
-											if err_1203 != nil {
-												return Invocation{}, err_1203
-											}
-											ex_1204 = ex_1202
-										} else {
-											ex_1204 = int64(1000000)
-										}
-										var ex_1228 int64
-										if (ex_1186 < ex_1204) {
-											ex_1205, err_1206 := bcExpr_lenArr(ex_1159)
-											if err_1206 != nil {
-												return Invocation{}, err_1206
-											}
-											ex_1207, err_1208 := bcExpr_subI64(ex_1205, int64(1))
-											if err_1208 != nil {
-												return Invocation{}, err_1208
-											}
-											ex_1209, err_1210 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1155.Prev, ex_1207); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_1160 == ex_1156) { return int64(0) }; return int64(1) }())
-											if err_1210 != nil {
-												return Invocation{}, err_1210
-											}
-											ex_1228 = ex_1209
-										} else {
-											ex_1211, err_1212 := bcExpr_lenArr(ex_1159)
-											if err_1212 != nil {
-												return Invocation{}, err_1212
-											}
-											var ex_1215 bool = false
-											if ((ex_1211 > int64(1)) && (ex_1155.Read > int64(0))) {
-												ex_1213, err_1214 := bcExpr_subI64(ex_1155.Read, int64(1))
-												if err_1214 != nil {
-													return Invocation{}, err_1214
-												}
-												ex_1215 = (ex_1160 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_1126), ex_1213); v != nil { return *v }; return "" }())
-											}
-											var ex_1220 bool = false
-											if ex_1215 {
-												ex_1216, err_1217 := bcExpr_lenArr(ex_1159)
-												if err_1217 != nil {
-													return Invocation{}, err_1217
-												}
-												ex_1218, err_1219 := bcExpr_subI64(ex_1216, int64(2))
-												if err_1219 != nil {
-													return Invocation{}, err_1219
-												}
-												ex_1220 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_1218); v != nil { return *v }; return "" }() == ex_1156)
-											}
-											var ex_1227 int64
-											if ex_1220 {
-												ex_1221, err_1222 := bcExpr_lenArr(ex_1159)
-												if err_1222 != nil {
-													return Invocation{}, err_1222
-												}
-												ex_1223, err_1224 := bcExpr_subI64(ex_1221, int64(2))
-												if err_1224 != nil {
-													return Invocation{}, err_1224
-												}
-												ex_1225, err_1226 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1155.Prev2, ex_1223); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_1226 != nil {
-													return Invocation{}, err_1226
-												}
-												ex_1227 = ex_1225
-											} else {
-												ex_1227 = int64(1000000)
-											}
-											ex_1228 = ex_1227
-										}
-										var ex_1297 int64
-										if (ex_1181 < ex_1228) {
-											ex_1229, err_1230 := bcExpr_lenArr(ex_1159)
-											if err_1230 != nil {
-												return Invocation{}, err_1230
-											}
-											ex_1231, err_1232 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1155.Prev, ex_1229); v != nil { return *v }; return int64(0) }(), int64(1))
-											if err_1232 != nil {
-												return Invocation{}, err_1232
-											}
-											ex_1233, err_1234 := bcExpr_lenArr(ex_1159)
-											if err_1234 != nil {
-												return Invocation{}, err_1234
-											}
-											ex_1235, err_1236 := bcExpr_subI64(ex_1233, int64(1))
-											if err_1236 != nil {
-												return Invocation{}, err_1236
-											}
-											ex_1237, err_1238 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1159, ex_1235); v != nil { return *v }; return int64(0) }(), int64(1))
-											if err_1238 != nil {
-												return Invocation{}, err_1238
-											}
-											var ex_1249 int64
-											if (ex_1231 < ex_1237) {
-												ex_1239, err_1240 := bcExpr_lenArr(ex_1159)
-												if err_1240 != nil {
-													return Invocation{}, err_1240
-												}
-												ex_1241, err_1242 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1155.Prev, ex_1239); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_1242 != nil {
-													return Invocation{}, err_1242
-												}
-												ex_1249 = ex_1241
-											} else {
-												ex_1243, err_1244 := bcExpr_lenArr(ex_1159)
-												if err_1244 != nil {
-													return Invocation{}, err_1244
-												}
-												ex_1245, err_1246 := bcExpr_subI64(ex_1243, int64(1))
-												if err_1246 != nil {
-													return Invocation{}, err_1246
-												}
-												ex_1247, err_1248 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1159, ex_1245); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_1248 != nil {
-													return Invocation{}, err_1248
-												}
-												ex_1249 = ex_1247
-											}
-											ex_1297 = ex_1249
-										} else {
-											ex_1250, err_1251 := bcExpr_lenArr(ex_1159)
-											if err_1251 != nil {
-												return Invocation{}, err_1251
-											}
-											ex_1252, err_1253 := bcExpr_subI64(ex_1250, int64(1))
-											if err_1253 != nil {
-												return Invocation{}, err_1253
-											}
-											ex_1254, err_1255 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1155.Prev, ex_1252); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_1160 == ex_1156) { return int64(0) }; return int64(1) }())
-											if err_1255 != nil {
-												return Invocation{}, err_1255
-											}
-											ex_1256, err_1257 := bcExpr_lenArr(ex_1159)
-											if err_1257 != nil {
-												return Invocation{}, err_1257
-											}
-											var ex_1260 bool = false
-											if ((ex_1256 > int64(1)) && (ex_1155.Read > int64(0))) {
-												ex_1258, err_1259 := bcExpr_subI64(ex_1155.Read, int64(1))
-												if err_1259 != nil {
-													return Invocation{}, err_1259
-												}
-												ex_1260 = (ex_1160 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_1126), ex_1258); v != nil { return *v }; return "" }())
-											}
-											var ex_1265 bool = false
-											if ex_1260 {
-												ex_1261, err_1262 := bcExpr_lenArr(ex_1159)
-												if err_1262 != nil {
-													return Invocation{}, err_1262
-												}
-												ex_1263, err_1264 := bcExpr_subI64(ex_1261, int64(2))
-												if err_1264 != nil {
-													return Invocation{}, err_1264
-												}
-												ex_1265 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_1263); v != nil { return *v }; return "" }() == ex_1156)
-											}
-											var ex_1272 int64
-											if ex_1265 {
-												ex_1266, err_1267 := bcExpr_lenArr(ex_1159)
-												if err_1267 != nil {
-													return Invocation{}, err_1267
-												}
-												ex_1268, err_1269 := bcExpr_subI64(ex_1266, int64(2))
-												if err_1269 != nil {
-													return Invocation{}, err_1269
-												}
-												ex_1270, err_1271 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1155.Prev2, ex_1268); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_1271 != nil {
-													return Invocation{}, err_1271
-												}
-												ex_1272 = ex_1270
-											} else {
-												ex_1272 = int64(1000000)
-											}
-											var ex_1296 int64
-											if (ex_1254 < ex_1272) {
-												ex_1273, err_1274 := bcExpr_lenArr(ex_1159)
-												if err_1274 != nil {
-													return Invocation{}, err_1274
-												}
-												ex_1275, err_1276 := bcExpr_subI64(ex_1273, int64(1))
-												if err_1276 != nil {
-													return Invocation{}, err_1276
-												}
-												ex_1277, err_1278 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1155.Prev, ex_1275); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_1160 == ex_1156) { return int64(0) }; return int64(1) }())
-												if err_1278 != nil {
-													return Invocation{}, err_1278
-												}
-												ex_1296 = ex_1277
-											} else {
-												ex_1279, err_1280 := bcExpr_lenArr(ex_1159)
-												if err_1280 != nil {
-													return Invocation{}, err_1280
-												}
-												var ex_1283 bool = false
-												if ((ex_1279 > int64(1)) && (ex_1155.Read > int64(0))) {
-													ex_1281, err_1282 := bcExpr_subI64(ex_1155.Read, int64(1))
-													if err_1282 != nil {
-														return Invocation{}, err_1282
-													}
-													ex_1283 = (ex_1160 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_1126), ex_1281); v != nil { return *v }; return "" }())
-												}
-												var ex_1288 bool = false
-												if ex_1283 {
-													ex_1284, err_1285 := bcExpr_lenArr(ex_1159)
-													if err_1285 != nil {
-														return Invocation{}, err_1285
-													}
-													ex_1286, err_1287 := bcExpr_subI64(ex_1284, int64(2))
-													if err_1287 != nil {
-														return Invocation{}, err_1287
-													}
-													ex_1288 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_1286); v != nil { return *v }; return "" }() == ex_1156)
-												}
-												var ex_1295 int64
-												if ex_1288 {
-													ex_1289, err_1290 := bcExpr_lenArr(ex_1159)
-													if err_1290 != nil {
-														return Invocation{}, err_1290
-													}
-													ex_1291, err_1292 := bcExpr_subI64(ex_1289, int64(2))
-													if err_1292 != nil {
-														return Invocation{}, err_1292
-													}
-													ex_1293, err_1294 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1155.Prev2, ex_1291); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_1294 != nil {
-														return Invocation{}, err_1294
-													}
-													ex_1295 = ex_1293
-												} else {
-													ex_1295 = int64(1000000)
-												}
-												ex_1296 = ex_1295
-											}
-											ex_1297 = ex_1296
-										}
-										ex_1159 = bcExpr_arrConcat(ex_1159, []int64{ex_1297})
-									}
-									ex_1298, err_1299 := bcExpr_addI64(ex_1155.Read, int64(1))
-									if err_1299 != nil {
-										return Invocation{}, err_1299
-									}
-									ex_1155 = Rows{Prev: ex_1159, Prev2: ex_1155.Prev, Read: ex_1298}
-								}
-								ex_1300, err_1301 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-								if err_1301 != nil {
-									return Invocation{}, err_1301
-								}
-								ex_1302 = func() int64 { if v := bcExpr_atArr(ex_1155.Prev, ex_1300); v != nil { return *v }; return int64(0) }()
-							}
-							ex_1303, err_1304 := bcExpr_lenArr(bcExpr_chars(ex_1126))
-							if err_1304 != nil {
-								return Invocation{}, err_1304
-							}
-							ex_1125 = append(ex_1125, Scored{Distance: ex_1302, Name: ex_1126, Size: ex_1303})
-						}
-					}
-					for _, ex_1306 := range ex_1125 {
-						var ex_1323 bool = false
-						if (ex_1306.Size > int64(1)) {
-							ex_1307, err_1308 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-							if err_1308 != nil {
-								return Invocation{}, err_1308
-							}
-							var ex_1311 int64
-							if (ex_1307 > ex_1306.Size) {
-								ex_1309, err_1310 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-								if err_1310 != nil {
-									return Invocation{}, err_1310
-								}
-								ex_1311 = ex_1309
-							} else {
-								ex_1311 = ex_1306.Size
-							}
-							ex_1312, err_1313 := bcExpr_subI64(ex_1311, ex_1306.Distance)
-							if err_1313 != nil {
-								return Invocation{}, err_1313
-							}
-							ex_1314, err_1315 := bcExpr_mulI64(int64(5), ex_1312)
-							if err_1315 != nil {
-								return Invocation{}, err_1315
-							}
-							ex_1316, err_1317 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-							if err_1317 != nil {
-								return Invocation{}, err_1317
-							}
-							var ex_1320 int64
-							if (ex_1316 > ex_1306.Size) {
-								ex_1318, err_1319 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-								if err_1319 != nil {
-									return Invocation{}, err_1319
-								}
-								ex_1320 = ex_1318
-							} else {
-								ex_1320 = ex_1306.Size
-							}
-							ex_1321, err_1322 := bcExpr_mulI64(int64(2), ex_1320)
-							if err_1322 != nil {
-								return Invocation{}, err_1322
-							}
-							ex_1323 = (ex_1314 > ex_1321)
-						}
-						ex_1305 = func() Best { if ex_1323 { return func() Best { if (ex_1306.Distance < ex_1305.Distance) { return Best{Distance: ex_1306.Distance, Similar: []string{ex_1306.Name}} }; return func() Best { if (ex_1306.Distance == ex_1305.Distance) { return Best{Distance: ex_1305.Distance, Similar: bcExpr_arrConcat(ex_1305.Similar, []string{ex_1306.Name})} }; return ex_1305 }() }() }; return ex_1305 }()
-					}
-					for _, ex_1325 := range ex_1305.Similar {
-						ex_1324 = append(ex_1324, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return ("--" + ex_1325) }; return ex_1325 }())
-					}
-					ex_1326, err_1327 := bcExpr_lenArr(ex_1324)
-					if err_1327 != nil {
-						return Invocation{}, err_1327
-					}
-					var ex_2543 string
-					if (ex_1326 > int64(1)) {
-						var ex_1730 []string = []string{}
-						var ex_1711 Best = Best{Distance: int64(3), Similar: []string{}}
-						var ex_1531 []Scored = []Scored{}
-						var ex_1529 []string = []string{}
-						for _, ex_1530 := range ex_190.Node.CommandSuggestions {
-							ex_1529 = append(ex_1529, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(ex_1530, int64(2)) }; return ex_1530 }())
-						}
-						for _, ex_1532 := range ex_1529 {
-							var ex_1533 bool = false
-							for _, ex_1534 := range ex_1531 {
-								ex_1533 = ((ex_1534.Name == ex_1532) || ex_1533)
-							}
-							if ex_1533 {
-							} else {
-								ex_1535, err_1536 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-								if err_1536 != nil {
-									return Invocation{}, err_1536
-								}
-								ex_1537, err_1538 := bcExpr_lenArr(bcExpr_chars(ex_1532))
-								if err_1538 != nil {
-									return Invocation{}, err_1538
-								}
-								ex_1539, err_1540 := bcExpr_subI64(ex_1535, ex_1537)
-								if err_1540 != nil {
-									return Invocation{}, err_1540
-								}
-								var ex_1547 bool = true
-								if !((ex_1539 > int64(3))) {
-									ex_1541, err_1542 := bcExpr_lenArr(bcExpr_chars(ex_1532))
-									if err_1542 != nil {
-										return Invocation{}, err_1542
-									}
-									ex_1543, err_1544 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_1544 != nil {
-										return Invocation{}, err_1544
-									}
-									ex_1545, err_1546 := bcExpr_subI64(ex_1541, ex_1543)
-									if err_1546 != nil {
-										return Invocation{}, err_1546
-									}
-									ex_1547 = (ex_1545 > int64(3))
-								}
-								var ex_1708 int64
-								if ex_1547 {
-									ex_1548, err_1549 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_1549 != nil {
-										return Invocation{}, err_1549
-									}
-									ex_1550, err_1551 := bcExpr_lenArr(bcExpr_chars(ex_1532))
-									if err_1551 != nil {
-										return Invocation{}, err_1551
-									}
-									var ex_1556 int64
-									if (ex_1548 > ex_1550) {
-										ex_1552, err_1553 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_1553 != nil {
-											return Invocation{}, err_1553
-										}
-										ex_1556 = ex_1552
-									} else {
-										ex_1554, err_1555 := bcExpr_lenArr(bcExpr_chars(ex_1532))
-										if err_1555 != nil {
-											return Invocation{}, err_1555
-										}
-										ex_1556 = ex_1554
-									}
-									ex_1708 = ex_1556
-								} else {
-									var ex_1557 []int64 = []int64{int64(0)}
-									for range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()) {
-										ex_1559, err_1560 := bcExpr_lenArr(ex_1557)
-										if err_1560 != nil {
-											return Invocation{}, err_1560
-										}
-										ex_1557 = bcExpr_arrConcat(ex_1557, []int64{ex_1559})
-									}
-									var ex_1561 Rows = Rows{Prev: ex_1557, Prev2: []int64{}, Read: int64(0)}
-									for _, ex_1562 := range bcExpr_chars(ex_1532) {
-										ex_1563, err_1564 := bcExpr_addI64(ex_1561.Read, int64(1))
-										if err_1564 != nil {
-											return Invocation{}, err_1564
-										}
-										var ex_1565 []int64 = []int64{ex_1563}
-										for _, ex_1566 := range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()) {
-											ex_1567, err_1568 := bcExpr_lenArr(ex_1565)
-											if err_1568 != nil {
-												return Invocation{}, err_1568
-											}
-											ex_1569, err_1570 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1561.Prev, ex_1567); v != nil { return *v }; return int64(0) }(), int64(1))
-											if err_1570 != nil {
-												return Invocation{}, err_1570
-											}
-											ex_1571, err_1572 := bcExpr_lenArr(ex_1565)
-											if err_1572 != nil {
-												return Invocation{}, err_1572
-											}
-											ex_1573, err_1574 := bcExpr_subI64(ex_1571, int64(1))
-											if err_1574 != nil {
-												return Invocation{}, err_1574
-											}
-											ex_1575, err_1576 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1565, ex_1573); v != nil { return *v }; return int64(0) }(), int64(1))
-											if err_1576 != nil {
-												return Invocation{}, err_1576
-											}
-											var ex_1587 int64
-											if (ex_1569 < ex_1575) {
-												ex_1577, err_1578 := bcExpr_lenArr(ex_1565)
-												if err_1578 != nil {
-													return Invocation{}, err_1578
-												}
-												ex_1579, err_1580 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1561.Prev, ex_1577); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_1580 != nil {
-													return Invocation{}, err_1580
-												}
-												ex_1587 = ex_1579
-											} else {
-												ex_1581, err_1582 := bcExpr_lenArr(ex_1565)
-												if err_1582 != nil {
-													return Invocation{}, err_1582
-												}
-												ex_1583, err_1584 := bcExpr_subI64(ex_1581, int64(1))
-												if err_1584 != nil {
-													return Invocation{}, err_1584
-												}
-												ex_1585, err_1586 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1565, ex_1583); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_1586 != nil {
-													return Invocation{}, err_1586
-												}
-												ex_1587 = ex_1585
-											}
-											ex_1588, err_1589 := bcExpr_lenArr(ex_1565)
-											if err_1589 != nil {
-												return Invocation{}, err_1589
-											}
-											ex_1590, err_1591 := bcExpr_subI64(ex_1588, int64(1))
-											if err_1591 != nil {
-												return Invocation{}, err_1591
-											}
-											ex_1592, err_1593 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1561.Prev, ex_1590); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_1566 == ex_1562) { return int64(0) }; return int64(1) }())
-											if err_1593 != nil {
-												return Invocation{}, err_1593
-											}
-											ex_1594, err_1595 := bcExpr_lenArr(ex_1565)
-											if err_1595 != nil {
-												return Invocation{}, err_1595
-											}
-											var ex_1598 bool = false
-											if ((ex_1594 > int64(1)) && (ex_1561.Read > int64(0))) {
-												ex_1596, err_1597 := bcExpr_subI64(ex_1561.Read, int64(1))
-												if err_1597 != nil {
-													return Invocation{}, err_1597
-												}
-												ex_1598 = (ex_1566 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_1532), ex_1596); v != nil { return *v }; return "" }())
-											}
-											var ex_1603 bool = false
-											if ex_1598 {
-												ex_1599, err_1600 := bcExpr_lenArr(ex_1565)
-												if err_1600 != nil {
-													return Invocation{}, err_1600
-												}
-												ex_1601, err_1602 := bcExpr_subI64(ex_1599, int64(2))
-												if err_1602 != nil {
-													return Invocation{}, err_1602
-												}
-												ex_1603 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_1601); v != nil { return *v }; return "" }() == ex_1562)
-											}
-											var ex_1610 int64
-											if ex_1603 {
-												ex_1604, err_1605 := bcExpr_lenArr(ex_1565)
-												if err_1605 != nil {
-													return Invocation{}, err_1605
-												}
-												ex_1606, err_1607 := bcExpr_subI64(ex_1604, int64(2))
-												if err_1607 != nil {
-													return Invocation{}, err_1607
-												}
-												ex_1608, err_1609 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1561.Prev2, ex_1606); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_1609 != nil {
-													return Invocation{}, err_1609
-												}
-												ex_1610 = ex_1608
-											} else {
-												ex_1610 = int64(1000000)
-											}
-											var ex_1634 int64
-											if (ex_1592 < ex_1610) {
-												ex_1611, err_1612 := bcExpr_lenArr(ex_1565)
-												if err_1612 != nil {
-													return Invocation{}, err_1612
-												}
-												ex_1613, err_1614 := bcExpr_subI64(ex_1611, int64(1))
-												if err_1614 != nil {
-													return Invocation{}, err_1614
-												}
-												ex_1615, err_1616 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1561.Prev, ex_1613); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_1566 == ex_1562) { return int64(0) }; return int64(1) }())
-												if err_1616 != nil {
-													return Invocation{}, err_1616
-												}
-												ex_1634 = ex_1615
-											} else {
-												ex_1617, err_1618 := bcExpr_lenArr(ex_1565)
-												if err_1618 != nil {
-													return Invocation{}, err_1618
-												}
-												var ex_1621 bool = false
-												if ((ex_1617 > int64(1)) && (ex_1561.Read > int64(0))) {
-													ex_1619, err_1620 := bcExpr_subI64(ex_1561.Read, int64(1))
-													if err_1620 != nil {
-														return Invocation{}, err_1620
-													}
-													ex_1621 = (ex_1566 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_1532), ex_1619); v != nil { return *v }; return "" }())
-												}
-												var ex_1626 bool = false
-												if ex_1621 {
-													ex_1622, err_1623 := bcExpr_lenArr(ex_1565)
-													if err_1623 != nil {
-														return Invocation{}, err_1623
-													}
-													ex_1624, err_1625 := bcExpr_subI64(ex_1622, int64(2))
-													if err_1625 != nil {
-														return Invocation{}, err_1625
-													}
-													ex_1626 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_1624); v != nil { return *v }; return "" }() == ex_1562)
-												}
-												var ex_1633 int64
-												if ex_1626 {
-													ex_1627, err_1628 := bcExpr_lenArr(ex_1565)
-													if err_1628 != nil {
-														return Invocation{}, err_1628
-													}
-													ex_1629, err_1630 := bcExpr_subI64(ex_1627, int64(2))
-													if err_1630 != nil {
-														return Invocation{}, err_1630
-													}
-													ex_1631, err_1632 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1561.Prev2, ex_1629); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_1632 != nil {
-														return Invocation{}, err_1632
-													}
-													ex_1633 = ex_1631
-												} else {
-													ex_1633 = int64(1000000)
-												}
-												ex_1634 = ex_1633
-											}
-											var ex_1703 int64
-											if (ex_1587 < ex_1634) {
-												ex_1635, err_1636 := bcExpr_lenArr(ex_1565)
-												if err_1636 != nil {
-													return Invocation{}, err_1636
-												}
-												ex_1637, err_1638 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1561.Prev, ex_1635); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_1638 != nil {
-													return Invocation{}, err_1638
-												}
-												ex_1639, err_1640 := bcExpr_lenArr(ex_1565)
-												if err_1640 != nil {
-													return Invocation{}, err_1640
-												}
-												ex_1641, err_1642 := bcExpr_subI64(ex_1639, int64(1))
-												if err_1642 != nil {
-													return Invocation{}, err_1642
-												}
-												ex_1643, err_1644 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1565, ex_1641); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_1644 != nil {
-													return Invocation{}, err_1644
-												}
-												var ex_1655 int64
-												if (ex_1637 < ex_1643) {
-													ex_1645, err_1646 := bcExpr_lenArr(ex_1565)
-													if err_1646 != nil {
-														return Invocation{}, err_1646
-													}
-													ex_1647, err_1648 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1561.Prev, ex_1645); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_1648 != nil {
-														return Invocation{}, err_1648
-													}
-													ex_1655 = ex_1647
-												} else {
-													ex_1649, err_1650 := bcExpr_lenArr(ex_1565)
-													if err_1650 != nil {
-														return Invocation{}, err_1650
-													}
-													ex_1651, err_1652 := bcExpr_subI64(ex_1649, int64(1))
-													if err_1652 != nil {
-														return Invocation{}, err_1652
-													}
-													ex_1653, err_1654 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1565, ex_1651); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_1654 != nil {
-														return Invocation{}, err_1654
-													}
-													ex_1655 = ex_1653
-												}
-												ex_1703 = ex_1655
-											} else {
-												ex_1656, err_1657 := bcExpr_lenArr(ex_1565)
-												if err_1657 != nil {
-													return Invocation{}, err_1657
-												}
-												ex_1658, err_1659 := bcExpr_subI64(ex_1656, int64(1))
-												if err_1659 != nil {
-													return Invocation{}, err_1659
-												}
-												ex_1660, err_1661 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1561.Prev, ex_1658); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_1566 == ex_1562) { return int64(0) }; return int64(1) }())
-												if err_1661 != nil {
-													return Invocation{}, err_1661
-												}
-												ex_1662, err_1663 := bcExpr_lenArr(ex_1565)
-												if err_1663 != nil {
-													return Invocation{}, err_1663
-												}
-												var ex_1666 bool = false
-												if ((ex_1662 > int64(1)) && (ex_1561.Read > int64(0))) {
-													ex_1664, err_1665 := bcExpr_subI64(ex_1561.Read, int64(1))
-													if err_1665 != nil {
-														return Invocation{}, err_1665
-													}
-													ex_1666 = (ex_1566 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_1532), ex_1664); v != nil { return *v }; return "" }())
-												}
-												var ex_1671 bool = false
-												if ex_1666 {
-													ex_1667, err_1668 := bcExpr_lenArr(ex_1565)
-													if err_1668 != nil {
-														return Invocation{}, err_1668
-													}
-													ex_1669, err_1670 := bcExpr_subI64(ex_1667, int64(2))
-													if err_1670 != nil {
-														return Invocation{}, err_1670
-													}
-													ex_1671 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_1669); v != nil { return *v }; return "" }() == ex_1562)
-												}
-												var ex_1678 int64
-												if ex_1671 {
-													ex_1672, err_1673 := bcExpr_lenArr(ex_1565)
-													if err_1673 != nil {
-														return Invocation{}, err_1673
-													}
-													ex_1674, err_1675 := bcExpr_subI64(ex_1672, int64(2))
-													if err_1675 != nil {
-														return Invocation{}, err_1675
-													}
-													ex_1676, err_1677 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1561.Prev2, ex_1674); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_1677 != nil {
-														return Invocation{}, err_1677
-													}
-													ex_1678 = ex_1676
-												} else {
-													ex_1678 = int64(1000000)
-												}
-												var ex_1702 int64
-												if (ex_1660 < ex_1678) {
-													ex_1679, err_1680 := bcExpr_lenArr(ex_1565)
-													if err_1680 != nil {
-														return Invocation{}, err_1680
-													}
-													ex_1681, err_1682 := bcExpr_subI64(ex_1679, int64(1))
-													if err_1682 != nil {
-														return Invocation{}, err_1682
-													}
-													ex_1683, err_1684 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1561.Prev, ex_1681); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_1566 == ex_1562) { return int64(0) }; return int64(1) }())
-													if err_1684 != nil {
-														return Invocation{}, err_1684
-													}
-													ex_1702 = ex_1683
-												} else {
-													ex_1685, err_1686 := bcExpr_lenArr(ex_1565)
-													if err_1686 != nil {
-														return Invocation{}, err_1686
-													}
-													var ex_1689 bool = false
-													if ((ex_1685 > int64(1)) && (ex_1561.Read > int64(0))) {
-														ex_1687, err_1688 := bcExpr_subI64(ex_1561.Read, int64(1))
-														if err_1688 != nil {
-															return Invocation{}, err_1688
-														}
-														ex_1689 = (ex_1566 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_1532), ex_1687); v != nil { return *v }; return "" }())
-													}
-													var ex_1694 bool = false
-													if ex_1689 {
-														ex_1690, err_1691 := bcExpr_lenArr(ex_1565)
-														if err_1691 != nil {
-															return Invocation{}, err_1691
-														}
-														ex_1692, err_1693 := bcExpr_subI64(ex_1690, int64(2))
-														if err_1693 != nil {
-															return Invocation{}, err_1693
-														}
-														ex_1694 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_1692); v != nil { return *v }; return "" }() == ex_1562)
-													}
-													var ex_1701 int64
-													if ex_1694 {
-														ex_1695, err_1696 := bcExpr_lenArr(ex_1565)
-														if err_1696 != nil {
-															return Invocation{}, err_1696
-														}
-														ex_1697, err_1698 := bcExpr_subI64(ex_1695, int64(2))
-														if err_1698 != nil {
-															return Invocation{}, err_1698
-														}
-														ex_1699, err_1700 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1561.Prev2, ex_1697); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_1700 != nil {
-															return Invocation{}, err_1700
-														}
-														ex_1701 = ex_1699
-													} else {
-														ex_1701 = int64(1000000)
-													}
-													ex_1702 = ex_1701
-												}
-												ex_1703 = ex_1702
-											}
-											ex_1565 = bcExpr_arrConcat(ex_1565, []int64{ex_1703})
-										}
-										ex_1704, err_1705 := bcExpr_addI64(ex_1561.Read, int64(1))
-										if err_1705 != nil {
-											return Invocation{}, err_1705
-										}
-										ex_1561 = Rows{Prev: ex_1565, Prev2: ex_1561.Prev, Read: ex_1704}
-									}
-									ex_1706, err_1707 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_1707 != nil {
-										return Invocation{}, err_1707
-									}
-									ex_1708 = func() int64 { if v := bcExpr_atArr(ex_1561.Prev, ex_1706); v != nil { return *v }; return int64(0) }()
-								}
-								ex_1709, err_1710 := bcExpr_lenArr(bcExpr_chars(ex_1532))
-								if err_1710 != nil {
-									return Invocation{}, err_1710
-								}
-								ex_1531 = append(ex_1531, Scored{Distance: ex_1708, Name: ex_1532, Size: ex_1709})
-							}
-						}
-						for _, ex_1712 := range ex_1531 {
-							var ex_1729 bool = false
-							if (ex_1712.Size > int64(1)) {
-								ex_1713, err_1714 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-								if err_1714 != nil {
-									return Invocation{}, err_1714
-								}
-								var ex_1717 int64
-								if (ex_1713 > ex_1712.Size) {
-									ex_1715, err_1716 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_1716 != nil {
-										return Invocation{}, err_1716
-									}
-									ex_1717 = ex_1715
-								} else {
-									ex_1717 = ex_1712.Size
-								}
-								ex_1718, err_1719 := bcExpr_subI64(ex_1717, ex_1712.Distance)
-								if err_1719 != nil {
-									return Invocation{}, err_1719
-								}
-								ex_1720, err_1721 := bcExpr_mulI64(int64(5), ex_1718)
-								if err_1721 != nil {
-									return Invocation{}, err_1721
-								}
-								ex_1722, err_1723 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-								if err_1723 != nil {
-									return Invocation{}, err_1723
-								}
-								var ex_1726 int64
-								if (ex_1722 > ex_1712.Size) {
-									ex_1724, err_1725 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_1725 != nil {
-										return Invocation{}, err_1725
-									}
-									ex_1726 = ex_1724
-								} else {
-									ex_1726 = ex_1712.Size
-								}
-								ex_1727, err_1728 := bcExpr_mulI64(int64(2), ex_1726)
-								if err_1728 != nil {
-									return Invocation{}, err_1728
-								}
-								ex_1729 = (ex_1720 > ex_1727)
-							}
-							ex_1711 = func() Best { if ex_1729 { return func() Best { if (ex_1712.Distance < ex_1711.Distance) { return Best{Distance: ex_1712.Distance, Similar: []string{ex_1712.Name}} }; return func() Best { if (ex_1712.Distance == ex_1711.Distance) { return Best{Distance: ex_1711.Distance, Similar: bcExpr_arrConcat(ex_1711.Similar, []string{ex_1712.Name})} }; return ex_1711 }() }() }; return ex_1711 }()
-						}
-						for _, ex_1731 := range ex_1711.Similar {
-							ex_1730 = append(ex_1730, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return ("--" + ex_1731) }; return ex_1731 }())
-						}
-						ex_2543 = ("\n(Did you mean one of " + bcExpr_join(ex_1730, ", ") + "?)")
-					} else {
-						var ex_2134 []string = []string{}
-						var ex_2115 Best = Best{Distance: int64(3), Similar: []string{}}
-						var ex_1935 []Scored = []Scored{}
-						var ex_1933 []string = []string{}
-						for _, ex_1934 := range ex_190.Node.CommandSuggestions {
-							ex_1933 = append(ex_1933, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(ex_1934, int64(2)) }; return ex_1934 }())
-						}
-						for _, ex_1936 := range ex_1933 {
-							var ex_1937 bool = false
-							for _, ex_1938 := range ex_1935 {
-								ex_1937 = ((ex_1938.Name == ex_1936) || ex_1937)
-							}
-							if ex_1937 {
-							} else {
-								ex_1939, err_1940 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-								if err_1940 != nil {
-									return Invocation{}, err_1940
-								}
-								ex_1941, err_1942 := bcExpr_lenArr(bcExpr_chars(ex_1936))
-								if err_1942 != nil {
-									return Invocation{}, err_1942
-								}
-								ex_1943, err_1944 := bcExpr_subI64(ex_1939, ex_1941)
-								if err_1944 != nil {
-									return Invocation{}, err_1944
-								}
-								var ex_1951 bool = true
-								if !((ex_1943 > int64(3))) {
-									ex_1945, err_1946 := bcExpr_lenArr(bcExpr_chars(ex_1936))
-									if err_1946 != nil {
-										return Invocation{}, err_1946
-									}
-									ex_1947, err_1948 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_1948 != nil {
-										return Invocation{}, err_1948
-									}
-									ex_1949, err_1950 := bcExpr_subI64(ex_1945, ex_1947)
-									if err_1950 != nil {
-										return Invocation{}, err_1950
-									}
-									ex_1951 = (ex_1949 > int64(3))
-								}
-								var ex_2112 int64
-								if ex_1951 {
-									ex_1952, err_1953 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_1953 != nil {
-										return Invocation{}, err_1953
-									}
-									ex_1954, err_1955 := bcExpr_lenArr(bcExpr_chars(ex_1936))
-									if err_1955 != nil {
-										return Invocation{}, err_1955
-									}
-									var ex_1960 int64
-									if (ex_1952 > ex_1954) {
-										ex_1956, err_1957 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_1957 != nil {
-											return Invocation{}, err_1957
-										}
-										ex_1960 = ex_1956
-									} else {
-										ex_1958, err_1959 := bcExpr_lenArr(bcExpr_chars(ex_1936))
-										if err_1959 != nil {
-											return Invocation{}, err_1959
-										}
-										ex_1960 = ex_1958
-									}
-									ex_2112 = ex_1960
-								} else {
-									var ex_1961 []int64 = []int64{int64(0)}
-									for range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()) {
-										ex_1963, err_1964 := bcExpr_lenArr(ex_1961)
-										if err_1964 != nil {
-											return Invocation{}, err_1964
-										}
-										ex_1961 = bcExpr_arrConcat(ex_1961, []int64{ex_1963})
-									}
-									var ex_1965 Rows = Rows{Prev: ex_1961, Prev2: []int64{}, Read: int64(0)}
-									for _, ex_1966 := range bcExpr_chars(ex_1936) {
-										ex_1967, err_1968 := bcExpr_addI64(ex_1965.Read, int64(1))
-										if err_1968 != nil {
-											return Invocation{}, err_1968
-										}
-										var ex_1969 []int64 = []int64{ex_1967}
-										for _, ex_1970 := range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()) {
-											ex_1971, err_1972 := bcExpr_lenArr(ex_1969)
-											if err_1972 != nil {
-												return Invocation{}, err_1972
-											}
-											ex_1973, err_1974 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1965.Prev, ex_1971); v != nil { return *v }; return int64(0) }(), int64(1))
-											if err_1974 != nil {
-												return Invocation{}, err_1974
-											}
-											ex_1975, err_1976 := bcExpr_lenArr(ex_1969)
-											if err_1976 != nil {
-												return Invocation{}, err_1976
-											}
-											ex_1977, err_1978 := bcExpr_subI64(ex_1975, int64(1))
-											if err_1978 != nil {
-												return Invocation{}, err_1978
-											}
-											ex_1979, err_1980 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1969, ex_1977); v != nil { return *v }; return int64(0) }(), int64(1))
-											if err_1980 != nil {
-												return Invocation{}, err_1980
-											}
-											var ex_1991 int64
-											if (ex_1973 < ex_1979) {
-												ex_1981, err_1982 := bcExpr_lenArr(ex_1969)
-												if err_1982 != nil {
-													return Invocation{}, err_1982
-												}
-												ex_1983, err_1984 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1965.Prev, ex_1981); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_1984 != nil {
-													return Invocation{}, err_1984
-												}
-												ex_1991 = ex_1983
-											} else {
-												ex_1985, err_1986 := bcExpr_lenArr(ex_1969)
-												if err_1986 != nil {
-													return Invocation{}, err_1986
-												}
-												ex_1987, err_1988 := bcExpr_subI64(ex_1985, int64(1))
-												if err_1988 != nil {
-													return Invocation{}, err_1988
-												}
-												ex_1989, err_1990 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1969, ex_1987); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_1990 != nil {
-													return Invocation{}, err_1990
-												}
-												ex_1991 = ex_1989
-											}
-											ex_1992, err_1993 := bcExpr_lenArr(ex_1969)
-											if err_1993 != nil {
-												return Invocation{}, err_1993
-											}
-											ex_1994, err_1995 := bcExpr_subI64(ex_1992, int64(1))
-											if err_1995 != nil {
-												return Invocation{}, err_1995
-											}
-											ex_1996, err_1997 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1965.Prev, ex_1994); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_1970 == ex_1966) { return int64(0) }; return int64(1) }())
-											if err_1997 != nil {
-												return Invocation{}, err_1997
-											}
-											ex_1998, err_1999 := bcExpr_lenArr(ex_1969)
-											if err_1999 != nil {
-												return Invocation{}, err_1999
-											}
-											var ex_2002 bool = false
-											if ((ex_1998 > int64(1)) && (ex_1965.Read > int64(0))) {
-												ex_2000, err_2001 := bcExpr_subI64(ex_1965.Read, int64(1))
-												if err_2001 != nil {
-													return Invocation{}, err_2001
-												}
-												ex_2002 = (ex_1970 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_1936), ex_2000); v != nil { return *v }; return "" }())
-											}
-											var ex_2007 bool = false
-											if ex_2002 {
-												ex_2003, err_2004 := bcExpr_lenArr(ex_1969)
-												if err_2004 != nil {
-													return Invocation{}, err_2004
-												}
-												ex_2005, err_2006 := bcExpr_subI64(ex_2003, int64(2))
-												if err_2006 != nil {
-													return Invocation{}, err_2006
-												}
-												ex_2007 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_2005); v != nil { return *v }; return "" }() == ex_1966)
-											}
-											var ex_2014 int64
-											if ex_2007 {
-												ex_2008, err_2009 := bcExpr_lenArr(ex_1969)
-												if err_2009 != nil {
-													return Invocation{}, err_2009
-												}
-												ex_2010, err_2011 := bcExpr_subI64(ex_2008, int64(2))
-												if err_2011 != nil {
-													return Invocation{}, err_2011
-												}
-												ex_2012, err_2013 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1965.Prev2, ex_2010); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_2013 != nil {
-													return Invocation{}, err_2013
-												}
-												ex_2014 = ex_2012
-											} else {
-												ex_2014 = int64(1000000)
-											}
-											var ex_2038 int64
-											if (ex_1996 < ex_2014) {
-												ex_2015, err_2016 := bcExpr_lenArr(ex_1969)
-												if err_2016 != nil {
-													return Invocation{}, err_2016
-												}
-												ex_2017, err_2018 := bcExpr_subI64(ex_2015, int64(1))
-												if err_2018 != nil {
-													return Invocation{}, err_2018
-												}
-												ex_2019, err_2020 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1965.Prev, ex_2017); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_1970 == ex_1966) { return int64(0) }; return int64(1) }())
-												if err_2020 != nil {
-													return Invocation{}, err_2020
-												}
-												ex_2038 = ex_2019
-											} else {
-												ex_2021, err_2022 := bcExpr_lenArr(ex_1969)
-												if err_2022 != nil {
-													return Invocation{}, err_2022
-												}
-												var ex_2025 bool = false
-												if ((ex_2021 > int64(1)) && (ex_1965.Read > int64(0))) {
-													ex_2023, err_2024 := bcExpr_subI64(ex_1965.Read, int64(1))
-													if err_2024 != nil {
-														return Invocation{}, err_2024
-													}
-													ex_2025 = (ex_1970 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_1936), ex_2023); v != nil { return *v }; return "" }())
-												}
-												var ex_2030 bool = false
-												if ex_2025 {
-													ex_2026, err_2027 := bcExpr_lenArr(ex_1969)
-													if err_2027 != nil {
-														return Invocation{}, err_2027
-													}
-													ex_2028, err_2029 := bcExpr_subI64(ex_2026, int64(2))
-													if err_2029 != nil {
-														return Invocation{}, err_2029
-													}
-													ex_2030 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_2028); v != nil { return *v }; return "" }() == ex_1966)
-												}
-												var ex_2037 int64
-												if ex_2030 {
-													ex_2031, err_2032 := bcExpr_lenArr(ex_1969)
-													if err_2032 != nil {
-														return Invocation{}, err_2032
-													}
-													ex_2033, err_2034 := bcExpr_subI64(ex_2031, int64(2))
-													if err_2034 != nil {
-														return Invocation{}, err_2034
-													}
-													ex_2035, err_2036 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1965.Prev2, ex_2033); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_2036 != nil {
-														return Invocation{}, err_2036
-													}
-													ex_2037 = ex_2035
-												} else {
-													ex_2037 = int64(1000000)
-												}
-												ex_2038 = ex_2037
-											}
-											var ex_2107 int64
-											if (ex_1991 < ex_2038) {
-												ex_2039, err_2040 := bcExpr_lenArr(ex_1969)
-												if err_2040 != nil {
-													return Invocation{}, err_2040
-												}
-												ex_2041, err_2042 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1965.Prev, ex_2039); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_2042 != nil {
-													return Invocation{}, err_2042
-												}
-												ex_2043, err_2044 := bcExpr_lenArr(ex_1969)
-												if err_2044 != nil {
-													return Invocation{}, err_2044
-												}
-												ex_2045, err_2046 := bcExpr_subI64(ex_2043, int64(1))
-												if err_2046 != nil {
-													return Invocation{}, err_2046
-												}
-												ex_2047, err_2048 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1969, ex_2045); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_2048 != nil {
-													return Invocation{}, err_2048
-												}
-												var ex_2059 int64
-												if (ex_2041 < ex_2047) {
-													ex_2049, err_2050 := bcExpr_lenArr(ex_1969)
-													if err_2050 != nil {
-														return Invocation{}, err_2050
-													}
-													ex_2051, err_2052 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1965.Prev, ex_2049); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_2052 != nil {
-														return Invocation{}, err_2052
-													}
-													ex_2059 = ex_2051
-												} else {
-													ex_2053, err_2054 := bcExpr_lenArr(ex_1969)
-													if err_2054 != nil {
-														return Invocation{}, err_2054
-													}
-													ex_2055, err_2056 := bcExpr_subI64(ex_2053, int64(1))
-													if err_2056 != nil {
-														return Invocation{}, err_2056
-													}
-													ex_2057, err_2058 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1969, ex_2055); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_2058 != nil {
-														return Invocation{}, err_2058
-													}
-													ex_2059 = ex_2057
-												}
-												ex_2107 = ex_2059
-											} else {
-												ex_2060, err_2061 := bcExpr_lenArr(ex_1969)
-												if err_2061 != nil {
-													return Invocation{}, err_2061
-												}
-												ex_2062, err_2063 := bcExpr_subI64(ex_2060, int64(1))
-												if err_2063 != nil {
-													return Invocation{}, err_2063
-												}
-												ex_2064, err_2065 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1965.Prev, ex_2062); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_1970 == ex_1966) { return int64(0) }; return int64(1) }())
-												if err_2065 != nil {
-													return Invocation{}, err_2065
-												}
-												ex_2066, err_2067 := bcExpr_lenArr(ex_1969)
-												if err_2067 != nil {
-													return Invocation{}, err_2067
-												}
-												var ex_2070 bool = false
-												if ((ex_2066 > int64(1)) && (ex_1965.Read > int64(0))) {
-													ex_2068, err_2069 := bcExpr_subI64(ex_1965.Read, int64(1))
-													if err_2069 != nil {
-														return Invocation{}, err_2069
-													}
-													ex_2070 = (ex_1970 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_1936), ex_2068); v != nil { return *v }; return "" }())
-												}
-												var ex_2075 bool = false
-												if ex_2070 {
-													ex_2071, err_2072 := bcExpr_lenArr(ex_1969)
-													if err_2072 != nil {
-														return Invocation{}, err_2072
-													}
-													ex_2073, err_2074 := bcExpr_subI64(ex_2071, int64(2))
-													if err_2074 != nil {
-														return Invocation{}, err_2074
-													}
-													ex_2075 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_2073); v != nil { return *v }; return "" }() == ex_1966)
-												}
-												var ex_2082 int64
-												if ex_2075 {
-													ex_2076, err_2077 := bcExpr_lenArr(ex_1969)
-													if err_2077 != nil {
-														return Invocation{}, err_2077
-													}
-													ex_2078, err_2079 := bcExpr_subI64(ex_2076, int64(2))
-													if err_2079 != nil {
-														return Invocation{}, err_2079
-													}
-													ex_2080, err_2081 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1965.Prev2, ex_2078); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_2081 != nil {
-														return Invocation{}, err_2081
-													}
-													ex_2082 = ex_2080
-												} else {
-													ex_2082 = int64(1000000)
-												}
-												var ex_2106 int64
-												if (ex_2064 < ex_2082) {
-													ex_2083, err_2084 := bcExpr_lenArr(ex_1969)
-													if err_2084 != nil {
-														return Invocation{}, err_2084
-													}
-													ex_2085, err_2086 := bcExpr_subI64(ex_2083, int64(1))
-													if err_2086 != nil {
-														return Invocation{}, err_2086
-													}
-													ex_2087, err_2088 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1965.Prev, ex_2085); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_1970 == ex_1966) { return int64(0) }; return int64(1) }())
-													if err_2088 != nil {
-														return Invocation{}, err_2088
-													}
-													ex_2106 = ex_2087
-												} else {
-													ex_2089, err_2090 := bcExpr_lenArr(ex_1969)
-													if err_2090 != nil {
-														return Invocation{}, err_2090
-													}
-													var ex_2093 bool = false
-													if ((ex_2089 > int64(1)) && (ex_1965.Read > int64(0))) {
-														ex_2091, err_2092 := bcExpr_subI64(ex_1965.Read, int64(1))
-														if err_2092 != nil {
-															return Invocation{}, err_2092
-														}
-														ex_2093 = (ex_1970 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_1936), ex_2091); v != nil { return *v }; return "" }())
-													}
-													var ex_2098 bool = false
-													if ex_2093 {
-														ex_2094, err_2095 := bcExpr_lenArr(ex_1969)
-														if err_2095 != nil {
-															return Invocation{}, err_2095
-														}
-														ex_2096, err_2097 := bcExpr_subI64(ex_2094, int64(2))
-														if err_2097 != nil {
-															return Invocation{}, err_2097
-														}
-														ex_2098 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_2096); v != nil { return *v }; return "" }() == ex_1966)
-													}
-													var ex_2105 int64
-													if ex_2098 {
-														ex_2099, err_2100 := bcExpr_lenArr(ex_1969)
-														if err_2100 != nil {
-															return Invocation{}, err_2100
-														}
-														ex_2101, err_2102 := bcExpr_subI64(ex_2099, int64(2))
-														if err_2102 != nil {
-															return Invocation{}, err_2102
-														}
-														ex_2103, err_2104 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_1965.Prev2, ex_2101); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_2104 != nil {
-															return Invocation{}, err_2104
-														}
-														ex_2105 = ex_2103
-													} else {
-														ex_2105 = int64(1000000)
-													}
-													ex_2106 = ex_2105
-												}
-												ex_2107 = ex_2106
-											}
-											ex_1969 = bcExpr_arrConcat(ex_1969, []int64{ex_2107})
-										}
-										ex_2108, err_2109 := bcExpr_addI64(ex_1965.Read, int64(1))
-										if err_2109 != nil {
-											return Invocation{}, err_2109
-										}
-										ex_1965 = Rows{Prev: ex_1969, Prev2: ex_1965.Prev, Read: ex_2108}
-									}
-									ex_2110, err_2111 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_2111 != nil {
-										return Invocation{}, err_2111
-									}
-									ex_2112 = func() int64 { if v := bcExpr_atArr(ex_1965.Prev, ex_2110); v != nil { return *v }; return int64(0) }()
-								}
-								ex_2113, err_2114 := bcExpr_lenArr(bcExpr_chars(ex_1936))
-								if err_2114 != nil {
-									return Invocation{}, err_2114
-								}
-								ex_1935 = append(ex_1935, Scored{Distance: ex_2112, Name: ex_1936, Size: ex_2113})
-							}
-						}
-						for _, ex_2116 := range ex_1935 {
-							var ex_2133 bool = false
-							if (ex_2116.Size > int64(1)) {
-								ex_2117, err_2118 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-								if err_2118 != nil {
-									return Invocation{}, err_2118
-								}
-								var ex_2121 int64
-								if (ex_2117 > ex_2116.Size) {
-									ex_2119, err_2120 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_2120 != nil {
-										return Invocation{}, err_2120
-									}
-									ex_2121 = ex_2119
-								} else {
-									ex_2121 = ex_2116.Size
-								}
-								ex_2122, err_2123 := bcExpr_subI64(ex_2121, ex_2116.Distance)
-								if err_2123 != nil {
-									return Invocation{}, err_2123
-								}
-								ex_2124, err_2125 := bcExpr_mulI64(int64(5), ex_2122)
-								if err_2125 != nil {
-									return Invocation{}, err_2125
-								}
-								ex_2126, err_2127 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-								if err_2127 != nil {
-									return Invocation{}, err_2127
-								}
-								var ex_2130 int64
-								if (ex_2126 > ex_2116.Size) {
-									ex_2128, err_2129 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_2129 != nil {
-										return Invocation{}, err_2129
-									}
-									ex_2130 = ex_2128
-								} else {
-									ex_2130 = ex_2116.Size
-								}
-								ex_2131, err_2132 := bcExpr_mulI64(int64(2), ex_2130)
-								if err_2132 != nil {
-									return Invocation{}, err_2132
-								}
-								ex_2133 = (ex_2124 > ex_2131)
-							}
-							ex_2115 = func() Best { if ex_2133 { return func() Best { if (ex_2116.Distance < ex_2115.Distance) { return Best{Distance: ex_2116.Distance, Similar: []string{ex_2116.Name}} }; return func() Best { if (ex_2116.Distance == ex_2115.Distance) { return Best{Distance: ex_2115.Distance, Similar: bcExpr_arrConcat(ex_2115.Similar, []string{ex_2116.Name})} }; return ex_2115 }() }() }; return ex_2115 }()
-						}
-						for _, ex_2135 := range ex_2115.Similar {
-							ex_2134 = append(ex_2134, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return ("--" + ex_2135) }; return ex_2135 }())
-						}
-						ex_2136, err_2137 := bcExpr_lenArr(ex_2134)
-						if err_2137 != nil {
-							return Invocation{}, err_2137
-						}
-						var ex_2542 string
-						if (ex_2136 == int64(1)) {
-							var ex_2540 []string = []string{}
-							var ex_2521 Best = Best{Distance: int64(3), Similar: []string{}}
-							var ex_2341 []Scored = []Scored{}
-							var ex_2339 []string = []string{}
-							for _, ex_2340 := range ex_190.Node.CommandSuggestions {
-								ex_2339 = append(ex_2339, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(ex_2340, int64(2)) }; return ex_2340 }())
-							}
-							for _, ex_2342 := range ex_2339 {
-								var ex_2343 bool = false
-								for _, ex_2344 := range ex_2341 {
-									ex_2343 = ((ex_2344.Name == ex_2342) || ex_2343)
-								}
-								if ex_2343 {
-								} else {
-									ex_2345, err_2346 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_2346 != nil {
-										return Invocation{}, err_2346
-									}
-									ex_2347, err_2348 := bcExpr_lenArr(bcExpr_chars(ex_2342))
-									if err_2348 != nil {
-										return Invocation{}, err_2348
-									}
-									ex_2349, err_2350 := bcExpr_subI64(ex_2345, ex_2347)
-									if err_2350 != nil {
-										return Invocation{}, err_2350
-									}
-									var ex_2357 bool = true
-									if !((ex_2349 > int64(3))) {
-										ex_2351, err_2352 := bcExpr_lenArr(bcExpr_chars(ex_2342))
-										if err_2352 != nil {
-											return Invocation{}, err_2352
-										}
-										ex_2353, err_2354 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_2354 != nil {
-											return Invocation{}, err_2354
-										}
-										ex_2355, err_2356 := bcExpr_subI64(ex_2351, ex_2353)
-										if err_2356 != nil {
-											return Invocation{}, err_2356
-										}
-										ex_2357 = (ex_2355 > int64(3))
-									}
-									var ex_2518 int64
-									if ex_2357 {
-										ex_2358, err_2359 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_2359 != nil {
-											return Invocation{}, err_2359
-										}
-										ex_2360, err_2361 := bcExpr_lenArr(bcExpr_chars(ex_2342))
-										if err_2361 != nil {
-											return Invocation{}, err_2361
-										}
-										var ex_2366 int64
-										if (ex_2358 > ex_2360) {
-											ex_2362, err_2363 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-											if err_2363 != nil {
-												return Invocation{}, err_2363
-											}
-											ex_2366 = ex_2362
-										} else {
-											ex_2364, err_2365 := bcExpr_lenArr(bcExpr_chars(ex_2342))
-											if err_2365 != nil {
-												return Invocation{}, err_2365
-											}
-											ex_2366 = ex_2364
-										}
-										ex_2518 = ex_2366
-									} else {
-										var ex_2367 []int64 = []int64{int64(0)}
-										for range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()) {
-											ex_2369, err_2370 := bcExpr_lenArr(ex_2367)
-											if err_2370 != nil {
-												return Invocation{}, err_2370
-											}
-											ex_2367 = bcExpr_arrConcat(ex_2367, []int64{ex_2369})
-										}
-										var ex_2371 Rows = Rows{Prev: ex_2367, Prev2: []int64{}, Read: int64(0)}
-										for _, ex_2372 := range bcExpr_chars(ex_2342) {
-											ex_2373, err_2374 := bcExpr_addI64(ex_2371.Read, int64(1))
-											if err_2374 != nil {
-												return Invocation{}, err_2374
-											}
-											var ex_2375 []int64 = []int64{ex_2373}
-											for _, ex_2376 := range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()) {
-												ex_2377, err_2378 := bcExpr_lenArr(ex_2375)
-												if err_2378 != nil {
-													return Invocation{}, err_2378
-												}
-												ex_2379, err_2380 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2371.Prev, ex_2377); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_2380 != nil {
-													return Invocation{}, err_2380
-												}
-												ex_2381, err_2382 := bcExpr_lenArr(ex_2375)
-												if err_2382 != nil {
-													return Invocation{}, err_2382
-												}
-												ex_2383, err_2384 := bcExpr_subI64(ex_2381, int64(1))
-												if err_2384 != nil {
-													return Invocation{}, err_2384
-												}
-												ex_2385, err_2386 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2375, ex_2383); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_2386 != nil {
-													return Invocation{}, err_2386
-												}
-												var ex_2397 int64
-												if (ex_2379 < ex_2385) {
-													ex_2387, err_2388 := bcExpr_lenArr(ex_2375)
-													if err_2388 != nil {
-														return Invocation{}, err_2388
-													}
-													ex_2389, err_2390 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2371.Prev, ex_2387); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_2390 != nil {
-														return Invocation{}, err_2390
-													}
-													ex_2397 = ex_2389
-												} else {
-													ex_2391, err_2392 := bcExpr_lenArr(ex_2375)
-													if err_2392 != nil {
-														return Invocation{}, err_2392
-													}
-													ex_2393, err_2394 := bcExpr_subI64(ex_2391, int64(1))
-													if err_2394 != nil {
-														return Invocation{}, err_2394
-													}
-													ex_2395, err_2396 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2375, ex_2393); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_2396 != nil {
-														return Invocation{}, err_2396
-													}
-													ex_2397 = ex_2395
-												}
-												ex_2398, err_2399 := bcExpr_lenArr(ex_2375)
-												if err_2399 != nil {
-													return Invocation{}, err_2399
-												}
-												ex_2400, err_2401 := bcExpr_subI64(ex_2398, int64(1))
-												if err_2401 != nil {
-													return Invocation{}, err_2401
-												}
-												ex_2402, err_2403 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2371.Prev, ex_2400); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_2376 == ex_2372) { return int64(0) }; return int64(1) }())
-												if err_2403 != nil {
-													return Invocation{}, err_2403
-												}
-												ex_2404, err_2405 := bcExpr_lenArr(ex_2375)
-												if err_2405 != nil {
-													return Invocation{}, err_2405
-												}
-												var ex_2408 bool = false
-												if ((ex_2404 > int64(1)) && (ex_2371.Read > int64(0))) {
-													ex_2406, err_2407 := bcExpr_subI64(ex_2371.Read, int64(1))
-													if err_2407 != nil {
-														return Invocation{}, err_2407
-													}
-													ex_2408 = (ex_2376 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_2342), ex_2406); v != nil { return *v }; return "" }())
-												}
-												var ex_2413 bool = false
-												if ex_2408 {
-													ex_2409, err_2410 := bcExpr_lenArr(ex_2375)
-													if err_2410 != nil {
-														return Invocation{}, err_2410
-													}
-													ex_2411, err_2412 := bcExpr_subI64(ex_2409, int64(2))
-													if err_2412 != nil {
-														return Invocation{}, err_2412
-													}
-													ex_2413 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_2411); v != nil { return *v }; return "" }() == ex_2372)
-												}
-												var ex_2420 int64
-												if ex_2413 {
-													ex_2414, err_2415 := bcExpr_lenArr(ex_2375)
-													if err_2415 != nil {
-														return Invocation{}, err_2415
-													}
-													ex_2416, err_2417 := bcExpr_subI64(ex_2414, int64(2))
-													if err_2417 != nil {
-														return Invocation{}, err_2417
-													}
-													ex_2418, err_2419 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2371.Prev2, ex_2416); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_2419 != nil {
-														return Invocation{}, err_2419
-													}
-													ex_2420 = ex_2418
-												} else {
-													ex_2420 = int64(1000000)
-												}
-												var ex_2444 int64
-												if (ex_2402 < ex_2420) {
-													ex_2421, err_2422 := bcExpr_lenArr(ex_2375)
-													if err_2422 != nil {
-														return Invocation{}, err_2422
-													}
-													ex_2423, err_2424 := bcExpr_subI64(ex_2421, int64(1))
-													if err_2424 != nil {
-														return Invocation{}, err_2424
-													}
-													ex_2425, err_2426 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2371.Prev, ex_2423); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_2376 == ex_2372) { return int64(0) }; return int64(1) }())
-													if err_2426 != nil {
-														return Invocation{}, err_2426
-													}
-													ex_2444 = ex_2425
-												} else {
-													ex_2427, err_2428 := bcExpr_lenArr(ex_2375)
-													if err_2428 != nil {
-														return Invocation{}, err_2428
-													}
-													var ex_2431 bool = false
-													if ((ex_2427 > int64(1)) && (ex_2371.Read > int64(0))) {
-														ex_2429, err_2430 := bcExpr_subI64(ex_2371.Read, int64(1))
-														if err_2430 != nil {
-															return Invocation{}, err_2430
-														}
-														ex_2431 = (ex_2376 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_2342), ex_2429); v != nil { return *v }; return "" }())
-													}
-													var ex_2436 bool = false
-													if ex_2431 {
-														ex_2432, err_2433 := bcExpr_lenArr(ex_2375)
-														if err_2433 != nil {
-															return Invocation{}, err_2433
-														}
-														ex_2434, err_2435 := bcExpr_subI64(ex_2432, int64(2))
-														if err_2435 != nil {
-															return Invocation{}, err_2435
-														}
-														ex_2436 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_2434); v != nil { return *v }; return "" }() == ex_2372)
-													}
-													var ex_2443 int64
-													if ex_2436 {
-														ex_2437, err_2438 := bcExpr_lenArr(ex_2375)
-														if err_2438 != nil {
-															return Invocation{}, err_2438
-														}
-														ex_2439, err_2440 := bcExpr_subI64(ex_2437, int64(2))
-														if err_2440 != nil {
-															return Invocation{}, err_2440
-														}
-														ex_2441, err_2442 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2371.Prev2, ex_2439); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_2442 != nil {
-															return Invocation{}, err_2442
-														}
-														ex_2443 = ex_2441
-													} else {
-														ex_2443 = int64(1000000)
-													}
-													ex_2444 = ex_2443
-												}
-												var ex_2513 int64
-												if (ex_2397 < ex_2444) {
-													ex_2445, err_2446 := bcExpr_lenArr(ex_2375)
-													if err_2446 != nil {
-														return Invocation{}, err_2446
-													}
-													ex_2447, err_2448 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2371.Prev, ex_2445); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_2448 != nil {
-														return Invocation{}, err_2448
-													}
-													ex_2449, err_2450 := bcExpr_lenArr(ex_2375)
-													if err_2450 != nil {
-														return Invocation{}, err_2450
-													}
-													ex_2451, err_2452 := bcExpr_subI64(ex_2449, int64(1))
-													if err_2452 != nil {
-														return Invocation{}, err_2452
-													}
-													ex_2453, err_2454 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2375, ex_2451); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_2454 != nil {
-														return Invocation{}, err_2454
-													}
-													var ex_2465 int64
-													if (ex_2447 < ex_2453) {
-														ex_2455, err_2456 := bcExpr_lenArr(ex_2375)
-														if err_2456 != nil {
-															return Invocation{}, err_2456
-														}
-														ex_2457, err_2458 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2371.Prev, ex_2455); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_2458 != nil {
-															return Invocation{}, err_2458
-														}
-														ex_2465 = ex_2457
-													} else {
-														ex_2459, err_2460 := bcExpr_lenArr(ex_2375)
-														if err_2460 != nil {
-															return Invocation{}, err_2460
-														}
-														ex_2461, err_2462 := bcExpr_subI64(ex_2459, int64(1))
-														if err_2462 != nil {
-															return Invocation{}, err_2462
-														}
-														ex_2463, err_2464 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2375, ex_2461); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_2464 != nil {
-															return Invocation{}, err_2464
-														}
-														ex_2465 = ex_2463
-													}
-													ex_2513 = ex_2465
-												} else {
-													ex_2466, err_2467 := bcExpr_lenArr(ex_2375)
-													if err_2467 != nil {
-														return Invocation{}, err_2467
-													}
-													ex_2468, err_2469 := bcExpr_subI64(ex_2466, int64(1))
-													if err_2469 != nil {
-														return Invocation{}, err_2469
-													}
-													ex_2470, err_2471 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2371.Prev, ex_2468); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_2376 == ex_2372) { return int64(0) }; return int64(1) }())
-													if err_2471 != nil {
-														return Invocation{}, err_2471
-													}
-													ex_2472, err_2473 := bcExpr_lenArr(ex_2375)
-													if err_2473 != nil {
-														return Invocation{}, err_2473
-													}
-													var ex_2476 bool = false
-													if ((ex_2472 > int64(1)) && (ex_2371.Read > int64(0))) {
-														ex_2474, err_2475 := bcExpr_subI64(ex_2371.Read, int64(1))
-														if err_2475 != nil {
-															return Invocation{}, err_2475
-														}
-														ex_2476 = (ex_2376 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_2342), ex_2474); v != nil { return *v }; return "" }())
-													}
-													var ex_2481 bool = false
-													if ex_2476 {
-														ex_2477, err_2478 := bcExpr_lenArr(ex_2375)
-														if err_2478 != nil {
-															return Invocation{}, err_2478
-														}
-														ex_2479, err_2480 := bcExpr_subI64(ex_2477, int64(2))
-														if err_2480 != nil {
-															return Invocation{}, err_2480
-														}
-														ex_2481 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_2479); v != nil { return *v }; return "" }() == ex_2372)
-													}
-													var ex_2488 int64
-													if ex_2481 {
-														ex_2482, err_2483 := bcExpr_lenArr(ex_2375)
-														if err_2483 != nil {
-															return Invocation{}, err_2483
-														}
-														ex_2484, err_2485 := bcExpr_subI64(ex_2482, int64(2))
-														if err_2485 != nil {
-															return Invocation{}, err_2485
-														}
-														ex_2486, err_2487 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2371.Prev2, ex_2484); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_2487 != nil {
-															return Invocation{}, err_2487
-														}
-														ex_2488 = ex_2486
-													} else {
-														ex_2488 = int64(1000000)
-													}
-													var ex_2512 int64
-													if (ex_2470 < ex_2488) {
-														ex_2489, err_2490 := bcExpr_lenArr(ex_2375)
-														if err_2490 != nil {
-															return Invocation{}, err_2490
-														}
-														ex_2491, err_2492 := bcExpr_subI64(ex_2489, int64(1))
-														if err_2492 != nil {
-															return Invocation{}, err_2492
-														}
-														ex_2493, err_2494 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2371.Prev, ex_2491); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_2376 == ex_2372) { return int64(0) }; return int64(1) }())
-														if err_2494 != nil {
-															return Invocation{}, err_2494
-														}
-														ex_2512 = ex_2493
-													} else {
-														ex_2495, err_2496 := bcExpr_lenArr(ex_2375)
-														if err_2496 != nil {
-															return Invocation{}, err_2496
-														}
-														var ex_2499 bool = false
-														if ((ex_2495 > int64(1)) && (ex_2371.Read > int64(0))) {
-															ex_2497, err_2498 := bcExpr_subI64(ex_2371.Read, int64(1))
-															if err_2498 != nil {
-																return Invocation{}, err_2498
-															}
-															ex_2499 = (ex_2376 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_2342), ex_2497); v != nil { return *v }; return "" }())
-														}
-														var ex_2504 bool = false
-														if ex_2499 {
-															ex_2500, err_2501 := bcExpr_lenArr(ex_2375)
-															if err_2501 != nil {
-																return Invocation{}, err_2501
-															}
-															ex_2502, err_2503 := bcExpr_subI64(ex_2500, int64(2))
-															if err_2503 != nil {
-																return Invocation{}, err_2503
-															}
-															ex_2504 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()), ex_2502); v != nil { return *v }; return "" }() == ex_2372)
-														}
-														var ex_2511 int64
-														if ex_2504 {
-															ex_2505, err_2506 := bcExpr_lenArr(ex_2375)
-															if err_2506 != nil {
-																return Invocation{}, err_2506
-															}
-															ex_2507, err_2508 := bcExpr_subI64(ex_2505, int64(2))
-															if err_2508 != nil {
-																return Invocation{}, err_2508
-															}
-															ex_2509, err_2510 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2371.Prev2, ex_2507); v != nil { return *v }; return int64(0) }(), int64(1))
-															if err_2510 != nil {
-																return Invocation{}, err_2510
-															}
-															ex_2511 = ex_2509
-														} else {
-															ex_2511 = int64(1000000)
-														}
-														ex_2512 = ex_2511
-													}
-													ex_2513 = ex_2512
-												}
-												ex_2375 = bcExpr_arrConcat(ex_2375, []int64{ex_2513})
-											}
-											ex_2514, err_2515 := bcExpr_addI64(ex_2371.Read, int64(1))
-											if err_2515 != nil {
-												return Invocation{}, err_2515
-											}
-											ex_2371 = Rows{Prev: ex_2375, Prev2: ex_2371.Prev, Read: ex_2514}
-										}
-										ex_2516, err_2517 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_2517 != nil {
-											return Invocation{}, err_2517
-										}
-										ex_2518 = func() int64 { if v := bcExpr_atArr(ex_2371.Prev, ex_2516); v != nil { return *v }; return int64(0) }()
-									}
-									ex_2519, err_2520 := bcExpr_lenArr(bcExpr_chars(ex_2342))
-									if err_2520 != nil {
-										return Invocation{}, err_2520
-									}
-									ex_2341 = append(ex_2341, Scored{Distance: ex_2518, Name: ex_2342, Size: ex_2519})
-								}
-							}
-							for _, ex_2522 := range ex_2341 {
-								var ex_2539 bool = false
-								if (ex_2522.Size > int64(1)) {
-									ex_2523, err_2524 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_2524 != nil {
-										return Invocation{}, err_2524
-									}
-									var ex_2527 int64
-									if (ex_2523 > ex_2522.Size) {
-										ex_2525, err_2526 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_2526 != nil {
-											return Invocation{}, err_2526
-										}
-										ex_2527 = ex_2525
-									} else {
-										ex_2527 = ex_2522.Size
-									}
-									ex_2528, err_2529 := bcExpr_subI64(ex_2527, ex_2522.Distance)
-									if err_2529 != nil {
-										return Invocation{}, err_2529
-									}
-									ex_2530, err_2531 := bcExpr_mulI64(int64(5), ex_2528)
-									if err_2531 != nil {
-										return Invocation{}, err_2531
-									}
-									ex_2532, err_2533 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_2533 != nil {
-										return Invocation{}, err_2533
-									}
-									var ex_2536 int64
-									if (ex_2532 > ex_2522.Size) {
-										ex_2534, err_2535 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_2535 != nil {
-											return Invocation{}, err_2535
-										}
-										ex_2536 = ex_2534
-									} else {
-										ex_2536 = ex_2522.Size
-									}
-									ex_2537, err_2538 := bcExpr_mulI64(int64(2), ex_2536)
-									if err_2538 != nil {
-										return Invocation{}, err_2538
-									}
-									ex_2539 = (ex_2530 > ex_2537)
-								}
-								ex_2521 = func() Best { if ex_2539 { return func() Best { if (ex_2522.Distance < ex_2521.Distance) { return Best{Distance: ex_2522.Distance, Similar: []string{ex_2522.Name}} }; return func() Best { if (ex_2522.Distance == ex_2521.Distance) { return Best{Distance: ex_2521.Distance, Similar: bcExpr_arrConcat(ex_2521.Similar, []string{ex_2522.Name})} }; return ex_2521 }() }() }; return ex_2521 }()
-							}
-							for _, ex_2541 := range ex_2521.Similar {
-								ex_2540 = append(ex_2540, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }(), "--") { return ("--" + ex_2541) }; return ex_2541 }())
-							}
-							ex_2542 = ("\n(Did you mean " + func() string { if v := bcExpr_atArr(ex_2540, int64(0)); v != nil { return *v }; return "" }() + "?)")
-						} else {
-							ex_2542 = ""
-						}
-						ex_2543 = ex_2542
-					}
-					var ex_2546 []Entry = []Entry{}
-					var ex_2544 []Entry = []Entry{}
-					for _, ex_2545 := range ex_190.Ancestors {
-						ex_2544 = append(ex_2544, ex_2545.Values...)
-					}
-					for _, ex_2547 := range bcExpr_arrConcat(ex_2544, ex_190.Scan.Values) {
-						var ex_2548 bool = false
-						for _, ex_2549 := range ex_2546 {
-							ex_2548 = ((ex_2549.Key == ex_2547.Key) || ex_2548)
-						}
-						if ex_2548 {
-						} else {
-							ex_2546 = append(ex_2546, ex_2547)
-						}
-					}
-					var ex_2550 Missing = Missing{Index: int64(0), Name: ""}
-					for _, ex_2551 := range ex_190.Node.Arguments {
-						ex_2552, err_2553 := bcExpr_addI64(ex_2550.Index, int64(1))
-						if err_2553 != nil {
-							return Invocation{}, err_2553
-						}
-						var ex_2557 string
-						if (ex_2550.Name != "") {
-							ex_2557 = ex_2550.Name
-						} else {
-							var ex_2556 bool = false
-							if ex_2551.Required {
-								ex_2554, err_2555 := bcExpr_lenArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown))
-								if err_2555 != nil {
-									return Invocation{}, err_2555
-								}
-								ex_2556 = (ex_2550.Index >= ex_2554)
-							}
-							ex_2557 = func() string { if ex_2556 { return ex_2551.Name }; return "" }()
-						}
-						ex_2550 = Missing{Index: ex_2552, Name: ex_2557}
-					}
-					var ex_2697 string
-					if (ex_2550.Name != "") {
-						var ex_2558 Missing = Missing{Index: int64(0), Name: ""}
-						for _, ex_2559 := range ex_190.Node.Arguments {
-							ex_2560, err_2561 := bcExpr_addI64(ex_2558.Index, int64(1))
-							if err_2561 != nil {
-								return Invocation{}, err_2561
-							}
-							var ex_2565 string
-							if (ex_2558.Name != "") {
-								ex_2565 = ex_2558.Name
-							} else {
-								var ex_2564 bool = false
-								if ex_2559.Required {
-									ex_2562, err_2563 := bcExpr_lenArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown))
-									if err_2563 != nil {
-										return Invocation{}, err_2563
-									}
-									ex_2564 = (ex_2558.Index >= ex_2562)
-								}
-								ex_2565 = func() string { if ex_2564 { return ex_2559.Name }; return "" }()
-							}
-							ex_2558 = Missing{Index: ex_2560, Name: ex_2565}
-						}
-						ex_2697 = ("error: missing required argument '" + ex_2558.Name + "'")
-					} else {
-						var ex_2566 bool = false
-						for _, ex_2567 := range ex_190.Node.Arguments {
-							ex_2566 = (ex_2567.Variadic || ex_2566)
-						}
-						var ex_2572 bool = false
-						if (!ex_2566) {
-							ex_2568, err_2569 := bcExpr_lenArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown))
-							if err_2569 != nil {
-								return Invocation{}, err_2569
-							}
-							ex_2570, err_2571 := bcExpr_lenArr(ex_190.Node.Arguments)
-							if err_2571 != nil {
-								return Invocation{}, err_2571
-							}
-							ex_2572 = (ex_2568 > ex_2570)
-						}
-						var ex_2696 string
-						if ex_2572 {
-							ex_2573, err_2574 := bcExpr_lenArr(ex_190.Node.Arguments)
-							if err_2574 != nil {
-								return Invocation{}, err_2574
-							}
-							var ex_2695 string
-							if (ex_2573 == int64(1)) {
-								var ex_2604 []string = []string{}
-								var ex_2577 []string = []string{"0"}
-								var ex_2575 []string = []string{}
-								for _, ex_2576 := range ex_190.Node.Arguments {
-									ex_2575 = append(ex_2575, ex_2576.Name)
-								}
-								for range ex_2575 {
-									var ex_2579 Carry = Carry{Carry: true, Digits: []string{}}
-									for _, ex_2580 := range ex_2577 {
-										var ex_2586 Carry
-										if ex_2579.Carry {
-											var ex_2585 Carry
-											if (ex_2580 == "9") {
-												ex_2585 = Carry{Carry: true, Digits: bcExpr_arrConcat(ex_2579.Digits, []string{"0"})}
-											} else {
-												ex_2581, err_2582 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2580), int64(1))
-												if err_2582 != nil {
-													return Invocation{}, err_2582
-												}
-												ex_2583, err_2584 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2580), int64(2))
-												if err_2584 != nil {
-													return Invocation{}, err_2584
-												}
-												ex_2585 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2579.Digits, []string{bcExpr_strSlice("0123456789", ex_2581, ex_2583)})}
-											}
-											ex_2586 = ex_2585
-										} else {
-											ex_2586 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2579.Digits, []string{ex_2580})}
-										}
-										ex_2579 = ex_2586
-									}
-									var ex_2603 []string
-									if ex_2579.Carry {
-										var ex_2587 Carry = Carry{Carry: true, Digits: []string{}}
-										for _, ex_2588 := range ex_2577 {
-											var ex_2594 Carry
-											if ex_2587.Carry {
-												var ex_2593 Carry
-												if (ex_2588 == "9") {
-													ex_2593 = Carry{Carry: true, Digits: bcExpr_arrConcat(ex_2587.Digits, []string{"0"})}
-												} else {
-													ex_2589, err_2590 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2588), int64(1))
-													if err_2590 != nil {
-														return Invocation{}, err_2590
-													}
-													ex_2591, err_2592 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2588), int64(2))
-													if err_2592 != nil {
-														return Invocation{}, err_2592
-													}
-													ex_2593 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2587.Digits, []string{bcExpr_strSlice("0123456789", ex_2589, ex_2591)})}
-												}
-												ex_2594 = ex_2593
-											} else {
-												ex_2594 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2587.Digits, []string{ex_2588})}
-											}
-											ex_2587 = ex_2594
-										}
-										ex_2603 = bcExpr_arrConcat(ex_2587.Digits, []string{"1"})
-									} else {
-										var ex_2595 Carry = Carry{Carry: true, Digits: []string{}}
-										for _, ex_2596 := range ex_2577 {
-											var ex_2602 Carry
-											if ex_2595.Carry {
-												var ex_2601 Carry
-												if (ex_2596 == "9") {
-													ex_2601 = Carry{Carry: true, Digits: bcExpr_arrConcat(ex_2595.Digits, []string{"0"})}
-												} else {
-													ex_2597, err_2598 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2596), int64(1))
-													if err_2598 != nil {
-														return Invocation{}, err_2598
-													}
-													ex_2599, err_2600 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2596), int64(2))
-													if err_2600 != nil {
-														return Invocation{}, err_2600
-													}
-													ex_2601 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2595.Digits, []string{bcExpr_strSlice("0123456789", ex_2597, ex_2599)})}
-												}
-												ex_2602 = ex_2601
-											} else {
-												ex_2602 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2595.Digits, []string{ex_2596})}
-											}
-											ex_2595 = ex_2602
-										}
-										ex_2603 = ex_2595.Digits
-									}
-									ex_2577 = ex_2603
-								}
-								for _, ex_2605 := range ex_2577 {
-									ex_2604 = bcExpr_arrConcat([]string{ex_2605}, ex_2604)
-								}
-								var ex_2633 []string = []string{}
-								var ex_2606 []string = []string{"0"}
-								for range bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown) {
-									var ex_2608 Carry = Carry{Carry: true, Digits: []string{}}
-									for _, ex_2609 := range ex_2606 {
-										var ex_2615 Carry
-										if ex_2608.Carry {
-											var ex_2614 Carry
-											if (ex_2609 == "9") {
-												ex_2614 = Carry{Carry: true, Digits: bcExpr_arrConcat(ex_2608.Digits, []string{"0"})}
-											} else {
-												ex_2610, err_2611 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2609), int64(1))
-												if err_2611 != nil {
-													return Invocation{}, err_2611
-												}
-												ex_2612, err_2613 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2609), int64(2))
-												if err_2613 != nil {
-													return Invocation{}, err_2613
-												}
-												ex_2614 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2608.Digits, []string{bcExpr_strSlice("0123456789", ex_2610, ex_2612)})}
-											}
-											ex_2615 = ex_2614
-										} else {
-											ex_2615 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2608.Digits, []string{ex_2609})}
-										}
-										ex_2608 = ex_2615
-									}
-									var ex_2632 []string
-									if ex_2608.Carry {
-										var ex_2616 Carry = Carry{Carry: true, Digits: []string{}}
-										for _, ex_2617 := range ex_2606 {
-											var ex_2623 Carry
-											if ex_2616.Carry {
-												var ex_2622 Carry
-												if (ex_2617 == "9") {
-													ex_2622 = Carry{Carry: true, Digits: bcExpr_arrConcat(ex_2616.Digits, []string{"0"})}
-												} else {
-													ex_2618, err_2619 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2617), int64(1))
-													if err_2619 != nil {
-														return Invocation{}, err_2619
-													}
-													ex_2620, err_2621 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2617), int64(2))
-													if err_2621 != nil {
-														return Invocation{}, err_2621
-													}
-													ex_2622 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2616.Digits, []string{bcExpr_strSlice("0123456789", ex_2618, ex_2620)})}
-												}
-												ex_2623 = ex_2622
-											} else {
-												ex_2623 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2616.Digits, []string{ex_2617})}
-											}
-											ex_2616 = ex_2623
-										}
-										ex_2632 = bcExpr_arrConcat(ex_2616.Digits, []string{"1"})
-									} else {
-										var ex_2624 Carry = Carry{Carry: true, Digits: []string{}}
-										for _, ex_2625 := range ex_2606 {
-											var ex_2631 Carry
-											if ex_2624.Carry {
-												var ex_2630 Carry
-												if (ex_2625 == "9") {
-													ex_2630 = Carry{Carry: true, Digits: bcExpr_arrConcat(ex_2624.Digits, []string{"0"})}
-												} else {
-													ex_2626, err_2627 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2625), int64(1))
-													if err_2627 != nil {
-														return Invocation{}, err_2627
-													}
-													ex_2628, err_2629 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2625), int64(2))
-													if err_2629 != nil {
-														return Invocation{}, err_2629
-													}
-													ex_2630 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2624.Digits, []string{bcExpr_strSlice("0123456789", ex_2626, ex_2628)})}
-												}
-												ex_2631 = ex_2630
-											} else {
-												ex_2631 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2624.Digits, []string{ex_2625})}
-											}
-											ex_2624 = ex_2631
-										}
-										ex_2632 = ex_2624.Digits
-									}
-									ex_2606 = ex_2632
-								}
-								for _, ex_2634 := range ex_2606 {
-									ex_2633 = bcExpr_arrConcat([]string{ex_2634}, ex_2633)
-								}
-								ex_2695 = ("error: too many arguments" + func() string { if (ex_190.Path != "") { return (" for '" + ex_190.Node.Name + "'") }; return "" }() + ". Expected " + bcExpr_join(ex_2604, "") + " argument but got " + bcExpr_join(ex_2633, "") + ".")
-							} else {
-								var ex_2664 []string = []string{}
-								var ex_2637 []string = []string{"0"}
-								var ex_2635 []string = []string{}
-								for _, ex_2636 := range ex_190.Node.Arguments {
-									ex_2635 = append(ex_2635, ex_2636.Name)
-								}
-								for range ex_2635 {
-									var ex_2639 Carry = Carry{Carry: true, Digits: []string{}}
-									for _, ex_2640 := range ex_2637 {
-										var ex_2646 Carry
-										if ex_2639.Carry {
-											var ex_2645 Carry
-											if (ex_2640 == "9") {
-												ex_2645 = Carry{Carry: true, Digits: bcExpr_arrConcat(ex_2639.Digits, []string{"0"})}
-											} else {
-												ex_2641, err_2642 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2640), int64(1))
-												if err_2642 != nil {
-													return Invocation{}, err_2642
-												}
-												ex_2643, err_2644 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2640), int64(2))
-												if err_2644 != nil {
-													return Invocation{}, err_2644
-												}
-												ex_2645 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2639.Digits, []string{bcExpr_strSlice("0123456789", ex_2641, ex_2643)})}
-											}
-											ex_2646 = ex_2645
-										} else {
-											ex_2646 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2639.Digits, []string{ex_2640})}
-										}
-										ex_2639 = ex_2646
-									}
-									var ex_2663 []string
-									if ex_2639.Carry {
-										var ex_2647 Carry = Carry{Carry: true, Digits: []string{}}
-										for _, ex_2648 := range ex_2637 {
-											var ex_2654 Carry
-											if ex_2647.Carry {
-												var ex_2653 Carry
-												if (ex_2648 == "9") {
-													ex_2653 = Carry{Carry: true, Digits: bcExpr_arrConcat(ex_2647.Digits, []string{"0"})}
-												} else {
-													ex_2649, err_2650 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2648), int64(1))
-													if err_2650 != nil {
-														return Invocation{}, err_2650
-													}
-													ex_2651, err_2652 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2648), int64(2))
-													if err_2652 != nil {
-														return Invocation{}, err_2652
-													}
-													ex_2653 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2647.Digits, []string{bcExpr_strSlice("0123456789", ex_2649, ex_2651)})}
-												}
-												ex_2654 = ex_2653
-											} else {
-												ex_2654 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2647.Digits, []string{ex_2648})}
-											}
-											ex_2647 = ex_2654
-										}
-										ex_2663 = bcExpr_arrConcat(ex_2647.Digits, []string{"1"})
-									} else {
-										var ex_2655 Carry = Carry{Carry: true, Digits: []string{}}
-										for _, ex_2656 := range ex_2637 {
-											var ex_2662 Carry
-											if ex_2655.Carry {
-												var ex_2661 Carry
-												if (ex_2656 == "9") {
-													ex_2661 = Carry{Carry: true, Digits: bcExpr_arrConcat(ex_2655.Digits, []string{"0"})}
-												} else {
-													ex_2657, err_2658 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2656), int64(1))
-													if err_2658 != nil {
-														return Invocation{}, err_2658
-													}
-													ex_2659, err_2660 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2656), int64(2))
-													if err_2660 != nil {
-														return Invocation{}, err_2660
-													}
-													ex_2661 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2655.Digits, []string{bcExpr_strSlice("0123456789", ex_2657, ex_2659)})}
-												}
-												ex_2662 = ex_2661
-											} else {
-												ex_2662 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2655.Digits, []string{ex_2656})}
-											}
-											ex_2655 = ex_2662
-										}
-										ex_2663 = ex_2655.Digits
-									}
-									ex_2637 = ex_2663
-								}
-								for _, ex_2665 := range ex_2637 {
-									ex_2664 = bcExpr_arrConcat([]string{ex_2665}, ex_2664)
-								}
-								var ex_2693 []string = []string{}
-								var ex_2666 []string = []string{"0"}
-								for range bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown) {
-									var ex_2668 Carry = Carry{Carry: true, Digits: []string{}}
-									for _, ex_2669 := range ex_2666 {
-										var ex_2675 Carry
-										if ex_2668.Carry {
-											var ex_2674 Carry
-											if (ex_2669 == "9") {
-												ex_2674 = Carry{Carry: true, Digits: bcExpr_arrConcat(ex_2668.Digits, []string{"0"})}
-											} else {
-												ex_2670, err_2671 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2669), int64(1))
-												if err_2671 != nil {
-													return Invocation{}, err_2671
-												}
-												ex_2672, err_2673 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2669), int64(2))
-												if err_2673 != nil {
-													return Invocation{}, err_2673
-												}
-												ex_2674 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2668.Digits, []string{bcExpr_strSlice("0123456789", ex_2670, ex_2672)})}
-											}
-											ex_2675 = ex_2674
-										} else {
-											ex_2675 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2668.Digits, []string{ex_2669})}
-										}
-										ex_2668 = ex_2675
-									}
-									var ex_2692 []string
-									if ex_2668.Carry {
-										var ex_2676 Carry = Carry{Carry: true, Digits: []string{}}
-										for _, ex_2677 := range ex_2666 {
-											var ex_2683 Carry
-											if ex_2676.Carry {
-												var ex_2682 Carry
-												if (ex_2677 == "9") {
-													ex_2682 = Carry{Carry: true, Digits: bcExpr_arrConcat(ex_2676.Digits, []string{"0"})}
-												} else {
-													ex_2678, err_2679 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2677), int64(1))
-													if err_2679 != nil {
-														return Invocation{}, err_2679
-													}
-													ex_2680, err_2681 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2677), int64(2))
-													if err_2681 != nil {
-														return Invocation{}, err_2681
-													}
-													ex_2682 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2676.Digits, []string{bcExpr_strSlice("0123456789", ex_2678, ex_2680)})}
-												}
-												ex_2683 = ex_2682
-											} else {
-												ex_2683 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2676.Digits, []string{ex_2677})}
-											}
-											ex_2676 = ex_2683
-										}
-										ex_2692 = bcExpr_arrConcat(ex_2676.Digits, []string{"1"})
-									} else {
-										var ex_2684 Carry = Carry{Carry: true, Digits: []string{}}
-										for _, ex_2685 := range ex_2666 {
-											var ex_2691 Carry
-											if ex_2684.Carry {
-												var ex_2690 Carry
-												if (ex_2685 == "9") {
-													ex_2690 = Carry{Carry: true, Digits: bcExpr_arrConcat(ex_2684.Digits, []string{"0"})}
-												} else {
-													ex_2686, err_2687 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2685), int64(1))
-													if err_2687 != nil {
-														return Invocation{}, err_2687
-													}
-													ex_2688, err_2689 := bcExpr_addI64(bcExpr_indexOf("0123456789", ex_2685), int64(2))
-													if err_2689 != nil {
-														return Invocation{}, err_2689
-													}
-													ex_2690 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2684.Digits, []string{bcExpr_strSlice("0123456789", ex_2686, ex_2688)})}
-												}
-												ex_2691 = ex_2690
-											} else {
-												ex_2691 = Carry{Carry: false, Digits: bcExpr_arrConcat(ex_2684.Digits, []string{ex_2685})}
-											}
-											ex_2684 = ex_2691
-										}
-										ex_2692 = ex_2684.Digits
-									}
-									ex_2666 = ex_2692
-								}
-								for _, ex_2694 := range ex_2666 {
-									ex_2693 = bcExpr_arrConcat([]string{ex_2694}, ex_2693)
-								}
-								ex_2695 = ("error: too many arguments" + func() string { if (ex_190.Path != "") { return (" for '" + ex_190.Node.Name + "'") }; return "" }() + ". Expected " + bcExpr_join(ex_2664, "") + " arguments but got " + bcExpr_join(ex_2693, "") + ".")
-							}
-							ex_2696 = ex_2695
-						} else {
-							ex_2696 = ""
-						}
-						ex_2697 = ex_2696
-					}
-					var ex_4320 string
-					if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") {
-						var ex_3100 []string = []string{}
-						var ex_3081 Best = Best{Distance: int64(3), Similar: []string{}}
-						var ex_2901 []Scored = []Scored{}
-						var ex_2899 []string = []string{}
-						for _, ex_2900 := range ex_190.Node.OptionSuggestions {
-							ex_2899 = append(ex_2899, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(ex_2900, int64(2)) }; return ex_2900 }())
-						}
-						for _, ex_2902 := range ex_2899 {
-							var ex_2903 bool = false
-							for _, ex_2904 := range ex_2901 {
-								ex_2903 = ((ex_2904.Name == ex_2902) || ex_2903)
-							}
-							if ex_2903 {
-							} else {
-								ex_2905, err_2906 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-								if err_2906 != nil {
-									return Invocation{}, err_2906
-								}
-								ex_2907, err_2908 := bcExpr_lenArr(bcExpr_chars(ex_2902))
-								if err_2908 != nil {
-									return Invocation{}, err_2908
-								}
-								ex_2909, err_2910 := bcExpr_subI64(ex_2905, ex_2907)
-								if err_2910 != nil {
-									return Invocation{}, err_2910
-								}
-								var ex_2917 bool = true
-								if !((ex_2909 > int64(3))) {
-									ex_2911, err_2912 := bcExpr_lenArr(bcExpr_chars(ex_2902))
-									if err_2912 != nil {
-										return Invocation{}, err_2912
-									}
-									ex_2913, err_2914 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_2914 != nil {
-										return Invocation{}, err_2914
-									}
-									ex_2915, err_2916 := bcExpr_subI64(ex_2911, ex_2913)
-									if err_2916 != nil {
-										return Invocation{}, err_2916
-									}
-									ex_2917 = (ex_2915 > int64(3))
-								}
-								var ex_3078 int64
-								if ex_2917 {
-									ex_2918, err_2919 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_2919 != nil {
-										return Invocation{}, err_2919
-									}
-									ex_2920, err_2921 := bcExpr_lenArr(bcExpr_chars(ex_2902))
-									if err_2921 != nil {
-										return Invocation{}, err_2921
-									}
-									var ex_2926 int64
-									if (ex_2918 > ex_2920) {
-										ex_2922, err_2923 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_2923 != nil {
-											return Invocation{}, err_2923
-										}
-										ex_2926 = ex_2922
-									} else {
-										ex_2924, err_2925 := bcExpr_lenArr(bcExpr_chars(ex_2902))
-										if err_2925 != nil {
-											return Invocation{}, err_2925
-										}
-										ex_2926 = ex_2924
-									}
-									ex_3078 = ex_2926
-								} else {
-									var ex_2927 []int64 = []int64{int64(0)}
-									for range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()) {
-										ex_2929, err_2930 := bcExpr_lenArr(ex_2927)
-										if err_2930 != nil {
-											return Invocation{}, err_2930
-										}
-										ex_2927 = bcExpr_arrConcat(ex_2927, []int64{ex_2929})
-									}
-									var ex_2931 Rows = Rows{Prev: ex_2927, Prev2: []int64{}, Read: int64(0)}
-									for _, ex_2932 := range bcExpr_chars(ex_2902) {
-										ex_2933, err_2934 := bcExpr_addI64(ex_2931.Read, int64(1))
-										if err_2934 != nil {
-											return Invocation{}, err_2934
-										}
-										var ex_2935 []int64 = []int64{ex_2933}
-										for _, ex_2936 := range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()) {
-											ex_2937, err_2938 := bcExpr_lenArr(ex_2935)
-											if err_2938 != nil {
-												return Invocation{}, err_2938
-											}
-											ex_2939, err_2940 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2931.Prev, ex_2937); v != nil { return *v }; return int64(0) }(), int64(1))
-											if err_2940 != nil {
-												return Invocation{}, err_2940
-											}
-											ex_2941, err_2942 := bcExpr_lenArr(ex_2935)
-											if err_2942 != nil {
-												return Invocation{}, err_2942
-											}
-											ex_2943, err_2944 := bcExpr_subI64(ex_2941, int64(1))
-											if err_2944 != nil {
-												return Invocation{}, err_2944
-											}
-											ex_2945, err_2946 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2935, ex_2943); v != nil { return *v }; return int64(0) }(), int64(1))
-											if err_2946 != nil {
-												return Invocation{}, err_2946
-											}
-											var ex_2957 int64
-											if (ex_2939 < ex_2945) {
-												ex_2947, err_2948 := bcExpr_lenArr(ex_2935)
-												if err_2948 != nil {
-													return Invocation{}, err_2948
-												}
-												ex_2949, err_2950 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2931.Prev, ex_2947); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_2950 != nil {
-													return Invocation{}, err_2950
-												}
-												ex_2957 = ex_2949
-											} else {
-												ex_2951, err_2952 := bcExpr_lenArr(ex_2935)
-												if err_2952 != nil {
-													return Invocation{}, err_2952
-												}
-												ex_2953, err_2954 := bcExpr_subI64(ex_2951, int64(1))
-												if err_2954 != nil {
-													return Invocation{}, err_2954
-												}
-												ex_2955, err_2956 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2935, ex_2953); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_2956 != nil {
-													return Invocation{}, err_2956
-												}
-												ex_2957 = ex_2955
-											}
-											ex_2958, err_2959 := bcExpr_lenArr(ex_2935)
-											if err_2959 != nil {
-												return Invocation{}, err_2959
-											}
-											ex_2960, err_2961 := bcExpr_subI64(ex_2958, int64(1))
-											if err_2961 != nil {
-												return Invocation{}, err_2961
-											}
-											ex_2962, err_2963 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2931.Prev, ex_2960); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_2936 == ex_2932) { return int64(0) }; return int64(1) }())
-											if err_2963 != nil {
-												return Invocation{}, err_2963
-											}
-											ex_2964, err_2965 := bcExpr_lenArr(ex_2935)
-											if err_2965 != nil {
-												return Invocation{}, err_2965
-											}
-											var ex_2968 bool = false
-											if ((ex_2964 > int64(1)) && (ex_2931.Read > int64(0))) {
-												ex_2966, err_2967 := bcExpr_subI64(ex_2931.Read, int64(1))
-												if err_2967 != nil {
-													return Invocation{}, err_2967
-												}
-												ex_2968 = (ex_2936 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_2902), ex_2966); v != nil { return *v }; return "" }())
-											}
-											var ex_2973 bool = false
-											if ex_2968 {
-												ex_2969, err_2970 := bcExpr_lenArr(ex_2935)
-												if err_2970 != nil {
-													return Invocation{}, err_2970
-												}
-												ex_2971, err_2972 := bcExpr_subI64(ex_2969, int64(2))
-												if err_2972 != nil {
-													return Invocation{}, err_2972
-												}
-												ex_2973 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_2971); v != nil { return *v }; return "" }() == ex_2932)
-											}
-											var ex_2980 int64
-											if ex_2973 {
-												ex_2974, err_2975 := bcExpr_lenArr(ex_2935)
-												if err_2975 != nil {
-													return Invocation{}, err_2975
-												}
-												ex_2976, err_2977 := bcExpr_subI64(ex_2974, int64(2))
-												if err_2977 != nil {
-													return Invocation{}, err_2977
-												}
-												ex_2978, err_2979 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2931.Prev2, ex_2976); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_2979 != nil {
-													return Invocation{}, err_2979
-												}
-												ex_2980 = ex_2978
-											} else {
-												ex_2980 = int64(1000000)
-											}
-											var ex_3004 int64
-											if (ex_2962 < ex_2980) {
-												ex_2981, err_2982 := bcExpr_lenArr(ex_2935)
-												if err_2982 != nil {
-													return Invocation{}, err_2982
-												}
-												ex_2983, err_2984 := bcExpr_subI64(ex_2981, int64(1))
-												if err_2984 != nil {
-													return Invocation{}, err_2984
-												}
-												ex_2985, err_2986 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2931.Prev, ex_2983); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_2936 == ex_2932) { return int64(0) }; return int64(1) }())
-												if err_2986 != nil {
-													return Invocation{}, err_2986
-												}
-												ex_3004 = ex_2985
-											} else {
-												ex_2987, err_2988 := bcExpr_lenArr(ex_2935)
-												if err_2988 != nil {
-													return Invocation{}, err_2988
-												}
-												var ex_2991 bool = false
-												if ((ex_2987 > int64(1)) && (ex_2931.Read > int64(0))) {
-													ex_2989, err_2990 := bcExpr_subI64(ex_2931.Read, int64(1))
-													if err_2990 != nil {
-														return Invocation{}, err_2990
-													}
-													ex_2991 = (ex_2936 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_2902), ex_2989); v != nil { return *v }; return "" }())
-												}
-												var ex_2996 bool = false
-												if ex_2991 {
-													ex_2992, err_2993 := bcExpr_lenArr(ex_2935)
-													if err_2993 != nil {
-														return Invocation{}, err_2993
-													}
-													ex_2994, err_2995 := bcExpr_subI64(ex_2992, int64(2))
-													if err_2995 != nil {
-														return Invocation{}, err_2995
-													}
-													ex_2996 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_2994); v != nil { return *v }; return "" }() == ex_2932)
-												}
-												var ex_3003 int64
-												if ex_2996 {
-													ex_2997, err_2998 := bcExpr_lenArr(ex_2935)
-													if err_2998 != nil {
-														return Invocation{}, err_2998
-													}
-													ex_2999, err_3000 := bcExpr_subI64(ex_2997, int64(2))
-													if err_3000 != nil {
-														return Invocation{}, err_3000
-													}
-													ex_3001, err_3002 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2931.Prev2, ex_2999); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_3002 != nil {
-														return Invocation{}, err_3002
-													}
-													ex_3003 = ex_3001
-												} else {
-													ex_3003 = int64(1000000)
-												}
-												ex_3004 = ex_3003
-											}
-											var ex_3073 int64
-											if (ex_2957 < ex_3004) {
-												ex_3005, err_3006 := bcExpr_lenArr(ex_2935)
-												if err_3006 != nil {
-													return Invocation{}, err_3006
-												}
-												ex_3007, err_3008 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2931.Prev, ex_3005); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_3008 != nil {
-													return Invocation{}, err_3008
-												}
-												ex_3009, err_3010 := bcExpr_lenArr(ex_2935)
-												if err_3010 != nil {
-													return Invocation{}, err_3010
-												}
-												ex_3011, err_3012 := bcExpr_subI64(ex_3009, int64(1))
-												if err_3012 != nil {
-													return Invocation{}, err_3012
-												}
-												ex_3013, err_3014 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2935, ex_3011); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_3014 != nil {
-													return Invocation{}, err_3014
-												}
-												var ex_3025 int64
-												if (ex_3007 < ex_3013) {
-													ex_3015, err_3016 := bcExpr_lenArr(ex_2935)
-													if err_3016 != nil {
-														return Invocation{}, err_3016
-													}
-													ex_3017, err_3018 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2931.Prev, ex_3015); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_3018 != nil {
-														return Invocation{}, err_3018
-													}
-													ex_3025 = ex_3017
-												} else {
-													ex_3019, err_3020 := bcExpr_lenArr(ex_2935)
-													if err_3020 != nil {
-														return Invocation{}, err_3020
-													}
-													ex_3021, err_3022 := bcExpr_subI64(ex_3019, int64(1))
-													if err_3022 != nil {
-														return Invocation{}, err_3022
-													}
-													ex_3023, err_3024 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2935, ex_3021); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_3024 != nil {
-														return Invocation{}, err_3024
-													}
-													ex_3025 = ex_3023
-												}
-												ex_3073 = ex_3025
-											} else {
-												ex_3026, err_3027 := bcExpr_lenArr(ex_2935)
-												if err_3027 != nil {
-													return Invocation{}, err_3027
-												}
-												ex_3028, err_3029 := bcExpr_subI64(ex_3026, int64(1))
-												if err_3029 != nil {
-													return Invocation{}, err_3029
-												}
-												ex_3030, err_3031 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2931.Prev, ex_3028); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_2936 == ex_2932) { return int64(0) }; return int64(1) }())
-												if err_3031 != nil {
-													return Invocation{}, err_3031
-												}
-												ex_3032, err_3033 := bcExpr_lenArr(ex_2935)
-												if err_3033 != nil {
-													return Invocation{}, err_3033
-												}
-												var ex_3036 bool = false
-												if ((ex_3032 > int64(1)) && (ex_2931.Read > int64(0))) {
-													ex_3034, err_3035 := bcExpr_subI64(ex_2931.Read, int64(1))
-													if err_3035 != nil {
-														return Invocation{}, err_3035
-													}
-													ex_3036 = (ex_2936 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_2902), ex_3034); v != nil { return *v }; return "" }())
-												}
-												var ex_3041 bool = false
-												if ex_3036 {
-													ex_3037, err_3038 := bcExpr_lenArr(ex_2935)
-													if err_3038 != nil {
-														return Invocation{}, err_3038
-													}
-													ex_3039, err_3040 := bcExpr_subI64(ex_3037, int64(2))
-													if err_3040 != nil {
-														return Invocation{}, err_3040
-													}
-													ex_3041 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_3039); v != nil { return *v }; return "" }() == ex_2932)
-												}
-												var ex_3048 int64
-												if ex_3041 {
-													ex_3042, err_3043 := bcExpr_lenArr(ex_2935)
-													if err_3043 != nil {
-														return Invocation{}, err_3043
-													}
-													ex_3044, err_3045 := bcExpr_subI64(ex_3042, int64(2))
-													if err_3045 != nil {
-														return Invocation{}, err_3045
-													}
-													ex_3046, err_3047 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2931.Prev2, ex_3044); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_3047 != nil {
-														return Invocation{}, err_3047
-													}
-													ex_3048 = ex_3046
-												} else {
-													ex_3048 = int64(1000000)
-												}
-												var ex_3072 int64
-												if (ex_3030 < ex_3048) {
-													ex_3049, err_3050 := bcExpr_lenArr(ex_2935)
-													if err_3050 != nil {
-														return Invocation{}, err_3050
-													}
-													ex_3051, err_3052 := bcExpr_subI64(ex_3049, int64(1))
-													if err_3052 != nil {
-														return Invocation{}, err_3052
-													}
-													ex_3053, err_3054 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2931.Prev, ex_3051); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_2936 == ex_2932) { return int64(0) }; return int64(1) }())
-													if err_3054 != nil {
-														return Invocation{}, err_3054
-													}
-													ex_3072 = ex_3053
-												} else {
-													ex_3055, err_3056 := bcExpr_lenArr(ex_2935)
-													if err_3056 != nil {
-														return Invocation{}, err_3056
-													}
-													var ex_3059 bool = false
-													if ((ex_3055 > int64(1)) && (ex_2931.Read > int64(0))) {
-														ex_3057, err_3058 := bcExpr_subI64(ex_2931.Read, int64(1))
-														if err_3058 != nil {
-															return Invocation{}, err_3058
-														}
-														ex_3059 = (ex_2936 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_2902), ex_3057); v != nil { return *v }; return "" }())
-													}
-													var ex_3064 bool = false
-													if ex_3059 {
-														ex_3060, err_3061 := bcExpr_lenArr(ex_2935)
-														if err_3061 != nil {
-															return Invocation{}, err_3061
-														}
-														ex_3062, err_3063 := bcExpr_subI64(ex_3060, int64(2))
-														if err_3063 != nil {
-															return Invocation{}, err_3063
-														}
-														ex_3064 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_3062); v != nil { return *v }; return "" }() == ex_2932)
-													}
-													var ex_3071 int64
-													if ex_3064 {
-														ex_3065, err_3066 := bcExpr_lenArr(ex_2935)
-														if err_3066 != nil {
-															return Invocation{}, err_3066
-														}
-														ex_3067, err_3068 := bcExpr_subI64(ex_3065, int64(2))
-														if err_3068 != nil {
-															return Invocation{}, err_3068
-														}
-														ex_3069, err_3070 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_2931.Prev2, ex_3067); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_3070 != nil {
-															return Invocation{}, err_3070
-														}
-														ex_3071 = ex_3069
-													} else {
-														ex_3071 = int64(1000000)
-													}
-													ex_3072 = ex_3071
-												}
-												ex_3073 = ex_3072
-											}
-											ex_2935 = bcExpr_arrConcat(ex_2935, []int64{ex_3073})
-										}
-										ex_3074, err_3075 := bcExpr_addI64(ex_2931.Read, int64(1))
-										if err_3075 != nil {
-											return Invocation{}, err_3075
-										}
-										ex_2931 = Rows{Prev: ex_2935, Prev2: ex_2931.Prev, Read: ex_3074}
-									}
-									ex_3076, err_3077 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_3077 != nil {
-										return Invocation{}, err_3077
-									}
-									ex_3078 = func() int64 { if v := bcExpr_atArr(ex_2931.Prev, ex_3076); v != nil { return *v }; return int64(0) }()
-								}
-								ex_3079, err_3080 := bcExpr_lenArr(bcExpr_chars(ex_2902))
-								if err_3080 != nil {
-									return Invocation{}, err_3080
-								}
-								ex_2901 = append(ex_2901, Scored{Distance: ex_3078, Name: ex_2902, Size: ex_3079})
-							}
-						}
-						for _, ex_3082 := range ex_2901 {
-							var ex_3099 bool = false
-							if (ex_3082.Size > int64(1)) {
-								ex_3083, err_3084 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-								if err_3084 != nil {
-									return Invocation{}, err_3084
-								}
-								var ex_3087 int64
-								if (ex_3083 > ex_3082.Size) {
-									ex_3085, err_3086 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_3086 != nil {
-										return Invocation{}, err_3086
-									}
-									ex_3087 = ex_3085
-								} else {
-									ex_3087 = ex_3082.Size
-								}
-								ex_3088, err_3089 := bcExpr_subI64(ex_3087, ex_3082.Distance)
-								if err_3089 != nil {
-									return Invocation{}, err_3089
-								}
-								ex_3090, err_3091 := bcExpr_mulI64(int64(5), ex_3088)
-								if err_3091 != nil {
-									return Invocation{}, err_3091
-								}
-								ex_3092, err_3093 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-								if err_3093 != nil {
-									return Invocation{}, err_3093
-								}
-								var ex_3096 int64
-								if (ex_3092 > ex_3082.Size) {
-									ex_3094, err_3095 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_3095 != nil {
-										return Invocation{}, err_3095
-									}
-									ex_3096 = ex_3094
-								} else {
-									ex_3096 = ex_3082.Size
-								}
-								ex_3097, err_3098 := bcExpr_mulI64(int64(2), ex_3096)
-								if err_3098 != nil {
-									return Invocation{}, err_3098
-								}
-								ex_3099 = (ex_3090 > ex_3097)
-							}
-							ex_3081 = func() Best { if ex_3099 { return func() Best { if (ex_3082.Distance < ex_3081.Distance) { return Best{Distance: ex_3082.Distance, Similar: []string{ex_3082.Name}} }; return func() Best { if (ex_3082.Distance == ex_3081.Distance) { return Best{Distance: ex_3081.Distance, Similar: bcExpr_arrConcat(ex_3081.Similar, []string{ex_3082.Name})} }; return ex_3081 }() }() }; return ex_3081 }()
-						}
-						for _, ex_3101 := range ex_3081.Similar {
-							ex_3100 = append(ex_3100, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return ("--" + ex_3101) }; return ex_3101 }())
-						}
-						ex_3102, err_3103 := bcExpr_lenArr(ex_3100)
-						if err_3103 != nil {
-							return Invocation{}, err_3103
-						}
-						var ex_4319 string
-						if (ex_3102 > int64(1)) {
-							var ex_3506 []string = []string{}
-							var ex_3487 Best = Best{Distance: int64(3), Similar: []string{}}
-							var ex_3307 []Scored = []Scored{}
-							var ex_3305 []string = []string{}
-							for _, ex_3306 := range ex_190.Node.OptionSuggestions {
-								ex_3305 = append(ex_3305, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(ex_3306, int64(2)) }; return ex_3306 }())
-							}
-							for _, ex_3308 := range ex_3305 {
-								var ex_3309 bool = false
-								for _, ex_3310 := range ex_3307 {
-									ex_3309 = ((ex_3310.Name == ex_3308) || ex_3309)
-								}
-								if ex_3309 {
-								} else {
-									ex_3311, err_3312 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_3312 != nil {
-										return Invocation{}, err_3312
-									}
-									ex_3313, err_3314 := bcExpr_lenArr(bcExpr_chars(ex_3308))
-									if err_3314 != nil {
-										return Invocation{}, err_3314
-									}
-									ex_3315, err_3316 := bcExpr_subI64(ex_3311, ex_3313)
-									if err_3316 != nil {
-										return Invocation{}, err_3316
-									}
-									var ex_3323 bool = true
-									if !((ex_3315 > int64(3))) {
-										ex_3317, err_3318 := bcExpr_lenArr(bcExpr_chars(ex_3308))
-										if err_3318 != nil {
-											return Invocation{}, err_3318
-										}
-										ex_3319, err_3320 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_3320 != nil {
-											return Invocation{}, err_3320
-										}
-										ex_3321, err_3322 := bcExpr_subI64(ex_3317, ex_3319)
-										if err_3322 != nil {
-											return Invocation{}, err_3322
-										}
-										ex_3323 = (ex_3321 > int64(3))
-									}
-									var ex_3484 int64
-									if ex_3323 {
-										ex_3324, err_3325 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_3325 != nil {
-											return Invocation{}, err_3325
-										}
-										ex_3326, err_3327 := bcExpr_lenArr(bcExpr_chars(ex_3308))
-										if err_3327 != nil {
-											return Invocation{}, err_3327
-										}
-										var ex_3332 int64
-										if (ex_3324 > ex_3326) {
-											ex_3328, err_3329 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-											if err_3329 != nil {
-												return Invocation{}, err_3329
-											}
-											ex_3332 = ex_3328
-										} else {
-											ex_3330, err_3331 := bcExpr_lenArr(bcExpr_chars(ex_3308))
-											if err_3331 != nil {
-												return Invocation{}, err_3331
-											}
-											ex_3332 = ex_3330
-										}
-										ex_3484 = ex_3332
-									} else {
-										var ex_3333 []int64 = []int64{int64(0)}
-										for range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()) {
-											ex_3335, err_3336 := bcExpr_lenArr(ex_3333)
-											if err_3336 != nil {
-												return Invocation{}, err_3336
-											}
-											ex_3333 = bcExpr_arrConcat(ex_3333, []int64{ex_3335})
-										}
-										var ex_3337 Rows = Rows{Prev: ex_3333, Prev2: []int64{}, Read: int64(0)}
-										for _, ex_3338 := range bcExpr_chars(ex_3308) {
-											ex_3339, err_3340 := bcExpr_addI64(ex_3337.Read, int64(1))
-											if err_3340 != nil {
-												return Invocation{}, err_3340
-											}
-											var ex_3341 []int64 = []int64{ex_3339}
-											for _, ex_3342 := range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()) {
-												ex_3343, err_3344 := bcExpr_lenArr(ex_3341)
-												if err_3344 != nil {
-													return Invocation{}, err_3344
-												}
-												ex_3345, err_3346 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3337.Prev, ex_3343); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_3346 != nil {
-													return Invocation{}, err_3346
-												}
-												ex_3347, err_3348 := bcExpr_lenArr(ex_3341)
-												if err_3348 != nil {
-													return Invocation{}, err_3348
-												}
-												ex_3349, err_3350 := bcExpr_subI64(ex_3347, int64(1))
-												if err_3350 != nil {
-													return Invocation{}, err_3350
-												}
-												ex_3351, err_3352 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3341, ex_3349); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_3352 != nil {
-													return Invocation{}, err_3352
-												}
-												var ex_3363 int64
-												if (ex_3345 < ex_3351) {
-													ex_3353, err_3354 := bcExpr_lenArr(ex_3341)
-													if err_3354 != nil {
-														return Invocation{}, err_3354
-													}
-													ex_3355, err_3356 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3337.Prev, ex_3353); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_3356 != nil {
-														return Invocation{}, err_3356
-													}
-													ex_3363 = ex_3355
-												} else {
-													ex_3357, err_3358 := bcExpr_lenArr(ex_3341)
-													if err_3358 != nil {
-														return Invocation{}, err_3358
-													}
-													ex_3359, err_3360 := bcExpr_subI64(ex_3357, int64(1))
-													if err_3360 != nil {
-														return Invocation{}, err_3360
-													}
-													ex_3361, err_3362 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3341, ex_3359); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_3362 != nil {
-														return Invocation{}, err_3362
-													}
-													ex_3363 = ex_3361
-												}
-												ex_3364, err_3365 := bcExpr_lenArr(ex_3341)
-												if err_3365 != nil {
-													return Invocation{}, err_3365
-												}
-												ex_3366, err_3367 := bcExpr_subI64(ex_3364, int64(1))
-												if err_3367 != nil {
-													return Invocation{}, err_3367
-												}
-												ex_3368, err_3369 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3337.Prev, ex_3366); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_3342 == ex_3338) { return int64(0) }; return int64(1) }())
-												if err_3369 != nil {
-													return Invocation{}, err_3369
-												}
-												ex_3370, err_3371 := bcExpr_lenArr(ex_3341)
-												if err_3371 != nil {
-													return Invocation{}, err_3371
-												}
-												var ex_3374 bool = false
-												if ((ex_3370 > int64(1)) && (ex_3337.Read > int64(0))) {
-													ex_3372, err_3373 := bcExpr_subI64(ex_3337.Read, int64(1))
-													if err_3373 != nil {
-														return Invocation{}, err_3373
-													}
-													ex_3374 = (ex_3342 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_3308), ex_3372); v != nil { return *v }; return "" }())
-												}
-												var ex_3379 bool = false
-												if ex_3374 {
-													ex_3375, err_3376 := bcExpr_lenArr(ex_3341)
-													if err_3376 != nil {
-														return Invocation{}, err_3376
-													}
-													ex_3377, err_3378 := bcExpr_subI64(ex_3375, int64(2))
-													if err_3378 != nil {
-														return Invocation{}, err_3378
-													}
-													ex_3379 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_3377); v != nil { return *v }; return "" }() == ex_3338)
-												}
-												var ex_3386 int64
-												if ex_3379 {
-													ex_3380, err_3381 := bcExpr_lenArr(ex_3341)
-													if err_3381 != nil {
-														return Invocation{}, err_3381
-													}
-													ex_3382, err_3383 := bcExpr_subI64(ex_3380, int64(2))
-													if err_3383 != nil {
-														return Invocation{}, err_3383
-													}
-													ex_3384, err_3385 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3337.Prev2, ex_3382); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_3385 != nil {
-														return Invocation{}, err_3385
-													}
-													ex_3386 = ex_3384
-												} else {
-													ex_3386 = int64(1000000)
-												}
-												var ex_3410 int64
-												if (ex_3368 < ex_3386) {
-													ex_3387, err_3388 := bcExpr_lenArr(ex_3341)
-													if err_3388 != nil {
-														return Invocation{}, err_3388
-													}
-													ex_3389, err_3390 := bcExpr_subI64(ex_3387, int64(1))
-													if err_3390 != nil {
-														return Invocation{}, err_3390
-													}
-													ex_3391, err_3392 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3337.Prev, ex_3389); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_3342 == ex_3338) { return int64(0) }; return int64(1) }())
-													if err_3392 != nil {
-														return Invocation{}, err_3392
-													}
-													ex_3410 = ex_3391
-												} else {
-													ex_3393, err_3394 := bcExpr_lenArr(ex_3341)
-													if err_3394 != nil {
-														return Invocation{}, err_3394
-													}
-													var ex_3397 bool = false
-													if ((ex_3393 > int64(1)) && (ex_3337.Read > int64(0))) {
-														ex_3395, err_3396 := bcExpr_subI64(ex_3337.Read, int64(1))
-														if err_3396 != nil {
-															return Invocation{}, err_3396
-														}
-														ex_3397 = (ex_3342 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_3308), ex_3395); v != nil { return *v }; return "" }())
-													}
-													var ex_3402 bool = false
-													if ex_3397 {
-														ex_3398, err_3399 := bcExpr_lenArr(ex_3341)
-														if err_3399 != nil {
-															return Invocation{}, err_3399
-														}
-														ex_3400, err_3401 := bcExpr_subI64(ex_3398, int64(2))
-														if err_3401 != nil {
-															return Invocation{}, err_3401
-														}
-														ex_3402 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_3400); v != nil { return *v }; return "" }() == ex_3338)
-													}
-													var ex_3409 int64
-													if ex_3402 {
-														ex_3403, err_3404 := bcExpr_lenArr(ex_3341)
-														if err_3404 != nil {
-															return Invocation{}, err_3404
-														}
-														ex_3405, err_3406 := bcExpr_subI64(ex_3403, int64(2))
-														if err_3406 != nil {
-															return Invocation{}, err_3406
-														}
-														ex_3407, err_3408 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3337.Prev2, ex_3405); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_3408 != nil {
-															return Invocation{}, err_3408
-														}
-														ex_3409 = ex_3407
-													} else {
-														ex_3409 = int64(1000000)
-													}
-													ex_3410 = ex_3409
-												}
-												var ex_3479 int64
-												if (ex_3363 < ex_3410) {
-													ex_3411, err_3412 := bcExpr_lenArr(ex_3341)
-													if err_3412 != nil {
-														return Invocation{}, err_3412
-													}
-													ex_3413, err_3414 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3337.Prev, ex_3411); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_3414 != nil {
-														return Invocation{}, err_3414
-													}
-													ex_3415, err_3416 := bcExpr_lenArr(ex_3341)
-													if err_3416 != nil {
-														return Invocation{}, err_3416
-													}
-													ex_3417, err_3418 := bcExpr_subI64(ex_3415, int64(1))
-													if err_3418 != nil {
-														return Invocation{}, err_3418
-													}
-													ex_3419, err_3420 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3341, ex_3417); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_3420 != nil {
-														return Invocation{}, err_3420
-													}
-													var ex_3431 int64
-													if (ex_3413 < ex_3419) {
-														ex_3421, err_3422 := bcExpr_lenArr(ex_3341)
-														if err_3422 != nil {
-															return Invocation{}, err_3422
-														}
-														ex_3423, err_3424 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3337.Prev, ex_3421); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_3424 != nil {
-															return Invocation{}, err_3424
-														}
-														ex_3431 = ex_3423
-													} else {
-														ex_3425, err_3426 := bcExpr_lenArr(ex_3341)
-														if err_3426 != nil {
-															return Invocation{}, err_3426
-														}
-														ex_3427, err_3428 := bcExpr_subI64(ex_3425, int64(1))
-														if err_3428 != nil {
-															return Invocation{}, err_3428
-														}
-														ex_3429, err_3430 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3341, ex_3427); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_3430 != nil {
-															return Invocation{}, err_3430
-														}
-														ex_3431 = ex_3429
-													}
-													ex_3479 = ex_3431
-												} else {
-													ex_3432, err_3433 := bcExpr_lenArr(ex_3341)
-													if err_3433 != nil {
-														return Invocation{}, err_3433
-													}
-													ex_3434, err_3435 := bcExpr_subI64(ex_3432, int64(1))
-													if err_3435 != nil {
-														return Invocation{}, err_3435
-													}
-													ex_3436, err_3437 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3337.Prev, ex_3434); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_3342 == ex_3338) { return int64(0) }; return int64(1) }())
-													if err_3437 != nil {
-														return Invocation{}, err_3437
-													}
-													ex_3438, err_3439 := bcExpr_lenArr(ex_3341)
-													if err_3439 != nil {
-														return Invocation{}, err_3439
-													}
-													var ex_3442 bool = false
-													if ((ex_3438 > int64(1)) && (ex_3337.Read > int64(0))) {
-														ex_3440, err_3441 := bcExpr_subI64(ex_3337.Read, int64(1))
-														if err_3441 != nil {
-															return Invocation{}, err_3441
-														}
-														ex_3442 = (ex_3342 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_3308), ex_3440); v != nil { return *v }; return "" }())
-													}
-													var ex_3447 bool = false
-													if ex_3442 {
-														ex_3443, err_3444 := bcExpr_lenArr(ex_3341)
-														if err_3444 != nil {
-															return Invocation{}, err_3444
-														}
-														ex_3445, err_3446 := bcExpr_subI64(ex_3443, int64(2))
-														if err_3446 != nil {
-															return Invocation{}, err_3446
-														}
-														ex_3447 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_3445); v != nil { return *v }; return "" }() == ex_3338)
-													}
-													var ex_3454 int64
-													if ex_3447 {
-														ex_3448, err_3449 := bcExpr_lenArr(ex_3341)
-														if err_3449 != nil {
-															return Invocation{}, err_3449
-														}
-														ex_3450, err_3451 := bcExpr_subI64(ex_3448, int64(2))
-														if err_3451 != nil {
-															return Invocation{}, err_3451
-														}
-														ex_3452, err_3453 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3337.Prev2, ex_3450); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_3453 != nil {
-															return Invocation{}, err_3453
-														}
-														ex_3454 = ex_3452
-													} else {
-														ex_3454 = int64(1000000)
-													}
-													var ex_3478 int64
-													if (ex_3436 < ex_3454) {
-														ex_3455, err_3456 := bcExpr_lenArr(ex_3341)
-														if err_3456 != nil {
-															return Invocation{}, err_3456
-														}
-														ex_3457, err_3458 := bcExpr_subI64(ex_3455, int64(1))
-														if err_3458 != nil {
-															return Invocation{}, err_3458
-														}
-														ex_3459, err_3460 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3337.Prev, ex_3457); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_3342 == ex_3338) { return int64(0) }; return int64(1) }())
-														if err_3460 != nil {
-															return Invocation{}, err_3460
-														}
-														ex_3478 = ex_3459
-													} else {
-														ex_3461, err_3462 := bcExpr_lenArr(ex_3341)
-														if err_3462 != nil {
-															return Invocation{}, err_3462
-														}
-														var ex_3465 bool = false
-														if ((ex_3461 > int64(1)) && (ex_3337.Read > int64(0))) {
-															ex_3463, err_3464 := bcExpr_subI64(ex_3337.Read, int64(1))
-															if err_3464 != nil {
-																return Invocation{}, err_3464
-															}
-															ex_3465 = (ex_3342 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_3308), ex_3463); v != nil { return *v }; return "" }())
-														}
-														var ex_3470 bool = false
-														if ex_3465 {
-															ex_3466, err_3467 := bcExpr_lenArr(ex_3341)
-															if err_3467 != nil {
-																return Invocation{}, err_3467
-															}
-															ex_3468, err_3469 := bcExpr_subI64(ex_3466, int64(2))
-															if err_3469 != nil {
-																return Invocation{}, err_3469
-															}
-															ex_3470 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_3468); v != nil { return *v }; return "" }() == ex_3338)
-														}
-														var ex_3477 int64
-														if ex_3470 {
-															ex_3471, err_3472 := bcExpr_lenArr(ex_3341)
-															if err_3472 != nil {
-																return Invocation{}, err_3472
-															}
-															ex_3473, err_3474 := bcExpr_subI64(ex_3471, int64(2))
-															if err_3474 != nil {
-																return Invocation{}, err_3474
-															}
-															ex_3475, err_3476 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3337.Prev2, ex_3473); v != nil { return *v }; return int64(0) }(), int64(1))
-															if err_3476 != nil {
-																return Invocation{}, err_3476
-															}
-															ex_3477 = ex_3475
-														} else {
-															ex_3477 = int64(1000000)
-														}
-														ex_3478 = ex_3477
-													}
-													ex_3479 = ex_3478
-												}
-												ex_3341 = bcExpr_arrConcat(ex_3341, []int64{ex_3479})
-											}
-											ex_3480, err_3481 := bcExpr_addI64(ex_3337.Read, int64(1))
-											if err_3481 != nil {
-												return Invocation{}, err_3481
-											}
-											ex_3337 = Rows{Prev: ex_3341, Prev2: ex_3337.Prev, Read: ex_3480}
-										}
-										ex_3482, err_3483 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_3483 != nil {
-											return Invocation{}, err_3483
-										}
-										ex_3484 = func() int64 { if v := bcExpr_atArr(ex_3337.Prev, ex_3482); v != nil { return *v }; return int64(0) }()
-									}
-									ex_3485, err_3486 := bcExpr_lenArr(bcExpr_chars(ex_3308))
-									if err_3486 != nil {
-										return Invocation{}, err_3486
-									}
-									ex_3307 = append(ex_3307, Scored{Distance: ex_3484, Name: ex_3308, Size: ex_3485})
-								}
-							}
-							for _, ex_3488 := range ex_3307 {
-								var ex_3505 bool = false
-								if (ex_3488.Size > int64(1)) {
-									ex_3489, err_3490 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_3490 != nil {
-										return Invocation{}, err_3490
-									}
-									var ex_3493 int64
-									if (ex_3489 > ex_3488.Size) {
-										ex_3491, err_3492 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_3492 != nil {
-											return Invocation{}, err_3492
-										}
-										ex_3493 = ex_3491
-									} else {
-										ex_3493 = ex_3488.Size
-									}
-									ex_3494, err_3495 := bcExpr_subI64(ex_3493, ex_3488.Distance)
-									if err_3495 != nil {
-										return Invocation{}, err_3495
-									}
-									ex_3496, err_3497 := bcExpr_mulI64(int64(5), ex_3494)
-									if err_3497 != nil {
-										return Invocation{}, err_3497
-									}
-									ex_3498, err_3499 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_3499 != nil {
-										return Invocation{}, err_3499
-									}
-									var ex_3502 int64
-									if (ex_3498 > ex_3488.Size) {
-										ex_3500, err_3501 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_3501 != nil {
-											return Invocation{}, err_3501
-										}
-										ex_3502 = ex_3500
-									} else {
-										ex_3502 = ex_3488.Size
-									}
-									ex_3503, err_3504 := bcExpr_mulI64(int64(2), ex_3502)
-									if err_3504 != nil {
-										return Invocation{}, err_3504
-									}
-									ex_3505 = (ex_3496 > ex_3503)
-								}
-								ex_3487 = func() Best { if ex_3505 { return func() Best { if (ex_3488.Distance < ex_3487.Distance) { return Best{Distance: ex_3488.Distance, Similar: []string{ex_3488.Name}} }; return func() Best { if (ex_3488.Distance == ex_3487.Distance) { return Best{Distance: ex_3487.Distance, Similar: bcExpr_arrConcat(ex_3487.Similar, []string{ex_3488.Name})} }; return ex_3487 }() }() }; return ex_3487 }()
-							}
-							for _, ex_3507 := range ex_3487.Similar {
-								ex_3506 = append(ex_3506, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return ("--" + ex_3507) }; return ex_3507 }())
-							}
-							ex_4319 = ("\n(Did you mean one of " + bcExpr_join(ex_3506, ", ") + "?)")
-						} else {
-							var ex_3910 []string = []string{}
-							var ex_3891 Best = Best{Distance: int64(3), Similar: []string{}}
-							var ex_3711 []Scored = []Scored{}
-							var ex_3709 []string = []string{}
-							for _, ex_3710 := range ex_190.Node.OptionSuggestions {
-								ex_3709 = append(ex_3709, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(ex_3710, int64(2)) }; return ex_3710 }())
-							}
-							for _, ex_3712 := range ex_3709 {
-								var ex_3713 bool = false
-								for _, ex_3714 := range ex_3711 {
-									ex_3713 = ((ex_3714.Name == ex_3712) || ex_3713)
-								}
-								if ex_3713 {
-								} else {
-									ex_3715, err_3716 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_3716 != nil {
-										return Invocation{}, err_3716
-									}
-									ex_3717, err_3718 := bcExpr_lenArr(bcExpr_chars(ex_3712))
-									if err_3718 != nil {
-										return Invocation{}, err_3718
-									}
-									ex_3719, err_3720 := bcExpr_subI64(ex_3715, ex_3717)
-									if err_3720 != nil {
-										return Invocation{}, err_3720
-									}
-									var ex_3727 bool = true
-									if !((ex_3719 > int64(3))) {
-										ex_3721, err_3722 := bcExpr_lenArr(bcExpr_chars(ex_3712))
-										if err_3722 != nil {
-											return Invocation{}, err_3722
-										}
-										ex_3723, err_3724 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_3724 != nil {
-											return Invocation{}, err_3724
-										}
-										ex_3725, err_3726 := bcExpr_subI64(ex_3721, ex_3723)
-										if err_3726 != nil {
-											return Invocation{}, err_3726
-										}
-										ex_3727 = (ex_3725 > int64(3))
-									}
-									var ex_3888 int64
-									if ex_3727 {
-										ex_3728, err_3729 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_3729 != nil {
-											return Invocation{}, err_3729
-										}
-										ex_3730, err_3731 := bcExpr_lenArr(bcExpr_chars(ex_3712))
-										if err_3731 != nil {
-											return Invocation{}, err_3731
-										}
-										var ex_3736 int64
-										if (ex_3728 > ex_3730) {
-											ex_3732, err_3733 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-											if err_3733 != nil {
-												return Invocation{}, err_3733
-											}
-											ex_3736 = ex_3732
-										} else {
-											ex_3734, err_3735 := bcExpr_lenArr(bcExpr_chars(ex_3712))
-											if err_3735 != nil {
-												return Invocation{}, err_3735
-											}
-											ex_3736 = ex_3734
-										}
-										ex_3888 = ex_3736
-									} else {
-										var ex_3737 []int64 = []int64{int64(0)}
-										for range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()) {
-											ex_3739, err_3740 := bcExpr_lenArr(ex_3737)
-											if err_3740 != nil {
-												return Invocation{}, err_3740
-											}
-											ex_3737 = bcExpr_arrConcat(ex_3737, []int64{ex_3739})
-										}
-										var ex_3741 Rows = Rows{Prev: ex_3737, Prev2: []int64{}, Read: int64(0)}
-										for _, ex_3742 := range bcExpr_chars(ex_3712) {
-											ex_3743, err_3744 := bcExpr_addI64(ex_3741.Read, int64(1))
-											if err_3744 != nil {
-												return Invocation{}, err_3744
-											}
-											var ex_3745 []int64 = []int64{ex_3743}
-											for _, ex_3746 := range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()) {
-												ex_3747, err_3748 := bcExpr_lenArr(ex_3745)
-												if err_3748 != nil {
-													return Invocation{}, err_3748
-												}
-												ex_3749, err_3750 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3741.Prev, ex_3747); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_3750 != nil {
-													return Invocation{}, err_3750
-												}
-												ex_3751, err_3752 := bcExpr_lenArr(ex_3745)
-												if err_3752 != nil {
-													return Invocation{}, err_3752
-												}
-												ex_3753, err_3754 := bcExpr_subI64(ex_3751, int64(1))
-												if err_3754 != nil {
-													return Invocation{}, err_3754
-												}
-												ex_3755, err_3756 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3745, ex_3753); v != nil { return *v }; return int64(0) }(), int64(1))
-												if err_3756 != nil {
-													return Invocation{}, err_3756
-												}
-												var ex_3767 int64
-												if (ex_3749 < ex_3755) {
-													ex_3757, err_3758 := bcExpr_lenArr(ex_3745)
-													if err_3758 != nil {
-														return Invocation{}, err_3758
-													}
-													ex_3759, err_3760 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3741.Prev, ex_3757); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_3760 != nil {
-														return Invocation{}, err_3760
-													}
-													ex_3767 = ex_3759
-												} else {
-													ex_3761, err_3762 := bcExpr_lenArr(ex_3745)
-													if err_3762 != nil {
-														return Invocation{}, err_3762
-													}
-													ex_3763, err_3764 := bcExpr_subI64(ex_3761, int64(1))
-													if err_3764 != nil {
-														return Invocation{}, err_3764
-													}
-													ex_3765, err_3766 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3745, ex_3763); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_3766 != nil {
-														return Invocation{}, err_3766
-													}
-													ex_3767 = ex_3765
-												}
-												ex_3768, err_3769 := bcExpr_lenArr(ex_3745)
-												if err_3769 != nil {
-													return Invocation{}, err_3769
-												}
-												ex_3770, err_3771 := bcExpr_subI64(ex_3768, int64(1))
-												if err_3771 != nil {
-													return Invocation{}, err_3771
-												}
-												ex_3772, err_3773 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3741.Prev, ex_3770); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_3746 == ex_3742) { return int64(0) }; return int64(1) }())
-												if err_3773 != nil {
-													return Invocation{}, err_3773
-												}
-												ex_3774, err_3775 := bcExpr_lenArr(ex_3745)
-												if err_3775 != nil {
-													return Invocation{}, err_3775
-												}
-												var ex_3778 bool = false
-												if ((ex_3774 > int64(1)) && (ex_3741.Read > int64(0))) {
-													ex_3776, err_3777 := bcExpr_subI64(ex_3741.Read, int64(1))
-													if err_3777 != nil {
-														return Invocation{}, err_3777
-													}
-													ex_3778 = (ex_3746 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_3712), ex_3776); v != nil { return *v }; return "" }())
-												}
-												var ex_3783 bool = false
-												if ex_3778 {
-													ex_3779, err_3780 := bcExpr_lenArr(ex_3745)
-													if err_3780 != nil {
-														return Invocation{}, err_3780
-													}
-													ex_3781, err_3782 := bcExpr_subI64(ex_3779, int64(2))
-													if err_3782 != nil {
-														return Invocation{}, err_3782
-													}
-													ex_3783 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_3781); v != nil { return *v }; return "" }() == ex_3742)
-												}
-												var ex_3790 int64
-												if ex_3783 {
-													ex_3784, err_3785 := bcExpr_lenArr(ex_3745)
-													if err_3785 != nil {
-														return Invocation{}, err_3785
-													}
-													ex_3786, err_3787 := bcExpr_subI64(ex_3784, int64(2))
-													if err_3787 != nil {
-														return Invocation{}, err_3787
-													}
-													ex_3788, err_3789 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3741.Prev2, ex_3786); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_3789 != nil {
-														return Invocation{}, err_3789
-													}
-													ex_3790 = ex_3788
-												} else {
-													ex_3790 = int64(1000000)
-												}
-												var ex_3814 int64
-												if (ex_3772 < ex_3790) {
-													ex_3791, err_3792 := bcExpr_lenArr(ex_3745)
-													if err_3792 != nil {
-														return Invocation{}, err_3792
-													}
-													ex_3793, err_3794 := bcExpr_subI64(ex_3791, int64(1))
-													if err_3794 != nil {
-														return Invocation{}, err_3794
-													}
-													ex_3795, err_3796 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3741.Prev, ex_3793); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_3746 == ex_3742) { return int64(0) }; return int64(1) }())
-													if err_3796 != nil {
-														return Invocation{}, err_3796
-													}
-													ex_3814 = ex_3795
-												} else {
-													ex_3797, err_3798 := bcExpr_lenArr(ex_3745)
-													if err_3798 != nil {
-														return Invocation{}, err_3798
-													}
-													var ex_3801 bool = false
-													if ((ex_3797 > int64(1)) && (ex_3741.Read > int64(0))) {
-														ex_3799, err_3800 := bcExpr_subI64(ex_3741.Read, int64(1))
-														if err_3800 != nil {
-															return Invocation{}, err_3800
-														}
-														ex_3801 = (ex_3746 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_3712), ex_3799); v != nil { return *v }; return "" }())
-													}
-													var ex_3806 bool = false
-													if ex_3801 {
-														ex_3802, err_3803 := bcExpr_lenArr(ex_3745)
-														if err_3803 != nil {
-															return Invocation{}, err_3803
-														}
-														ex_3804, err_3805 := bcExpr_subI64(ex_3802, int64(2))
-														if err_3805 != nil {
-															return Invocation{}, err_3805
-														}
-														ex_3806 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_3804); v != nil { return *v }; return "" }() == ex_3742)
-													}
-													var ex_3813 int64
-													if ex_3806 {
-														ex_3807, err_3808 := bcExpr_lenArr(ex_3745)
-														if err_3808 != nil {
-															return Invocation{}, err_3808
-														}
-														ex_3809, err_3810 := bcExpr_subI64(ex_3807, int64(2))
-														if err_3810 != nil {
-															return Invocation{}, err_3810
-														}
-														ex_3811, err_3812 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3741.Prev2, ex_3809); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_3812 != nil {
-															return Invocation{}, err_3812
-														}
-														ex_3813 = ex_3811
-													} else {
-														ex_3813 = int64(1000000)
-													}
-													ex_3814 = ex_3813
-												}
-												var ex_3883 int64
-												if (ex_3767 < ex_3814) {
-													ex_3815, err_3816 := bcExpr_lenArr(ex_3745)
-													if err_3816 != nil {
-														return Invocation{}, err_3816
-													}
-													ex_3817, err_3818 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3741.Prev, ex_3815); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_3818 != nil {
-														return Invocation{}, err_3818
-													}
-													ex_3819, err_3820 := bcExpr_lenArr(ex_3745)
-													if err_3820 != nil {
-														return Invocation{}, err_3820
-													}
-													ex_3821, err_3822 := bcExpr_subI64(ex_3819, int64(1))
-													if err_3822 != nil {
-														return Invocation{}, err_3822
-													}
-													ex_3823, err_3824 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3745, ex_3821); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_3824 != nil {
-														return Invocation{}, err_3824
-													}
-													var ex_3835 int64
-													if (ex_3817 < ex_3823) {
-														ex_3825, err_3826 := bcExpr_lenArr(ex_3745)
-														if err_3826 != nil {
-															return Invocation{}, err_3826
-														}
-														ex_3827, err_3828 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3741.Prev, ex_3825); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_3828 != nil {
-															return Invocation{}, err_3828
-														}
-														ex_3835 = ex_3827
-													} else {
-														ex_3829, err_3830 := bcExpr_lenArr(ex_3745)
-														if err_3830 != nil {
-															return Invocation{}, err_3830
-														}
-														ex_3831, err_3832 := bcExpr_subI64(ex_3829, int64(1))
-														if err_3832 != nil {
-															return Invocation{}, err_3832
-														}
-														ex_3833, err_3834 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3745, ex_3831); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_3834 != nil {
-															return Invocation{}, err_3834
-														}
-														ex_3835 = ex_3833
-													}
-													ex_3883 = ex_3835
-												} else {
-													ex_3836, err_3837 := bcExpr_lenArr(ex_3745)
-													if err_3837 != nil {
-														return Invocation{}, err_3837
-													}
-													ex_3838, err_3839 := bcExpr_subI64(ex_3836, int64(1))
-													if err_3839 != nil {
-														return Invocation{}, err_3839
-													}
-													ex_3840, err_3841 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3741.Prev, ex_3838); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_3746 == ex_3742) { return int64(0) }; return int64(1) }())
-													if err_3841 != nil {
-														return Invocation{}, err_3841
-													}
-													ex_3842, err_3843 := bcExpr_lenArr(ex_3745)
-													if err_3843 != nil {
-														return Invocation{}, err_3843
-													}
-													var ex_3846 bool = false
-													if ((ex_3842 > int64(1)) && (ex_3741.Read > int64(0))) {
-														ex_3844, err_3845 := bcExpr_subI64(ex_3741.Read, int64(1))
-														if err_3845 != nil {
-															return Invocation{}, err_3845
-														}
-														ex_3846 = (ex_3746 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_3712), ex_3844); v != nil { return *v }; return "" }())
-													}
-													var ex_3851 bool = false
-													if ex_3846 {
-														ex_3847, err_3848 := bcExpr_lenArr(ex_3745)
-														if err_3848 != nil {
-															return Invocation{}, err_3848
-														}
-														ex_3849, err_3850 := bcExpr_subI64(ex_3847, int64(2))
-														if err_3850 != nil {
-															return Invocation{}, err_3850
-														}
-														ex_3851 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_3849); v != nil { return *v }; return "" }() == ex_3742)
-													}
-													var ex_3858 int64
-													if ex_3851 {
-														ex_3852, err_3853 := bcExpr_lenArr(ex_3745)
-														if err_3853 != nil {
-															return Invocation{}, err_3853
-														}
-														ex_3854, err_3855 := bcExpr_subI64(ex_3852, int64(2))
-														if err_3855 != nil {
-															return Invocation{}, err_3855
-														}
-														ex_3856, err_3857 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3741.Prev2, ex_3854); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_3857 != nil {
-															return Invocation{}, err_3857
-														}
-														ex_3858 = ex_3856
-													} else {
-														ex_3858 = int64(1000000)
-													}
-													var ex_3882 int64
-													if (ex_3840 < ex_3858) {
-														ex_3859, err_3860 := bcExpr_lenArr(ex_3745)
-														if err_3860 != nil {
-															return Invocation{}, err_3860
-														}
-														ex_3861, err_3862 := bcExpr_subI64(ex_3859, int64(1))
-														if err_3862 != nil {
-															return Invocation{}, err_3862
-														}
-														ex_3863, err_3864 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3741.Prev, ex_3861); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_3746 == ex_3742) { return int64(0) }; return int64(1) }())
-														if err_3864 != nil {
-															return Invocation{}, err_3864
-														}
-														ex_3882 = ex_3863
-													} else {
-														ex_3865, err_3866 := bcExpr_lenArr(ex_3745)
-														if err_3866 != nil {
-															return Invocation{}, err_3866
-														}
-														var ex_3869 bool = false
-														if ((ex_3865 > int64(1)) && (ex_3741.Read > int64(0))) {
-															ex_3867, err_3868 := bcExpr_subI64(ex_3741.Read, int64(1))
-															if err_3868 != nil {
-																return Invocation{}, err_3868
-															}
-															ex_3869 = (ex_3746 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_3712), ex_3867); v != nil { return *v }; return "" }())
-														}
-														var ex_3874 bool = false
-														if ex_3869 {
-															ex_3870, err_3871 := bcExpr_lenArr(ex_3745)
-															if err_3871 != nil {
-																return Invocation{}, err_3871
-															}
-															ex_3872, err_3873 := bcExpr_subI64(ex_3870, int64(2))
-															if err_3873 != nil {
-																return Invocation{}, err_3873
-															}
-															ex_3874 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_3872); v != nil { return *v }; return "" }() == ex_3742)
-														}
-														var ex_3881 int64
-														if ex_3874 {
-															ex_3875, err_3876 := bcExpr_lenArr(ex_3745)
-															if err_3876 != nil {
-																return Invocation{}, err_3876
-															}
-															ex_3877, err_3878 := bcExpr_subI64(ex_3875, int64(2))
-															if err_3878 != nil {
-																return Invocation{}, err_3878
-															}
-															ex_3879, err_3880 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_3741.Prev2, ex_3877); v != nil { return *v }; return int64(0) }(), int64(1))
-															if err_3880 != nil {
-																return Invocation{}, err_3880
-															}
-															ex_3881 = ex_3879
-														} else {
-															ex_3881 = int64(1000000)
-														}
-														ex_3882 = ex_3881
-													}
-													ex_3883 = ex_3882
-												}
-												ex_3745 = bcExpr_arrConcat(ex_3745, []int64{ex_3883})
-											}
-											ex_3884, err_3885 := bcExpr_addI64(ex_3741.Read, int64(1))
-											if err_3885 != nil {
-												return Invocation{}, err_3885
-											}
-											ex_3741 = Rows{Prev: ex_3745, Prev2: ex_3741.Prev, Read: ex_3884}
-										}
-										ex_3886, err_3887 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_3887 != nil {
-											return Invocation{}, err_3887
-										}
-										ex_3888 = func() int64 { if v := bcExpr_atArr(ex_3741.Prev, ex_3886); v != nil { return *v }; return int64(0) }()
-									}
-									ex_3889, err_3890 := bcExpr_lenArr(bcExpr_chars(ex_3712))
-									if err_3890 != nil {
-										return Invocation{}, err_3890
-									}
-									ex_3711 = append(ex_3711, Scored{Distance: ex_3888, Name: ex_3712, Size: ex_3889})
-								}
-							}
-							for _, ex_3892 := range ex_3711 {
-								var ex_3909 bool = false
-								if (ex_3892.Size > int64(1)) {
-									ex_3893, err_3894 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_3894 != nil {
-										return Invocation{}, err_3894
-									}
-									var ex_3897 int64
-									if (ex_3893 > ex_3892.Size) {
-										ex_3895, err_3896 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_3896 != nil {
-											return Invocation{}, err_3896
-										}
-										ex_3897 = ex_3895
-									} else {
-										ex_3897 = ex_3892.Size
-									}
-									ex_3898, err_3899 := bcExpr_subI64(ex_3897, ex_3892.Distance)
-									if err_3899 != nil {
-										return Invocation{}, err_3899
-									}
-									ex_3900, err_3901 := bcExpr_mulI64(int64(5), ex_3898)
-									if err_3901 != nil {
-										return Invocation{}, err_3901
-									}
-									ex_3902, err_3903 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-									if err_3903 != nil {
-										return Invocation{}, err_3903
-									}
-									var ex_3906 int64
-									if (ex_3902 > ex_3892.Size) {
-										ex_3904, err_3905 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_3905 != nil {
-											return Invocation{}, err_3905
-										}
-										ex_3906 = ex_3904
-									} else {
-										ex_3906 = ex_3892.Size
-									}
-									ex_3907, err_3908 := bcExpr_mulI64(int64(2), ex_3906)
-									if err_3908 != nil {
-										return Invocation{}, err_3908
-									}
-									ex_3909 = (ex_3900 > ex_3907)
-								}
-								ex_3891 = func() Best { if ex_3909 { return func() Best { if (ex_3892.Distance < ex_3891.Distance) { return Best{Distance: ex_3892.Distance, Similar: []string{ex_3892.Name}} }; return func() Best { if (ex_3892.Distance == ex_3891.Distance) { return Best{Distance: ex_3891.Distance, Similar: bcExpr_arrConcat(ex_3891.Similar, []string{ex_3892.Name})} }; return ex_3891 }() }() }; return ex_3891 }()
-							}
-							for _, ex_3911 := range ex_3891.Similar {
-								ex_3910 = append(ex_3910, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return ("--" + ex_3911) }; return ex_3911 }())
-							}
-							ex_3912, err_3913 := bcExpr_lenArr(ex_3910)
-							if err_3913 != nil {
-								return Invocation{}, err_3913
-							}
-							var ex_4318 string
-							if (ex_3912 == int64(1)) {
-								var ex_4316 []string = []string{}
-								var ex_4297 Best = Best{Distance: int64(3), Similar: []string{}}
-								var ex_4117 []Scored = []Scored{}
-								var ex_4115 []string = []string{}
-								for _, ex_4116 := range ex_190.Node.OptionSuggestions {
-									ex_4115 = append(ex_4115, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(ex_4116, int64(2)) }; return ex_4116 }())
-								}
-								for _, ex_4118 := range ex_4115 {
-									var ex_4119 bool = false
-									for _, ex_4120 := range ex_4117 {
-										ex_4119 = ((ex_4120.Name == ex_4118) || ex_4119)
-									}
-									if ex_4119 {
-									} else {
-										ex_4121, err_4122 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_4122 != nil {
-											return Invocation{}, err_4122
-										}
-										ex_4123, err_4124 := bcExpr_lenArr(bcExpr_chars(ex_4118))
-										if err_4124 != nil {
-											return Invocation{}, err_4124
-										}
-										ex_4125, err_4126 := bcExpr_subI64(ex_4121, ex_4123)
-										if err_4126 != nil {
-											return Invocation{}, err_4126
-										}
-										var ex_4133 bool = true
-										if !((ex_4125 > int64(3))) {
-											ex_4127, err_4128 := bcExpr_lenArr(bcExpr_chars(ex_4118))
-											if err_4128 != nil {
-												return Invocation{}, err_4128
-											}
-											ex_4129, err_4130 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-											if err_4130 != nil {
-												return Invocation{}, err_4130
-											}
-											ex_4131, err_4132 := bcExpr_subI64(ex_4127, ex_4129)
-											if err_4132 != nil {
-												return Invocation{}, err_4132
-											}
-											ex_4133 = (ex_4131 > int64(3))
-										}
-										var ex_4294 int64
-										if ex_4133 {
-											ex_4134, err_4135 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-											if err_4135 != nil {
-												return Invocation{}, err_4135
-											}
-											ex_4136, err_4137 := bcExpr_lenArr(bcExpr_chars(ex_4118))
-											if err_4137 != nil {
-												return Invocation{}, err_4137
-											}
-											var ex_4142 int64
-											if (ex_4134 > ex_4136) {
-												ex_4138, err_4139 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-												if err_4139 != nil {
-													return Invocation{}, err_4139
-												}
-												ex_4142 = ex_4138
-											} else {
-												ex_4140, err_4141 := bcExpr_lenArr(bcExpr_chars(ex_4118))
-												if err_4141 != nil {
-													return Invocation{}, err_4141
-												}
-												ex_4142 = ex_4140
-											}
-											ex_4294 = ex_4142
-										} else {
-											var ex_4143 []int64 = []int64{int64(0)}
-											for range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()) {
-												ex_4145, err_4146 := bcExpr_lenArr(ex_4143)
-												if err_4146 != nil {
-													return Invocation{}, err_4146
-												}
-												ex_4143 = bcExpr_arrConcat(ex_4143, []int64{ex_4145})
-											}
-											var ex_4147 Rows = Rows{Prev: ex_4143, Prev2: []int64{}, Read: int64(0)}
-											for _, ex_4148 := range bcExpr_chars(ex_4118) {
-												ex_4149, err_4150 := bcExpr_addI64(ex_4147.Read, int64(1))
-												if err_4150 != nil {
-													return Invocation{}, err_4150
-												}
-												var ex_4151 []int64 = []int64{ex_4149}
-												for _, ex_4152 := range bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()) {
-													ex_4153, err_4154 := bcExpr_lenArr(ex_4151)
-													if err_4154 != nil {
-														return Invocation{}, err_4154
-													}
-													ex_4155, err_4156 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4147.Prev, ex_4153); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_4156 != nil {
-														return Invocation{}, err_4156
-													}
-													ex_4157, err_4158 := bcExpr_lenArr(ex_4151)
-													if err_4158 != nil {
-														return Invocation{}, err_4158
-													}
-													ex_4159, err_4160 := bcExpr_subI64(ex_4157, int64(1))
-													if err_4160 != nil {
-														return Invocation{}, err_4160
-													}
-													ex_4161, err_4162 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4151, ex_4159); v != nil { return *v }; return int64(0) }(), int64(1))
-													if err_4162 != nil {
-														return Invocation{}, err_4162
-													}
-													var ex_4173 int64
-													if (ex_4155 < ex_4161) {
-														ex_4163, err_4164 := bcExpr_lenArr(ex_4151)
-														if err_4164 != nil {
-															return Invocation{}, err_4164
-														}
-														ex_4165, err_4166 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4147.Prev, ex_4163); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_4166 != nil {
-															return Invocation{}, err_4166
-														}
-														ex_4173 = ex_4165
-													} else {
-														ex_4167, err_4168 := bcExpr_lenArr(ex_4151)
-														if err_4168 != nil {
-															return Invocation{}, err_4168
-														}
-														ex_4169, err_4170 := bcExpr_subI64(ex_4167, int64(1))
-														if err_4170 != nil {
-															return Invocation{}, err_4170
-														}
-														ex_4171, err_4172 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4151, ex_4169); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_4172 != nil {
-															return Invocation{}, err_4172
-														}
-														ex_4173 = ex_4171
-													}
-													ex_4174, err_4175 := bcExpr_lenArr(ex_4151)
-													if err_4175 != nil {
-														return Invocation{}, err_4175
-													}
-													ex_4176, err_4177 := bcExpr_subI64(ex_4174, int64(1))
-													if err_4177 != nil {
-														return Invocation{}, err_4177
-													}
-													ex_4178, err_4179 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4147.Prev, ex_4176); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_4152 == ex_4148) { return int64(0) }; return int64(1) }())
-													if err_4179 != nil {
-														return Invocation{}, err_4179
-													}
-													ex_4180, err_4181 := bcExpr_lenArr(ex_4151)
-													if err_4181 != nil {
-														return Invocation{}, err_4181
-													}
-													var ex_4184 bool = false
-													if ((ex_4180 > int64(1)) && (ex_4147.Read > int64(0))) {
-														ex_4182, err_4183 := bcExpr_subI64(ex_4147.Read, int64(1))
-														if err_4183 != nil {
-															return Invocation{}, err_4183
-														}
-														ex_4184 = (ex_4152 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_4118), ex_4182); v != nil { return *v }; return "" }())
-													}
-													var ex_4189 bool = false
-													if ex_4184 {
-														ex_4185, err_4186 := bcExpr_lenArr(ex_4151)
-														if err_4186 != nil {
-															return Invocation{}, err_4186
-														}
-														ex_4187, err_4188 := bcExpr_subI64(ex_4185, int64(2))
-														if err_4188 != nil {
-															return Invocation{}, err_4188
-														}
-														ex_4189 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_4187); v != nil { return *v }; return "" }() == ex_4148)
-													}
-													var ex_4196 int64
-													if ex_4189 {
-														ex_4190, err_4191 := bcExpr_lenArr(ex_4151)
-														if err_4191 != nil {
-															return Invocation{}, err_4191
-														}
-														ex_4192, err_4193 := bcExpr_subI64(ex_4190, int64(2))
-														if err_4193 != nil {
-															return Invocation{}, err_4193
-														}
-														ex_4194, err_4195 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4147.Prev2, ex_4192); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_4195 != nil {
-															return Invocation{}, err_4195
-														}
-														ex_4196 = ex_4194
-													} else {
-														ex_4196 = int64(1000000)
-													}
-													var ex_4220 int64
-													if (ex_4178 < ex_4196) {
-														ex_4197, err_4198 := bcExpr_lenArr(ex_4151)
-														if err_4198 != nil {
-															return Invocation{}, err_4198
-														}
-														ex_4199, err_4200 := bcExpr_subI64(ex_4197, int64(1))
-														if err_4200 != nil {
-															return Invocation{}, err_4200
-														}
-														ex_4201, err_4202 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4147.Prev, ex_4199); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_4152 == ex_4148) { return int64(0) }; return int64(1) }())
-														if err_4202 != nil {
-															return Invocation{}, err_4202
-														}
-														ex_4220 = ex_4201
-													} else {
-														ex_4203, err_4204 := bcExpr_lenArr(ex_4151)
-														if err_4204 != nil {
-															return Invocation{}, err_4204
-														}
-														var ex_4207 bool = false
-														if ((ex_4203 > int64(1)) && (ex_4147.Read > int64(0))) {
-															ex_4205, err_4206 := bcExpr_subI64(ex_4147.Read, int64(1))
-															if err_4206 != nil {
-																return Invocation{}, err_4206
-															}
-															ex_4207 = (ex_4152 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_4118), ex_4205); v != nil { return *v }; return "" }())
-														}
-														var ex_4212 bool = false
-														if ex_4207 {
-															ex_4208, err_4209 := bcExpr_lenArr(ex_4151)
-															if err_4209 != nil {
-																return Invocation{}, err_4209
-															}
-															ex_4210, err_4211 := bcExpr_subI64(ex_4208, int64(2))
-															if err_4211 != nil {
-																return Invocation{}, err_4211
-															}
-															ex_4212 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_4210); v != nil { return *v }; return "" }() == ex_4148)
-														}
-														var ex_4219 int64
-														if ex_4212 {
-															ex_4213, err_4214 := bcExpr_lenArr(ex_4151)
-															if err_4214 != nil {
-																return Invocation{}, err_4214
-															}
-															ex_4215, err_4216 := bcExpr_subI64(ex_4213, int64(2))
-															if err_4216 != nil {
-																return Invocation{}, err_4216
-															}
-															ex_4217, err_4218 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4147.Prev2, ex_4215); v != nil { return *v }; return int64(0) }(), int64(1))
-															if err_4218 != nil {
-																return Invocation{}, err_4218
-															}
-															ex_4219 = ex_4217
-														} else {
-															ex_4219 = int64(1000000)
-														}
-														ex_4220 = ex_4219
-													}
-													var ex_4289 int64
-													if (ex_4173 < ex_4220) {
-														ex_4221, err_4222 := bcExpr_lenArr(ex_4151)
-														if err_4222 != nil {
-															return Invocation{}, err_4222
-														}
-														ex_4223, err_4224 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4147.Prev, ex_4221); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_4224 != nil {
-															return Invocation{}, err_4224
-														}
-														ex_4225, err_4226 := bcExpr_lenArr(ex_4151)
-														if err_4226 != nil {
-															return Invocation{}, err_4226
-														}
-														ex_4227, err_4228 := bcExpr_subI64(ex_4225, int64(1))
-														if err_4228 != nil {
-															return Invocation{}, err_4228
-														}
-														ex_4229, err_4230 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4151, ex_4227); v != nil { return *v }; return int64(0) }(), int64(1))
-														if err_4230 != nil {
-															return Invocation{}, err_4230
-														}
-														var ex_4241 int64
-														if (ex_4223 < ex_4229) {
-															ex_4231, err_4232 := bcExpr_lenArr(ex_4151)
-															if err_4232 != nil {
-																return Invocation{}, err_4232
-															}
-															ex_4233, err_4234 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4147.Prev, ex_4231); v != nil { return *v }; return int64(0) }(), int64(1))
-															if err_4234 != nil {
-																return Invocation{}, err_4234
-															}
-															ex_4241 = ex_4233
-														} else {
-															ex_4235, err_4236 := bcExpr_lenArr(ex_4151)
-															if err_4236 != nil {
-																return Invocation{}, err_4236
-															}
-															ex_4237, err_4238 := bcExpr_subI64(ex_4235, int64(1))
-															if err_4238 != nil {
-																return Invocation{}, err_4238
-															}
-															ex_4239, err_4240 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4151, ex_4237); v != nil { return *v }; return int64(0) }(), int64(1))
-															if err_4240 != nil {
-																return Invocation{}, err_4240
-															}
-															ex_4241 = ex_4239
-														}
-														ex_4289 = ex_4241
-													} else {
-														ex_4242, err_4243 := bcExpr_lenArr(ex_4151)
-														if err_4243 != nil {
-															return Invocation{}, err_4243
-														}
-														ex_4244, err_4245 := bcExpr_subI64(ex_4242, int64(1))
-														if err_4245 != nil {
-															return Invocation{}, err_4245
-														}
-														ex_4246, err_4247 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4147.Prev, ex_4244); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_4152 == ex_4148) { return int64(0) }; return int64(1) }())
-														if err_4247 != nil {
-															return Invocation{}, err_4247
-														}
-														ex_4248, err_4249 := bcExpr_lenArr(ex_4151)
-														if err_4249 != nil {
-															return Invocation{}, err_4249
-														}
-														var ex_4252 bool = false
-														if ((ex_4248 > int64(1)) && (ex_4147.Read > int64(0))) {
-															ex_4250, err_4251 := bcExpr_subI64(ex_4147.Read, int64(1))
-															if err_4251 != nil {
-																return Invocation{}, err_4251
-															}
-															ex_4252 = (ex_4152 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_4118), ex_4250); v != nil { return *v }; return "" }())
-														}
-														var ex_4257 bool = false
-														if ex_4252 {
-															ex_4253, err_4254 := bcExpr_lenArr(ex_4151)
-															if err_4254 != nil {
-																return Invocation{}, err_4254
-															}
-															ex_4255, err_4256 := bcExpr_subI64(ex_4253, int64(2))
-															if err_4256 != nil {
-																return Invocation{}, err_4256
-															}
-															ex_4257 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_4255); v != nil { return *v }; return "" }() == ex_4148)
-														}
-														var ex_4264 int64
-														if ex_4257 {
-															ex_4258, err_4259 := bcExpr_lenArr(ex_4151)
-															if err_4259 != nil {
-																return Invocation{}, err_4259
-															}
-															ex_4260, err_4261 := bcExpr_subI64(ex_4258, int64(2))
-															if err_4261 != nil {
-																return Invocation{}, err_4261
-															}
-															ex_4262, err_4263 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4147.Prev2, ex_4260); v != nil { return *v }; return int64(0) }(), int64(1))
-															if err_4263 != nil {
-																return Invocation{}, err_4263
-															}
-															ex_4264 = ex_4262
-														} else {
-															ex_4264 = int64(1000000)
-														}
-														var ex_4288 int64
-														if (ex_4246 < ex_4264) {
-															ex_4265, err_4266 := bcExpr_lenArr(ex_4151)
-															if err_4266 != nil {
-																return Invocation{}, err_4266
-															}
-															ex_4267, err_4268 := bcExpr_subI64(ex_4265, int64(1))
-															if err_4268 != nil {
-																return Invocation{}, err_4268
-															}
-															ex_4269, err_4270 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4147.Prev, ex_4267); v != nil { return *v }; return int64(0) }(), func() int64 { if (ex_4152 == ex_4148) { return int64(0) }; return int64(1) }())
-															if err_4270 != nil {
-																return Invocation{}, err_4270
-															}
-															ex_4288 = ex_4269
-														} else {
-															ex_4271, err_4272 := bcExpr_lenArr(ex_4151)
-															if err_4272 != nil {
-																return Invocation{}, err_4272
-															}
-															var ex_4275 bool = false
-															if ((ex_4271 > int64(1)) && (ex_4147.Read > int64(0))) {
-																ex_4273, err_4274 := bcExpr_subI64(ex_4147.Read, int64(1))
-																if err_4274 != nil {
-																	return Invocation{}, err_4274
-																}
-																ex_4275 = (ex_4152 == func() string { if v := bcExpr_atArr(bcExpr_chars(ex_4118), ex_4273); v != nil { return *v }; return "" }())
-															}
-															var ex_4280 bool = false
-															if ex_4275 {
-																ex_4276, err_4277 := bcExpr_lenArr(ex_4151)
-																if err_4277 != nil {
-																	return Invocation{}, err_4277
-																}
-																ex_4278, err_4279 := bcExpr_subI64(ex_4276, int64(2))
-																if err_4279 != nil {
-																	return Invocation{}, err_4279
-																}
-																ex_4280 = (func() string { if v := bcExpr_atArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()), ex_4278); v != nil { return *v }; return "" }() == ex_4148)
-															}
-															var ex_4287 int64
-															if ex_4280 {
-																ex_4281, err_4282 := bcExpr_lenArr(ex_4151)
-																if err_4282 != nil {
-																	return Invocation{}, err_4282
-																}
-																ex_4283, err_4284 := bcExpr_subI64(ex_4281, int64(2))
-																if err_4284 != nil {
-																	return Invocation{}, err_4284
-																}
-																ex_4285, err_4286 := bcExpr_addI64(func() int64 { if v := bcExpr_atArr(ex_4147.Prev2, ex_4283); v != nil { return *v }; return int64(0) }(), int64(1))
-																if err_4286 != nil {
-																	return Invocation{}, err_4286
-																}
-																ex_4287 = ex_4285
-															} else {
-																ex_4287 = int64(1000000)
-															}
-															ex_4288 = ex_4287
-														}
-														ex_4289 = ex_4288
-													}
-													ex_4151 = bcExpr_arrConcat(ex_4151, []int64{ex_4289})
-												}
-												ex_4290, err_4291 := bcExpr_addI64(ex_4147.Read, int64(1))
-												if err_4291 != nil {
-													return Invocation{}, err_4291
-												}
-												ex_4147 = Rows{Prev: ex_4151, Prev2: ex_4147.Prev, Read: ex_4290}
-											}
-											ex_4292, err_4293 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-											if err_4293 != nil {
-												return Invocation{}, err_4293
-											}
-											ex_4294 = func() int64 { if v := bcExpr_atArr(ex_4147.Prev, ex_4292); v != nil { return *v }; return int64(0) }()
-										}
-										ex_4295, err_4296 := bcExpr_lenArr(bcExpr_chars(ex_4118))
-										if err_4296 != nil {
-											return Invocation{}, err_4296
-										}
-										ex_4117 = append(ex_4117, Scored{Distance: ex_4294, Name: ex_4118, Size: ex_4295})
-									}
-								}
-								for _, ex_4298 := range ex_4117 {
-									var ex_4315 bool = false
-									if (ex_4298.Size > int64(1)) {
-										ex_4299, err_4300 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_4300 != nil {
-											return Invocation{}, err_4300
-										}
-										var ex_4303 int64
-										if (ex_4299 > ex_4298.Size) {
-											ex_4301, err_4302 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-											if err_4302 != nil {
-												return Invocation{}, err_4302
-											}
-											ex_4303 = ex_4301
-										} else {
-											ex_4303 = ex_4298.Size
-										}
-										ex_4304, err_4305 := bcExpr_subI64(ex_4303, ex_4298.Distance)
-										if err_4305 != nil {
-											return Invocation{}, err_4305
-										}
-										ex_4306, err_4307 := bcExpr_mulI64(int64(5), ex_4304)
-										if err_4307 != nil {
-											return Invocation{}, err_4307
-										}
-										ex_4308, err_4309 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-										if err_4309 != nil {
-											return Invocation{}, err_4309
-										}
-										var ex_4312 int64
-										if (ex_4308 > ex_4298.Size) {
-											ex_4310, err_4311 := bcExpr_lenArr(bcExpr_chars(func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return bcExpr_strSliceFrom(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), int64(2)) }; return func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() }()))
-											if err_4311 != nil {
-												return Invocation{}, err_4311
-											}
-											ex_4312 = ex_4310
-										} else {
-											ex_4312 = ex_4298.Size
-										}
-										ex_4313, err_4314 := bcExpr_mulI64(int64(2), ex_4312)
-										if err_4314 != nil {
-											return Invocation{}, err_4314
-										}
-										ex_4315 = (ex_4306 > ex_4313)
-									}
-									ex_4297 = func() Best { if ex_4315 { return func() Best { if (ex_4298.Distance < ex_4297.Distance) { return Best{Distance: ex_4298.Distance, Similar: []string{ex_4298.Name}} }; return func() Best { if (ex_4298.Distance == ex_4297.Distance) { return Best{Distance: ex_4297.Distance, Similar: bcExpr_arrConcat(ex_4297.Similar, []string{ex_4298.Name})} }; return ex_4297 }() }() }; return ex_4297 }()
-								}
-								for _, ex_4317 := range ex_4297.Similar {
-									ex_4316 = append(ex_4316, func() string { if bcExpr_startsWith(func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }(), "--") { return ("--" + ex_4317) }; return ex_4317 }())
-								}
-								ex_4318 = ("\n(Did you mean " + func() string { if v := bcExpr_atArr(ex_4316, int64(0)); v != nil { return *v }; return "" }() + "?)")
-							} else {
-								ex_4318 = ""
-							}
-							ex_4319 = ex_4318
-						}
-						ex_4320 = ex_4319
-					} else {
-						ex_4320 = ""
-					}
-					var ex_4321 Processed = Processed{Index: int64(0), Items: []Argument{}}
-					for _, ex_4322 := range ex_190.Node.Arguments {
-						ex_4323, err_4324 := bcExpr_addI64(ex_4321.Index, int64(1))
-						if err_4324 != nil {
-							return Invocation{}, err_4324
-						}
-						var ex_4331 Argument
-						if ex_4322.Variadic {
-							var ex_4325 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-							for _, ex_4326 := range bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown) {
-								ex_4327, err_4328 := bcExpr_addI64(ex_4325.Seen, int64(1))
-								if err_4328 != nil {
-									return Invocation{}, err_4328
-								}
-								ex_4325 = Dropped{Items: func() []string { if (ex_4325.Seen >= ex_4321.Index) { return bcExpr_arrConcat(ex_4325.Items, []string{ex_4326}) }; return ex_4325.Items }(), Seen: ex_4327}
-							}
-							ex_4331 = Argument{Kind: "strings", Value: "", Values: ex_4325.Items}
-						} else {
-							ex_4329, err_4330 := bcExpr_lenArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown))
-							if err_4330 != nil {
-								return Invocation{}, err_4330
-							}
-							ex_4331 = func() Argument { if (ex_4321.Index < ex_4329) { return Argument{Kind: "string", Value: func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), ex_4321.Index); v != nil { return *v }; return "" }(), Values: []string{}} }; return Argument{Kind: "none", Value: "", Values: []string{}} }()
-						}
-						ex_4321 = Processed{Index: ex_4323, Items: bcExpr_arrConcat(ex_4321.Items, []Argument{ex_4331})}
-					}
-					ex_4418 = Level{Ancestors: ex_190.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), Choice: ex_904, Code: func() string { if (ex_914.Name != "") { return "commander.missingArgument" }; return "commander.excessArguments" }(), CommandMessage: ("error: unknown command '" + func() string { if v := bcExpr_atArr(bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands, ex_190.Scan.Unknown), int64(0)); v != nil { return *v }; return "" }() + "'" + ex_2543), Globals: ex_2546, Message: ex_2697, Ops: bcExpr_arrConcat(ex_190.Operands, ex_190.Scan.Operands), OptionMessage: ("error: unknown option '" + func() string { if v := bcExpr_atArr(ex_190.Scan.Unknown, int64(0)); v != nil { return *v }; return "" }() + "'" + ex_4320), Processed: ex_4321.Items, Rest: ex_190.Scan.Unknown}, Node: ex_190.Node, Operands: ex_190.Operands, Path: ex_190.Path, Phase: int64(2), Scan: ex_190.Scan, Unknown: ex_190.Unknown, Values: ex_190.Values}
-				} else {
-					var ex_4417 Level
-					if (ex_190.Scan.Halt.Kind != "") {
-						ex_4417 = Level{Ancestors: ex_190.Ancestors, Done: func() Invocation { if (ex_190.Scan.Halt.Kind == "version") { return Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "version", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: (version + "\n")} }; return Invocation{Args: []Argument{}, CommandId: ex_190.Node.CommandId, CommandName: ex_190.Node.Name, ErrorCode: ex_190.Scan.Halt.Code, ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_190.Scan.Halt.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_190.Scan.Halt.Message + "\n"), Stdout: ""} }(), Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_190.Node, Operands: []string{}, Path: ex_190.Path, Phase: int64(0), Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_190.Values}
-					} else {
-						ex_4332, err_4333 := bcExpr_lenArr(ex_190.Facts.Ops)
-						if err_4333 != nil {
-							return Invocation{}, err_4333
-						}
-						var ex_4336 bool = false
-						if (ex_4332 > int64(0)) {
-							var ex_4334 []ChildSpec = []ChildSpec{}
-							for _, ex_4335 := range ex_190.Node.Children {
-								if (ex_4335.Name == func() string { if v := bcExpr_atArr(ex_190.Facts.Ops, int64(0)); v != nil { return *v }; return "" }()) {
-									ex_4334 = append(ex_4334, ex_4335)
-								}
-							}
-							ex_4336 = (func() ChildSpec { if v := bcExpr_atArr(ex_4334, int64(0)); v != nil { return *v }; return ChildSpec{Name: "", Path: ""} }().Path != "")
-						}
-						var ex_4416 Level
-						if ex_4336 {
-							var ex_4337 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
-							for _, ex_4338 := range tree {
-								var ex_4339 []ChildSpec = []ChildSpec{}
-								for _, ex_4340 := range ex_190.Node.Children {
-									if (ex_4340.Name == func() string { if v := bcExpr_atArr(ex_190.Facts.Ops, int64(0)); v != nil { return *v }; return "" }()) {
-										ex_4339 = append(ex_4339, ex_4340)
-									}
-								}
-								ex_4337 = func() NodeSpec { if (ex_4338.Path == func() ChildSpec { if v := bcExpr_atArr(ex_4339, int64(0)); v != nil { return *v }; return ChildSpec{Name: "", Path: ""} }().Path) { return ex_4338 }; return ex_4337 }()
-							}
-							var ex_4341 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-							for _, ex_4342 := range ex_190.Facts.Ops {
-								ex_4343, err_4344 := bcExpr_addI64(ex_4341.Seen, int64(1))
-								if err_4344 != nil {
-									return Invocation{}, err_4344
-								}
-								ex_4341 = Dropped{Items: func() []string { if (ex_4341.Seen >= int64(1)) { return bcExpr_arrConcat(ex_4341.Items, []string{ex_4342}) }; return ex_4341.Items }(), Seen: ex_4343}
-							}
-							var ex_4345 []ChildSpec = []ChildSpec{}
-							for _, ex_4346 := range ex_190.Node.Children {
-								if (ex_4346.Name == func() string { if v := bcExpr_atArr(ex_190.Facts.Ops, int64(0)); v != nil { return *v }; return "" }()) {
-									ex_4345 = append(ex_4345, ex_4346)
-								}
-							}
-							var ex_4347 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
-							for _, ex_4348 := range tree {
-								var ex_4349 []ChildSpec = []ChildSpec{}
-								for _, ex_4350 := range ex_190.Node.Children {
-									if (ex_4350.Name == func() string { if v := bcExpr_atArr(ex_190.Facts.Ops, int64(0)); v != nil { return *v }; return "" }()) {
-										ex_4349 = append(ex_4349, ex_4350)
-									}
-								}
-								ex_4347 = func() NodeSpec { if (ex_4348.Path == func() ChildSpec { if v := bcExpr_atArr(ex_4349, int64(0)); v != nil { return *v }; return ChildSpec{Name: "", Path: ""} }().Path) { return ex_4348 }; return ex_4347 }()
-							}
-							ex_4416 = Level{Ancestors: bcExpr_arrConcat(ex_190.Ancestors, []Frame{Frame{Node: ex_190.Node, Values: ex_190.Scan.Values}}), Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_4337, Operands: ex_4341.Items, Path: func() ChildSpec { if v := bcExpr_atArr(ex_4345, int64(0)); v != nil { return *v }; return ChildSpec{Name: "", Path: ""} }().Path, Phase: int64(0), Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: ex_190.Facts.Rest, Values: ex_4347.Initial}
-						} else {
-							var ex_4353 bool = false
-							if (ex_190.Node.HelpCommand != "") {
-								ex_4351, err_4352 := bcExpr_lenArr(ex_190.Facts.Ops)
-								if err_4352 != nil {
-									return Invocation{}, err_4352
-								}
-								ex_4353 = (ex_4351 > int64(0))
-							}
-							var ex_4415 Level
-							if (ex_4353 && (func() string { if v := bcExpr_atArr(ex_190.Facts.Ops, int64(0)); v != nil { return *v }; return "" }() == ex_190.Node.HelpCommand)) {
-								var ex_4361 Invocation
-								if (func() string { if v := bcExpr_atArr(ex_190.Facts.Ops, int64(1)); v != nil { return *v }; return "" }() == "") {
-									ex_4361 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_190.Node.Help}
-								} else {
-									var ex_4354 []ChildSpec = []ChildSpec{}
-									for _, ex_4355 := range ex_190.Node.Children {
-										if (ex_4355.Name == func() string { if v := bcExpr_atArr(ex_190.Facts.Ops, int64(1)); v != nil { return *v }; return "" }()) {
-											ex_4354 = append(ex_4354, ex_4355)
-										}
-									}
-									var ex_4360 Invocation
-									if (func() ChildSpec { if v := bcExpr_atArr(ex_4354, int64(0)); v != nil { return *v }; return ChildSpec{Name: "", Path: ""} }().Path != "") {
-										var ex_4356 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
-										for _, ex_4357 := range tree {
-											var ex_4358 []ChildSpec = []ChildSpec{}
-											for _, ex_4359 := range ex_190.Node.Children {
-												if (ex_4359.Name == func() string { if v := bcExpr_atArr(ex_190.Facts.Ops, int64(1)); v != nil { return *v }; return "" }()) {
-													ex_4358 = append(ex_4358, ex_4359)
-												}
-											}
-											ex_4356 = func() NodeSpec { if (ex_4357.Path == func() ChildSpec { if v := bcExpr_atArr(ex_4358, int64(0)); v != nil { return *v }; return ChildSpec{Name: "", Path: ""} }().Path) { return ex_4357 }; return ex_4356 }()
-										}
-										ex_4360 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_4356.Help}
-									} else {
-										ex_4360 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(1), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: ex_190.Node.Help, Stdout: ""}
-									}
-									ex_4361 = ex_4360
-								}
-								ex_4415 = Level{Ancestors: ex_190.Ancestors, Done: ex_4361, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_190.Node, Operands: []string{}, Path: ex_190.Path, Phase: int64(0), Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_190.Values}
-							} else {
-								var ex_4414 Level
-								if (ex_190.Node.DefaultCommand != "") {
-									var ex_4362 bool = false
-									for _, ex_4363 := range ex_190.Facts.Rest {
-										ex_4362 = ((((ex_190.Node.HelpShort != "") && (ex_4363 == ex_190.Node.HelpShort)) || ((ex_190.Node.HelpLong != "") && (ex_4363 == ex_190.Node.HelpLong))) || ex_4362)
-									}
-									var ex_4377 Level
-									if ex_4362 {
-										ex_4377 = Level{Ancestors: ex_190.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_190.Node.Help}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_190.Node, Operands: []string{}, Path: ex_190.Path, Phase: int64(0), Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_190.Values}
-									} else {
-										var ex_4364 []ChildSpec = []ChildSpec{}
-										for _, ex_4365 := range ex_190.Node.Children {
-											if (ex_4365.Name == ex_190.Node.DefaultCommand) {
-												ex_4364 = append(ex_4364, ex_4365)
-											}
-										}
-										var ex_4376 Level
-										if (func() ChildSpec { if v := bcExpr_atArr(ex_4364, int64(0)); v != nil { return *v }; return ChildSpec{Name: "", Path: ""} }().Path != "") {
-											var ex_4366 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
-											for _, ex_4367 := range tree {
-												var ex_4368 []ChildSpec = []ChildSpec{}
-												for _, ex_4369 := range ex_190.Node.Children {
-													if (ex_4369.Name == ex_190.Node.DefaultCommand) {
-														ex_4368 = append(ex_4368, ex_4369)
-													}
-												}
-												ex_4366 = func() NodeSpec { if (ex_4367.Path == func() ChildSpec { if v := bcExpr_atArr(ex_4368, int64(0)); v != nil { return *v }; return ChildSpec{Name: "", Path: ""} }().Path) { return ex_4367 }; return ex_4366 }()
-											}
-											var ex_4370 []ChildSpec = []ChildSpec{}
-											for _, ex_4371 := range ex_190.Node.Children {
-												if (ex_4371.Name == ex_190.Node.DefaultCommand) {
-													ex_4370 = append(ex_4370, ex_4371)
-												}
-											}
-											var ex_4372 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
-											for _, ex_4373 := range tree {
-												var ex_4374 []ChildSpec = []ChildSpec{}
-												for _, ex_4375 := range ex_190.Node.Children {
-													if (ex_4375.Name == ex_190.Node.DefaultCommand) {
-														ex_4374 = append(ex_4374, ex_4375)
-													}
-												}
-												ex_4372 = func() NodeSpec { if (ex_4373.Path == func() ChildSpec { if v := bcExpr_atArr(ex_4374, int64(0)); v != nil { return *v }; return ChildSpec{Name: "", Path: ""} }().Path) { return ex_4373 }; return ex_4372 }()
-											}
-											ex_4376 = Level{Ancestors: bcExpr_arrConcat(ex_190.Ancestors, []Frame{Frame{Node: ex_190.Node, Values: ex_190.Scan.Values}}), Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_4366, Operands: ex_190.Facts.Ops, Path: func() ChildSpec { if v := bcExpr_atArr(ex_4370, int64(0)); v != nil { return *v }; return ChildSpec{Name: "", Path: ""} }().Path, Phase: int64(0), Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: ex_190.Facts.Rest, Values: ex_4372.Initial}
-										} else {
-											ex_4376 = Level{Ancestors: ex_190.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(1), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: ex_190.Node.Help, Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_190.Node, Operands: []string{}, Path: ex_190.Path, Phase: int64(0), Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_190.Values}
-										}
-										ex_4377 = ex_4376
-									}
-									ex_4414 = ex_4377
-								} else {
-									ex_4378, err_4379 := bcExpr_lenArr(ex_190.Node.Children)
-									if err_4379 != nil {
-										return Invocation{}, err_4379
-									}
-									var ex_4382 bool = false
-									if (ex_4378 > int64(0)) {
-										ex_4380, err_4381 := bcExpr_lenArr(ex_190.Facts.Args)
-										if err_4381 != nil {
-											return Invocation{}, err_4381
-										}
-										ex_4382 = (ex_4380 == int64(0))
-									}
-									var ex_4413 Level
-									if (ex_4382 && (ex_190.Node.Action == "")) {
-										ex_4413 = Level{Ancestors: ex_190.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(1), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: ex_190.Node.Help, Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_190.Node, Operands: []string{}, Path: ex_190.Path, Phase: int64(0), Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_190.Values}
-									} else {
-										var ex_4383 bool = false
-										for _, ex_4384 := range ex_190.Facts.Rest {
-											ex_4383 = ((((ex_190.Node.HelpShort != "") && (ex_4384 == ex_190.Node.HelpShort)) || ((ex_190.Node.HelpLong != "") && (ex_4384 == ex_190.Node.HelpLong))) || ex_4383)
-										}
-										var ex_4412 Level
-										if ex_4383 {
-											ex_4412 = Level{Ancestors: ex_190.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_190.Node.Help}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_190.Node, Operands: []string{}, Path: ex_190.Path, Phase: int64(0), Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_190.Values}
-										} else {
-											var ex_4411 Invocation
-											if (ex_190.Node.Action != "") {
-												ex_4385, err_4386 := bcExpr_lenArr(ex_190.Facts.Rest)
-												if err_4386 != nil {
-													return Invocation{}, err_4386
-												}
-												var ex_4397 Invocation
-												if (ex_4385 > int64(0)) {
-													ex_4397 = Invocation{Args: []Argument{}, CommandId: ex_190.Node.CommandId, CommandName: ex_190.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_190.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_190.Facts.OptionMessage + "\n"), Stdout: ""}
-												} else {
-													var ex_4396 Invocation
-													if (ex_190.Facts.Message != "") {
-														ex_4396 = Invocation{Args: []Argument{}, CommandId: ex_190.Node.CommandId, CommandName: ex_190.Node.Name, ErrorCode: ex_190.Facts.Code, ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_190.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_190.Facts.Message + "\n"), Stdout: ""}
-													} else {
-														var ex_4395 Invocation
-														if (ex_190.Facts.Choice != "") {
-															ex_4395 = Invocation{Args: []Argument{}, CommandId: ex_190.Node.CommandId, CommandName: ex_190.Node.Name, ErrorCode: "commander.invalidArgument", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_190.Facts.Choice, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_190.Facts.Choice + "\n"), Stdout: ""}
-														} else {
-															var ex_4394 Invocation
-															if (ex_190.Node.Action == "extract") {
-																ex_4394 = Invocation{Args: ex_190.Facts.Processed, CommandId: ex_190.Node.CommandId, CommandName: ex_190.Node.Name, ErrorCode: "", ExitCode: int64(0), Globals: ex_190.Facts.Globals, Kind: "extract", Message: "", Opts: ex_190.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
-															} else {
-																var ex_4389 bool = false
-																if ex_190.Node.Introspect {
-																	var ex_4387 bool = false
-																	for _, ex_4388 := range ex_190.Facts.Globals {
-																		ex_4387 = (((ex_4388.Key == "introspect") && func() bool { if (ex_4388.Kind == "bool") { return ex_4388.Bool }; return func() bool { if (ex_4388.Kind == "string") { return (ex_4388.Text != "") }; return true }() }()) || ex_4387)
-																	}
-																	ex_4389 = ex_4387
-																}
-																var ex_4393 Invocation
-																if ex_4389 {
-																	ex_4393 = Invocation{Args: ex_190.Facts.Processed, CommandId: ex_190.Node.CommandId, CommandName: ex_190.Node.Name, ErrorCode: "", ExitCode: int64(0), Globals: ex_190.Facts.Globals, Kind: "introspect", Message: "", Opts: ex_190.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
-																} else {
-																	var ex_4392 bool = false
-																	if ex_190.Node.Llm {
-																		var ex_4390 bool = false
-																		for _, ex_4391 := range ex_190.Scan.Values {
-																			ex_4390 = (((ex_4391.Key == "showPrompt") && func() bool { if (ex_4391.Kind == "bool") { return ex_4391.Bool }; return func() bool { if (ex_4391.Kind == "string") { return (ex_4391.Text != "") }; return true }() }()) || ex_4390)
-																		}
-																		ex_4392 = ex_4390
-																	}
-																	ex_4393 = Invocation{Args: ex_190.Facts.Processed, CommandId: ex_190.Node.CommandId, CommandName: ex_190.Node.Name, ErrorCode: "", ExitCode: int64(0), Globals: ex_190.Facts.Globals, Kind: "run", Message: "", Opts: ex_190.Scan.Values, ShowPrompt: ex_4392, Stderr: "", Stdout: ""}
-																}
-																ex_4394 = ex_4393
-															}
-															ex_4395 = ex_4394
-														}
-														ex_4396 = ex_4395
-													}
-													ex_4397 = ex_4396
-												}
-												ex_4411 = ex_4397
-											} else {
-												ex_4398, err_4399 := bcExpr_lenArr(ex_190.Facts.Ops)
-												if err_4399 != nil {
-													return Invocation{}, err_4399
-												}
-												var ex_4410 Invocation
-												if (ex_4398 > int64(0)) {
-													ex_4400, err_4401 := bcExpr_lenArr(ex_190.Node.Children)
-													if err_4401 != nil {
-														return Invocation{}, err_4401
-													}
-													var ex_4404 Invocation
-													if (ex_4400 > int64(0)) {
-														ex_4404 = Invocation{Args: []Argument{}, CommandId: ex_190.Node.CommandId, CommandName: ex_190.Node.Name, ErrorCode: "commander.unknownCommand", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_190.Facts.CommandMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_190.Facts.CommandMessage + "\n"), Stdout: ""}
-													} else {
-														ex_4402, err_4403 := bcExpr_lenArr(ex_190.Facts.Rest)
-														if err_4403 != nil {
-															return Invocation{}, err_4403
-														}
-														ex_4404 = func() Invocation { if (ex_4402 > int64(0)) { return Invocation{Args: []Argument{}, CommandId: ex_190.Node.CommandId, CommandName: ex_190.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_190.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_190.Facts.OptionMessage + "\n"), Stdout: ""} }; return func() Invocation { if (ex_190.Facts.Message != "") { return Invocation{Args: []Argument{}, CommandId: ex_190.Node.CommandId, CommandName: ex_190.Node.Name, ErrorCode: ex_190.Facts.Code, ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_190.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_190.Facts.Message + "\n"), Stdout: ""} }; return Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "none", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""} }() }()
-													}
-													ex_4410 = ex_4404
-												} else {
-													ex_4405, err_4406 := bcExpr_lenArr(ex_190.Facts.Rest)
-													if err_4406 != nil {
-														return Invocation{}, err_4406
-													}
-													var ex_4409 Invocation
-													if (ex_4405 > int64(0)) {
-														ex_4409 = Invocation{Args: []Argument{}, CommandId: ex_190.Node.CommandId, CommandName: ex_190.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_190.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_190.Facts.OptionMessage + "\n"), Stdout: ""}
-													} else {
-														ex_4407, err_4408 := bcExpr_lenArr(ex_190.Node.Children)
-														if err_4408 != nil {
-															return Invocation{}, err_4408
-														}
-														ex_4409 = func() Invocation { if (ex_4407 > int64(0)) { return Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(1), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: ex_190.Node.Help, Stdout: ""} }; return func() Invocation { if (ex_190.Facts.Message != "") { return Invocation{Args: []Argument{}, CommandId: ex_190.Node.CommandId, CommandName: ex_190.Node.Name, ErrorCode: ex_190.Facts.Code, ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_190.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_190.Facts.Message + "\n"), Stdout: ""} }; return Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "none", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""} }() }()
-													}
-													ex_4410 = ex_4409
-												}
-												ex_4411 = ex_4410
-											}
-											ex_4412 = Level{Ancestors: ex_190.Ancestors, Done: ex_4411, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_190.Node, Operands: []string{}, Path: ex_190.Path, Phase: int64(0), Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_190.Values}
-										}
-										ex_4413 = ex_4412
-									}
-									ex_4414 = ex_4413
-								}
-								ex_4415 = ex_4414
-							}
-							ex_4416 = ex_4415
-						}
-						ex_4417 = ex_4416
-					}
-					ex_4418 = ex_4417
-				}
-				ex_4419 = ex_4418
+	var ex_162 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
+	for _, ex_163 := range tree {
+		ex_162 = func() NodeSpec {
+			if ex_163.Path == "" {
+				return ex_163
 			}
-			ex_4420 = ex_4419
-		}
-		ex_190 = ex_4420
+			return ex_162
+		}()
 	}
-	t_n0 = ex_190
+	var ex_164 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
+	for _, ex_165 := range tree {
+		ex_164 = func() NodeSpec {
+			if ex_165.Path == "" {
+				return ex_165
+			}
+			return ex_164
+		}()
+	}
+	var ex_166 Level = Level{Ancestors: []Frame{}, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_162, Operands: []string{}, Path: "", Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: argv, Values: ex_164.Initial}
+	for range levels {
+		var ex_996 Level
+		if ex_166.Done.Kind != "" {
+			ex_996 = ex_166
+		} else {
+			var ex_168 Scan = Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: ex_166.Unknown, Stop: false, ToUnknown: false, Unknown: []string{}, Values: ex_166.Values, Variadic: ""}
+			for range bcExpr_chars((bcExpr_join(ex_166.Unknown, " ") + " ")) {
+				var ex_172 bool = true
+				if !(ex_168.Stop || (ex_168.Halt.Kind != "")) {
+					ex_170, err_171 := bcExpr_lenArr(ex_168.Queue)
+					if err_171 != nil {
+						return Invocation{}, err_171
+					}
+					ex_172 = (ex_170 == int64(0))
+				}
+				var ex_412 Scan
+				if ex_172 {
+					ex_412 = ex_168
+				} else {
+					var ex_173 string = func() string {
+						if v := bcExpr_atArr(ex_168.Queue, int64(0)); v != nil {
+							return *v
+						}
+						return ""
+					}()
+					var ex_174 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
+					for _, ex_175 := range ex_168.Queue {
+						ex_176, err_177 := bcExpr_addI64(ex_174.Seen, int64(1))
+						if err_177 != nil {
+							return Invocation{}, err_177
+						}
+						ex_174 = Dropped{Items: func() []string {
+							if ex_174.Seen >= int64(1) {
+								return bcExpr_arrConcat(ex_174.Items, []string{ex_175})
+							}
+							return ex_174.Items
+						}(), Seen: ex_176}
+					}
+					var ex_178 []string = ex_174.Items
+					var ex_411 Scan
+					if ex_173 == "--" {
+						ex_411 = Scan{Given: ex_168.Given, Halt: ex_168.Halt, Operands: func() []string {
+							if ex_168.ToUnknown {
+								return ex_168.Operands
+							}
+							return bcExpr_arrConcat(ex_168.Operands, ex_178)
+						}(), Queue: []string{}, Stop: true, ToUnknown: ex_168.ToUnknown, Unknown: func() []string {
+							if ex_168.ToUnknown {
+								return bcExpr_arrConcat(ex_168.Unknown, []string{ex_173}, ex_178)
+							}
+							return ex_168.Unknown
+						}(), Values: ex_168.Values, Variadic: ex_168.Variadic}
+					} else {
+						var ex_229 bool = false
+						if ex_168.Variadic != "" {
+							var ex_228 bool = true
+							if !(!((bcExpr_strLen(ex_173) > int64(1)) && bcExpr_startsWith(ex_173, "-"))) {
+								var ex_227 bool = false
+								if bcExpr_startsWith(ex_173, "-") {
+									var ex_179 string = bcExpr_strSliceFrom(ex_173, int64(1))
+									var ex_180 int64 = bcExpr_indexOf(bcExpr_strSliceFrom(ex_173, int64(1)), "e")
+									var ex_226 bool
+									if ex_180 < int64(0) {
+										var ex_181 int64 = bcExpr_indexOf(ex_179, ".")
+										var ex_196 bool
+										if ex_181 < int64(0) {
+											var ex_184 bool = false
+											if bcExpr_strLen(ex_179) >= int64(1) {
+												var ex_182 bool = true
+												for _, ex_183 := range bcExpr_chars(ex_179) {
+													ex_182 = (ex_182 && (bcExpr_indexOf("0123456789", ex_183) >= int64(0)))
+												}
+												ex_184 = ex_182
+											}
+											ex_196 = ex_184
+										} else {
+											var ex_185 string = bcExpr_strSlice(ex_179, int64(0), ex_181)
+											var ex_188 bool = false
+											if bcExpr_strLen(ex_185) >= int64(0) {
+												var ex_186 bool = true
+												for _, ex_187 := range bcExpr_chars(ex_185) {
+													ex_186 = (ex_186 && (bcExpr_indexOf("0123456789", ex_187) >= int64(0)))
+												}
+												ex_188 = ex_186
+											}
+											var ex_195 bool = false
+											if ex_188 {
+												ex_189, err_190 := bcExpr_addI64(ex_181, int64(1))
+												if err_190 != nil {
+													return Invocation{}, err_190
+												}
+												var ex_191 string = bcExpr_strSliceFrom(ex_179, ex_189)
+												var ex_194 bool = false
+												if bcExpr_strLen(ex_191) >= int64(1) {
+													var ex_192 bool = true
+													for _, ex_193 := range bcExpr_chars(ex_191) {
+														ex_192 = (ex_192 && (bcExpr_indexOf("0123456789", ex_193) >= int64(0)))
+													}
+													ex_194 = ex_192
+												}
+												ex_195 = ex_194
+											}
+											ex_196 = ex_195
+										}
+										ex_226 = ex_196
+									} else {
+										var ex_197 string = bcExpr_strSlice(ex_179, int64(0), ex_180)
+										var ex_198 int64 = bcExpr_indexOf(bcExpr_strSlice(ex_179, int64(0), ex_180), ".")
+										var ex_213 bool
+										if ex_198 < int64(0) {
+											var ex_201 bool = false
+											if bcExpr_strLen(ex_197) >= int64(1) {
+												var ex_199 bool = true
+												for _, ex_200 := range bcExpr_chars(ex_197) {
+													ex_199 = (ex_199 && (bcExpr_indexOf("0123456789", ex_200) >= int64(0)))
+												}
+												ex_201 = ex_199
+											}
+											ex_213 = ex_201
+										} else {
+											var ex_202 string = bcExpr_strSlice(ex_197, int64(0), ex_198)
+											var ex_205 bool = false
+											if bcExpr_strLen(ex_202) >= int64(0) {
+												var ex_203 bool = true
+												for _, ex_204 := range bcExpr_chars(ex_202) {
+													ex_203 = (ex_203 && (bcExpr_indexOf("0123456789", ex_204) >= int64(0)))
+												}
+												ex_205 = ex_203
+											}
+											var ex_212 bool = false
+											if ex_205 {
+												ex_206, err_207 := bcExpr_addI64(ex_198, int64(1))
+												if err_207 != nil {
+													return Invocation{}, err_207
+												}
+												var ex_208 string = bcExpr_strSliceFrom(ex_197, ex_206)
+												var ex_211 bool = false
+												if bcExpr_strLen(ex_208) >= int64(1) {
+													var ex_209 bool = true
+													for _, ex_210 := range bcExpr_chars(ex_208) {
+														ex_209 = (ex_209 && (bcExpr_indexOf("0123456789", ex_210) >= int64(0)))
+													}
+													ex_211 = ex_209
+												}
+												ex_212 = ex_211
+											}
+											ex_213 = ex_212
+										}
+										var ex_225 bool = false
+										if ex_213 {
+											ex_214, err_215 := bcExpr_addI64(ex_180, int64(1))
+											if err_215 != nil {
+												return Invocation{}, err_215
+											}
+											var ex_216 string = bcExpr_strSliceFrom(ex_179, ex_214)
+											var ex_224 bool
+											if bcExpr_startsWith(ex_216, "+") || bcExpr_startsWith(ex_216, "-") {
+												var ex_217 string = bcExpr_strSliceFrom(ex_216, int64(1))
+												var ex_220 bool = false
+												if bcExpr_strLen(ex_217) >= int64(1) {
+													var ex_218 bool = true
+													for _, ex_219 := range bcExpr_chars(ex_217) {
+														ex_218 = (ex_218 && (bcExpr_indexOf("0123456789", ex_219) >= int64(0)))
+													}
+													ex_220 = ex_218
+												}
+												ex_224 = ex_220
+											} else {
+												var ex_223 bool = false
+												if bcExpr_strLen(ex_216) >= int64(1) {
+													var ex_221 bool = true
+													for _, ex_222 := range bcExpr_chars(ex_216) {
+														ex_221 = (ex_221 && (bcExpr_indexOf("0123456789", ex_222) >= int64(0)))
+													}
+													ex_223 = ex_221
+												}
+												ex_224 = ex_223
+											}
+											ex_225 = ex_224
+										}
+										ex_226 = ex_225
+									}
+									ex_227 = ex_226
+								}
+								ex_228 = (ex_227 && (!ex_166.Node.DigitShortOption))
+							}
+							ex_229 = ex_228
+						}
+						var ex_410 Scan
+						if ex_229 {
+							var ex_230 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
+							for _, ex_231 := range ex_166.Node.Options {
+								ex_230 = func() OptionSpec {
+									if (ex_230.Flags == "") && (ex_231.Flags == ex_168.Variadic) {
+										return ex_231
+									}
+									return ex_230
+								}()
+							}
+							var ex_232 OptionSpec = ex_230
+							var ex_249 Scan
+							if ex_232.Version {
+								ex_249 = Scan{Given: ex_168.Given, Halt: Halt{Code: "", Kind: "version", Message: ""}, Operands: ex_168.Operands, Queue: ex_178, Stop: ex_168.Stop, ToUnknown: ex_168.ToUnknown, Unknown: ex_168.Unknown, Values: ex_168.Values, Variadic: ex_168.Variadic}
+							} else {
+								var ex_233 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
+								for _, ex_234 := range ex_166.Node.Options {
+									ex_233 = func() OptionSpec {
+										if (ex_233.Flags == "") && (ex_234.Flags == ex_168.Variadic) {
+											return ex_234
+										}
+										return ex_233
+									}()
+								}
+								var ex_235 OptionSpec = ex_233
+								var ex_242 []string
+								if ex_235.Variadic {
+									var ex_238 bool = false
+									if bcExpr_includes(ex_168.Given, ex_235.Key) {
+										var ex_236 bool = false
+										for _, ex_237 := range ex_168.Values {
+											ex_236 = (((ex_237.Key == ex_235.Key) && (ex_237.Kind == "strings")) || ex_236)
+										}
+										ex_238 = ex_236
+									}
+									var ex_241 []string
+									if ex_238 {
+										var ex_239 []string = []string{}
+										for _, ex_240 := range ex_168.Values {
+											ex_239 = func() []string {
+												if (ex_240.Key == ex_235.Key) && (ex_240.Kind == "strings") {
+													return ex_240.Strings
+												}
+												return ex_239
+											}()
+										}
+										ex_241 = bcExpr_arrConcat(ex_239, []string{ex_173})
+									} else {
+										ex_241 = []string{ex_173}
+									}
+									ex_242 = ex_241
+								} else {
+									ex_242 = []string{}
+								}
+								var ex_243 Entry = Entry{Bool: false, Key: ex_235.Key, Kind: func() string {
+									if ex_235.Variadic {
+										return "strings"
+									}
+									return "string"
+								}(), Strings: ex_242, Text: func() string {
+									if ex_235.Variadic {
+										return ""
+									}
+									return ex_173
+								}()}
+								var ex_244 bool = false
+								for _, ex_245 := range ex_168.Values {
+									ex_244 = ((ex_245.Key == ex_243.Key) || ex_244)
+								}
+								var ex_248 []Entry
+								if ex_244 {
+									var ex_246 []Entry = []Entry{}
+									for _, ex_247 := range ex_168.Values {
+										ex_246 = append(ex_246, func() Entry {
+											if ex_247.Key == ex_243.Key {
+												return ex_243
+											}
+											return ex_247
+										}())
+									}
+									ex_248 = ex_246
+								} else {
+									ex_248 = bcExpr_arrConcat(ex_168.Values, []Entry{ex_243})
+								}
+								ex_249 = Scan{Given: func() []string {
+									if bcExpr_includes(ex_168.Given, ex_232.Key) {
+										return ex_168.Given
+									}
+									return bcExpr_arrConcat(ex_168.Given, []string{ex_232.Key})
+								}(), Halt: ex_168.Halt, Operands: ex_168.Operands, Queue: ex_178, Stop: ex_168.Stop, ToUnknown: ex_168.ToUnknown, Unknown: ex_168.Unknown, Values: ex_248, Variadic: ex_168.Variadic}
+							}
+							ex_410 = ex_249
+						} else {
+							var ex_252 bool = false
+							if (bcExpr_strLen(ex_173) > int64(1)) && bcExpr_startsWith(ex_173, "-") {
+								var ex_250 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
+								for _, ex_251 := range ex_166.Node.Options {
+									ex_250 = func() OptionSpec {
+										if (ex_250.Flags == "") && ((ex_251.Short == ex_173) || (ex_251.Long == ex_173)) {
+											return ex_251
+										}
+										return ex_250
+									}()
+								}
+								ex_252 = (ex_250.Flags != "")
+							}
+							var ex_409 Scan
+							if ex_252 {
+								var ex_253 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
+								for _, ex_254 := range ex_166.Node.Options {
+									ex_253 = func() OptionSpec {
+										if (ex_253.Flags == "") && ((ex_254.Short == ex_173) || (ex_254.Long == ex_173)) {
+											return ex_254
+										}
+										return ex_253
+									}()
+								}
+								var ex_255 OptionSpec = ex_253
+								var ex_288 Scan
+								if ex_255.Kind == "value" {
+									ex_256, err_257 := bcExpr_lenArr(ex_178)
+									if err_257 != nil {
+										return Invocation{}, err_257
+									}
+									var ex_279 Scan
+									if ex_256 == int64(0) {
+										ex_279 = Scan{Given: ex_168.Given, Halt: Halt{Code: "commander.optionMissingArgument", Kind: "usageError", Message: ("error: option '" + ex_255.Flags + "' argument missing")}, Operands: ex_168.Operands, Queue: ex_178, Stop: ex_168.Stop, ToUnknown: ex_168.ToUnknown, Unknown: ex_168.Unknown, Values: ex_168.Values, Variadic: ""}
+									} else {
+										var ex_258 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
+										for _, ex_259 := range ex_178 {
+											ex_260, err_261 := bcExpr_addI64(ex_258.Seen, int64(1))
+											if err_261 != nil {
+												return Invocation{}, err_261
+											}
+											ex_258 = Dropped{Items: func() []string {
+												if ex_258.Seen >= int64(1) {
+													return bcExpr_arrConcat(ex_258.Items, []string{ex_259})
+												}
+												return ex_258.Items
+											}(), Seen: ex_260}
+										}
+										var ex_262 []string = ex_258.Items
+										var ex_263 string = func() string {
+											if ex_255.Variadic {
+												return ex_255.Flags
+											}
+											return ""
+										}()
+										var ex_278 Scan
+										if ex_255.Version {
+											ex_278 = Scan{Given: ex_168.Given, Halt: Halt{Code: "", Kind: "version", Message: ""}, Operands: ex_168.Operands, Queue: ex_262, Stop: ex_168.Stop, ToUnknown: ex_168.ToUnknown, Unknown: ex_168.Unknown, Values: ex_168.Values, Variadic: ex_263}
+										} else {
+											var ex_264 string = func() string {
+												if v := bcExpr_atArr(ex_178, int64(0)); v != nil {
+													return *v
+												}
+												return ""
+											}()
+											var ex_271 []string
+											if ex_255.Variadic {
+												var ex_267 bool = false
+												if bcExpr_includes(ex_168.Given, ex_255.Key) {
+													var ex_265 bool = false
+													for _, ex_266 := range ex_168.Values {
+														ex_265 = (((ex_266.Key == ex_255.Key) && (ex_266.Kind == "strings")) || ex_265)
+													}
+													ex_267 = ex_265
+												}
+												var ex_270 []string
+												if ex_267 {
+													var ex_268 []string = []string{}
+													for _, ex_269 := range ex_168.Values {
+														ex_268 = func() []string {
+															if (ex_269.Key == ex_255.Key) && (ex_269.Kind == "strings") {
+																return ex_269.Strings
+															}
+															return ex_268
+														}()
+													}
+													ex_270 = bcExpr_arrConcat(ex_268, []string{ex_264})
+												} else {
+													ex_270 = []string{ex_264}
+												}
+												ex_271 = ex_270
+											} else {
+												ex_271 = []string{}
+											}
+											var ex_272 Entry = Entry{Bool: false, Key: ex_255.Key, Kind: func() string {
+												if ex_255.Variadic {
+													return "strings"
+												}
+												return "string"
+											}(), Strings: ex_271, Text: func() string {
+												if ex_255.Variadic {
+													return ""
+												}
+												return ex_264
+											}()}
+											var ex_273 bool = false
+											for _, ex_274 := range ex_168.Values {
+												ex_273 = ((ex_274.Key == ex_272.Key) || ex_273)
+											}
+											var ex_277 []Entry
+											if ex_273 {
+												var ex_275 []Entry = []Entry{}
+												for _, ex_276 := range ex_168.Values {
+													ex_275 = append(ex_275, func() Entry {
+														if ex_276.Key == ex_272.Key {
+															return ex_272
+														}
+														return ex_276
+													}())
+												}
+												ex_277 = ex_275
+											} else {
+												ex_277 = bcExpr_arrConcat(ex_168.Values, []Entry{ex_272})
+											}
+											ex_278 = Scan{Given: func() []string {
+												if bcExpr_includes(ex_168.Given, ex_255.Key) {
+													return ex_168.Given
+												}
+												return bcExpr_arrConcat(ex_168.Given, []string{ex_255.Key})
+											}(), Halt: ex_168.Halt, Operands: ex_168.Operands, Queue: ex_262, Stop: ex_168.Stop, ToUnknown: ex_168.ToUnknown, Unknown: ex_168.Unknown, Values: ex_277, Variadic: ex_263}
+										}
+										ex_279 = ex_278
+									}
+									ex_288 = ex_279
+								} else {
+									var ex_280 string = func() string {
+										if ex_255.Variadic {
+											return ex_255.Flags
+										}
+										return ""
+									}()
+									var ex_287 Scan
+									if ex_255.Version {
+										ex_287 = Scan{Given: ex_168.Given, Halt: Halt{Code: "", Kind: "version", Message: ""}, Operands: ex_168.Operands, Queue: ex_178, Stop: ex_168.Stop, ToUnknown: ex_168.ToUnknown, Unknown: ex_168.Unknown, Values: ex_168.Values, Variadic: ex_280}
+									} else {
+										var ex_281 bool = (ex_255.Kind != "negate")
+										var ex_282 bool = false
+										for _, ex_283 := range ex_168.Values {
+											ex_282 = ((ex_283.Key == ex_255.Key) || ex_282)
+										}
+										var ex_286 []Entry
+										if ex_282 {
+											var ex_284 []Entry = []Entry{}
+											for _, ex_285 := range ex_168.Values {
+												ex_284 = append(ex_284, func() Entry {
+													if ex_285.Key == ex_255.Key {
+														return Entry{Bool: ex_281, Key: ex_255.Key, Kind: "bool", Strings: []string{}, Text: ""}
+													}
+													return ex_285
+												}())
+											}
+											ex_286 = ex_284
+										} else {
+											ex_286 = bcExpr_arrConcat(ex_168.Values, []Entry{Entry{Bool: ex_281, Key: ex_255.Key, Kind: "bool", Strings: []string{}, Text: ""}})
+										}
+										ex_287 = Scan{Given: func() []string {
+											if bcExpr_includes(ex_168.Given, ex_255.Key) {
+												return ex_168.Given
+											}
+											return bcExpr_arrConcat(ex_168.Given, []string{ex_255.Key})
+										}(), Halt: ex_168.Halt, Operands: ex_168.Operands, Queue: ex_178, Stop: ex_168.Stop, ToUnknown: ex_168.ToUnknown, Unknown: ex_168.Unknown, Values: ex_286, Variadic: ex_280}
+									}
+									ex_288 = ex_287
+								}
+								ex_409 = ex_288
+							} else {
+								var ex_292 bool = false
+								if ((bcExpr_strLen(ex_173) > int64(2)) && bcExpr_startsWith(ex_173, "-")) && (!bcExpr_startsWith(ex_173, "--")) {
+									var ex_289 string = ("-" + bcExpr_strSlice(ex_173, int64(1), int64(2)))
+									var ex_290 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
+									for _, ex_291 := range ex_166.Node.Options {
+										ex_290 = func() OptionSpec {
+											if (ex_290.Flags == "") && ((ex_291.Short == ex_289) || (ex_291.Long == ex_289)) {
+												return ex_291
+											}
+											return ex_290
+										}()
+									}
+									ex_292 = (ex_290.Flags != "")
+								}
+								var ex_408 Scan
+								if ex_292 {
+									var ex_293 string = ("-" + bcExpr_strSlice(ex_173, int64(1), int64(2)))
+									var ex_294 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
+									for _, ex_295 := range ex_166.Node.Options {
+										ex_294 = func() OptionSpec {
+											if (ex_294.Flags == "") && ((ex_295.Short == ex_293) || (ex_295.Long == ex_293)) {
+												return ex_295
+											}
+											return ex_294
+										}()
+									}
+									var ex_296 OptionSpec = ex_294
+									var ex_297 string = bcExpr_strSliceFrom(ex_173, int64(2))
+									var ex_322 Scan
+									if ex_296.Kind == "value" {
+										var ex_313 Scan
+										if ex_296.Version {
+											ex_313 = Scan{Given: ex_168.Given, Halt: Halt{Code: "", Kind: "version", Message: ""}, Operands: ex_168.Operands, Queue: ex_178, Stop: ex_168.Stop, ToUnknown: ex_168.ToUnknown, Unknown: ex_168.Unknown, Values: ex_168.Values, Variadic: ""}
+										} else {
+											var ex_298 string = func() string {
+												if ex_296.Variadic {
+													return "strings"
+												}
+												return "string"
+											}()
+											var ex_299 string = func() string {
+												if ex_296.Variadic {
+													return ""
+												}
+												return ex_297
+											}()
+											var ex_306 []string
+											if ex_296.Variadic {
+												var ex_302 bool = false
+												if bcExpr_includes(ex_168.Given, ex_296.Key) {
+													var ex_300 bool = false
+													for _, ex_301 := range ex_168.Values {
+														ex_300 = (((ex_301.Key == ex_296.Key) && (ex_301.Kind == "strings")) || ex_300)
+													}
+													ex_302 = ex_300
+												}
+												var ex_305 []string
+												if ex_302 {
+													var ex_303 []string = []string{}
+													for _, ex_304 := range ex_168.Values {
+														ex_303 = func() []string {
+															if (ex_304.Key == ex_296.Key) && (ex_304.Kind == "strings") {
+																return ex_304.Strings
+															}
+															return ex_303
+														}()
+													}
+													ex_305 = bcExpr_arrConcat(ex_303, []string{ex_297})
+												} else {
+													ex_305 = []string{ex_297}
+												}
+												ex_306 = ex_305
+											} else {
+												ex_306 = []string{}
+											}
+											var ex_307 []string = ex_306
+											var ex_308 bool = false
+											for _, ex_309 := range ex_168.Values {
+												ex_308 = ((ex_309.Key == ex_296.Key) || ex_308)
+											}
+											var ex_312 []Entry
+											if ex_308 {
+												var ex_310 []Entry = []Entry{}
+												for _, ex_311 := range ex_168.Values {
+													ex_310 = append(ex_310, func() Entry {
+														if ex_311.Key == ex_296.Key {
+															return Entry{Bool: false, Key: ex_296.Key, Kind: ex_298, Strings: ex_307, Text: ex_299}
+														}
+														return ex_311
+													}())
+												}
+												ex_312 = ex_310
+											} else {
+												ex_312 = bcExpr_arrConcat(ex_168.Values, []Entry{Entry{Bool: false, Key: ex_296.Key, Kind: ex_298, Strings: ex_307, Text: ex_299}})
+											}
+											ex_313 = Scan{Given: func() []string {
+												if bcExpr_includes(ex_168.Given, ex_296.Key) {
+													return ex_168.Given
+												}
+												return bcExpr_arrConcat(ex_168.Given, []string{ex_296.Key})
+											}(), Halt: ex_168.Halt, Operands: ex_168.Operands, Queue: ex_178, Stop: ex_168.Stop, ToUnknown: ex_168.ToUnknown, Unknown: ex_168.Unknown, Values: ex_312, Variadic: ""}
+										}
+										ex_322 = ex_313
+									} else {
+										var ex_314 []string = bcExpr_arrConcat([]string{("-" + ex_297)}, ex_178)
+										var ex_321 Scan
+										if ex_296.Version {
+											ex_321 = Scan{Given: ex_168.Given, Halt: Halt{Code: "", Kind: "version", Message: ""}, Operands: ex_168.Operands, Queue: ex_314, Stop: ex_168.Stop, ToUnknown: ex_168.ToUnknown, Unknown: ex_168.Unknown, Values: ex_168.Values, Variadic: ""}
+										} else {
+											var ex_315 bool = (ex_296.Kind != "negate")
+											var ex_316 bool = false
+											for _, ex_317 := range ex_168.Values {
+												ex_316 = ((ex_317.Key == ex_296.Key) || ex_316)
+											}
+											var ex_320 []Entry
+											if ex_316 {
+												var ex_318 []Entry = []Entry{}
+												for _, ex_319 := range ex_168.Values {
+													ex_318 = append(ex_318, func() Entry {
+														if ex_319.Key == ex_296.Key {
+															return Entry{Bool: ex_315, Key: ex_296.Key, Kind: "bool", Strings: []string{}, Text: ""}
+														}
+														return ex_319
+													}())
+												}
+												ex_320 = ex_318
+											} else {
+												ex_320 = bcExpr_arrConcat(ex_168.Values, []Entry{Entry{Bool: ex_315, Key: ex_296.Key, Kind: "bool", Strings: []string{}, Text: ""}})
+											}
+											ex_321 = Scan{Given: func() []string {
+												if bcExpr_includes(ex_168.Given, ex_296.Key) {
+													return ex_168.Given
+												}
+												return bcExpr_arrConcat(ex_168.Given, []string{ex_296.Key})
+											}(), Halt: ex_168.Halt, Operands: ex_168.Operands, Queue: ex_314, Stop: ex_168.Stop, ToUnknown: ex_168.ToUnknown, Unknown: ex_168.Unknown, Values: ex_320, Variadic: ""}
+										}
+										ex_322 = ex_321
+									}
+									ex_408 = ex_322
+								} else {
+									var ex_326 bool = false
+									if bcExpr_startsWith(ex_173, "--") && (bcExpr_indexOf(ex_173, "=") > int64(2)) {
+										var ex_323 string = bcExpr_strSlice(ex_173, int64(0), bcExpr_indexOf(ex_173, "="))
+										var ex_324 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
+										for _, ex_325 := range ex_166.Node.Options {
+											ex_324 = func() OptionSpec {
+												if (ex_324.Flags == "") && ((ex_325.Short == ex_323) || (ex_325.Long == ex_323)) {
+													return ex_325
+												}
+												return ex_324
+											}()
+										}
+										ex_326 = (ex_324.Kind == "value")
+									}
+									var ex_407 Scan
+									if ex_326 {
+										var ex_327 string = bcExpr_strSlice(ex_173, int64(0), bcExpr_indexOf(ex_173, "="))
+										var ex_328 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
+										for _, ex_329 := range ex_166.Node.Options {
+											ex_328 = func() OptionSpec {
+												if (ex_328.Flags == "") && ((ex_329.Short == ex_327) || (ex_329.Long == ex_327)) {
+													return ex_329
+												}
+												return ex_328
+											}()
+										}
+										var ex_330 OptionSpec = ex_328
+										var ex_351 Scan
+										if ex_330.Version {
+											ex_351 = Scan{Given: ex_168.Given, Halt: Halt{Code: "", Kind: "version", Message: ""}, Operands: ex_168.Operands, Queue: ex_178, Stop: ex_168.Stop, ToUnknown: ex_168.ToUnknown, Unknown: ex_168.Unknown, Values: ex_168.Values, Variadic: ""}
+										} else {
+											var ex_331 string = bcExpr_strSlice(ex_173, int64(0), bcExpr_indexOf(ex_173, "="))
+											var ex_332 OptionSpec = OptionSpec{Choices: []string{}, Flags: "", HasChoices: false, Key: "", Kind: "", Long: "", Short: "", Variadic: false, Version: false}
+											for _, ex_333 := range ex_166.Node.Options {
+												ex_332 = func() OptionSpec {
+													if (ex_332.Flags == "") && ((ex_333.Short == ex_331) || (ex_333.Long == ex_331)) {
+														return ex_333
+													}
+													return ex_332
+												}()
+											}
+											var ex_334 OptionSpec = ex_332
+											ex_335, err_336 := bcExpr_addI64(bcExpr_indexOf(ex_173, "="), int64(1))
+											if err_336 != nil {
+												return Invocation{}, err_336
+											}
+											var ex_337 string = bcExpr_strSliceFrom(ex_173, ex_335)
+											var ex_344 []string
+											if ex_334.Variadic {
+												var ex_340 bool = false
+												if bcExpr_includes(ex_168.Given, ex_334.Key) {
+													var ex_338 bool = false
+													for _, ex_339 := range ex_168.Values {
+														ex_338 = (((ex_339.Key == ex_334.Key) && (ex_339.Kind == "strings")) || ex_338)
+													}
+													ex_340 = ex_338
+												}
+												var ex_343 []string
+												if ex_340 {
+													var ex_341 []string = []string{}
+													for _, ex_342 := range ex_168.Values {
+														ex_341 = func() []string {
+															if (ex_342.Key == ex_334.Key) && (ex_342.Kind == "strings") {
+																return ex_342.Strings
+															}
+															return ex_341
+														}()
+													}
+													ex_343 = bcExpr_arrConcat(ex_341, []string{ex_337})
+												} else {
+													ex_343 = []string{ex_337}
+												}
+												ex_344 = ex_343
+											} else {
+												ex_344 = []string{}
+											}
+											var ex_345 Entry = Entry{Bool: false, Key: ex_334.Key, Kind: func() string {
+												if ex_334.Variadic {
+													return "strings"
+												}
+												return "string"
+											}(), Strings: ex_344, Text: func() string {
+												if ex_334.Variadic {
+													return ""
+												}
+												return ex_337
+											}()}
+											var ex_346 bool = false
+											for _, ex_347 := range ex_168.Values {
+												ex_346 = ((ex_347.Key == ex_345.Key) || ex_346)
+											}
+											var ex_350 []Entry
+											if ex_346 {
+												var ex_348 []Entry = []Entry{}
+												for _, ex_349 := range ex_168.Values {
+													ex_348 = append(ex_348, func() Entry {
+														if ex_349.Key == ex_345.Key {
+															return ex_345
+														}
+														return ex_349
+													}())
+												}
+												ex_350 = ex_348
+											} else {
+												ex_350 = bcExpr_arrConcat(ex_168.Values, []Entry{ex_345})
+											}
+											ex_351 = Scan{Given: func() []string {
+												if bcExpr_includes(ex_168.Given, ex_330.Key) {
+													return ex_168.Given
+												}
+												return bcExpr_arrConcat(ex_168.Given, []string{ex_330.Key})
+											}(), Halt: ex_168.Halt, Operands: ex_168.Operands, Queue: ex_178, Stop: ex_168.Stop, ToUnknown: ex_168.ToUnknown, Unknown: ex_168.Unknown, Values: ex_350, Variadic: ""}
+										}
+										ex_407 = ex_351
+									} else {
+										var ex_405 bool = true
+										if !(ex_168.ToUnknown) {
+											var ex_404 bool = false
+											if (bcExpr_strLen(ex_173) > int64(1)) && bcExpr_startsWith(ex_173, "-") {
+												ex_352, err_353 := bcExpr_lenArr(ex_166.Node.Children)
+												if err_353 != nil {
+													return Invocation{}, err_353
+												}
+												var ex_403 bool = false
+												if ex_352 == int64(0) {
+													var ex_402 bool = false
+													if bcExpr_startsWith(ex_173, "-") {
+														var ex_354 string = bcExpr_strSliceFrom(ex_173, int64(1))
+														var ex_355 int64 = bcExpr_indexOf(bcExpr_strSliceFrom(ex_173, int64(1)), "e")
+														var ex_401 bool
+														if ex_355 < int64(0) {
+															var ex_356 int64 = bcExpr_indexOf(ex_354, ".")
+															var ex_371 bool
+															if ex_356 < int64(0) {
+																var ex_359 bool = false
+																if bcExpr_strLen(ex_354) >= int64(1) {
+																	var ex_357 bool = true
+																	for _, ex_358 := range bcExpr_chars(ex_354) {
+																		ex_357 = (ex_357 && (bcExpr_indexOf("0123456789", ex_358) >= int64(0)))
+																	}
+																	ex_359 = ex_357
+																}
+																ex_371 = ex_359
+															} else {
+																var ex_360 string = bcExpr_strSlice(ex_354, int64(0), ex_356)
+																var ex_363 bool = false
+																if bcExpr_strLen(ex_360) >= int64(0) {
+																	var ex_361 bool = true
+																	for _, ex_362 := range bcExpr_chars(ex_360) {
+																		ex_361 = (ex_361 && (bcExpr_indexOf("0123456789", ex_362) >= int64(0)))
+																	}
+																	ex_363 = ex_361
+																}
+																var ex_370 bool = false
+																if ex_363 {
+																	ex_364, err_365 := bcExpr_addI64(ex_356, int64(1))
+																	if err_365 != nil {
+																		return Invocation{}, err_365
+																	}
+																	var ex_366 string = bcExpr_strSliceFrom(ex_354, ex_364)
+																	var ex_369 bool = false
+																	if bcExpr_strLen(ex_366) >= int64(1) {
+																		var ex_367 bool = true
+																		for _, ex_368 := range bcExpr_chars(ex_366) {
+																			ex_367 = (ex_367 && (bcExpr_indexOf("0123456789", ex_368) >= int64(0)))
+																		}
+																		ex_369 = ex_367
+																	}
+																	ex_370 = ex_369
+																}
+																ex_371 = ex_370
+															}
+															ex_401 = ex_371
+														} else {
+															var ex_372 string = bcExpr_strSlice(ex_354, int64(0), ex_355)
+															var ex_373 int64 = bcExpr_indexOf(bcExpr_strSlice(ex_354, int64(0), ex_355), ".")
+															var ex_388 bool
+															if ex_373 < int64(0) {
+																var ex_376 bool = false
+																if bcExpr_strLen(ex_372) >= int64(1) {
+																	var ex_374 bool = true
+																	for _, ex_375 := range bcExpr_chars(ex_372) {
+																		ex_374 = (ex_374 && (bcExpr_indexOf("0123456789", ex_375) >= int64(0)))
+																	}
+																	ex_376 = ex_374
+																}
+																ex_388 = ex_376
+															} else {
+																var ex_377 string = bcExpr_strSlice(ex_372, int64(0), ex_373)
+																var ex_380 bool = false
+																if bcExpr_strLen(ex_377) >= int64(0) {
+																	var ex_378 bool = true
+																	for _, ex_379 := range bcExpr_chars(ex_377) {
+																		ex_378 = (ex_378 && (bcExpr_indexOf("0123456789", ex_379) >= int64(0)))
+																	}
+																	ex_380 = ex_378
+																}
+																var ex_387 bool = false
+																if ex_380 {
+																	ex_381, err_382 := bcExpr_addI64(ex_373, int64(1))
+																	if err_382 != nil {
+																		return Invocation{}, err_382
+																	}
+																	var ex_383 string = bcExpr_strSliceFrom(ex_372, ex_381)
+																	var ex_386 bool = false
+																	if bcExpr_strLen(ex_383) >= int64(1) {
+																		var ex_384 bool = true
+																		for _, ex_385 := range bcExpr_chars(ex_383) {
+																			ex_384 = (ex_384 && (bcExpr_indexOf("0123456789", ex_385) >= int64(0)))
+																		}
+																		ex_386 = ex_384
+																	}
+																	ex_387 = ex_386
+																}
+																ex_388 = ex_387
+															}
+															var ex_400 bool = false
+															if ex_388 {
+																ex_389, err_390 := bcExpr_addI64(ex_355, int64(1))
+																if err_390 != nil {
+																	return Invocation{}, err_390
+																}
+																var ex_391 string = bcExpr_strSliceFrom(ex_354, ex_389)
+																var ex_399 bool
+																if bcExpr_startsWith(ex_391, "+") || bcExpr_startsWith(ex_391, "-") {
+																	var ex_392 string = bcExpr_strSliceFrom(ex_391, int64(1))
+																	var ex_395 bool = false
+																	if bcExpr_strLen(ex_392) >= int64(1) {
+																		var ex_393 bool = true
+																		for _, ex_394 := range bcExpr_chars(ex_392) {
+																			ex_393 = (ex_393 && (bcExpr_indexOf("0123456789", ex_394) >= int64(0)))
+																		}
+																		ex_395 = ex_393
+																	}
+																	ex_399 = ex_395
+																} else {
+																	var ex_398 bool = false
+																	if bcExpr_strLen(ex_391) >= int64(1) {
+																		var ex_396 bool = true
+																		for _, ex_397 := range bcExpr_chars(ex_391) {
+																			ex_396 = (ex_396 && (bcExpr_indexOf("0123456789", ex_397) >= int64(0)))
+																		}
+																		ex_398 = ex_396
+																	}
+																	ex_399 = ex_398
+																}
+																ex_400 = ex_399
+															}
+															ex_401 = ex_400
+														}
+														ex_402 = ex_401
+													}
+													ex_403 = (ex_402 && (!ex_166.Node.DigitShortOption))
+												}
+												ex_404 = (!ex_403)
+											}
+											ex_405 = ex_404
+										}
+										var ex_406 bool = ex_405
+										ex_407 = Scan{Given: ex_168.Given, Halt: ex_168.Halt, Operands: func() []string {
+											if ex_406 {
+												return ex_168.Operands
+											}
+											return bcExpr_arrConcat(ex_168.Operands, []string{ex_173})
+										}(), Queue: ex_178, Stop: false, ToUnknown: ex_406, Unknown: func() []string {
+											if ex_406 {
+												return bcExpr_arrConcat(ex_168.Unknown, []string{ex_173})
+											}
+											return ex_168.Unknown
+										}(), Values: ex_168.Values, Variadic: ""}
+									}
+									ex_408 = ex_407
+								}
+								ex_409 = ex_408
+							}
+							ex_410 = ex_409
+						}
+						ex_411 = ex_410
+					}
+					ex_412 = ex_411
+				}
+				ex_168 = ex_412
+			}
+			var ex_413 Scan = ex_168
+			var ex_414 []string = bcExpr_arrConcat(ex_166.Operands, ex_413.Operands, ex_413.Unknown)
+			var ex_429 string = ""
+			var ex_415 []ChoiceCheck = []ChoiceCheck{}
+			for _, ex_416 := range ex_166.Ancestors {
+				var ex_419 []ChoiceCheck = []ChoiceCheck{}
+				var ex_417 []OptionSpec = []OptionSpec{}
+				for _, ex_418 := range ex_416.Node.Options {
+					if ex_418.HasChoices {
+						ex_417 = append(ex_417, ex_418)
+					}
+				}
+				for _, ex_420 := range ex_417 {
+					var ex_421 []string = []string{}
+					for _, ex_422 := range ex_416.Values {
+						ex_421 = func() []string {
+							if ex_422.Key == ex_420.Key {
+								return func() []string {
+									if ex_422.Kind == "bool" {
+										return []string{func() string {
+											if ex_422.Bool {
+												return "true"
+											}
+											return "false"
+										}()}
+									}
+									return func() []string {
+										if ex_422.Kind == "string" {
+											return []string{ex_422.Text}
+										}
+										return ex_422.Strings
+									}()
+								}()
+							}
+							return ex_421
+						}()
+					}
+					ex_419 = append(ex_419, ChoiceCheck{Choices: ex_420.Choices, Flags: ex_420.Flags, Given: ex_421})
+				}
+				ex_415 = append(ex_415, ex_419...)
+			}
+			var ex_425 []ChoiceCheck = []ChoiceCheck{}
+			var ex_423 []OptionSpec = []OptionSpec{}
+			for _, ex_424 := range ex_166.Node.Options {
+				if ex_424.HasChoices {
+					ex_423 = append(ex_423, ex_424)
+				}
+			}
+			for _, ex_426 := range ex_423 {
+				var ex_427 []string = []string{}
+				for _, ex_428 := range ex_413.Values {
+					ex_427 = func() []string {
+						if ex_428.Key == ex_426.Key {
+							return func() []string {
+								if ex_428.Kind == "bool" {
+									return []string{func() string {
+										if ex_428.Bool {
+											return "true"
+										}
+										return "false"
+									}()}
+								}
+								return func() []string {
+									if ex_428.Kind == "string" {
+										return []string{ex_428.Text}
+									}
+									return ex_428.Strings
+								}()
+							}()
+						}
+						return ex_427
+					}()
+				}
+				ex_425 = append(ex_425, ChoiceCheck{Choices: ex_426.Choices, Flags: ex_426.Flags, Given: ex_427})
+			}
+			for _, ex_430 := range bcExpr_arrConcat(ex_415, ex_425) {
+				var ex_438 string
+				if ex_429 != "" {
+					ex_438 = ex_429
+				} else {
+					var ex_431 []string = []string{}
+					for _, ex_432 := range ex_430.Given {
+						if !bcExpr_includes(ex_430.Choices, ex_432) {
+							ex_431 = append(ex_431, ex_432)
+						}
+					}
+					ex_433, err_434 := bcExpr_lenArr(ex_431)
+					if err_434 != nil {
+						return Invocation{}, err_434
+					}
+					var ex_437 string
+					if ex_433 > int64(0) {
+						var ex_435 []string = []string{}
+						for _, ex_436 := range ex_430.Given {
+							if !bcExpr_includes(ex_430.Choices, ex_436) {
+								ex_435 = append(ex_435, ex_436)
+							}
+						}
+						ex_437 = ("error: option '" + ex_430.Flags + "' argument '" + func() string {
+							if v := bcExpr_atArr(ex_435, int64(0)); v != nil {
+								return *v
+							}
+							return ""
+						}() + "' is invalid. Allowed choices are " + bcExpr_join(ex_430.Choices, ", ") + ".")
+					} else {
+						ex_437 = ""
+					}
+					ex_438 = ex_437
+				}
+				ex_429 = ex_438
+			}
+			var ex_439 Missing = Missing{Index: int64(0), Name: ""}
+			for _, ex_440 := range ex_166.Node.Arguments {
+				ex_441, err_442 := bcExpr_addI64(ex_439.Index, int64(1))
+				if err_442 != nil {
+					return Invocation{}, err_442
+				}
+				var ex_446 string
+				if ex_439.Name != "" {
+					ex_446 = ex_439.Name
+				} else {
+					var ex_445 bool = false
+					if ex_440.Required {
+						ex_443, err_444 := bcExpr_lenArr(ex_414)
+						if err_444 != nil {
+							return Invocation{}, err_444
+						}
+						ex_445 = (ex_439.Index >= ex_443)
+					}
+					ex_446 = func() string {
+						if ex_445 {
+							return ex_440.Name
+						}
+						return ""
+					}()
+				}
+				ex_439 = Missing{Index: ex_441, Name: ex_446}
+			}
+			var ex_447 string = func() string {
+				if v := bcExpr_atArr(ex_414, int64(0)); v != nil {
+					return *v
+				}
+				return ""
+			}()
+			var ex_448 bool = bcExpr_startsWith(ex_447, "--")
+			var ex_449 []string = bcExpr_chars(func() string {
+				if bcExpr_startsWith(ex_447, "--") {
+					return bcExpr_strSliceFrom(ex_447, int64(2))
+				}
+				return ex_447
+			}())
+			var ex_644 []string = []string{}
+			var ex_629 Best = Best{Distance: int64(3), Similar: []string{}}
+			var ex_549 []Scored = []Scored{}
+			var ex_547 []string = []string{}
+			for _, ex_548 := range ex_166.Node.CommandSuggestions {
+				ex_547 = append(ex_547, func() string {
+					if ex_448 {
+						return bcExpr_strSliceFrom(ex_548, int64(2))
+					}
+					return ex_548
+				}())
+			}
+			for _, ex_550 := range ex_547 {
+				var ex_551 bool = false
+				for _, ex_552 := range ex_549 {
+					ex_551 = ((ex_552.Name == ex_550) || ex_551)
+				}
+				if ex_551 {
+				} else {
+					var ex_553 []string = bcExpr_chars(ex_550)
+					ex_554, err_555 := bcExpr_lenArr(ex_449)
+					if err_555 != nil {
+						return Invocation{}, err_555
+					}
+					ex_556, err_557 := bcExpr_lenArr(ex_553)
+					if err_557 != nil {
+						return Invocation{}, err_557
+					}
+					ex_558, err_559 := bcExpr_subI64(ex_554, ex_556)
+					if err_559 != nil {
+						return Invocation{}, err_559
+					}
+					var ex_566 bool = true
+					if !(ex_558 > int64(3)) {
+						ex_560, err_561 := bcExpr_lenArr(ex_553)
+						if err_561 != nil {
+							return Invocation{}, err_561
+						}
+						ex_562, err_563 := bcExpr_lenArr(ex_449)
+						if err_563 != nil {
+							return Invocation{}, err_563
+						}
+						ex_564, err_565 := bcExpr_subI64(ex_560, ex_562)
+						if err_565 != nil {
+							return Invocation{}, err_565
+						}
+						ex_566 = (ex_564 > int64(3))
+					}
+					var ex_626 int64
+					if ex_566 {
+						ex_567, err_568 := bcExpr_lenArr(ex_449)
+						if err_568 != nil {
+							return Invocation{}, err_568
+						}
+						var ex_569 int64 = ex_567
+						ex_570, err_571 := bcExpr_lenArr(ex_553)
+						if err_571 != nil {
+							return Invocation{}, err_571
+						}
+						var ex_572 int64 = ex_570
+						ex_626 = func() int64 {
+							if ex_569 > ex_572 {
+								return ex_569
+							}
+							return ex_572
+						}()
+					} else {
+						var ex_573 []int64 = []int64{int64(0)}
+						for range ex_449 {
+							ex_575, err_576 := bcExpr_lenArr(ex_573)
+							if err_576 != nil {
+								return Invocation{}, err_576
+							}
+							ex_573 = bcExpr_arrConcat(ex_573, []int64{ex_575})
+						}
+						var ex_577 Rows = Rows{Prev: ex_573, Prev2: []int64{}, Read: int64(0)}
+						for _, ex_578 := range ex_553 {
+							ex_579, err_580 := bcExpr_addI64(ex_577.Read, int64(1))
+							if err_580 != nil {
+								return Invocation{}, err_580
+							}
+							var ex_581 []int64 = []int64{ex_579}
+							for _, ex_582 := range ex_449 {
+								ex_583, err_584 := bcExpr_lenArr(ex_581)
+								if err_584 != nil {
+									return Invocation{}, err_584
+								}
+								ex_585, err_586 := bcExpr_addI64(func() int64 {
+									if v := bcExpr_atArr(ex_577.Prev, ex_583); v != nil {
+										return *v
+									}
+									return int64(0)
+								}(), int64(1))
+								if err_586 != nil {
+									return Invocation{}, err_586
+								}
+								var ex_587 int64 = ex_585
+								ex_588, err_589 := bcExpr_lenArr(ex_581)
+								if err_589 != nil {
+									return Invocation{}, err_589
+								}
+								ex_590, err_591 := bcExpr_subI64(ex_588, int64(1))
+								if err_591 != nil {
+									return Invocation{}, err_591
+								}
+								ex_592, err_593 := bcExpr_addI64(func() int64 {
+									if v := bcExpr_atArr(ex_581, ex_590); v != nil {
+										return *v
+									}
+									return int64(0)
+								}(), int64(1))
+								if err_593 != nil {
+									return Invocation{}, err_593
+								}
+								var ex_594 int64 = ex_592
+								var ex_595 int64 = func() int64 {
+									if ex_587 < ex_594 {
+										return ex_587
+									}
+									return ex_594
+								}()
+								ex_596, err_597 := bcExpr_lenArr(ex_581)
+								if err_597 != nil {
+									return Invocation{}, err_597
+								}
+								ex_598, err_599 := bcExpr_subI64(ex_596, int64(1))
+								if err_599 != nil {
+									return Invocation{}, err_599
+								}
+								ex_600, err_601 := bcExpr_addI64(func() int64 {
+									if v := bcExpr_atArr(ex_577.Prev, ex_598); v != nil {
+										return *v
+									}
+									return int64(0)
+								}(), func() int64 {
+									if ex_582 == ex_578 {
+										return int64(0)
+									}
+									return int64(1)
+								}())
+								if err_601 != nil {
+									return Invocation{}, err_601
+								}
+								var ex_602 int64 = ex_600
+								ex_603, err_604 := bcExpr_lenArr(ex_581)
+								if err_604 != nil {
+									return Invocation{}, err_604
+								}
+								var ex_607 bool = false
+								if (ex_603 > int64(1)) && (ex_577.Read > int64(0)) {
+									ex_605, err_606 := bcExpr_subI64(ex_577.Read, int64(1))
+									if err_606 != nil {
+										return Invocation{}, err_606
+									}
+									ex_607 = (ex_582 == func() string {
+										if v := bcExpr_atArr(ex_553, ex_605); v != nil {
+											return *v
+										}
+										return ""
+									}())
+								}
+								var ex_612 bool = false
+								if ex_607 {
+									ex_608, err_609 := bcExpr_lenArr(ex_581)
+									if err_609 != nil {
+										return Invocation{}, err_609
+									}
+									ex_610, err_611 := bcExpr_subI64(ex_608, int64(2))
+									if err_611 != nil {
+										return Invocation{}, err_611
+									}
+									ex_612 = (func() string {
+										if v := bcExpr_atArr(ex_449, ex_610); v != nil {
+											return *v
+										}
+										return ""
+									}() == ex_578)
+								}
+								var ex_619 int64
+								if ex_612 {
+									ex_613, err_614 := bcExpr_lenArr(ex_581)
+									if err_614 != nil {
+										return Invocation{}, err_614
+									}
+									ex_615, err_616 := bcExpr_subI64(ex_613, int64(2))
+									if err_616 != nil {
+										return Invocation{}, err_616
+									}
+									ex_617, err_618 := bcExpr_addI64(func() int64 {
+										if v := bcExpr_atArr(ex_577.Prev2, ex_615); v != nil {
+											return *v
+										}
+										return int64(0)
+									}(), int64(1))
+									if err_618 != nil {
+										return Invocation{}, err_618
+									}
+									ex_619 = ex_617
+								} else {
+									ex_619 = int64(1000000)
+								}
+								var ex_620 int64 = ex_619
+								var ex_621 int64 = func() int64 {
+									if ex_602 < ex_620 {
+										return ex_602
+									}
+									return ex_620
+								}()
+								ex_581 = bcExpr_arrConcat(ex_581, []int64{func() int64 {
+									if ex_595 < ex_621 {
+										return ex_595
+									}
+									return ex_621
+								}()})
+							}
+							ex_622, err_623 := bcExpr_addI64(ex_577.Read, int64(1))
+							if err_623 != nil {
+								return Invocation{}, err_623
+							}
+							ex_577 = Rows{Prev: ex_581, Prev2: ex_577.Prev, Read: ex_622}
+						}
+						ex_624, err_625 := bcExpr_lenArr(ex_449)
+						if err_625 != nil {
+							return Invocation{}, err_625
+						}
+						ex_626 = func() int64 {
+							if v := bcExpr_atArr(ex_577.Prev, ex_624); v != nil {
+								return *v
+							}
+							return int64(0)
+						}()
+					}
+					ex_627, err_628 := bcExpr_lenArr(bcExpr_chars(ex_550))
+					if err_628 != nil {
+						return Invocation{}, err_628
+					}
+					ex_549 = append(ex_549, Scored{Distance: ex_626, Length: ex_627, Name: ex_550})
+				}
+			}
+			for _, ex_630 := range ex_549 {
+				var ex_643 bool = false
+				if ex_630.Length > int64(1) {
+					ex_631, err_632 := bcExpr_lenArr(ex_449)
+					if err_632 != nil {
+						return Invocation{}, err_632
+					}
+					var ex_633 int64 = ex_631
+					ex_634, err_635 := bcExpr_subI64(func() int64 {
+						if ex_633 > ex_630.Length {
+							return ex_633
+						}
+						return ex_630.Length
+					}(), ex_630.Distance)
+					if err_635 != nil {
+						return Invocation{}, err_635
+					}
+					ex_636, err_637 := bcExpr_mulI64(int64(5), ex_634)
+					if err_637 != nil {
+						return Invocation{}, err_637
+					}
+					ex_638, err_639 := bcExpr_lenArr(ex_449)
+					if err_639 != nil {
+						return Invocation{}, err_639
+					}
+					var ex_640 int64 = ex_638
+					ex_641, err_642 := bcExpr_mulI64(int64(2), func() int64 {
+						if ex_640 > ex_630.Length {
+							return ex_640
+						}
+						return ex_630.Length
+					}())
+					if err_642 != nil {
+						return Invocation{}, err_642
+					}
+					ex_643 = (ex_636 > ex_641)
+				}
+				ex_629 = func() Best {
+					if ex_643 {
+						return func() Best {
+							if ex_630.Distance < ex_629.Distance {
+								return Best{Distance: ex_630.Distance, Similar: []string{ex_630.Name}}
+							}
+							return func() Best {
+								if ex_630.Distance == ex_629.Distance {
+									return Best{Distance: ex_629.Distance, Similar: bcExpr_arrConcat(ex_629.Similar, []string{ex_630.Name})}
+								}
+								return ex_629
+							}()
+						}()
+					}
+					return ex_629
+				}()
+			}
+			for _, ex_645 := range ex_629.Similar {
+				ex_644 = append(ex_644, func() string {
+					if ex_448 {
+						return ("--" + ex_645)
+					}
+					return ex_645
+				}())
+			}
+			var ex_646 []string = ex_644
+			ex_647, err_648 := bcExpr_lenArr(ex_646)
+			if err_648 != nil {
+				return Invocation{}, err_648
+			}
+			var ex_651 string
+			if ex_647 > int64(1) {
+				ex_651 = ("\n(Did you mean one of " + bcExpr_join(ex_646, ", ") + "?)")
+			} else {
+				ex_649, err_650 := bcExpr_lenArr(ex_646)
+				if err_650 != nil {
+					return Invocation{}, err_650
+				}
+				ex_651 = func() string {
+					if ex_649 == int64(1) {
+						return ("\n(Did you mean " + func() string {
+							if v := bcExpr_atArr(ex_646, int64(0)); v != nil {
+								return *v
+							}
+							return ""
+						}() + "?)")
+					}
+					return ""
+				}()
+			}
+			var ex_654 []Entry = []Entry{}
+			var ex_652 []Entry = []Entry{}
+			for _, ex_653 := range ex_166.Ancestors {
+				ex_652 = append(ex_652, ex_653.Values...)
+			}
+			for _, ex_655 := range bcExpr_arrConcat(ex_652, ex_413.Values) {
+				var ex_656 bool = false
+				for _, ex_657 := range ex_654 {
+					ex_656 = ((ex_657.Key == ex_655.Key) || ex_656)
+				}
+				if ex_656 {
+				} else {
+					ex_654 = append(ex_654, ex_655)
+				}
+			}
+			var ex_658 Missing = Missing{Index: int64(0), Name: ""}
+			for _, ex_659 := range ex_166.Node.Arguments {
+				ex_660, err_661 := bcExpr_addI64(ex_658.Index, int64(1))
+				if err_661 != nil {
+					return Invocation{}, err_661
+				}
+				var ex_665 string
+				if ex_658.Name != "" {
+					ex_665 = ex_658.Name
+				} else {
+					var ex_664 bool = false
+					if ex_659.Required {
+						ex_662, err_663 := bcExpr_lenArr(ex_414)
+						if err_663 != nil {
+							return Invocation{}, err_663
+						}
+						ex_664 = (ex_658.Index >= ex_662)
+					}
+					ex_665 = func() string {
+						if ex_664 {
+							return ex_659.Name
+						}
+						return ""
+					}()
+				}
+				ex_658 = Missing{Index: ex_660, Name: ex_665}
+			}
+			var ex_666 string = ex_658.Name
+			var ex_681 string
+			if ex_666 != "" {
+				ex_681 = ("error: missing required argument '" + ex_666 + "'")
+			} else {
+				var ex_667 bool = false
+				for _, ex_668 := range ex_166.Node.Arguments {
+					ex_667 = (ex_668.Variadic || ex_667)
+				}
+				var ex_673 bool = false
+				if !ex_667 {
+					ex_669, err_670 := bcExpr_lenArr(ex_414)
+					if err_670 != nil {
+						return Invocation{}, err_670
+					}
+					ex_671, err_672 := bcExpr_lenArr(ex_166.Node.Arguments)
+					if err_672 != nil {
+						return Invocation{}, err_672
+					}
+					ex_673 = (ex_669 > ex_671)
+				}
+				var ex_680 string
+				if ex_673 {
+					ex_674, err_675 := bcExpr_lenArr(ex_166.Node.Arguments)
+					if err_675 != nil {
+						return Invocation{}, err_675
+					}
+					ex_676, err_677 := bcExpr_lenArr(ex_166.Node.Arguments)
+					if err_677 != nil {
+						return Invocation{}, err_677
+					}
+					ex_678, err_679 := bcExpr_lenArr(ex_414)
+					if err_679 != nil {
+						return Invocation{}, err_679
+					}
+					ex_680 = ("error: too many arguments" + func() string {
+						if ex_166.Path != "" {
+							return (" for '" + ex_166.Node.Name + "'")
+						}
+						return ""
+					}() + ". Expected " + bcExpr_intToStr(ex_674) + func() string {
+						if ex_676 == int64(1) {
+							return " argument"
+						}
+						return " arguments"
+					}() + " but got " + bcExpr_intToStr(ex_678) + ".")
+				} else {
+					ex_680 = ""
+				}
+				ex_681 = ex_680
+			}
+			var ex_682 string = func() string {
+				if v := bcExpr_atArr(ex_413.Unknown, int64(0)); v != nil {
+					return *v
+				}
+				return ""
+			}()
+			var ex_887 string
+			if bcExpr_startsWith(ex_682, "--") {
+				var ex_683 bool = bcExpr_startsWith(ex_682, "--")
+				var ex_684 []string = bcExpr_chars(func() string {
+					if bcExpr_startsWith(ex_682, "--") {
+						return bcExpr_strSliceFrom(ex_682, int64(2))
+					}
+					return ex_682
+				}())
+				var ex_879 []string = []string{}
+				var ex_864 Best = Best{Distance: int64(3), Similar: []string{}}
+				var ex_784 []Scored = []Scored{}
+				var ex_782 []string = []string{}
+				for _, ex_783 := range ex_166.Node.OptionSuggestions {
+					ex_782 = append(ex_782, func() string {
+						if ex_683 {
+							return bcExpr_strSliceFrom(ex_783, int64(2))
+						}
+						return ex_783
+					}())
+				}
+				for _, ex_785 := range ex_782 {
+					var ex_786 bool = false
+					for _, ex_787 := range ex_784 {
+						ex_786 = ((ex_787.Name == ex_785) || ex_786)
+					}
+					if ex_786 {
+					} else {
+						var ex_788 []string = bcExpr_chars(ex_785)
+						ex_789, err_790 := bcExpr_lenArr(ex_684)
+						if err_790 != nil {
+							return Invocation{}, err_790
+						}
+						ex_791, err_792 := bcExpr_lenArr(ex_788)
+						if err_792 != nil {
+							return Invocation{}, err_792
+						}
+						ex_793, err_794 := bcExpr_subI64(ex_789, ex_791)
+						if err_794 != nil {
+							return Invocation{}, err_794
+						}
+						var ex_801 bool = true
+						if !(ex_793 > int64(3)) {
+							ex_795, err_796 := bcExpr_lenArr(ex_788)
+							if err_796 != nil {
+								return Invocation{}, err_796
+							}
+							ex_797, err_798 := bcExpr_lenArr(ex_684)
+							if err_798 != nil {
+								return Invocation{}, err_798
+							}
+							ex_799, err_800 := bcExpr_subI64(ex_795, ex_797)
+							if err_800 != nil {
+								return Invocation{}, err_800
+							}
+							ex_801 = (ex_799 > int64(3))
+						}
+						var ex_861 int64
+						if ex_801 {
+							ex_802, err_803 := bcExpr_lenArr(ex_684)
+							if err_803 != nil {
+								return Invocation{}, err_803
+							}
+							var ex_804 int64 = ex_802
+							ex_805, err_806 := bcExpr_lenArr(ex_788)
+							if err_806 != nil {
+								return Invocation{}, err_806
+							}
+							var ex_807 int64 = ex_805
+							ex_861 = func() int64 {
+								if ex_804 > ex_807 {
+									return ex_804
+								}
+								return ex_807
+							}()
+						} else {
+							var ex_808 []int64 = []int64{int64(0)}
+							for range ex_684 {
+								ex_810, err_811 := bcExpr_lenArr(ex_808)
+								if err_811 != nil {
+									return Invocation{}, err_811
+								}
+								ex_808 = bcExpr_arrConcat(ex_808, []int64{ex_810})
+							}
+							var ex_812 Rows = Rows{Prev: ex_808, Prev2: []int64{}, Read: int64(0)}
+							for _, ex_813 := range ex_788 {
+								ex_814, err_815 := bcExpr_addI64(ex_812.Read, int64(1))
+								if err_815 != nil {
+									return Invocation{}, err_815
+								}
+								var ex_816 []int64 = []int64{ex_814}
+								for _, ex_817 := range ex_684 {
+									ex_818, err_819 := bcExpr_lenArr(ex_816)
+									if err_819 != nil {
+										return Invocation{}, err_819
+									}
+									ex_820, err_821 := bcExpr_addI64(func() int64 {
+										if v := bcExpr_atArr(ex_812.Prev, ex_818); v != nil {
+											return *v
+										}
+										return int64(0)
+									}(), int64(1))
+									if err_821 != nil {
+										return Invocation{}, err_821
+									}
+									var ex_822 int64 = ex_820
+									ex_823, err_824 := bcExpr_lenArr(ex_816)
+									if err_824 != nil {
+										return Invocation{}, err_824
+									}
+									ex_825, err_826 := bcExpr_subI64(ex_823, int64(1))
+									if err_826 != nil {
+										return Invocation{}, err_826
+									}
+									ex_827, err_828 := bcExpr_addI64(func() int64 {
+										if v := bcExpr_atArr(ex_816, ex_825); v != nil {
+											return *v
+										}
+										return int64(0)
+									}(), int64(1))
+									if err_828 != nil {
+										return Invocation{}, err_828
+									}
+									var ex_829 int64 = ex_827
+									var ex_830 int64 = func() int64 {
+										if ex_822 < ex_829 {
+											return ex_822
+										}
+										return ex_829
+									}()
+									ex_831, err_832 := bcExpr_lenArr(ex_816)
+									if err_832 != nil {
+										return Invocation{}, err_832
+									}
+									ex_833, err_834 := bcExpr_subI64(ex_831, int64(1))
+									if err_834 != nil {
+										return Invocation{}, err_834
+									}
+									ex_835, err_836 := bcExpr_addI64(func() int64 {
+										if v := bcExpr_atArr(ex_812.Prev, ex_833); v != nil {
+											return *v
+										}
+										return int64(0)
+									}(), func() int64 {
+										if ex_817 == ex_813 {
+											return int64(0)
+										}
+										return int64(1)
+									}())
+									if err_836 != nil {
+										return Invocation{}, err_836
+									}
+									var ex_837 int64 = ex_835
+									ex_838, err_839 := bcExpr_lenArr(ex_816)
+									if err_839 != nil {
+										return Invocation{}, err_839
+									}
+									var ex_842 bool = false
+									if (ex_838 > int64(1)) && (ex_812.Read > int64(0)) {
+										ex_840, err_841 := bcExpr_subI64(ex_812.Read, int64(1))
+										if err_841 != nil {
+											return Invocation{}, err_841
+										}
+										ex_842 = (ex_817 == func() string {
+											if v := bcExpr_atArr(ex_788, ex_840); v != nil {
+												return *v
+											}
+											return ""
+										}())
+									}
+									var ex_847 bool = false
+									if ex_842 {
+										ex_843, err_844 := bcExpr_lenArr(ex_816)
+										if err_844 != nil {
+											return Invocation{}, err_844
+										}
+										ex_845, err_846 := bcExpr_subI64(ex_843, int64(2))
+										if err_846 != nil {
+											return Invocation{}, err_846
+										}
+										ex_847 = (func() string {
+											if v := bcExpr_atArr(ex_684, ex_845); v != nil {
+												return *v
+											}
+											return ""
+										}() == ex_813)
+									}
+									var ex_854 int64
+									if ex_847 {
+										ex_848, err_849 := bcExpr_lenArr(ex_816)
+										if err_849 != nil {
+											return Invocation{}, err_849
+										}
+										ex_850, err_851 := bcExpr_subI64(ex_848, int64(2))
+										if err_851 != nil {
+											return Invocation{}, err_851
+										}
+										ex_852, err_853 := bcExpr_addI64(func() int64 {
+											if v := bcExpr_atArr(ex_812.Prev2, ex_850); v != nil {
+												return *v
+											}
+											return int64(0)
+										}(), int64(1))
+										if err_853 != nil {
+											return Invocation{}, err_853
+										}
+										ex_854 = ex_852
+									} else {
+										ex_854 = int64(1000000)
+									}
+									var ex_855 int64 = ex_854
+									var ex_856 int64 = func() int64 {
+										if ex_837 < ex_855 {
+											return ex_837
+										}
+										return ex_855
+									}()
+									ex_816 = bcExpr_arrConcat(ex_816, []int64{func() int64 {
+										if ex_830 < ex_856 {
+											return ex_830
+										}
+										return ex_856
+									}()})
+								}
+								ex_857, err_858 := bcExpr_addI64(ex_812.Read, int64(1))
+								if err_858 != nil {
+									return Invocation{}, err_858
+								}
+								ex_812 = Rows{Prev: ex_816, Prev2: ex_812.Prev, Read: ex_857}
+							}
+							ex_859, err_860 := bcExpr_lenArr(ex_684)
+							if err_860 != nil {
+								return Invocation{}, err_860
+							}
+							ex_861 = func() int64 {
+								if v := bcExpr_atArr(ex_812.Prev, ex_859); v != nil {
+									return *v
+								}
+								return int64(0)
+							}()
+						}
+						ex_862, err_863 := bcExpr_lenArr(bcExpr_chars(ex_785))
+						if err_863 != nil {
+							return Invocation{}, err_863
+						}
+						ex_784 = append(ex_784, Scored{Distance: ex_861, Length: ex_862, Name: ex_785})
+					}
+				}
+				for _, ex_865 := range ex_784 {
+					var ex_878 bool = false
+					if ex_865.Length > int64(1) {
+						ex_866, err_867 := bcExpr_lenArr(ex_684)
+						if err_867 != nil {
+							return Invocation{}, err_867
+						}
+						var ex_868 int64 = ex_866
+						ex_869, err_870 := bcExpr_subI64(func() int64 {
+							if ex_868 > ex_865.Length {
+								return ex_868
+							}
+							return ex_865.Length
+						}(), ex_865.Distance)
+						if err_870 != nil {
+							return Invocation{}, err_870
+						}
+						ex_871, err_872 := bcExpr_mulI64(int64(5), ex_869)
+						if err_872 != nil {
+							return Invocation{}, err_872
+						}
+						ex_873, err_874 := bcExpr_lenArr(ex_684)
+						if err_874 != nil {
+							return Invocation{}, err_874
+						}
+						var ex_875 int64 = ex_873
+						ex_876, err_877 := bcExpr_mulI64(int64(2), func() int64 {
+							if ex_875 > ex_865.Length {
+								return ex_875
+							}
+							return ex_865.Length
+						}())
+						if err_877 != nil {
+							return Invocation{}, err_877
+						}
+						ex_878 = (ex_871 > ex_876)
+					}
+					ex_864 = func() Best {
+						if ex_878 {
+							return func() Best {
+								if ex_865.Distance < ex_864.Distance {
+									return Best{Distance: ex_865.Distance, Similar: []string{ex_865.Name}}
+								}
+								return func() Best {
+									if ex_865.Distance == ex_864.Distance {
+										return Best{Distance: ex_864.Distance, Similar: bcExpr_arrConcat(ex_864.Similar, []string{ex_865.Name})}
+									}
+									return ex_864
+								}()
+							}()
+						}
+						return ex_864
+					}()
+				}
+				for _, ex_880 := range ex_864.Similar {
+					ex_879 = append(ex_879, func() string {
+						if ex_683 {
+							return ("--" + ex_880)
+						}
+						return ex_880
+					}())
+				}
+				var ex_881 []string = ex_879
+				ex_882, err_883 := bcExpr_lenArr(ex_881)
+				if err_883 != nil {
+					return Invocation{}, err_883
+				}
+				var ex_886 string
+				if ex_882 > int64(1) {
+					ex_886 = ("\n(Did you mean one of " + bcExpr_join(ex_881, ", ") + "?)")
+				} else {
+					ex_884, err_885 := bcExpr_lenArr(ex_881)
+					if err_885 != nil {
+						return Invocation{}, err_885
+					}
+					ex_886 = func() string {
+						if ex_884 == int64(1) {
+							return ("\n(Did you mean " + func() string {
+								if v := bcExpr_atArr(ex_881, int64(0)); v != nil {
+									return *v
+								}
+								return ""
+							}() + "?)")
+						}
+						return ""
+					}()
+				}
+				ex_887 = ex_886
+			} else {
+				ex_887 = ""
+			}
+			var ex_888 Processed = Processed{Index: int64(0), Items: []Argument{}}
+			for _, ex_889 := range ex_166.Node.Arguments {
+				ex_890, err_891 := bcExpr_addI64(ex_888.Index, int64(1))
+				if err_891 != nil {
+					return Invocation{}, err_891
+				}
+				var ex_898 Argument
+				if ex_889.Variadic {
+					var ex_892 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
+					for _, ex_893 := range ex_414 {
+						ex_894, err_895 := bcExpr_addI64(ex_892.Seen, int64(1))
+						if err_895 != nil {
+							return Invocation{}, err_895
+						}
+						ex_892 = Dropped{Items: func() []string {
+							if ex_892.Seen >= ex_888.Index {
+								return bcExpr_arrConcat(ex_892.Items, []string{ex_893})
+							}
+							return ex_892.Items
+						}(), Seen: ex_894}
+					}
+					ex_898 = Argument{Kind: "strings", Value: "", Values: ex_892.Items}
+				} else {
+					ex_896, err_897 := bcExpr_lenArr(ex_414)
+					if err_897 != nil {
+						return Invocation{}, err_897
+					}
+					ex_898 = func() Argument {
+						if ex_888.Index < ex_896 {
+							return Argument{Kind: "string", Value: func() string {
+								if v := bcExpr_atArr(ex_414, ex_888.Index); v != nil {
+									return *v
+								}
+								return ""
+							}(), Values: []string{}}
+						}
+						return Argument{Kind: "none", Value: "", Values: []string{}}
+					}()
+				}
+				ex_888 = Processed{Index: ex_890, Items: bcExpr_arrConcat(ex_888.Items, []Argument{ex_898})}
+			}
+			var ex_899 Level = Level{Ancestors: ex_166.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: ex_414, Choice: ex_429, Code: func() string {
+				if ex_439.Name != "" {
+					return "commander.missingArgument"
+				}
+				return "commander.excessArguments"
+			}(), CommandMessage: ("error: unknown command '" + ex_447 + "'" + ex_651), Globals: ex_654, Message: ex_681, Ops: bcExpr_arrConcat(ex_166.Operands, ex_413.Operands), OptionMessage: ("error: unknown option '" + ex_682 + "'" + ex_887), Processed: ex_888.Items, Rest: ex_413.Unknown}, Node: ex_166.Node, Operands: ex_166.Operands, Path: ex_166.Path, Scan: ex_413, Unknown: ex_166.Unknown, Values: ex_166.Values}
+			var ex_995 Level
+			if ex_899.Scan.Halt.Kind != "" {
+				ex_995 = Level{Ancestors: ex_899.Ancestors, Done: func() Invocation {
+					if ex_899.Scan.Halt.Kind == "version" {
+						return Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "version", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: (version + "\n")}
+					}
+					return Invocation{Args: []Argument{}, CommandId: ex_899.Node.CommandId, CommandName: ex_899.Node.Name, ErrorCode: ex_899.Scan.Halt.Code, ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_899.Scan.Halt.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_899.Scan.Halt.Message + "\n"), Stdout: ""}
+				}(), Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_899.Node, Operands: []string{}, Path: ex_899.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_899.Values}
+			} else {
+				ex_900, err_901 := bcExpr_lenArr(ex_899.Facts.Ops)
+				if err_901 != nil {
+					return Invocation{}, err_901
+				}
+				var ex_907 bool = false
+				if ex_900 > int64(0) {
+					var ex_902 string = func() string {
+						if v := bcExpr_atArr(ex_899.Facts.Ops, int64(0)); v != nil {
+							return *v
+						}
+						return ""
+					}()
+					var ex_905 []ChildSpec = []ChildSpec{}
+					for _, ex_906 := range ex_899.Node.Children {
+						if ex_906.Name == ex_902 {
+							ex_905 = append(ex_905, ex_906)
+						}
+					}
+					ex_907 = (func() ChildSpec {
+						if v := bcExpr_atArr(ex_905, int64(0)); v != nil {
+							return *v
+						}
+						return ChildSpec{Name: "", Path: ""}
+					}().Path != "")
+				}
+				var ex_994 Level
+				if ex_907 {
+					var ex_908 string = func() string {
+						if v := bcExpr_atArr(ex_899.Facts.Ops, int64(0)); v != nil {
+							return *v
+						}
+						return ""
+					}()
+					var ex_911 []ChildSpec = []ChildSpec{}
+					for _, ex_912 := range ex_899.Node.Children {
+						if ex_912.Name == ex_908 {
+							ex_911 = append(ex_911, ex_912)
+						}
+					}
+					var ex_913 string = func() ChildSpec {
+						if v := bcExpr_atArr(ex_911, int64(0)); v != nil {
+							return *v
+						}
+						return ChildSpec{Name: "", Path: ""}
+					}().Path
+					var ex_914 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
+					for _, ex_915 := range tree {
+						ex_914 = func() NodeSpec {
+							if ex_915.Path == ex_913 {
+								return ex_915
+							}
+							return ex_914
+						}()
+					}
+					var ex_916 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
+					for _, ex_917 := range ex_899.Facts.Ops {
+						ex_918, err_919 := bcExpr_addI64(ex_916.Seen, int64(1))
+						if err_919 != nil {
+							return Invocation{}, err_919
+						}
+						ex_916 = Dropped{Items: func() []string {
+							if ex_916.Seen >= int64(1) {
+								return bcExpr_arrConcat(ex_916.Items, []string{ex_917})
+							}
+							return ex_916.Items
+						}(), Seen: ex_918}
+					}
+					var ex_920 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
+					for _, ex_921 := range tree {
+						ex_920 = func() NodeSpec {
+							if ex_921.Path == ex_913 {
+								return ex_921
+							}
+							return ex_920
+						}()
+					}
+					ex_994 = Level{Ancestors: bcExpr_arrConcat(ex_899.Ancestors, []Frame{Frame{Node: ex_899.Node, Values: ex_899.Scan.Values}}), Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_914, Operands: ex_916.Items, Path: ex_913, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: ex_899.Facts.Rest, Values: ex_920.Initial}
+				} else {
+					var ex_924 bool = false
+					if ex_899.Node.HelpCommand != "" {
+						ex_922, err_923 := bcExpr_lenArr(ex_899.Facts.Ops)
+						if err_923 != nil {
+							return Invocation{}, err_923
+						}
+						ex_924 = (ex_922 > int64(0))
+					}
+					var ex_993 Level
+					if ex_924 && (func() string {
+						if v := bcExpr_atArr(ex_899.Facts.Ops, int64(0)); v != nil {
+							return *v
+						}
+						return ""
+					}() == ex_899.Node.HelpCommand) {
+						var ex_925 string = func() string {
+							if v := bcExpr_atArr(ex_899.Facts.Ops, int64(1)); v != nil {
+								return *v
+							}
+							return ""
+						}()
+						var ex_938 Invocation
+						if ex_925 == "" {
+							ex_938 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_899.Node.Help}
+						} else {
+							var ex_928 []ChildSpec = []ChildSpec{}
+							for _, ex_929 := range ex_899.Node.Children {
+								if ex_929.Name == ex_925 {
+									ex_928 = append(ex_928, ex_929)
+								}
+							}
+							var ex_937 Invocation
+							if func() ChildSpec {
+								if v := bcExpr_atArr(ex_928, int64(0)); v != nil {
+									return *v
+								}
+								return ChildSpec{Name: "", Path: ""}
+							}().Path != "" {
+								var ex_932 []ChildSpec = []ChildSpec{}
+								for _, ex_933 := range ex_899.Node.Children {
+									if ex_933.Name == ex_925 {
+										ex_932 = append(ex_932, ex_933)
+									}
+								}
+								var ex_934 string = func() ChildSpec {
+									if v := bcExpr_atArr(ex_932, int64(0)); v != nil {
+										return *v
+									}
+									return ChildSpec{Name: "", Path: ""}
+								}().Path
+								var ex_935 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
+								for _, ex_936 := range tree {
+									ex_935 = func() NodeSpec {
+										if ex_936.Path == ex_934 {
+											return ex_936
+										}
+										return ex_935
+									}()
+								}
+								ex_937 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_935.Help}
+							} else {
+								ex_937 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(1), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: ex_899.Node.Help, Stdout: ""}
+							}
+							ex_938 = ex_937
+						}
+						ex_993 = Level{Ancestors: ex_899.Ancestors, Done: ex_938, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_899.Node, Operands: []string{}, Path: ex_899.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_899.Values}
+					} else {
+						var ex_992 Level
+						if ex_899.Node.DefaultCommand != "" {
+							var ex_939 bool = false
+							for _, ex_940 := range ex_899.Facts.Rest {
+								ex_939 = ((((ex_899.Node.HelpShort != "") && (ex_940 == ex_899.Node.HelpShort)) || ((ex_899.Node.HelpLong != "") && (ex_940 == ex_899.Node.HelpLong))) || ex_939)
+							}
+							var ex_955 Level
+							if ex_939 {
+								ex_955 = Level{Ancestors: ex_899.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_899.Node.Help}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_899.Node, Operands: []string{}, Path: ex_899.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_899.Values}
+							} else {
+								var ex_943 []ChildSpec = []ChildSpec{}
+								for _, ex_944 := range ex_899.Node.Children {
+									if ex_944.Name == ex_899.Node.DefaultCommand {
+										ex_943 = append(ex_943, ex_944)
+									}
+								}
+								var ex_954 Level
+								if func() ChildSpec {
+									if v := bcExpr_atArr(ex_943, int64(0)); v != nil {
+										return *v
+									}
+									return ChildSpec{Name: "", Path: ""}
+								}().Path != "" {
+									var ex_947 []ChildSpec = []ChildSpec{}
+									for _, ex_948 := range ex_899.Node.Children {
+										if ex_948.Name == ex_899.Node.DefaultCommand {
+											ex_947 = append(ex_947, ex_948)
+										}
+									}
+									var ex_949 string = func() ChildSpec {
+										if v := bcExpr_atArr(ex_947, int64(0)); v != nil {
+											return *v
+										}
+										return ChildSpec{Name: "", Path: ""}
+									}().Path
+									var ex_950 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
+									for _, ex_951 := range tree {
+										ex_950 = func() NodeSpec {
+											if ex_951.Path == ex_949 {
+												return ex_951
+											}
+											return ex_950
+										}()
+									}
+									var ex_952 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
+									for _, ex_953 := range tree {
+										ex_952 = func() NodeSpec {
+											if ex_953.Path == ex_949 {
+												return ex_953
+											}
+											return ex_952
+										}()
+									}
+									ex_954 = Level{Ancestors: bcExpr_arrConcat(ex_899.Ancestors, []Frame{Frame{Node: ex_899.Node, Values: ex_899.Scan.Values}}), Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_950, Operands: ex_899.Facts.Ops, Path: ex_949, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: ex_899.Facts.Rest, Values: ex_952.Initial}
+								} else {
+									ex_954 = Level{Ancestors: ex_899.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(1), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: ex_899.Node.Help, Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_899.Node, Operands: []string{}, Path: ex_899.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_899.Values}
+								}
+								ex_955 = ex_954
+							}
+							ex_992 = ex_955
+						} else {
+							ex_956, err_957 := bcExpr_lenArr(ex_899.Node.Children)
+							if err_957 != nil {
+								return Invocation{}, err_957
+							}
+							var ex_960 bool = false
+							if ex_956 > int64(0) {
+								ex_958, err_959 := bcExpr_lenArr(ex_899.Facts.Args)
+								if err_959 != nil {
+									return Invocation{}, err_959
+								}
+								ex_960 = (ex_958 == int64(0))
+							}
+							var ex_991 Level
+							if ex_960 && (ex_899.Node.Action == "") {
+								ex_991 = Level{Ancestors: ex_899.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(1), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: ex_899.Node.Help, Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_899.Node, Operands: []string{}, Path: ex_899.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_899.Values}
+							} else {
+								var ex_961 bool = false
+								for _, ex_962 := range ex_899.Facts.Rest {
+									ex_961 = ((((ex_899.Node.HelpShort != "") && (ex_962 == ex_899.Node.HelpShort)) || ((ex_899.Node.HelpLong != "") && (ex_962 == ex_899.Node.HelpLong))) || ex_961)
+								}
+								var ex_990 Level
+								if ex_961 {
+									ex_990 = Level{Ancestors: ex_899.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_899.Node.Help}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_899.Node, Operands: []string{}, Path: ex_899.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_899.Values}
+								} else {
+									var ex_989 Invocation
+									if ex_899.Node.Action != "" {
+										ex_963, err_964 := bcExpr_lenArr(ex_899.Facts.Rest)
+										if err_964 != nil {
+											return Invocation{}, err_964
+										}
+										var ex_975 Invocation
+										if ex_963 > int64(0) {
+											ex_975 = Invocation{Args: []Argument{}, CommandId: ex_899.Node.CommandId, CommandName: ex_899.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_899.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_899.Facts.OptionMessage + "\n"), Stdout: ""}
+										} else {
+											var ex_974 Invocation
+											if ex_899.Facts.Message != "" {
+												ex_974 = Invocation{Args: []Argument{}, CommandId: ex_899.Node.CommandId, CommandName: ex_899.Node.Name, ErrorCode: ex_899.Facts.Code, ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_899.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_899.Facts.Message + "\n"), Stdout: ""}
+											} else {
+												var ex_973 Invocation
+												if ex_899.Facts.Choice != "" {
+													ex_973 = Invocation{Args: []Argument{}, CommandId: ex_899.Node.CommandId, CommandName: ex_899.Node.Name, ErrorCode: "commander.invalidArgument", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_899.Facts.Choice, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_899.Facts.Choice + "\n"), Stdout: ""}
+												} else {
+													var ex_972 Invocation
+													if ex_899.Node.Action == "extract" {
+														ex_972 = Invocation{Args: ex_899.Facts.Processed, CommandId: ex_899.Node.CommandId, CommandName: ex_899.Node.Name, ErrorCode: "", ExitCode: int64(0), Globals: ex_899.Facts.Globals, Kind: "extract", Message: "", Opts: ex_899.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
+													} else {
+														var ex_967 bool = false
+														if ex_899.Node.Introspect {
+															var ex_965 bool = false
+															for _, ex_966 := range ex_899.Facts.Globals {
+																ex_965 = (((ex_966.Key == "introspect") && func() bool {
+																	if ex_966.Kind == "bool" {
+																		return ex_966.Bool
+																	}
+																	return func() bool {
+																		if ex_966.Kind == "string" {
+																			return (ex_966.Text != "")
+																		}
+																		return true
+																	}()
+																}()) || ex_965)
+															}
+															ex_967 = ex_965
+														}
+														var ex_971 Invocation
+														if ex_967 {
+															ex_971 = Invocation{Args: ex_899.Facts.Processed, CommandId: ex_899.Node.CommandId, CommandName: ex_899.Node.Name, ErrorCode: "", ExitCode: int64(0), Globals: ex_899.Facts.Globals, Kind: "introspect", Message: "", Opts: ex_899.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
+														} else {
+															var ex_970 bool = false
+															if ex_899.Node.Llm {
+																var ex_968 bool = false
+																for _, ex_969 := range ex_899.Scan.Values {
+																	ex_968 = (((ex_969.Key == "showPrompt") && func() bool {
+																		if ex_969.Kind == "bool" {
+																			return ex_969.Bool
+																		}
+																		return func() bool {
+																			if ex_969.Kind == "string" {
+																				return (ex_969.Text != "")
+																			}
+																			return true
+																		}()
+																	}()) || ex_968)
+																}
+																ex_970 = ex_968
+															}
+															ex_971 = Invocation{Args: ex_899.Facts.Processed, CommandId: ex_899.Node.CommandId, CommandName: ex_899.Node.Name, ErrorCode: "", ExitCode: int64(0), Globals: ex_899.Facts.Globals, Kind: "run", Message: "", Opts: ex_899.Scan.Values, ShowPrompt: ex_970, Stderr: "", Stdout: ""}
+														}
+														ex_972 = ex_971
+													}
+													ex_973 = ex_972
+												}
+												ex_974 = ex_973
+											}
+											ex_975 = ex_974
+										}
+										ex_989 = ex_975
+									} else {
+										ex_976, err_977 := bcExpr_lenArr(ex_899.Facts.Ops)
+										if err_977 != nil {
+											return Invocation{}, err_977
+										}
+										var ex_988 Invocation
+										if ex_976 > int64(0) {
+											ex_978, err_979 := bcExpr_lenArr(ex_899.Node.Children)
+											if err_979 != nil {
+												return Invocation{}, err_979
+											}
+											var ex_982 Invocation
+											if ex_978 > int64(0) {
+												ex_982 = Invocation{Args: []Argument{}, CommandId: ex_899.Node.CommandId, CommandName: ex_899.Node.Name, ErrorCode: "commander.unknownCommand", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_899.Facts.CommandMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_899.Facts.CommandMessage + "\n"), Stdout: ""}
+											} else {
+												ex_980, err_981 := bcExpr_lenArr(ex_899.Facts.Rest)
+												if err_981 != nil {
+													return Invocation{}, err_981
+												}
+												ex_982 = func() Invocation {
+													if ex_980 > int64(0) {
+														return Invocation{Args: []Argument{}, CommandId: ex_899.Node.CommandId, CommandName: ex_899.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_899.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_899.Facts.OptionMessage + "\n"), Stdout: ""}
+													}
+													return func() Invocation {
+														if ex_899.Facts.Message != "" {
+															return Invocation{Args: []Argument{}, CommandId: ex_899.Node.CommandId, CommandName: ex_899.Node.Name, ErrorCode: ex_899.Facts.Code, ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_899.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_899.Facts.Message + "\n"), Stdout: ""}
+														}
+														return Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "none", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}
+													}()
+												}()
+											}
+											ex_988 = ex_982
+										} else {
+											ex_983, err_984 := bcExpr_lenArr(ex_899.Facts.Rest)
+											if err_984 != nil {
+												return Invocation{}, err_984
+											}
+											var ex_987 Invocation
+											if ex_983 > int64(0) {
+												ex_987 = Invocation{Args: []Argument{}, CommandId: ex_899.Node.CommandId, CommandName: ex_899.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_899.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_899.Facts.OptionMessage + "\n"), Stdout: ""}
+											} else {
+												ex_985, err_986 := bcExpr_lenArr(ex_899.Node.Children)
+												if err_986 != nil {
+													return Invocation{}, err_986
+												}
+												ex_987 = func() Invocation {
+													if ex_985 > int64(0) {
+														return Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(1), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: ex_899.Node.Help, Stdout: ""}
+													}
+													return func() Invocation {
+														if ex_899.Facts.Message != "" {
+															return Invocation{Args: []Argument{}, CommandId: ex_899.Node.CommandId, CommandName: ex_899.Node.Name, ErrorCode: ex_899.Facts.Code, ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_899.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_899.Facts.Message + "\n"), Stdout: ""}
+														}
+														return Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "none", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}
+													}()
+												}()
+											}
+											ex_988 = ex_987
+										}
+										ex_989 = ex_988
+									}
+									ex_990 = Level{Ancestors: ex_899.Ancestors, Done: ex_989, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_899.Node, Operands: []string{}, Path: ex_899.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_899.Values}
+								}
+								ex_991 = ex_990
+							}
+							ex_992 = ex_991
+						}
+						ex_993 = ex_992
+					}
+					ex_994 = ex_993
+				}
+				ex_995 = ex_994
+			}
+			ex_996 = ex_995
+		}
+		ex_166 = ex_996
+	}
+	t_n0 = ex_166
 	produced_n0 = true
 	return t_n0.Done, nil
 }

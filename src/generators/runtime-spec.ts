@@ -136,9 +136,9 @@ function height(node: TreeNode): number {
   return node.commands.reduce((h, sub) => Math.max(h, 1 + height(sub)), 0);
 }
 
-/** The nodes and the steps of the parse (three for each of the `height + 1` levels a command can be reached at). */
+/** The nodes and the steps of the parse (one for each of the `height + 1` levels a command can be reached at). */
 function treeInput(tree: TreeNode): { nodes: NodeSpec[]; levels: number[] } {
-  return { nodes: nodeSpecs(tree, ""), levels: Array.from({ length: 3 * (height(tree) + 1) }, () => 0) };
+  return { nodes: nodeSpecs(tree, ""), levels: Array.from({ length: height(tree) + 1 }, () => 0) };
 }
 
 /** The contract's commands, one per id (a later command of the same id replaces an earlier one, as in TypeScript). */
