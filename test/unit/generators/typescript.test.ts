@@ -438,6 +438,52 @@ components:
     expect(output["types.ts"]).toContain("export type Combined = A & B;");
   });
 
+  it("generates a Record of the additionalProperties schema, and unknown values without one", async () => {
+    const doc = await parseContractString(`
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 0.1.0
+command_sets:
+  foo:
+    commands:
+      run:
+        summary: Run.
+        exits:
+          '0':
+            description: OK.
+components:
+  schemas:
+    Holder:
+      type: object
+      required: [typed, nested, free, open]
+      properties:
+        typed:
+          type: object
+          additionalProperties:
+            type: string
+        nested:
+          type: object
+          additionalProperties:
+            type: object
+            required: [n]
+            properties:
+              n:
+                type: integer
+        free:
+          type: object
+        open:
+          type: object
+          additionalProperties: true
+`);
+    const output = generateTypeScript(normalizeContract(doc));
+
+    expect(output["types.ts"]).toContain("typed: Record<string, string>;");
+    expect(output["types.ts"]).toContain("nested: Record<string, { n: number }>;");
+    expect(output["types.ts"]).toContain("free: Record<string, unknown>;");
+    expect(output["types.ts"]).toContain("open: Record<string, unknown>;");
+  });
+
   it("generates intersection type for inline allOf in jsonSchemaToTs", async () => {
     const doc = await parseContractString(`
 cli_contracts: 0.1.0
