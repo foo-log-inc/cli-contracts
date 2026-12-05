@@ -30,6 +30,8 @@ type Option struct {
 	Variadic bool
 	// Version is the program's `-V, --version`.
 	Version bool
+	// Choices are the values the contract allows the option (its schema's enum); one outside them is an invalid argument. Nil when it has none.
+	Choices []string
 }
 
 // InitialValue is an option value before parsing (a default).

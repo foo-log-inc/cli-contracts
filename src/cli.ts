@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 
 import { VERSION } from "./index.js";
-import { createProgram } from "./generated/program.js";
+import { createProgram, DECLARED_EXITS } from "./generated/program.js";
 import type { CommandHandlers } from "./generated/program.js";
+import { bind } from "./bc/cli-program.js";
 import { loadConfig, getContractFiles } from "./config.js";
 import { runInit, FileExistsError } from "./commands/init.js";
 import { runValidate } from "./commands/validate.js";
@@ -22,23 +23,87 @@ import { runCheckReference } from "./commands/check-reference.js";
 import { runBundle } from "./commands/bundle.js";
 import { resolvedDsl } from "./generated/dsl/index.js";
 import { EXIT_RUNTIME_MISSING, EXIT_ADAPTER_ERROR } from "./auditor/auditor.js";
-import { formatOutput, resolveFormat, type OutputFormat } from "./output.js";
+import { formatOutput, type OutputFormat } from "./output.js";
 
-function getFormat(parentOpts: Record<string, unknown>): OutputFormat {
-  return resolveFormat(parentOpts.format);
+// What a command ends with, and where it is written, is decided by the
+// CliProgram.resolveExit behavior (src/behaviors/cli-program.ts), from the exits
+// the contract declares for the command and the global --format option. This
+// file runs the command, and writes what the behavior returns.
+
+const behaviors = bind({});
+
+interface Outcome {
+  exitCode: number;
+  /** Set when the command failed. */
+  error?: { code: string; message: string };
 }
 
-function writeOut(data: unknown, format: OutputFormat): void {
-  process.stdout.write(formatOutput(data, format));
+interface Resolved {
+  stream: "stdout" | "stderr" | "none";
+  format: OutputFormat;
+  exitCode: number;
 }
 
-function writeError(code: string, message: string): void {
-  process.stderr.write(JSON.stringify({ code, message }, null, 2) + "\n");
+function resolveExit(commandId: string, parentOpts: Record<string, unknown>, outcome: Outcome): Resolved {
+  const resolved = behaviors["resolveExit"]!({
+    exits: DECLARED_EXITS[commandId],
+    formatOption: typeof parentOpts.format === "string" ? parentOpts.format : "",
+    outcome: { exitCode: outcome.exitCode, errorCode: outcome.error?.code ?? "", message: outcome.error?.message ?? "" },
+  } as never) as { stream: Resolved["stream"]; format: OutputFormat; exitCode: number | bigint };
+  return { stream: resolved.stream, format: resolved.format, exitCode: Number(resolved.exitCode) };
+}
+
+/** The format a command writes its result in. */
+function getFormat(commandId: string, parentOpts: Record<string, unknown>): OutputFormat {
+  return resolveExit(commandId, parentOpts, { exitCode: 0 }).format;
+}
+
+/**
+ * Ends a command: writes what it produced (`produced`, in the format the
+ * behavior chose) or its error, where the behavior says, and sets the exit code.
+ */
+function finish(
+  commandId: string,
+  parentOpts: Record<string, unknown>,
+  outcome: Outcome,
+  produced?: (format: OutputFormat) => string,
+): void {
+  const resolved = resolveExit(commandId, parentOpts, outcome);
+  const text = outcome.error
+    ? JSON.stringify(outcome.error, null, 2) + "\n"
+    : produced === undefined
+      ? ""
+      : produced(resolved.format);
+  if (resolved.stream === "stdout") process.stdout.write(text);
+  if (resolved.stream === "stderr") process.stderr.write(text);
+  process.exitCode = resolved.exitCode;
+}
+
+/** A command that failed with an error the contract declares an exit for. */
+function fail(commandId: string, parentOpts: Record<string, unknown>, exitCode: number, code: string, message: string): void {
+  finish(commandId, parentOpts, { exitCode, error: { code, message } });
+}
+
+/** A command that failed unexpectedly. */
+function unexpected(commandId: string, parentOpts: Record<string, unknown>, err: unknown): void {
+  fail(commandId, parentOpts, 1, "UNEXPECTED", (err as Error).message);
+}
+
+/** A command that runs an LLM adapter failed: the adapter is missing, the adapter failed, or the failure is unexpected. */
+function adapterFailure(commandId: string, parentOpts: Record<string, unknown>, err: unknown): void {
+  const exitCode = (err as { exitCode?: number }).exitCode;
+  if (exitCode === EXIT_RUNTIME_MISSING) return fail(commandId, parentOpts, 11, "RUNTIME_MISSING", (err as Error).message);
+  if (exitCode === EXIT_ADAPTER_ERROR) return fail(commandId, parentOpts, 12, "ADAPTER_ERROR", (err as Error).message);
+  unexpected(commandId, parentOpts, err);
+}
+
+/** The report of a command that runs an LLM adapter, in the format asked for with --report-format. */
+function report(result: unknown, reportFormat: string | undefined): string {
+  return reportFormat === "text" && typeof result === "string" ? result : JSON.stringify(result, null, 2) + "\n";
 }
 
 const handlers: CommandHandlers = {
   async init(options, parentOpts) {
-    const fmt = getFormat(parentOpts);
     try {
       const result = await runInit({
         name: options.name,
@@ -46,21 +111,17 @@ const handlers: CommandHandlers = {
         output: options.output,
         withConfig: options.withConfig,
       });
-      writeOut(result, fmt);
-      process.exitCode = 0;
+      finish("init", parentOpts, { exitCode: 0 }, (fmt) => formatOutput(result, fmt));
     } catch (err) {
       if (err instanceof FileExistsError) {
-        writeError("FILE_EXISTS", err.message);
-        process.exitCode = 4;
+        fail("init", parentOpts, 4, "FILE_EXISTS", err.message);
         return;
       }
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      unexpected("init", parentOpts, err);
     }
   },
 
   async versionSync(options, parentOpts) {
-    const fmt = getFormat(parentOpts);
     try {
       const configResult = await loadConfig(
         parentOpts.config as string | undefined,
@@ -73,16 +134,13 @@ const handlers: CommandHandlers = {
         check: options.check,
         packageFile: options.packageFile,
       });
-      writeOut(result, fmt);
-      process.exitCode = result.checked && !result.inSync ? 9 : 0;
+      finish("version-sync", parentOpts, { exitCode: result.checked && !result.inSync ? 9 : 0 }, (fmt) => formatOutput(result, fmt));
     } catch (err) {
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      unexpected("version-sync", parentOpts, err);
     }
   },
 
   async validate(options, parentOpts) {
-    const fmt = getFormat(parentOpts);
     try {
       const configResult = await loadConfig(
         parentOpts.config as string | undefined,
@@ -95,11 +153,9 @@ const handlers: CommandHandlers = {
         strict: options.strict,
         resolveRefs: options.resolveRefs,
       });
-      writeOut(result, fmt);
-      process.exitCode = result.valid ? 0 : 9;
+      finish("validate", parentOpts, { exitCode: result.valid ? 0 : 9 }, (fmt) => formatOutput(result, fmt));
     } catch (err) {
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      unexpected("validate", parentOpts, err);
     }
   },
 
@@ -113,23 +169,19 @@ const handlers: CommandHandlers = {
         ? [fileOpt]
         : getContractFiles(configResult?.config);
       if (files.length === 0) {
-        writeError("INVALID_ARGS", "No contract file specified");
-        process.exitCode = 2;
+        fail("resolve", parentOpts, 2, "INVALID_ARGS", "No contract file specified");
         return;
       }
       const result = await runResolve(files[0], {
-        format: getFormat(parentOpts),
+        format: getFormat("resolve", parentOpts),
       });
-      process.stdout.write(result.output);
-      process.exitCode = 0;
+      finish("resolve", parentOpts, { exitCode: 0 }, () => result.output);
     } catch (err) {
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      unexpected("resolve", parentOpts, err);
     }
   },
 
   async generate(generators, options, parentOpts) {
-    const fmt = getFormat(parentOpts);
     try {
       const configResult = await loadConfig(
         parentOpts.config as string | undefined,
@@ -147,22 +199,18 @@ const handlers: CommandHandlers = {
       });
 
       if ("validationFailed" in result) {
-        writeOut(result.result, fmt);
-        process.exitCode = 3;
+        finish("generate", parentOpts, { exitCode: 3 }, (fmt) => formatOutput(result.result, fmt));
         return;
       }
 
-      writeOut(result, fmt);
       const hasFailed = result.generators.some((g) => g.status === "failed");
-      process.exitCode = hasFailed ? 5 : 0;
+      finish("generate", parentOpts, { exitCode: hasFailed ? 5 : 0 }, (fmt) => formatOutput(result, fmt));
     } catch (err) {
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      unexpected("generate", parentOpts, err);
     }
   },
 
   async docs(options, parentOpts) {
-    const fmt = getFormat(parentOpts);
     try {
       const configResult = await loadConfig(
         parentOpts.config as string | undefined,
@@ -174,21 +222,17 @@ const handlers: CommandHandlers = {
       const result = await runDocs(files, { output: options.output });
 
       if ("validationFailed" in result) {
-        writeOut(result.result, fmt);
-        process.exitCode = 3;
+        finish("docs", parentOpts, { exitCode: 3 }, (fmt) => formatOutput(result.result, fmt));
         return;
       }
 
-      writeOut(result, fmt);
-      process.exitCode = 0;
+      finish("docs", parentOpts, { exitCode: 0 }, (fmt) => formatOutput(result, fmt));
     } catch (err) {
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      unexpected("docs", parentOpts, err);
     }
   },
 
   async test(options, parentOpts) {
-    const fmt = getFormat(parentOpts);
     try {
       const configResult = await loadConfig(
         parentOpts.config as string | undefined,
@@ -205,30 +249,24 @@ const handlers: CommandHandlers = {
         executionProfiles: config?.execution_profiles,
       });
 
-      writeOut(result, fmt);
-      process.exitCode = result.failed > 0 ? 6 : 0;
+      finish("test", parentOpts, { exitCode: result.failed > 0 ? 6 : 0 }, (fmt) => formatOutput(result, fmt));
     } catch (err) {
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      unexpected("test", parentOpts, err);
     }
   },
 
   async diff(old, newArg, options, parentOpts) {
-    const fmt = getFormat(parentOpts);
     try {
       if (!old || !newArg) {
-        writeError("INVALID_ARGS", "Both old and new contract files are required");
-        process.exitCode = 2;
+        fail("diff", parentOpts, 2, "INVALID_ARGS", "Both old and new contract files are required");
         return;
       }
       const result = await runDiff(old, newArg, {
         breakingOnly: options.breakingOnly,
       });
-      writeOut(result, fmt);
-      process.exitCode = result.has_breaking_changes ? 7 : 0;
+      finish("diff", parentOpts, { exitCode: result.has_breaking_changes ? 7 : 0 }, (fmt) => formatOutput(result, fmt));
     } catch (err) {
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      unexpected("diff", parentOpts, err);
     }
   },
 
@@ -247,27 +285,9 @@ const handlers: CommandHandlers = {
       if (typeof ret === "string") return ret;
 
       const { result, exitCode } = ret;
-
-      if (options.reportFormat === "text") {
-        process.stdout.write(typeof result === "string" ? result : JSON.stringify(result, null, 2) + "\n");
-      } else {
-        process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-      }
-      process.exitCode = exitCode;
+      finish("propose-agent-policy", parentOpts, { exitCode }, () => report(result, options.reportFormat));
     } catch (err) {
-      const exitCode = (err as { exitCode?: number }).exitCode;
-      if (exitCode === EXIT_RUNTIME_MISSING) {
-        writeError("RUNTIME_MISSING", (err as Error).message);
-        process.exitCode = 11;
-        return;
-      }
-      if (exitCode === EXIT_ADAPTER_ERROR) {
-        writeError("ADAPTER_ERROR", (err as Error).message);
-        process.exitCode = 12;
-        return;
-      }
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      adapterFailure("propose-agent-policy", parentOpts, err);
     }
   },
 
@@ -286,34 +306,16 @@ const handlers: CommandHandlers = {
       if (typeof ret === "string") return ret;
 
       const { result, exitCode } = ret;
-
-      if (options.reportFormat === "text") {
-        process.stdout.write(typeof result === "string" ? result : JSON.stringify(result, null, 2) + "\n");
-      } else {
-        process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-      }
-      process.exitCode = exitCode;
+      finish("audit", parentOpts, { exitCode }, () => report(result, options.reportFormat));
     } catch (err) {
-      const exitCode = (err as { exitCode?: number }).exitCode;
-      if (exitCode === EXIT_RUNTIME_MISSING) {
-        writeError("RUNTIME_MISSING", (err as Error).message);
-        process.exitCode = 11;
-        return;
-      }
-      if (exitCode === EXIT_ADAPTER_ERROR) {
-        writeError("ADAPTER_ERROR", (err as Error).message);
-        process.exitCode = 12;
-        return;
-      }
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      adapterFailure("audit", parentOpts, err);
     }
   },
 
-  async proposeTests(contract, options, _parentOpts) {
+  async proposeTests(contract, options, parentOpts) {
     try {
       const configResult = await loadConfig(
-        _parentOpts.config as string | undefined,
+        parentOpts.config as string | undefined,
       );
       const files = contract
         ? [contract]
@@ -325,64 +327,28 @@ const handlers: CommandHandlers = {
       if (typeof ret === "string") return ret;
 
       const { result, exitCode } = ret;
-
-      if (options.reportFormat === "text") {
-        process.stdout.write(typeof result === "string" ? result : JSON.stringify(result, null, 2) + "\n");
-      } else {
-        process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-      }
-      process.exitCode = exitCode;
+      finish("propose-tests", parentOpts, { exitCode }, () => report(result, options.reportFormat));
     } catch (err) {
-      const exitCode = (err as { exitCode?: number }).exitCode;
-      if (exitCode === EXIT_RUNTIME_MISSING) {
-        writeError("RUNTIME_MISSING", (err as Error).message);
-        process.exitCode = 11;
-        return;
-      }
-      if (exitCode === EXIT_ADAPTER_ERROR) {
-        writeError("ADAPTER_ERROR", (err as Error).message);
-        process.exitCode = 12;
-        return;
-      }
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      adapterFailure("propose-tests", parentOpts, err);
     }
   },
 
-  async explainDiff(old, newArg, options, _parentOpts) {
+  async explainDiff(old, newArg, options, parentOpts) {
     try {
       const ret = await runExplainDiff(old, newArg, options);
       if (typeof ret === "string") return ret;
 
       const { result, exitCode } = ret;
-
-      if (options.reportFormat === "text") {
-        process.stdout.write(typeof result === "string" ? result : JSON.stringify(result, null, 2) + "\n");
-      } else {
-        process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-      }
-      process.exitCode = exitCode;
+      finish("explain-diff", parentOpts, { exitCode }, () => report(result, options.reportFormat));
     } catch (err) {
-      const exitCode = (err as { exitCode?: number }).exitCode;
-      if (exitCode === EXIT_RUNTIME_MISSING) {
-        writeError("RUNTIME_MISSING", (err as Error).message);
-        process.exitCode = 11;
-        return;
-      }
-      if (exitCode === EXIT_ADAPTER_ERROR) {
-        writeError("ADAPTER_ERROR", (err as Error).message);
-        process.exitCode = 12;
-        return;
-      }
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      adapterFailure("explain-diff", parentOpts, err);
     }
   },
 
-  async checkReference(contract, options, _parentOpts) {
+  async checkReference(contract, options, parentOpts) {
     try {
       const configResult = await loadConfig(
-        _parentOpts.config as string | undefined,
+        parentOpts.config as string | undefined,
       );
       const files = contract
         ? [contract]
@@ -397,102 +363,45 @@ const handlers: CommandHandlers = {
       if (typeof ret === "string") return ret;
 
       const { result, exitCode } = ret;
-
-      if (options.reportFormat === "text") {
-        process.stdout.write(typeof result === "string" ? result : JSON.stringify(result, null, 2) + "\n");
-      } else {
-        process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-      }
-      process.exitCode = exitCode;
+      finish("check-reference", parentOpts, { exitCode }, () => report(result, options.reportFormat));
     } catch (err) {
-      const exitCode = (err as { exitCode?: number }).exitCode;
-      if (exitCode === EXIT_RUNTIME_MISSING) {
-        writeError("RUNTIME_MISSING", (err as Error).message);
-        process.exitCode = 11;
-        return;
-      }
-      if (exitCode === EXIT_ADAPTER_ERROR) {
-        writeError("ADAPTER_ERROR", (err as Error).message);
-        process.exitCode = 12;
-        return;
-      }
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      adapterFailure("check-reference", parentOpts, err);
     }
   },
 
-  async suggest(options, _parentOpts) {
+  async suggest(options, parentOpts) {
     try {
       const ret = await runSuggest(options);
       if (typeof ret === "string") return ret;
 
       const { result, exitCode } = ret;
-
-      if (options.reportFormat === "text") {
-        process.stdout.write(typeof result === "string" ? result : JSON.stringify(result, null, 2) + "\n");
-      } else if (options.reportFormat === "yaml") {
-        const yaml = await import("yaml");
-        process.stdout.write(yaml.stringify(result) + "\n");
-      } else {
-        process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-      }
-      process.exitCode = exitCode;
+      const yaml = options.reportFormat === "yaml" ? await import("yaml") : undefined;
+      finish("suggest", parentOpts, { exitCode }, () =>
+        yaml ? yaml.stringify(result) + "\n" : report(result, options.reportFormat),
+      );
     } catch (err) {
-      const exitCode = (err as { exitCode?: number }).exitCode;
-      if (exitCode === EXIT_RUNTIME_MISSING) {
-        writeError("RUNTIME_MISSING", (err as Error).message);
-        process.exitCode = 11;
-        return;
-      }
-      if (exitCode === EXIT_ADAPTER_ERROR) {
-        writeError("ADAPTER_ERROR", (err as Error).message);
-        process.exitCode = 12;
-        return;
-      }
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      adapterFailure("suggest", parentOpts, err);
     }
   },
 
-  async bundle(options, _parentOpts) {
+  async bundle(options, parentOpts) {
     try {
       const ret = await runBundle(options);
       if (typeof ret === "string") return ret;
 
       const { result, exitCode } = ret;
-
-      if (options.reportFormat === "text") {
-        process.stdout.write(typeof result === "string" ? result : JSON.stringify(result, null, 2) + "\n");
-      } else {
-        process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-      }
-      process.exitCode = exitCode;
+      finish("bundle", parentOpts, { exitCode }, () => report(result, options.reportFormat));
     } catch (err) {
-      const exitCode = (err as { exitCode?: number }).exitCode;
-      if (exitCode === EXIT_RUNTIME_MISSING) {
-        writeError("RUNTIME_MISSING", (err as Error).message);
-        process.exitCode = 11;
-        return;
-      }
-      if (exitCode === EXIT_ADAPTER_ERROR) {
-        writeError("ADAPTER_ERROR", (err as Error).message);
-        process.exitCode = 12;
-        return;
-      }
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      adapterFailure("bundle", parentOpts, err);
     }
   },
 
   async agents(_options, parentOpts) {
     const YAML = await import("yaml");
-    const format = getFormat(parentOpts);
     try {
-      if (format === "json") {
-        process.stdout.write(JSON.stringify(resolvedDsl, null, 2) + "\n");
-      } else {
-        process.stdout.write(YAML.stringify(resolvedDsl, { lineWidth: 120 }) + "\n");
-      }
+      finish("agents", parentOpts, { exitCode: 0 }, (format) =>
+        format === "json" ? JSON.stringify(resolvedDsl, null, 2) + "\n" : YAML.stringify(resolvedDsl, { lineWidth: 120 }) + "\n",
+      );
     } catch (err) {
       process.stderr.write(`Failed to output DSL: ${(err as Error).message}\n`);
       process.exitCode = 1;
@@ -500,11 +409,9 @@ const handlers: CommandHandlers = {
   },
 
   async extract(commands, options, parentOpts) {
-    const fmt = getFormat(parentOpts);
     try {
       if (commands.length === 0 && !options.all) {
-        writeError("INVALID_ARGS", "Specify command IDs or use --all");
-        process.exitCode = 2;
+        fail("extract", parentOpts, 2, "INVALID_ARGS", "Specify command IDs or use --all");
         return;
       }
       const configResult = await loadConfig(
@@ -518,14 +425,12 @@ const handlers: CommandHandlers = {
       const cmdIds = allFlag ? [] : commands;
 
       const result = await runExtract(files, cmdIds, {
-        format: fmt,
+        format: getFormat("extract", parentOpts),
         includeMeta: options.includeMeta,
       });
-      process.stdout.write(result.output);
-      process.exitCode = 0;
+      finish("extract", parentOpts, { exitCode: 0 }, () => result.output);
     } catch (err) {
-      writeError("UNEXPECTED", (err as Error).message);
-      process.exitCode = 1;
+      unexpected("extract", parentOpts, err);
     }
   },
 };
@@ -533,7 +438,7 @@ const handlers: CommandHandlers = {
 const program = createProgram(handlers, VERSION, {
   onUsageError(error, command) {
     if (command.exitCodes.includes(2)) {
-      writeError("INVALID_ARGS", error.message);
+      process.stderr.write(JSON.stringify({ code: "INVALID_ARGS", message: error.message }, null, 2) + "\n");
       return 2;
     }
     // No exit declared for it: the program's own message and exit.

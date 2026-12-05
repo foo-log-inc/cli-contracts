@@ -17,6 +17,7 @@ final class Option
      * @param string $kind FLAG sets true, NEGATE sets false, TAKES_VALUE takes the next argument
      * @param bool $variadic collects every value given into a list
      * @param bool $version the program's -V, --version
+     * @param list<string>|null $choices the values the contract allows the option (its schema's enum); one outside them is an invalid argument
      */
     public function __construct(
         public readonly string $flags,
@@ -27,6 +28,7 @@ final class Option
         public readonly ?string $long = null,
         public readonly bool $variadic = false,
         public readonly bool $version = false,
+        public readonly ?array $choices = null,
     ) {
     }
 }

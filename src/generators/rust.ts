@@ -3,6 +3,8 @@ import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec, type SpecCommand } 
 import type { TreeNode, TreeOption } from "./commander-tree.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";
 import { buildTypeModel, type Decl, type Field, type TypeExpr, type TypeModel } from "./type-model.js";
+import type { ExtractSpec } from "../bc/cli-program.js";
+import type { PolicyDefinition } from "../program-runtime.js";
 
 // The Rust program of a contract: the command tree, handler trait and
 // dispatch for the runtime crate cli_contracts_runtime, which parses an
@@ -77,6 +79,121 @@ export function rustValue(v: unknown): string {
   return `rt::obj(vec![${entries.map(([k, value]) => `(${rustString(k)}, ${rustValue(value)})`).join(", ")}])`;
 }
 
+// The Rust literals of the typed values the CliProgram behaviors take
+// (src/behaviors/cli-program.ts), in the types `bc generate` emits into the
+// runtime crate's cli_program module. A field left out is the type's default
+// (an empty list, an absent value).
+
+const CLI_PROGRAM = "rt::cli_program";
+
+const rsString = (s: string): string => `${rustString(s)}.to_string()`;
+const rsStrings = (items: string[]): string => `vec![${items.map(rsString).join(", ")}]`;
+/** An optional string, bool or list field: written only when it has a value. */
+const rsSome = (v: string | boolean | string[] | null): string | null =>
+  v === null ? null : `Some(${typeof v === "string" ? rsString(v) : Array.isArray(v) ? rsStrings(v) : String(v)})`;
+
+/** A struct literal; an entry whose expression is null is left to the default. */
+function rsStruct(type: string, entries: Array<[string, string | null]>): string {
+  const given = entries.filter((e): e is [string, string] => e[1] !== null);
+  const rest = given.length < entries.length ? ", ..Default::default()" : "";
+  return `${CLI_PROGRAM}::${type} { ${given.map(([k, v]) => `${k}: ${v}`).join(", ")}${rest} }`;
+}
+
+const rsVec = (items: string[]): string => `vec![${items.join(", ")}]`;
+
+function rsRead(r: PolicyDefinition["effects"]["reads"][number]): string {
+  return rsStruct("ReadEffect", [
+    ["description", rsSome(r.description)],
+    ["kind", rsString(r.kind)],
+    ["option", rsSome(r.option)],
+    ["path", rsSome(r.path)],
+    ["source", rsString(r.source)],
+    ["target", rsSome(r.target)],
+  ]);
+}
+
+function rsWrite(w: PolicyDefinition["effects"]["writes"][number]): string {
+  return rsStruct("WriteEffect", [
+    ["description", rsSome(w.description)],
+    ["destructive", rsSome(w.destructive)],
+    ["idempotencyKey", rsSome(w.idempotencyKey)],
+    ["idempotent", rsSome(w.idempotent)],
+    ["idempotentNote", rsSome(w.idempotentNote)],
+    ["kind", rsString(w.kind)],
+    ["mode", rsSome(w.mode)],
+    ["option", rsSome(w.option)],
+    ["overwrite", rsSome(w.overwrite)],
+    ["path", rsSome(w.path)],
+    ["source", rsString(w.source)],
+    ["target", rsSome(w.target)],
+  ]);
+}
+
+function rsNetwork(n: PolicyDefinition["effects"]["networkEffects"][number]): string {
+  return rsStruct("NetworkEffect", [
+    ["description", rsSome(n.description)],
+    ["domains", rsSome(n.domains)],
+    ["idempotencyKey", rsSome(n.idempotencyKey)],
+    ["idempotent", rsSome(n.idempotent)],
+    ["idempotentNote", rsSome(n.idempotentNote)],
+    ["source", rsString(n.source)],
+  ]);
+}
+
+function rsEffects(e: PolicyDefinition["effects"]): string {
+  return rsStruct("EffectsDef", [
+    ["confirmation", String(e.confirmation)],
+    ["executionMode", rsString(e.executionMode)],
+    ["network", String(e.network)],
+    ["networkEffects", rsVec(e.networkEffects.map(rsNetwork))],
+    ["reads", rsVec(e.reads.map(rsRead))],
+    ["riskLevel", rsString(e.riskLevel)],
+    ["riskRank", String(e.riskRank)],
+    ["writes", rsVec(e.writes.map(rsWrite))],
+  ]);
+}
+
+function rsOptionDef(o: PolicyDefinition["options"][number]): string {
+  return rsStruct("OptionDef", [
+    ["effects", rsEffects(o.effects)],
+    ["fileReads", rsVec(o.fileReads.map(rsRead))],
+    ["fileWrites", rsVec(o.fileWrites.map(rsWrite))],
+    ["isBoolean", String(o.isBoolean)],
+    ["key", rsString(o.key)],
+    ["name", rsString(o.name)],
+    ["repeatable", String(o.repeatable)],
+  ]);
+}
+
+function rsPolicyDef(def: PolicyDefinition): string {
+  return rsStruct("PolicyDef", [
+    ["effects", rsEffects(def.effects)],
+    ["options", rsVec(def.options.map(rsOptionDef))],
+    ["secrets", rsStrings(def.secrets)],
+  ]);
+}
+
+function rsExtractSpec(x: ExtractSpec): string {
+  const sets = x.sets.map((set) =>
+    rsStruct("ExtractSet", [
+      ["after", rsStrings(set.after)],
+      ["before", rsStrings(set.before)],
+      ["commands", rsVec(set.commands.map((c) => rsStruct("ExtractCommand", [["id", rsString(c.id)], ["text", rsString(c.text)]])))],
+      ["id", rsString(set.id)],
+      ["key", rsString(set.key)],
+    ]),
+  );
+  return rsStruct("ExtractSpec", [
+    ["filterHead", rsString(x.filterHead)],
+    ["filterTail", rsString(x.filterTail)],
+    ["jsonWithMeta", rsString(x.jsonWithMeta)],
+    ["jsonWithoutMeta", rsString(x.jsonWithoutMeta)],
+    ["sets", rsVec(sets)],
+    ["yamlWithMeta", rsString(x.yamlWithMeta)],
+    ["yamlWithoutMeta", rsString(x.yamlWithoutMeta)],
+  ]);
+}
+
 function rustStrings(items: string[]): string {
   return `vec![${items.map(rustString).join(", ")}]`;
 }
@@ -126,6 +243,7 @@ function renderOption(opt: TreeOption): string {
   fields.push(`kind: rt::OptionKind::${opt.kind === "flag" ? "Flag" : opt.kind === "negate" ? "Negate" : "TakesValue"}`);
   if (opt.variadic) fields.push("variadic: true");
   if (opt.version) fields.push("version: true");
+  if (opt.choices) fields.push(`choices: Some(${rustStrings(opt.choices)})`);
   return `rt::CliOption { ${fields.join(", ")}, ..Default::default() }`;
 }
 
@@ -242,23 +360,10 @@ function generateProgram(spec: RuntimeSpec): string {
   lines.push("}", "");
 
   if (spec.extract) {
-    const x = spec.extract;
     lines.push("#[rustfmt::skip]");
-    lines.push("fn extract_spec() -> rt::ExtractSpec {");
-    lines.push("    rt::ExtractSpec {");
-    lines.push(`        yaml_with_meta: ${rustString(x.yamlWithMeta)},`);
-    lines.push(`        yaml_without_meta: ${rustString(x.yamlWithoutMeta)},`);
-    lines.push(`        json_with_meta: ${rustString(x.jsonWithMeta)},`);
-    lines.push(`        json_without_meta: ${rustString(x.jsonWithoutMeta)},`);
-    lines.push(`        filter_head: ${rustString(x.filter.head)},`);
-    lines.push(`        filter_tail: ${rustString(x.filter.tail)},`);
-    lines.push("        sets: vec![");
-    for (const set of x.filter.sets) {
-      lines.push(
-        `            rt::ExtractSet { id: ${rustString(set.id)}, key: ${rustString(set.key)}, before: ${rustStrings(set.before)}, after: ${rustStrings(set.after)}, commands: vec![${set.commands.map((c) => `(${rustString(c.id)}, ${rustString(c.text)})`).join(", ")}] },`,
-      );
-    }
-    lines.push("        ],", "    }", "}", "");
+    lines.push(`fn extract_spec() -> ${CLI_PROGRAM}::ExtractSpec {`);
+    lines.push(`    ${rsExtractSpec(spec.extract)}`);
+    lines.push("}", "");
   }
   return lines.join("\n");
 }
@@ -267,9 +372,9 @@ function generatePolicy(spec: RuntimeSpec): string {
   const lines = [HEADER, "use cli_contracts_runtime as rt;", ""];
   lines.push("/// By command id, the part of each command's contract its policy is derived from.");
   lines.push("#[rustfmt::skip]");
-  lines.push("pub fn command_definitions() -> Vec<(&'static str, rt::Value)> {");
+  lines.push(`pub fn command_definitions() -> Vec<(&'static str, ${CLI_PROGRAM}::PolicyDef)> {`);
   lines.push("    vec![");
-  for (const [id, def] of spec.policyDefinitions!) lines.push(`        (${rustString(id)}, ${rustValue(def)}),`);
+  for (const [id, def] of spec.policyDefinitions!) lines.push(`        (${rustString(id)}, ${rsPolicyDef(def)}),`);
   lines.push("    ]", "}", "");
   lines.push("/// Derives a command's policy from its option values, keyed as the program");
   lines.push("/// keys them (`dry-run` -> `dryRun`).");

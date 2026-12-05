@@ -56,11 +56,12 @@ describe("generated code standalone compilation", () => {
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
 
-    const policyFiles = ["policy.ts", "policy-runtime.ts"];
-    for (const filename of policyFiles) {
-      expect(output, `${filename} must be generated`).toHaveProperty(filename);
-      await writeFile(join(srcDir, filename), output[filename], "utf-8");
-    }
+    // The policy derivation is the behaviors under bc/, called through program-runtime.ts.
+    const policyFiles = Object.fromEntries(
+      Object.entries(output).filter(([path]) => path === "policy.ts" || path === "program-runtime.ts" || path.startsWith("bc/")),
+    );
+    expect(policyFiles, "policy.ts must be generated").toHaveProperty("policy.ts");
+    writeGenerated(srcDir, policyFiles);
 
     const tsconfig = {
       compilerOptions: {
@@ -106,7 +107,7 @@ describe("generated code standalone compilation", () => {
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
-    for (const filename of ["index.ts", "policy.ts", "policy-runtime.ts"]) {
+    for (const filename of ["index.ts", "policy.ts", "program-runtime.ts"]) {
       expect(output, `${filename} must be generated`).toHaveProperty(filename);
     }
     writeGenerated(srcDir, output);
@@ -146,7 +147,7 @@ describe("generated code standalone compilation", () => {
     expect(stderr).toBe("");
   });
 
-  it("policy-runtime.ts is emitted alongside policy.ts", async () => {
+  it("the runtime and the behaviors the policy derivation is made of are emitted alongside policy.ts", async () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
@@ -154,10 +155,12 @@ describe("generated code standalone compilation", () => {
     const output = generateTypeScript(ctx);
 
     expect(output).toHaveProperty("policy.ts");
-    expect(output).toHaveProperty("policy-runtime.ts");
+    expect(output).toHaveProperty("program-runtime.ts");
+    expect(output).toHaveProperty("bc/cli-program.ts");
+    expect(output).not.toHaveProperty("policy-runtime.ts");
 
     const policyTs = output["policy.ts"];
-    expect(policyTs).toContain('from "./policy-runtime.js"');
+    expect(policyTs).toContain(`from "./program-runtime.js"`);
     expect(policyTs).not.toContain('from "cli-contracts');
   });
 
@@ -169,7 +172,6 @@ describe("generated code standalone compilation", () => {
     const output = generateTypeScript(ctx);
 
     expect(output).not.toHaveProperty("policy.ts");
-    expect(output).not.toHaveProperty("policy-runtime.ts");
   });
 
   it("generated extract delivers the whole of an output larger than one pipe buffer", async () => {

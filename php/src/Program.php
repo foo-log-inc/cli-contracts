@@ -31,7 +31,7 @@ final class Program
      * @param (\Closure(UsageError, Command): int)|null $onUsageError ends an invocation the program
      *     rejects: writes what the contract declares for invalid arguments and returns the exit
      *     code; without it, the program writes the error's message and exits 1
-     * @param array<string, mixed> $policy the policy definitions by command id
+     * @param array<string, \stdClass> $policy the policy definitions by command id
      */
     public function __construct(
         public readonly Command $root,
@@ -39,7 +39,7 @@ final class Program
         private readonly \Closure $dispatch,
         private readonly ?\Closure $onUsageError = null,
         private readonly array $policy = [],
-        private readonly ?ExtractSpec $extract = null,
+        private readonly ?\stdClass $extract = null,
     ) {
     }
 
@@ -355,9 +355,7 @@ final class Program
      */
     private static function didYouMean(string $word, array $candidates): string
     {
-        static $behaviors = null;
-        $behaviors ??= require __DIR__ . '/CliProgram.php';
-        return $behaviors::suggestSimilar($word, $candidates);
+        return self::behaviors()::suggestSimilar($word, $candidates);
     }
 
     /**
@@ -412,20 +410,82 @@ final class Program
         return !($v === null || $v === false || $v === '');
     }
 
+    /**
+     * Rejects the first value of an option of the command or an ancestor outside
+     * the values its contract allows, as an invalid argument (the
+     * CliProgram.checkChoices behavior decides which).
+     */
+    private function checkChoices(Command $cmd): void
+    {
+        $chain = [];
+        for ($at = $cmd; $at !== null; $at = $at->parent) {
+            array_unshift($chain, $at);
+        }
+        $checks = [];
+        foreach ($chain as $node) {
+            $values = $this->values[spl_object_id($node)];
+            foreach ($node->options as $opt) {
+                if ($opt->choices === null) {
+                    continue;
+                }
+                $checks[] = (object) ['flags' => $opt->flags, 'choices' => $opt->choices, 'given' => self::givenValues($values[$opt->key] ?? null)];
+            }
+        }
+        $message = self::behaviors()::checkChoices($checks);
+        if ($message !== '') {
+            $this->error($cmd, $message, 'commander.invalidArgument');
+        }
+    }
+
+    /**
+     * The values an option was given, as strings; none when it was not given.
+     *
+     * @return list<string>
+     */
+    private static function givenValues(mixed $v): array
+    {
+        if ($v === null) {
+            return [];
+        }
+        if (is_bool($v)) {
+            return [$v ? 'true' : 'false'];
+        }
+        if (is_array($v)) {
+            return array_map('strval', array_values($v));
+        }
+        return [(string) $v];
+    }
+
+    /**
+     * Runs the built-in extract command: writes what the
+     * CliProgram.extractDocument behavior returns, at the time of the invocation.
+     *
+     * @param list<mixed> $args
+     * @param array<string, mixed> $opts
+     */
+    private function runExtract(array $args, array $opts): int
+    {
+        $ids = is_array($args[0] ?? null) ? $args[0] : [];
+        $format = self::truthy($opts, 'format') ? $opts['format'] : 'yaml';
+        $result = self::behaviors()::extractDocument($this->extract, $ids, self::truthy($opts, 'all'), self::truthy($opts, 'includeMeta'), $format);
+        $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s.v\Z');
+        $this->out(str_replace([self::EXTRACTED_AT_JSON, self::EXTRACTED_AT], $now, $result->stdout));
+        $this->err($result->stderr);
+        return $result->exitCode;
+    }
+
     /** @param list<mixed> $args */
     private function runAction(Command $cmd, array $args): int
     {
         $action = $cmd->action;
+        $this->checkChoices($cmd);
         $opts = $this->values[spl_object_id($cmd)];
         if ($action->extract) {
-            [$code, $out, $err] = Extract::run($this->extract, $args, $opts);
-            $this->out($out);
-            $this->err($err);
-            return $code;
+            return $this->runExtract($args, $opts);
         }
         $globals = $this->optsWithGlobals($cmd);
         if ($action->introspect && self::truthy($globals, 'introspect')) {
-            $result = Policy::introspect($action->commandId, $this->policy[$action->commandId] ?? null, $globals);
+            $result = self::introspect($action->commandId, $this->policy[$action->commandId] ?? null, $globals);
             $this->out(Json::stringify($result, 2) . "\n");
             return 0;
         }
@@ -435,5 +495,140 @@ final class Program
             $this->out($outcome->prompt . "\n");
         }
         return $outcome->exitCode;
+    }
+
+    // The decisions that depend on a contract alone, and not on a language, are
+    // the CliProgram behaviors (src/behaviors/cli-program.ts), generated into
+    // CliProgram.php, which `require` returns as an object. The rest of this class
+    // is the program's side of them: it gives them their inputs and carries out
+    // what they return.
+
+    /** Stands where the time of the invocation goes in the output of the built-in extract command; the program writes the time in its place. */
+    public const EXTRACTED_AT = "\0cli-contracts:extractedAt\0";
+    private const EXTRACTED_AT_JSON = '\\u0000cli-contracts:extractedAt\\u0000';
+
+    private static function behaviors(): object
+    {
+        static $behaviors = null;
+        return $behaviors ??= require __DIR__ . '/CliProgram.php';
+    }
+
+    /** An option value as the policy derivation reads it. */
+    private static function optionValue(mixed $v): \stdClass
+    {
+        if (is_bool($v)) {
+            return (object) ['kind' => 'bool', 'bool' => $v, 'string' => null, 'strings' => []];
+        }
+        if (is_string($v)) {
+            return (object) ['kind' => 'string', 'bool' => false, 'string' => $v, 'strings' => []];
+        }
+        if (is_array($v)) {
+            return (object) ['kind' => 'strings', 'bool' => false, 'string' => null, 'strings' => array_values($v)];
+        }
+        return (object) ['kind' => 'other', 'bool' => false, 'string' => null, 'strings' => []];
+    }
+
+    /** Sets the key when the value is not null. */
+    private static function put(JsonObject $o, string $key, mixed $v): void
+    {
+        if ($v !== null) {
+            $o->set($key, $v);
+        }
+    }
+
+    private static function readEffect(\stdClass $r): JsonObject
+    {
+        $o = new JsonObject();
+        $o->set('kind', $r->kind);
+        if ($r->kind === 'option-file') {
+            self::put($o, 'option', $r->option);
+            self::put($o, 'path', $r->path);
+        } else {
+            self::put($o, 'target', $r->target);
+            self::put($o, 'description', $r->description);
+        }
+        $o->set('source', $r->source);
+        return $o;
+    }
+
+    private static function writeEffect(\stdClass $w): JsonObject
+    {
+        $o = new JsonObject();
+        $o->set('kind', $w->kind);
+        if ($w->kind === 'option-file') {
+            self::put($o, 'option', $w->option);
+            self::put($o, 'path', $w->path);
+            self::put($o, 'mode', $w->mode);
+        } else {
+            self::put($o, 'target', $w->target);
+            self::put($o, 'description', $w->description);
+            self::put($o, 'overwrite', $w->overwrite);
+            self::put($o, 'destructive', $w->destructive);
+            self::put($o, 'idempotent', $w->idempotent);
+            self::put($o, 'idempotency_key', $w->idempotencyKey);
+            self::put($o, 'idempotent_note', $w->idempotentNote);
+        }
+        $o->set('source', $w->source);
+        return $o;
+    }
+
+    private static function networkEffect(\stdClass $n): JsonObject
+    {
+        $o = new JsonObject();
+        self::put($o, 'description', $n->description);
+        self::put($o, 'domains', $n->domains === null ? null : array_values($n->domains));
+        self::put($o, 'idempotent', $n->idempotent);
+        self::put($o, 'idempotency_key', $n->idempotencyKey);
+        self::put($o, 'idempotent_note', $n->idempotentNote);
+        $o->set('source', $n->source);
+        return $o;
+    }
+
+    /**
+     * The derived policy with the keys of the result a program writes. `network`
+     * and `requires_secrets` are listed when not empty, `execution_mode` when set.
+     */
+    private static function derivedPolicy(\stdClass $p): JsonObject
+    {
+        $o = new JsonObject();
+        $o->set('risk_level', $p->riskLevel);
+        $o->set('requires_confirmation', $p->requiresConfirmation);
+        $o->set('idempotent', $p->idempotent);
+        $o->set('side_effects', array_values($p->sideEffects));
+        $o->set('reads', array_map(self::readEffect(...), array_values($p->reads)));
+        $o->set('writes', array_map(self::writeEffect(...), array_values($p->writes)));
+        if ($p->network !== []) {
+            $o->set('network', array_map(self::networkEffect(...), array_values($p->network)));
+        }
+        if ($p->executionMode !== '') {
+            $o->set('execution_mode', $p->executionMode);
+        }
+        if ($p->requiresSecrets !== []) {
+            $o->set('requires_secrets', array_values($p->requiresSecrets));
+        }
+        return $o;
+    }
+
+    /**
+     * Derives a command's policy from the option values the program parsed for it
+     * (the CliProgram.introspect behavior), as the object `--introspect` writes.
+     *
+     * @param array<string, mixed> $optionValues
+     */
+    public static function introspect(string $commandId, \stdClass $definition, array $optionValues): JsonObject
+    {
+        $values = new \stdClass();
+        foreach ($definition->options as $opt) {
+            $v = $optionValues[$opt->key] ?? null;
+            if ($v !== null) {
+                $values->{$opt->key} = self::optionValue($v);
+            }
+        }
+        $result = self::behaviors()::introspect($commandId, $definition, $values);
+        $o = new JsonObject();
+        $o->set('command', $result->command);
+        $o->set('active_options', array_values($result->activeOptions));
+        $o->set('policy', self::derivedPolicy($result->policy));
+        return $o;
     }
 }

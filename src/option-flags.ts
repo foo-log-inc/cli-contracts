@@ -1,5 +1,4 @@
 import type { Option } from "./types.js";
-import { camelCase } from "./policy-runtime.js";
 
 /** How an option is spelled on the command line. */
 export interface OptionFlags {
@@ -49,4 +48,16 @@ export function optionFlags(opt: Option): OptionFlags {
 export function optionSpellings(opt: Option): string[] {
   const { long, negated } = optionFlags(opt);
   return negated === undefined ? [long] : [long, negated];
+}
+
+/**
+ * Joins the `-`-separated words of a name in camelCase, the way commander
+ * names the key it keeps a `--<name>` option's value under (`dry-run` →
+ * `dryRun`).
+ */
+export function camelCase(name: string): string {
+  return name
+    .split("-")
+    .map((word, i) => (i === 0 ? word : word.charAt(0).toUpperCase() + word.slice(1)))
+    .join("");
 }

@@ -59,6 +59,17 @@ export function pythonValue(v: unknown): string {
   return `{${entries.map(([k, value]) => `${pythonString(k)}: ${pythonValue(value)}`).join(", ")}}`;
 }
 
+/** A value of the typed inputs of the behaviors (the policy definitions, the extract spec) as a Python literal: dicts, lists and plain numbers. */
+function pythonPlain(v: unknown): string {
+  if (v === null || v === undefined) return "None";
+  if (typeof v === "boolean") return v ? "True" : "False";
+  if (typeof v === "number") return String(v);
+  if (typeof v === "string") return pythonString(v);
+  if (Array.isArray(v)) return `[${v.map(pythonPlain).join(", ")}]`;
+  const entries = Object.entries(v as Record<string, unknown>).filter(([, value]) => value !== undefined);
+  return `{${entries.map(([k, value]) => `${pythonString(k)}: ${pythonPlain(value)}`).join(", ")}}`;
+}
+
 function pythonStrings(items: string[]): string {
   return `[${items.map(pythonString).join(", ")}]`;
 }
@@ -91,6 +102,7 @@ function renderOption(opt: TreeOption): string {
   if (opt.long !== undefined) fields.push(`long=${pythonString(opt.long)}`);
   if (opt.variadic) fields.push("variadic=True");
   if (opt.version) fields.push("version=True");
+  if (opt.choices) fields.push(`choices=${pythonStrings(opt.choices)}`);
   return `rt.Option(${fields.join(", ")})`;
 }
 
@@ -199,22 +211,8 @@ function generateProgram(spec: RuntimeSpec): string {
   lines.push("");
 
   if (spec.extract) {
-    const x = spec.extract;
-    lines.push("", "def _extract_spec() -> rt.ExtractSpec:");
-    lines.push("    return rt.ExtractSpec(");
-    lines.push(`        yaml_with_meta=${pythonString(x.yamlWithMeta)},`);
-    lines.push(`        yaml_without_meta=${pythonString(x.yamlWithoutMeta)},`);
-    lines.push(`        json_with_meta=${pythonString(x.jsonWithMeta)},`);
-    lines.push(`        json_without_meta=${pythonString(x.jsonWithoutMeta)},`);
-    lines.push(`        filter_head=${pythonString(x.filter.head)},`);
-    lines.push(`        filter_tail=${pythonString(x.filter.tail)},`);
-    lines.push("        sets=[");
-    for (const set of x.filter.sets) {
-      lines.push(
-        `            rt.ExtractSet(id=${pythonString(set.id)}, key=${pythonString(set.key)}, before=${pythonStrings(set.before)}, after=${pythonStrings(set.after)}, commands=[${set.commands.map((c) => `(${pythonString(c.id)}, ${pythonString(c.text)})`).join(", ")}]),`,
-      );
-    }
-    lines.push("        ],", "    )", "");
+    lines.push("", "def _extract_spec() -> Dict[str, Any]:");
+    lines.push(`    return ${pythonPlain(spec.extract)}`, "");
   }
   return lines.filter((line, i, all) => !(line === "" && all[i - 1] === "" && all[i - 2] === "")).join("\n");
 }
@@ -223,7 +221,7 @@ function generatePolicy(spec: RuntimeSpec): string {
   const lines = [HEADER, "from __future__ import annotations", "", "from typing import Any, Dict", "", "import cli_contracts_runtime as rt", ""];
   lines.push("# By command id, the part of each command's contract its policy is derived from.");
   lines.push("COMMAND_DEFINITIONS: Dict[str, Any] = {");
-  for (const [id, def] of spec.policyDefinitions!) lines.push(`    ${pythonString(id)}: ${pythonValue(def)},`);
+  for (const [id, def] of spec.policyDefinitions!) lines.push(`    ${pythonString(id)}: ${pythonPlain(def)},`);
   lines.push("}", "", "");
   lines.push("def derive_command_policy(command_id: str, option_values: Dict[str, Any]) -> Dict[str, Any]:");
   lines.push('    """Derives a command\'s policy from its option values, keyed as the program');

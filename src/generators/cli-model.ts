@@ -4,6 +4,8 @@ import type {
   Option,
 } from "../types.js";
 import type { Group } from "../schema.js";
+import type { PolicyDefinition as PolicyDef } from "../program-runtime.js";
+import { policyDef } from "../policy-definition.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import {
   BUILTIN_EXTRACT_COMMAND,
@@ -111,50 +113,18 @@ export interface ProgramModel {
 }
 
 /**
- * The part of each command's contract its policy is derived from
- * (CommandPolicyDefinition in policy-runtime.ts), keyed by command id.
+ * The definition of each command's policy (the input of the CliProgram
+ * derivePolicy and introspect behaviors), keyed by command id. An invocation's
+ * options are its command set's global options and the command's own; the
+ * policy derives from every one given.
  */
-export function buildPolicyDefinitions(ctx: NormalizedContext): Array<[string, Record<string, unknown>]> {
-  const definitions: Array<[string, Record<string, unknown>]> = [];
-  for (const cs of ctx.command_sets) {
-    for (const cmd of cs.commands) {
-      const cmdDef: Record<string, unknown> = {};
-
-      if (cmd.effects) {
-        cmdDef.effects = cmd.effects;
-      }
-
-      // An invocation's options are its command set's global options and the
-      // command's own; the policy derives from every one given.
-      const optionDefs: Record<string, unknown>[] = [];
-      for (const opt of cmd.all_options) {
-        const optDef: Record<string, unknown> = {
-          name: opt.name,
-        };
-        if (opt.schema) optDef.schema = opt.schema;
-        if (opt.file) optDef.file = opt.file;
-        if (opt.effects) optDef.effects = opt.effects;
-        if (opt.repeatable) optDef.repeatable = opt.repeatable;
-        optionDefs.push(optDef);
-      }
-      if (optionDefs.length > 0) {
-        cmdDef.options = optionDefs;
-      }
-
-      const envDef: Record<string, unknown> = {};
-      for (const [envName, envVar] of Object.entries(cs.env)) {
-        if (envVar.sensitive) {
-          envDef[envName] = { sensitive: true };
-        }
-      }
-      if (Object.keys(envDef).length > 0) {
-        cmdDef.env = envDef;
-      }
-
-      definitions.push([cmd.id, cmdDef]);
-    }
-  }
-  return definitions;
+export function buildPolicyDefinitions(ctx: NormalizedContext): Array<[string, PolicyDef]> {
+  return ctx.command_sets.flatMap((cs) =>
+    cs.commands.map((cmd): [string, PolicyDef] => [
+      cmd.id,
+      policyDef(cmd.id, { effects: cmd.effects, options: cmd.all_options, env: cs.env }),
+    ]),
+  );
 }
 
 function prefixKey(segments: string[]): string {

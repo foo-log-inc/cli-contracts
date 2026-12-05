@@ -6,7 +6,9 @@ import (
 	"io"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/foo-log-inc/cli-contracts/go/cli_contracts_runtime/cliprogram"
@@ -43,13 +45,13 @@ type Program struct {
 	Version string
 	Options ProgramOptions
 	// Policy holds the policy definitions by command id, for `--introspect`.
-	Policy map[string]Value
+	Policy map[string]cliprogram.PolicyDef
 	// Extract holds the output of the built-in extract command.
-	Extract *ExtractSpec
+	Extract *cliprogram.ExtractSpec
 }
 
 // NewProgram links the tree and returns the program.
-func NewProgram(root *Command, version string, options ProgramOptions, policy map[string]Value, extract *ExtractSpec) *Program {
+func NewProgram(root *Command, version string, options ProgramOptions, policy map[string]cliprogram.PolicyDef, extract *cliprogram.ExtractSpec) *Program {
 	root.link()
 	return &Program{Root: root, Version: version, Options: options, Policy: policy, Extract: extract}
 }
@@ -444,6 +446,7 @@ func truthy(v Value, ok bool) bool {
 }
 
 func (r *run) runAction(cmd *Command, args []Arg) int {
+	r.checkChoices(cmd)
 	opts := r.values[cmd]
 	switch cmd.Action.Kind {
 	case RunsExtract:
@@ -465,13 +468,221 @@ func (r *run) runAction(cmd *Command, args []Arg) int {
 	return 0
 }
 
+// The decisions that depend on a contract alone, and not on a language, are the
+// CliProgram behaviors (src/behaviors/cli-program.ts), generated into the
+// cliprogram package. The rest of this file is the program's side of them: it
+// gives them their inputs and carries out what they return.
+
 // didYouMean is the "(Did you mean ...?)" of an unknown option or command: the
-// CliProgram.suggestSimilar behavior (src/behaviors/cli-program.ts), generated
-// into the cliprogram package.
+// CliProgram.suggestSimilar behavior.
 func didYouMean(word string, candidates []string) string {
 	suggestion, err := cliprogram.SuggestSimilar(context.Background(), word, candidates)
 	if err != nil {
 		panic(err) // the behavior is total over strings
 	}
 	return suggestion
+}
+
+// givenValues are the values an option was given, as strings; none when it was not given.
+func givenValues(v Value, ok bool) []string {
+	if !ok {
+		return []string{}
+	}
+	switch x := v.(type) {
+	case []string:
+		return x
+	case string:
+		return []string{x}
+	case bool:
+		return []string{strconv.FormatBool(x)}
+	}
+	return []string{}
+}
+
+// checkChoices rejects the first value of an option of the command or an
+// ancestor outside the values its contract allows, as an invalid argument (the
+// CliProgram.checkChoices behavior decides which).
+func (r *run) checkChoices(cmd *Command) {
+	chain := []*Command{}
+	for at := cmd; at != nil; at = at.parent {
+		chain = append([]*Command{at}, chain...)
+	}
+	checks := []cliprogram.ChoiceCheck{}
+	for _, node := range chain {
+		values := r.values[node]
+		for _, opt := range node.Options {
+			if opt.Choices == nil {
+				continue
+			}
+			given, ok := values.Get(opt.Key)
+			checks = append(checks, cliprogram.ChoiceCheck{Flags: opt.Flags, Choices: opt.Choices, Given: givenValues(given, ok)})
+		}
+	}
+	message, err := cliprogram.CheckChoices(context.Background(), checks)
+	if err != nil {
+		panic(err) // the behavior is total over its input
+	}
+	if message != "" {
+		r.error(cmd, message, "commander.invalidArgument")
+	}
+}
+
+// ExtractedAt stands where the time of the invocation goes in the output of the
+// built-in extract command; the program writes the time in its place.
+const ExtractedAt = "\x00cli-contracts:extractedAt\x00"
+
+// extractedAtJSON is ExtractedAt as it appears inside a JSON string.
+const extractedAtJSON = `\u0000cli-contracts:extractedAt\u0000`
+
+// isoNow is the time as JavaScript's Date.prototype.toISOString writes it.
+func isoNow() string {
+	return time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
+}
+
+// extract runs the built-in extract command: it writes what the
+// CliProgram.extractDocument behavior returns, at the time of the invocation.
+func (r *run) extract(args []Arg, opts *Object) int {
+	format := "yaml"
+	if v, ok := opts.Get("format"); truthy(v, ok) {
+		format, _ = v.(string)
+	}
+	result, err := cliprogram.ExtractDocument(
+		context.Background(), *r.p.Extract, args[0].Values,
+		truthy(opts.Get("all")), truthy(opts.Get("includeMeta")), format,
+	)
+	if err != nil {
+		panic(err) // the behavior is total over its input
+	}
+	now := isoNow()
+	io.WriteString(r.stdout, strings.ReplaceAll(strings.ReplaceAll(result.Stdout, extractedAtJSON, now), ExtractedAt, now))
+	io.WriteString(r.stderr, result.Stderr)
+	return int(result.ExitCode)
+}
+
+// optionValue is an option value as the policy derivation reads it.
+func optionValue(v Value) cliprogram.OptionValue {
+	switch x := v.(type) {
+	case bool:
+		return cliprogram.OptionValue{Kind: "bool", Bool: x, Strings: []string{}}
+	case string:
+		return cliprogram.OptionValue{Kind: "string", String: &x, Strings: []string{}}
+	case []string:
+		return cliprogram.OptionValue{Kind: "strings", Strings: x}
+	}
+	return cliprogram.OptionValue{Kind: "other", Strings: []string{}}
+}
+
+// Introspect derives a command's policy from the option values the program
+// parsed for it (the CliProgram.introspect behavior), as the JSON object
+// `--introspect` writes: a field that has no value is left out.
+func Introspect(commandID string, definition cliprogram.PolicyDef, optionValues *Object) *Object {
+	values := map[string]cliprogram.OptionValue{}
+	for _, opt := range definition.Options {
+		if v, ok := optionValues.Get(opt.Key); ok && v != nil {
+			values[opt.Key] = optionValue(v)
+		}
+	}
+	result, err := cliprogram.Introspect(context.Background(), commandID, definition, values)
+	if err != nil {
+		panic(err) // the behavior is total over its input
+	}
+	out := NewObject()
+	out.Set("command", result.Command)
+	out.Set("active_options", append([]string{}, result.ActiveOptions...))
+	out.Set("policy", policyObject(result.Policy))
+	return out
+}
+
+func setString(o *Object, key string, v *string) {
+	if v != nil {
+		o.Set(key, *v)
+	}
+}
+
+func setBool(o *Object, key string, v *bool) {
+	if v != nil {
+		o.Set(key, *v)
+	}
+}
+
+func readEffectObject(r cliprogram.ReadEffect) *Object {
+	o := NewObject()
+	o.Set("kind", r.Kind)
+	if r.Kind == "option-file" {
+		setString(o, "option", r.Option)
+		setString(o, "path", r.Path)
+	} else {
+		setString(o, "target", r.Target)
+		setString(o, "description", r.Description)
+	}
+	o.Set("source", r.Source)
+	return o
+}
+
+func writeEffectObject(w cliprogram.WriteEffect) *Object {
+	o := NewObject()
+	o.Set("kind", w.Kind)
+	if w.Kind == "option-file" {
+		setString(o, "option", w.Option)
+		setString(o, "path", w.Path)
+		setString(o, "mode", w.Mode)
+	} else {
+		setString(o, "target", w.Target)
+		setString(o, "description", w.Description)
+		setBool(o, "overwrite", w.Overwrite)
+		setBool(o, "destructive", w.Destructive)
+		setBool(o, "idempotent", w.Idempotent)
+		setString(o, "idempotency_key", w.IdempotencyKey)
+		setString(o, "idempotent_note", w.IdempotentNote)
+	}
+	o.Set("source", w.Source)
+	return o
+}
+
+func networkEffectObject(n cliprogram.NetworkEffect) *Object {
+	o := NewObject()
+	setString(o, "description", n.Description)
+	if n.Domains != nil {
+		o.Set("domains", append([]string{}, *n.Domains...))
+	}
+	setBool(o, "idempotent", n.Idempotent)
+	setString(o, "idempotency_key", n.IdempotencyKey)
+	setString(o, "idempotent_note", n.IdempotentNote)
+	o.Set("source", n.Source)
+	return o
+}
+
+// policyObject is the derived policy with the keys of the result a program
+// writes. `network` and `requires_secrets` are listed when not empty,
+// `execution_mode` when set.
+func policyObject(p cliprogram.DerivedPolicy) *Object {
+	reads := []Value{}
+	for _, r := range p.Reads {
+		reads = append(reads, readEffectObject(r))
+	}
+	writes := []Value{}
+	for _, w := range p.Writes {
+		writes = append(writes, writeEffectObject(w))
+	}
+	o := NewObject()
+	o.Set("risk_level", p.RiskLevel)
+	o.Set("requires_confirmation", p.RequiresConfirmation)
+	o.Set("idempotent", p.Idempotent)
+	o.Set("side_effects", append([]string{}, p.SideEffects...))
+	o.Set("reads", reads)
+	o.Set("writes", writes)
+	if len(p.Network) > 0 {
+		network := []Value{}
+		for _, n := range p.Network {
+			network = append(network, networkEffectObject(n))
+		}
+		o.Set("network", network)
+	}
+	if p.ExecutionMode != "" {
+		o.Set("execution_mode", p.ExecutionMode)
+	}
+	if len(p.RequiresSecrets) > 0 {
+		o.Set("requires_secrets", append([]string{}, p.RequiresSecrets...))
+	}
+	return o
 }

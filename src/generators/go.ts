@@ -1,4 +1,6 @@
 import type { NormalizedContext } from "../types.js";
+import type { ExtractSpec } from "../bc/cli-program.js";
+import type { PolicyDefinition } from "../program-runtime.js";
 import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
 import type { TreeNode, TreeOption } from "./commander-tree.js";
 import { toPascalCase, toCamelCase } from "./typescript.js";
@@ -10,6 +12,8 @@ import { buildTypeModel, type Decl, type Field, type TypeExpr, type TypeModel } 
 // the runtime spec (runtime-spec.ts); nothing is decided here.
 
 export const GO_RUNTIME_IMPORT = "github.com/foo-log-inc/cli-contracts/go/cli_contracts_runtime";
+/** The package `bc generate` emits the behaviors into. */
+export const GO_CLIPROGRAM_IMPORT = `${GO_RUNTIME_IMPORT}/cliprogram`;
 
 export interface GoGeneratorOptions {
   /** The Go package name of the generated files. */
@@ -117,6 +121,7 @@ function renderOption(opt: TreeOption): string {
   fields.push(`Kind: rt.${opt.kind === "flag" ? "Flag" : opt.kind === "negate" ? "Negate" : "TakesValue"}`);
   if (opt.variadic) fields.push("Variadic: true");
   if (opt.version) fields.push("Version: true");
+  if (opt.choices) fields.push(`Choices: ${goStrings(opt.choices)}`);
   return `{${fields.join(", ")}}`;
 }
 
@@ -177,9 +182,62 @@ function goFields(fields: Array<[string, string] | [string, string, string]>): s
   );
 }
 
+// The Go literals of the typed values the CliProgram behaviors take
+// (src/behaviors/cli-program.ts), in the types `bc generate` emits into the
+// cliprogram package. Each literal is on one line, which gofmt leaves as it is.
+
+const CLIPROGRAM = "cliprogram";
+
+/** A nullable string or bool field: a pointer, made with the policyPtr helper of policy.go. */
+function goOptional(v: string | boolean | null): string {
+  return v === null ? "nil" : `policyPtr(${typeof v === "string" ? goString(v) : String(v)})`;
+}
+
+function goOptionalStrings(v: string[] | null): string {
+  return v === null ? "nil" : `policyPtr(${goStrings(v)})`;
+}
+
+function goList(type: string, items: string[]): string {
+  return `[]${CLIPROGRAM}.${type}{${items.join(", ")}}`;
+}
+
+function goRead(r: PolicyDefinition["effects"]["reads"][number]): string {
+  return `{Description: ${goOptional(r.description)}, Kind: ${goString(r.kind)}, Option: ${goOptional(r.option)}, Path: ${goOptional(r.path)}, Source: ${goString(r.source)}, Target: ${goOptional(r.target)}}`;
+}
+
+function goWrite(w: PolicyDefinition["effects"]["writes"][number]): string {
+  return `{Description: ${goOptional(w.description)}, Destructive: ${goOptional(w.destructive)}, IdempotencyKey: ${goOptional(w.idempotencyKey)}, Idempotent: ${goOptional(w.idempotent)}, IdempotentNote: ${goOptional(w.idempotentNote)}, Kind: ${goString(w.kind)}, Mode: ${goOptional(w.mode)}, Option: ${goOptional(w.option)}, Overwrite: ${goOptional(w.overwrite)}, Path: ${goOptional(w.path)}, Source: ${goString(w.source)}, Target: ${goOptional(w.target)}}`;
+}
+
+function goNetwork(n: PolicyDefinition["effects"]["networkEffects"][number]): string {
+  return `{Description: ${goOptional(n.description)}, Domains: ${goOptionalStrings(n.domains)}, IdempotencyKey: ${goOptional(n.idempotencyKey)}, Idempotent: ${goOptional(n.idempotent)}, IdempotentNote: ${goOptional(n.idempotentNote)}, Source: ${goString(n.source)}}`;
+}
+
+function goEffects(e: PolicyDefinition["effects"]): string {
+  return `${CLIPROGRAM}.EffectsDef{Confirmation: ${e.confirmation}, ExecutionMode: ${goString(e.executionMode)}, Network: ${e.network}, NetworkEffects: ${goList("NetworkEffect", e.networkEffects.map(goNetwork))}, Reads: ${goList("ReadEffect", e.reads.map(goRead))}, RiskLevel: ${goString(e.riskLevel)}, RiskRank: ${e.riskRank}, Writes: ${goList("WriteEffect", e.writes.map(goWrite))}}`;
+}
+
+function goOptionDef(o: PolicyDefinition["options"][number]): string {
+  return `{Effects: ${goEffects(o.effects)}, FileReads: ${goList("ReadEffect", o.fileReads.map(goRead))}, FileWrites: ${goList("WriteEffect", o.fileWrites.map(goWrite))}, IsBoolean: ${o.isBoolean}, Key: ${goString(o.key)}, Name: ${goString(o.name)}, Repeatable: ${o.repeatable}}`;
+}
+
+function goPolicyDef(def: PolicyDefinition): string {
+  return `${CLIPROGRAM}.PolicyDef{Effects: ${goEffects(def.effects)}, Options: ${goList("OptionDef", def.options.map(goOptionDef))}, Secrets: ${goStrings(def.secrets)}}`;
+}
+
+function goExtractSpec(x: ExtractSpec): string {
+  const sets = x.sets.map(
+    (set) =>
+      `{After: ${goStrings(set.after)}, Before: ${goStrings(set.before)}, Commands: ${goList("ExtractCommand", set.commands.map((c) => `{Id: ${goString(c.id)}, Text: ${goString(c.text)}}`))}, Id: ${goString(set.id)}, Key: ${goString(set.key)}}`,
+  );
+  return `${CLIPROGRAM}.ExtractSpec{FilterHead: ${goString(x.filterHead)}, FilterTail: ${goString(x.filterTail)}, JsonWithMeta: ${goString(x.jsonWithMeta)}, JsonWithoutMeta: ${goString(x.jsonWithoutMeta)}, Sets: ${goList("ExtractSet", sets)}, YamlWithMeta: ${goString(x.yamlWithMeta)}, YamlWithoutMeta: ${goString(x.yamlWithoutMeta)}}`;
+}
+
 function generateProgram(spec: RuntimeSpec, pkg: string): string {
   const commands = new Map(uniqueCommands(spec).map((cmd) => [cmd.id, cmd]));
-  const lines: string[] = [HEADER, `package ${pkg}`, "", `import rt ${goString(GO_RUNTIME_IMPORT)}`, ""];
+  const lines: string[] = [HEADER, `package ${pkg}`, "", `import rt ${goString(GO_RUNTIME_IMPORT)}`];
+  if (spec.extract) lines.push(`import ${CLIPROGRAM} ${goString(GO_CLIPROGRAM_IMPORT)}`);
+  lines.push("");
 
   for (const cmd of spec.commands) {
     lines.push(`// ${handlerOptionsType(cmd)} are the options the program passes to the ${cmd.id} handler, as given.`);
@@ -198,7 +256,7 @@ function generateProgram(spec: RuntimeSpec, pkg: string): string {
   lines.push("// NewProgram creates the program. version is what --version writes.");
   lines.push("func NewProgram(handlers CommandHandlers, version string, options rt.ProgramOptions) *rt.Program {");
   lines.push(
-    `\treturn rt.NewProgram(newTree(handlers), version, options, ${spec.policyDefinitions ? "commandDefinitions()" : "nil"}, ${spec.extract ? "extractSpec" : "nil"})`,
+    `\treturn rt.NewProgram(newTree(handlers), version, options, ${spec.policyDefinitions ? "commandDefinitions()" : "nil"}, ${spec.extract ? "&extractSpec" : "nil"})`,
   );
   lines.push("}", "");
 
@@ -207,34 +265,36 @@ function generateProgram(spec: RuntimeSpec, pkg: string): string {
   lines.push("}", "");
 
   if (spec.extract) {
-    const x = spec.extract;
-    lines.push("var extractSpec = rt.NewExtractSpec(");
-    for (const text of [x.yamlWithMeta, x.yamlWithoutMeta, x.jsonWithMeta, x.jsonWithoutMeta, x.filter.head, x.filter.tail]) {
-      lines.push(`\t${goString(text)},`);
-    }
-    for (const set of x.filter.sets) {
-      lines.push(`\trt.NewExtractSet(${goString(set.id)}, ${goString(set.key)}, ${goStrings(set.before)}, ${goStrings(set.after)},`);
-      for (const c of set.commands) lines.push(`\t\t${goString(c.id)}, ${goString(c.text)},`);
-      lines.push("\t),");
-    }
-    lines.push(")", "");
+    lines.push(`var extractSpec = ${goExtractSpec(spec.extract)}`, "");
   }
   return lines.join("\n");
 }
 
 function generatePolicy(spec: RuntimeSpec, pkg: string): string {
-  const lines: string[] = [HEADER, `package ${pkg}`, "", 'import (', '\t"fmt"', "", `\trt ${goString(GO_RUNTIME_IMPORT)}`, ")", ""];
+  const lines: string[] = [
+    HEADER,
+    `package ${pkg}`,
+    "",
+    "import (",
+    '\t"fmt"',
+    "",
+    `\trt ${goString(GO_RUNTIME_IMPORT)}`,
+    `\t${CLIPROGRAM} ${goString(GO_CLIPROGRAM_IMPORT)}`,
+    ")",
+    "",
+  ];
+  lines.push("func policyPtr[T any](v T) *T { return &v }", "");
   lines.push("// commandDefinitions holds, by command id, the part of each command's contract");
   lines.push("// its policy is derived from.");
-  lines.push("func commandDefinitions() map[string]rt.Value {");
-  lines.push("\tdefinitions := map[string]rt.Value{}");
+  lines.push(`func commandDefinitions() map[string]${CLIPROGRAM}.PolicyDef {`);
+  lines.push(`\tdefinitions := map[string]${CLIPROGRAM}.PolicyDef{}`);
   for (const [id, def] of spec.policyDefinitions!) {
-    lines.push(`\tdefinitions[${goString(id)}] = ${goValue(def, "\t")}`);
+    lines.push(`\tdefinitions[${goString(id)}] = ${goPolicyDef(def)}`);
   }
   lines.push("\treturn definitions", "}", "");
   lines.push("// CommandDefinitions returns, by command id, the part of each command's contract");
   lines.push("// its policy is derived from.");
-  lines.push("func CommandDefinitions() map[string]rt.Value {");
+  lines.push(`func CommandDefinitions() map[string]${CLIPROGRAM}.PolicyDef {`);
   lines.push("\treturn commandDefinitions()");
   lines.push("}", "");
   lines.push("// DeriveCommandPolicy derives a command's policy from its option values, keyed");

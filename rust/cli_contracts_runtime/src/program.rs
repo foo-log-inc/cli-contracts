@@ -5,13 +5,13 @@
 //! a generated program uses. The TypeScript program generated from the same
 //! contract is commander itself; test/conformance compares the two.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::Write;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::cli_program;
-use crate::extract::ExtractSpec;
+use crate::cli_program::{ExtractSpec, OptionValue, PolicyDef};
 use crate::json::{stringify, Object, Value};
-use crate::policy::introspect;
 use crate::tree::{Action, Arg, Command, Invocation, OptionKind, Outcome};
 
 /// An invocation the program rejects: an unknown option or command, an option
@@ -43,7 +43,7 @@ pub struct Program {
     pub version: String,
     pub options: ProgramOptions,
     /// The policy definitions by command id.
-    pub policy: HashMap<String, Value>,
+    pub policy: HashMap<String, PolicyDef>,
     pub extract: Option<ExtractSpec>,
 }
 
@@ -57,7 +57,7 @@ struct Run<'a> {
     root: &'a Command,
     version: &'a str,
     on_usage_error: &'a mut Option<UsageErrorHandler>,
-    policy: &'a HashMap<String, Value>,
+    policy: &'a HashMap<String, PolicyDef>,
     extract: Option<&'a ExtractSpec>,
     stdout: &'a mut dyn Write,
     stderr: &'a mut dyn Write,
@@ -533,19 +533,68 @@ impl<'a> Run<'a> {
         combined
     }
 
+    /// Rejects the first value of an option of the command or an ancestor outside
+    /// the values its contract allows, as an invalid argument (the
+    /// `CliProgram.checkChoices` behavior decides which).
+    fn check_choices(&mut self, path: &[usize]) -> Flow<()> {
+        let mut checks = Vec::new();
+        for depth in 0..=path.len() {
+            let node = self.node(&path[..depth]);
+            let values = &self.values[&path[..depth].to_vec()];
+            for opt in &node.options {
+                if let Some(choices) = &opt.choices {
+                    checks.push(cli_program::ChoiceCheck {
+                        choices: choices.iter().map(|c| c.to_string()).collect(),
+                        flags: opt.flags.to_string(),
+                        given: given_values(values.get(opt.key)),
+                    });
+                }
+            }
+        }
+        let message =
+            cli_program::checkChoices(checks).expect("the behavior is total over its input");
+        if message.is_empty() {
+            Ok(())
+        } else {
+            self.error(path, message, "commander.invalidArgument")
+        }
+    }
+
+    /// Runs the built-in extract command: writes what the
+    /// `CliProgram.extractDocument` behavior returns, at the time of the
+    /// invocation.
+    fn run_extract(&mut self, args: &[Arg], opts: &Object) -> i32 {
+        let spec = self
+            .extract
+            .expect("the program has the built-in extract command");
+        let format = match opts.get("format") {
+            Some(Value::String(s)) if !s.is_empty() => s.clone(),
+            _ => "yaml".to_string(),
+        };
+        let result = cli_program::extractDocument(
+            spec.clone(),
+            args.first().map(|a| a.values()).unwrap_or_default(),
+            truthy(opts.get("all")),
+            truthy(opts.get("includeMeta")),
+            format,
+        )
+        .expect("the behavior is total over its input");
+        let now = iso_now();
+        let out = result
+            .stdout
+            .replace(EXTRACTED_AT_JSON, &now)
+            .replace(EXTRACTED_AT, &now);
+        self.write_out(&out);
+        self.write_err(&result.stderr);
+        result.exitCode as i32
+    }
+
     fn run_action(&mut self, path: &[usize], args: Vec<Arg>) -> Flow<i32> {
+        self.check_choices(path)?;
         let cmd = self.node(path);
         let opts = self.values[&path.to_vec()].clone();
         match cmd.action.as_ref().expect("has an action") {
-            Action::Extract => {
-                let spec = self
-                    .extract
-                    .expect("the program has the built-in extract command");
-                let (code, out, err) = crate::extract::run_extract(spec, &args, &opts);
-                self.write_out(&out);
-                self.write_err(&err);
-                Ok(code)
-            }
+            Action::Extract => Ok(self.run_extract(&args, &opts)),
             Action::Command {
                 command_id,
                 llm,
@@ -553,8 +602,11 @@ impl<'a> Run<'a> {
             } => {
                 let globals = self.opts_with_globals(path);
                 if *introspects && truthy(globals.get("introspect")) {
-                    let definition = self.policy.get(*command_id).cloned().unwrap_or(Value::Null);
-                    let result = introspect(command_id, &definition, &globals);
+                    let definition = self
+                        .policy
+                        .get(*command_id)
+                        .expect("a command that introspects has a policy definition");
+                    let result = introspect(command_id, definition, &globals);
                     let text = format!("{}\n", stringify(&result, 2));
                     self.write_out(&text);
                     return Ok(0);
@@ -579,13 +631,203 @@ impl<'a> Run<'a> {
     }
 }
 
+// The decisions that depend on a contract alone, and not on a language, are the
+// `CliProgram` behaviors (src/behaviors/cli-program.ts), generated into
+// cli_program.rs. The rest of this file is the program's side of them: it gives
+// them their inputs and carries out what they return.
+
 /// The "(Did you mean ...?)" of an unknown option or command: the
-/// `CliProgram.suggestSimilar` behavior (src/behaviors/cli-program.ts),
-/// generated into cli_program.rs.
+/// `CliProgram.suggestSimilar` behavior.
 fn did_you_mean(word: &str, candidates: &[&str]) -> String {
     cli_program::suggestSimilar(
         word.to_string(),
         candidates.iter().map(|c| c.to_string()).collect(),
     )
     .expect("the behavior is total over strings")
+}
+
+/// The values an option was given, as strings; none when it was not given.
+fn given_values(v: Option<&Value>) -> Vec<String> {
+    match v {
+        Some(Value::String(s)) => vec![s.clone()],
+        Some(Value::Bool(b)) => vec![b.to_string()],
+        Some(Value::Array(items)) => items
+            .iter()
+            .filter_map(|item| match item {
+                Value::String(s) => Some(s.clone()),
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Stands where the time of the invocation goes in the output of the built-in
+/// extract command; the program writes the time in its place.
+pub const EXTRACTED_AT: &str = "\u{0}cli-contracts:extractedAt\u{0}";
+/// `EXTRACTED_AT` as it appears inside a JSON string.
+const EXTRACTED_AT_JSON: &str = "\\u0000cli-contracts:extractedAt\\u0000";
+
+/// The time as JavaScript's `Date.prototype.toISOString` writes it.
+fn iso_now() -> String {
+    let elapsed = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default();
+    let millis = elapsed.subsec_millis();
+    let secs = elapsed.as_secs() as i64;
+    let days = secs.div_euclid(86_400);
+    let rem = secs.rem_euclid(86_400);
+    // Civil date from days since 1970-01-01 (Howard Hinnant's algorithm).
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!(
+        "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}.{millis:03}Z",
+        rem / 3600,
+        rem % 3600 / 60,
+        rem % 60
+    )
+}
+
+/// An option value as the policy derivation reads it.
+fn option_value(v: &Value) -> OptionValue {
+    match v {
+        Value::Bool(b) => OptionValue {
+            kind: "bool".to_string(),
+            bool: *b,
+            ..Default::default()
+        },
+        Value::String(s) => OptionValue {
+            kind: "string".to_string(),
+            string: Some(s.clone()),
+            ..Default::default()
+        },
+        Value::Array(items) => OptionValue {
+            kind: "strings".to_string(),
+            strings: items
+                .iter()
+                .filter_map(|item| match item {
+                    Value::String(s) => Some(s.clone()),
+                    _ => None,
+                })
+                .collect(),
+            ..Default::default()
+        },
+        _ => OptionValue {
+            kind: "other".to_string(),
+            ..Default::default()
+        },
+    }
+}
+
+fn strings(items: &[String]) -> Value {
+    Value::Array(items.iter().cloned().map(Value::String).collect())
+}
+
+/// Sets the key when the value is present.
+fn put(o: &mut Object, key: &str, v: Option<Value>) {
+    if let Some(v) = v {
+        o.set(key, v);
+    }
+}
+
+fn put_string(o: &mut Object, key: &str, v: &Option<String>) {
+    put(o, key, v.clone().map(Value::String));
+}
+
+fn put_bool(o: &mut Object, key: &str, v: &Option<bool>) {
+    put(o, key, v.map(Value::Bool));
+}
+
+fn read_effect(r: &cli_program::ReadEffect) -> Value {
+    let mut o = Object::new();
+    o.set("kind", Value::String(r.kind.clone()));
+    if r.kind == "option-file" {
+        put_string(&mut o, "option", &r.option);
+        put_string(&mut o, "path", &r.path);
+    } else {
+        put_string(&mut o, "target", &r.target);
+        put_string(&mut o, "description", &r.description);
+    }
+    o.set("source", Value::String(r.source.clone()));
+    Value::Object(o)
+}
+
+fn write_effect(w: &cli_program::WriteEffect) -> Value {
+    let mut o = Object::new();
+    o.set("kind", Value::String(w.kind.clone()));
+    if w.kind == "option-file" {
+        put_string(&mut o, "option", &w.option);
+        put_string(&mut o, "path", &w.path);
+        put_string(&mut o, "mode", &w.mode);
+    } else {
+        put_string(&mut o, "target", &w.target);
+        put_string(&mut o, "description", &w.description);
+        put_bool(&mut o, "overwrite", &w.overwrite);
+        put_bool(&mut o, "destructive", &w.destructive);
+        put_bool(&mut o, "idempotent", &w.idempotent);
+        put_string(&mut o, "idempotency_key", &w.idempotencyKey);
+        put_string(&mut o, "idempotent_note", &w.idempotentNote);
+    }
+    o.set("source", Value::String(w.source.clone()));
+    Value::Object(o)
+}
+
+fn network_effect(n: &cli_program::NetworkEffect) -> Value {
+    let mut o = Object::new();
+    put_string(&mut o, "description", &n.description);
+    put(&mut o, "domains", n.domains.as_deref().map(strings));
+    put_bool(&mut o, "idempotent", &n.idempotent);
+    put_string(&mut o, "idempotency_key", &n.idempotencyKey);
+    put_string(&mut o, "idempotent_note", &n.idempotentNote);
+    o.set("source", Value::String(n.source.clone()));
+    Value::Object(o)
+}
+
+/// The derived policy with the keys of the result a program writes. `network`
+/// and `requires_secrets` are listed when not empty, `execution_mode` when set.
+fn derived_policy(p: &cli_program::DerivedPolicy) -> Value {
+    let mut o = Object::new();
+    o.set("risk_level", Value::String(p.riskLevel.clone()));
+    o.set("requires_confirmation", Value::Bool(p.requiresConfirmation));
+    o.set("idempotent", Value::Bool(p.idempotent));
+    o.set("side_effects", strings(&p.sideEffects));
+    o.set("reads", Value::Array(p.reads.iter().map(read_effect).collect()));
+    o.set("writes", Value::Array(p.writes.iter().map(write_effect).collect()));
+    if !p.network.is_empty() {
+        o.set("network", Value::Array(p.network.iter().map(network_effect).collect()));
+    }
+    if !p.executionMode.is_empty() {
+        o.set("execution_mode", Value::String(p.executionMode.clone()));
+    }
+    if !p.requiresSecrets.is_empty() {
+        o.set("requires_secrets", strings(&p.requiresSecrets));
+    }
+    Value::Object(o)
+}
+
+/// Derives a command's policy from the option values the program parsed for it
+/// (the `CliProgram.introspect` behavior), as the object `--introspect` writes.
+pub fn introspect(command_id: &str, definition: &PolicyDef, option_values: &Object) -> Value {
+    let values: BTreeMap<String, OptionValue> = definition
+        .options
+        .iter()
+        .filter_map(|opt| match option_values.get(&opt.key) {
+            None | Some(Value::Null) => None,
+            Some(v) => Some((opt.key.clone(), option_value(v))),
+        })
+        .collect();
+    let result = cli_program::introspect(command_id.to_string(), definition.clone(), values)
+        .expect("the behavior is total over its input");
+    let mut o = Object::new();
+    o.set("command", Value::String(result.command.clone()));
+    o.set("active_options", strings(&result.activeOptions));
+    o.set("policy", derived_policy(&result.policy));
+    Value::Object(o)
 }

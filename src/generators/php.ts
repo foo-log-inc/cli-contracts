@@ -69,6 +69,17 @@ export function phpValue(v: unknown): string {
   return `new Rt\\JsonObject([${entries.map(([k, value]) => `${phpString(k)} => ${phpValue(value)}`).join(", ")}])`;
 }
 
+/** A value of the typed inputs of the behaviors (the policy definitions, the extract spec) as a PHP literal: stdClass objects, arrays and plain numbers. */
+function phpPlain(v: unknown): string {
+  if (v === null || v === undefined) return "null";
+  if (typeof v === "boolean") return String(v);
+  if (typeof v === "number") return String(v);
+  if (typeof v === "string") return phpString(v);
+  if (Array.isArray(v)) return `[${v.map(phpPlain).join(", ")}]`;
+  const entries = Object.entries(v as Record<string, unknown>).filter(([, value]) => value !== undefined);
+  return `(object) [${entries.map(([k, value]) => `${phpString(k)} => ${phpPlain(value)}`).join(", ")}]`;
+}
+
 function phpStrings(items: string[]): string {
   return `[${items.map(phpString).join(", ")}]`;
 }
@@ -101,6 +112,7 @@ function renderOption(opt: TreeOption): string {
   if (opt.long !== undefined) fields.push(`long: ${phpString(opt.long)}`);
   if (opt.variadic) fields.push("variadic: true");
   if (opt.version) fields.push("version: true");
+  if (opt.choices) fields.push(`choices: ${phpStrings(opt.choices)}`);
   return `new Rt\\Option(${fields.join(", ")})`;
 }
 
@@ -206,23 +218,10 @@ function generateProgram(spec: RuntimeSpec, namespace: string): string {
   lines.push(`        return ${renderNode(spec.tree, "        ")};`);
   lines.push("    }");
   if (spec.extract) {
-    const x = spec.extract;
-    lines.push("", "    private static function extractSpec(): Rt\\ExtractSpec");
+    lines.push("", "    private static function extractSpec(): \\stdClass");
     lines.push("    {");
-    lines.push("        return new Rt\\ExtractSpec(");
-    lines.push(`            yamlWithMeta: ${phpString(x.yamlWithMeta)},`);
-    lines.push(`            yamlWithoutMeta: ${phpString(x.yamlWithoutMeta)},`);
-    lines.push(`            jsonWithMeta: ${phpString(x.jsonWithMeta)},`);
-    lines.push(`            jsonWithoutMeta: ${phpString(x.jsonWithoutMeta)},`);
-    lines.push(`            filterHead: ${phpString(x.filter.head)},`);
-    lines.push(`            filterTail: ${phpString(x.filter.tail)},`);
-    lines.push("            sets: [");
-    for (const set of x.filter.sets) {
-      lines.push(
-        `                new Rt\\ExtractSet(${phpString(set.id)}, ${phpString(set.key)}, ${phpStrings(set.before)}, ${phpStrings(set.after)}, [${set.commands.map((c) => `[${phpString(c.id)}, ${phpString(c.text)}]`).join(", ")}]),`,
-      );
-    }
-    lines.push("            ],", "        );", "    }");
+    lines.push(`        return ${phpPlain(spec.extract)};`);
+    lines.push("    }");
   }
   lines.push("}", "");
   return lines.join("\n");
@@ -236,12 +235,12 @@ function generatePolicy(spec: RuntimeSpec, namespace: string): string {
   lines.push("    /**");
   lines.push("     * By command id, the part of each command's contract its policy is derived from.");
   lines.push("     *");
-  lines.push("     * @return array<string, mixed>");
+  lines.push("     * @return array<string, \\stdClass>");
   lines.push("     */");
   lines.push("    public static function commandDefinitions(): array");
   lines.push("    {");
   lines.push("        $definitions = [];");
-  for (const [id, def] of spec.policyDefinitions!) lines.push(`        $definitions[${phpString(id)}] = ${phpValue(def)};`);
+  for (const [id, def] of spec.policyDefinitions!) lines.push(`        $definitions[${phpString(id)}] = ${phpPlain(def)};`);
   lines.push("        return $definitions;");
   lines.push("    }", "");
   lines.push("    /**");
@@ -256,7 +255,7 @@ function generatePolicy(spec: RuntimeSpec, namespace: string): string {
   lines.push("        if (!array_key_exists($commandId, $definitions)) {");
   lines.push("            throw new \\InvalidArgumentException(\"Unknown command: {$commandId}\");");
   lines.push("        }");
-  lines.push("        return Rt\\Policy::introspect($commandId, $definitions[$commandId], $optionValues);");
+  lines.push("        return Rt\\Program::introspect($commandId, $definitions[$commandId], $optionValues);");
   lines.push("    }");
   lines.push("}", "");
   return lines.join("\n");

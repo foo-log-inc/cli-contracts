@@ -2040,6 +2040,27 @@ const EXIT_CODES: Record<string, readonly number[]> = {
   "agents": [0,1,2],
 };
 
+/** The exits the contract declares for each command, and whether each declares stdout. */
+export const DECLARED_EXITS: Readonly<Record<string, ReadonlyArray<{ code: number; stdout: boolean; stderr: boolean }>>> = {
+  "init": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":4,"stdout":false,"stderr":true}],
+  "version-sync": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":9,"stdout":true,"stderr":false}],
+  "validate": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":9,"stdout":true,"stderr":true}],
+  "resolve": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true}],
+  "generate": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":3,"stdout":true,"stderr":false},{"code":5,"stdout":true,"stderr":true}],
+  "docs": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":3,"stdout":true,"stderr":false}],
+  "test": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":3,"stdout":true,"stderr":false},{"code":6,"stdout":true,"stderr":false}],
+  "diff": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":7,"stdout":true,"stderr":false}],
+  "propose-agent-policy": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":3,"stdout":false,"stderr":true},{"code":10,"stdout":true,"stderr":false},{"code":11,"stdout":false,"stderr":true},{"code":12,"stdout":false,"stderr":true}],
+  "audit": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":3,"stdout":false,"stderr":true},{"code":10,"stdout":true,"stderr":false},{"code":11,"stdout":false,"stderr":true},{"code":12,"stdout":false,"stderr":true}],
+  "extract": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":3,"stdout":true,"stderr":false},{"code":8,"stdout":true,"stderr":true}],
+  "propose-tests": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":3,"stdout":false,"stderr":true},{"code":10,"stdout":true,"stderr":false},{"code":11,"stdout":false,"stderr":true},{"code":12,"stdout":false,"stderr":true}],
+  "explain-diff": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":3,"stdout":false,"stderr":true},{"code":10,"stdout":true,"stderr":false},{"code":11,"stdout":false,"stderr":true},{"code":12,"stdout":false,"stderr":true}],
+  "check-reference": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":3,"stdout":false,"stderr":true},{"code":10,"stdout":true,"stderr":false},{"code":11,"stdout":false,"stderr":true},{"code":12,"stdout":false,"stderr":true}],
+  "suggest": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":3,"stdout":false,"stderr":true},{"code":10,"stdout":true,"stderr":false},{"code":11,"stdout":false,"stderr":true},{"code":12,"stdout":false,"stderr":true}],
+  "bundle": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true},{"code":10,"stdout":true,"stderr":false},{"code":11,"stdout":false,"stderr":true},{"code":12,"stdout":false,"stderr":true}],
+  "agents": [{"code":0,"stdout":true,"stderr":false},{"code":1,"stdout":false,"stderr":true},{"code":2,"stdout":false,"stderr":true}],
+};
+
 export function createProgram(
   handlers: CommandHandlers,
   version: string,

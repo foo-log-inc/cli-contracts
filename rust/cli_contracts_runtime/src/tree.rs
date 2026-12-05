@@ -29,6 +29,8 @@ pub struct CliOption {
     pub kind: OptionKind,
     /// Collects every value given into an array.
     pub variadic: bool,
+    /// The values the contract allows the option (its schema's enum); one outside them is an invalid argument.
+    pub choices: Option<Vec<&'static str>>,
     /// The program's `-V, --version`.
     pub version: bool,
 }

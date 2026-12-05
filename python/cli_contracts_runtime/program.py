@@ -16,11 +16,12 @@ from __future__ import annotations
 import re
 import sys
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import IO, Any, Callable, Dict, List, Optional, Tuple
 
-from .cli_program import suggest_similar
+from .cli_program import check_choices, extract_document, suggest_similar
+from .cli_program import introspect as _introspect
 from .jsonvalue import stringify
-from .policy import introspect
 
 FLAG = "flag"
 NEGATE = "negate"
@@ -39,6 +40,7 @@ class Option:
     long: Optional[str] = None
     variadic: bool = False
     version: bool = False
+    choices: Optional[List[str]] = None
 
 
 @dataclass
@@ -421,17 +423,44 @@ class _Run:
             at = at.parent
         return combined
 
-    def run_action(self, cmd: Command, args: List[Any]) -> int:
-        from .extract import run_extract
+    def check_choices(self, cmd: Command) -> None:
+        """Rejects the first value of an option of the command or an ancestor
+        outside the values its contract allows, as an invalid argument (the
+        CliProgram.check_choices behavior decides which)."""
+        chain: List[Command] = []
+        at: Optional[Command] = cmd
+        while at is not None:
+            chain.insert(0, at)
+            at = at.parent
+        checks: List[Dict[str, Any]] = []
+        for node in chain:
+            values = self.values[id(node)]
+            for opt in node.options:
+                if opt.choices is None:
+                    continue
+                checks.append({"flags": opt.flags, "choices": list(opt.choices), "given": _given_values(values.get(opt.key))})
+        message = check_choices(checks)
+        if message != "":
+            self.error(cmd, message, "commander.invalidArgument")
 
+    def run_extract(self, args: List[Any], opts: Dict[str, Any]) -> int:
+        """Runs the built-in extract command: writes what the CliProgram.extract_document
+        behavior returns, at the time of the invocation."""
+        ids = list(args[0]) if args and isinstance(args[0], list) else []
+        fmt = opts.get("format") if _truthy(opts, "format") else "yaml"
+        result = extract_document(self.p.extract, ids, _truthy(opts, "all"), _truthy(opts, "includeMeta"), fmt)
+        now = _iso_now()
+        self.stdout.write(result["stdout"].replace(_EXTRACTED_AT_JSON, now).replace(EXTRACTED_AT, now))
+        self.stderr.write(result["stderr"])
+        return int(result["exitCode"])
+
+    def run_action(self, cmd: Command, args: List[Any]) -> int:
         action = cmd.action
         assert action is not None
+        self.check_choices(cmd)
         opts = self.values[id(cmd)]
         if action.extract:
-            code, out, err = run_extract(self.p.extract, args, opts)
-            self.stdout.write(out)
-            self.stderr.write(err)
-            return code
+            return self.run_extract(args, opts)
         assert action.command_id is not None
         globals_ = self.opts_with_globals(cmd)
         if action.introspect and _truthy(globals_, "introspect"):
@@ -443,6 +472,127 @@ class _Run:
         if show_prompt and outcome.prompt is not None:
             self.stdout.write(outcome.prompt + "\n")
         return outcome.exit_code
+
+
+# The decisions that depend on a contract alone, and not on a language, are the
+# CliProgram behaviors (src/behaviors/cli-program.ts), generated into
+# cli_program.py. The rest of this module is the program's side of them: it
+# gives them their inputs and carries out what they return.
+
+EXTRACTED_AT = "\x00cli-contracts:extractedAt\x00"
+"""Stands where the time of the invocation goes in the output of the built-in
+extract command; the program writes the time in its place."""
+_EXTRACTED_AT_JSON = "\\u0000cli-contracts:extractedAt\\u0000"
+
+
+def _iso_now() -> str:
+    """The time as JavaScript's ``Date.prototype.toISOString`` writes it."""
+    now = datetime.now(timezone.utc)
+    return now.strftime("%Y-%m-%dT%H:%M:%S.") + f"{now.microsecond // 1000:03d}Z"
+
+
+def _given_values(v: Any) -> List[str]:
+    """The values an option was given, as strings; none when it was not given."""
+    if v is None:
+        return []
+    if isinstance(v, bool):
+        return ["true" if v else "false"]
+    if isinstance(v, list):
+        return [str(x) for x in v]
+    return [str(v)]
+
+
+def _option_value(v: Any) -> Dict[str, Any]:
+    """An option value as the policy derivation reads it."""
+    if isinstance(v, bool):
+        return {"kind": "bool", "bool": v, "string": None, "strings": []}
+    if isinstance(v, str):
+        return {"kind": "string", "bool": False, "string": v, "strings": []}
+    if isinstance(v, list):
+        return {"kind": "strings", "bool": False, "string": None, "strings": list(v)}
+    return {"kind": "other", "bool": False, "string": None, "strings": []}
+
+
+def _put(out: Dict[str, Any], key: str, v: Any) -> None:
+    if v is not None:
+        out[key] = v
+
+
+def _read_effect(r: Dict[str, Any]) -> Dict[str, Any]:
+    out: Dict[str, Any] = {"kind": r["kind"]}
+    if r["kind"] == "option-file":
+        _put(out, "option", r["option"])
+        _put(out, "path", r["path"])
+    else:
+        _put(out, "target", r["target"])
+        _put(out, "description", r["description"])
+    out["source"] = r["source"]
+    return out
+
+
+def _write_effect(w: Dict[str, Any]) -> Dict[str, Any]:
+    out: Dict[str, Any] = {"kind": w["kind"]}
+    if w["kind"] == "option-file":
+        _put(out, "option", w["option"])
+        _put(out, "path", w["path"])
+        _put(out, "mode", w["mode"])
+    else:
+        _put(out, "target", w["target"])
+        _put(out, "description", w["description"])
+        _put(out, "overwrite", w["overwrite"])
+        _put(out, "destructive", w["destructive"])
+        _put(out, "idempotent", w["idempotent"])
+        _put(out, "idempotency_key", w["idempotencyKey"])
+        _put(out, "idempotent_note", w["idempotentNote"])
+    out["source"] = w["source"]
+    return out
+
+
+def _network_effect(n: Dict[str, Any]) -> Dict[str, Any]:
+    out: Dict[str, Any] = {}
+    _put(out, "description", n["description"])
+    _put(out, "domains", None if n["domains"] is None else list(n["domains"]))
+    _put(out, "idempotent", n["idempotent"])
+    _put(out, "idempotency_key", n["idempotencyKey"])
+    _put(out, "idempotent_note", n["idempotentNote"])
+    out["source"] = n["source"]
+    return out
+
+
+def _derived_policy(p: Dict[str, Any]) -> Dict[str, Any]:
+    """The derived policy with the keys of the result a program writes. ``network``
+    and ``requires_secrets`` are listed when not empty, ``execution_mode`` when set."""
+    out: Dict[str, Any] = {
+        "risk_level": p["riskLevel"],
+        "requires_confirmation": p["requiresConfirmation"],
+        "idempotent": p["idempotent"],
+        "side_effects": list(p["sideEffects"]),
+        "reads": [_read_effect(r) for r in p["reads"]],
+        "writes": [_write_effect(w) for w in p["writes"]],
+    }
+    if p["network"]:
+        out["network"] = [_network_effect(n) for n in p["network"]]
+    if p["executionMode"] != "":
+        out["execution_mode"] = p["executionMode"]
+    if p["requiresSecrets"]:
+        out["requires_secrets"] = list(p["requiresSecrets"])
+    return out
+
+
+def introspect(command_id: str, definition: Dict[str, Any], option_values: Dict[str, Any]) -> Dict[str, Any]:
+    """Derives a command's policy from the option values the program parsed for
+    it (the CliProgram.introspect behavior), as the object ``--introspect`` writes."""
+    values = {
+        opt["key"]: _option_value(option_values[opt["key"]])
+        for opt in definition["options"]
+        if option_values.get(opt["key"]) is not None
+    }
+    result = _introspect(command_id, definition, values)
+    return {
+        "command": result["command"],
+        "active_options": list(result["activeOptions"]),
+        "policy": _derived_policy(result["policy"]),
+    }
 
 
 def outcome(result: Any) -> Outcome:

@@ -39,8 +39,8 @@ jobs:
       - name: Build
         run: npm run build
       - name: Verify the generated sources are up to date
-        # The program cli-contracts generates for itself (src/generated) holds copies of src/program-runtime.ts,
-        # src/policy-runtime.ts and src/bc/; this fails when generating changes any of them.
+        # The program cli-contracts generates for itself (src/generated) holds copies of src/program-runtime.ts
+        # and src/bc/; this fails when generating changes any of them.
         run: |
           node dist/cli.js generate
           git diff --exit-code -- src/generated docs/cli-reference.md
