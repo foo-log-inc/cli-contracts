@@ -798,10 +798,19 @@ fn derived_policy(p: &cli_program::DerivedPolicy) -> Value {
     o.set("requires_confirmation", Value::Bool(p.requiresConfirmation));
     o.set("idempotent", Value::Bool(p.idempotent));
     o.set("side_effects", strings(&p.sideEffects));
-    o.set("reads", Value::Array(p.reads.iter().map(read_effect).collect()));
-    o.set("writes", Value::Array(p.writes.iter().map(write_effect).collect()));
+    o.set(
+        "reads",
+        Value::Array(p.reads.iter().map(read_effect).collect()),
+    );
+    o.set(
+        "writes",
+        Value::Array(p.writes.iter().map(write_effect).collect()),
+    );
     if !p.network.is_empty() {
-        o.set("network", Value::Array(p.network.iter().map(network_effect).collect()));
+        o.set(
+            "network",
+            Value::Array(p.network.iter().map(network_effect).collect()),
+        );
     }
     if !p.executionMode.is_empty() {
         o.set("execution_mode", Value::String(p.executionMode.clone()));
