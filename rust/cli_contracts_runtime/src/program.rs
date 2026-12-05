@@ -1,27 +1,37 @@
-//! The parsing of an invocation, by the rules of commander 14 (lib/command.js:
-//! parseOptions, _parseCommand, _dispatchSubcommand, _dispatchHelpCommand,
-//! _processArguments, addOption's value handling, optsWithGlobals, version,
-//! _outputHelpIfRequested and the error messages), over the parts of commander
-//! a generated program uses. The TypeScript program generated from the same
-//! contract is commander itself; test/conformance compares the two.
+//! The program's side of the `CliProgram` behaviors (cli-contracts
+//! `src/behaviors/cli-program.ts`), generated into `cli_program`.
+//!
+//! How an invocation comes out is the `parseInvocation` behavior, which follows
+//! the rules of commander 14 over the command tree the generated program passes
+//! in. The TypeScript program generated from the same contract is commander
+//! itself; test/conformance compares the two. This module gives the behaviors
+//! their inputs and carries out what they return: it writes the text, runs the
+//! handler and exits.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 use std::io::Write;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::cli_program;
-use crate::cli_program::{ExtractSpec, OptionValue, PolicyDef};
+use crate::cli_program::{Entry, ExtractSpec, NodeSpec, OptionValue, PolicyDef};
 use crate::json::{stringify, Object, Value};
-use crate::tree::{Action, Arg, Command, Invocation, OptionKind, Outcome};
 
 /// An invocation the program rejects: an unknown option or command, an option
 /// without its value, a missing or an excess argument. `code` is commander's
 /// code for the error.
 #[derive(Debug, Clone, PartialEq)]
 pub struct UsageError {
-    pub code: &'static str,
+    pub code: String,
     pub message: String,
     pub exit_code: i32,
+}
+
+/// The command an invocation was rejected at.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Command {
+    pub name: String,
+    /// The contract command's id; empty for a group or the program.
+    pub command_id: String,
 }
 
 /// Ends an invocation the program rejects: writes what the contract declares
@@ -36,10 +46,67 @@ pub struct ProgramOptions {
     pub on_usage_error: Option<UsageErrorHandler>,
 }
 
-/// A generated program: the tree, the version `--version` writes, and what
-/// `--introspect` and the built-in extract command write.
+/// The value a handler receives for an argument.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Arg {
+    /// An optional argument not given.
+    Absent,
+    One(String),
+    /// A variadic argument's values (empty when none is given).
+    Many(Vec<String>),
+}
+
+impl Arg {
+    /// A required argument's value.
+    pub fn value(&self) -> String {
+        match self {
+            Arg::One(s) => s.clone(),
+            _ => String::new(),
+        }
+    }
+
+    /// An optional argument's value, `None` when it is not given.
+    pub fn optional(&self) -> Option<String> {
+        match self {
+            Arg::One(s) => Some(s.clone()),
+            _ => None,
+        }
+    }
+
+    /// A variadic argument's values.
+    pub fn values(&self) -> Vec<String> {
+        match self {
+            Arg::Many(v) => v.clone(),
+            _ => Vec::new(),
+        }
+    }
+}
+
+/// What a command's handler receives.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Invocation {
+    pub args: Vec<Arg>,
+    /// The command's own option values (commander's `opts()`).
+    pub opts: Object,
+    /// The option values of the command and its ancestors, an ancestor's value
+    /// replacing the command's (commander's `optsWithGlobals()`).
+    pub globals: Object,
+}
+
+/// What a handler returns: the exit code, and for a command that takes
+/// `--adapter`, the prompt it built (written with `--show-prompt`).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Outcome {
+    pub exit_code: i32,
+    pub prompt: Option<String>,
+}
+
+/// A generated program: its command tree (`nodes`, and the `levels` of steps to
+/// parse it in), the version `--version` writes, and what `--introspect` and the
+/// built-in extract command write.
 pub struct Program {
-    pub root: Command,
+    pub nodes: Vec<NodeSpec>,
+    pub levels: Vec<i64>,
     pub version: String,
     pub options: ProgramOptions,
     /// The policy definitions by command id.
@@ -50,23 +117,6 @@ pub struct Program {
 /// Runs a contract command: given its id and invocation, returns the outcome.
 pub type Dispatch<'a> = dyn FnMut(&str, &Invocation) -> Outcome + 'a;
 
-/// An exit, with its code, before the invocation reaches its end.
-type Flow<T> = Result<T, i32>;
-
-struct Run<'a> {
-    root: &'a Command,
-    version: &'a str,
-    on_usage_error: &'a mut Option<UsageErrorHandler>,
-    policy: &'a HashMap<String, PolicyDef>,
-    extract: Option<&'a ExtractSpec>,
-    stdout: &'a mut dyn Write,
-    stderr: &'a mut dyn Write,
-    dispatch: &'a mut Dispatch<'a>,
-    values: HashMap<Vec<usize>, Object>,
-    /// The keys of each command the invocation set.
-    given: HashSet<(Vec<usize>, &'static str)>,
-}
-
 impl Program {
     /// Parses an invocation, runs what it names and returns the exit code.
     pub fn run(
@@ -76,496 +126,84 @@ impl Program {
         stderr: &mut dyn Write,
         dispatch: &mut Dispatch<'_>,
     ) -> i32 {
-        let mut run = Run {
-            root: &self.root,
-            version: &self.version,
-            on_usage_error: &mut self.options.on_usage_error,
-            policy: &self.policy,
-            extract: self.extract.as_ref(),
-            stdout,
-            stderr,
-            dispatch,
-            values: HashMap::new(),
-            given: HashSet::new(),
-        };
-        run.prepare(&mut Vec::new());
-        let code = match run.parse_command(&[], Vec::new(), argv.to_vec()) {
-            Ok(code) | Err(code) => code,
-        };
-        let _ = run.stdout.flush();
-        let _ = run.stderr.flush();
-        code
-    }
-}
-
-fn maybe_option(arg: &str) -> bool {
-    arg.len() > 1 && arg.starts_with('-')
-}
-
-/// `^-(\d+|\d*\.\d+)(e[+-]?\d+)?$`
-fn is_negative_number(arg: &str) -> bool {
-    let Some(rest) = arg.strip_prefix('-') else {
-        return false;
-    };
-    let (mantissa, exponent) = match rest.find('e') {
-        Some(i) => (&rest[..i], Some(&rest[i + 1..])),
-        None => (rest, None),
-    };
-    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
-    let mantissa_ok = match mantissa.find('.') {
-        None => digits(mantissa),
-        Some(i) => mantissa[..i].bytes().all(|b| b.is_ascii_digit()) && digits(&mantissa[i + 1..]),
-    };
-    let exponent_ok = match exponent {
-        None => true,
-        Some(e) => digits(e.strip_prefix(['+', '-']).unwrap_or(e)),
-    };
-    mantissa_ok && exponent_ok
-}
-
-/// The length of a string in UTF-16 code units, as JavaScript counts it.
-fn js_len(s: &str) -> usize {
-    s.encode_utf16().count()
-}
-
-/// `^--[^=]+=`: the index of the `=`.
-fn long_with_value(arg: &str) -> Option<usize> {
-    if !arg.starts_with("--") {
-        return None;
-    }
-    match arg[2..].find('=') {
-        Some(i) if i > 0 => Some(i + 2),
-        _ => None,
-    }
-}
-
-/// JavaScript's truthiness of an option value.
-fn truthy(v: Option<&Value>) -> bool {
-    match v {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(_) => true,
-    }
-}
-
-impl<'a> Run<'a> {
-    fn node(&self, path: &[usize]) -> &'a Command {
-        let mut cmd = self.root;
-        for &i in path {
-            cmd = &cmd.commands[i];
-        }
-        cmd
-    }
-
-    fn prepare(&mut self, path: &mut Vec<usize>) {
-        let cmd = self.node(path);
-        let mut values = Object::new();
-        for (k, v) in &cmd.initial_values {
-            values.set(k, v.clone());
-        }
-        self.values.insert(path.clone(), values);
-        for i in 0..cmd.commands.len() {
-            path.push(i);
-            self.prepare(path);
-            path.pop();
-        }
-    }
-
-    fn write_out(&mut self, text: &str) {
-        let _ = self.stdout.write_all(text.as_bytes());
-    }
-
-    fn write_err(&mut self, text: &str) {
-        let _ = self.stderr.write_all(text.as_bytes());
-    }
-
-    fn help<T>(&mut self, path: &[usize], is_error: bool) -> Flow<T> {
-        let help = self.node(path).help;
-        if is_error {
-            self.write_err(help);
-            Err(1)
-        } else {
-            self.write_out(help);
-            Err(0)
-        }
-    }
-
-    fn error<T>(&mut self, path: &[usize], message: String, code: &'static str) -> Flow<T> {
-        let err = UsageError {
-            code,
-            message,
-            exit_code: 1,
-        };
-        let cmd = self.node(path);
-        if let Some(handler) = self.on_usage_error.as_mut() {
-            return Err(handler(&err, cmd));
-        }
-        self.write_err(&format!("{}\n", err.message));
-        Err(1)
-    }
-
-    fn negative_number_arg(&self, path: &[usize], arg: &str) -> bool {
-        is_negative_number(arg) && !self.node(path).digit_short_option
-    }
-
-    fn emit_option(&mut self, path: &[usize], index: usize, value: Option<String>) -> Flow<()> {
-        let opt = &self.node(path).options[index];
-        if opt.version {
-            let text = format!("{}\n", self.version);
-            self.write_out(&text);
-            return Err(0);
-        }
-        // A value given replaces the default and is added to the values given before it.
-        let given_before = !self.given.insert((path.to_vec(), opt.key));
-        let values = self.values.get_mut(path).expect("prepared");
-        match value {
-            None => values.set(opt.key, Value::Bool(opt.kind != OptionKind::Negate)),
-            Some(v) if opt.variadic => {
-                let next = match values.get(opt.key) {
-                    Some(Value::Array(items)) if given_before => {
-                        let mut items = items.clone();
-                        items.push(Value::String(v));
-                        items
-                    }
-                    _ => vec![Value::String(v)],
-                };
-                values.set(opt.key, Value::Array(next));
+        let inv = cli_program::parseInvocation(
+            self.nodes.clone(),
+            self.levels.clone(),
+            self.version.clone(),
+            argv.to_vec(),
+        )
+        .expect("the behavior is total over its input");
+        let code = match inv.kind.as_str() {
+            "help" | "version" => {
+                let _ = stdout.write_all(inv.stdout.as_bytes());
+                let _ = stderr.write_all(inv.stderr.as_bytes());
+                inv.exitCode as i32
             }
-            Some(v) => values.set(opt.key, Value::String(v)),
-        }
-        Ok(())
-    }
-
-    fn option_index(&self, path: &[usize], arg: &str) -> Option<usize> {
-        let cmd = self.node(path);
-        cmd.find_option(arg)
-            .and_then(|o| cmd.options.iter().position(|p| std::ptr::eq(p, o)))
-    }
-
-    fn parse_options(
-        &mut self,
-        path: &[usize],
-        args: &[String],
-    ) -> Flow<(Vec<String>, Vec<String>)> {
-        let mut operands: Vec<String> = Vec::new();
-        let mut unknown: Vec<String> = Vec::new();
-        let mut to_unknown = false;
-        let mut active_variadic: Option<usize> = None;
-        let mut active_group: Option<String> = None;
-        let mut i = 0;
-        while i < args.len() || active_group.is_some() {
-            let arg = match active_group.take() {
-                Some(group) => group,
+            "usageError" => match self.options.on_usage_error.as_mut() {
+                Some(handler) => handler(
+                    &UsageError {
+                        code: inv.errorCode.clone(),
+                        message: inv.message.clone(),
+                        exit_code: inv.exitCode as i32,
+                    },
+                    &Command {
+                        name: inv.commandName.clone(),
+                        command_id: inv.commandId.clone(),
+                    },
+                ),
                 None => {
-                    i += 1;
-                    args[i - 1].clone()
+                    let _ = stderr.write_all(inv.stderr.as_bytes());
+                    inv.exitCode as i32
                 }
-            };
-
-            if arg == "--" {
-                let dest = if to_unknown {
-                    &mut unknown
-                } else {
-                    &mut operands
-                };
-                if to_unknown {
-                    dest.push(arg);
-                }
-                dest.extend(args[i..].iter().cloned());
-                break;
+            },
+            "extract" => {
+                self.run_extract(&arguments(&inv.args), &options(&inv.opts), stdout, stderr)
             }
-
-            if let Some(index) = active_variadic {
-                if !maybe_option(&arg) || self.negative_number_arg(path, &arg) {
-                    self.emit_option(path, index, Some(arg))?;
-                    continue;
-                }
+            "introspect" => {
+                let definition = self
+                    .policy
+                    .get(&inv.commandId)
+                    .expect("a command that introspects has a policy definition");
+                let result = introspect(&inv.commandId, definition, &options(&inv.globals));
+                let _ = stdout.write_all(format!("{}\n", stringify(&result, 2)).as_bytes());
+                0
             }
-            active_variadic = None;
-
-            if maybe_option(&arg) {
-                if let Some(index) = self.option_index(path, &arg) {
-                    let opt = &self.node(path).options[index];
-                    if opt.kind == OptionKind::TakesValue {
-                        if i >= args.len() {
-                            let message = format!("error: option '{}' argument missing", opt.flags);
-                            return self.error(path, message, "commander.optionMissingArgument");
-                        }
-                        let value = args[i].clone();
-                        i += 1;
-                        self.emit_option(path, index, Some(value))?;
-                    } else {
-                        self.emit_option(path, index, None)?;
-                    }
-                    if opt.variadic {
-                        active_variadic = Some(index);
-                    }
-                    continue;
-                }
-            }
-
-            // Combined short options, like -abc: the first one if known. A
-            // character outside the BMP is two code units in JavaScript, of
-            // which arg[1] holds only the first; no flag matches it.
-            if js_len(&arg) > 2 && arg.starts_with('-') && !arg[1..].starts_with('-') {
-                let second = arg[1..].chars().next().expect("non-empty");
-                if (second as u32) < 0x10000 {
-                    let rest = &arg[1 + second.len_utf8()..];
-                    if let Some(index) = self.option_index(path, &format!("-{second}")) {
-                        if self.node(path).options[index].kind == OptionKind::TakesValue {
-                            self.emit_option(path, index, Some(rest.to_string()))?;
-                        } else {
-                            self.emit_option(path, index, None)?;
-                            active_group = Some(format!("-{rest}"));
-                        }
-                        continue;
+            "run" => {
+                let outcome = dispatch(
+                    &inv.commandId,
+                    &Invocation {
+                        args: arguments(&inv.args),
+                        opts: options(&inv.opts),
+                        globals: options(&inv.globals),
+                    },
+                );
+                if inv.showPrompt {
+                    if let Some(prompt) = outcome.prompt {
+                        let _ = stdout.write_all(format!("{prompt}\n").as_bytes());
                     }
                 }
+                outcome.exit_code
             }
-
-            // A known long option with its value, like --foo=bar.
-            if let Some(eq) = long_with_value(&arg) {
-                if let Some(index) = self.option_index(path, &arg[..eq]) {
-                    if self.node(path).options[index].kind == OptionKind::TakesValue {
-                        self.emit_option(path, index, Some(arg[eq + 1..].to_string()))?;
-                        continue;
-                    }
-                }
-            }
-
-            // An unknown option makes the arguments after it unknown too, so a
-            // subcommand parses them again. A negative number in a leaf command
-            // is not an option.
-            let leaf = self.node(path).commands.is_empty();
-            if !to_unknown && maybe_option(&arg) && !(leaf && self.negative_number_arg(path, &arg))
-            {
-                to_unknown = true;
-            }
-            if to_unknown {
-                unknown.push(arg);
-            } else {
-                operands.push(arg);
-            }
-        }
-        Ok((operands, unknown))
-    }
-
-    fn parse_command(
-        &mut self,
-        path: &[usize],
-        operands: Vec<String>,
-        unknown: Vec<String>,
-    ) -> Flow<i32> {
-        let (parsed_operands, parsed_unknown) = self.parse_options(path, &unknown)?;
-        let mut operands = operands;
-        operands.extend(parsed_operands);
-        let unknown = parsed_unknown;
-        let mut args = operands.clone();
-        args.extend(unknown.iter().cloned());
-        let cmd = self.node(path);
-
-        if let Some(first) = operands.first() {
-            if let Some(index) = cmd.find_command(first) {
-                return self.parse_subcommand(path, index, operands[1..].to_vec(), unknown);
-            }
-        }
-        if let (Some(help_command), Some(first)) = (cmd.help_command, operands.first()) {
-            if first == help_command {
-                let name = operands.get(1).cloned().unwrap_or_default();
-                return self.dispatch_help_command(path, &name);
-            }
-        }
-        if let Some(default) = cmd.default_command {
-            self.output_help_if_requested(path, &unknown)?;
-            return self.dispatch_subcommand(path, default, operands, unknown);
-        }
-        if !cmd.commands.is_empty() && args.is_empty() && cmd.action.is_none() {
-            return self.help(path, true);
-        }
-
-        self.output_help_if_requested(path, &unknown)?;
-
-        if cmd.action.is_some() {
-            self.check_for_unknown_options(path, &unknown)?;
-            let processed = self.process_arguments(path, &args)?;
-            return self.run_action(path, processed);
-        }
-        if !operands.is_empty() {
-            if !cmd.commands.is_empty() {
-                return self.unknown_command(path, &args[0]);
-            }
-            self.check_for_unknown_options(path, &unknown)?;
-            self.process_arguments(path, &args)?;
-            return Ok(0);
-        }
-        self.check_for_unknown_options(path, &unknown)?;
-        if !cmd.commands.is_empty() {
-            return self.help(path, true);
-        }
-        self.process_arguments(path, &args)?;
-        Ok(0)
-    }
-
-    fn parse_subcommand(
-        &mut self,
-        path: &[usize],
-        index: usize,
-        operands: Vec<String>,
-        unknown: Vec<String>,
-    ) -> Flow<i32> {
-        let mut sub = path.to_vec();
-        sub.push(index);
-        self.parse_command(&sub, operands, unknown)
-    }
-
-    fn dispatch_subcommand(
-        &mut self,
-        path: &[usize],
-        name: &str,
-        operands: Vec<String>,
-        unknown: Vec<String>,
-    ) -> Flow<i32> {
-        match self.node(path).find_command(name) {
-            Some(index) => self.parse_subcommand(path, index, operands, unknown),
-            None => self.help(path, true),
-        }
-    }
-
-    fn dispatch_help_command(&mut self, path: &[usize], name: &str) -> Flow<i32> {
-        if name.is_empty() {
-            return self.help(path, false);
-        }
-        let cmd = self.node(path);
-        if let Some(index) = cmd.find_command(name) {
-            let mut sub = path.to_vec();
-            sub.push(index);
-            return self.help(&sub, false);
-        }
-        let flag = cmd.help_long.or(cmd.help_short).unwrap_or("--help");
-        self.dispatch_subcommand(path, name, Vec::new(), vec![flag.to_string()])
-    }
-
-    fn output_help_if_requested(&mut self, path: &[usize], args: &[String]) -> Flow<()> {
-        let cmd = self.node(path);
-        if args.iter().any(|a| cmd.is_help_flag(a)) {
-            self.write_out(cmd.help);
-            return Err(0);
-        }
-        Ok(())
-    }
-
-    fn check_for_unknown_options(&mut self, path: &[usize], unknown: &[String]) -> Flow<()> {
-        match unknown.first() {
-            Some(flag) => self.unknown_option(path, flag),
-            None => Ok(()),
-        }
-    }
-
-    fn process_arguments(&mut self, path: &[usize], args: &[String]) -> Flow<Vec<Arg>> {
-        let cmd = self.node(path);
-        for (i, arg) in cmd.arguments.iter().enumerate() {
-            if arg.required && i >= args.len() {
-                let message = format!("error: missing required argument '{}'", arg.name);
-                return self.error(path, message, "commander.missingArgument");
-            }
-        }
-        let n = cmd.arguments.len();
-        let last_variadic = cmd.arguments.last().map(|a| a.variadic).unwrap_or(false);
-        if !last_variadic && args.len() > n {
-            let for_subcommand = if path.is_empty() {
-                String::new()
-            } else {
-                format!(" for '{}'", cmd.name)
-            };
-            let s = if n == 1 { "" } else { "s" };
-            let message = format!(
-                "error: too many arguments{for_subcommand}. Expected {n} argument{s} but got {}.",
-                args.len()
-            );
-            return self.error(path, message, "commander.excessArguments");
-        }
-        Ok(cmd
-            .arguments
-            .iter()
-            .enumerate()
-            .map(|(i, arg)| {
-                if arg.variadic {
-                    Arg::Many(args.get(i..).map(|s| s.to_vec()).unwrap_or_default())
-                } else {
-                    args.get(i)
-                        .map(|s| Arg::One(s.clone()))
-                        .unwrap_or(Arg::Absent)
-                }
-            })
-            .collect())
-    }
-
-    fn unknown_option<T>(&mut self, path: &[usize], flag: &str) -> Flow<T> {
-        let suggestion = if flag.starts_with("--") {
-            did_you_mean(flag, &self.node(path).option_suggestions)
-        } else {
-            String::new()
+            _ => 0,
         };
-        self.error(
-            path,
-            format!("error: unknown option '{flag}'{suggestion}"),
-            "commander.unknownOption",
-        )
-    }
-
-    fn unknown_command<T>(&mut self, path: &[usize], name: &str) -> Flow<T> {
-        let suggestion = did_you_mean(name, &self.node(path).command_suggestions);
-        self.error(
-            path,
-            format!("error: unknown command '{name}'{suggestion}"),
-            "commander.unknownCommand",
-        )
-    }
-
-    /// The option values of a command and its ancestors, an ancestor's value
-    /// replacing the command's.
-    fn opts_with_globals(&self, path: &[usize]) -> Object {
-        let mut combined = Object::new();
-        for depth in (0..=path.len()).rev() {
-            combined.assign(&self.values[&path[..depth].to_vec()]);
-        }
-        combined
-    }
-
-    /// Rejects the first value of an option of the command or an ancestor outside
-    /// the values its contract allows, as an invalid argument (the
-    /// `CliProgram.checkChoices` behavior decides which).
-    fn check_choices(&mut self, path: &[usize]) -> Flow<()> {
-        let mut checks = Vec::new();
-        for depth in 0..=path.len() {
-            let node = self.node(&path[..depth]);
-            let values = &self.values[&path[..depth].to_vec()];
-            for opt in &node.options {
-                if let Some(choices) = &opt.choices {
-                    checks.push(cli_program::ChoiceCheck {
-                        choices: choices.iter().map(|c| c.to_string()).collect(),
-                        flags: opt.flags.to_string(),
-                        given: given_values(values.get(opt.key)),
-                    });
-                }
-            }
-        }
-        let message =
-            cli_program::checkChoices(checks).expect("the behavior is total over its input");
-        if message.is_empty() {
-            Ok(())
-        } else {
-            self.error(path, message, "commander.invalidArgument")
-        }
+        let _ = stdout.flush();
+        let _ = stderr.flush();
+        code
     }
 
     /// Runs the built-in extract command: writes what the
     /// `CliProgram.extractDocument` behavior returns, at the time of the
     /// invocation.
-    fn run_extract(&mut self, args: &[Arg], opts: &Object) -> i32 {
+    fn run_extract(
+        &self,
+        args: &[Arg],
+        opts: &Object,
+        stdout: &mut dyn Write,
+        stderr: &mut dyn Write,
+    ) -> i32 {
         let spec = self
             .extract
+            .as_ref()
             .expect("the program has the built-in extract command");
         let format = match opts.get("format") {
             Some(Value::String(s)) if !s.is_empty() => s.clone(),
@@ -584,81 +222,45 @@ impl<'a> Run<'a> {
             .stdout
             .replace(EXTRACTED_AT_JSON, &now)
             .replace(EXTRACTED_AT, &now);
-        self.write_out(&out);
-        self.write_err(&result.stderr);
+        let _ = stdout.write_all(out.as_bytes());
+        let _ = stderr.write_all(result.stderr.as_bytes());
         result.exitCode as i32
     }
+}
 
-    fn run_action(&mut self, path: &[usize], args: Vec<Arg>) -> Flow<i32> {
-        self.check_choices(path)?;
-        let cmd = self.node(path);
-        let opts = self.values[&path.to_vec()].clone();
-        match cmd.action.as_ref().expect("has an action") {
-            Action::Extract => Ok(self.run_extract(&args, &opts)),
-            Action::Command {
-                command_id,
-                llm,
-                introspect: introspects,
-            } => {
-                let globals = self.opts_with_globals(path);
-                if *introspects && truthy(globals.get("introspect")) {
-                    let definition = self
-                        .policy
-                        .get(*command_id)
-                        .expect("a command that introspects has a policy definition");
-                    let result = introspect(command_id, definition, &globals);
-                    let text = format!("{}\n", stringify(&result, 2));
-                    self.write_out(&text);
-                    return Ok(0);
-                }
-                let show_prompt = *llm && truthy(opts.get("showPrompt"));
-                let outcome = (self.dispatch)(
-                    command_id,
-                    &Invocation {
-                        args,
-                        opts,
-                        globals,
-                    },
-                );
-                if show_prompt {
-                    if let Some(prompt) = outcome.prompt {
-                        self.write_out(&format!("{prompt}\n"));
-                    }
-                }
-                Ok(outcome.exit_code)
-            }
-        }
+/// The arguments as a handler receives them.
+fn arguments(items: &[cli_program::Argument]) -> Vec<Arg> {
+    items
+        .iter()
+        .map(|a| match a.kind.as_str() {
+            "strings" => Arg::Many(a.values.clone()),
+            "string" => Arg::One(a.value.clone()),
+            _ => Arg::Absent,
+        })
+        .collect()
+}
+
+/// The option values as a handler receives them.
+fn options(entries: &[Entry]) -> Object {
+    let mut o = Object::new();
+    for e in entries {
+        let value = match e.kind.as_str() {
+            "bool" => Value::Bool(e.bool),
+            "string" => Value::String(e.text.clone()),
+            _ => Value::from(e.strings.clone()),
+        };
+        o.set(&e.key, value);
     }
+    o
 }
 
-// The decisions that depend on a contract alone, and not on a language, are the
-// `CliProgram` behaviors (src/behaviors/cli-program.ts), generated into
-// cli_program.rs. The rest of this file is the program's side of them: it gives
-// them their inputs and carries out what they return.
-
-/// The "(Did you mean ...?)" of an unknown option or command: the
-/// `CliProgram.suggestSimilar` behavior.
-fn did_you_mean(word: &str, candidates: &[&str]) -> String {
-    cli_program::suggestSimilar(
-        word.to_string(),
-        candidates.iter().map(|c| c.to_string()).collect(),
-    )
-    .expect("the behavior is total over strings")
-}
-
-/// The values an option was given, as strings; none when it was not given.
-fn given_values(v: Option<&Value>) -> Vec<String> {
+/// JavaScript's truthiness of an option value.
+fn truthy(v: Option<&Value>) -> bool {
     match v {
-        Some(Value::String(s)) => vec![s.clone()],
-        Some(Value::Bool(b)) => vec![b.to_string()],
-        Some(Value::Array(items)) => items
-            .iter()
-            .filter_map(|item| match item {
-                Value::String(s) => Some(s.clone()),
-                _ => None,
-            })
-            .collect(),
-        _ => Vec::new(),
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(b)) => *b,
+        Some(Value::String(s)) => !s.is_empty(),
+        Some(_) => true,
     }
 }
 

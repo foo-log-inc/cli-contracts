@@ -58,7 +58,7 @@ export interface RuntimeSpec {
 // The order commander lists the candidates of "(Did you mean ...?)": it sorts
 // the candidates that remain with `String.prototype.localeCompare`, whose order
 // `Intl.Collator` gives. The candidates of a command are fixed by the contract,
-// so they are sorted here, once; the CliProgram.suggestSimilar behavior keeps
+// so they are sorted here, once; the CliProgram.parseInvocation behavior keeps
 // the order of what it is given and only narrows it down.
 const collator = new Intl.Collator();
 

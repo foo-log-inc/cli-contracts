@@ -128,10 +128,10 @@ ${cases}
             let mut err_out = stderr.clone();
             options.on_usage_error = Some(Box::new(move |err: &rt::UsageError, command: &rt::Command| {
                 let line = rt::obj(vec![
-                    ("code", rt::Value::from(err.code)),
+                    ("code", rt::Value::from(err.code.clone())),
                     ("exitCode", rt::Value::from(err.exit_code)),
                     ("message", rt::Value::from(err.message.as_str())),
-                    ("command", rt::Value::from(command.name)),
+                    ("command", rt::Value::from(command.name.clone())),
                 ]);
                 let text = format!("{}{}\\n", ${rustString(USAGE_PREFIX)}, rt::stringify(&line, 0));
                 err_out.write_all(text.as_bytes()).expect("write");

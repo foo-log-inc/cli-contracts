@@ -108,6 +108,7 @@ async function carryOut(inv: Invocation, hooks: ProgramHooks): Promise<void> {
       if (onUsageError) {
         const exitCodes = hooks.exitCodes[inv.commandId] ?? [];
         process.exit(onUsageError({ code: inv.errorCode, exitCode: Number(inv.exitCode), message: inv.message }, { name: () => inv.commandName, exitCodes }));
+        return;
       }
       process.stderr.write(inv.stderr);
       process.exit(Number(inv.exitCode));

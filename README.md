@@ -91,7 +91,7 @@ src/generated/
   commands.ts    # typed CLI execution wrappers
   schemas.ts     # JSON Schema constants and exit code arrays
   program.ts     # program definition (createProgram + CommandHandlers + ProgramOptions + --introspect)
-  program-runtime.ts  # standalone parser of an invocation, copied from cli-contracts (no dependencies)
+  program-runtime.ts  # carries out what the generated parseInvocation behavior returns, copied from cli-contracts (no dependencies)
   policy.ts      # deterministic policy derivation engine (when effects are declared)
 docs/
   cli-reference.md  # human-readable CLI reference documentation
@@ -717,7 +717,7 @@ src/generated/
   commands.ts    # typed CLI execution wrappers
   schemas.ts     # JSON Schema constants and exit code arrays
   program.ts     # program definition (createProgram + CommandHandlers + ProgramOptions + --introspect)
-  program-runtime.ts  # standalone parser of an invocation, copied from cli-contracts (no dependencies)
+  program-runtime.ts  # carries out what the generated parseInvocation behavior returns, copied from cli-contracts (no dependencies)
   policy.ts      # deterministic policy derivation engine (when effects are declared)
 ```
 

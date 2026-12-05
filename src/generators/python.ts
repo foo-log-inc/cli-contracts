@@ -1,6 +1,5 @@
 import type { NormalizedContext } from "../types.js";
 import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
-import type { TreeNode, TreeOption } from "./commander-tree.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";
 import { buildTypeModel, type Field, type TypeExpr, type TypeModel } from "./type-model.js";
 
@@ -45,20 +44,6 @@ export function pythonString(s: string): string {
   return JSON.stringify(s);
 }
 
-/** A JSON value as a Python literal of the runtime's values. */
-export function pythonValue(v: unknown): string {
-  if (v === null || v === undefined) return "None";
-  if (typeof v === "boolean") return v ? "True" : "False";
-  if (typeof v === "number") {
-    const text = JSON.stringify(v);
-    return text === "null" ? "None" : `rt.Number(${pythonString(text)})`;
-  }
-  if (typeof v === "string") return pythonString(v);
-  if (Array.isArray(v)) return `[${v.map(pythonValue).join(", ")}]`;
-  const entries = Object.entries(v as Record<string, unknown>).filter(([, value]) => value !== undefined);
-  return `{${entries.map(([k, value]) => `${pythonString(k)}: ${pythonValue(value)}`).join(", ")}}`;
-}
-
 /** A value of the typed inputs of the behaviors (the policy definitions, the extract spec) as a Python literal: dicts, lists and plain numbers. */
 function pythonPlain(v: unknown): string {
   if (v === null || v === undefined) return "None";
@@ -93,54 +78,6 @@ export function pythonHandlerSignature(cmd: SpecCommand, optionsPrefix = ""): st
   params.push(`options: ${optionsPrefix}${handlerOptionsType(cmd)}`, "parent_opts: Dict[str, Any]");
   const returns = cmd.llm ? "Union[int, str, Tuple[int, Optional[str]], None]" : "Optional[int]";
   return `def ${pythonSnake(cmd.id)}(${params.join(", ")}) -> ${returns}`;
-}
-
-function renderOption(opt: TreeOption): string {
-  const fields = [`flags=${pythonString(opt.flags)}`, `name=${pythonString(opt.name)}`, `key=${pythonString(opt.key)}`];
-  fields.push(`kind=rt.${opt.kind === "flag" ? "FLAG" : opt.kind === "negate" ? "NEGATE" : "TAKES_VALUE"}`);
-  if (opt.short !== undefined) fields.push(`short=${pythonString(opt.short)}`);
-  if (opt.long !== undefined) fields.push(`long=${pythonString(opt.long)}`);
-  if (opt.variadic) fields.push("variadic=True");
-  if (opt.version) fields.push("version=True");
-  if (opt.choices) fields.push(`choices=${pythonStrings(opt.choices)}`);
-  return `rt.Option(${fields.join(", ")})`;
-}
-
-function renderNode(node: TreeNode, indent: string): string {
-  const i1 = indent + "    ";
-  const fields = [`name=${pythonString(node.name)}`, `help=${pythonString(node.help)}`];
-  if (node.options.length > 0) {
-    fields.push(`options=[\n${node.options.map((o) => `${i1}    ${renderOption(o)},`).join("\n")}\n${i1}]`);
-  }
-  if (node.initialValues.length > 0) {
-    fields.push(`initial_values=[${node.initialValues.map(([k, v]) => `(${pythonString(k)}, ${pythonValue(v)})`).join(", ")}]`);
-  }
-  if (node.arguments.length > 0) {
-    fields.push(
-      `arguments=[${node.arguments
-        .map((a) => `rt.Argument(name=${pythonString(a.name)}, required=${a.required ? "True" : "False"}, variadic=${a.variadic ? "True" : "False"})`)
-        .join(", ")}]`,
-    );
-  }
-  if (node.commands.length > 0) {
-    fields.push(`commands=[\n${node.commands.map((c) => `${i1}    ${renderNode(c, i1 + "    ")},`).join("\n")}\n${i1}]`);
-  }
-  if (node.hidden) fields.push("hidden=True");
-  if (node.defaultCommand !== undefined) fields.push(`default_command=${pythonString(node.defaultCommand)}`);
-  if (node.helpCommand !== undefined) fields.push(`help_command=${pythonString(node.helpCommand)}`);
-  if (node.helpShort !== undefined) fields.push(`help_short=${pythonString(node.helpShort)}`);
-  if (node.helpLong !== undefined) fields.push(`help_long=${pythonString(node.helpLong)}`);
-  if (node.action?.kind === "extract") {
-    fields.push("action=rt.Action(extract=True)");
-  } else if (node.action) {
-    fields.push(
-      `action=rt.Action(command_id=${pythonString(node.action.commandId)}, llm=${node.action.llm ? "True" : "False"}, introspect=${node.action.introspect ? "True" : "False"})`,
-    );
-  }
-  if (node.optionSuggestions.length > 0) fields.push(`option_suggestions=${pythonStrings(node.optionSuggestions)}`);
-  if (node.commandSuggestions.length > 0) fields.push(`command_suggestions=${pythonStrings(node.commandSuggestions)}`);
-  if (node.digitShortOption) fields.push("digit_short_option=True");
-  return `rt.Command(\n${fields.map((f) => `${i1}${f},`).join("\n")}\n${indent})`;
 }
 
 function dispatchCall(cmd: SpecCommand): string {
@@ -198,7 +135,8 @@ function generateProgram(spec: RuntimeSpec): string {
   lines.push('        raise KeyError(command_id)');
   lines.push("");
   lines.push("    return rt.Program(");
-  lines.push("        _tree(),");
+  lines.push("        _nodes(),");
+  lines.push("        _LEVELS,");
   lines.push("        version,");
   lines.push("        dispatch,");
   lines.push("        on_usage_error,");
@@ -206,8 +144,11 @@ function generateProgram(spec: RuntimeSpec): string {
   lines.push(`        ${spec.extract ? "_extract_spec()" : "None"},`);
   lines.push("    )", "", "");
 
-  lines.push("def _tree() -> rt.Command:");
-  lines.push(`    return ${renderNode(spec.tree, "    ")}`);
+  lines.push("# The steps of the parse of the command tree.");
+  lines.push(`_LEVELS: List[int] = ${pythonPlain(spec.levels)}`, "", "");
+  lines.push("def _nodes() -> List[Dict[str, Any]]:");
+  lines.push(`    """The command tree, as commander builds it for the contract."""`);
+  lines.push(`    return ${pythonPlain(spec.nodes)}`);
   lines.push("");
 
   if (spec.extract) {

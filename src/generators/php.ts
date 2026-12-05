@@ -1,6 +1,5 @@
 import type { NormalizedContext } from "../types.js";
 import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
-import type { TreeNode, TreeOption } from "./commander-tree.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";
 import { buildTypeModel, type Decl, type Field, type TypeExpr, type TypeModel } from "./type-model.js";
 
@@ -55,20 +54,6 @@ export function phpString(s: string): string {
   return out + '"';
 }
 
-/** A JSON value as a PHP expression of the runtime's values. */
-export function phpValue(v: unknown): string {
-  if (v === null || v === undefined) return "null";
-  if (typeof v === "boolean") return String(v);
-  if (typeof v === "number") {
-    const text = JSON.stringify(v);
-    return text === "null" ? "null" : `new Rt\\JsonNumber(${phpString(text)})`;
-  }
-  if (typeof v === "string") return phpString(v);
-  if (Array.isArray(v)) return `[${v.map(phpValue).join(", ")}]`;
-  const entries = Object.entries(v as Record<string, unknown>).filter(([, value]) => value !== undefined);
-  return `new Rt\\JsonObject([${entries.map(([k, value]) => `${phpString(k)} => ${phpValue(value)}`).join(", ")}])`;
-}
-
 /** A value of the typed inputs of the behaviors (the policy definitions, the extract spec) as a PHP literal: stdClass objects, arrays and plain numbers. */
 function phpPlain(v: unknown): string {
   if (v === null || v === undefined) return "null";
@@ -103,54 +88,6 @@ export function phpHandlerSignature(cmd: SpecCommand): string {
   });
   params.push("array $options", "array $parentOpts");
   return `public function ${phpMethod(cmd.id)}(${params.join(", ")}): ${cmd.llm ? "int|string|array|null" : "?int"}`;
-}
-
-function renderOption(opt: TreeOption): string {
-  const fields = [`flags: ${phpString(opt.flags)}`, `name: ${phpString(opt.name)}`, `key: ${phpString(opt.key)}`];
-  fields.push(`kind: Rt\\Option::${opt.kind === "flag" ? "FLAG" : opt.kind === "negate" ? "NEGATE" : "TAKES_VALUE"}`);
-  if (opt.short !== undefined) fields.push(`short: ${phpString(opt.short)}`);
-  if (opt.long !== undefined) fields.push(`long: ${phpString(opt.long)}`);
-  if (opt.variadic) fields.push("variadic: true");
-  if (opt.version) fields.push("version: true");
-  if (opt.choices) fields.push(`choices: ${phpStrings(opt.choices)}`);
-  return `new Rt\\Option(${fields.join(", ")})`;
-}
-
-function renderNode(node: TreeNode, indent: string): string {
-  const i1 = indent + "    ";
-  const fields = [`name: ${phpString(node.name)}`, `help: ${phpString(node.help)}`];
-  if (node.options.length > 0) {
-    fields.push(`options: [\n${node.options.map((o) => `${i1}    ${renderOption(o)},`).join("\n")}\n${i1}]`);
-  }
-  if (node.initialValues.length > 0) {
-    fields.push(`initialValues: [${node.initialValues.map(([k, v]) => `${phpString(k)} => ${phpValue(v)}`).join(", ")}]`);
-  }
-  if (node.arguments.length > 0) {
-    fields.push(
-      `arguments: [${node.arguments
-        .map((a) => `new Rt\\Argument(${phpString(a.name)}, ${a.required}, ${a.variadic})`)
-        .join(", ")}]`,
-    );
-  }
-  if (node.commands.length > 0) {
-    fields.push(`commands: [\n${node.commands.map((c) => `${i1}    ${renderNode(c, i1 + "    ")},`).join("\n")}\n${i1}]`);
-  }
-  if (node.hidden) fields.push("hidden: true");
-  if (node.defaultCommand !== undefined) fields.push(`defaultCommand: ${phpString(node.defaultCommand)}`);
-  if (node.helpCommand !== undefined) fields.push(`helpCommand: ${phpString(node.helpCommand)}`);
-  if (node.helpShort !== undefined) fields.push(`helpShort: ${phpString(node.helpShort)}`);
-  if (node.helpLong !== undefined) fields.push(`helpLong: ${phpString(node.helpLong)}`);
-  if (node.action?.kind === "extract") {
-    fields.push("action: new Rt\\Action(extract: true)");
-  } else if (node.action) {
-    fields.push(
-      `action: new Rt\\Action(commandId: ${phpString(node.action.commandId)}, llm: ${node.action.llm}, introspect: ${node.action.introspect})`,
-    );
-  }
-  if (node.optionSuggestions.length > 0) fields.push(`optionSuggestions: ${phpStrings(node.optionSuggestions)}`);
-  if (node.commandSuggestions.length > 0) fields.push(`commandSuggestions: ${phpStrings(node.commandSuggestions)}`);
-  if (node.digitShortOption) fields.push("digitShortOption: true");
-  return `new Rt\\Command(\n${fields.map((f) => `${i1}${f},`).join("\n")}\n${indent})`;
 }
 
 function generateHandlers(spec: RuntimeSpec, namespace: string): string {
@@ -205,7 +142,8 @@ function generateProgram(spec: RuntimeSpec, namespace: string): string {
   lines.push("            });");
   lines.push("        };");
   lines.push("        return new Rt\\Program(");
-  lines.push("            self::tree(),");
+  lines.push("            self::nodes(),");
+  lines.push("            self::LEVELS,");
   lines.push("            $version,");
   lines.push("            $dispatch,");
   lines.push("            $onUsageError,");
@@ -213,9 +151,16 @@ function generateProgram(spec: RuntimeSpec, namespace: string): string {
   lines.push(`            ${spec.extract ? "self::extractSpec()" : "null"},`);
   lines.push("        );");
   lines.push("    }", "");
-  lines.push("    private static function tree(): Rt\\Command");
+  lines.push("    /** The steps of the parse of the command tree. */");
+  lines.push(`    private const LEVELS = [${spec.levels.join(", ")}];`, "");
+  lines.push("    /**");
+  lines.push("     * The command tree, as commander builds it for the contract.");
+  lines.push("     *");
+  lines.push("     * @return list<\\stdClass>");
+  lines.push("     */");
+  lines.push("    private static function nodes(): array");
   lines.push("    {");
-  lines.push(`        return ${renderNode(spec.tree, "        ")};`);
+  lines.push(`        return ${phpPlain(spec.nodes)};`);
   lines.push("    }");
   if (spec.extract) {
     lines.push("", "    private static function extractSpec(): \\stdClass");
