@@ -413,6 +413,8 @@ def resolve_exit(exits, formatOption, outcome):
     produced_n0 = False
     t_n1 = None
     produced_n1 = False
+    t_n2 = None
+    produced_n2 = False
     # map 'n0' (pure expression)
     over_n0 = exits
     col_n0 = []
@@ -431,22 +433,32 @@ def resolve_exit(exits, formatOption, outcome):
         col_n1.append(e_n1)
     t_n1 = col_n1
     produced_n1 = True
-    if (outcome["errorCode"] == ""):
-        x1 = _bc_len(t_n0)
-        x2 = (x1 > 0)
-    else:
-        x2 = False
+    # map 'n2' (pure expression)
+    over_n2 = exits
+    col_n2 = []
+    for e_n2 in over_n2:
+        if (not ((e_n2["code"] == outcome["exitCode"]) and (e_n2["stderrFormat"] == "text"))):
+            continue
+        col_n2.append(e_n2)
+    t_n2 = col_n2
+    produced_n2 = True
     if (outcome["errorCode"] != ""):
-        x6 = "stderr"
+        x1 = _bc_len(t_n2)
+        x3 = ("text" if (x1 > 0) else "json")
     else:
-        x3 = _bc_len(t_n0)
-        if (x3 > 0):
-            x5 = "stdout"
+        x2 = _bc_len(t_n0)
+        x3 = ("yaml" if ((x2 > 0) and (formatOption != "json")) else "json")
+    if (outcome["errorCode"] != ""):
+        x7 = "stderr"
+    else:
+        x4 = _bc_len(t_n0)
+        if (x4 > 0):
+            x6 = "stdout"
         else:
-            x4 = _bc_len(t_n1)
-            x5 = ("stderr" if (x4 > 0) else "none")
-        x6 = x5
-    return {"exitCode": outcome["exitCode"], "format": ("yaml" if (x2 and (formatOption != "json")) else "json"), "stream": x6}
+            x5 = _bc_len(t_n1)
+            x6 = ("stderr" if (x5 > 0) else "none")
+        x7 = x6
+    return {"exitCode": outcome["exitCode"], "format": x3, "stream": x7}
 
 
 def parse_invocation(tree, levels, version, argv):

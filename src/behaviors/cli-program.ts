@@ -221,6 +221,8 @@ export interface DeclaredExit {
   stdout: boolean;
   /** The exit declares what the command writes to stderr. */
   stderr: boolean;
+  /** The format the exit declares for stderr (`text`, `json`, ...); "" when it declares none. */
+  stderrFormat: string;
 }
 
 /** What a handler ended with: the exit code and, for a failure, the error's code and message. */
@@ -235,7 +237,7 @@ export interface HandlerOutcome {
 export interface ResolvedExit {
   /** `stdout`, `stderr`, or `none` (the exit declares no stdout). */
   stream: string;
-  /** `json` or `yaml`. */
+  /** `json`, `yaml` or `text`. */
   format: string;
   exitCode: Int;
 }
@@ -771,7 +773,8 @@ export class CliProgram {
 
   /**
    * Where a handler's outcome is written, in which format, and the exit code.
-   * A failure is written to stderr as JSON. A result is written where the exit
+   * A failure is written to stderr, as `text` when the exit declares stderr in
+   * `text`, else as JSON. A result is written where the exit
    * declares it: to stdout in the format asked for (`json`, else `yaml`), else
    * to stderr as JSON; an exit that declares neither writes nothing.
    */
@@ -781,7 +784,8 @@ export class CliProgram {
     const toStdout: boolean = exits.some((e) => e.code === outcome.exitCode && e.stdout);
     const toStderr: boolean = exits.some((e) => e.code === outcome.exitCode && e.stderr);
     const stream: string = failed ? "stderr" : toStdout ? "stdout" : toStderr ? "stderr" : "none";
-    const format: string = !failed && toStdout && formatOption !== "json" ? "yaml" : "json";
+    const textFailure: boolean = exits.some((e) => e.code === outcome.exitCode && e.stderrFormat === "text");
+    const format: string = failed ? (textFailure ? "text" : "json") : toStdout && formatOption !== "json" ? "yaml" : "json";
     return { stream, format, exitCode: outcome.exitCode };
   }
 

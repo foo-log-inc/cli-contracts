@@ -580,7 +580,7 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
 
   // The exits the contract declares, and whether each declares what the command writes to stdout.
   lines.push("/** The exits the contract declares for each command, and whether each declares stdout. */");
-  lines.push("export const DECLARED_EXITS: Readonly<Record<string, ReadonlyArray<{ code: number; stdout: boolean; stderr: boolean }>>> = {");
+  lines.push("export const DECLARED_EXITS: Readonly<Record<string, ReadonlyArray<{ code: number; stdout: boolean; stderr: boolean; stderrFormat: string }>>> = {");
   for (const cmd of commands) lines.push(`  ${JSON.stringify(cmd.id)}: ${JSON.stringify(cmd.declaredExits)},`);
   lines.push("};");
   lines.push("");

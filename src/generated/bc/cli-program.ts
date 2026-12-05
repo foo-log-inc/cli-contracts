@@ -432,12 +432,14 @@ function run_resolveExit(input: Scope): Value {
   const ops: OpSpec[] = [
     { id: "n0", parent: null },
     { id: "n1", parent: null },
+    { id: "n2", parent: null },
   ];
   const results: Record<string, Value> = {};
   const scope = (): Scope => ({ ...input, ...results });
   const outTypes: Record<string, { t: PortableType; m: boolean }> = {
-    "n0": { t: {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stdout":"bool"}}, m: true },
-    "n1": { t: {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stdout":"bool"}}, m: true },
+    "n0": { t: {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stderrFormat":"string","stdout":"bool"}}, m: true },
+    "n1": { t: {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stderrFormat":"string","stdout":"bool"}}, m: true },
+    "n2": { t: {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stderrFormat":"string","stdout":"bool"}}, m: true },
   };
   // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
   const execs: Record<string, () => ExecOutcome> = {
@@ -473,6 +475,22 @@ function run_resolveExit(input: Scope): Value {
         return { ok: collected };
       }
     },
+    "n2": (): ExecOutcome => {
+      {
+        const over = cgp.ref(["exits"], scope());
+        if (!Array.isArray(over)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n2': 'over' did not evaluate to an array`);
+        const keptIdx: number[] = [];
+        const collected: Value[] = [];
+        for (let mi = 0; mi < (over as Value[]).length; mi++) {
+          const el = (over as Value[])[mi];
+          const mscope = (): Scope => ({ ...scope(), ["$e2"]: el });
+          void mscope;
+          if (cgp.cond(() => cgp.and(() => cgp.eq(cgp.ref(["$e2","code"], mscope()), cgp.ref(["outcome","exitCode"], mscope())), () => cgp.eq(cgp.ref(["$e2","stderrFormat"], mscope()), "text")), () => true, () => false) !== true) continue;
+          collected.push(cgp.ref(["$e2"], mscope()));
+        }
+        return { ok: collected };
+      }
+    },
   };
   const exec: Exec = (op) => {
     const f = execs[op.id];
@@ -490,25 +508,28 @@ function run_resolveExit(input: Scope): Value {
     "groups": [
       [
         0,
-        1
+        1,
+        2
       ]
     ]
   }, ops, exec, (op) => {
     results[op.id] = unproducedValue(op.relationKind);
   });
-  return cgp.obj([["exitCode", () => cgp.ref(["outcome","exitCode"], scope())], ["format", () => cgp.cond(() => cgp.and(() => cgp.and(() => cgp.not(cgp.ne(cgp.ref(["outcome","errorCode"], scope()), "")), () => cgp.gt(cgp.len(cgp.ref(["n0"], scope())), cgp.numberLit(0))), () => cgp.ne(cgp.ref(["formatOption"], scope()), "json")), () => "yaml", () => "json")], ["stream", () => cgp.cond(() => cgp.ne(cgp.ref(["outcome","errorCode"], scope()), ""), () => "stderr", () => cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n0"], scope())), cgp.numberLit(0)), () => "stdout", () => cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n1"], scope())), cgp.numberLit(0)), () => "stderr", () => "none")))]]);
+  return cgp.obj([["exitCode", () => cgp.ref(["outcome","exitCode"], scope())], ["format", () => cgp.cond(() => cgp.ne(cgp.ref(["outcome","errorCode"], scope()), ""), () => cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n2"], scope())), cgp.numberLit(0)), () => "text", () => "json"), () => cgp.cond(() => cgp.and(() => cgp.gt(cgp.len(cgp.ref(["n0"], scope())), cgp.numberLit(0)), () => cgp.ne(cgp.ref(["formatOption"], scope()), "json")), () => "yaml", () => "json"))], ["stream", () => cgp.cond(() => cgp.ne(cgp.ref(["outcome","errorCode"], scope()), ""), () => "stderr", () => cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n0"], scope())), cgp.numberLit(0)), () => "stdout", () => cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n1"], scope())), cgp.numberLit(0)), () => "stderr", () => "none")))]]);
 }
 
 async function run_resolveExit_async(input: Scope): Promise<Value> {
   const ops: OpSpec[] = [
     { id: "n0", parent: null },
     { id: "n1", parent: null },
+    { id: "n2", parent: null },
   ];
   const results: Record<string, Value> = {};
   const scope = (): Scope => ({ ...input, ...results });
   const outTypes: Record<string, { t: PortableType; m: boolean }> = {
-    "n0": { t: {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stdout":"bool"}}, m: true },
-    "n1": { t: {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stdout":"bool"}}, m: true },
+    "n0": { t: {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stderrFormat":"string","stdout":"bool"}}, m: true },
+    "n1": { t: {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stderrFormat":"string","stdout":"bool"}}, m: true },
+    "n2": { t: {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stderrFormat":"string","stdout":"bool"}}, m: true },
   };
   // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
   const execs: Record<string, () => Promise<ExecOutcome>> = {
@@ -544,6 +565,22 @@ async function run_resolveExit_async(input: Scope): Promise<Value> {
         return { ok: collected };
       }
     },
+    "n2": async (): Promise<ExecOutcome> => {
+      {
+        const over = cgp.ref(["exits"], scope());
+        if (!Array.isArray(over)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n2': 'over' did not evaluate to an array`);
+        const keptIdx: number[] = [];
+        const collected: Value[] = [];
+        for (let mi = 0; mi < (over as Value[]).length; mi++) {
+          const el = (over as Value[])[mi];
+          const mscope = (): Scope => ({ ...scope(), ["$e2"]: el });
+          void mscope;
+          if (cgp.cond(() => cgp.and(() => cgp.eq(cgp.ref(["$e2","code"], mscope()), cgp.ref(["outcome","exitCode"], mscope())), () => cgp.eq(cgp.ref(["$e2","stderrFormat"], mscope()), "text")), () => true, () => false) !== true) continue;
+          collected.push(cgp.ref(["$e2"], mscope()));
+        }
+        return { ok: collected };
+      }
+    },
   };
   const exec: AsyncExec = async (op) => {
     const f = execs[op.id];
@@ -561,13 +598,14 @@ async function run_resolveExit_async(input: Scope): Promise<Value> {
     "groups": [
       [
         0,
-        1
+        1,
+        2
       ]
     ]
   }, ops, exec, (op) => {
     results[op.id] = unproducedValue(op.relationKind);
   });
-  return cgp.obj([["exitCode", () => cgp.ref(["outcome","exitCode"], scope())], ["format", () => cgp.cond(() => cgp.and(() => cgp.and(() => cgp.not(cgp.ne(cgp.ref(["outcome","errorCode"], scope()), "")), () => cgp.gt(cgp.len(cgp.ref(["n0"], scope())), cgp.numberLit(0))), () => cgp.ne(cgp.ref(["formatOption"], scope()), "json")), () => "yaml", () => "json")], ["stream", () => cgp.cond(() => cgp.ne(cgp.ref(["outcome","errorCode"], scope()), ""), () => "stderr", () => cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n0"], scope())), cgp.numberLit(0)), () => "stdout", () => cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n1"], scope())), cgp.numberLit(0)), () => "stderr", () => "none")))]]);
+  return cgp.obj([["exitCode", () => cgp.ref(["outcome","exitCode"], scope())], ["format", () => cgp.cond(() => cgp.ne(cgp.ref(["outcome","errorCode"], scope()), ""), () => cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n2"], scope())), cgp.numberLit(0)), () => "text", () => "json"), () => cgp.cond(() => cgp.and(() => cgp.gt(cgp.len(cgp.ref(["n0"], scope())), cgp.numberLit(0)), () => cgp.ne(cgp.ref(["formatOption"], scope()), "json")), () => "yaml", () => "json"))], ["stream", () => cgp.cond(() => cgp.ne(cgp.ref(["outcome","errorCode"], scope()), ""), () => "stderr", () => cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n0"], scope())), cgp.numberLit(0)), () => "stdout", () => cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["n1"], scope())), cgp.numberLit(0)), () => "stderr", () => "none")))]]);
 }
 
 function run_parseInvocation(input: Scope): Value {
@@ -827,6 +865,7 @@ export interface Introspection {
 export interface DeclaredExit {
   "code": bigint;
   "stderr": boolean;
+  "stderrFormat": string;
   "stdout": boolean;
 }
 

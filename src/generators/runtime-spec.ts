@@ -27,7 +27,7 @@ export interface SpecCommand {
   llm: boolean;
   exitCodes: number[];
   /** The exits the contract declares, and whether each declares what the command writes to stdout and to stderr. */
-  declaredExits: Array<{ code: number; stdout: boolean; stderr: boolean }>;
+  declaredExits: Array<{ code: number; stdout: boolean; stderr: boolean; stderrFormat: string }>;
 }
 
 // The output of the built-in extract command, computed from the embedded
@@ -166,7 +166,7 @@ function specCommand(cmd: NormalizedCommand): SpecCommand {
     })),
     llm: commandIsLlmPowered(cmd),
     exitCodes: cmd.exits.map((e) => e.exit_code),
-    declaredExits: cmd.exits.map((e) => ({ code: e.exit_code, stdout: e.stdout !== undefined, stderr: e.stderr !== undefined })),
+    declaredExits: cmd.exits.map((e) => ({ code: e.exit_code, stdout: e.stdout !== undefined, stderr: e.stderr !== undefined, stderrFormat: e.stderr?.format ?? "" })),
   };
 }
 

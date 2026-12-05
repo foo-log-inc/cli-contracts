@@ -2124,9 +2124,7 @@ command_sets:
           '1':
             description: Failed to load embedded DSL.
             stderr:
-              format: json
-              schema:
-                $ref: '#/components/schemas/Error'
+              format: text
           '2':
             description: Invalid arguments.
             stderr:

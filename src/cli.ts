@@ -42,7 +42,7 @@ interface Outcome {
 
 interface Resolved {
   stream: "stdout" | "stderr" | "none";
-  format: OutputFormat;
+  format: OutputFormat | "text";
   exitCode: number;
 }
 
@@ -51,13 +51,14 @@ function resolveExit(commandId: string, parentOpts: Record<string, unknown>, out
     exits: DECLARED_EXITS[commandId],
     formatOption: typeof parentOpts.format === "string" ? parentOpts.format : "",
     outcome: { exitCode: outcome.exitCode, errorCode: outcome.error?.code ?? "", message: outcome.error?.message ?? "" },
-  } as never) as { stream: Resolved["stream"]; format: OutputFormat; exitCode: number | bigint };
+  } as never) as { stream: Resolved["stream"]; format: Resolved["format"]; exitCode: number | bigint };
   return { stream: resolved.stream, format: resolved.format, exitCode: Number(resolved.exitCode) };
 }
 
 /** The format a command writes its result in. */
 function outputFormat(commandId: string, parentOpts: Record<string, unknown>): OutputFormat {
-  return resolveExit(commandId, parentOpts, { exitCode: 0 }).format;
+  // resolveExit returns text only for a failure, so a result is never written as text.
+  return resolveExit(commandId, parentOpts, { exitCode: 0 }).format as OutputFormat;
 }
 
 /**
@@ -72,10 +73,12 @@ function finish(
 ): void {
   const resolved = resolveExit(commandId, parentOpts, outcome);
   const text = outcome.error
-    ? JSON.stringify(outcome.error, null, 2) + "\n"
+    ? resolved.format === "text"
+      ? outcome.error.message + "\n"
+      : JSON.stringify(outcome.error, null, 2) + "\n"
     : produced === undefined
       ? ""
-      : produced(resolved.format);
+      : produced(resolved.format as OutputFormat);
   if (resolved.stream === "stdout") process.stdout.write(text);
   if (resolved.stream === "stderr") process.stderr.write(text);
   process.exitCode = resolved.exitCode;
@@ -407,7 +410,7 @@ const handlers: CommandHandlers = {
         format === "json" ? JSON.stringify(resolvedDsl, null, 2) + "\n" : YAML.stringify(resolvedDsl, { lineWidth: 120 }) + "\n",
       );
     } catch (err) {
-      failed("agents", parentOpts, err);
+      fail("agents", parentOpts, 1, "UNEXPECTED", `Failed to output DSL: ${(err as Error).message}`);
     }
   },
 

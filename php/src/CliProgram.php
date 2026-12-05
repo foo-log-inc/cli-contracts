@@ -495,6 +495,8 @@ namespace {
             $produced_n0 = false;
             $t_n1 = null;
             $produced_n1 = false;
+            $t_n2 = null;
+            $produced_n2 = false;
             // map 'n0' (pure expression)
             $over_n0 = $exits;
             $col_n0 = [];
@@ -517,25 +519,37 @@ namespace {
             }
             $t_n1 = $col_n1;
             $produced_n1 = true;
-            if (($outcome->errorCode === "")) {
-                $x1 = \count($t_n0);
-                $x2 = ($x1 > 0);
+            // map 'n2' (pure expression)
+            $over_n2 = $exits;
+            $col_n2 = [];
+            foreach ($over_n2 as $e_n2) {
+                if ((!(($e_n2->code === $outcome->exitCode) && ($e_n2->stderrFormat === "text")))) {
+                    continue;
+                }
+                $col_n2[] = $e_n2;
+            }
+            $t_n2 = $col_n2;
+            $produced_n2 = true;
+            if (($outcome->errorCode !== "")) {
+                $x1 = \count($t_n2);
+                $x3 = (($x1 > 0) ? "text" : "json");
             } else {
-                $x2 = false;
+                $x2 = \count($t_n0);
+                $x3 = ((($x2 > 0) && ($formatOption !== "json")) ? "yaml" : "json");
             }
             if (($outcome->errorCode !== "")) {
-                $x6 = "stderr";
+                $x7 = "stderr";
             } else {
-                $x3 = \count($t_n0);
-                if (($x3 > 0)) {
-                    $x5 = "stdout";
+                $x4 = \count($t_n0);
+                if (($x4 > 0)) {
+                    $x6 = "stdout";
                 } else {
-                    $x4 = \count($t_n1);
-                    $x5 = (($x4 > 0) ? "stderr" : "none");
+                    $x5 = \count($t_n1);
+                    $x6 = (($x5 > 0) ? "stderr" : "none");
                 }
-                $x6 = $x5;
+                $x7 = $x6;
             }
-            return (object) ["exitCode" => $outcome->exitCode, "format" => (($x2 && ($formatOption !== "json")) ? "yaml" : "json"), "stream" => $x6];
+            return (object) ["exitCode" => $outcome->exitCode, "format" => $x3, "stream" => $x7];
         }
 
         public static function parseInvocation(mixed $tree, mixed $levels, mixed $version, mixed $argv): mixed
