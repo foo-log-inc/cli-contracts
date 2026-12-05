@@ -2,11 +2,11 @@ import { parse as parseYaml } from "yaml";
 import type { NormalizedCommand, NormalizedContext } from "../types.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { commandIsLlmPowered, commandOptions } from "../program-options.js";
-import type { ExtractSet, ExtractSpec } from "../bc/cli-program.js";
+import type { Entry, ExtractSet, ExtractSpec, NodeSpec, OptionSpec } from "../bc/cli-program.js";
 import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { EXTRACTED_AT } from "../program-runtime.js";
 import { buildPolicyDefinitions, buildProgramModel } from "./cli-model.js";
-import { buildCommandTree, type TreeNode } from "./commander-tree.js";
+import { buildCommandTree, type TreeNode, type TreeOption } from "./commander-tree.js";
 
 // What the generators of the languages other than TypeScript emit for their
 // runtime: the program's command tree (commander-tree.ts), the contract's
@@ -42,7 +42,10 @@ export interface SpecCommand {
 
 export interface RuntimeSpec {
   executable: string;
-  tree: TreeNode;
+  /** The command tree, as the nodes the CliProgram.parseInvocation behavior reads (depth first; the program first). */
+  nodes: NodeSpec[];
+  /** One item per step of the parse: three for each level of the tree. */
+  levels: number[];
   commands: SpecCommand[];
   /** Present when the contract declares effects (the program has `--introspect`). */
   policyDefinitions?: Array<[string, PolicyDef]>;
@@ -71,6 +74,71 @@ function sortSuggestions(node: TreeNode): TreeNode {
     commandSuggestions: [...node.commandSuggestions].sort(collator.compare),
     commands: node.commands.map(sortSuggestions),
   };
+}
+
+// The command tree as the input of the CliProgram.parseInvocation behavior: the
+// commands in a list, each with its path (the names from the program down,
+// joined by a space; "" is the program) and the paths of its subcommands.
+
+function entryOf(key: string, value: string | boolean | string[]): Entry {
+  return {
+    key,
+    kind: typeof value === "boolean" ? "bool" : typeof value === "string" ? "string" : "strings",
+    bool: typeof value === "boolean" ? value : false,
+    text: typeof value === "string" ? value : "",
+    strings: Array.isArray(value) ? value : [],
+  };
+}
+
+function optionSpec(opt: TreeOption): OptionSpec {
+  return {
+    flags: opt.flags,
+    short: opt.short ?? "",
+    long: opt.long ?? "",
+    key: opt.key,
+    kind: opt.kind,
+    variadic: opt.variadic,
+    version: opt.version,
+    hasChoices: opt.choices !== undefined,
+    choices: opt.choices ?? [],
+  };
+}
+
+function pathOf(parent: string, name: string): string {
+  return parent === "" ? name : `${parent} ${name}`;
+}
+
+function nodeSpecs(node: TreeNode, path: string): NodeSpec[] {
+  const own: NodeSpec = {
+    path,
+    name: node.name,
+    options: node.options.map(optionSpec),
+    initial: node.initialValues.map(([key, value]) => entryOf(key, value)),
+    arguments: node.arguments,
+    children: node.commands.map((sub) => ({ name: sub.name, path: pathOf(path, sub.name) })),
+    defaultCommand: node.defaultCommand ?? "",
+    helpCommand: node.helpCommand ?? "",
+    helpShort: node.helpShort ?? "",
+    helpLong: node.helpLong ?? "",
+    action: node.action?.kind ?? "",
+    commandId: node.action?.kind === "command" ? node.action.commandId : "",
+    llm: node.action?.kind === "command" ? node.action.llm : false,
+    introspect: node.action?.kind === "command" ? node.action.introspect : false,
+    help: node.help,
+    optionSuggestions: node.optionSuggestions,
+    commandSuggestions: node.commandSuggestions,
+    digitShortOption: node.digitShortOption,
+  };
+  return [own, ...node.commands.flatMap((sub) => nodeSpecs(sub, pathOf(path, sub.name)))];
+}
+
+function height(node: TreeNode): number {
+  return node.commands.reduce((h, sub) => Math.max(h, 1 + height(sub)), 0);
+}
+
+/** The nodes and the steps of the parse (three for each of the `height + 1` levels a command can be reached at). */
+function treeInput(tree: TreeNode): { nodes: NodeSpec[]; levels: number[] } {
+  return { nodes: nodeSpecs(tree, ""), levels: Array.from({ length: 3 * (height(tree) + 1) }, () => 0) };
 }
 
 /** The contract's commands, one per id (a later command of the same id replaces an earlier one, as in TypeScript). */
@@ -196,7 +264,7 @@ export function buildRuntimeSpec(ctx: NormalizedContext, contractYaml?: string):
   const commands = ctx.command_sets.flatMap((cs) => cs.commands.map(specCommand));
   return {
     executable: model.executable,
-    tree: sortSuggestions(buildCommandTree(model)),
+    ...treeInput(sortSuggestions(buildCommandTree(model))),
     commands,
     ...(model.hasEffects ? { policyDefinitions: buildPolicyDefinitions(ctx) } : {}),
     ...(model.hasExtract && contractYaml !== undefined ? { extract: buildExtract(ctx, contractYaml) } : {}),

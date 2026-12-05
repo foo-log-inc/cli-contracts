@@ -42,272 +42,6 @@ _bc_len = len
 _bc_list = list
 
 
-def suggest_similar(word, candidates):
-    t_n0 = None
-    produced_n0 = False
-    t_n1 = None
-    produced_n1 = False
-    t_n2 = None
-    produced_n2 = False
-    t_n3 = None
-    produced_n3 = False
-    t_n4 = None
-    produced_n4 = False
-    # expr 'n0'
-    x1 = []
-    for x2 in candidates:
-        if _bc_includes(x1, x2):
-            pass
-        else:
-            x1.append(x2)
-    t_n0 = x1
-    produced_n0 = True
-    # map 'n1' (pure expression)
-    if produced_n0:
-        over_n1 = t_n0
-        col_n1 = []
-        for e_n1 in over_n1:
-            col_n1.append(((e_n1)[2:] if word.startswith("--") else e_n1))
-        t_n1 = col_n1
-        produced_n1 = True
-    # expr 'n2'
-    if produced_n1:
-        x3 = []
-        for x4 in t_n1:
-            x5 = _bc_len(_bc_list(((word)[2:] if word.startswith("--") else word)))
-            x6 = _bc_len(_bc_list(x4))
-            x7 = _bc_i64(x5 - x6)
-            if (x7 > 3):
-                x11 = True
-            else:
-                x8 = _bc_len(_bc_list(x4))
-                x9 = _bc_len(_bc_list(((word)[2:] if word.startswith("--") else word)))
-                x10 = _bc_i64(x8 - x9)
-                x11 = (x10 > 3)
-            if x11:
-                x12 = _bc_len(_bc_list(((word)[2:] if word.startswith("--") else word)))
-                x13 = _bc_len(_bc_list(x4))
-                if (x12 > x13):
-                    x14 = _bc_len(_bc_list(((word)[2:] if word.startswith("--") else word)))
-                    x16 = x14
-                else:
-                    x15 = _bc_len(_bc_list(x4))
-                    x16 = x15
-                x104 = x16
-            else:
-                x17 = [0]
-                for _ in _bc_list(((word)[2:] if word.startswith("--") else word)):
-                    x19 = _bc_len(x17)
-                    x17 = (x17 + [x19])
-                x20 = {"prev": x17, "prev2": [], "read": 0}
-                for x21 in _bc_list(x4):
-                    x22 = _bc_i64(x20["read"] + 1)
-                    x23 = [x22]
-                    for x24 in _bc_list(((word)[2:] if word.startswith("--") else word)):
-                        x25 = _bc_len(x23)
-                        x26 = _bc_i64((0 if _bc_at_arr(x20["prev"], x25) is None else _bc_at_arr(x20["prev"], x25)) + 1)
-                        x27 = _bc_len(x23)
-                        x28 = _bc_i64(x27 - 1)
-                        x29 = _bc_i64((0 if _bc_at_arr(x23, x28) is None else _bc_at_arr(x23, x28)) + 1)
-                        if (x26 < x29):
-                            x30 = _bc_len(x23)
-                            x31 = _bc_i64((0 if _bc_at_arr(x20["prev"], x30) is None else _bc_at_arr(x20["prev"], x30)) + 1)
-                            x35 = x31
-                        else:
-                            x32 = _bc_len(x23)
-                            x33 = _bc_i64(x32 - 1)
-                            x34 = _bc_i64((0 if _bc_at_arr(x23, x33) is None else _bc_at_arr(x23, x33)) + 1)
-                            x35 = x34
-                        x36 = _bc_len(x23)
-                        x37 = _bc_i64(x36 - 1)
-                        x38 = _bc_i64((0 if _bc_at_arr(x20["prev"], x37) is None else _bc_at_arr(x20["prev"], x37)) + (0 if (x24 == x21) else 1))
-                        x39 = _bc_len(x23)
-                        if ((x39 > 1) and (x20["read"] > 0)):
-                            x40 = _bc_i64(x20["read"] - 1)
-                            x41 = (x24 == ("" if _bc_at_arr(_bc_list(x4), x40) is None else _bc_at_arr(_bc_list(x4), x40)))
-                        else:
-                            x41 = False
-                        if x41:
-                            x42 = _bc_len(x23)
-                            x43 = _bc_i64(x42 - 2)
-                            x44 = (("" if _bc_at_arr(_bc_list(((word)[2:] if word.startswith("--") else word)), x43) is None else _bc_at_arr(_bc_list(((word)[2:] if word.startswith("--") else word)), x43)) == x21)
-                        else:
-                            x44 = False
-                        if x44:
-                            x45 = _bc_len(x23)
-                            x46 = _bc_i64(x45 - 2)
-                            x47 = _bc_i64((0 if _bc_at_arr(x20["prev2"], x46) is None else _bc_at_arr(x20["prev2"], x46)) + 1)
-                            x48 = x47
-                        else:
-                            x48 = 1000000
-                        if (x38 < x48):
-                            x49 = _bc_len(x23)
-                            x50 = _bc_i64(x49 - 1)
-                            x51 = _bc_i64((0 if _bc_at_arr(x20["prev"], x50) is None else _bc_at_arr(x20["prev"], x50)) + (0 if (x24 == x21) else 1))
-                            x62 = x51
-                        else:
-                            x52 = _bc_len(x23)
-                            if ((x52 > 1) and (x20["read"] > 0)):
-                                x53 = _bc_i64(x20["read"] - 1)
-                                x54 = (x24 == ("" if _bc_at_arr(_bc_list(x4), x53) is None else _bc_at_arr(_bc_list(x4), x53)))
-                            else:
-                                x54 = False
-                            if x54:
-                                x55 = _bc_len(x23)
-                                x56 = _bc_i64(x55 - 2)
-                                x57 = (("" if _bc_at_arr(_bc_list(((word)[2:] if word.startswith("--") else word)), x56) is None else _bc_at_arr(_bc_list(((word)[2:] if word.startswith("--") else word)), x56)) == x21)
-                            else:
-                                x57 = False
-                            if x57:
-                                x58 = _bc_len(x23)
-                                x59 = _bc_i64(x58 - 2)
-                                x60 = _bc_i64((0 if _bc_at_arr(x20["prev2"], x59) is None else _bc_at_arr(x20["prev2"], x59)) + 1)
-                                x61 = x60
-                            else:
-                                x61 = 1000000
-                            x62 = x61
-                        if (x35 < x62):
-                            x63 = _bc_len(x23)
-                            x64 = _bc_i64((0 if _bc_at_arr(x20["prev"], x63) is None else _bc_at_arr(x20["prev"], x63)) + 1)
-                            x65 = _bc_len(x23)
-                            x66 = _bc_i64(x65 - 1)
-                            x67 = _bc_i64((0 if _bc_at_arr(x23, x66) is None else _bc_at_arr(x23, x66)) + 1)
-                            if (x64 < x67):
-                                x68 = _bc_len(x23)
-                                x69 = _bc_i64((0 if _bc_at_arr(x20["prev"], x68) is None else _bc_at_arr(x20["prev"], x68)) + 1)
-                                x73 = x69
-                            else:
-                                x70 = _bc_len(x23)
-                                x71 = _bc_i64(x70 - 1)
-                                x72 = _bc_i64((0 if _bc_at_arr(x23, x71) is None else _bc_at_arr(x23, x71)) + 1)
-                                x73 = x72
-                            x101 = x73
-                        else:
-                            x74 = _bc_len(x23)
-                            x75 = _bc_i64(x74 - 1)
-                            x76 = _bc_i64((0 if _bc_at_arr(x20["prev"], x75) is None else _bc_at_arr(x20["prev"], x75)) + (0 if (x24 == x21) else 1))
-                            x77 = _bc_len(x23)
-                            if ((x77 > 1) and (x20["read"] > 0)):
-                                x78 = _bc_i64(x20["read"] - 1)
-                                x79 = (x24 == ("" if _bc_at_arr(_bc_list(x4), x78) is None else _bc_at_arr(_bc_list(x4), x78)))
-                            else:
-                                x79 = False
-                            if x79:
-                                x80 = _bc_len(x23)
-                                x81 = _bc_i64(x80 - 2)
-                                x82 = (("" if _bc_at_arr(_bc_list(((word)[2:] if word.startswith("--") else word)), x81) is None else _bc_at_arr(_bc_list(((word)[2:] if word.startswith("--") else word)), x81)) == x21)
-                            else:
-                                x82 = False
-                            if x82:
-                                x83 = _bc_len(x23)
-                                x84 = _bc_i64(x83 - 2)
-                                x85 = _bc_i64((0 if _bc_at_arr(x20["prev2"], x84) is None else _bc_at_arr(x20["prev2"], x84)) + 1)
-                                x86 = x85
-                            else:
-                                x86 = 1000000
-                            if (x76 < x86):
-                                x87 = _bc_len(x23)
-                                x88 = _bc_i64(x87 - 1)
-                                x89 = _bc_i64((0 if _bc_at_arr(x20["prev"], x88) is None else _bc_at_arr(x20["prev"], x88)) + (0 if (x24 == x21) else 1))
-                                x100 = x89
-                            else:
-                                x90 = _bc_len(x23)
-                                if ((x90 > 1) and (x20["read"] > 0)):
-                                    x91 = _bc_i64(x20["read"] - 1)
-                                    x92 = (x24 == ("" if _bc_at_arr(_bc_list(x4), x91) is None else _bc_at_arr(_bc_list(x4), x91)))
-                                else:
-                                    x92 = False
-                                if x92:
-                                    x93 = _bc_len(x23)
-                                    x94 = _bc_i64(x93 - 2)
-                                    x95 = (("" if _bc_at_arr(_bc_list(((word)[2:] if word.startswith("--") else word)), x94) is None else _bc_at_arr(_bc_list(((word)[2:] if word.startswith("--") else word)), x94)) == x21)
-                                else:
-                                    x95 = False
-                                if x95:
-                                    x96 = _bc_len(x23)
-                                    x97 = _bc_i64(x96 - 2)
-                                    x98 = _bc_i64((0 if _bc_at_arr(x20["prev2"], x97) is None else _bc_at_arr(x20["prev2"], x97)) + 1)
-                                    x99 = x98
-                                else:
-                                    x99 = 1000000
-                                x100 = x99
-                            x101 = x100
-                        x23 = (x23 + [x101])
-                    x102 = _bc_i64(x20["read"] + 1)
-                    x20 = {"prev": x23, "prev2": x20["prev"], "read": x102}
-                x103 = _bc_len(_bc_list(((word)[2:] if word.startswith("--") else word)))
-                x104 = (0 if _bc_at_arr(x20["prev"], x103) is None else _bc_at_arr(x20["prev"], x103))
-            x105 = _bc_len(_bc_list(x4))
-            x3.append({"distance": x104, "name": x4, "size": x105})
-        t_n2 = x3
-        produced_n2 = True
-    # expr 'n3'
-    if produced_n2:
-        x106 = {"distance": 3, "similar": []}
-        for x107 in t_n2:
-            if (x107["size"] > 1):
-                x108 = _bc_len(_bc_list(((word)[2:] if word.startswith("--") else word)))
-                if (x108 > x107["size"]):
-                    x109 = _bc_len(_bc_list(((word)[2:] if word.startswith("--") else word)))
-                    x110 = x109
-                else:
-                    x110 = x107["size"]
-                x111 = _bc_i64(x110 - x107["distance"])
-                x112 = _bc_i64(5 * x111)
-                x113 = _bc_len(_bc_list(((word)[2:] if word.startswith("--") else word)))
-                if (x113 > x107["size"]):
-                    x114 = _bc_len(_bc_list(((word)[2:] if word.startswith("--") else word)))
-                    x115 = x114
-                else:
-                    x115 = x107["size"]
-                x116 = _bc_i64(2 * x115)
-                x117 = (x112 > x116)
-            else:
-                x117 = False
-            x106 = (({"distance": x107["distance"], "similar": [x107["name"]]} if (x107["distance"] < x106["distance"]) else ({"distance": x106["distance"], "similar": (x106["similar"] + [x107["name"]])} if (x107["distance"] == x106["distance"]) else x106)) if x117 else x106)
-        t_n3 = x106
-        produced_n3 = True
-    # map 'n4' (pure expression)
-    if produced_n3:
-        over_n4 = t_n3["similar"]
-        col_n4 = []
-        for e_n4 in over_n4:
-            col_n4.append((("--" + e_n4) if word.startswith("--") else e_n4))
-        t_n4 = col_n4
-        produced_n4 = True
-    x118 = _bc_len(t_n4)
-    if (x118 > 1):
-        x120 = ("\n(Did you mean one of " + ", ".join(t_n4) + "?)")
-    else:
-        x119 = _bc_len(t_n4)
-        x120 = (("\n(Did you mean " + ("" if _bc_at_arr(t_n4, 0) is None else _bc_at_arr(t_n4, 0)) + "?)") if (x119 == 1) else "")
-    return x120
-
-
-def check_choices(checks):
-    x1 = ""
-    for x2 in checks:
-        if (x1 != ""):
-            x9 = x1
-        else:
-            x3 = []
-            for x4 in x2["given"]:
-                if (not _bc_includes(x2["choices"], x4)):
-                    x3.append(x4)
-            x5 = _bc_len(x3)
-            if (x5 > 0):
-                x6 = []
-                for x7 in x2["given"]:
-                    if (not _bc_includes(x2["choices"], x7)):
-                        x6.append(x7)
-                x8 = ("error: option '" + x2["flags"] + "' argument '" + ("" if _bc_at_arr(x6, 0) is None else _bc_at_arr(x6, 0)) + "' is invalid. Allowed choices are " + ", ".join(x2["choices"]) + ".")
-            else:
-                x8 = ""
-            x9 = x8
-        x1 = x9
-    return x1
-
-
 def extract_document(spec, ids, all, includeMeta, format):
     t_n0 = None
     produced_n0 = False
@@ -715,5 +449,3433 @@ def resolve_exit(exits, formatOption, outcome):
     return {"exitCode": outcome["exitCode"], "format": ("yaml" if (x2 and (formatOption != "json")) else "json"), "stream": x6}
 
 
+def parse_invocation(tree, levels, version, argv):
+    t_n0 = None
+    produced_n0 = False
+    # expr 'n0'
+    x1 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+    for x2 in tree:
+        x1 = (x2 if (x2["path"] == "") else x1)
+    x3 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+    for x4 in tree:
+        x3 = (x4 if (x4["path"] == "") else x3)
+    x5 = {"ancestors": [], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x1, "operands": [], "path": "", "phase": 0, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": argv, "values": x3["initial"]}
+    for _ in levels:
+        if (x5["done"]["kind"] != ""):
+            x2793 = x5
+        else:
+            if (x5["phase"] == 0):
+                x7 = {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": x5["unknown"], "stop": False, "toUnknown": False, "unknown": [], "values": x5["values"], "variadic": ""}
+                for _ in _bc_list((" ".join(x5["unknown"]) + " ")):
+                    if (x7["stop"] or (x7["halt"]["kind"] != "")):
+                        x10 = True
+                    else:
+                        x9 = _bc_len(x7["queue"])
+                        x10 = (x9 == 0)
+                    if x10:
+                        x626 = x7
+                    else:
+                        if (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)) == "--"):
+                            if x7["toUnknown"]:
+                                x14 = x7["operands"]
+                            else:
+                                x11 = {"items": [], "seen": 0}
+                                for x12 in x7["queue"]:
+                                    x13 = _bc_i64(x11["seen"] + 1)
+                                    x11 = {"items": ((x11["items"] + [x12]) if (x11["seen"] >= 1) else x11["items"]), "seen": x13}
+                                x14 = (x7["operands"] + x11["items"])
+                            if x7["toUnknown"]:
+                                x15 = {"items": [], "seen": 0}
+                                for x16 in x7["queue"]:
+                                    x17 = _bc_i64(x15["seen"] + 1)
+                                    x15 = {"items": ((x15["items"] + [x16]) if (x15["seen"] >= 1) else x15["items"]), "seen": x17}
+                                x18 = (x7["unknown"] + [("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))] + x15["items"])
+                            else:
+                                x18 = x7["unknown"]
+                            x625 = {"given": x7["given"], "halt": x7["halt"], "operands": x14, "queue": [], "stop": True, "toUnknown": x7["toUnknown"], "unknown": x18, "values": x7["values"], "variadic": x7["variadic"]}
+                        else:
+                            if (x7["variadic"] != ""):
+                                if (not ((_bc_len(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) > 1) and ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).startswith("-"))):
+                                    x62 = True
+                                else:
+                                    if ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).startswith("-"):
+                                        if ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") < 0):
+                                            if ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".") < 0):
+                                                if (_bc_len((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:]) >= 1):
+                                                    x19 = True
+                                                    for x20 in _bc_list((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:]):
+                                                        x19 = (x19 and ("0123456789".find(x20) >= 0))
+                                                    x21 = x19
+                                                else:
+                                                    x21 = False
+                                                x31 = x21
+                                            else:
+                                                if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".")]) >= 0):
+                                                    x22 = True
+                                                    for x23 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".")]):
+                                                        x22 = (x22 and ("0123456789".find(x23) >= 0))
+                                                    x24 = x22
+                                                else:
+                                                    x24 = False
+                                                if x24:
+                                                    x25 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".") + 1)
+                                                    if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x25:]) >= 1):
+                                                        x27 = True
+                                                        x26 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".") + 1)
+                                                        for x28 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x26:]):
+                                                            x27 = (x27 and ("0123456789".find(x28) >= 0))
+                                                        x29 = x27
+                                                    else:
+                                                        x29 = False
+                                                    x30 = x29
+                                                else:
+                                                    x30 = False
+                                                x31 = x30
+                                            x60 = x31
+                                        else:
+                                            if (((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".") < 0):
+                                                if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")]) >= 1):
+                                                    x32 = True
+                                                    for x33 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")]):
+                                                        x32 = (x32 and ("0123456789".find(x33) >= 0))
+                                                    x34 = x32
+                                                else:
+                                                    x34 = False
+                                                x44 = x34
+                                            else:
+                                                if (_bc_len((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[0:((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".")]) >= 0):
+                                                    x35 = True
+                                                    for x36 in _bc_list((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[0:((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".")]):
+                                                        x35 = (x35 and ("0123456789".find(x36) >= 0))
+                                                    x37 = x35
+                                                else:
+                                                    x37 = False
+                                                if x37:
+                                                    x38 = _bc_i64(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".") + 1)
+                                                    if (_bc_len((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[x38:]) >= 1):
+                                                        x40 = True
+                                                        x39 = _bc_i64(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".") + 1)
+                                                        for x41 in _bc_list((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[x39:]):
+                                                            x40 = (x40 and ("0123456789".find(x41) >= 0))
+                                                        x42 = x40
+                                                    else:
+                                                        x42 = False
+                                                    x43 = x42
+                                                else:
+                                                    x43 = False
+                                                x44 = x43
+                                            if x44:
+                                                x45 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                if ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x45:].startswith("+"):
+                                                    x47 = True
+                                                else:
+                                                    x46 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                    x47 = ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x46:].startswith("-")
+                                                if x47:
+                                                    x48 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                    if (_bc_len((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x48:])[1:]) >= 1):
+                                                        x50 = True
+                                                        x49 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                        for x51 in _bc_list((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x49:])[1:]):
+                                                            x50 = (x50 and ("0123456789".find(x51) >= 0))
+                                                        x52 = x50
+                                                    else:
+                                                        x52 = False
+                                                    x58 = x52
+                                                else:
+                                                    x53 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                    if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x53:]) >= 1):
+                                                        x55 = True
+                                                        x54 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                        for x56 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x54:]):
+                                                            x55 = (x55 and ("0123456789".find(x56) >= 0))
+                                                        x57 = x55
+                                                    else:
+                                                        x57 = False
+                                                    x58 = x57
+                                                x59 = x58
+                                            else:
+                                                x59 = False
+                                            x60 = x59
+                                        x61 = x60
+                                    else:
+                                        x61 = False
+                                    x62 = (x61 and (not x5["node"]["digitShortOption"]))
+                                x63 = x62
+                            else:
+                                x63 = False
+                            if x63:
+                                x64 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                for x65 in x5["node"]["options"]:
+                                    x64 = (x65 if ((x64["flags"] == "") and (x65["flags"] == x7["variadic"])) else x64)
+                                if x64["version"]:
+                                    x66 = {"items": [], "seen": 0}
+                                    for x67 in x7["queue"]:
+                                        x68 = _bc_i64(x66["seen"] + 1)
+                                        x66 = {"items": ((x66["items"] + [x67]) if (x66["seen"] >= 1) else x66["items"]), "seen": x68}
+                                    x129 = {"given": x7["given"], "halt": {"code": "", "kind": "version", "message": ""}, "operands": x7["operands"], "queue": x66["items"], "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x7["values"], "variadic": x7["variadic"]}
+                                else:
+                                    x69 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                    for x70 in x5["node"]["options"]:
+                                        x69 = (x70 if ((x69["flags"] == "") and (x70["flags"] == x7["variadic"])) else x69)
+                                    if _bc_includes(x7["given"], x69["key"]):
+                                        x73 = x7["given"]
+                                    else:
+                                        x71 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                        for x72 in x5["node"]["options"]:
+                                            x71 = (x72 if ((x71["flags"] == "") and (x72["flags"] == x7["variadic"])) else x71)
+                                        x73 = (x7["given"] + [x71["key"]])
+                                    x74 = {"items": [], "seen": 0}
+                                    for x75 in x7["queue"]:
+                                        x76 = _bc_i64(x74["seen"] + 1)
+                                        x74 = {"items": ((x74["items"] + [x75]) if (x74["seen"] >= 1) else x74["items"]), "seen": x76}
+                                    x77 = False
+                                    for x78 in x7["values"]:
+                                        x79 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                        for x80 in x5["node"]["options"]:
+                                            x79 = (x80 if ((x79["flags"] == "") and (x80["flags"] == x7["variadic"])) else x79)
+                                        x77 = ((x78["key"] == x79["key"]) or x77)
+                                    if x77:
+                                        x81 = []
+                                        for x82 in x7["values"]:
+                                            x83 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                            for x84 in x5["node"]["options"]:
+                                                x83 = (x84 if ((x83["flags"] == "") and (x84["flags"] == x7["variadic"])) else x83)
+                                            if (x82["key"] == x83["key"]):
+                                                x85 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x86 in x5["node"]["options"]:
+                                                    x85 = (x86 if ((x85["flags"] == "") and (x86["flags"] == x7["variadic"])) else x85)
+                                                x87 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x88 in x5["node"]["options"]:
+                                                    x87 = (x88 if ((x87["flags"] == "") and (x88["flags"] == x7["variadic"])) else x87)
+                                                x89 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x90 in x5["node"]["options"]:
+                                                    x89 = (x90 if ((x89["flags"] == "") and (x90["flags"] == x7["variadic"])) else x89)
+                                                if x89["variadic"]:
+                                                    x91 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x92 in x5["node"]["options"]:
+                                                        x91 = (x92 if ((x91["flags"] == "") and (x92["flags"] == x7["variadic"])) else x91)
+                                                    if _bc_includes(x7["given"], x91["key"]):
+                                                        x93 = False
+                                                        for x94 in x7["values"]:
+                                                            x95 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x96 in x5["node"]["options"]:
+                                                                x95 = (x96 if ((x95["flags"] == "") and (x96["flags"] == x7["variadic"])) else x95)
+                                                            x93 = (((x94["key"] == x95["key"]) and (x94["kind"] == "strings")) or x93)
+                                                        x97 = x93
+                                                    else:
+                                                        x97 = False
+                                                    if x97:
+                                                        x98 = []
+                                                        for x99 in x7["values"]:
+                                                            x100 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x101 in x5["node"]["options"]:
+                                                                x100 = (x101 if ((x100["flags"] == "") and (x101["flags"] == x7["variadic"])) else x100)
+                                                            x98 = (x99["strings"] if ((x99["key"] == x100["key"]) and (x99["kind"] == "strings")) else x98)
+                                                        x102 = (x98 + [("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))])
+                                                    else:
+                                                        x102 = [("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))]
+                                                    x103 = x102
+                                                else:
+                                                    x103 = []
+                                                x104 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x105 in x5["node"]["options"]:
+                                                    x104 = (x105 if ((x104["flags"] == "") and (x105["flags"] == x7["variadic"])) else x104)
+                                                x106 = {"bool": False, "key": x85["key"], "kind": ("strings" if x87["variadic"] else "string"), "strings": x103, "text": ("" if x104["variadic"] else ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))}
+                                            else:
+                                                x106 = x82
+                                            x81.append(x106)
+                                        x128 = x81
+                                    else:
+                                        x107 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                        for x108 in x5["node"]["options"]:
+                                            x107 = (x108 if ((x107["flags"] == "") and (x108["flags"] == x7["variadic"])) else x107)
+                                        x109 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                        for x110 in x5["node"]["options"]:
+                                            x109 = (x110 if ((x109["flags"] == "") and (x110["flags"] == x7["variadic"])) else x109)
+                                        x111 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                        for x112 in x5["node"]["options"]:
+                                            x111 = (x112 if ((x111["flags"] == "") and (x112["flags"] == x7["variadic"])) else x111)
+                                        if x111["variadic"]:
+                                            x113 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                            for x114 in x5["node"]["options"]:
+                                                x113 = (x114 if ((x113["flags"] == "") and (x114["flags"] == x7["variadic"])) else x113)
+                                            if _bc_includes(x7["given"], x113["key"]):
+                                                x115 = False
+                                                for x116 in x7["values"]:
+                                                    x117 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x118 in x5["node"]["options"]:
+                                                        x117 = (x118 if ((x117["flags"] == "") and (x118["flags"] == x7["variadic"])) else x117)
+                                                    x115 = (((x116["key"] == x117["key"]) and (x116["kind"] == "strings")) or x115)
+                                                x119 = x115
+                                            else:
+                                                x119 = False
+                                            if x119:
+                                                x120 = []
+                                                for x121 in x7["values"]:
+                                                    x122 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x123 in x5["node"]["options"]:
+                                                        x122 = (x123 if ((x122["flags"] == "") and (x123["flags"] == x7["variadic"])) else x122)
+                                                    x120 = (x121["strings"] if ((x121["key"] == x122["key"]) and (x121["kind"] == "strings")) else x120)
+                                                x124 = (x120 + [("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))])
+                                            else:
+                                                x124 = [("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))]
+                                            x125 = x124
+                                        else:
+                                            x125 = []
+                                        x126 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                        for x127 in x5["node"]["options"]:
+                                            x126 = (x127 if ((x126["flags"] == "") and (x127["flags"] == x7["variadic"])) else x126)
+                                        x128 = (x7["values"] + [{"bool": False, "key": x107["key"], "kind": ("strings" if x109["variadic"] else "string"), "strings": x125, "text": ("" if x126["variadic"] else ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))}])
+                                    x129 = {"given": x73, "halt": x7["halt"], "operands": x7["operands"], "queue": x74["items"], "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x128, "variadic": x7["variadic"]}
+                                x624 = x129
+                            else:
+                                if ((_bc_len(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) > 1) and ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).startswith("-")):
+                                    x130 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                    for x131 in x5["node"]["options"]:
+                                        x130 = (x131 if ((x130["flags"] == "") and ((x131["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x131["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x130)
+                                    x132 = (x130["flags"] != "")
+                                else:
+                                    x132 = False
+                                if x132:
+                                    x133 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                    for x134 in x5["node"]["options"]:
+                                        x133 = (x134 if ((x133["flags"] == "") and ((x134["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x134["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x133)
+                                    if (x133["kind"] == "value"):
+                                        x135 = {"items": [], "seen": 0}
+                                        for x136 in x7["queue"]:
+                                            x137 = _bc_i64(x135["seen"] + 1)
+                                            x135 = {"items": ((x135["items"] + [x136]) if (x135["seen"] >= 1) else x135["items"]), "seen": x137}
+                                        x138 = _bc_len(x135["items"])
+                                        if (x138 == 0):
+                                            x139 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                            for x140 in x5["node"]["options"]:
+                                                x139 = (x140 if ((x139["flags"] == "") and ((x140["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x140["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x139)
+                                            x141 = {"items": [], "seen": 0}
+                                            for x142 in x7["queue"]:
+                                                x143 = _bc_i64(x141["seen"] + 1)
+                                                x141 = {"items": ((x141["items"] + [x142]) if (x141["seen"] >= 1) else x141["items"]), "seen": x143}
+                                            x252 = {"given": x7["given"], "halt": {"code": "commander.optionMissingArgument", "kind": "usageError", "message": ("error: option '" + x139["flags"] + "' argument missing")}, "operands": x7["operands"], "queue": x141["items"], "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x7["values"], "variadic": ""}
+                                        else:
+                                            x144 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                            for x145 in x5["node"]["options"]:
+                                                x144 = (x145 if ((x144["flags"] == "") and ((x145["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x145["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x144)
+                                            if x144["version"]:
+                                                x152 = {"items": [], "seen": 0}
+                                                x149 = {"items": [], "seen": 0}
+                                                for x150 in x7["queue"]:
+                                                    x151 = _bc_i64(x149["seen"] + 1)
+                                                    x149 = {"items": ((x149["items"] + [x150]) if (x149["seen"] >= 1) else x149["items"]), "seen": x151}
+                                                for x153 in x149["items"]:
+                                                    x154 = _bc_i64(x152["seen"] + 1)
+                                                    x152 = {"items": ((x152["items"] + [x153]) if (x152["seen"] >= 1) else x152["items"]), "seen": x154}
+                                                x155 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x156 in x5["node"]["options"]:
+                                                    x155 = (x156 if ((x155["flags"] == "") and ((x156["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x156["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x155)
+                                                if x155["variadic"]:
+                                                    x157 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x158 in x5["node"]["options"]:
+                                                        x157 = (x158 if ((x157["flags"] == "") and ((x158["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x158["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x157)
+                                                    x159 = x157["flags"]
+                                                else:
+                                                    x159 = ""
+                                                x251 = {"given": x7["given"], "halt": {"code": "", "kind": "version", "message": ""}, "operands": x7["operands"], "queue": x152["items"], "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x7["values"], "variadic": x159}
+                                            else:
+                                                x160 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x161 in x5["node"]["options"]:
+                                                    x160 = (x161 if ((x160["flags"] == "") and ((x161["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x161["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x160)
+                                                if _bc_includes(x7["given"], x160["key"]):
+                                                    x164 = x7["given"]
+                                                else:
+                                                    x162 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x163 in x5["node"]["options"]:
+                                                        x162 = (x163 if ((x162["flags"] == "") and ((x163["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x163["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x162)
+                                                    x164 = (x7["given"] + [x162["key"]])
+                                                x171 = {"items": [], "seen": 0}
+                                                x168 = {"items": [], "seen": 0}
+                                                for x169 in x7["queue"]:
+                                                    x170 = _bc_i64(x168["seen"] + 1)
+                                                    x168 = {"items": ((x168["items"] + [x169]) if (x168["seen"] >= 1) else x168["items"]), "seen": x170}
+                                                for x172 in x168["items"]:
+                                                    x173 = _bc_i64(x171["seen"] + 1)
+                                                    x171 = {"items": ((x171["items"] + [x172]) if (x171["seen"] >= 1) else x171["items"]), "seen": x173}
+                                                x174 = False
+                                                for x175 in x7["values"]:
+                                                    x176 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x177 in x5["node"]["options"]:
+                                                        x176 = (x177 if ((x176["flags"] == "") and ((x177["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x177["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x176)
+                                                    x174 = ((x175["key"] == x176["key"]) or x174)
+                                                if x174:
+                                                    x178 = []
+                                                    for x179 in x7["values"]:
+                                                        x180 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                        for x181 in x5["node"]["options"]:
+                                                            x180 = (x181 if ((x180["flags"] == "") and ((x181["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x181["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x180)
+                                                        if (x179["key"] == x180["key"]):
+                                                            x182 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x183 in x5["node"]["options"]:
+                                                                x182 = (x183 if ((x182["flags"] == "") and ((x183["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x183["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x182)
+                                                            x184 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x185 in x5["node"]["options"]:
+                                                                x184 = (x185 if ((x184["flags"] == "") and ((x185["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x185["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x184)
+                                                            x186 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x187 in x5["node"]["options"]:
+                                                                x186 = (x187 if ((x186["flags"] == "") and ((x187["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x187["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x186)
+                                                            if x186["variadic"]:
+                                                                x188 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                for x189 in x5["node"]["options"]:
+                                                                    x188 = (x189 if ((x188["flags"] == "") and ((x189["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x189["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x188)
+                                                                if _bc_includes(x7["given"], x188["key"]):
+                                                                    x190 = False
+                                                                    for x191 in x7["values"]:
+                                                                        x192 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                        for x193 in x5["node"]["options"]:
+                                                                            x192 = (x193 if ((x192["flags"] == "") and ((x193["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x193["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x192)
+                                                                        x190 = (((x191["key"] == x192["key"]) and (x191["kind"] == "strings")) or x190)
+                                                                    x194 = x190
+                                                                else:
+                                                                    x194 = False
+                                                                if x194:
+                                                                    x195 = []
+                                                                    for x196 in x7["values"]:
+                                                                        x197 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                        for x198 in x5["node"]["options"]:
+                                                                            x197 = (x198 if ((x197["flags"] == "") and ((x198["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x198["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x197)
+                                                                        x195 = (x196["strings"] if ((x196["key"] == x197["key"]) and (x196["kind"] == "strings")) else x195)
+                                                                    x199 = {"items": [], "seen": 0}
+                                                                    for x200 in x7["queue"]:
+                                                                        x201 = _bc_i64(x199["seen"] + 1)
+                                                                        x199 = {"items": ((x199["items"] + [x200]) if (x199["seen"] >= 1) else x199["items"]), "seen": x201}
+                                                                    x205 = (x195 + [("" if _bc_at_arr(x199["items"], 0) is None else _bc_at_arr(x199["items"], 0))])
+                                                                else:
+                                                                    x202 = {"items": [], "seen": 0}
+                                                                    for x203 in x7["queue"]:
+                                                                        x204 = _bc_i64(x202["seen"] + 1)
+                                                                        x202 = {"items": ((x202["items"] + [x203]) if (x202["seen"] >= 1) else x202["items"]), "seen": x204}
+                                                                    x205 = [("" if _bc_at_arr(x202["items"], 0) is None else _bc_at_arr(x202["items"], 0))]
+                                                                x206 = x205
+                                                            else:
+                                                                x206 = []
+                                                            x207 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x208 in x5["node"]["options"]:
+                                                                x207 = (x208 if ((x207["flags"] == "") and ((x208["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x208["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x207)
+                                                            if x207["variadic"]:
+                                                                x212 = ""
+                                                            else:
+                                                                x209 = {"items": [], "seen": 0}
+                                                                for x210 in x7["queue"]:
+                                                                    x211 = _bc_i64(x209["seen"] + 1)
+                                                                    x209 = {"items": ((x209["items"] + [x210]) if (x209["seen"] >= 1) else x209["items"]), "seen": x211}
+                                                                x212 = ("" if _bc_at_arr(x209["items"], 0) is None else _bc_at_arr(x209["items"], 0))
+                                                            x213 = {"bool": False, "key": x182["key"], "kind": ("strings" if x184["variadic"] else "string"), "strings": x206, "text": x212}
+                                                        else:
+                                                            x213 = x179
+                                                        x178.append(x213)
+                                                    x245 = x178
+                                                else:
+                                                    x214 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x215 in x5["node"]["options"]:
+                                                        x214 = (x215 if ((x214["flags"] == "") and ((x215["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x215["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x214)
+                                                    x216 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x217 in x5["node"]["options"]:
+                                                        x216 = (x217 if ((x216["flags"] == "") and ((x217["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x217["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x216)
+                                                    x218 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x219 in x5["node"]["options"]:
+                                                        x218 = (x219 if ((x218["flags"] == "") and ((x219["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x219["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x218)
+                                                    if x218["variadic"]:
+                                                        x220 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                        for x221 in x5["node"]["options"]:
+                                                            x220 = (x221 if ((x220["flags"] == "") and ((x221["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x221["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x220)
+                                                        if _bc_includes(x7["given"], x220["key"]):
+                                                            x222 = False
+                                                            for x223 in x7["values"]:
+                                                                x224 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                for x225 in x5["node"]["options"]:
+                                                                    x224 = (x225 if ((x224["flags"] == "") and ((x225["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x225["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x224)
+                                                                x222 = (((x223["key"] == x224["key"]) and (x223["kind"] == "strings")) or x222)
+                                                            x226 = x222
+                                                        else:
+                                                            x226 = False
+                                                        if x226:
+                                                            x227 = []
+                                                            for x228 in x7["values"]:
+                                                                x229 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                for x230 in x5["node"]["options"]:
+                                                                    x229 = (x230 if ((x229["flags"] == "") and ((x230["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x230["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x229)
+                                                                x227 = (x228["strings"] if ((x228["key"] == x229["key"]) and (x228["kind"] == "strings")) else x227)
+                                                            x231 = {"items": [], "seen": 0}
+                                                            for x232 in x7["queue"]:
+                                                                x233 = _bc_i64(x231["seen"] + 1)
+                                                                x231 = {"items": ((x231["items"] + [x232]) if (x231["seen"] >= 1) else x231["items"]), "seen": x233}
+                                                            x237 = (x227 + [("" if _bc_at_arr(x231["items"], 0) is None else _bc_at_arr(x231["items"], 0))])
+                                                        else:
+                                                            x234 = {"items": [], "seen": 0}
+                                                            for x235 in x7["queue"]:
+                                                                x236 = _bc_i64(x234["seen"] + 1)
+                                                                x234 = {"items": ((x234["items"] + [x235]) if (x234["seen"] >= 1) else x234["items"]), "seen": x236}
+                                                            x237 = [("" if _bc_at_arr(x234["items"], 0) is None else _bc_at_arr(x234["items"], 0))]
+                                                        x238 = x237
+                                                    else:
+                                                        x238 = []
+                                                    x239 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x240 in x5["node"]["options"]:
+                                                        x239 = (x240 if ((x239["flags"] == "") and ((x240["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x240["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x239)
+                                                    if x239["variadic"]:
+                                                        x244 = ""
+                                                    else:
+                                                        x241 = {"items": [], "seen": 0}
+                                                        for x242 in x7["queue"]:
+                                                            x243 = _bc_i64(x241["seen"] + 1)
+                                                            x241 = {"items": ((x241["items"] + [x242]) if (x241["seen"] >= 1) else x241["items"]), "seen": x243}
+                                                        x244 = ("" if _bc_at_arr(x241["items"], 0) is None else _bc_at_arr(x241["items"], 0))
+                                                    x245 = (x7["values"] + [{"bool": False, "key": x214["key"], "kind": ("strings" if x216["variadic"] else "string"), "strings": x238, "text": x244}])
+                                                x246 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x247 in x5["node"]["options"]:
+                                                    x246 = (x247 if ((x246["flags"] == "") and ((x247["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x247["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x246)
+                                                if x246["variadic"]:
+                                                    x248 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x249 in x5["node"]["options"]:
+                                                        x248 = (x249 if ((x248["flags"] == "") and ((x249["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x249["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x248)
+                                                    x250 = x248["flags"]
+                                                else:
+                                                    x250 = ""
+                                                x251 = {"given": x164, "halt": x7["halt"], "operands": x7["operands"], "queue": x171["items"], "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x245, "variadic": x250}
+                                            x252 = x251
+                                        x295 = x252
+                                    else:
+                                        x253 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                        for x254 in x5["node"]["options"]:
+                                            x253 = (x254 if ((x253["flags"] == "") and ((x254["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x254["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x253)
+                                        if x253["version"]:
+                                            x255 = {"items": [], "seen": 0}
+                                            for x256 in x7["queue"]:
+                                                x257 = _bc_i64(x255["seen"] + 1)
+                                                x255 = {"items": ((x255["items"] + [x256]) if (x255["seen"] >= 1) else x255["items"]), "seen": x257}
+                                            x258 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                            for x259 in x5["node"]["options"]:
+                                                x258 = (x259 if ((x258["flags"] == "") and ((x259["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x259["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x258)
+                                            if x258["variadic"]:
+                                                x260 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x261 in x5["node"]["options"]:
+                                                    x260 = (x261 if ((x260["flags"] == "") and ((x261["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x261["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x260)
+                                                x262 = x260["flags"]
+                                            else:
+                                                x262 = ""
+                                            x294 = {"given": x7["given"], "halt": {"code": "", "kind": "version", "message": ""}, "operands": x7["operands"], "queue": x255["items"], "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x7["values"], "variadic": x262}
+                                        else:
+                                            x263 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                            for x264 in x5["node"]["options"]:
+                                                x263 = (x264 if ((x263["flags"] == "") and ((x264["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x264["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x263)
+                                            if _bc_includes(x7["given"], x263["key"]):
+                                                x267 = x7["given"]
+                                            else:
+                                                x265 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x266 in x5["node"]["options"]:
+                                                    x265 = (x266 if ((x265["flags"] == "") and ((x266["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x266["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x265)
+                                                x267 = (x7["given"] + [x265["key"]])
+                                            x268 = {"items": [], "seen": 0}
+                                            for x269 in x7["queue"]:
+                                                x270 = _bc_i64(x268["seen"] + 1)
+                                                x268 = {"items": ((x268["items"] + [x269]) if (x268["seen"] >= 1) else x268["items"]), "seen": x270}
+                                            x271 = False
+                                            for x272 in x7["values"]:
+                                                x273 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x274 in x5["node"]["options"]:
+                                                    x273 = (x274 if ((x273["flags"] == "") and ((x274["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x274["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x273)
+                                                x271 = ((x272["key"] == x273["key"]) or x271)
+                                            if x271:
+                                                x275 = []
+                                                for x276 in x7["values"]:
+                                                    x277 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x278 in x5["node"]["options"]:
+                                                        x277 = (x278 if ((x277["flags"] == "") and ((x278["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x278["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x277)
+                                                    if (x276["key"] == x277["key"]):
+                                                        x279 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                        for x280 in x5["node"]["options"]:
+                                                            x279 = (x280 if ((x279["flags"] == "") and ((x280["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x280["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x279)
+                                                        x281 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                        for x282 in x5["node"]["options"]:
+                                                            x281 = (x282 if ((x281["flags"] == "") and ((x282["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x282["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x281)
+                                                        x283 = {"bool": (x279["kind"] != "negate"), "key": x281["key"], "kind": "bool", "strings": [], "text": ""}
+                                                    else:
+                                                        x283 = x276
+                                                    x275.append(x283)
+                                                x288 = x275
+                                            else:
+                                                x284 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x285 in x5["node"]["options"]:
+                                                    x284 = (x285 if ((x284["flags"] == "") and ((x285["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x285["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x284)
+                                                x286 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x287 in x5["node"]["options"]:
+                                                    x286 = (x287 if ((x286["flags"] == "") and ((x287["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x287["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x286)
+                                                x288 = (x7["values"] + [{"bool": (x284["kind"] != "negate"), "key": x286["key"], "kind": "bool", "strings": [], "text": ""}])
+                                            x289 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                            for x290 in x5["node"]["options"]:
+                                                x289 = (x290 if ((x289["flags"] == "") and ((x290["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x290["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x289)
+                                            if x289["variadic"]:
+                                                x291 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x292 in x5["node"]["options"]:
+                                                    x291 = (x292 if ((x291["flags"] == "") and ((x292["short"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) or (x292["long"] == ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))))) else x291)
+                                                x293 = x291["flags"]
+                                            else:
+                                                x293 = ""
+                                            x294 = {"given": x267, "halt": x7["halt"], "operands": x7["operands"], "queue": x268["items"], "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x288, "variadic": x293}
+                                        x295 = x294
+                                    x623 = x295
+                                else:
+                                    if (((_bc_len(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) > 2) and ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).startswith("-")) and (not ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).startswith("--"))):
+                                        x296 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                        for x297 in x5["node"]["options"]:
+                                            x296 = (x297 if ((x296["flags"] == "") and ((x297["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x297["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x296)
+                                        x298 = (x296["flags"] != "")
+                                    else:
+                                        x298 = False
+                                    if x298:
+                                        x299 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                        for x300 in x5["node"]["options"]:
+                                            x299 = (x300 if ((x299["flags"] == "") and ((x300["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x300["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x299)
+                                        if (x299["kind"] == "value"):
+                                            x301 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                            for x302 in x5["node"]["options"]:
+                                                x301 = (x302 if ((x301["flags"] == "") and ((x302["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x302["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x301)
+                                            if x301["version"]:
+                                                x303 = {"items": [], "seen": 0}
+                                                for x304 in x7["queue"]:
+                                                    x305 = _bc_i64(x303["seen"] + 1)
+                                                    x303 = {"items": ((x303["items"] + [x304]) if (x303["seen"] >= 1) else x303["items"]), "seen": x305}
+                                                x366 = {"given": x7["given"], "halt": {"code": "", "kind": "version", "message": ""}, "operands": x7["operands"], "queue": x303["items"], "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x7["values"], "variadic": ""}
+                                            else:
+                                                x306 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x307 in x5["node"]["options"]:
+                                                    x306 = (x307 if ((x306["flags"] == "") and ((x307["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x307["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x306)
+                                                if _bc_includes(x7["given"], x306["key"]):
+                                                    x310 = x7["given"]
+                                                else:
+                                                    x308 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x309 in x5["node"]["options"]:
+                                                        x308 = (x309 if ((x308["flags"] == "") and ((x309["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x309["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x308)
+                                                    x310 = (x7["given"] + [x308["key"]])
+                                                x311 = {"items": [], "seen": 0}
+                                                for x312 in x7["queue"]:
+                                                    x313 = _bc_i64(x311["seen"] + 1)
+                                                    x311 = {"items": ((x311["items"] + [x312]) if (x311["seen"] >= 1) else x311["items"]), "seen": x313}
+                                                x314 = False
+                                                for x315 in x7["values"]:
+                                                    x316 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x317 in x5["node"]["options"]:
+                                                        x316 = (x317 if ((x316["flags"] == "") and ((x317["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x317["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x316)
+                                                    x314 = ((x315["key"] == x316["key"]) or x314)
+                                                if x314:
+                                                    x318 = []
+                                                    for x319 in x7["values"]:
+                                                        x320 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                        for x321 in x5["node"]["options"]:
+                                                            x320 = (x321 if ((x320["flags"] == "") and ((x321["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x321["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x320)
+                                                        if (x319["key"] == x320["key"]):
+                                                            x322 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x323 in x5["node"]["options"]:
+                                                                x322 = (x323 if ((x322["flags"] == "") and ((x323["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x323["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x322)
+                                                            x324 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x325 in x5["node"]["options"]:
+                                                                x324 = (x325 if ((x324["flags"] == "") and ((x325["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x325["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x324)
+                                                            x326 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x327 in x5["node"]["options"]:
+                                                                x326 = (x327 if ((x326["flags"] == "") and ((x327["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x327["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x326)
+                                                            if x326["variadic"]:
+                                                                x328 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                for x329 in x5["node"]["options"]:
+                                                                    x328 = (x329 if ((x328["flags"] == "") and ((x329["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x329["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x328)
+                                                                if _bc_includes(x7["given"], x328["key"]):
+                                                                    x330 = False
+                                                                    for x331 in x7["values"]:
+                                                                        x332 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                        for x333 in x5["node"]["options"]:
+                                                                            x332 = (x333 if ((x332["flags"] == "") and ((x333["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x333["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x332)
+                                                                        x330 = (((x331["key"] == x332["key"]) and (x331["kind"] == "strings")) or x330)
+                                                                    x334 = x330
+                                                                else:
+                                                                    x334 = False
+                                                                if x334:
+                                                                    x335 = []
+                                                                    for x336 in x7["values"]:
+                                                                        x337 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                        for x338 in x5["node"]["options"]:
+                                                                            x337 = (x338 if ((x337["flags"] == "") and ((x338["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x338["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x337)
+                                                                        x335 = (x336["strings"] if ((x336["key"] == x337["key"]) and (x336["kind"] == "strings")) else x335)
+                                                                    x339 = (x335 + [(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[2:]])
+                                                                else:
+                                                                    x339 = [(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[2:]]
+                                                                x340 = x339
+                                                            else:
+                                                                x340 = []
+                                                            x341 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x342 in x5["node"]["options"]:
+                                                                x341 = (x342 if ((x341["flags"] == "") and ((x342["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x342["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x341)
+                                                            x343 = {"bool": False, "key": x322["key"], "kind": ("strings" if x324["variadic"] else "string"), "strings": x340, "text": ("" if x341["variadic"] else (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[2:])}
+                                                        else:
+                                                            x343 = x319
+                                                        x318.append(x343)
+                                                    x365 = x318
+                                                else:
+                                                    x344 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x345 in x5["node"]["options"]:
+                                                        x344 = (x345 if ((x344["flags"] == "") and ((x345["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x345["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x344)
+                                                    x346 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x347 in x5["node"]["options"]:
+                                                        x346 = (x347 if ((x346["flags"] == "") and ((x347["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x347["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x346)
+                                                    x348 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x349 in x5["node"]["options"]:
+                                                        x348 = (x349 if ((x348["flags"] == "") and ((x349["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x349["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x348)
+                                                    if x348["variadic"]:
+                                                        x350 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                        for x351 in x5["node"]["options"]:
+                                                            x350 = (x351 if ((x350["flags"] == "") and ((x351["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x351["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x350)
+                                                        if _bc_includes(x7["given"], x350["key"]):
+                                                            x352 = False
+                                                            for x353 in x7["values"]:
+                                                                x354 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                for x355 in x5["node"]["options"]:
+                                                                    x354 = (x355 if ((x354["flags"] == "") and ((x355["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x355["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x354)
+                                                                x352 = (((x353["key"] == x354["key"]) and (x353["kind"] == "strings")) or x352)
+                                                            x356 = x352
+                                                        else:
+                                                            x356 = False
+                                                        if x356:
+                                                            x357 = []
+                                                            for x358 in x7["values"]:
+                                                                x359 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                for x360 in x5["node"]["options"]:
+                                                                    x359 = (x360 if ((x359["flags"] == "") and ((x360["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x360["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x359)
+                                                                x357 = (x358["strings"] if ((x358["key"] == x359["key"]) and (x358["kind"] == "strings")) else x357)
+                                                            x361 = (x357 + [(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[2:]])
+                                                        else:
+                                                            x361 = [(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[2:]]
+                                                        x362 = x361
+                                                    else:
+                                                        x362 = []
+                                                    x363 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x364 in x5["node"]["options"]:
+                                                        x363 = (x364 if ((x363["flags"] == "") and ((x364["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x364["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x363)
+                                                    x365 = (x7["values"] + [{"bool": False, "key": x344["key"], "kind": ("strings" if x346["variadic"] else "string"), "strings": x362, "text": ("" if x363["variadic"] else (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[2:])}])
+                                                x366 = {"given": x310, "halt": x7["halt"], "operands": x7["operands"], "queue": x311["items"], "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x365, "variadic": ""}
+                                            x399 = x366
+                                        else:
+                                            x367 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                            for x368 in x5["node"]["options"]:
+                                                x367 = (x368 if ((x367["flags"] == "") and ((x368["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x368["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x367)
+                                            if x367["version"]:
+                                                x369 = {"items": [], "seen": 0}
+                                                for x370 in x7["queue"]:
+                                                    x371 = _bc_i64(x369["seen"] + 1)
+                                                    x369 = {"items": ((x369["items"] + [x370]) if (x369["seen"] >= 1) else x369["items"]), "seen": x371}
+                                                x398 = {"given": x7["given"], "halt": {"code": "", "kind": "version", "message": ""}, "operands": x7["operands"], "queue": ([("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[2:])] + x369["items"]), "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x7["values"], "variadic": ""}
+                                            else:
+                                                x372 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x373 in x5["node"]["options"]:
+                                                    x372 = (x373 if ((x372["flags"] == "") and ((x373["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x373["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x372)
+                                                if _bc_includes(x7["given"], x372["key"]):
+                                                    x376 = x7["given"]
+                                                else:
+                                                    x374 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x375 in x5["node"]["options"]:
+                                                        x374 = (x375 if ((x374["flags"] == "") and ((x375["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x375["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x374)
+                                                    x376 = (x7["given"] + [x374["key"]])
+                                                x377 = {"items": [], "seen": 0}
+                                                for x378 in x7["queue"]:
+                                                    x379 = _bc_i64(x377["seen"] + 1)
+                                                    x377 = {"items": ((x377["items"] + [x378]) if (x377["seen"] >= 1) else x377["items"]), "seen": x379}
+                                                x380 = False
+                                                for x381 in x7["values"]:
+                                                    x382 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x383 in x5["node"]["options"]:
+                                                        x382 = (x383 if ((x382["flags"] == "") and ((x383["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x383["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x382)
+                                                    x380 = ((x381["key"] == x382["key"]) or x380)
+                                                if x380:
+                                                    x384 = []
+                                                    for x385 in x7["values"]:
+                                                        x386 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                        for x387 in x5["node"]["options"]:
+                                                            x386 = (x387 if ((x386["flags"] == "") and ((x387["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x387["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x386)
+                                                        if (x385["key"] == x386["key"]):
+                                                            x388 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x389 in x5["node"]["options"]:
+                                                                x388 = (x389 if ((x388["flags"] == "") and ((x389["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x389["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x388)
+                                                            x390 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x391 in x5["node"]["options"]:
+                                                                x390 = (x391 if ((x390["flags"] == "") and ((x391["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x391["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x390)
+                                                            x392 = {"bool": (x388["kind"] != "negate"), "key": x390["key"], "kind": "bool", "strings": [], "text": ""}
+                                                        else:
+                                                            x392 = x385
+                                                        x384.append(x392)
+                                                    x397 = x384
+                                                else:
+                                                    x393 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x394 in x5["node"]["options"]:
+                                                        x393 = (x394 if ((x393["flags"] == "") and ((x394["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x394["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x393)
+                                                    x395 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x396 in x5["node"]["options"]:
+                                                        x395 = (x396 if ((x395["flags"] == "") and ((x396["short"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])) or (x396["long"] == ("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:2])))) else x395)
+                                                    x397 = (x7["values"] + [{"bool": (x393["kind"] != "negate"), "key": x395["key"], "kind": "bool", "strings": [], "text": ""}])
+                                                x398 = {"given": x376, "halt": x7["halt"], "operands": x7["operands"], "queue": ([("-" + (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[2:])] + x377["items"]), "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x397, "variadic": ""}
+                                            x399 = x398
+                                        x622 = x399
+                                    else:
+                                        if (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).startswith("--") and (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=") > 2)):
+                                            x400 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                            for x401 in x5["node"]["options"]:
+                                                x400 = (x401 if ((x400["flags"] == "") and ((x401["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x401["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x400)
+                                            x402 = (x400["kind"] == "value")
+                                        else:
+                                            x402 = False
+                                        if x402:
+                                            x403 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                            for x404 in x5["node"]["options"]:
+                                                x403 = (x404 if ((x403["flags"] == "") and ((x404["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x404["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x403)
+                                            if x403["version"]:
+                                                x405 = {"items": [], "seen": 0}
+                                                for x406 in x7["queue"]:
+                                                    x407 = _bc_i64(x405["seen"] + 1)
+                                                    x405 = {"items": ((x405["items"] + [x406]) if (x405["seen"] >= 1) else x405["items"]), "seen": x407}
+                                                x476 = {"given": x7["given"], "halt": {"code": "", "kind": "version", "message": ""}, "operands": x7["operands"], "queue": x405["items"], "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x7["values"], "variadic": ""}
+                                            else:
+                                                x408 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                for x409 in x5["node"]["options"]:
+                                                    x408 = (x409 if ((x408["flags"] == "") and ((x409["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x409["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x408)
+                                                if _bc_includes(x7["given"], x408["key"]):
+                                                    x412 = x7["given"]
+                                                else:
+                                                    x410 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x411 in x5["node"]["options"]:
+                                                        x410 = (x411 if ((x410["flags"] == "") and ((x411["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x411["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x410)
+                                                    x412 = (x7["given"] + [x410["key"]])
+                                                x413 = {"items": [], "seen": 0}
+                                                for x414 in x7["queue"]:
+                                                    x415 = _bc_i64(x413["seen"] + 1)
+                                                    x413 = {"items": ((x413["items"] + [x414]) if (x413["seen"] >= 1) else x413["items"]), "seen": x415}
+                                                x416 = False
+                                                for x417 in x7["values"]:
+                                                    x418 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x419 in x5["node"]["options"]:
+                                                        x418 = (x419 if ((x418["flags"] == "") and ((x419["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x419["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x418)
+                                                    x416 = ((x417["key"] == x418["key"]) or x416)
+                                                if x416:
+                                                    x420 = []
+                                                    for x421 in x7["values"]:
+                                                        x422 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                        for x423 in x5["node"]["options"]:
+                                                            x422 = (x423 if ((x422["flags"] == "") and ((x423["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x423["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x422)
+                                                        if (x421["key"] == x422["key"]):
+                                                            x424 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x425 in x5["node"]["options"]:
+                                                                x424 = (x425 if ((x424["flags"] == "") and ((x425["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x425["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x424)
+                                                            x426 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x427 in x5["node"]["options"]:
+                                                                x426 = (x427 if ((x426["flags"] == "") and ((x427["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x427["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x426)
+                                                            x428 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x429 in x5["node"]["options"]:
+                                                                x428 = (x429 if ((x428["flags"] == "") and ((x429["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x429["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x428)
+                                                            if x428["variadic"]:
+                                                                x430 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                for x431 in x5["node"]["options"]:
+                                                                    x430 = (x431 if ((x430["flags"] == "") and ((x431["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x431["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x430)
+                                                                if _bc_includes(x7["given"], x430["key"]):
+                                                                    x432 = False
+                                                                    for x433 in x7["values"]:
+                                                                        x434 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                        for x435 in x5["node"]["options"]:
+                                                                            x434 = (x435 if ((x434["flags"] == "") and ((x435["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x435["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x434)
+                                                                        x432 = (((x433["key"] == x434["key"]) and (x433["kind"] == "strings")) or x432)
+                                                                    x436 = x432
+                                                                else:
+                                                                    x436 = False
+                                                                if x436:
+                                                                    x437 = []
+                                                                    for x438 in x7["values"]:
+                                                                        x439 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                        for x440 in x5["node"]["options"]:
+                                                                            x439 = (x440 if ((x439["flags"] == "") and ((x440["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x440["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x439)
+                                                                        x437 = (x438["strings"] if ((x438["key"] == x439["key"]) and (x438["kind"] == "strings")) else x437)
+                                                                    x441 = _bc_i64(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=") + 1)
+                                                                    x443 = (x437 + [(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[x441:]])
+                                                                else:
+                                                                    x442 = _bc_i64(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=") + 1)
+                                                                    x443 = [(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[x442:]]
+                                                                x444 = x443
+                                                            else:
+                                                                x444 = []
+                                                            x445 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                            for x446 in x5["node"]["options"]:
+                                                                x445 = (x446 if ((x445["flags"] == "") and ((x446["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x446["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x445)
+                                                            if x445["variadic"]:
+                                                                x448 = ""
+                                                            else:
+                                                                x447 = _bc_i64(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=") + 1)
+                                                                x448 = (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[x447:]
+                                                            x449 = {"bool": False, "key": x424["key"], "kind": ("strings" if x426["variadic"] else "string"), "strings": x444, "text": x448}
+                                                        else:
+                                                            x449 = x421
+                                                        x420.append(x449)
+                                                    x475 = x420
+                                                else:
+                                                    x450 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x451 in x5["node"]["options"]:
+                                                        x450 = (x451 if ((x450["flags"] == "") and ((x451["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x451["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x450)
+                                                    x452 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x453 in x5["node"]["options"]:
+                                                        x452 = (x453 if ((x452["flags"] == "") and ((x453["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x453["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x452)
+                                                    x454 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x455 in x5["node"]["options"]:
+                                                        x454 = (x455 if ((x454["flags"] == "") and ((x455["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x455["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x454)
+                                                    if x454["variadic"]:
+                                                        x456 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                        for x457 in x5["node"]["options"]:
+                                                            x456 = (x457 if ((x456["flags"] == "") and ((x457["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x457["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x456)
+                                                        if _bc_includes(x7["given"], x456["key"]):
+                                                            x458 = False
+                                                            for x459 in x7["values"]:
+                                                                x460 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                for x461 in x5["node"]["options"]:
+                                                                    x460 = (x461 if ((x460["flags"] == "") and ((x461["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x461["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x460)
+                                                                x458 = (((x459["key"] == x460["key"]) and (x459["kind"] == "strings")) or x458)
+                                                            x462 = x458
+                                                        else:
+                                                            x462 = False
+                                                        if x462:
+                                                            x463 = []
+                                                            for x464 in x7["values"]:
+                                                                x465 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                                for x466 in x5["node"]["options"]:
+                                                                    x465 = (x466 if ((x465["flags"] == "") and ((x466["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x466["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x465)
+                                                                x463 = (x464["strings"] if ((x464["key"] == x465["key"]) and (x464["kind"] == "strings")) else x463)
+                                                            x467 = _bc_i64(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=") + 1)
+                                                            x469 = (x463 + [(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[x467:]])
+                                                        else:
+                                                            x468 = _bc_i64(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=") + 1)
+                                                            x469 = [(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[x468:]]
+                                                        x470 = x469
+                                                    else:
+                                                        x470 = []
+                                                    x471 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                                    for x472 in x5["node"]["options"]:
+                                                        x471 = (x472 if ((x471["flags"] == "") and ((x472["short"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]) or (x472["long"] == (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[0:("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=")]))) else x471)
+                                                    if x471["variadic"]:
+                                                        x474 = ""
+                                                    else:
+                                                        x473 = _bc_i64(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).find("=") + 1)
+                                                        x474 = (("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[x473:]
+                                                    x475 = (x7["values"] + [{"bool": False, "key": x450["key"], "kind": ("strings" if x452["variadic"] else "string"), "strings": x470, "text": x474}])
+                                                x476 = {"given": x412, "halt": x7["halt"], "operands": x7["operands"], "queue": x413["items"], "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x475, "variadic": ""}
+                                            x621 = x476
+                                        else:
+                                            if x7["toUnknown"]:
+                                                x523 = True
+                                            else:
+                                                if ((_bc_len(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) > 1) and ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).startswith("-")):
+                                                    x477 = _bc_len(x5["node"]["children"])
+                                                    if (x477 == 0):
+                                                        if ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).startswith("-"):
+                                                            if ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") < 0):
+                                                                if ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".") < 0):
+                                                                    if (_bc_len((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:]) >= 1):
+                                                                        x478 = True
+                                                                        for x479 in _bc_list((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:]):
+                                                                            x478 = (x478 and ("0123456789".find(x479) >= 0))
+                                                                        x480 = x478
+                                                                    else:
+                                                                        x480 = False
+                                                                    x490 = x480
+                                                                else:
+                                                                    if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".")]) >= 0):
+                                                                        x481 = True
+                                                                        for x482 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".")]):
+                                                                            x481 = (x481 and ("0123456789".find(x482) >= 0))
+                                                                        x483 = x481
+                                                                    else:
+                                                                        x483 = False
+                                                                    if x483:
+                                                                        x484 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".") + 1)
+                                                                        if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x484:]) >= 1):
+                                                                            x486 = True
+                                                                            x485 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".") + 1)
+                                                                            for x487 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x485:]):
+                                                                                x486 = (x486 and ("0123456789".find(x487) >= 0))
+                                                                            x488 = x486
+                                                                        else:
+                                                                            x488 = False
+                                                                        x489 = x488
+                                                                    else:
+                                                                        x489 = False
+                                                                    x490 = x489
+                                                                x519 = x490
+                                                            else:
+                                                                if (((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".") < 0):
+                                                                    if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")]) >= 1):
+                                                                        x491 = True
+                                                                        for x492 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")]):
+                                                                            x491 = (x491 and ("0123456789".find(x492) >= 0))
+                                                                        x493 = x491
+                                                                    else:
+                                                                        x493 = False
+                                                                    x503 = x493
+                                                                else:
+                                                                    if (_bc_len((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[0:((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".")]) >= 0):
+                                                                        x494 = True
+                                                                        for x495 in _bc_list((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[0:((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".")]):
+                                                                            x494 = (x494 and ("0123456789".find(x495) >= 0))
+                                                                        x496 = x494
+                                                                    else:
+                                                                        x496 = False
+                                                                    if x496:
+                                                                        x497 = _bc_i64(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".") + 1)
+                                                                        if (_bc_len((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[x497:]) >= 1):
+                                                                            x499 = True
+                                                                            x498 = _bc_i64(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".") + 1)
+                                                                            for x500 in _bc_list((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[x498:]):
+                                                                                x499 = (x499 and ("0123456789".find(x500) >= 0))
+                                                                            x501 = x499
+                                                                        else:
+                                                                            x501 = False
+                                                                        x502 = x501
+                                                                    else:
+                                                                        x502 = False
+                                                                    x503 = x502
+                                                                if x503:
+                                                                    x504 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                    if ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x504:].startswith("+"):
+                                                                        x506 = True
+                                                                    else:
+                                                                        x505 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                        x506 = ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x505:].startswith("-")
+                                                                    if x506:
+                                                                        x507 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                        if (_bc_len((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x507:])[1:]) >= 1):
+                                                                            x509 = True
+                                                                            x508 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                            for x510 in _bc_list((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x508:])[1:]):
+                                                                                x509 = (x509 and ("0123456789".find(x510) >= 0))
+                                                                            x511 = x509
+                                                                        else:
+                                                                            x511 = False
+                                                                        x517 = x511
+                                                                    else:
+                                                                        x512 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                        if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x512:]) >= 1):
+                                                                            x514 = True
+                                                                            x513 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                            for x515 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x513:]):
+                                                                                x514 = (x514 and ("0123456789".find(x515) >= 0))
+                                                                            x516 = x514
+                                                                        else:
+                                                                            x516 = False
+                                                                        x517 = x516
+                                                                    x518 = x517
+                                                                else:
+                                                                    x518 = False
+                                                                x519 = x518
+                                                            x520 = x519
+                                                        else:
+                                                            x520 = False
+                                                        x521 = (x520 and (not x5["node"]["digitShortOption"]))
+                                                    else:
+                                                        x521 = False
+                                                    x522 = (not x521)
+                                                else:
+                                                    x522 = False
+                                                x523 = x522
+                                            x524 = {"items": [], "seen": 0}
+                                            for x525 in x7["queue"]:
+                                                x526 = _bc_i64(x524["seen"] + 1)
+                                                x524 = {"items": ((x524["items"] + [x525]) if (x524["seen"] >= 1) else x524["items"]), "seen": x526}
+                                            if x7["toUnknown"]:
+                                                x573 = True
+                                            else:
+                                                if ((_bc_len(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) > 1) and ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).startswith("-")):
+                                                    x527 = _bc_len(x5["node"]["children"])
+                                                    if (x527 == 0):
+                                                        if ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).startswith("-"):
+                                                            if ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") < 0):
+                                                                if ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".") < 0):
+                                                                    if (_bc_len((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:]) >= 1):
+                                                                        x528 = True
+                                                                        for x529 in _bc_list((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:]):
+                                                                            x528 = (x528 and ("0123456789".find(x529) >= 0))
+                                                                        x530 = x528
+                                                                    else:
+                                                                        x530 = False
+                                                                    x540 = x530
+                                                                else:
+                                                                    if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".")]) >= 0):
+                                                                        x531 = True
+                                                                        for x532 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".")]):
+                                                                            x531 = (x531 and ("0123456789".find(x532) >= 0))
+                                                                        x533 = x531
+                                                                    else:
+                                                                        x533 = False
+                                                                    if x533:
+                                                                        x534 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".") + 1)
+                                                                        if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x534:]) >= 1):
+                                                                            x536 = True
+                                                                            x535 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".") + 1)
+                                                                            for x537 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x535:]):
+                                                                                x536 = (x536 and ("0123456789".find(x537) >= 0))
+                                                                            x538 = x536
+                                                                        else:
+                                                                            x538 = False
+                                                                        x539 = x538
+                                                                    else:
+                                                                        x539 = False
+                                                                    x540 = x539
+                                                                x569 = x540
+                                                            else:
+                                                                if (((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".") < 0):
+                                                                    if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")]) >= 1):
+                                                                        x541 = True
+                                                                        for x542 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")]):
+                                                                            x541 = (x541 and ("0123456789".find(x542) >= 0))
+                                                                        x543 = x541
+                                                                    else:
+                                                                        x543 = False
+                                                                    x553 = x543
+                                                                else:
+                                                                    if (_bc_len((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[0:((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".")]) >= 0):
+                                                                        x544 = True
+                                                                        for x545 in _bc_list((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[0:((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".")]):
+                                                                            x544 = (x544 and ("0123456789".find(x545) >= 0))
+                                                                        x546 = x544
+                                                                    else:
+                                                                        x546 = False
+                                                                    if x546:
+                                                                        x547 = _bc_i64(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".") + 1)
+                                                                        if (_bc_len((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[x547:]) >= 1):
+                                                                            x549 = True
+                                                                            x548 = _bc_i64(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".") + 1)
+                                                                            for x550 in _bc_list((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[x548:]):
+                                                                                x549 = (x549 and ("0123456789".find(x550) >= 0))
+                                                                            x551 = x549
+                                                                        else:
+                                                                            x551 = False
+                                                                        x552 = x551
+                                                                    else:
+                                                                        x552 = False
+                                                                    x553 = x552
+                                                                if x553:
+                                                                    x554 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                    if ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x554:].startswith("+"):
+                                                                        x556 = True
+                                                                    else:
+                                                                        x555 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                        x556 = ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x555:].startswith("-")
+                                                                    if x556:
+                                                                        x557 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                        if (_bc_len((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x557:])[1:]) >= 1):
+                                                                            x559 = True
+                                                                            x558 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                            for x560 in _bc_list((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x558:])[1:]):
+                                                                                x559 = (x559 and ("0123456789".find(x560) >= 0))
+                                                                            x561 = x559
+                                                                        else:
+                                                                            x561 = False
+                                                                        x567 = x561
+                                                                    else:
+                                                                        x562 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                        if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x562:]) >= 1):
+                                                                            x564 = True
+                                                                            x563 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                            for x565 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x563:]):
+                                                                                x564 = (x564 and ("0123456789".find(x565) >= 0))
+                                                                            x566 = x564
+                                                                        else:
+                                                                            x566 = False
+                                                                        x567 = x566
+                                                                    x568 = x567
+                                                                else:
+                                                                    x568 = False
+                                                                x569 = x568
+                                                            x570 = x569
+                                                        else:
+                                                            x570 = False
+                                                        x571 = (x570 and (not x5["node"]["digitShortOption"]))
+                                                    else:
+                                                        x571 = False
+                                                    x572 = (not x571)
+                                                else:
+                                                    x572 = False
+                                                x573 = x572
+                                            if x7["toUnknown"]:
+                                                x620 = True
+                                            else:
+                                                if ((_bc_len(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))) > 1) and ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).startswith("-")):
+                                                    x574 = _bc_len(x5["node"]["children"])
+                                                    if (x574 == 0):
+                                                        if ("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)).startswith("-"):
+                                                            if ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") < 0):
+                                                                if ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".") < 0):
+                                                                    if (_bc_len((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:]) >= 1):
+                                                                        x575 = True
+                                                                        for x576 in _bc_list((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:]):
+                                                                            x575 = (x575 and ("0123456789".find(x576) >= 0))
+                                                                        x577 = x575
+                                                                    else:
+                                                                        x577 = False
+                                                                    x587 = x577
+                                                                else:
+                                                                    if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".")]) >= 0):
+                                                                        x578 = True
+                                                                        for x579 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".")]):
+                                                                            x578 = (x578 and ("0123456789".find(x579) >= 0))
+                                                                        x580 = x578
+                                                                    else:
+                                                                        x580 = False
+                                                                    if x580:
+                                                                        x581 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".") + 1)
+                                                                        if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x581:]) >= 1):
+                                                                            x583 = True
+                                                                            x582 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find(".") + 1)
+                                                                            for x584 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x582:]):
+                                                                                x583 = (x583 and ("0123456789".find(x584) >= 0))
+                                                                            x585 = x583
+                                                                        else:
+                                                                            x585 = False
+                                                                        x586 = x585
+                                                                    else:
+                                                                        x586 = False
+                                                                    x587 = x586
+                                                                x616 = x587
+                                                            else:
+                                                                if (((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".") < 0):
+                                                                    if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")]) >= 1):
+                                                                        x588 = True
+                                                                        for x589 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")]):
+                                                                            x588 = (x588 and ("0123456789".find(x589) >= 0))
+                                                                        x590 = x588
+                                                                    else:
+                                                                        x590 = False
+                                                                    x600 = x590
+                                                                else:
+                                                                    if (_bc_len((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[0:((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".")]) >= 0):
+                                                                        x591 = True
+                                                                        for x592 in _bc_list((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[0:((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".")]):
+                                                                            x591 = (x591 and ("0123456789".find(x592) >= 0))
+                                                                        x593 = x591
+                                                                    else:
+                                                                        x593 = False
+                                                                    if x593:
+                                                                        x594 = _bc_i64(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".") + 1)
+                                                                        if (_bc_len((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[x594:]) >= 1):
+                                                                            x596 = True
+                                                                            x595 = _bc_i64(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")].find(".") + 1)
+                                                                            for x597 in _bc_list((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[0:(("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e")])[x595:]):
+                                                                                x596 = (x596 and ("0123456789".find(x597) >= 0))
+                                                                            x598 = x596
+                                                                        else:
+                                                                            x598 = False
+                                                                        x599 = x598
+                                                                    else:
+                                                                        x599 = False
+                                                                    x600 = x599
+                                                                if x600:
+                                                                    x601 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                    if ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x601:].startswith("+"):
+                                                                        x603 = True
+                                                                    else:
+                                                                        x602 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                        x603 = ((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x602:].startswith("-")
+                                                                    if x603:
+                                                                        x604 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                        if (_bc_len((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x604:])[1:]) >= 1):
+                                                                            x606 = True
+                                                                            x605 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                            for x607 in _bc_list((((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x605:])[1:]):
+                                                                                x606 = (x606 and ("0123456789".find(x607) >= 0))
+                                                                            x608 = x606
+                                                                        else:
+                                                                            x608 = False
+                                                                        x614 = x608
+                                                                    else:
+                                                                        x609 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                        if (_bc_len(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x609:]) >= 1):
+                                                                            x611 = True
+                                                                            x610 = _bc_i64((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:].find("e") + 1)
+                                                                            for x612 in _bc_list(((("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0)))[1:])[x610:]):
+                                                                                x611 = (x611 and ("0123456789".find(x612) >= 0))
+                                                                            x613 = x611
+                                                                        else:
+                                                                            x613 = False
+                                                                        x614 = x613
+                                                                    x615 = x614
+                                                                else:
+                                                                    x615 = False
+                                                                x616 = x615
+                                                            x617 = x616
+                                                        else:
+                                                            x617 = False
+                                                        x618 = (x617 and (not x5["node"]["digitShortOption"]))
+                                                    else:
+                                                        x618 = False
+                                                    x619 = (not x618)
+                                                else:
+                                                    x619 = False
+                                                x620 = x619
+                                            x621 = {"given": x7["given"], "halt": x7["halt"], "operands": (x7["operands"] if x523 else (x7["operands"] + [("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))])), "queue": x524["items"], "stop": False, "toUnknown": x573, "unknown": ((x7["unknown"] + [("" if _bc_at_arr(x7["queue"], 0) is None else _bc_at_arr(x7["queue"], 0))]) if x620 else x7["unknown"]), "values": x7["values"], "variadic": ""}
+                                        x622 = x621
+                                    x623 = x622
+                                x624 = x623
+                            x625 = x624
+                        x626 = x625
+                    x7 = x626
+                x2792 = {"ancestors": x5["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": x5["facts"], "node": x5["node"], "operands": x5["operands"], "path": x5["path"], "phase": 1, "scan": x7, "unknown": x5["unknown"], "values": x5["values"]}
+            else:
+                if (x5["phase"] == 1):
+                    x641 = ""
+                    x627 = []
+                    for x628 in x5["ancestors"]:
+                        x631 = []
+                        x629 = []
+                        for x630 in x628["node"]["options"]:
+                            if x630["hasChoices"]:
+                                x629.append(x630)
+                        for x632 in x629:
+                            x633 = []
+                            for x634 in x628["values"]:
+                                x633 = (([("true" if x634["bool"] else "false")] if (x634["kind"] == "bool") else ([x634["text"]] if (x634["kind"] == "string") else x634["strings"])) if (x634["key"] == x632["key"]) else x633)
+                            x631.append({"choices": x632["choices"], "flags": x632["flags"], "given": x633})
+                        x627.extend(x631)
+                    x637 = []
+                    x635 = []
+                    for x636 in x5["node"]["options"]:
+                        if x636["hasChoices"]:
+                            x635.append(x636)
+                    for x638 in x635:
+                        x639 = []
+                        for x640 in x5["scan"]["values"]:
+                            x639 = (([("true" if x640["bool"] else "false")] if (x640["kind"] == "bool") else ([x640["text"]] if (x640["kind"] == "string") else x640["strings"])) if (x640["key"] == x638["key"]) else x639)
+                        x637.append({"choices": x638["choices"], "flags": x638["flags"], "given": x639})
+                    for x642 in (x627 + x637):
+                        if (x641 != ""):
+                            x649 = x641
+                        else:
+                            x643 = []
+                            for x644 in x642["given"]:
+                                if (not _bc_includes(x642["choices"], x644)):
+                                    x643.append(x644)
+                            x645 = _bc_len(x643)
+                            if (x645 > 0):
+                                x646 = []
+                                for x647 in x642["given"]:
+                                    if (not _bc_includes(x642["choices"], x647)):
+                                        x646.append(x647)
+                                x648 = ("error: option '" + x642["flags"] + "' argument '" + ("" if _bc_at_arr(x646, 0) is None else _bc_at_arr(x646, 0)) + "' is invalid. Allowed choices are " + ", ".join(x642["choices"]) + ".")
+                            else:
+                                x648 = ""
+                            x649 = x648
+                        x641 = x649
+                    x650 = {"index": 0, "name": ""}
+                    for x651 in x5["node"]["arguments"]:
+                        x652 = _bc_i64(x650["index"] + 1)
+                        if (x650["name"] != ""):
+                            x655 = x650["name"]
+                        else:
+                            if x651["required"]:
+                                x653 = _bc_len((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]))
+                                x654 = (x650["index"] >= x653)
+                            else:
+                                x654 = False
+                            x655 = (x651["name"] if x654 else "")
+                        x650 = {"index": x652, "name": x655}
+                    x894 = []
+                    x882 = {"distance": 3, "similar": []}
+                    x777 = []
+                    x775 = []
+                    for x776 in x5["node"]["commandSuggestions"]:
+                        x775.append(((x776)[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else x776))
+                    for x778 in x775:
+                        x779 = False
+                        for x780 in x777:
+                            x779 = ((x780["name"] == x778) or x779)
+                        if x779:
+                            pass
+                        else:
+                            x781 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                            x782 = _bc_len(_bc_list(x778))
+                            x783 = _bc_i64(x781 - x782)
+                            if (x783 > 3):
+                                x787 = True
+                            else:
+                                x784 = _bc_len(_bc_list(x778))
+                                x785 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                x786 = _bc_i64(x784 - x785)
+                                x787 = (x786 > 3)
+                            if x787:
+                                x788 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                x789 = _bc_len(_bc_list(x778))
+                                if (x788 > x789):
+                                    x790 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                    x792 = x790
+                                else:
+                                    x791 = _bc_len(_bc_list(x778))
+                                    x792 = x791
+                                x880 = x792
+                            else:
+                                x793 = [0]
+                                for _ in _bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))):
+                                    x795 = _bc_len(x793)
+                                    x793 = (x793 + [x795])
+                                x796 = {"prev": x793, "prev2": [], "read": 0}
+                                for x797 in _bc_list(x778):
+                                    x798 = _bc_i64(x796["read"] + 1)
+                                    x799 = [x798]
+                                    for x800 in _bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))):
+                                        x801 = _bc_len(x799)
+                                        x802 = _bc_i64((0 if _bc_at_arr(x796["prev"], x801) is None else _bc_at_arr(x796["prev"], x801)) + 1)
+                                        x803 = _bc_len(x799)
+                                        x804 = _bc_i64(x803 - 1)
+                                        x805 = _bc_i64((0 if _bc_at_arr(x799, x804) is None else _bc_at_arr(x799, x804)) + 1)
+                                        if (x802 < x805):
+                                            x806 = _bc_len(x799)
+                                            x807 = _bc_i64((0 if _bc_at_arr(x796["prev"], x806) is None else _bc_at_arr(x796["prev"], x806)) + 1)
+                                            x811 = x807
+                                        else:
+                                            x808 = _bc_len(x799)
+                                            x809 = _bc_i64(x808 - 1)
+                                            x810 = _bc_i64((0 if _bc_at_arr(x799, x809) is None else _bc_at_arr(x799, x809)) + 1)
+                                            x811 = x810
+                                        x812 = _bc_len(x799)
+                                        x813 = _bc_i64(x812 - 1)
+                                        x814 = _bc_i64((0 if _bc_at_arr(x796["prev"], x813) is None else _bc_at_arr(x796["prev"], x813)) + (0 if (x800 == x797) else 1))
+                                        x815 = _bc_len(x799)
+                                        if ((x815 > 1) and (x796["read"] > 0)):
+                                            x816 = _bc_i64(x796["read"] - 1)
+                                            x817 = (x800 == ("" if _bc_at_arr(_bc_list(x778), x816) is None else _bc_at_arr(_bc_list(x778), x816)))
+                                        else:
+                                            x817 = False
+                                        if x817:
+                                            x818 = _bc_len(x799)
+                                            x819 = _bc_i64(x818 - 2)
+                                            x820 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x819) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x819)) == x797)
+                                        else:
+                                            x820 = False
+                                        if x820:
+                                            x821 = _bc_len(x799)
+                                            x822 = _bc_i64(x821 - 2)
+                                            x823 = _bc_i64((0 if _bc_at_arr(x796["prev2"], x822) is None else _bc_at_arr(x796["prev2"], x822)) + 1)
+                                            x824 = x823
+                                        else:
+                                            x824 = 1000000
+                                        if (x814 < x824):
+                                            x825 = _bc_len(x799)
+                                            x826 = _bc_i64(x825 - 1)
+                                            x827 = _bc_i64((0 if _bc_at_arr(x796["prev"], x826) is None else _bc_at_arr(x796["prev"], x826)) + (0 if (x800 == x797) else 1))
+                                            x838 = x827
+                                        else:
+                                            x828 = _bc_len(x799)
+                                            if ((x828 > 1) and (x796["read"] > 0)):
+                                                x829 = _bc_i64(x796["read"] - 1)
+                                                x830 = (x800 == ("" if _bc_at_arr(_bc_list(x778), x829) is None else _bc_at_arr(_bc_list(x778), x829)))
+                                            else:
+                                                x830 = False
+                                            if x830:
+                                                x831 = _bc_len(x799)
+                                                x832 = _bc_i64(x831 - 2)
+                                                x833 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x832) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x832)) == x797)
+                                            else:
+                                                x833 = False
+                                            if x833:
+                                                x834 = _bc_len(x799)
+                                                x835 = _bc_i64(x834 - 2)
+                                                x836 = _bc_i64((0 if _bc_at_arr(x796["prev2"], x835) is None else _bc_at_arr(x796["prev2"], x835)) + 1)
+                                                x837 = x836
+                                            else:
+                                                x837 = 1000000
+                                            x838 = x837
+                                        if (x811 < x838):
+                                            x839 = _bc_len(x799)
+                                            x840 = _bc_i64((0 if _bc_at_arr(x796["prev"], x839) is None else _bc_at_arr(x796["prev"], x839)) + 1)
+                                            x841 = _bc_len(x799)
+                                            x842 = _bc_i64(x841 - 1)
+                                            x843 = _bc_i64((0 if _bc_at_arr(x799, x842) is None else _bc_at_arr(x799, x842)) + 1)
+                                            if (x840 < x843):
+                                                x844 = _bc_len(x799)
+                                                x845 = _bc_i64((0 if _bc_at_arr(x796["prev"], x844) is None else _bc_at_arr(x796["prev"], x844)) + 1)
+                                                x849 = x845
+                                            else:
+                                                x846 = _bc_len(x799)
+                                                x847 = _bc_i64(x846 - 1)
+                                                x848 = _bc_i64((0 if _bc_at_arr(x799, x847) is None else _bc_at_arr(x799, x847)) + 1)
+                                                x849 = x848
+                                            x877 = x849
+                                        else:
+                                            x850 = _bc_len(x799)
+                                            x851 = _bc_i64(x850 - 1)
+                                            x852 = _bc_i64((0 if _bc_at_arr(x796["prev"], x851) is None else _bc_at_arr(x796["prev"], x851)) + (0 if (x800 == x797) else 1))
+                                            x853 = _bc_len(x799)
+                                            if ((x853 > 1) and (x796["read"] > 0)):
+                                                x854 = _bc_i64(x796["read"] - 1)
+                                                x855 = (x800 == ("" if _bc_at_arr(_bc_list(x778), x854) is None else _bc_at_arr(_bc_list(x778), x854)))
+                                            else:
+                                                x855 = False
+                                            if x855:
+                                                x856 = _bc_len(x799)
+                                                x857 = _bc_i64(x856 - 2)
+                                                x858 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x857) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x857)) == x797)
+                                            else:
+                                                x858 = False
+                                            if x858:
+                                                x859 = _bc_len(x799)
+                                                x860 = _bc_i64(x859 - 2)
+                                                x861 = _bc_i64((0 if _bc_at_arr(x796["prev2"], x860) is None else _bc_at_arr(x796["prev2"], x860)) + 1)
+                                                x862 = x861
+                                            else:
+                                                x862 = 1000000
+                                            if (x852 < x862):
+                                                x863 = _bc_len(x799)
+                                                x864 = _bc_i64(x863 - 1)
+                                                x865 = _bc_i64((0 if _bc_at_arr(x796["prev"], x864) is None else _bc_at_arr(x796["prev"], x864)) + (0 if (x800 == x797) else 1))
+                                                x876 = x865
+                                            else:
+                                                x866 = _bc_len(x799)
+                                                if ((x866 > 1) and (x796["read"] > 0)):
+                                                    x867 = _bc_i64(x796["read"] - 1)
+                                                    x868 = (x800 == ("" if _bc_at_arr(_bc_list(x778), x867) is None else _bc_at_arr(_bc_list(x778), x867)))
+                                                else:
+                                                    x868 = False
+                                                if x868:
+                                                    x869 = _bc_len(x799)
+                                                    x870 = _bc_i64(x869 - 2)
+                                                    x871 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x870) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x870)) == x797)
+                                                else:
+                                                    x871 = False
+                                                if x871:
+                                                    x872 = _bc_len(x799)
+                                                    x873 = _bc_i64(x872 - 2)
+                                                    x874 = _bc_i64((0 if _bc_at_arr(x796["prev2"], x873) is None else _bc_at_arr(x796["prev2"], x873)) + 1)
+                                                    x875 = x874
+                                                else:
+                                                    x875 = 1000000
+                                                x876 = x875
+                                            x877 = x876
+                                        x799 = (x799 + [x877])
+                                    x878 = _bc_i64(x796["read"] + 1)
+                                    x796 = {"prev": x799, "prev2": x796["prev"], "read": x878}
+                                x879 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                x880 = (0 if _bc_at_arr(x796["prev"], x879) is None else _bc_at_arr(x796["prev"], x879))
+                            x881 = _bc_len(_bc_list(x778))
+                            x777.append({"distance": x880, "name": x778, "size": x881})
+                    for x883 in x777:
+                        if (x883["size"] > 1):
+                            x884 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                            if (x884 > x883["size"]):
+                                x885 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                x886 = x885
+                            else:
+                                x886 = x883["size"]
+                            x887 = _bc_i64(x886 - x883["distance"])
+                            x888 = _bc_i64(5 * x887)
+                            x889 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                            if (x889 > x883["size"]):
+                                x890 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                x891 = x890
+                            else:
+                                x891 = x883["size"]
+                            x892 = _bc_i64(2 * x891)
+                            x893 = (x888 > x892)
+                        else:
+                            x893 = False
+                        x882 = (({"distance": x883["distance"], "similar": [x883["name"]]} if (x883["distance"] < x882["distance"]) else ({"distance": x882["distance"], "similar": (x882["similar"] + [x883["name"]])} if (x883["distance"] == x882["distance"]) else x882)) if x893 else x882)
+                    for x895 in x882["similar"]:
+                        x894.append((("--" + x895) if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else x895))
+                    x896 = _bc_len(x894)
+                    if (x896 > 1):
+                        x1135 = []
+                        x1123 = {"distance": 3, "similar": []}
+                        x1018 = []
+                        x1016 = []
+                        for x1017 in x5["node"]["commandSuggestions"]:
+                            x1016.append(((x1017)[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else x1017))
+                        for x1019 in x1016:
+                            x1020 = False
+                            for x1021 in x1018:
+                                x1020 = ((x1021["name"] == x1019) or x1020)
+                            if x1020:
+                                pass
+                            else:
+                                x1022 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                x1023 = _bc_len(_bc_list(x1019))
+                                x1024 = _bc_i64(x1022 - x1023)
+                                if (x1024 > 3):
+                                    x1028 = True
+                                else:
+                                    x1025 = _bc_len(_bc_list(x1019))
+                                    x1026 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                    x1027 = _bc_i64(x1025 - x1026)
+                                    x1028 = (x1027 > 3)
+                                if x1028:
+                                    x1029 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                    x1030 = _bc_len(_bc_list(x1019))
+                                    if (x1029 > x1030):
+                                        x1031 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                        x1033 = x1031
+                                    else:
+                                        x1032 = _bc_len(_bc_list(x1019))
+                                        x1033 = x1032
+                                    x1121 = x1033
+                                else:
+                                    x1034 = [0]
+                                    for _ in _bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))):
+                                        x1036 = _bc_len(x1034)
+                                        x1034 = (x1034 + [x1036])
+                                    x1037 = {"prev": x1034, "prev2": [], "read": 0}
+                                    for x1038 in _bc_list(x1019):
+                                        x1039 = _bc_i64(x1037["read"] + 1)
+                                        x1040 = [x1039]
+                                        for x1041 in _bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))):
+                                            x1042 = _bc_len(x1040)
+                                            x1043 = _bc_i64((0 if _bc_at_arr(x1037["prev"], x1042) is None else _bc_at_arr(x1037["prev"], x1042)) + 1)
+                                            x1044 = _bc_len(x1040)
+                                            x1045 = _bc_i64(x1044 - 1)
+                                            x1046 = _bc_i64((0 if _bc_at_arr(x1040, x1045) is None else _bc_at_arr(x1040, x1045)) + 1)
+                                            if (x1043 < x1046):
+                                                x1047 = _bc_len(x1040)
+                                                x1048 = _bc_i64((0 if _bc_at_arr(x1037["prev"], x1047) is None else _bc_at_arr(x1037["prev"], x1047)) + 1)
+                                                x1052 = x1048
+                                            else:
+                                                x1049 = _bc_len(x1040)
+                                                x1050 = _bc_i64(x1049 - 1)
+                                                x1051 = _bc_i64((0 if _bc_at_arr(x1040, x1050) is None else _bc_at_arr(x1040, x1050)) + 1)
+                                                x1052 = x1051
+                                            x1053 = _bc_len(x1040)
+                                            x1054 = _bc_i64(x1053 - 1)
+                                            x1055 = _bc_i64((0 if _bc_at_arr(x1037["prev"], x1054) is None else _bc_at_arr(x1037["prev"], x1054)) + (0 if (x1041 == x1038) else 1))
+                                            x1056 = _bc_len(x1040)
+                                            if ((x1056 > 1) and (x1037["read"] > 0)):
+                                                x1057 = _bc_i64(x1037["read"] - 1)
+                                                x1058 = (x1041 == ("" if _bc_at_arr(_bc_list(x1019), x1057) is None else _bc_at_arr(_bc_list(x1019), x1057)))
+                                            else:
+                                                x1058 = False
+                                            if x1058:
+                                                x1059 = _bc_len(x1040)
+                                                x1060 = _bc_i64(x1059 - 2)
+                                                x1061 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1060) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1060)) == x1038)
+                                            else:
+                                                x1061 = False
+                                            if x1061:
+                                                x1062 = _bc_len(x1040)
+                                                x1063 = _bc_i64(x1062 - 2)
+                                                x1064 = _bc_i64((0 if _bc_at_arr(x1037["prev2"], x1063) is None else _bc_at_arr(x1037["prev2"], x1063)) + 1)
+                                                x1065 = x1064
+                                            else:
+                                                x1065 = 1000000
+                                            if (x1055 < x1065):
+                                                x1066 = _bc_len(x1040)
+                                                x1067 = _bc_i64(x1066 - 1)
+                                                x1068 = _bc_i64((0 if _bc_at_arr(x1037["prev"], x1067) is None else _bc_at_arr(x1037["prev"], x1067)) + (0 if (x1041 == x1038) else 1))
+                                                x1079 = x1068
+                                            else:
+                                                x1069 = _bc_len(x1040)
+                                                if ((x1069 > 1) and (x1037["read"] > 0)):
+                                                    x1070 = _bc_i64(x1037["read"] - 1)
+                                                    x1071 = (x1041 == ("" if _bc_at_arr(_bc_list(x1019), x1070) is None else _bc_at_arr(_bc_list(x1019), x1070)))
+                                                else:
+                                                    x1071 = False
+                                                if x1071:
+                                                    x1072 = _bc_len(x1040)
+                                                    x1073 = _bc_i64(x1072 - 2)
+                                                    x1074 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1073) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1073)) == x1038)
+                                                else:
+                                                    x1074 = False
+                                                if x1074:
+                                                    x1075 = _bc_len(x1040)
+                                                    x1076 = _bc_i64(x1075 - 2)
+                                                    x1077 = _bc_i64((0 if _bc_at_arr(x1037["prev2"], x1076) is None else _bc_at_arr(x1037["prev2"], x1076)) + 1)
+                                                    x1078 = x1077
+                                                else:
+                                                    x1078 = 1000000
+                                                x1079 = x1078
+                                            if (x1052 < x1079):
+                                                x1080 = _bc_len(x1040)
+                                                x1081 = _bc_i64((0 if _bc_at_arr(x1037["prev"], x1080) is None else _bc_at_arr(x1037["prev"], x1080)) + 1)
+                                                x1082 = _bc_len(x1040)
+                                                x1083 = _bc_i64(x1082 - 1)
+                                                x1084 = _bc_i64((0 if _bc_at_arr(x1040, x1083) is None else _bc_at_arr(x1040, x1083)) + 1)
+                                                if (x1081 < x1084):
+                                                    x1085 = _bc_len(x1040)
+                                                    x1086 = _bc_i64((0 if _bc_at_arr(x1037["prev"], x1085) is None else _bc_at_arr(x1037["prev"], x1085)) + 1)
+                                                    x1090 = x1086
+                                                else:
+                                                    x1087 = _bc_len(x1040)
+                                                    x1088 = _bc_i64(x1087 - 1)
+                                                    x1089 = _bc_i64((0 if _bc_at_arr(x1040, x1088) is None else _bc_at_arr(x1040, x1088)) + 1)
+                                                    x1090 = x1089
+                                                x1118 = x1090
+                                            else:
+                                                x1091 = _bc_len(x1040)
+                                                x1092 = _bc_i64(x1091 - 1)
+                                                x1093 = _bc_i64((0 if _bc_at_arr(x1037["prev"], x1092) is None else _bc_at_arr(x1037["prev"], x1092)) + (0 if (x1041 == x1038) else 1))
+                                                x1094 = _bc_len(x1040)
+                                                if ((x1094 > 1) and (x1037["read"] > 0)):
+                                                    x1095 = _bc_i64(x1037["read"] - 1)
+                                                    x1096 = (x1041 == ("" if _bc_at_arr(_bc_list(x1019), x1095) is None else _bc_at_arr(_bc_list(x1019), x1095)))
+                                                else:
+                                                    x1096 = False
+                                                if x1096:
+                                                    x1097 = _bc_len(x1040)
+                                                    x1098 = _bc_i64(x1097 - 2)
+                                                    x1099 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1098) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1098)) == x1038)
+                                                else:
+                                                    x1099 = False
+                                                if x1099:
+                                                    x1100 = _bc_len(x1040)
+                                                    x1101 = _bc_i64(x1100 - 2)
+                                                    x1102 = _bc_i64((0 if _bc_at_arr(x1037["prev2"], x1101) is None else _bc_at_arr(x1037["prev2"], x1101)) + 1)
+                                                    x1103 = x1102
+                                                else:
+                                                    x1103 = 1000000
+                                                if (x1093 < x1103):
+                                                    x1104 = _bc_len(x1040)
+                                                    x1105 = _bc_i64(x1104 - 1)
+                                                    x1106 = _bc_i64((0 if _bc_at_arr(x1037["prev"], x1105) is None else _bc_at_arr(x1037["prev"], x1105)) + (0 if (x1041 == x1038) else 1))
+                                                    x1117 = x1106
+                                                else:
+                                                    x1107 = _bc_len(x1040)
+                                                    if ((x1107 > 1) and (x1037["read"] > 0)):
+                                                        x1108 = _bc_i64(x1037["read"] - 1)
+                                                        x1109 = (x1041 == ("" if _bc_at_arr(_bc_list(x1019), x1108) is None else _bc_at_arr(_bc_list(x1019), x1108)))
+                                                    else:
+                                                        x1109 = False
+                                                    if x1109:
+                                                        x1110 = _bc_len(x1040)
+                                                        x1111 = _bc_i64(x1110 - 2)
+                                                        x1112 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1111) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1111)) == x1038)
+                                                    else:
+                                                        x1112 = False
+                                                    if x1112:
+                                                        x1113 = _bc_len(x1040)
+                                                        x1114 = _bc_i64(x1113 - 2)
+                                                        x1115 = _bc_i64((0 if _bc_at_arr(x1037["prev2"], x1114) is None else _bc_at_arr(x1037["prev2"], x1114)) + 1)
+                                                        x1116 = x1115
+                                                    else:
+                                                        x1116 = 1000000
+                                                    x1117 = x1116
+                                                x1118 = x1117
+                                            x1040 = (x1040 + [x1118])
+                                        x1119 = _bc_i64(x1037["read"] + 1)
+                                        x1037 = {"prev": x1040, "prev2": x1037["prev"], "read": x1119}
+                                    x1120 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                    x1121 = (0 if _bc_at_arr(x1037["prev"], x1120) is None else _bc_at_arr(x1037["prev"], x1120))
+                                x1122 = _bc_len(_bc_list(x1019))
+                                x1018.append({"distance": x1121, "name": x1019, "size": x1122})
+                        for x1124 in x1018:
+                            if (x1124["size"] > 1):
+                                x1125 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                if (x1125 > x1124["size"]):
+                                    x1126 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                    x1127 = x1126
+                                else:
+                                    x1127 = x1124["size"]
+                                x1128 = _bc_i64(x1127 - x1124["distance"])
+                                x1129 = _bc_i64(5 * x1128)
+                                x1130 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                if (x1130 > x1124["size"]):
+                                    x1131 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                    x1132 = x1131
+                                else:
+                                    x1132 = x1124["size"]
+                                x1133 = _bc_i64(2 * x1132)
+                                x1134 = (x1129 > x1133)
+                            else:
+                                x1134 = False
+                            x1123 = (({"distance": x1124["distance"], "similar": [x1124["name"]]} if (x1124["distance"] < x1123["distance"]) else ({"distance": x1123["distance"], "similar": (x1123["similar"] + [x1124["name"]])} if (x1124["distance"] == x1123["distance"]) else x1123)) if x1134 else x1123)
+                        for x1136 in x1123["similar"]:
+                            x1135.append((("--" + x1136) if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else x1136))
+                        x1619 = ("\n(Did you mean one of " + ", ".join(x1135) + "?)")
+                    else:
+                        x1375 = []
+                        x1363 = {"distance": 3, "similar": []}
+                        x1258 = []
+                        x1256 = []
+                        for x1257 in x5["node"]["commandSuggestions"]:
+                            x1256.append(((x1257)[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else x1257))
+                        for x1259 in x1256:
+                            x1260 = False
+                            for x1261 in x1258:
+                                x1260 = ((x1261["name"] == x1259) or x1260)
+                            if x1260:
+                                pass
+                            else:
+                                x1262 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                x1263 = _bc_len(_bc_list(x1259))
+                                x1264 = _bc_i64(x1262 - x1263)
+                                if (x1264 > 3):
+                                    x1268 = True
+                                else:
+                                    x1265 = _bc_len(_bc_list(x1259))
+                                    x1266 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                    x1267 = _bc_i64(x1265 - x1266)
+                                    x1268 = (x1267 > 3)
+                                if x1268:
+                                    x1269 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                    x1270 = _bc_len(_bc_list(x1259))
+                                    if (x1269 > x1270):
+                                        x1271 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                        x1273 = x1271
+                                    else:
+                                        x1272 = _bc_len(_bc_list(x1259))
+                                        x1273 = x1272
+                                    x1361 = x1273
+                                else:
+                                    x1274 = [0]
+                                    for _ in _bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))):
+                                        x1276 = _bc_len(x1274)
+                                        x1274 = (x1274 + [x1276])
+                                    x1277 = {"prev": x1274, "prev2": [], "read": 0}
+                                    for x1278 in _bc_list(x1259):
+                                        x1279 = _bc_i64(x1277["read"] + 1)
+                                        x1280 = [x1279]
+                                        for x1281 in _bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))):
+                                            x1282 = _bc_len(x1280)
+                                            x1283 = _bc_i64((0 if _bc_at_arr(x1277["prev"], x1282) is None else _bc_at_arr(x1277["prev"], x1282)) + 1)
+                                            x1284 = _bc_len(x1280)
+                                            x1285 = _bc_i64(x1284 - 1)
+                                            x1286 = _bc_i64((0 if _bc_at_arr(x1280, x1285) is None else _bc_at_arr(x1280, x1285)) + 1)
+                                            if (x1283 < x1286):
+                                                x1287 = _bc_len(x1280)
+                                                x1288 = _bc_i64((0 if _bc_at_arr(x1277["prev"], x1287) is None else _bc_at_arr(x1277["prev"], x1287)) + 1)
+                                                x1292 = x1288
+                                            else:
+                                                x1289 = _bc_len(x1280)
+                                                x1290 = _bc_i64(x1289 - 1)
+                                                x1291 = _bc_i64((0 if _bc_at_arr(x1280, x1290) is None else _bc_at_arr(x1280, x1290)) + 1)
+                                                x1292 = x1291
+                                            x1293 = _bc_len(x1280)
+                                            x1294 = _bc_i64(x1293 - 1)
+                                            x1295 = _bc_i64((0 if _bc_at_arr(x1277["prev"], x1294) is None else _bc_at_arr(x1277["prev"], x1294)) + (0 if (x1281 == x1278) else 1))
+                                            x1296 = _bc_len(x1280)
+                                            if ((x1296 > 1) and (x1277["read"] > 0)):
+                                                x1297 = _bc_i64(x1277["read"] - 1)
+                                                x1298 = (x1281 == ("" if _bc_at_arr(_bc_list(x1259), x1297) is None else _bc_at_arr(_bc_list(x1259), x1297)))
+                                            else:
+                                                x1298 = False
+                                            if x1298:
+                                                x1299 = _bc_len(x1280)
+                                                x1300 = _bc_i64(x1299 - 2)
+                                                x1301 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1300) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1300)) == x1278)
+                                            else:
+                                                x1301 = False
+                                            if x1301:
+                                                x1302 = _bc_len(x1280)
+                                                x1303 = _bc_i64(x1302 - 2)
+                                                x1304 = _bc_i64((0 if _bc_at_arr(x1277["prev2"], x1303) is None else _bc_at_arr(x1277["prev2"], x1303)) + 1)
+                                                x1305 = x1304
+                                            else:
+                                                x1305 = 1000000
+                                            if (x1295 < x1305):
+                                                x1306 = _bc_len(x1280)
+                                                x1307 = _bc_i64(x1306 - 1)
+                                                x1308 = _bc_i64((0 if _bc_at_arr(x1277["prev"], x1307) is None else _bc_at_arr(x1277["prev"], x1307)) + (0 if (x1281 == x1278) else 1))
+                                                x1319 = x1308
+                                            else:
+                                                x1309 = _bc_len(x1280)
+                                                if ((x1309 > 1) and (x1277["read"] > 0)):
+                                                    x1310 = _bc_i64(x1277["read"] - 1)
+                                                    x1311 = (x1281 == ("" if _bc_at_arr(_bc_list(x1259), x1310) is None else _bc_at_arr(_bc_list(x1259), x1310)))
+                                                else:
+                                                    x1311 = False
+                                                if x1311:
+                                                    x1312 = _bc_len(x1280)
+                                                    x1313 = _bc_i64(x1312 - 2)
+                                                    x1314 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1313) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1313)) == x1278)
+                                                else:
+                                                    x1314 = False
+                                                if x1314:
+                                                    x1315 = _bc_len(x1280)
+                                                    x1316 = _bc_i64(x1315 - 2)
+                                                    x1317 = _bc_i64((0 if _bc_at_arr(x1277["prev2"], x1316) is None else _bc_at_arr(x1277["prev2"], x1316)) + 1)
+                                                    x1318 = x1317
+                                                else:
+                                                    x1318 = 1000000
+                                                x1319 = x1318
+                                            if (x1292 < x1319):
+                                                x1320 = _bc_len(x1280)
+                                                x1321 = _bc_i64((0 if _bc_at_arr(x1277["prev"], x1320) is None else _bc_at_arr(x1277["prev"], x1320)) + 1)
+                                                x1322 = _bc_len(x1280)
+                                                x1323 = _bc_i64(x1322 - 1)
+                                                x1324 = _bc_i64((0 if _bc_at_arr(x1280, x1323) is None else _bc_at_arr(x1280, x1323)) + 1)
+                                                if (x1321 < x1324):
+                                                    x1325 = _bc_len(x1280)
+                                                    x1326 = _bc_i64((0 if _bc_at_arr(x1277["prev"], x1325) is None else _bc_at_arr(x1277["prev"], x1325)) + 1)
+                                                    x1330 = x1326
+                                                else:
+                                                    x1327 = _bc_len(x1280)
+                                                    x1328 = _bc_i64(x1327 - 1)
+                                                    x1329 = _bc_i64((0 if _bc_at_arr(x1280, x1328) is None else _bc_at_arr(x1280, x1328)) + 1)
+                                                    x1330 = x1329
+                                                x1358 = x1330
+                                            else:
+                                                x1331 = _bc_len(x1280)
+                                                x1332 = _bc_i64(x1331 - 1)
+                                                x1333 = _bc_i64((0 if _bc_at_arr(x1277["prev"], x1332) is None else _bc_at_arr(x1277["prev"], x1332)) + (0 if (x1281 == x1278) else 1))
+                                                x1334 = _bc_len(x1280)
+                                                if ((x1334 > 1) and (x1277["read"] > 0)):
+                                                    x1335 = _bc_i64(x1277["read"] - 1)
+                                                    x1336 = (x1281 == ("" if _bc_at_arr(_bc_list(x1259), x1335) is None else _bc_at_arr(_bc_list(x1259), x1335)))
+                                                else:
+                                                    x1336 = False
+                                                if x1336:
+                                                    x1337 = _bc_len(x1280)
+                                                    x1338 = _bc_i64(x1337 - 2)
+                                                    x1339 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1338) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1338)) == x1278)
+                                                else:
+                                                    x1339 = False
+                                                if x1339:
+                                                    x1340 = _bc_len(x1280)
+                                                    x1341 = _bc_i64(x1340 - 2)
+                                                    x1342 = _bc_i64((0 if _bc_at_arr(x1277["prev2"], x1341) is None else _bc_at_arr(x1277["prev2"], x1341)) + 1)
+                                                    x1343 = x1342
+                                                else:
+                                                    x1343 = 1000000
+                                                if (x1333 < x1343):
+                                                    x1344 = _bc_len(x1280)
+                                                    x1345 = _bc_i64(x1344 - 1)
+                                                    x1346 = _bc_i64((0 if _bc_at_arr(x1277["prev"], x1345) is None else _bc_at_arr(x1277["prev"], x1345)) + (0 if (x1281 == x1278) else 1))
+                                                    x1357 = x1346
+                                                else:
+                                                    x1347 = _bc_len(x1280)
+                                                    if ((x1347 > 1) and (x1277["read"] > 0)):
+                                                        x1348 = _bc_i64(x1277["read"] - 1)
+                                                        x1349 = (x1281 == ("" if _bc_at_arr(_bc_list(x1259), x1348) is None else _bc_at_arr(_bc_list(x1259), x1348)))
+                                                    else:
+                                                        x1349 = False
+                                                    if x1349:
+                                                        x1350 = _bc_len(x1280)
+                                                        x1351 = _bc_i64(x1350 - 2)
+                                                        x1352 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1351) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1351)) == x1278)
+                                                    else:
+                                                        x1352 = False
+                                                    if x1352:
+                                                        x1353 = _bc_len(x1280)
+                                                        x1354 = _bc_i64(x1353 - 2)
+                                                        x1355 = _bc_i64((0 if _bc_at_arr(x1277["prev2"], x1354) is None else _bc_at_arr(x1277["prev2"], x1354)) + 1)
+                                                        x1356 = x1355
+                                                    else:
+                                                        x1356 = 1000000
+                                                    x1357 = x1356
+                                                x1358 = x1357
+                                            x1280 = (x1280 + [x1358])
+                                        x1359 = _bc_i64(x1277["read"] + 1)
+                                        x1277 = {"prev": x1280, "prev2": x1277["prev"], "read": x1359}
+                                    x1360 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                    x1361 = (0 if _bc_at_arr(x1277["prev"], x1360) is None else _bc_at_arr(x1277["prev"], x1360))
+                                x1362 = _bc_len(_bc_list(x1259))
+                                x1258.append({"distance": x1361, "name": x1259, "size": x1362})
+                        for x1364 in x1258:
+                            if (x1364["size"] > 1):
+                                x1365 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                if (x1365 > x1364["size"]):
+                                    x1366 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                    x1367 = x1366
+                                else:
+                                    x1367 = x1364["size"]
+                                x1368 = _bc_i64(x1367 - x1364["distance"])
+                                x1369 = _bc_i64(5 * x1368)
+                                x1370 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                if (x1370 > x1364["size"]):
+                                    x1371 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                    x1372 = x1371
+                                else:
+                                    x1372 = x1364["size"]
+                                x1373 = _bc_i64(2 * x1372)
+                                x1374 = (x1369 > x1373)
+                            else:
+                                x1374 = False
+                            x1363 = (({"distance": x1364["distance"], "similar": [x1364["name"]]} if (x1364["distance"] < x1363["distance"]) else ({"distance": x1363["distance"], "similar": (x1363["similar"] + [x1364["name"]])} if (x1364["distance"] == x1363["distance"]) else x1363)) if x1374 else x1363)
+                        for x1376 in x1363["similar"]:
+                            x1375.append((("--" + x1376) if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else x1376))
+                        x1377 = _bc_len(x1375)
+                        if (x1377 == 1):
+                            x1616 = []
+                            x1604 = {"distance": 3, "similar": []}
+                            x1499 = []
+                            x1497 = []
+                            for x1498 in x5["node"]["commandSuggestions"]:
+                                x1497.append(((x1498)[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else x1498))
+                            for x1500 in x1497:
+                                x1501 = False
+                                for x1502 in x1499:
+                                    x1501 = ((x1502["name"] == x1500) or x1501)
+                                if x1501:
+                                    pass
+                                else:
+                                    x1503 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                    x1504 = _bc_len(_bc_list(x1500))
+                                    x1505 = _bc_i64(x1503 - x1504)
+                                    if (x1505 > 3):
+                                        x1509 = True
+                                    else:
+                                        x1506 = _bc_len(_bc_list(x1500))
+                                        x1507 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                        x1508 = _bc_i64(x1506 - x1507)
+                                        x1509 = (x1508 > 3)
+                                    if x1509:
+                                        x1510 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                        x1511 = _bc_len(_bc_list(x1500))
+                                        if (x1510 > x1511):
+                                            x1512 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                            x1514 = x1512
+                                        else:
+                                            x1513 = _bc_len(_bc_list(x1500))
+                                            x1514 = x1513
+                                        x1602 = x1514
+                                    else:
+                                        x1515 = [0]
+                                        for _ in _bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))):
+                                            x1517 = _bc_len(x1515)
+                                            x1515 = (x1515 + [x1517])
+                                        x1518 = {"prev": x1515, "prev2": [], "read": 0}
+                                        for x1519 in _bc_list(x1500):
+                                            x1520 = _bc_i64(x1518["read"] + 1)
+                                            x1521 = [x1520]
+                                            for x1522 in _bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))):
+                                                x1523 = _bc_len(x1521)
+                                                x1524 = _bc_i64((0 if _bc_at_arr(x1518["prev"], x1523) is None else _bc_at_arr(x1518["prev"], x1523)) + 1)
+                                                x1525 = _bc_len(x1521)
+                                                x1526 = _bc_i64(x1525 - 1)
+                                                x1527 = _bc_i64((0 if _bc_at_arr(x1521, x1526) is None else _bc_at_arr(x1521, x1526)) + 1)
+                                                if (x1524 < x1527):
+                                                    x1528 = _bc_len(x1521)
+                                                    x1529 = _bc_i64((0 if _bc_at_arr(x1518["prev"], x1528) is None else _bc_at_arr(x1518["prev"], x1528)) + 1)
+                                                    x1533 = x1529
+                                                else:
+                                                    x1530 = _bc_len(x1521)
+                                                    x1531 = _bc_i64(x1530 - 1)
+                                                    x1532 = _bc_i64((0 if _bc_at_arr(x1521, x1531) is None else _bc_at_arr(x1521, x1531)) + 1)
+                                                    x1533 = x1532
+                                                x1534 = _bc_len(x1521)
+                                                x1535 = _bc_i64(x1534 - 1)
+                                                x1536 = _bc_i64((0 if _bc_at_arr(x1518["prev"], x1535) is None else _bc_at_arr(x1518["prev"], x1535)) + (0 if (x1522 == x1519) else 1))
+                                                x1537 = _bc_len(x1521)
+                                                if ((x1537 > 1) and (x1518["read"] > 0)):
+                                                    x1538 = _bc_i64(x1518["read"] - 1)
+                                                    x1539 = (x1522 == ("" if _bc_at_arr(_bc_list(x1500), x1538) is None else _bc_at_arr(_bc_list(x1500), x1538)))
+                                                else:
+                                                    x1539 = False
+                                                if x1539:
+                                                    x1540 = _bc_len(x1521)
+                                                    x1541 = _bc_i64(x1540 - 2)
+                                                    x1542 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1541) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1541)) == x1519)
+                                                else:
+                                                    x1542 = False
+                                                if x1542:
+                                                    x1543 = _bc_len(x1521)
+                                                    x1544 = _bc_i64(x1543 - 2)
+                                                    x1545 = _bc_i64((0 if _bc_at_arr(x1518["prev2"], x1544) is None else _bc_at_arr(x1518["prev2"], x1544)) + 1)
+                                                    x1546 = x1545
+                                                else:
+                                                    x1546 = 1000000
+                                                if (x1536 < x1546):
+                                                    x1547 = _bc_len(x1521)
+                                                    x1548 = _bc_i64(x1547 - 1)
+                                                    x1549 = _bc_i64((0 if _bc_at_arr(x1518["prev"], x1548) is None else _bc_at_arr(x1518["prev"], x1548)) + (0 if (x1522 == x1519) else 1))
+                                                    x1560 = x1549
+                                                else:
+                                                    x1550 = _bc_len(x1521)
+                                                    if ((x1550 > 1) and (x1518["read"] > 0)):
+                                                        x1551 = _bc_i64(x1518["read"] - 1)
+                                                        x1552 = (x1522 == ("" if _bc_at_arr(_bc_list(x1500), x1551) is None else _bc_at_arr(_bc_list(x1500), x1551)))
+                                                    else:
+                                                        x1552 = False
+                                                    if x1552:
+                                                        x1553 = _bc_len(x1521)
+                                                        x1554 = _bc_i64(x1553 - 2)
+                                                        x1555 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1554) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1554)) == x1519)
+                                                    else:
+                                                        x1555 = False
+                                                    if x1555:
+                                                        x1556 = _bc_len(x1521)
+                                                        x1557 = _bc_i64(x1556 - 2)
+                                                        x1558 = _bc_i64((0 if _bc_at_arr(x1518["prev2"], x1557) is None else _bc_at_arr(x1518["prev2"], x1557)) + 1)
+                                                        x1559 = x1558
+                                                    else:
+                                                        x1559 = 1000000
+                                                    x1560 = x1559
+                                                if (x1533 < x1560):
+                                                    x1561 = _bc_len(x1521)
+                                                    x1562 = _bc_i64((0 if _bc_at_arr(x1518["prev"], x1561) is None else _bc_at_arr(x1518["prev"], x1561)) + 1)
+                                                    x1563 = _bc_len(x1521)
+                                                    x1564 = _bc_i64(x1563 - 1)
+                                                    x1565 = _bc_i64((0 if _bc_at_arr(x1521, x1564) is None else _bc_at_arr(x1521, x1564)) + 1)
+                                                    if (x1562 < x1565):
+                                                        x1566 = _bc_len(x1521)
+                                                        x1567 = _bc_i64((0 if _bc_at_arr(x1518["prev"], x1566) is None else _bc_at_arr(x1518["prev"], x1566)) + 1)
+                                                        x1571 = x1567
+                                                    else:
+                                                        x1568 = _bc_len(x1521)
+                                                        x1569 = _bc_i64(x1568 - 1)
+                                                        x1570 = _bc_i64((0 if _bc_at_arr(x1521, x1569) is None else _bc_at_arr(x1521, x1569)) + 1)
+                                                        x1571 = x1570
+                                                    x1599 = x1571
+                                                else:
+                                                    x1572 = _bc_len(x1521)
+                                                    x1573 = _bc_i64(x1572 - 1)
+                                                    x1574 = _bc_i64((0 if _bc_at_arr(x1518["prev"], x1573) is None else _bc_at_arr(x1518["prev"], x1573)) + (0 if (x1522 == x1519) else 1))
+                                                    x1575 = _bc_len(x1521)
+                                                    if ((x1575 > 1) and (x1518["read"] > 0)):
+                                                        x1576 = _bc_i64(x1518["read"] - 1)
+                                                        x1577 = (x1522 == ("" if _bc_at_arr(_bc_list(x1500), x1576) is None else _bc_at_arr(_bc_list(x1500), x1576)))
+                                                    else:
+                                                        x1577 = False
+                                                    if x1577:
+                                                        x1578 = _bc_len(x1521)
+                                                        x1579 = _bc_i64(x1578 - 2)
+                                                        x1580 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1579) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1579)) == x1519)
+                                                    else:
+                                                        x1580 = False
+                                                    if x1580:
+                                                        x1581 = _bc_len(x1521)
+                                                        x1582 = _bc_i64(x1581 - 2)
+                                                        x1583 = _bc_i64((0 if _bc_at_arr(x1518["prev2"], x1582) is None else _bc_at_arr(x1518["prev2"], x1582)) + 1)
+                                                        x1584 = x1583
+                                                    else:
+                                                        x1584 = 1000000
+                                                    if (x1574 < x1584):
+                                                        x1585 = _bc_len(x1521)
+                                                        x1586 = _bc_i64(x1585 - 1)
+                                                        x1587 = _bc_i64((0 if _bc_at_arr(x1518["prev"], x1586) is None else _bc_at_arr(x1518["prev"], x1586)) + (0 if (x1522 == x1519) else 1))
+                                                        x1598 = x1587
+                                                    else:
+                                                        x1588 = _bc_len(x1521)
+                                                        if ((x1588 > 1) and (x1518["read"] > 0)):
+                                                            x1589 = _bc_i64(x1518["read"] - 1)
+                                                            x1590 = (x1522 == ("" if _bc_at_arr(_bc_list(x1500), x1589) is None else _bc_at_arr(_bc_list(x1500), x1589)))
+                                                        else:
+                                                            x1590 = False
+                                                        if x1590:
+                                                            x1591 = _bc_len(x1521)
+                                                            x1592 = _bc_i64(x1591 - 2)
+                                                            x1593 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1592) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))), x1592)) == x1519)
+                                                        else:
+                                                            x1593 = False
+                                                        if x1593:
+                                                            x1594 = _bc_len(x1521)
+                                                            x1595 = _bc_i64(x1594 - 2)
+                                                            x1596 = _bc_i64((0 if _bc_at_arr(x1518["prev2"], x1595) is None else _bc_at_arr(x1518["prev2"], x1595)) + 1)
+                                                            x1597 = x1596
+                                                        else:
+                                                            x1597 = 1000000
+                                                        x1598 = x1597
+                                                    x1599 = x1598
+                                                x1521 = (x1521 + [x1599])
+                                            x1600 = _bc_i64(x1518["read"] + 1)
+                                            x1518 = {"prev": x1521, "prev2": x1518["prev"], "read": x1600}
+                                        x1601 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                        x1602 = (0 if _bc_at_arr(x1518["prev"], x1601) is None else _bc_at_arr(x1518["prev"], x1601))
+                                    x1603 = _bc_len(_bc_list(x1500))
+                                    x1499.append({"distance": x1602, "name": x1500, "size": x1603})
+                            for x1605 in x1499:
+                                if (x1605["size"] > 1):
+                                    x1606 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                    if (x1606 > x1605["size"]):
+                                        x1607 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                        x1608 = x1607
+                                    else:
+                                        x1608 = x1605["size"]
+                                    x1609 = _bc_i64(x1608 - x1605["distance"])
+                                    x1610 = _bc_i64(5 * x1609)
+                                    x1611 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                    if (x1611 > x1605["size"]):
+                                        x1612 = _bc_len(_bc_list(((("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))[2:] if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)))))
+                                        x1613 = x1612
+                                    else:
+                                        x1613 = x1605["size"]
+                                    x1614 = _bc_i64(2 * x1613)
+                                    x1615 = (x1610 > x1614)
+                                else:
+                                    x1615 = False
+                                x1604 = (({"distance": x1605["distance"], "similar": [x1605["name"]]} if (x1605["distance"] < x1604["distance"]) else ({"distance": x1604["distance"], "similar": (x1604["similar"] + [x1605["name"]])} if (x1605["distance"] == x1604["distance"]) else x1604)) if x1615 else x1604)
+                            for x1617 in x1604["similar"]:
+                                x1616.append((("--" + x1617) if ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)).startswith("--") else x1617))
+                            x1618 = ("\n(Did you mean " + ("" if _bc_at_arr(x1616, 0) is None else _bc_at_arr(x1616, 0)) + "?)")
+                        else:
+                            x1618 = ""
+                        x1619 = x1618
+                    x1622 = []
+                    x1620 = []
+                    for x1621 in x5["ancestors"]:
+                        x1620.extend(x1621["values"])
+                    for x1623 in (x1620 + x5["scan"]["values"]):
+                        x1624 = False
+                        for x1625 in x1622:
+                            x1624 = ((x1625["key"] == x1623["key"]) or x1624)
+                        if x1624:
+                            pass
+                        else:
+                            x1622.append(x1623)
+                    x1626 = {"index": 0, "name": ""}
+                    for x1627 in x5["node"]["arguments"]:
+                        x1628 = _bc_i64(x1626["index"] + 1)
+                        if (x1626["name"] != ""):
+                            x1631 = x1626["name"]
+                        else:
+                            if x1627["required"]:
+                                x1629 = _bc_len((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]))
+                                x1630 = (x1626["index"] >= x1629)
+                            else:
+                                x1630 = False
+                            x1631 = (x1627["name"] if x1630 else "")
+                        x1626 = {"index": x1628, "name": x1631}
+                    if (x1626["name"] != ""):
+                        x1632 = {"index": 0, "name": ""}
+                        for x1633 in x5["node"]["arguments"]:
+                            x1634 = _bc_i64(x1632["index"] + 1)
+                            if (x1632["name"] != ""):
+                                x1637 = x1632["name"]
+                            else:
+                                if x1633["required"]:
+                                    x1635 = _bc_len((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]))
+                                    x1636 = (x1632["index"] >= x1635)
+                                else:
+                                    x1636 = False
+                                x1637 = (x1633["name"] if x1636 else "")
+                            x1632 = {"index": x1634, "name": x1637}
+                        x1742 = ("error: missing required argument '" + x1632["name"] + "'")
+                    else:
+                        x1638 = False
+                        for x1639 in x5["node"]["arguments"]:
+                            x1638 = (x1639["variadic"] or x1638)
+                        if (not x1638):
+                            x1640 = _bc_len((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]))
+                            x1641 = _bc_len(x5["node"]["arguments"])
+                            x1642 = (x1640 > x1641)
+                        else:
+                            x1642 = False
+                        if x1642:
+                            x1643 = _bc_len(x5["node"]["arguments"])
+                            if (x1643 == 1):
+                                x1667 = []
+                                x1646 = ["0"]
+                                x1644 = []
+                                for x1645 in x5["node"]["arguments"]:
+                                    x1644.append(x1645["name"])
+                                for _ in x1644:
+                                    x1648 = {"carry": True, "digits": []}
+                                    for x1649 in x1646:
+                                        if x1648["carry"]:
+                                            if (x1649 == "9"):
+                                                x1652 = {"carry": True, "digits": (x1648["digits"] + ["0"])}
+                                            else:
+                                                x1650 = _bc_i64("0123456789".find(x1649) + 1)
+                                                x1651 = _bc_i64("0123456789".find(x1649) + 2)
+                                                x1652 = {"carry": False, "digits": (x1648["digits"] + [("0123456789")[x1650:x1651]])}
+                                            x1653 = x1652
+                                        else:
+                                            x1653 = {"carry": False, "digits": (x1648["digits"] + [x1649])}
+                                        x1648 = x1653
+                                    if x1648["carry"]:
+                                        x1654 = {"carry": True, "digits": []}
+                                        for x1655 in x1646:
+                                            if x1654["carry"]:
+                                                if (x1655 == "9"):
+                                                    x1658 = {"carry": True, "digits": (x1654["digits"] + ["0"])}
+                                                else:
+                                                    x1656 = _bc_i64("0123456789".find(x1655) + 1)
+                                                    x1657 = _bc_i64("0123456789".find(x1655) + 2)
+                                                    x1658 = {"carry": False, "digits": (x1654["digits"] + [("0123456789")[x1656:x1657]])}
+                                                x1659 = x1658
+                                            else:
+                                                x1659 = {"carry": False, "digits": (x1654["digits"] + [x1655])}
+                                            x1654 = x1659
+                                        x1666 = (x1654["digits"] + ["1"])
+                                    else:
+                                        x1660 = {"carry": True, "digits": []}
+                                        for x1661 in x1646:
+                                            if x1660["carry"]:
+                                                if (x1661 == "9"):
+                                                    x1664 = {"carry": True, "digits": (x1660["digits"] + ["0"])}
+                                                else:
+                                                    x1662 = _bc_i64("0123456789".find(x1661) + 1)
+                                                    x1663 = _bc_i64("0123456789".find(x1661) + 2)
+                                                    x1664 = {"carry": False, "digits": (x1660["digits"] + [("0123456789")[x1662:x1663]])}
+                                                x1665 = x1664
+                                            else:
+                                                x1665 = {"carry": False, "digits": (x1660["digits"] + [x1661])}
+                                            x1660 = x1665
+                                        x1666 = x1660["digits"]
+                                    x1646 = x1666
+                                for x1668 in x1646:
+                                    x1667 = ([x1668] + x1667)
+                                x1690 = []
+                                x1669 = ["0"]
+                                for _ in (x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]):
+                                    x1671 = {"carry": True, "digits": []}
+                                    for x1672 in x1669:
+                                        if x1671["carry"]:
+                                            if (x1672 == "9"):
+                                                x1675 = {"carry": True, "digits": (x1671["digits"] + ["0"])}
+                                            else:
+                                                x1673 = _bc_i64("0123456789".find(x1672) + 1)
+                                                x1674 = _bc_i64("0123456789".find(x1672) + 2)
+                                                x1675 = {"carry": False, "digits": (x1671["digits"] + [("0123456789")[x1673:x1674]])}
+                                            x1676 = x1675
+                                        else:
+                                            x1676 = {"carry": False, "digits": (x1671["digits"] + [x1672])}
+                                        x1671 = x1676
+                                    if x1671["carry"]:
+                                        x1677 = {"carry": True, "digits": []}
+                                        for x1678 in x1669:
+                                            if x1677["carry"]:
+                                                if (x1678 == "9"):
+                                                    x1681 = {"carry": True, "digits": (x1677["digits"] + ["0"])}
+                                                else:
+                                                    x1679 = _bc_i64("0123456789".find(x1678) + 1)
+                                                    x1680 = _bc_i64("0123456789".find(x1678) + 2)
+                                                    x1681 = {"carry": False, "digits": (x1677["digits"] + [("0123456789")[x1679:x1680]])}
+                                                x1682 = x1681
+                                            else:
+                                                x1682 = {"carry": False, "digits": (x1677["digits"] + [x1678])}
+                                            x1677 = x1682
+                                        x1689 = (x1677["digits"] + ["1"])
+                                    else:
+                                        x1683 = {"carry": True, "digits": []}
+                                        for x1684 in x1669:
+                                            if x1683["carry"]:
+                                                if (x1684 == "9"):
+                                                    x1687 = {"carry": True, "digits": (x1683["digits"] + ["0"])}
+                                                else:
+                                                    x1685 = _bc_i64("0123456789".find(x1684) + 1)
+                                                    x1686 = _bc_i64("0123456789".find(x1684) + 2)
+                                                    x1687 = {"carry": False, "digits": (x1683["digits"] + [("0123456789")[x1685:x1686]])}
+                                                x1688 = x1687
+                                            else:
+                                                x1688 = {"carry": False, "digits": (x1683["digits"] + [x1684])}
+                                            x1683 = x1688
+                                        x1689 = x1683["digits"]
+                                    x1669 = x1689
+                                for x1691 in x1669:
+                                    x1690 = ([x1691] + x1690)
+                                x1740 = ("error: too many arguments" + ((" for '" + x5["node"]["name"] + "'") if (x5["path"] != "") else "") + ". Expected " + "".join(x1667) + " argument but got " + "".join(x1690) + ".")
+                            else:
+                                x1715 = []
+                                x1694 = ["0"]
+                                x1692 = []
+                                for x1693 in x5["node"]["arguments"]:
+                                    x1692.append(x1693["name"])
+                                for _ in x1692:
+                                    x1696 = {"carry": True, "digits": []}
+                                    for x1697 in x1694:
+                                        if x1696["carry"]:
+                                            if (x1697 == "9"):
+                                                x1700 = {"carry": True, "digits": (x1696["digits"] + ["0"])}
+                                            else:
+                                                x1698 = _bc_i64("0123456789".find(x1697) + 1)
+                                                x1699 = _bc_i64("0123456789".find(x1697) + 2)
+                                                x1700 = {"carry": False, "digits": (x1696["digits"] + [("0123456789")[x1698:x1699]])}
+                                            x1701 = x1700
+                                        else:
+                                            x1701 = {"carry": False, "digits": (x1696["digits"] + [x1697])}
+                                        x1696 = x1701
+                                    if x1696["carry"]:
+                                        x1702 = {"carry": True, "digits": []}
+                                        for x1703 in x1694:
+                                            if x1702["carry"]:
+                                                if (x1703 == "9"):
+                                                    x1706 = {"carry": True, "digits": (x1702["digits"] + ["0"])}
+                                                else:
+                                                    x1704 = _bc_i64("0123456789".find(x1703) + 1)
+                                                    x1705 = _bc_i64("0123456789".find(x1703) + 2)
+                                                    x1706 = {"carry": False, "digits": (x1702["digits"] + [("0123456789")[x1704:x1705]])}
+                                                x1707 = x1706
+                                            else:
+                                                x1707 = {"carry": False, "digits": (x1702["digits"] + [x1703])}
+                                            x1702 = x1707
+                                        x1714 = (x1702["digits"] + ["1"])
+                                    else:
+                                        x1708 = {"carry": True, "digits": []}
+                                        for x1709 in x1694:
+                                            if x1708["carry"]:
+                                                if (x1709 == "9"):
+                                                    x1712 = {"carry": True, "digits": (x1708["digits"] + ["0"])}
+                                                else:
+                                                    x1710 = _bc_i64("0123456789".find(x1709) + 1)
+                                                    x1711 = _bc_i64("0123456789".find(x1709) + 2)
+                                                    x1712 = {"carry": False, "digits": (x1708["digits"] + [("0123456789")[x1710:x1711]])}
+                                                x1713 = x1712
+                                            else:
+                                                x1713 = {"carry": False, "digits": (x1708["digits"] + [x1709])}
+                                            x1708 = x1713
+                                        x1714 = x1708["digits"]
+                                    x1694 = x1714
+                                for x1716 in x1694:
+                                    x1715 = ([x1716] + x1715)
+                                x1738 = []
+                                x1717 = ["0"]
+                                for _ in (x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]):
+                                    x1719 = {"carry": True, "digits": []}
+                                    for x1720 in x1717:
+                                        if x1719["carry"]:
+                                            if (x1720 == "9"):
+                                                x1723 = {"carry": True, "digits": (x1719["digits"] + ["0"])}
+                                            else:
+                                                x1721 = _bc_i64("0123456789".find(x1720) + 1)
+                                                x1722 = _bc_i64("0123456789".find(x1720) + 2)
+                                                x1723 = {"carry": False, "digits": (x1719["digits"] + [("0123456789")[x1721:x1722]])}
+                                            x1724 = x1723
+                                        else:
+                                            x1724 = {"carry": False, "digits": (x1719["digits"] + [x1720])}
+                                        x1719 = x1724
+                                    if x1719["carry"]:
+                                        x1725 = {"carry": True, "digits": []}
+                                        for x1726 in x1717:
+                                            if x1725["carry"]:
+                                                if (x1726 == "9"):
+                                                    x1729 = {"carry": True, "digits": (x1725["digits"] + ["0"])}
+                                                else:
+                                                    x1727 = _bc_i64("0123456789".find(x1726) + 1)
+                                                    x1728 = _bc_i64("0123456789".find(x1726) + 2)
+                                                    x1729 = {"carry": False, "digits": (x1725["digits"] + [("0123456789")[x1727:x1728]])}
+                                                x1730 = x1729
+                                            else:
+                                                x1730 = {"carry": False, "digits": (x1725["digits"] + [x1726])}
+                                            x1725 = x1730
+                                        x1737 = (x1725["digits"] + ["1"])
+                                    else:
+                                        x1731 = {"carry": True, "digits": []}
+                                        for x1732 in x1717:
+                                            if x1731["carry"]:
+                                                if (x1732 == "9"):
+                                                    x1735 = {"carry": True, "digits": (x1731["digits"] + ["0"])}
+                                                else:
+                                                    x1733 = _bc_i64("0123456789".find(x1732) + 1)
+                                                    x1734 = _bc_i64("0123456789".find(x1732) + 2)
+                                                    x1735 = {"carry": False, "digits": (x1731["digits"] + [("0123456789")[x1733:x1734]])}
+                                                x1736 = x1735
+                                            else:
+                                                x1736 = {"carry": False, "digits": (x1731["digits"] + [x1732])}
+                                            x1731 = x1736
+                                        x1737 = x1731["digits"]
+                                    x1717 = x1737
+                                for x1739 in x1717:
+                                    x1738 = ([x1739] + x1738)
+                                x1740 = ("error: too many arguments" + ((" for '" + x5["node"]["name"] + "'") if (x5["path"] != "") else "") + ". Expected " + "".join(x1715) + " arguments but got " + "".join(x1738) + ".")
+                            x1741 = x1740
+                        else:
+                            x1741 = ""
+                        x1742 = x1741
+                    if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--"):
+                        x1981 = []
+                        x1969 = {"distance": 3, "similar": []}
+                        x1864 = []
+                        x1862 = []
+                        for x1863 in x5["node"]["optionSuggestions"]:
+                            x1862.append(((x1863)[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else x1863))
+                        for x1865 in x1862:
+                            x1866 = False
+                            for x1867 in x1864:
+                                x1866 = ((x1867["name"] == x1865) or x1866)
+                            if x1866:
+                                pass
+                            else:
+                                x1868 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                x1869 = _bc_len(_bc_list(x1865))
+                                x1870 = _bc_i64(x1868 - x1869)
+                                if (x1870 > 3):
+                                    x1874 = True
+                                else:
+                                    x1871 = _bc_len(_bc_list(x1865))
+                                    x1872 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                    x1873 = _bc_i64(x1871 - x1872)
+                                    x1874 = (x1873 > 3)
+                                if x1874:
+                                    x1875 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                    x1876 = _bc_len(_bc_list(x1865))
+                                    if (x1875 > x1876):
+                                        x1877 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                        x1879 = x1877
+                                    else:
+                                        x1878 = _bc_len(_bc_list(x1865))
+                                        x1879 = x1878
+                                    x1967 = x1879
+                                else:
+                                    x1880 = [0]
+                                    for _ in _bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))):
+                                        x1882 = _bc_len(x1880)
+                                        x1880 = (x1880 + [x1882])
+                                    x1883 = {"prev": x1880, "prev2": [], "read": 0}
+                                    for x1884 in _bc_list(x1865):
+                                        x1885 = _bc_i64(x1883["read"] + 1)
+                                        x1886 = [x1885]
+                                        for x1887 in _bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))):
+                                            x1888 = _bc_len(x1886)
+                                            x1889 = _bc_i64((0 if _bc_at_arr(x1883["prev"], x1888) is None else _bc_at_arr(x1883["prev"], x1888)) + 1)
+                                            x1890 = _bc_len(x1886)
+                                            x1891 = _bc_i64(x1890 - 1)
+                                            x1892 = _bc_i64((0 if _bc_at_arr(x1886, x1891) is None else _bc_at_arr(x1886, x1891)) + 1)
+                                            if (x1889 < x1892):
+                                                x1893 = _bc_len(x1886)
+                                                x1894 = _bc_i64((0 if _bc_at_arr(x1883["prev"], x1893) is None else _bc_at_arr(x1883["prev"], x1893)) + 1)
+                                                x1898 = x1894
+                                            else:
+                                                x1895 = _bc_len(x1886)
+                                                x1896 = _bc_i64(x1895 - 1)
+                                                x1897 = _bc_i64((0 if _bc_at_arr(x1886, x1896) is None else _bc_at_arr(x1886, x1896)) + 1)
+                                                x1898 = x1897
+                                            x1899 = _bc_len(x1886)
+                                            x1900 = _bc_i64(x1899 - 1)
+                                            x1901 = _bc_i64((0 if _bc_at_arr(x1883["prev"], x1900) is None else _bc_at_arr(x1883["prev"], x1900)) + (0 if (x1887 == x1884) else 1))
+                                            x1902 = _bc_len(x1886)
+                                            if ((x1902 > 1) and (x1883["read"] > 0)):
+                                                x1903 = _bc_i64(x1883["read"] - 1)
+                                                x1904 = (x1887 == ("" if _bc_at_arr(_bc_list(x1865), x1903) is None else _bc_at_arr(_bc_list(x1865), x1903)))
+                                            else:
+                                                x1904 = False
+                                            if x1904:
+                                                x1905 = _bc_len(x1886)
+                                                x1906 = _bc_i64(x1905 - 2)
+                                                x1907 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x1906) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x1906)) == x1884)
+                                            else:
+                                                x1907 = False
+                                            if x1907:
+                                                x1908 = _bc_len(x1886)
+                                                x1909 = _bc_i64(x1908 - 2)
+                                                x1910 = _bc_i64((0 if _bc_at_arr(x1883["prev2"], x1909) is None else _bc_at_arr(x1883["prev2"], x1909)) + 1)
+                                                x1911 = x1910
+                                            else:
+                                                x1911 = 1000000
+                                            if (x1901 < x1911):
+                                                x1912 = _bc_len(x1886)
+                                                x1913 = _bc_i64(x1912 - 1)
+                                                x1914 = _bc_i64((0 if _bc_at_arr(x1883["prev"], x1913) is None else _bc_at_arr(x1883["prev"], x1913)) + (0 if (x1887 == x1884) else 1))
+                                                x1925 = x1914
+                                            else:
+                                                x1915 = _bc_len(x1886)
+                                                if ((x1915 > 1) and (x1883["read"] > 0)):
+                                                    x1916 = _bc_i64(x1883["read"] - 1)
+                                                    x1917 = (x1887 == ("" if _bc_at_arr(_bc_list(x1865), x1916) is None else _bc_at_arr(_bc_list(x1865), x1916)))
+                                                else:
+                                                    x1917 = False
+                                                if x1917:
+                                                    x1918 = _bc_len(x1886)
+                                                    x1919 = _bc_i64(x1918 - 2)
+                                                    x1920 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x1919) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x1919)) == x1884)
+                                                else:
+                                                    x1920 = False
+                                                if x1920:
+                                                    x1921 = _bc_len(x1886)
+                                                    x1922 = _bc_i64(x1921 - 2)
+                                                    x1923 = _bc_i64((0 if _bc_at_arr(x1883["prev2"], x1922) is None else _bc_at_arr(x1883["prev2"], x1922)) + 1)
+                                                    x1924 = x1923
+                                                else:
+                                                    x1924 = 1000000
+                                                x1925 = x1924
+                                            if (x1898 < x1925):
+                                                x1926 = _bc_len(x1886)
+                                                x1927 = _bc_i64((0 if _bc_at_arr(x1883["prev"], x1926) is None else _bc_at_arr(x1883["prev"], x1926)) + 1)
+                                                x1928 = _bc_len(x1886)
+                                                x1929 = _bc_i64(x1928 - 1)
+                                                x1930 = _bc_i64((0 if _bc_at_arr(x1886, x1929) is None else _bc_at_arr(x1886, x1929)) + 1)
+                                                if (x1927 < x1930):
+                                                    x1931 = _bc_len(x1886)
+                                                    x1932 = _bc_i64((0 if _bc_at_arr(x1883["prev"], x1931) is None else _bc_at_arr(x1883["prev"], x1931)) + 1)
+                                                    x1936 = x1932
+                                                else:
+                                                    x1933 = _bc_len(x1886)
+                                                    x1934 = _bc_i64(x1933 - 1)
+                                                    x1935 = _bc_i64((0 if _bc_at_arr(x1886, x1934) is None else _bc_at_arr(x1886, x1934)) + 1)
+                                                    x1936 = x1935
+                                                x1964 = x1936
+                                            else:
+                                                x1937 = _bc_len(x1886)
+                                                x1938 = _bc_i64(x1937 - 1)
+                                                x1939 = _bc_i64((0 if _bc_at_arr(x1883["prev"], x1938) is None else _bc_at_arr(x1883["prev"], x1938)) + (0 if (x1887 == x1884) else 1))
+                                                x1940 = _bc_len(x1886)
+                                                if ((x1940 > 1) and (x1883["read"] > 0)):
+                                                    x1941 = _bc_i64(x1883["read"] - 1)
+                                                    x1942 = (x1887 == ("" if _bc_at_arr(_bc_list(x1865), x1941) is None else _bc_at_arr(_bc_list(x1865), x1941)))
+                                                else:
+                                                    x1942 = False
+                                                if x1942:
+                                                    x1943 = _bc_len(x1886)
+                                                    x1944 = _bc_i64(x1943 - 2)
+                                                    x1945 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x1944) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x1944)) == x1884)
+                                                else:
+                                                    x1945 = False
+                                                if x1945:
+                                                    x1946 = _bc_len(x1886)
+                                                    x1947 = _bc_i64(x1946 - 2)
+                                                    x1948 = _bc_i64((0 if _bc_at_arr(x1883["prev2"], x1947) is None else _bc_at_arr(x1883["prev2"], x1947)) + 1)
+                                                    x1949 = x1948
+                                                else:
+                                                    x1949 = 1000000
+                                                if (x1939 < x1949):
+                                                    x1950 = _bc_len(x1886)
+                                                    x1951 = _bc_i64(x1950 - 1)
+                                                    x1952 = _bc_i64((0 if _bc_at_arr(x1883["prev"], x1951) is None else _bc_at_arr(x1883["prev"], x1951)) + (0 if (x1887 == x1884) else 1))
+                                                    x1963 = x1952
+                                                else:
+                                                    x1953 = _bc_len(x1886)
+                                                    if ((x1953 > 1) and (x1883["read"] > 0)):
+                                                        x1954 = _bc_i64(x1883["read"] - 1)
+                                                        x1955 = (x1887 == ("" if _bc_at_arr(_bc_list(x1865), x1954) is None else _bc_at_arr(_bc_list(x1865), x1954)))
+                                                    else:
+                                                        x1955 = False
+                                                    if x1955:
+                                                        x1956 = _bc_len(x1886)
+                                                        x1957 = _bc_i64(x1956 - 2)
+                                                        x1958 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x1957) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x1957)) == x1884)
+                                                    else:
+                                                        x1958 = False
+                                                    if x1958:
+                                                        x1959 = _bc_len(x1886)
+                                                        x1960 = _bc_i64(x1959 - 2)
+                                                        x1961 = _bc_i64((0 if _bc_at_arr(x1883["prev2"], x1960) is None else _bc_at_arr(x1883["prev2"], x1960)) + 1)
+                                                        x1962 = x1961
+                                                    else:
+                                                        x1962 = 1000000
+                                                    x1963 = x1962
+                                                x1964 = x1963
+                                            x1886 = (x1886 + [x1964])
+                                        x1965 = _bc_i64(x1883["read"] + 1)
+                                        x1883 = {"prev": x1886, "prev2": x1883["prev"], "read": x1965}
+                                    x1966 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                    x1967 = (0 if _bc_at_arr(x1883["prev"], x1966) is None else _bc_at_arr(x1883["prev"], x1966))
+                                x1968 = _bc_len(_bc_list(x1865))
+                                x1864.append({"distance": x1967, "name": x1865, "size": x1968})
+                        for x1970 in x1864:
+                            if (x1970["size"] > 1):
+                                x1971 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                if (x1971 > x1970["size"]):
+                                    x1972 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                    x1973 = x1972
+                                else:
+                                    x1973 = x1970["size"]
+                                x1974 = _bc_i64(x1973 - x1970["distance"])
+                                x1975 = _bc_i64(5 * x1974)
+                                x1976 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                if (x1976 > x1970["size"]):
+                                    x1977 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                    x1978 = x1977
+                                else:
+                                    x1978 = x1970["size"]
+                                x1979 = _bc_i64(2 * x1978)
+                                x1980 = (x1975 > x1979)
+                            else:
+                                x1980 = False
+                            x1969 = (({"distance": x1970["distance"], "similar": [x1970["name"]]} if (x1970["distance"] < x1969["distance"]) else ({"distance": x1969["distance"], "similar": (x1969["similar"] + [x1970["name"]])} if (x1970["distance"] == x1969["distance"]) else x1969)) if x1980 else x1969)
+                        for x1982 in x1969["similar"]:
+                            x1981.append((("--" + x1982) if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else x1982))
+                        x1983 = _bc_len(x1981)
+                        if (x1983 > 1):
+                            x2222 = []
+                            x2210 = {"distance": 3, "similar": []}
+                            x2105 = []
+                            x2103 = []
+                            for x2104 in x5["node"]["optionSuggestions"]:
+                                x2103.append(((x2104)[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else x2104))
+                            for x2106 in x2103:
+                                x2107 = False
+                                for x2108 in x2105:
+                                    x2107 = ((x2108["name"] == x2106) or x2107)
+                                if x2107:
+                                    pass
+                                else:
+                                    x2109 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                    x2110 = _bc_len(_bc_list(x2106))
+                                    x2111 = _bc_i64(x2109 - x2110)
+                                    if (x2111 > 3):
+                                        x2115 = True
+                                    else:
+                                        x2112 = _bc_len(_bc_list(x2106))
+                                        x2113 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                        x2114 = _bc_i64(x2112 - x2113)
+                                        x2115 = (x2114 > 3)
+                                    if x2115:
+                                        x2116 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                        x2117 = _bc_len(_bc_list(x2106))
+                                        if (x2116 > x2117):
+                                            x2118 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                            x2120 = x2118
+                                        else:
+                                            x2119 = _bc_len(_bc_list(x2106))
+                                            x2120 = x2119
+                                        x2208 = x2120
+                                    else:
+                                        x2121 = [0]
+                                        for _ in _bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))):
+                                            x2123 = _bc_len(x2121)
+                                            x2121 = (x2121 + [x2123])
+                                        x2124 = {"prev": x2121, "prev2": [], "read": 0}
+                                        for x2125 in _bc_list(x2106):
+                                            x2126 = _bc_i64(x2124["read"] + 1)
+                                            x2127 = [x2126]
+                                            for x2128 in _bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))):
+                                                x2129 = _bc_len(x2127)
+                                                x2130 = _bc_i64((0 if _bc_at_arr(x2124["prev"], x2129) is None else _bc_at_arr(x2124["prev"], x2129)) + 1)
+                                                x2131 = _bc_len(x2127)
+                                                x2132 = _bc_i64(x2131 - 1)
+                                                x2133 = _bc_i64((0 if _bc_at_arr(x2127, x2132) is None else _bc_at_arr(x2127, x2132)) + 1)
+                                                if (x2130 < x2133):
+                                                    x2134 = _bc_len(x2127)
+                                                    x2135 = _bc_i64((0 if _bc_at_arr(x2124["prev"], x2134) is None else _bc_at_arr(x2124["prev"], x2134)) + 1)
+                                                    x2139 = x2135
+                                                else:
+                                                    x2136 = _bc_len(x2127)
+                                                    x2137 = _bc_i64(x2136 - 1)
+                                                    x2138 = _bc_i64((0 if _bc_at_arr(x2127, x2137) is None else _bc_at_arr(x2127, x2137)) + 1)
+                                                    x2139 = x2138
+                                                x2140 = _bc_len(x2127)
+                                                x2141 = _bc_i64(x2140 - 1)
+                                                x2142 = _bc_i64((0 if _bc_at_arr(x2124["prev"], x2141) is None else _bc_at_arr(x2124["prev"], x2141)) + (0 if (x2128 == x2125) else 1))
+                                                x2143 = _bc_len(x2127)
+                                                if ((x2143 > 1) and (x2124["read"] > 0)):
+                                                    x2144 = _bc_i64(x2124["read"] - 1)
+                                                    x2145 = (x2128 == ("" if _bc_at_arr(_bc_list(x2106), x2144) is None else _bc_at_arr(_bc_list(x2106), x2144)))
+                                                else:
+                                                    x2145 = False
+                                                if x2145:
+                                                    x2146 = _bc_len(x2127)
+                                                    x2147 = _bc_i64(x2146 - 2)
+                                                    x2148 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2147) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2147)) == x2125)
+                                                else:
+                                                    x2148 = False
+                                                if x2148:
+                                                    x2149 = _bc_len(x2127)
+                                                    x2150 = _bc_i64(x2149 - 2)
+                                                    x2151 = _bc_i64((0 if _bc_at_arr(x2124["prev2"], x2150) is None else _bc_at_arr(x2124["prev2"], x2150)) + 1)
+                                                    x2152 = x2151
+                                                else:
+                                                    x2152 = 1000000
+                                                if (x2142 < x2152):
+                                                    x2153 = _bc_len(x2127)
+                                                    x2154 = _bc_i64(x2153 - 1)
+                                                    x2155 = _bc_i64((0 if _bc_at_arr(x2124["prev"], x2154) is None else _bc_at_arr(x2124["prev"], x2154)) + (0 if (x2128 == x2125) else 1))
+                                                    x2166 = x2155
+                                                else:
+                                                    x2156 = _bc_len(x2127)
+                                                    if ((x2156 > 1) and (x2124["read"] > 0)):
+                                                        x2157 = _bc_i64(x2124["read"] - 1)
+                                                        x2158 = (x2128 == ("" if _bc_at_arr(_bc_list(x2106), x2157) is None else _bc_at_arr(_bc_list(x2106), x2157)))
+                                                    else:
+                                                        x2158 = False
+                                                    if x2158:
+                                                        x2159 = _bc_len(x2127)
+                                                        x2160 = _bc_i64(x2159 - 2)
+                                                        x2161 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2160) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2160)) == x2125)
+                                                    else:
+                                                        x2161 = False
+                                                    if x2161:
+                                                        x2162 = _bc_len(x2127)
+                                                        x2163 = _bc_i64(x2162 - 2)
+                                                        x2164 = _bc_i64((0 if _bc_at_arr(x2124["prev2"], x2163) is None else _bc_at_arr(x2124["prev2"], x2163)) + 1)
+                                                        x2165 = x2164
+                                                    else:
+                                                        x2165 = 1000000
+                                                    x2166 = x2165
+                                                if (x2139 < x2166):
+                                                    x2167 = _bc_len(x2127)
+                                                    x2168 = _bc_i64((0 if _bc_at_arr(x2124["prev"], x2167) is None else _bc_at_arr(x2124["prev"], x2167)) + 1)
+                                                    x2169 = _bc_len(x2127)
+                                                    x2170 = _bc_i64(x2169 - 1)
+                                                    x2171 = _bc_i64((0 if _bc_at_arr(x2127, x2170) is None else _bc_at_arr(x2127, x2170)) + 1)
+                                                    if (x2168 < x2171):
+                                                        x2172 = _bc_len(x2127)
+                                                        x2173 = _bc_i64((0 if _bc_at_arr(x2124["prev"], x2172) is None else _bc_at_arr(x2124["prev"], x2172)) + 1)
+                                                        x2177 = x2173
+                                                    else:
+                                                        x2174 = _bc_len(x2127)
+                                                        x2175 = _bc_i64(x2174 - 1)
+                                                        x2176 = _bc_i64((0 if _bc_at_arr(x2127, x2175) is None else _bc_at_arr(x2127, x2175)) + 1)
+                                                        x2177 = x2176
+                                                    x2205 = x2177
+                                                else:
+                                                    x2178 = _bc_len(x2127)
+                                                    x2179 = _bc_i64(x2178 - 1)
+                                                    x2180 = _bc_i64((0 if _bc_at_arr(x2124["prev"], x2179) is None else _bc_at_arr(x2124["prev"], x2179)) + (0 if (x2128 == x2125) else 1))
+                                                    x2181 = _bc_len(x2127)
+                                                    if ((x2181 > 1) and (x2124["read"] > 0)):
+                                                        x2182 = _bc_i64(x2124["read"] - 1)
+                                                        x2183 = (x2128 == ("" if _bc_at_arr(_bc_list(x2106), x2182) is None else _bc_at_arr(_bc_list(x2106), x2182)))
+                                                    else:
+                                                        x2183 = False
+                                                    if x2183:
+                                                        x2184 = _bc_len(x2127)
+                                                        x2185 = _bc_i64(x2184 - 2)
+                                                        x2186 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2185) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2185)) == x2125)
+                                                    else:
+                                                        x2186 = False
+                                                    if x2186:
+                                                        x2187 = _bc_len(x2127)
+                                                        x2188 = _bc_i64(x2187 - 2)
+                                                        x2189 = _bc_i64((0 if _bc_at_arr(x2124["prev2"], x2188) is None else _bc_at_arr(x2124["prev2"], x2188)) + 1)
+                                                        x2190 = x2189
+                                                    else:
+                                                        x2190 = 1000000
+                                                    if (x2180 < x2190):
+                                                        x2191 = _bc_len(x2127)
+                                                        x2192 = _bc_i64(x2191 - 1)
+                                                        x2193 = _bc_i64((0 if _bc_at_arr(x2124["prev"], x2192) is None else _bc_at_arr(x2124["prev"], x2192)) + (0 if (x2128 == x2125) else 1))
+                                                        x2204 = x2193
+                                                    else:
+                                                        x2194 = _bc_len(x2127)
+                                                        if ((x2194 > 1) and (x2124["read"] > 0)):
+                                                            x2195 = _bc_i64(x2124["read"] - 1)
+                                                            x2196 = (x2128 == ("" if _bc_at_arr(_bc_list(x2106), x2195) is None else _bc_at_arr(_bc_list(x2106), x2195)))
+                                                        else:
+                                                            x2196 = False
+                                                        if x2196:
+                                                            x2197 = _bc_len(x2127)
+                                                            x2198 = _bc_i64(x2197 - 2)
+                                                            x2199 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2198) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2198)) == x2125)
+                                                        else:
+                                                            x2199 = False
+                                                        if x2199:
+                                                            x2200 = _bc_len(x2127)
+                                                            x2201 = _bc_i64(x2200 - 2)
+                                                            x2202 = _bc_i64((0 if _bc_at_arr(x2124["prev2"], x2201) is None else _bc_at_arr(x2124["prev2"], x2201)) + 1)
+                                                            x2203 = x2202
+                                                        else:
+                                                            x2203 = 1000000
+                                                        x2204 = x2203
+                                                    x2205 = x2204
+                                                x2127 = (x2127 + [x2205])
+                                            x2206 = _bc_i64(x2124["read"] + 1)
+                                            x2124 = {"prev": x2127, "prev2": x2124["prev"], "read": x2206}
+                                        x2207 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                        x2208 = (0 if _bc_at_arr(x2124["prev"], x2207) is None else _bc_at_arr(x2124["prev"], x2207))
+                                    x2209 = _bc_len(_bc_list(x2106))
+                                    x2105.append({"distance": x2208, "name": x2106, "size": x2209})
+                            for x2211 in x2105:
+                                if (x2211["size"] > 1):
+                                    x2212 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                    if (x2212 > x2211["size"]):
+                                        x2213 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                        x2214 = x2213
+                                    else:
+                                        x2214 = x2211["size"]
+                                    x2215 = _bc_i64(x2214 - x2211["distance"])
+                                    x2216 = _bc_i64(5 * x2215)
+                                    x2217 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                    if (x2217 > x2211["size"]):
+                                        x2218 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                        x2219 = x2218
+                                    else:
+                                        x2219 = x2211["size"]
+                                    x2220 = _bc_i64(2 * x2219)
+                                    x2221 = (x2216 > x2220)
+                                else:
+                                    x2221 = False
+                                x2210 = (({"distance": x2211["distance"], "similar": [x2211["name"]]} if (x2211["distance"] < x2210["distance"]) else ({"distance": x2210["distance"], "similar": (x2210["similar"] + [x2211["name"]])} if (x2211["distance"] == x2210["distance"]) else x2210)) if x2221 else x2210)
+                            for x2223 in x2210["similar"]:
+                                x2222.append((("--" + x2223) if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else x2223))
+                            x2706 = ("\n(Did you mean one of " + ", ".join(x2222) + "?)")
+                        else:
+                            x2462 = []
+                            x2450 = {"distance": 3, "similar": []}
+                            x2345 = []
+                            x2343 = []
+                            for x2344 in x5["node"]["optionSuggestions"]:
+                                x2343.append(((x2344)[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else x2344))
+                            for x2346 in x2343:
+                                x2347 = False
+                                for x2348 in x2345:
+                                    x2347 = ((x2348["name"] == x2346) or x2347)
+                                if x2347:
+                                    pass
+                                else:
+                                    x2349 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                    x2350 = _bc_len(_bc_list(x2346))
+                                    x2351 = _bc_i64(x2349 - x2350)
+                                    if (x2351 > 3):
+                                        x2355 = True
+                                    else:
+                                        x2352 = _bc_len(_bc_list(x2346))
+                                        x2353 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                        x2354 = _bc_i64(x2352 - x2353)
+                                        x2355 = (x2354 > 3)
+                                    if x2355:
+                                        x2356 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                        x2357 = _bc_len(_bc_list(x2346))
+                                        if (x2356 > x2357):
+                                            x2358 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                            x2360 = x2358
+                                        else:
+                                            x2359 = _bc_len(_bc_list(x2346))
+                                            x2360 = x2359
+                                        x2448 = x2360
+                                    else:
+                                        x2361 = [0]
+                                        for _ in _bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))):
+                                            x2363 = _bc_len(x2361)
+                                            x2361 = (x2361 + [x2363])
+                                        x2364 = {"prev": x2361, "prev2": [], "read": 0}
+                                        for x2365 in _bc_list(x2346):
+                                            x2366 = _bc_i64(x2364["read"] + 1)
+                                            x2367 = [x2366]
+                                            for x2368 in _bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))):
+                                                x2369 = _bc_len(x2367)
+                                                x2370 = _bc_i64((0 if _bc_at_arr(x2364["prev"], x2369) is None else _bc_at_arr(x2364["prev"], x2369)) + 1)
+                                                x2371 = _bc_len(x2367)
+                                                x2372 = _bc_i64(x2371 - 1)
+                                                x2373 = _bc_i64((0 if _bc_at_arr(x2367, x2372) is None else _bc_at_arr(x2367, x2372)) + 1)
+                                                if (x2370 < x2373):
+                                                    x2374 = _bc_len(x2367)
+                                                    x2375 = _bc_i64((0 if _bc_at_arr(x2364["prev"], x2374) is None else _bc_at_arr(x2364["prev"], x2374)) + 1)
+                                                    x2379 = x2375
+                                                else:
+                                                    x2376 = _bc_len(x2367)
+                                                    x2377 = _bc_i64(x2376 - 1)
+                                                    x2378 = _bc_i64((0 if _bc_at_arr(x2367, x2377) is None else _bc_at_arr(x2367, x2377)) + 1)
+                                                    x2379 = x2378
+                                                x2380 = _bc_len(x2367)
+                                                x2381 = _bc_i64(x2380 - 1)
+                                                x2382 = _bc_i64((0 if _bc_at_arr(x2364["prev"], x2381) is None else _bc_at_arr(x2364["prev"], x2381)) + (0 if (x2368 == x2365) else 1))
+                                                x2383 = _bc_len(x2367)
+                                                if ((x2383 > 1) and (x2364["read"] > 0)):
+                                                    x2384 = _bc_i64(x2364["read"] - 1)
+                                                    x2385 = (x2368 == ("" if _bc_at_arr(_bc_list(x2346), x2384) is None else _bc_at_arr(_bc_list(x2346), x2384)))
+                                                else:
+                                                    x2385 = False
+                                                if x2385:
+                                                    x2386 = _bc_len(x2367)
+                                                    x2387 = _bc_i64(x2386 - 2)
+                                                    x2388 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2387) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2387)) == x2365)
+                                                else:
+                                                    x2388 = False
+                                                if x2388:
+                                                    x2389 = _bc_len(x2367)
+                                                    x2390 = _bc_i64(x2389 - 2)
+                                                    x2391 = _bc_i64((0 if _bc_at_arr(x2364["prev2"], x2390) is None else _bc_at_arr(x2364["prev2"], x2390)) + 1)
+                                                    x2392 = x2391
+                                                else:
+                                                    x2392 = 1000000
+                                                if (x2382 < x2392):
+                                                    x2393 = _bc_len(x2367)
+                                                    x2394 = _bc_i64(x2393 - 1)
+                                                    x2395 = _bc_i64((0 if _bc_at_arr(x2364["prev"], x2394) is None else _bc_at_arr(x2364["prev"], x2394)) + (0 if (x2368 == x2365) else 1))
+                                                    x2406 = x2395
+                                                else:
+                                                    x2396 = _bc_len(x2367)
+                                                    if ((x2396 > 1) and (x2364["read"] > 0)):
+                                                        x2397 = _bc_i64(x2364["read"] - 1)
+                                                        x2398 = (x2368 == ("" if _bc_at_arr(_bc_list(x2346), x2397) is None else _bc_at_arr(_bc_list(x2346), x2397)))
+                                                    else:
+                                                        x2398 = False
+                                                    if x2398:
+                                                        x2399 = _bc_len(x2367)
+                                                        x2400 = _bc_i64(x2399 - 2)
+                                                        x2401 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2400) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2400)) == x2365)
+                                                    else:
+                                                        x2401 = False
+                                                    if x2401:
+                                                        x2402 = _bc_len(x2367)
+                                                        x2403 = _bc_i64(x2402 - 2)
+                                                        x2404 = _bc_i64((0 if _bc_at_arr(x2364["prev2"], x2403) is None else _bc_at_arr(x2364["prev2"], x2403)) + 1)
+                                                        x2405 = x2404
+                                                    else:
+                                                        x2405 = 1000000
+                                                    x2406 = x2405
+                                                if (x2379 < x2406):
+                                                    x2407 = _bc_len(x2367)
+                                                    x2408 = _bc_i64((0 if _bc_at_arr(x2364["prev"], x2407) is None else _bc_at_arr(x2364["prev"], x2407)) + 1)
+                                                    x2409 = _bc_len(x2367)
+                                                    x2410 = _bc_i64(x2409 - 1)
+                                                    x2411 = _bc_i64((0 if _bc_at_arr(x2367, x2410) is None else _bc_at_arr(x2367, x2410)) + 1)
+                                                    if (x2408 < x2411):
+                                                        x2412 = _bc_len(x2367)
+                                                        x2413 = _bc_i64((0 if _bc_at_arr(x2364["prev"], x2412) is None else _bc_at_arr(x2364["prev"], x2412)) + 1)
+                                                        x2417 = x2413
+                                                    else:
+                                                        x2414 = _bc_len(x2367)
+                                                        x2415 = _bc_i64(x2414 - 1)
+                                                        x2416 = _bc_i64((0 if _bc_at_arr(x2367, x2415) is None else _bc_at_arr(x2367, x2415)) + 1)
+                                                        x2417 = x2416
+                                                    x2445 = x2417
+                                                else:
+                                                    x2418 = _bc_len(x2367)
+                                                    x2419 = _bc_i64(x2418 - 1)
+                                                    x2420 = _bc_i64((0 if _bc_at_arr(x2364["prev"], x2419) is None else _bc_at_arr(x2364["prev"], x2419)) + (0 if (x2368 == x2365) else 1))
+                                                    x2421 = _bc_len(x2367)
+                                                    if ((x2421 > 1) and (x2364["read"] > 0)):
+                                                        x2422 = _bc_i64(x2364["read"] - 1)
+                                                        x2423 = (x2368 == ("" if _bc_at_arr(_bc_list(x2346), x2422) is None else _bc_at_arr(_bc_list(x2346), x2422)))
+                                                    else:
+                                                        x2423 = False
+                                                    if x2423:
+                                                        x2424 = _bc_len(x2367)
+                                                        x2425 = _bc_i64(x2424 - 2)
+                                                        x2426 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2425) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2425)) == x2365)
+                                                    else:
+                                                        x2426 = False
+                                                    if x2426:
+                                                        x2427 = _bc_len(x2367)
+                                                        x2428 = _bc_i64(x2427 - 2)
+                                                        x2429 = _bc_i64((0 if _bc_at_arr(x2364["prev2"], x2428) is None else _bc_at_arr(x2364["prev2"], x2428)) + 1)
+                                                        x2430 = x2429
+                                                    else:
+                                                        x2430 = 1000000
+                                                    if (x2420 < x2430):
+                                                        x2431 = _bc_len(x2367)
+                                                        x2432 = _bc_i64(x2431 - 1)
+                                                        x2433 = _bc_i64((0 if _bc_at_arr(x2364["prev"], x2432) is None else _bc_at_arr(x2364["prev"], x2432)) + (0 if (x2368 == x2365) else 1))
+                                                        x2444 = x2433
+                                                    else:
+                                                        x2434 = _bc_len(x2367)
+                                                        if ((x2434 > 1) and (x2364["read"] > 0)):
+                                                            x2435 = _bc_i64(x2364["read"] - 1)
+                                                            x2436 = (x2368 == ("" if _bc_at_arr(_bc_list(x2346), x2435) is None else _bc_at_arr(_bc_list(x2346), x2435)))
+                                                        else:
+                                                            x2436 = False
+                                                        if x2436:
+                                                            x2437 = _bc_len(x2367)
+                                                            x2438 = _bc_i64(x2437 - 2)
+                                                            x2439 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2438) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2438)) == x2365)
+                                                        else:
+                                                            x2439 = False
+                                                        if x2439:
+                                                            x2440 = _bc_len(x2367)
+                                                            x2441 = _bc_i64(x2440 - 2)
+                                                            x2442 = _bc_i64((0 if _bc_at_arr(x2364["prev2"], x2441) is None else _bc_at_arr(x2364["prev2"], x2441)) + 1)
+                                                            x2443 = x2442
+                                                        else:
+                                                            x2443 = 1000000
+                                                        x2444 = x2443
+                                                    x2445 = x2444
+                                                x2367 = (x2367 + [x2445])
+                                            x2446 = _bc_i64(x2364["read"] + 1)
+                                            x2364 = {"prev": x2367, "prev2": x2364["prev"], "read": x2446}
+                                        x2447 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                        x2448 = (0 if _bc_at_arr(x2364["prev"], x2447) is None else _bc_at_arr(x2364["prev"], x2447))
+                                    x2449 = _bc_len(_bc_list(x2346))
+                                    x2345.append({"distance": x2448, "name": x2346, "size": x2449})
+                            for x2451 in x2345:
+                                if (x2451["size"] > 1):
+                                    x2452 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                    if (x2452 > x2451["size"]):
+                                        x2453 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                        x2454 = x2453
+                                    else:
+                                        x2454 = x2451["size"]
+                                    x2455 = _bc_i64(x2454 - x2451["distance"])
+                                    x2456 = _bc_i64(5 * x2455)
+                                    x2457 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                    if (x2457 > x2451["size"]):
+                                        x2458 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                        x2459 = x2458
+                                    else:
+                                        x2459 = x2451["size"]
+                                    x2460 = _bc_i64(2 * x2459)
+                                    x2461 = (x2456 > x2460)
+                                else:
+                                    x2461 = False
+                                x2450 = (({"distance": x2451["distance"], "similar": [x2451["name"]]} if (x2451["distance"] < x2450["distance"]) else ({"distance": x2450["distance"], "similar": (x2450["similar"] + [x2451["name"]])} if (x2451["distance"] == x2450["distance"]) else x2450)) if x2461 else x2450)
+                            for x2463 in x2450["similar"]:
+                                x2462.append((("--" + x2463) if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else x2463))
+                            x2464 = _bc_len(x2462)
+                            if (x2464 == 1):
+                                x2703 = []
+                                x2691 = {"distance": 3, "similar": []}
+                                x2586 = []
+                                x2584 = []
+                                for x2585 in x5["node"]["optionSuggestions"]:
+                                    x2584.append(((x2585)[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else x2585))
+                                for x2587 in x2584:
+                                    x2588 = False
+                                    for x2589 in x2586:
+                                        x2588 = ((x2589["name"] == x2587) or x2588)
+                                    if x2588:
+                                        pass
+                                    else:
+                                        x2590 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                        x2591 = _bc_len(_bc_list(x2587))
+                                        x2592 = _bc_i64(x2590 - x2591)
+                                        if (x2592 > 3):
+                                            x2596 = True
+                                        else:
+                                            x2593 = _bc_len(_bc_list(x2587))
+                                            x2594 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                            x2595 = _bc_i64(x2593 - x2594)
+                                            x2596 = (x2595 > 3)
+                                        if x2596:
+                                            x2597 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                            x2598 = _bc_len(_bc_list(x2587))
+                                            if (x2597 > x2598):
+                                                x2599 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                                x2601 = x2599
+                                            else:
+                                                x2600 = _bc_len(_bc_list(x2587))
+                                                x2601 = x2600
+                                            x2689 = x2601
+                                        else:
+                                            x2602 = [0]
+                                            for _ in _bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))):
+                                                x2604 = _bc_len(x2602)
+                                                x2602 = (x2602 + [x2604])
+                                            x2605 = {"prev": x2602, "prev2": [], "read": 0}
+                                            for x2606 in _bc_list(x2587):
+                                                x2607 = _bc_i64(x2605["read"] + 1)
+                                                x2608 = [x2607]
+                                                for x2609 in _bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))):
+                                                    x2610 = _bc_len(x2608)
+                                                    x2611 = _bc_i64((0 if _bc_at_arr(x2605["prev"], x2610) is None else _bc_at_arr(x2605["prev"], x2610)) + 1)
+                                                    x2612 = _bc_len(x2608)
+                                                    x2613 = _bc_i64(x2612 - 1)
+                                                    x2614 = _bc_i64((0 if _bc_at_arr(x2608, x2613) is None else _bc_at_arr(x2608, x2613)) + 1)
+                                                    if (x2611 < x2614):
+                                                        x2615 = _bc_len(x2608)
+                                                        x2616 = _bc_i64((0 if _bc_at_arr(x2605["prev"], x2615) is None else _bc_at_arr(x2605["prev"], x2615)) + 1)
+                                                        x2620 = x2616
+                                                    else:
+                                                        x2617 = _bc_len(x2608)
+                                                        x2618 = _bc_i64(x2617 - 1)
+                                                        x2619 = _bc_i64((0 if _bc_at_arr(x2608, x2618) is None else _bc_at_arr(x2608, x2618)) + 1)
+                                                        x2620 = x2619
+                                                    x2621 = _bc_len(x2608)
+                                                    x2622 = _bc_i64(x2621 - 1)
+                                                    x2623 = _bc_i64((0 if _bc_at_arr(x2605["prev"], x2622) is None else _bc_at_arr(x2605["prev"], x2622)) + (0 if (x2609 == x2606) else 1))
+                                                    x2624 = _bc_len(x2608)
+                                                    if ((x2624 > 1) and (x2605["read"] > 0)):
+                                                        x2625 = _bc_i64(x2605["read"] - 1)
+                                                        x2626 = (x2609 == ("" if _bc_at_arr(_bc_list(x2587), x2625) is None else _bc_at_arr(_bc_list(x2587), x2625)))
+                                                    else:
+                                                        x2626 = False
+                                                    if x2626:
+                                                        x2627 = _bc_len(x2608)
+                                                        x2628 = _bc_i64(x2627 - 2)
+                                                        x2629 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2628) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2628)) == x2606)
+                                                    else:
+                                                        x2629 = False
+                                                    if x2629:
+                                                        x2630 = _bc_len(x2608)
+                                                        x2631 = _bc_i64(x2630 - 2)
+                                                        x2632 = _bc_i64((0 if _bc_at_arr(x2605["prev2"], x2631) is None else _bc_at_arr(x2605["prev2"], x2631)) + 1)
+                                                        x2633 = x2632
+                                                    else:
+                                                        x2633 = 1000000
+                                                    if (x2623 < x2633):
+                                                        x2634 = _bc_len(x2608)
+                                                        x2635 = _bc_i64(x2634 - 1)
+                                                        x2636 = _bc_i64((0 if _bc_at_arr(x2605["prev"], x2635) is None else _bc_at_arr(x2605["prev"], x2635)) + (0 if (x2609 == x2606) else 1))
+                                                        x2647 = x2636
+                                                    else:
+                                                        x2637 = _bc_len(x2608)
+                                                        if ((x2637 > 1) and (x2605["read"] > 0)):
+                                                            x2638 = _bc_i64(x2605["read"] - 1)
+                                                            x2639 = (x2609 == ("" if _bc_at_arr(_bc_list(x2587), x2638) is None else _bc_at_arr(_bc_list(x2587), x2638)))
+                                                        else:
+                                                            x2639 = False
+                                                        if x2639:
+                                                            x2640 = _bc_len(x2608)
+                                                            x2641 = _bc_i64(x2640 - 2)
+                                                            x2642 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2641) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2641)) == x2606)
+                                                        else:
+                                                            x2642 = False
+                                                        if x2642:
+                                                            x2643 = _bc_len(x2608)
+                                                            x2644 = _bc_i64(x2643 - 2)
+                                                            x2645 = _bc_i64((0 if _bc_at_arr(x2605["prev2"], x2644) is None else _bc_at_arr(x2605["prev2"], x2644)) + 1)
+                                                            x2646 = x2645
+                                                        else:
+                                                            x2646 = 1000000
+                                                        x2647 = x2646
+                                                    if (x2620 < x2647):
+                                                        x2648 = _bc_len(x2608)
+                                                        x2649 = _bc_i64((0 if _bc_at_arr(x2605["prev"], x2648) is None else _bc_at_arr(x2605["prev"], x2648)) + 1)
+                                                        x2650 = _bc_len(x2608)
+                                                        x2651 = _bc_i64(x2650 - 1)
+                                                        x2652 = _bc_i64((0 if _bc_at_arr(x2608, x2651) is None else _bc_at_arr(x2608, x2651)) + 1)
+                                                        if (x2649 < x2652):
+                                                            x2653 = _bc_len(x2608)
+                                                            x2654 = _bc_i64((0 if _bc_at_arr(x2605["prev"], x2653) is None else _bc_at_arr(x2605["prev"], x2653)) + 1)
+                                                            x2658 = x2654
+                                                        else:
+                                                            x2655 = _bc_len(x2608)
+                                                            x2656 = _bc_i64(x2655 - 1)
+                                                            x2657 = _bc_i64((0 if _bc_at_arr(x2608, x2656) is None else _bc_at_arr(x2608, x2656)) + 1)
+                                                            x2658 = x2657
+                                                        x2686 = x2658
+                                                    else:
+                                                        x2659 = _bc_len(x2608)
+                                                        x2660 = _bc_i64(x2659 - 1)
+                                                        x2661 = _bc_i64((0 if _bc_at_arr(x2605["prev"], x2660) is None else _bc_at_arr(x2605["prev"], x2660)) + (0 if (x2609 == x2606) else 1))
+                                                        x2662 = _bc_len(x2608)
+                                                        if ((x2662 > 1) and (x2605["read"] > 0)):
+                                                            x2663 = _bc_i64(x2605["read"] - 1)
+                                                            x2664 = (x2609 == ("" if _bc_at_arr(_bc_list(x2587), x2663) is None else _bc_at_arr(_bc_list(x2587), x2663)))
+                                                        else:
+                                                            x2664 = False
+                                                        if x2664:
+                                                            x2665 = _bc_len(x2608)
+                                                            x2666 = _bc_i64(x2665 - 2)
+                                                            x2667 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2666) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2666)) == x2606)
+                                                        else:
+                                                            x2667 = False
+                                                        if x2667:
+                                                            x2668 = _bc_len(x2608)
+                                                            x2669 = _bc_i64(x2668 - 2)
+                                                            x2670 = _bc_i64((0 if _bc_at_arr(x2605["prev2"], x2669) is None else _bc_at_arr(x2605["prev2"], x2669)) + 1)
+                                                            x2671 = x2670
+                                                        else:
+                                                            x2671 = 1000000
+                                                        if (x2661 < x2671):
+                                                            x2672 = _bc_len(x2608)
+                                                            x2673 = _bc_i64(x2672 - 1)
+                                                            x2674 = _bc_i64((0 if _bc_at_arr(x2605["prev"], x2673) is None else _bc_at_arr(x2605["prev"], x2673)) + (0 if (x2609 == x2606) else 1))
+                                                            x2685 = x2674
+                                                        else:
+                                                            x2675 = _bc_len(x2608)
+                                                            if ((x2675 > 1) and (x2605["read"] > 0)):
+                                                                x2676 = _bc_i64(x2605["read"] - 1)
+                                                                x2677 = (x2609 == ("" if _bc_at_arr(_bc_list(x2587), x2676) is None else _bc_at_arr(_bc_list(x2587), x2676)))
+                                                            else:
+                                                                x2677 = False
+                                                            if x2677:
+                                                                x2678 = _bc_len(x2608)
+                                                                x2679 = _bc_i64(x2678 - 2)
+                                                                x2680 = (("" if _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2679) is None else _bc_at_arr(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))), x2679)) == x2606)
+                                                            else:
+                                                                x2680 = False
+                                                            if x2680:
+                                                                x2681 = _bc_len(x2608)
+                                                                x2682 = _bc_i64(x2681 - 2)
+                                                                x2683 = _bc_i64((0 if _bc_at_arr(x2605["prev2"], x2682) is None else _bc_at_arr(x2605["prev2"], x2682)) + 1)
+                                                                x2684 = x2683
+                                                            else:
+                                                                x2684 = 1000000
+                                                            x2685 = x2684
+                                                        x2686 = x2685
+                                                    x2608 = (x2608 + [x2686])
+                                                x2687 = _bc_i64(x2605["read"] + 1)
+                                                x2605 = {"prev": x2608, "prev2": x2605["prev"], "read": x2687}
+                                            x2688 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                            x2689 = (0 if _bc_at_arr(x2605["prev"], x2688) is None else _bc_at_arr(x2605["prev"], x2688))
+                                        x2690 = _bc_len(_bc_list(x2587))
+                                        x2586.append({"distance": x2689, "name": x2587, "size": x2690})
+                                for x2692 in x2586:
+                                    if (x2692["size"] > 1):
+                                        x2693 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                        if (x2693 > x2692["size"]):
+                                            x2694 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                            x2695 = x2694
+                                        else:
+                                            x2695 = x2692["size"]
+                                        x2696 = _bc_i64(x2695 - x2692["distance"])
+                                        x2697 = _bc_i64(5 * x2696)
+                                        x2698 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                        if (x2698 > x2692["size"]):
+                                            x2699 = _bc_len(_bc_list(((("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))[2:] if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)))))
+                                            x2700 = x2699
+                                        else:
+                                            x2700 = x2692["size"]
+                                        x2701 = _bc_i64(2 * x2700)
+                                        x2702 = (x2697 > x2701)
+                                    else:
+                                        x2702 = False
+                                    x2691 = (({"distance": x2692["distance"], "similar": [x2692["name"]]} if (x2692["distance"] < x2691["distance"]) else ({"distance": x2691["distance"], "similar": (x2691["similar"] + [x2692["name"]])} if (x2692["distance"] == x2691["distance"]) else x2691)) if x2702 else x2691)
+                                for x2704 in x2691["similar"]:
+                                    x2703.append((("--" + x2704) if ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)).startswith("--") else x2704))
+                                x2705 = ("\n(Did you mean " + ("" if _bc_at_arr(x2703, 0) is None else _bc_at_arr(x2703, 0)) + "?)")
+                            else:
+                                x2705 = ""
+                            x2706 = x2705
+                        x2707 = x2706
+                    else:
+                        x2707 = ""
+                    x2708 = {"index": 0, "items": []}
+                    for x2709 in x5["node"]["arguments"]:
+                        x2710 = _bc_i64(x2708["index"] + 1)
+                        if x2709["variadic"]:
+                            x2711 = {"items": [], "seen": 0}
+                            for x2712 in (x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]):
+                                x2713 = _bc_i64(x2711["seen"] + 1)
+                                x2711 = {"items": ((x2711["items"] + [x2712]) if (x2711["seen"] >= x2708["index"]) else x2711["items"]), "seen": x2713}
+                            x2715 = {"kind": "strings", "value": "", "values": x2711["items"]}
+                        else:
+                            x2714 = _bc_len((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]))
+                            x2715 = ({"kind": "string", "value": ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), x2708["index"]) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), x2708["index"])), "values": []} if (x2708["index"] < x2714) else {"kind": "none", "value": "", "values": []})
+                        x2708 = {"index": x2710, "items": (x2708["items"] + [x2715])}
+                    x2791 = {"ancestors": x5["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": (x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), "choice": x641, "code": ("commander.missingArgument" if (x650["name"] != "") else "commander.excessArguments"), "commandMessage": ("error: unknown command '" + ("" if _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0) is None else _bc_at_arr((x5["operands"] + x5["scan"]["operands"] + x5["scan"]["unknown"]), 0)) + "'" + x1619), "globals": x1622, "message": x1742, "ops": (x5["operands"] + x5["scan"]["operands"]), "optionMessage": ("error: unknown option '" + ("" if _bc_at_arr(x5["scan"]["unknown"], 0) is None else _bc_at_arr(x5["scan"]["unknown"], 0)) + "'" + x2707), "processed": x2708["items"], "rest": x5["scan"]["unknown"]}, "node": x5["node"], "operands": x5["operands"], "path": x5["path"], "phase": 2, "scan": x5["scan"], "unknown": x5["unknown"], "values": x5["values"]}
+                else:
+                    if (x5["scan"]["halt"]["kind"] != ""):
+                        x2790 = {"ancestors": x5["ancestors"], "done": ({"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "version", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": (version + "\n")} if (x5["scan"]["halt"]["kind"] == "version") else {"args": [], "commandId": x5["node"]["commandId"], "commandName": x5["node"]["name"], "errorCode": x5["scan"]["halt"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x5["scan"]["halt"]["message"], "opts": [], "showPrompt": False, "stderr": (x5["scan"]["halt"]["message"] + "\n"), "stdout": ""}), "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x5["node"], "operands": [], "path": x5["path"], "phase": 0, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x5["values"]}
+                    else:
+                        x2716 = _bc_len(x5["facts"]["ops"])
+                        if (x2716 > 0):
+                            x2717 = []
+                            for x2718 in x5["node"]["children"]:
+                                if (x2718["name"] == ("" if _bc_at_arr(x5["facts"]["ops"], 0) is None else _bc_at_arr(x5["facts"]["ops"], 0))):
+                                    x2717.append(x2718)
+                            x2719 = (({"name": "", "path": ""} if _bc_at_arr(x2717, 0) is None else _bc_at_arr(x2717, 0))["path"] != "")
+                        else:
+                            x2719 = False
+                        if x2719:
+                            x2720 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                            for x2721 in tree:
+                                x2722 = []
+                                for x2723 in x5["node"]["children"]:
+                                    if (x2723["name"] == ("" if _bc_at_arr(x5["facts"]["ops"], 0) is None else _bc_at_arr(x5["facts"]["ops"], 0))):
+                                        x2722.append(x2723)
+                                x2720 = (x2721 if (x2721["path"] == ({"name": "", "path": ""} if _bc_at_arr(x2722, 0) is None else _bc_at_arr(x2722, 0))["path"]) else x2720)
+                            x2724 = {"items": [], "seen": 0}
+                            for x2725 in x5["facts"]["ops"]:
+                                x2726 = _bc_i64(x2724["seen"] + 1)
+                                x2724 = {"items": ((x2724["items"] + [x2725]) if (x2724["seen"] >= 1) else x2724["items"]), "seen": x2726}
+                            x2727 = []
+                            for x2728 in x5["node"]["children"]:
+                                if (x2728["name"] == ("" if _bc_at_arr(x5["facts"]["ops"], 0) is None else _bc_at_arr(x5["facts"]["ops"], 0))):
+                                    x2727.append(x2728)
+                            x2729 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                            for x2730 in tree:
+                                x2731 = []
+                                for x2732 in x5["node"]["children"]:
+                                    if (x2732["name"] == ("" if _bc_at_arr(x5["facts"]["ops"], 0) is None else _bc_at_arr(x5["facts"]["ops"], 0))):
+                                        x2731.append(x2732)
+                                x2729 = (x2730 if (x2730["path"] == ({"name": "", "path": ""} if _bc_at_arr(x2731, 0) is None else _bc_at_arr(x2731, 0))["path"]) else x2729)
+                            x2789 = {"ancestors": (x5["ancestors"] + [{"node": x5["node"], "values": x5["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x2720, "operands": x2724["items"], "path": ({"name": "", "path": ""} if _bc_at_arr(x2727, 0) is None else _bc_at_arr(x2727, 0))["path"], "phase": 0, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x5["facts"]["rest"], "values": x2729["initial"]}
+                        else:
+                            if (x5["node"]["helpCommand"] != ""):
+                                x2733 = _bc_len(x5["facts"]["ops"])
+                                x2734 = (x2733 > 0)
+                            else:
+                                x2734 = False
+                            if (x2734 and (("" if _bc_at_arr(x5["facts"]["ops"], 0) is None else _bc_at_arr(x5["facts"]["ops"], 0)) == x5["node"]["helpCommand"])):
+                                if (("" if _bc_at_arr(x5["facts"]["ops"], 1) is None else _bc_at_arr(x5["facts"]["ops"], 1)) == ""):
+                                    x2742 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x5["node"]["help"]}
+                                else:
+                                    x2735 = []
+                                    for x2736 in x5["node"]["children"]:
+                                        if (x2736["name"] == ("" if _bc_at_arr(x5["facts"]["ops"], 1) is None else _bc_at_arr(x5["facts"]["ops"], 1))):
+                                            x2735.append(x2736)
+                                    if (({"name": "", "path": ""} if _bc_at_arr(x2735, 0) is None else _bc_at_arr(x2735, 0))["path"] != ""):
+                                        x2737 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                                        for x2738 in tree:
+                                            x2739 = []
+                                            for x2740 in x5["node"]["children"]:
+                                                if (x2740["name"] == ("" if _bc_at_arr(x5["facts"]["ops"], 1) is None else _bc_at_arr(x5["facts"]["ops"], 1))):
+                                                    x2739.append(x2740)
+                                            x2737 = (x2738 if (x2738["path"] == ({"name": "", "path": ""} if _bc_at_arr(x2739, 0) is None else _bc_at_arr(x2739, 0))["path"]) else x2737)
+                                        x2741 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x2737["help"]}
+                                    else:
+                                        x2741 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 1, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": x5["node"]["help"], "stdout": ""}
+                                    x2742 = x2741
+                                x2788 = {"ancestors": x5["ancestors"], "done": x2742, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x5["node"], "operands": [], "path": x5["path"], "phase": 0, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x5["values"]}
+                            else:
+                                if (x5["node"]["defaultCommand"] != ""):
+                                    x2743 = False
+                                    for x2744 in x5["facts"]["rest"]:
+                                        x2743 = ((((x5["node"]["helpShort"] != "") and (x2744 == x5["node"]["helpShort"])) or ((x5["node"]["helpLong"] != "") and (x2744 == x5["node"]["helpLong"]))) or x2743)
+                                    if x2743:
+                                        x2758 = {"ancestors": x5["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x5["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x5["node"], "operands": [], "path": x5["path"], "phase": 0, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x5["values"]}
+                                    else:
+                                        x2745 = []
+                                        for x2746 in x5["node"]["children"]:
+                                            if (x2746["name"] == x5["node"]["defaultCommand"]):
+                                                x2745.append(x2746)
+                                        if (({"name": "", "path": ""} if _bc_at_arr(x2745, 0) is None else _bc_at_arr(x2745, 0))["path"] != ""):
+                                            x2747 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                                            for x2748 in tree:
+                                                x2749 = []
+                                                for x2750 in x5["node"]["children"]:
+                                                    if (x2750["name"] == x5["node"]["defaultCommand"]):
+                                                        x2749.append(x2750)
+                                                x2747 = (x2748 if (x2748["path"] == ({"name": "", "path": ""} if _bc_at_arr(x2749, 0) is None else _bc_at_arr(x2749, 0))["path"]) else x2747)
+                                            x2751 = []
+                                            for x2752 in x5["node"]["children"]:
+                                                if (x2752["name"] == x5["node"]["defaultCommand"]):
+                                                    x2751.append(x2752)
+                                            x2753 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                                            for x2754 in tree:
+                                                x2755 = []
+                                                for x2756 in x5["node"]["children"]:
+                                                    if (x2756["name"] == x5["node"]["defaultCommand"]):
+                                                        x2755.append(x2756)
+                                                x2753 = (x2754 if (x2754["path"] == ({"name": "", "path": ""} if _bc_at_arr(x2755, 0) is None else _bc_at_arr(x2755, 0))["path"]) else x2753)
+                                            x2757 = {"ancestors": (x5["ancestors"] + [{"node": x5["node"], "values": x5["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x2747, "operands": x5["facts"]["ops"], "path": ({"name": "", "path": ""} if _bc_at_arr(x2751, 0) is None else _bc_at_arr(x2751, 0))["path"], "phase": 0, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x5["facts"]["rest"], "values": x2753["initial"]}
+                                        else:
+                                            x2757 = {"ancestors": x5["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 1, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": x5["node"]["help"], "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x5["node"], "operands": [], "path": x5["path"], "phase": 0, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x5["values"]}
+                                        x2758 = x2757
+                                    x2787 = x2758
+                                else:
+                                    x2759 = _bc_len(x5["node"]["children"])
+                                    if (x2759 > 0):
+                                        x2760 = _bc_len(x5["facts"]["args"])
+                                        x2761 = (x2760 == 0)
+                                    else:
+                                        x2761 = False
+                                    if (x2761 and (x5["node"]["action"] == "")):
+                                        x2786 = {"ancestors": x5["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 1, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": x5["node"]["help"], "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x5["node"], "operands": [], "path": x5["path"], "phase": 0, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x5["values"]}
+                                    else:
+                                        x2762 = False
+                                        for x2763 in x5["facts"]["rest"]:
+                                            x2762 = ((((x5["node"]["helpShort"] != "") and (x2763 == x5["node"]["helpShort"])) or ((x5["node"]["helpLong"] != "") and (x2763 == x5["node"]["helpLong"]))) or x2762)
+                                        if x2762:
+                                            x2785 = {"ancestors": x5["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x5["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x5["node"], "operands": [], "path": x5["path"], "phase": 0, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x5["values"]}
+                                        else:
+                                            if (x5["node"]["action"] != ""):
+                                                x2764 = _bc_len(x5["facts"]["rest"])
+                                                if (x2764 > 0):
+                                                    x2775 = {"args": [], "commandId": x5["node"]["commandId"], "commandName": x5["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "globals": [], "kind": "usageError", "message": x5["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x5["facts"]["optionMessage"] + "\n"), "stdout": ""}
+                                                else:
+                                                    if (x5["facts"]["message"] != ""):
+                                                        x2774 = {"args": [], "commandId": x5["node"]["commandId"], "commandName": x5["node"]["name"], "errorCode": x5["facts"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x5["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x5["facts"]["message"] + "\n"), "stdout": ""}
+                                                    else:
+                                                        if (x5["facts"]["choice"] != ""):
+                                                            x2773 = {"args": [], "commandId": x5["node"]["commandId"], "commandName": x5["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "globals": [], "kind": "usageError", "message": x5["facts"]["choice"], "opts": [], "showPrompt": False, "stderr": (x5["facts"]["choice"] + "\n"), "stdout": ""}
+                                                        else:
+                                                            if (x5["node"]["action"] == "extract"):
+                                                                x2772 = {"args": x5["facts"]["processed"], "commandId": x5["node"]["commandId"], "commandName": x5["node"]["name"], "errorCode": "", "exitCode": 0, "globals": x5["facts"]["globals"], "kind": "extract", "message": "", "opts": x5["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
+                                                            else:
+                                                                if x5["node"]["introspect"]:
+                                                                    x2765 = False
+                                                                    for x2766 in x5["facts"]["globals"]:
+                                                                        x2765 = (((x2766["key"] == "introspect") and (x2766["bool"] if (x2766["kind"] == "bool") else ((x2766["text"] != "") if (x2766["kind"] == "string") else True))) or x2765)
+                                                                    x2767 = x2765
+                                                                else:
+                                                                    x2767 = False
+                                                                if x2767:
+                                                                    x2771 = {"args": x5["facts"]["processed"], "commandId": x5["node"]["commandId"], "commandName": x5["node"]["name"], "errorCode": "", "exitCode": 0, "globals": x5["facts"]["globals"], "kind": "introspect", "message": "", "opts": x5["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
+                                                                else:
+                                                                    if x5["node"]["llm"]:
+                                                                        x2768 = False
+                                                                        for x2769 in x5["scan"]["values"]:
+                                                                            x2768 = (((x2769["key"] == "showPrompt") and (x2769["bool"] if (x2769["kind"] == "bool") else ((x2769["text"] != "") if (x2769["kind"] == "string") else True))) or x2768)
+                                                                        x2770 = x2768
+                                                                    else:
+                                                                        x2770 = False
+                                                                    x2771 = {"args": x5["facts"]["processed"], "commandId": x5["node"]["commandId"], "commandName": x5["node"]["name"], "errorCode": "", "exitCode": 0, "globals": x5["facts"]["globals"], "kind": "run", "message": "", "opts": x5["scan"]["values"], "showPrompt": x2770, "stderr": "", "stdout": ""}
+                                                                x2772 = x2771
+                                                            x2773 = x2772
+                                                        x2774 = x2773
+                                                    x2775 = x2774
+                                                x2784 = x2775
+                                            else:
+                                                x2776 = _bc_len(x5["facts"]["ops"])
+                                                if (x2776 > 0):
+                                                    x2777 = _bc_len(x5["node"]["children"])
+                                                    if (x2777 > 0):
+                                                        x2779 = {"args": [], "commandId": x5["node"]["commandId"], "commandName": x5["node"]["name"], "errorCode": "commander.unknownCommand", "exitCode": 1, "globals": [], "kind": "usageError", "message": x5["facts"]["commandMessage"], "opts": [], "showPrompt": False, "stderr": (x5["facts"]["commandMessage"] + "\n"), "stdout": ""}
+                                                    else:
+                                                        x2778 = _bc_len(x5["facts"]["rest"])
+                                                        x2779 = ({"args": [], "commandId": x5["node"]["commandId"], "commandName": x5["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "globals": [], "kind": "usageError", "message": x5["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x5["facts"]["optionMessage"] + "\n"), "stdout": ""} if (x2778 > 0) else ({"args": [], "commandId": x5["node"]["commandId"], "commandName": x5["node"]["name"], "errorCode": x5["facts"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x5["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x5["facts"]["message"] + "\n"), "stdout": ""} if (x5["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}))
+                                                    x2783 = x2779
+                                                else:
+                                                    x2780 = _bc_len(x5["facts"]["rest"])
+                                                    if (x2780 > 0):
+                                                        x2782 = {"args": [], "commandId": x5["node"]["commandId"], "commandName": x5["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "globals": [], "kind": "usageError", "message": x5["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x5["facts"]["optionMessage"] + "\n"), "stdout": ""}
+                                                    else:
+                                                        x2781 = _bc_len(x5["node"]["children"])
+                                                        x2782 = ({"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 1, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": x5["node"]["help"], "stdout": ""} if (x2781 > 0) else ({"args": [], "commandId": x5["node"]["commandId"], "commandName": x5["node"]["name"], "errorCode": x5["facts"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x5["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x5["facts"]["message"] + "\n"), "stdout": ""} if (x5["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}))
+                                                    x2783 = x2782
+                                                x2784 = x2783
+                                            x2785 = {"ancestors": x5["ancestors"], "done": x2784, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x5["node"], "operands": [], "path": x5["path"], "phase": 0, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x5["values"]}
+                                        x2786 = x2785
+                                    x2787 = x2786
+                                x2788 = x2787
+                            x2789 = x2788
+                        x2790 = x2789
+                    x2791 = x2790
+                x2792 = x2791
+            x2793 = x2792
+        x5 = x2793
+    t_n0 = x5
+    produced_n0 = True
+    return t_n0["done"]
+
+
 # The components on the native path (declaration order) — each a 1:1 entry <name>(<positional params>).
-COMPONENT_NAMES_NATIVE = ("suggestSimilar", "checkChoices", "extractDocument", "derivePolicy", "introspect", "resolveExit")
+COMPONENT_NAMES_NATIVE = ("extractDocument", "derivePolicy", "introspect", "resolveExit", "parseInvocation")

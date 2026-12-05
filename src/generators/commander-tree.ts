@@ -6,17 +6,59 @@ import {
   type OptionRegistration,
   type ProgramModel,
 } from "./cli-model.js";
-import type { TreeAction, TreeNode, TreeOption } from "../program-runtime.js";
 
 // The command tree of the program a contract generates, as commander builds
 // it. The program's registrations (cli-model.ts) are replayed on commander and
 // the tree commander holds is read back: its commands, options, initial option
-// values and the help it writes. The generators of every language emit this
-// tree for their runtime, which parses an invocation by commander's rules; the
-// TypeScript runtime is src/program-runtime.ts, which also defines the tree's
-// types.
+// values and the help it writes. runtime-spec.ts turns it into the input of
+// the CliProgram.parseInvocation behavior (src/behaviors/cli-program.ts), which
+// parses an invocation by commander's rules in every language.
 
-export type { TreeAction, TreeNode, TreeOption };
+export interface TreeOption {
+  flags: string;
+  short?: string;
+  long?: string;
+  /** The name commander keys the option's events by (`--dry-run` is `dry-run`). */
+  name: string;
+  /** The key its value is kept under (`dry-run` is `dryRun`; `--no-color` is `color`). */
+  key: string;
+  /** `flag`: sets true. `negate`: sets false. `value`: takes the next argument. */
+  kind: "flag" | "negate" | "value";
+  /** A value option that collects every value given into an array. */
+  variadic: boolean;
+  /** The program's `-V, --version`. */
+  version: boolean;
+  /** The values the contract allows the option (its schema's enum); one outside them is an invalid argument. */
+  choices?: string[];
+}
+
+export type TreeAction =
+  | { kind: "command"; commandId: string; llm: boolean; introspect: boolean }
+  | { kind: "extract" };
+
+export interface TreeNode {
+  name: string;
+  options: TreeOption[];
+  /** Option values before parsing (the defaults), in the order commander holds them. */
+  initialValues: Array<[string, string | boolean | string[]]>;
+  arguments: Array<{ name: string; required: boolean; variadic: boolean }>;
+  commands: TreeNode[];
+  hidden: boolean;
+  defaultCommand?: string;
+  /** The implicit help command's name, when the command has one. */
+  helpCommand?: string;
+  helpShort?: string;
+  helpLong?: string;
+  action?: TreeAction;
+  /** The help commander writes for the command (ends with a newline). */
+  help: string;
+  /** The long flags commander suggests from when an option is unknown. */
+  optionSuggestions: string[];
+  /** The command names commander suggests from when a command is unknown. */
+  commandSuggestions: string[];
+  /** An option of the command or an ancestor has a digit as its short flag (a negative number is then an option). */
+  digitShortOption: boolean;
+}
 
 // commander reads a `--no-<x>` flag as negating `--<x>`. An option the
 // contract declares under a `no-` name keeps that name: its flag sets it.
