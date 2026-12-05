@@ -265,6 +265,25 @@ command_sets:
     }, 30000);
   });
 
+  // ── LLM commands: invalid input contract ───────────────
+  describe("LLM commands with an invalid input contract", () => {
+    it.each(["audit", "check-reference", "propose-tests", "propose-agent-policy"])(
+      "%s ends with the declared exit 3 and an Error JSON on stderr",
+      async (command) => {
+        const result = await runCli([command, "-f", resolve(FIXTURES, "invalid-contract.yaml")]);
+
+        expect(result.exitCode).toBe(3);
+        expect(result.stdout).toBe("");
+        const error = JSON.parse(result.stderr);
+        expect(error.code).toBe("CONTRACT_INVALID");
+        expect(typeof error.message).toBe("string");
+        expect(error.details.valid).toBe(false);
+        expect(error.details.error_count).toBeGreaterThan(0);
+      },
+      30000,
+    );
+  });
+
   // ── arguments commander rejects ────────────────────────
   describe("arguments commander rejects", () => {
     it("end with the command's declared exit 2 and an Error JSON, or commander's own exit where none is declared", async () => {

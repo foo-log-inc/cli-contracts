@@ -1,8 +1,6 @@
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import { writeFile } from "node:fs/promises";
-import { parseContractFile } from "../parser.js";
-import { validateContract } from "../validator.js";
-import { resolveRefs } from "../ref-resolver.js";
+import { loadValidatedContract } from "./validated-contract.js";
 import { buildTestProposalContext } from "../auditor/context-builder.js";
 import { runAudit } from "../auditor/auditor.js";
 import type { AuditConfig, AuditOptions } from "../auditor/types.js";
@@ -23,17 +21,7 @@ export async function runProposeTests(
   options: ProposeTestsOptions,
 ): Promise<string | { result: unknown; exitCode: number }> {
   const filePath = resolve(options.file ?? contractFiles[0]);
-  const doc = await parseContractFile(filePath);
-
-  const validation = validateContract(doc, { basePath: dirname(filePath) });
-  if (!validation.valid) {
-    return {
-      result: validation,
-      exitCode: 2,
-    };
-  }
-
-  const resolved = resolveRefs(doc, { basePath: dirname(filePath) });
+  const resolved = await loadValidatedContract(filePath);
   const userRequest = buildTestProposalContext(resolved);
 
   if (options.showPrompt) {

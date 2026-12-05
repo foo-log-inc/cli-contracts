@@ -24,6 +24,7 @@ import { runBundle } from "./commands/bundle.js";
 import { resolvedDsl } from "./generated/dsl/index.js";
 import { EXIT_RUNTIME_MISSING, EXIT_ADAPTER_ERROR } from "./auditor/auditor.js";
 import { formatOutput, type OutputFormat } from "./output.js";
+import { ContractValidationError, EXIT_CONTRACT_INVALID } from "./commands/validated-contract.js";
 
 // What a command ends with, and where it is written, is decided by the
 // CliProgram.resolveExit behavior (src/behaviors/cli-program.ts), from the exits
@@ -35,7 +36,7 @@ const behaviors = bind({});
 interface Outcome {
   exitCode: number;
   /** Set when the command failed. */
-  error?: { code: string; message: string };
+  error?: { code: string; message: string; details?: object };
 }
 
 interface Resolved {
@@ -80,8 +81,8 @@ function finish(
 }
 
 /** A command that failed with an error the contract declares an exit for. */
-function fail(commandId: string, parentOpts: Record<string, unknown>, exitCode: number, code: string, message: string): void {
-  finish(commandId, parentOpts, { exitCode, error: { code, message } });
+function fail(commandId: string, parentOpts: Record<string, unknown>, exitCode: number, code: string, message: string, details?: object): void {
+  finish(commandId, parentOpts, { exitCode, error: { code, message, ...(details ? { details } : {}) } });
 }
 
 /** A command that failed unexpectedly. */
@@ -89,8 +90,11 @@ function unexpected(commandId: string, parentOpts: Record<string, unknown>, err:
   fail(commandId, parentOpts, 1, "UNEXPECTED", (err as Error).message);
 }
 
-/** A command that runs an LLM adapter failed: the adapter is missing, the adapter failed, or the failure is unexpected. */
+/** A command that runs an LLM adapter failed: the input contract is invalid, the adapter is missing, the adapter failed, or the failure is unexpected. */
 function adapterFailure(commandId: string, parentOpts: Record<string, unknown>, err: unknown): void {
+  if (err instanceof ContractValidationError) {
+    return fail(commandId, parentOpts, EXIT_CONTRACT_INVALID, "CONTRACT_INVALID", err.message, err.validation as unknown as object);
+  }
   const exitCode = (err as { exitCode?: number }).exitCode;
   if (exitCode === EXIT_RUNTIME_MISSING) return fail(commandId, parentOpts, 11, "RUNTIME_MISSING", (err as Error).message);
   if (exitCode === EXIT_ADAPTER_ERROR) return fail(commandId, parentOpts, 12, "ADAPTER_ERROR", (err as Error).message);

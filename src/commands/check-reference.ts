@@ -1,9 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { writeFile } from "node:fs/promises";
-import { parseContractFile } from "../parser.js";
-import { validateContract } from "../validator.js";
-import { resolveRefs } from "../ref-resolver.js";
+import { loadValidatedContract } from "./validated-contract.js";
 import {
   buildReferenceCheckContext,
   buildImplementationCheckContext,
@@ -31,17 +29,7 @@ export async function runCheckReference(
   options: CheckReferenceOptions,
 ): Promise<string | { result: unknown; exitCode: number }> {
   const filePath = resolve(options.file ?? contractFiles[0]);
-  const doc = await parseContractFile(filePath);
-
-  const validation = validateContract(doc, { basePath: dirname(filePath) });
-  if (!validation.valid) {
-    return {
-      result: validation,
-      exitCode: 2,
-    };
-  }
-
-  const resolved = resolveRefs(doc, { basePath: dirname(filePath) });
+  const resolved = await loadValidatedContract(filePath);
   const scope: CheckScope = options.scope ?? "contract";
 
   const prompts: { scope: CheckScope; userRequest: string; taskId: string }[] = [];
