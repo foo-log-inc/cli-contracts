@@ -1,0 +1,8 @@
+set: {{commandSet.id}} ({{commandSet.executable}})
+{{#if (eq commandSet.id "my-tool")}}main{{else}}other{{/if}}
+{{#each commandSet.commands}}
+- {{id}} -> {{pascalCase id}} / {{camelCase full_id}} / {{upper summary}} / {{lower summary}}
+{{/each}}
+spec: {{spec_version}} / {{info.title}}
+package: {{options.packageName}}
+verbose: {{#if options.verbose}}on{{else}}off{{/if}}

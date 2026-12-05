@@ -1,0 +1,11 @@
+name: basic
+description: Fixture that uses every helper, entries with and without each, and an each that names no set.
+entrypoints:
+  - template: summary.txt.hbs
+    output: '{{options.packageName}}/summary.txt'
+  - template: set.txt.hbs
+    output: '{{options.packageName}}/{{commandSet.id}}_commands.txt'
+    each: commandSets
+  - template: unlisted.txt.hbs
+    output: '{{options.packageName}}/{{commandSet.id}}_unlisted.txt'
+    each: command_sets

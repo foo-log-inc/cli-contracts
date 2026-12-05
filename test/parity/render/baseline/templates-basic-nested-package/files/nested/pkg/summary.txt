@@ -1,0 +1,42 @@
+title: Basic &lt;Tool&gt; &amp; Co
+raw: Basic <Tool> & Co
+upper: BASIC &lt;TOOL&gt; &amp; CO
+lower: basic &lt;tool&gt; &amp; co
+version: 1.2.3 (eq, not-ne)
+package: nested/pkg
+json: {
+  &quot;title&quot;: &quot;Basic &lt;Tool&gt; &amp; Co&quot;,
+  &quot;version&quot;: &quot;1.2.3&quot;,
+  &quot;description&quot;: &quot;Fixture for the user template renderer.&quot;
+}
+non-array join: []
+set my-tool: MyTool myTool my_tool
+  command users.list: UsersList usersList users_list my_tool_users_list
+  path: users/list | users, list | users, list
+  exits: [
+  {
+    &quot;exit_code&quot;: 0,
+    &quot;description&quot;: &quot;Success.&quot;
+  },
+  {
+    &quot;exit_code&quot;: 2,
+    &quot;description&quot;: &quot;Invalid argument.&quot;
+  }
+]
+  command users.importCsv: UsersImportCsv usersImportCsv users_import_csv my_tool_users_import_csv
+  path: users/importCsv | users, importCsv | users, importCsv
+  exits: [
+  {
+    &quot;exit_code&quot;: 0,
+    &quot;description&quot;: &quot;Success.&quot;
+  }
+]
+set adminTool: AdminTool adminTool admin_tool
+  command status: Status status status admin_tool_status
+  path: status | status | status
+  exits: [
+  {
+    &quot;exit_code&quot;: 0,
+    &quot;description&quot;: &quot;Success.&quot;
+  }
+]

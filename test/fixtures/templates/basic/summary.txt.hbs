@@ -1,0 +1,16 @@
+title: {{info.title}}
+raw: {{{info.title}}}
+upper: {{upper info.title}}
+lower: {{lower info.title}}
+version: {{info.version}} ({{#if (eq info.version "1.2.3")}}eq{{else}}not-eq{{/if}}, {{#if (ne info.version "1.2.3")}}ne{{else}}not-ne{{/if}})
+package: {{options.packageName}}
+json: {{json info}}
+non-array join: [{{join info.title "-"}}]
+{{#each command_sets}}
+set {{id}}: {{pascalCase id}} {{camelCase id}} {{snakeCase id}}
+{{#each commands}}
+  command {{id}}: {{pascalCase id}} {{camelCase id}} {{snakeCase id}} {{snakeCase full_id}}
+  path: {{join path "/"}} | {{join path}} | {{join path 5}}
+  exits: {{json exits}}
+{{/each}}
+{{/each}}

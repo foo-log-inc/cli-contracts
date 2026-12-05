@@ -1,0 +1,7 @@
+set: my-tool (my-tool)
+main
+- users.list -> UsersList / myToolUsersList / LIST ALL USERS. / list all users.
+- users.importCsv -> UsersImportCsv / myToolUsersImportCsv / IMPORT USERS FROM CSV &amp; MORE. / import users from csv &amp; more.
+spec: 0.1.0 / Basic &lt;Tool&gt; &amp; Co
+package: mycli
+verbose: on

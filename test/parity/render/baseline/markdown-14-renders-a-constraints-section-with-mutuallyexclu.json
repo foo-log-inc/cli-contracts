@@ -1,0 +1,93 @@
+{
+  "id": "markdown-14-renders-a-constraints-section-with-mutuallyexclu",
+  "kind": "markdown",
+  "origin": "test",
+  "sources": [
+    "test/unit/generators/markdown.test.ts :: generateMarkdown > renders a Constraints section with mutuallyExclusive / requiredOneOf / requiredTogether"
+  ],
+  "options": null,
+  "doc": {
+    "cli_contracts": "0.1.0",
+    "info": {
+      "title": "T",
+      "version": "0.1.0"
+    },
+    "command_sets": {
+      "x": {
+        "commands": {
+          "run": {
+            "summary": "Run.",
+            "arguments": [
+              {
+                "name": "contract",
+                "index": 0,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            ],
+            "options": [
+              {
+                "name": "file",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              {
+                "name": "json",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              {
+                "name": "yaml",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              {
+                "name": "user",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              {
+                "name": "token",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            ],
+            "constraints": {
+              "mutuallyExclusive": [
+                [
+                  "contract",
+                  "file"
+                ],
+                [
+                  "json",
+                  "yaml"
+                ]
+              ],
+              "requiredOneOf": [
+                "json",
+                "yaml"
+              ],
+              "requiredTogether": [
+                [
+                  "user",
+                  "token"
+                ]
+              ]
+            },
+            "exits": {
+              "0": {
+                "description": "OK."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

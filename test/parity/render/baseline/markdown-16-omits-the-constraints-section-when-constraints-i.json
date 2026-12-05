@@ -1,0 +1,31 @@
+{
+  "id": "markdown-16-omits-the-constraints-section-when-constraints-i",
+  "kind": "markdown",
+  "origin": "test",
+  "sources": [
+    "test/unit/generators/markdown.test.ts :: generateMarkdown > omits the Constraints section when constraints is present but empty"
+  ],
+  "options": null,
+  "doc": {
+    "cli_contracts": "0.1.0",
+    "info": {
+      "title": "T",
+      "version": "0.1.0"
+    },
+    "command_sets": {
+      "x": {
+        "commands": {
+          "run": {
+            "summary": "Run.",
+            "constraints": {},
+            "exits": {
+              "0": {
+                "description": "OK."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

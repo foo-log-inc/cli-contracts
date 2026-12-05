@@ -1,0 +1,14 @@
+{
+  "id": "templates-basic-nested-package",
+  "kind": "templates",
+  "fixture": "test/fixtures/templates/basic",
+  "options": {
+    "packageName": "nested/pkg"
+  },
+  "dryRun": false,
+  "files": [
+    "nested/pkg/summary.txt",
+    "nested/pkg/my-tool_commands.txt",
+    "nested/pkg/adminTool_commands.txt"
+  ]
+}

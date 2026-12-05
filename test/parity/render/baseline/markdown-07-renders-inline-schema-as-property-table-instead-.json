@@ -1,0 +1,51 @@
+{
+  "id": "markdown-07-renders-inline-schema-as-property-table-instead-",
+  "kind": "markdown",
+  "origin": "test",
+  "sources": [
+    "test/unit/generators/markdown.test.ts :: generateMarkdown > renders inline schema as property table instead of raw JSON"
+  ],
+  "options": null,
+  "doc": {
+    "cli_contracts": "0.1.0",
+    "info": {
+      "title": "T",
+      "version": "0.1.0"
+    },
+    "command_sets": {
+      "x": {
+        "commands": {
+          "hello": {
+            "summary": "Hello.",
+            "exits": {
+              "0": {
+                "description": "OK.",
+                "stdout": {
+                  "format": "json",
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "status",
+                      "count"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string",
+                        "description": "Result status."
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Number of items."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

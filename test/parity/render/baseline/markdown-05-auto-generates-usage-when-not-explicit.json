@@ -1,0 +1,47 @@
+{
+  "id": "markdown-05-auto-generates-usage-when-not-explicit",
+  "kind": "markdown",
+  "origin": "test",
+  "sources": [
+    "test/unit/generators/markdown.test.ts :: generateMarkdown > auto-generates usage when not explicit"
+  ],
+  "options": null,
+  "doc": {
+    "cli_contracts": "0.1.0",
+    "info": {
+      "title": "T",
+      "version": "0.1.0"
+    },
+    "command_sets": {
+      "foo": {
+        "commands": {
+          "bar": {
+            "summary": "Bar.",
+            "arguments": [
+              {
+                "name": "input",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            ],
+            "options": [
+              {
+                "name": "output",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            ],
+            "exits": {
+              "0": {
+                "description": "OK."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

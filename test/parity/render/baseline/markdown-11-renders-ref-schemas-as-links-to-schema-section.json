@@ -1,0 +1,43 @@
+{
+  "id": "markdown-11-renders-ref-schemas-as-links-to-schema-section",
+  "kind": "markdown",
+  "origin": "test",
+  "sources": [
+    "test/unit/generators/markdown.test.ts :: generateMarkdown > renders $ref schemas as links to schema section"
+  ],
+  "options": null,
+  "doc": {
+    "cli_contracts": "0.1.0",
+    "info": {
+      "title": "T",
+      "version": "0.1.0"
+    },
+    "command_sets": {
+      "x": {
+        "commands": {
+          "hello": {
+            "summary": "Hello.",
+            "exits": {
+              "0": {
+                "description": "OK.",
+                "stdout": {
+                  "format": "json",
+                  "schema": {
+                    "$ref": "#/components/schemas/MyResult"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "MyResult": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}
