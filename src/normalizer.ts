@@ -7,15 +7,15 @@ import type {
   Option,
   Argument,
 } from "./types.js";
-import { ArgumentSchema, OptionSchema } from "./schema.js";
+import { knownKeys } from "./contract-source.js";
 
-// Argument/Option schemas use `.passthrough()` so the validator can warn on
+// Argument/Option schemas accept unknown keys so the validator can warn on
 // unknown-key typos (#83). To keep normalized output — and therefore all
 // generated artifacts — free of those passthrough'd keys, strip each object
 // down to its known schema fields here (identical to the pre-passthrough
 // behavior, where a plain z.object() dropped unknown keys at parse time).
-const KNOWN_ARGUMENT_KEYS = new Set(Object.keys(ArgumentSchema.shape));
-const KNOWN_OPTION_KEYS = new Set(Object.keys(OptionSchema.shape));
+const KNOWN_ARGUMENT_KEYS = knownKeys("Argument");
+const KNOWN_OPTION_KEYS = knownKeys("Option");
 
 function pickKnown<T extends Record<string, unknown>>(
   obj: T,

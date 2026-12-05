@@ -190,7 +190,7 @@ describe("parseContractFile with extends", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "overlay-contract.yaml"),
     );
-    const result = validateContract(doc, {
+    const result = await validateContract(doc, {
       basePath: FIXTURES,
     });
     expect(result.valid).toBe(true);

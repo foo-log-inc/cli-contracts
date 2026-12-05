@@ -24,7 +24,7 @@ export class ContractValidationError extends Error {
 /** Parses, validates and resolves the references of the input contract of a command; throws ContractValidationError when it is invalid. */
 export async function loadValidatedContract(filePath: string) {
   const doc = await parseContractFile(filePath);
-  const validation = validateContract(doc, { basePath: dirname(filePath) });
+  const validation = await validateContract(doc, { basePath: dirname(filePath) });
   if (!validation.valid) throw new ContractValidationError(filePath, validation);
   return resolveRefs(doc, { basePath: dirname(filePath) });
 }

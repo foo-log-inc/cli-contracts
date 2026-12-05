@@ -11,7 +11,7 @@ describe("x-agent validation", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract-with-xagent.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.valid).toBe(true);
     expect(result.error_count).toBe(0);
   });
@@ -34,7 +34,7 @@ command_sets:
           risk_level: high
           idempotent: false
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const warn = result.warnings.filter(
       (w) => w.rule === "xagent-high-risk-no-confirmation",
     );
@@ -59,7 +59,7 @@ command_sets:
         x-agent:
           risk_level: critical
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const warn = result.warnings.filter(
       (w) => w.rule === "xagent-high-risk-no-confirmation",
     );
@@ -84,7 +84,7 @@ command_sets:
           risk_level: high
           requires_confirmation: true
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const warn = result.warnings.filter(
       (w) => w.rule === "xagent-high-risk-no-confirmation",
     );
@@ -110,7 +110,7 @@ command_sets:
           side_effects:
             - database_write
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const warn = result.warnings.filter(
       (w) => w.rule === "xagent-side-effects-no-idempotent",
     );
@@ -137,7 +137,7 @@ command_sets:
             - database_write
           idempotent: false
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const warn = result.warnings.filter(
       (w) => w.rule === "xagent-side-effects-no-idempotent",
     );
@@ -148,28 +148,28 @@ command_sets:
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.valid).toBe(true);
   });
 });
 
 describe("validateXAgent standalone", () => {
-  it("returns error for non-object x-agent", () => {
-    const diags = validateXAgent("not-an-object", "/test");
+  it("returns error for non-object x-agent", async () => {
+    const diags = await validateXAgent("not-an-object", "/test");
     expect(diags.length).toBe(1);
     expect(diags[0].rule).toBe("xagent-invalid-type");
   });
 
-  it("returns empty for valid x-agent", () => {
-    const diags = validateXAgent(
+  it("returns empty for valid x-agent", async () => {
+    const diags = await validateXAgent(
       { risk_level: "low", idempotent: true, side_effects: [] },
       "/test",
     );
     expect(diags.length).toBe(0);
   });
 
-  it("allows passthrough of unknown fields", () => {
-    const diags = validateXAgent(
+  it("allows passthrough of unknown fields", async () => {
+    const diags = await validateXAgent(
       { risk_level: "low", customField: "allowed" },
       "/test",
     );
@@ -178,30 +178,30 @@ describe("validateXAgent standalone", () => {
 });
 
 describe("x-agent DSL binding fields", () => {
-  it("accepts dsl_task alone", () => {
-    const diags = validateXAgent(
+  it("accepts dsl_task alone", async () => {
+    const diags = await validateXAgent(
       { risk_level: "low", dsl_task: "audit-something" },
       "/test",
     );
     expect(diags.length).toBe(0);
   });
 
-  it("accepts dsl_workflow alone", () => {
-    const diags = validateXAgent(
+  it("accepts dsl_workflow alone", async () => {
+    const diags = await validateXAgent(
       { risk_level: "low", dsl_workflow: "audit-workflow" },
       "/test",
     );
     expect(diags.length).toBe(0);
   });
 
-  it("rejects dsl_task and dsl_workflow together", () => {
-    const diags = validateXAgent(
+  it("rejects dsl_task and dsl_workflow together", async () => {
+    const diags = await validateXAgent(
       { risk_level: "low", dsl_task: "audit-task", dsl_workflow: "audit-workflow" },
       "/test",
     );
     expect(diags.length).toBeGreaterThan(0);
     const mutualExclusive = diags.find(
-      (d) => d.message.includes("mutually exclusive"),
+      (d) => d.rule === "xagent-schema-error" && d.path === "/test/x-agent",
     );
     expect(mutualExclusive).toBeDefined();
   });
@@ -232,7 +232,7 @@ command_sets:
           risk_level: low
           dsl_task: implement-feature
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.valid).toBe(true);
   });
 
@@ -255,9 +255,9 @@ command_sets:
           dsl_task: some-task
           dsl_workflow: some-workflow
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const errors = result.errors.filter(
-      (e) => e.message.includes("mutually exclusive"),
+      (e) => e.rule === "xagent-schema-error" && e.path === "/command_sets/x/commands/broken/x-agent",
     );
     expect(errors.length).toBeGreaterThan(0);
   });

@@ -1,1 +1,47 @@
-[]
+[
+  {
+    "rule": "D-7",
+    "input": "parseContractString__37066b5d",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "xagent-schema-error",
+          "path": "/command_sets/x/commands/broken/x-agent",
+          "message": "Instance matched \"not\" schema.",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "x-agent の dsl_task と dsl_workflow の排他の違反。zod の refine の文言と末尾の / の付いた path から、Schema の not の違反の文言と末尾の / の無い path に変わる（code・severity・error_count は同じ）"
+  },
+  {
+    "rule": "D-7",
+    "input": "validateContract__56620f89",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "xagent-schema-error",
+          "path": "/command_sets/x/commands/broken/x-agent",
+          "message": "Instance matched \"not\" schema.",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "x-agent の dsl_task と dsl_workflow の排他の違反。zod の refine の文言と末尾の / の付いた path から、Schema の not の違反の文言と末尾の / の無い path に変わる（code・severity・error_count は同じ）"
+  },
+  {
+    "rule": "D-7",
+    "input": "validateXAgent__91d21ce7",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "xagent-schema-error",
+          "path": "/command_sets/s/commands/c/x-agent",
+          "message": "Instance matched \"not\" schema.",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "x-agent の dsl_task と dsl_workflow の排他の違反。zod の refine の文言と末尾の / の付いた path から、Schema の not の違反の文言と末尾の / の無い path に変わる（code・severity・error_count は同じ）"
+  }
+]

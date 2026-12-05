@@ -11,7 +11,7 @@ describe("validateContract", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.valid).toBe(true);
     expect(result.error_count).toBe(0);
   });
@@ -20,7 +20,7 @@ describe("validateContract", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "minimal-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.valid).toBe(true);
     expect(result.error_count).toBe(0);
   });
@@ -82,7 +82,7 @@ command_sets: {}
     const doc = await parseContractFile(
       resolve(FIXTURES, "invalid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const dupPath = result.errors.filter((e) => e.rule === "duplicate-command-path");
     expect(dupPath.length).toBeGreaterThan(0);
   });
@@ -91,7 +91,7 @@ command_sets: {}
     const doc = await parseContractFile(
       resolve(FIXTURES, "invalid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const invalidExit = result.errors.filter(
       (e) => e.rule === "invalid-exit-code",
     );
@@ -102,7 +102,7 @@ command_sets: {}
     const doc = await parseContractFile(
       resolve(FIXTURES, "invalid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const dupOpt = result.errors.filter(
       (e) => e.rule === "duplicate-option-name",
     );
@@ -135,7 +135,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
 
     expect(result.errors.filter((e) => e.rule === "conflicting-option-flag")).toEqual([
       expect.objectContaining({
@@ -177,7 +177,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
 
     expect(result.errors.filter((e) => e.rule === "option-default-type")).toEqual([
       expect.objectContaining({
@@ -195,7 +195,7 @@ command_sets:
     const doc = await parseContractFile(
       resolve(FIXTURES, "invalid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const dupAlias = result.errors.filter(
       (e) => e.rule === "duplicate-option-alias",
     );
@@ -206,7 +206,7 @@ command_sets:
     const doc = await parseContractFile(
       resolve(FIXTURES, "invalid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const variadicErr = result.errors.filter(
       (e) => e.rule === "variadic-not-last",
     );
@@ -217,7 +217,7 @@ command_sets:
     const doc = await parseContractFile(
       resolve(FIXTURES, "invalid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const unresolved = result.errors.filter(
       (e) => e.rule === "unresolved-ref",
     );
@@ -247,7 +247,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const streamWarn = result.warnings.filter(
       (w) => w.rule === "stream-schema-conflict",
     );
@@ -272,7 +272,7 @@ command_sets:
       components:
         description: Manage components.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(
       result.warnings.filter((w) => w.rule === "orphan-group"),
     ).toHaveLength(0);
@@ -294,7 +294,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const unknown = result.warnings.filter((w) => w.rule === "unknown-key");
     expect(unknown).toHaveLength(1);
     expect(unknown[0].severity).toBe("warning");
@@ -320,7 +320,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const unknown = result.warnings.filter((w) => w.rule === "unknown-key");
     expect(unknown).toHaveLength(1);
     expect(unknown[0].message).toContain("executabl");
@@ -347,7 +347,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
   });
 
@@ -400,7 +400,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
   });
 
@@ -422,7 +422,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     // constraints is now a first-class field, not an unknown key.
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
 
@@ -440,7 +440,7 @@ command_sets:
     const doc = await parseContractFile(
       resolve(import.meta.dirname, "../../cli-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
   });
 
@@ -464,7 +464,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const unknown = result.warnings.filter((w) => w.rule === "unknown-key");
     expect(unknown).toHaveLength(1);
     expect(unknown[0].severity).toBe("warning");
@@ -494,7 +494,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const unknown = result.warnings.filter((w) => w.rule === "unknown-key");
     expect(unknown).toHaveLength(1);
     expect(unknown[0].severity).toBe("warning");
@@ -523,7 +523,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const unknown = result.warnings.filter((w) => w.rule === "unknown-key");
     expect(unknown).toHaveLength(1);
     expect(unknown[0].path).toBe(
@@ -547,7 +547,7 @@ command_sets:
             description: OK.
             descriptn: Typo of description.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const unknown = result.warnings.filter((w) => w.rule === "unknown-key");
     expect(unknown).toHaveLength(1);
     expect(unknown[0].severity).toBe("warning");
@@ -580,7 +580,7 @@ command_sets:
             description: OK.
             x-exit-ext: allowed
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
   });
 
@@ -614,7 +614,7 @@ command_sets:
             stdout:
               format: text
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
   });
 
@@ -678,7 +678,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(
       result.errors.filter((e) => e.rule === "constraint-unknown-reference"),
     ).toHaveLength(0);
@@ -703,7 +703,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const errs = result.errors.filter(
       (e) => e.rule === "constraint-unknown-reference",
     );
@@ -734,7 +734,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const errs = result.errors.filter(
       (e) => e.rule === "constraint-unknown-reference",
     );
@@ -764,7 +764,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const errs = result.errors.filter(
       (e) => e.rule === "constraint-unknown-reference",
     );
@@ -794,7 +794,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const errs = result.errors.filter(
       (e) => e.rule === "constraint-unknown-reference",
     );
@@ -824,7 +824,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(
       result.errors.filter((e) => e.rule === "constraint-unknown-reference"),
     ).toHaveLength(0);
@@ -848,7 +848,7 @@ command_sets:
       nonexistent:
         description: Nothing here.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const orphan = result.warnings.filter((w) => w.rule === "orphan-group");
     expect(orphan).toHaveLength(1);
     expect(orphan[0].message).toContain("nonexistent");

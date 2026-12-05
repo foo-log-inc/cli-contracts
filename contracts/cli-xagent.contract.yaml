@@ -4,7 +4,8 @@ typeName: CliXAgent
 
 authority: |
   The structure of the x-agent extension of a command. The Schema is the XAgent definition of
-  schemas/cli-contract.schema.json.
+  schemas/cli-contract.schema.json. src/validator.ts checks an x-agent against this Contract only after it has
+  found the value to be an object (xagent-invalid-type), so the Schema does not report the type of the value.
 
 schema:
   $ref: ../schemas/cli-contract.schema.json#/$defs/XAgent

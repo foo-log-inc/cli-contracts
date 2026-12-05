@@ -2,9 +2,9 @@
  * Semantic validator for CLI Contracts documents.
  *
  * Structural validation (required fields, types, value constraints) is
- * handled by the Zod schema in schema.ts at parse time. This module
+ * handled by the Schema of the Contracts, checked by contract-source.ts, at parse time. This module
  * performs higher-level semantic checks that cannot be expressed in
- * a JSON Schema / Zod schema:
+ * a JSON Schema:
  *
  *  - duplicate command paths within a command set
  *  - duplicate argument / option names
@@ -37,26 +37,20 @@ import type {
   Diagnostic,
   ValidateResult,
 } from "./types.js";
-import {
-  XAgentSchema,
-  CommandSchema,
-  CommandSetSchema,
-  ArgumentSchema,
-  OptionSchema,
-  ExitSchema,
-} from "./schema.js";
-import type { Effects } from "./schema.js";
+import type { Effects, XAgent } from "./types.js";
+import { knownKeys, xagentViolations } from "./contract-source.js";
 import { validateRefs } from "./ref-resolver.js";
 import { optionSpellings } from "./option-flags.js";
 
-// Known-key allow-lists derived directly from the Zod schema shapes so they
-// cannot drift from the schema. Any object field added to CommandSchema /
-// CommandSetSchema is automatically recognized here without touching this file.
-const KNOWN_COMMAND_KEYS = new Set(Object.keys(CommandSchema.shape));
-const KNOWN_COMMAND_SET_KEYS = new Set(Object.keys(CommandSetSchema.shape));
-const KNOWN_ARGUMENT_KEYS = new Set(Object.keys(ArgumentSchema.shape));
-const KNOWN_OPTION_KEYS = new Set(Object.keys(OptionSchema.shape));
-const KNOWN_EXIT_KEYS = new Set(Object.keys(ExitSchema.shape));
+// Known-key allow-lists taken from the properties of the definitions of the
+// Schema of the cli-contract document so they cannot drift from it. Any
+// property added to a definition is automatically recognized here without
+// touching this file.
+const KNOWN_COMMAND_KEYS = knownKeys("Command");
+const KNOWN_COMMAND_SET_KEYS = knownKeys("CommandSet");
+const KNOWN_ARGUMENT_KEYS = knownKeys("Argument");
+const KNOWN_OPTION_KEYS = knownKeys("Option");
+const KNOWN_EXIT_KEYS = knownKeys("Exit");
 
 /**
  * Flags keys on a command / command-set / argument / option / exit object that
@@ -130,13 +124,13 @@ function levenshtein(a: string, b: string): number {
   return dp[cols - 1];
 }
 
-export function validateContract(
+export async function validateContract(
   doc: CliContractsDocument,
   options: { basePath?: string; resolveExternalRefs?: boolean } = {},
-): ValidateResult {
+): Promise<ValidateResult> {
   const diagnostics: Diagnostic[] = [];
 
-  validateCommandSets(doc, diagnostics);
+  await validateCommandSets(doc, diagnostics);
   validateRefsIntegrity(doc, diagnostics, options);
 
   const errors = diagnostics.filter((d) => d.severity === "error");
@@ -151,10 +145,10 @@ export function validateContract(
   };
 }
 
-export function validateXAgent(
+export async function validateXAgent(
   xAgent: unknown,
   basePath: string,
-): Diagnostic[] {
+): Promise<Diagnostic[]> {
   const diagnostics: Diagnostic[] = [];
   const path = `${basePath}/x-agent`;
 
@@ -168,12 +162,12 @@ export function validateXAgent(
     return diagnostics;
   }
 
-  const parsed = XAgentSchema.safeParse(xAgent);
-  if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
+  const violations = await xagentViolations(xAgent);
+  if (violations.length > 0) {
+    for (const violation of violations) {
       diagnostics.push({
-        path: `${path}/${issue.path.join("/")}`,
-        message: issue.message,
+        path: `${path}${violation.path}`,
+        message: violation.message,
         rule: "xagent-schema-error",
         severity: "error",
       });
@@ -181,7 +175,7 @@ export function validateXAgent(
     return diagnostics;
   }
 
-  const data = parsed.data;
+  const data = xAgent as XAgent;
 
   if (
     (data.risk_level === "high" || data.risk_level === "critical") &&
@@ -211,10 +205,10 @@ export function validateXAgent(
   return diagnostics;
 }
 
-function validateCommandSets(
+async function validateCommandSets(
   doc: CliContractsDocument,
   diagnostics: Diagnostic[],
-): void {
+): Promise<void> {
   for (const setId of Object.keys(doc.command_sets)) {
     const basePath = `/command_sets/${setId}`;
     const cs = doc.command_sets[setId];
@@ -230,17 +224,17 @@ function validateCommandSets(
       validateOptions(cs.global_options, `${basePath}/global_options`, diagnostics);
     }
 
-    validateCommands(doc, cs, setId, basePath, diagnostics);
+    await validateCommands(doc, cs, setId, basePath, diagnostics);
   }
 }
 
-function validateCommands(
+async function validateCommands(
   doc: CliContractsDocument,
   cs: CommandSet,
   setId: string,
   basePath: string,
   diagnostics: Diagnostic[],
-): void {
+): Promise<void> {
   const cmdIds = Object.keys(cs.commands);
   if (cmdIds.length === 0) {
     diagnostics.push({
@@ -267,7 +261,7 @@ function validateCommands(
       pathMap.set(cmdPath, cmdId);
     }
 
-    validateCommand(
+    await validateCommand(
       doc,
       cmd,
       cmdId,
@@ -314,14 +308,14 @@ function validateGroups(
   }
 }
 
-function validateCommand(
+async function validateCommand(
   doc: CliContractsDocument,
   cmd: Command,
   _cmdId: string,
   basePath: string,
   globalOptions: Option[],
   diagnostics: Diagnostic[],
-): void {
+): Promise<void> {
   validateUnknownKeys(
     cmd as unknown as Record<string, unknown>,
     KNOWN_COMMAND_KEYS,
@@ -349,7 +343,7 @@ function validateCommand(
 
   const xAgent = (cmd as Record<string, unknown>)["x-agent"];
   if (xAgent !== undefined) {
-    diagnostics.push(...validateXAgent(xAgent, basePath));
+    diagnostics.push(...(await validateXAgent(xAgent, basePath)));
   }
 
   if (cmd.effects || cmd.options?.some((o) => o.effects)) {

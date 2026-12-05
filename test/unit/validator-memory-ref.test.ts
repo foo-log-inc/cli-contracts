@@ -37,7 +37,7 @@ describe("memory_ref schema", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.valid).toBe(true);
     expect(result.error_count).toBe(0);
   });
@@ -71,7 +71,7 @@ describe("validateMemoryRef", () => {
     );
     expect(diagnostics).toHaveLength(0);
 
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.valid).toBe(true);
     expect(result.error_count).toBe(0);
   });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { structureFailure, structureViolations } from "../../src/contract-source.js";
+import { knownKeys, structureFailure, structureViolations, xagentViolations } from "../../src/contract-source.js";
 
 const document = (command: Record<string, unknown> = {}) => ({
   cli_contracts: "0.1.0",
@@ -68,5 +68,25 @@ describe("structureFailure", () => {
     expect(await structureFailure("cli.config", { version: 1 })).toBe(
       "Schema validation failed:\n  /version: Instance type \"number\" is invalid. Expected \"string\".",
     );
+  });
+});
+
+describe("xagentViolations", () => {
+  it("reports the violations of an x-agent at paths relative to the x-agent", async () => {
+    expect(await xagentViolations({ risk_level: "low" })).toEqual([]);
+    expect((await xagentViolations({ risk_level: "extreme" })).map((v) => v.path)).toEqual(["/risk_level"]);
+    expect((await xagentViolations({ dsl_task: "a", dsl_workflow: "b" })).map((v) => v.path)).toEqual([""]);
+  });
+});
+
+describe("knownKeys", () => {
+  it("returns the property names of a definition of the Schema", () => {
+    const keys = knownKeys("Option");
+    expect(keys.has("name")).toBe(true);
+    expect(keys.has("descriptio")).toBe(false);
+  });
+
+  it("fails for a definition that does not exist", () => {
+    expect(() => knownKeys("NoSuchDefinition")).toThrow(/no definition/);
   });
 });

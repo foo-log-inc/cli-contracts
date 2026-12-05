@@ -89,3 +89,29 @@ export async function structureFailure(contract: string, value: unknown): Promis
   const lines = violations.map((v) => `  ${v.path === "" ? "(root)" : v.path}: ${v.message}`);
   return `Schema validation failed:\n${lines.join("\n")}`;
 }
+
+/** The place of the x-agent of the one command of the document `xagentViolations` builds. */
+const XAGENT_PATH = "/command_sets/x/commands/x/x-agent";
+
+/**
+ * The violations of the Schema of the x-agent (the Contract cli.xagent) by `xAgent`, with the path relative to the
+ * x-agent (empty for the x-agent itself). The Contract selects the x-agent of the commands of a document, so the value
+ * is put at that place of a document of its own.
+ */
+export async function xagentViolations(xAgent: unknown): Promise<StructureViolation[]> {
+  const document = { command_sets: { x: { commands: { x: { "x-agent": xAgent } } } } };
+  const violations = await structureViolations("cli.xagent", document);
+  return violations.map((v) => ({ ...v, path: v.path.startsWith(XAGENT_PATH) ? v.path.slice(XAGENT_PATH.length) : v.path }));
+}
+
+/**
+ * The names of the properties of the definition `name` of schemas/cli-contract.schema.json (`$defs.<name>.properties`):
+ * the keys the Schema knows for that kind of object.
+ */
+export function knownKeys(name: string): Set<string> {
+  const text = staticParts().files["schemas/cli-contract.schema.json"];
+  const schema = JSON.parse(text ?? "") as { $defs?: Record<string, { properties?: Record<string, unknown> }> };
+  const properties = schema.$defs?.[name]?.properties;
+  if (properties === undefined) throw new Error(`schemas/cli-contract.schema.json has no definition "${name}" with properties`);
+  return new Set(Object.keys(properties));
+}

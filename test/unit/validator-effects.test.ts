@@ -14,7 +14,7 @@ describe("effects validation", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.valid).toBe(true);
     expect(result.error_count).toBe(0);
   });
@@ -79,7 +79,7 @@ command_sets:
           sideEffectNote: "only when --fix"
           idempotent: true
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const deprecationWarnings = result.warnings.filter(
       (w) => w.rule === "xagent-deprecated-field",
     );
@@ -115,7 +115,7 @@ command_sets:
           recommended_before_use:
             - "Run without --fix first"
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const deprecationWarnings = result.warnings.filter(
       (w) => w.rule === "xagent-deprecated-field",
     );
@@ -143,7 +143,7 @@ command_sets:
         x-agent:
           idempotent: true
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const deprecationWarnings = result.warnings.filter(
       (w) => w.rule === "xagent-deprecated-field",
     );
@@ -170,7 +170,7 @@ command_sets:
         x-agent:
           risk_level: low
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const contradictions = result.errors.filter(
       (e) => e.rule === "xagent-effects-contradiction",
     );
@@ -198,7 +198,7 @@ command_sets:
         x-agent:
           risk_level: medium
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const contradictions = result.errors.filter(
       (e) => e.rule === "xagent-effects-contradiction",
     );

@@ -34,7 +34,7 @@ export async function runGenerate(
   for (const file of contractFiles) {
     const filePath = resolve(file);
     let doc = await parseContractFile(filePath);
-    const validation = validateContract(doc, { basePath: dirname(filePath) });
+    const validation = await validateContract(doc, { basePath: dirname(filePath) });
 
     if (!validation.valid) {
       return { validationFailed: true, result: validation };
