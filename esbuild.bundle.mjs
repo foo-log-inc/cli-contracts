@@ -5,7 +5,7 @@
  * Produces dist/cli-contracts.bundle.mjs — a self-contained CLI that only
  * requires Node.js 20+ and (optionally) the LLM SDK packages that are kept
  * external: @anthropic-ai/claude-agent-sdk, @google/adk, @openai/agents,
- * @google/genai.
+ * @google/genai, agent-contracts-runtime.
  *
  * Usage:
  *   node esbuild.bundle.mjs            # normal bundle
@@ -25,6 +25,9 @@ const externalSdks = [
   "@google/adk",
   "@openai/agents",
   "@google/genai",
+  // Loaded by `await import()` in src/auditor/auditor.ts only when an audit command runs;
+  // it brings in zod, which the bundle must not contain.
+  "agent-contracts-runtime",
 ];
 
 const resolveRuntimeDynamicImports = {

@@ -1,14 +1,8 @@
 import { resolve, dirname } from "node:path";
 import { parseContractFile } from "../parser.js";
 import { resolveRefs } from "../ref-resolver.js";
-import type { CliContractsDocument, DiffChange } from "../generated/types.js";
+import type { CliContractsDocument, DiffChange, DiffResult } from "../generated/types.js";
 
-export interface DiffResult {
-  has_breaking_changes: boolean;
-  breaking_count: number;
-  non_breaking_count: number;
-  changes: DiffChange[];
-}
 
 export interface DiffOptions {
   breakingOnly?: boolean;

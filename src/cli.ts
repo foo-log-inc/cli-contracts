@@ -21,7 +21,7 @@ import { runExplainDiff } from "./commands/explain-diff.js";
 import { runSuggest } from "./commands/suggest.js";
 import { runCheckReference } from "./commands/check-reference.js";
 import { runBundle } from "./commands/bundle.js";
-import { resolvedDsl } from "./generated/dsl/index.js";
+import { resolvedDsl } from "./generated/dsl/dsl-data.js";
 import { EXIT_RUNTIME_MISSING, EXIT_ADAPTER_ERROR } from "./auditor/auditor.js";
 import { formatOutput, type OutputFormat } from "./output.js";
 import { ContractValidationError, EXIT_CONTRACT_INVALID, isContractInputError } from "./commands/validated-contract.js";

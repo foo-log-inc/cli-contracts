@@ -130,8 +130,8 @@ export const schemas = {
     "type": "object",
     "required": [
       "valid",
-      "errorCount",
-      "warningCount",
+      "error_count",
+      "warning_count",
       "errors",
       "warnings"
     ],
@@ -139,11 +139,11 @@ export const schemas = {
       "valid": {
         "type": "boolean"
       },
-      "errorCount": {
+      "error_count": {
         "type": "integer",
         "minimum": 0
       },
-      "warningCount": {
+      "warning_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -597,18 +597,18 @@ export const schemas = {
   DiffResult: {
     "type": "object",
     "required": [
-      "hasBreakingChanges",
+      "has_breaking_changes",
       "changes"
     ],
     "properties": {
-      "hasBreakingChanges": {
+      "has_breaking_changes": {
         "type": "boolean"
       },
-      "breakingCount": {
+      "breaking_count": {
         "type": "integer",
         "minimum": 0
       },
-      "nonBreakingCount": {
+      "non_breaking_count": {
         "type": "integer",
         "minimum": 0
       },

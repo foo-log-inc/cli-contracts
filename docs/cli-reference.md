@@ -543,8 +543,8 @@ cli-contracts validate --strict
   | Property | Type | Required | Description |
   |---|---|---|---|
   | `valid` | `boolean` | Yes |  |
-  | `errorCount` | `integer (min: 0)` | Yes |  |
-  | `warningCount` | `integer (min: 0)` | Yes |  |
+  | `error_count` | `integer (min: 0)` | Yes |  |
+  | `warning_count` | `integer (min: 0)` | Yes |  |
   | `errors` | `object[]` | Yes |  |
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
@@ -564,8 +564,8 @@ cli-contracts validate --strict
     "type": "object",
     "required": [
       "valid",
-      "errorCount",
-      "warningCount",
+      "error_count",
+      "warning_count",
       "errors",
       "warnings"
     ],
@@ -573,11 +573,11 @@ cli-contracts validate --strict
       "valid": {
         "type": "boolean"
       },
-      "errorCount": {
+      "error_count": {
         "type": "integer",
         "minimum": 0
       },
-      "warningCount": {
+      "warning_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -730,8 +730,8 @@ cli-contracts validate --strict
   | Property | Type | Required | Description |
   |---|---|---|---|
   | `valid` | `boolean` | Yes |  |
-  | `errorCount` | `integer (min: 0)` | Yes |  |
-  | `warningCount` | `integer (min: 0)` | Yes |  |
+  | `error_count` | `integer (min: 0)` | Yes |  |
+  | `warning_count` | `integer (min: 0)` | Yes |  |
   | `errors` | `object[]` | Yes |  |
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
@@ -751,8 +751,8 @@ cli-contracts validate --strict
     "type": "object",
     "required": [
       "valid",
-      "errorCount",
-      "warningCount",
+      "error_count",
+      "warning_count",
       "errors",
       "warnings"
     ],
@@ -760,11 +760,11 @@ cli-contracts validate --strict
       "valid": {
         "type": "boolean"
       },
-      "errorCount": {
+      "error_count": {
         "type": "integer",
         "minimum": 0
       },
-      "warningCount": {
+      "warning_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -1181,8 +1181,8 @@ cli-contracts generate custom-go
   | Property | Type | Required | Description |
   |---|---|---|---|
   | `valid` | `boolean` | Yes |  |
-  | `errorCount` | `integer (min: 0)` | Yes |  |
-  | `warningCount` | `integer (min: 0)` | Yes |  |
+  | `error_count` | `integer (min: 0)` | Yes |  |
+  | `warning_count` | `integer (min: 0)` | Yes |  |
   | `errors` | `object[]` | Yes |  |
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
@@ -1202,8 +1202,8 @@ cli-contracts generate custom-go
     "type": "object",
     "required": [
       "valid",
-      "errorCount",
-      "warningCount",
+      "error_count",
+      "warning_count",
       "errors",
       "warnings"
     ],
@@ -1211,11 +1211,11 @@ cli-contracts generate custom-go
       "valid": {
         "type": "boolean"
       },
-      "errorCount": {
+      "error_count": {
         "type": "integer",
         "minimum": 0
       },
-      "warningCount": {
+      "warning_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -1572,8 +1572,8 @@ cli-contracts docs --dry-run
   | Property | Type | Required | Description |
   |---|---|---|---|
   | `valid` | `boolean` | Yes |  |
-  | `errorCount` | `integer (min: 0)` | Yes |  |
-  | `warningCount` | `integer (min: 0)` | Yes |  |
+  | `error_count` | `integer (min: 0)` | Yes |  |
+  | `warning_count` | `integer (min: 0)` | Yes |  |
   | `errors` | `object[]` | Yes |  |
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
@@ -1593,8 +1593,8 @@ cli-contracts docs --dry-run
     "type": "object",
     "required": [
       "valid",
-      "errorCount",
-      "warningCount",
+      "error_count",
+      "warning_count",
       "errors",
       "warnings"
     ],
@@ -1602,11 +1602,11 @@ cli-contracts docs --dry-run
       "valid": {
         "type": "boolean"
       },
-      "errorCount": {
+      "error_count": {
         "type": "integer",
         "minimum": 0
       },
-      "warningCount": {
+      "warning_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -1913,8 +1913,8 @@ cli-contracts test --case users.import.success
   | Property | Type | Required | Description |
   |---|---|---|---|
   | `valid` | `boolean` | Yes |  |
-  | `errorCount` | `integer (min: 0)` | Yes |  |
-  | `warningCount` | `integer (min: 0)` | Yes |  |
+  | `error_count` | `integer (min: 0)` | Yes |  |
+  | `warning_count` | `integer (min: 0)` | Yes |  |
   | `errors` | `object[]` | Yes |  |
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
@@ -1934,8 +1934,8 @@ cli-contracts test --case users.import.success
     "type": "object",
     "required": [
       "valid",
-      "errorCount",
-      "warningCount",
+      "error_count",
+      "warning_count",
       "errors",
       "warnings"
     ],
@@ -1943,11 +1943,11 @@ cli-contracts test --case users.import.success
       "valid": {
         "type": "boolean"
       },
-      "errorCount": {
+      "error_count": {
         "type": "integer",
         "minimum": 0
       },
-      "warningCount": {
+      "warning_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -2183,9 +2183,9 @@ cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
 
   | Property | Type | Required | Description |
   |---|---|---|---|
-  | `hasBreakingChanges` | `boolean` | Yes |  |
-  | `breakingCount` | `integer (min: 0)` | No |  |
-  | `nonBreakingCount` | `integer (min: 0)` | No |  |
+  | `has_breaking_changes` | `boolean` | Yes |  |
+  | `breaking_count` | `integer (min: 0)` | No |  |
+  | `non_breaking_count` | `integer (min: 0)` | No |  |
   | `changes` | `object[]` | Yes |  |
   | `changes[].type` | `"added" \| "removed" \| "changed"` | Yes |  |
   | `changes[].path` | `string` | Yes | JSON pointer to the changed location. |
@@ -2199,18 +2199,18 @@ cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
   {
     "type": "object",
     "required": [
-      "hasBreakingChanges",
+      "has_breaking_changes",
       "changes"
     ],
     "properties": {
-      "hasBreakingChanges": {
+      "has_breaking_changes": {
         "type": "boolean"
       },
-      "breakingCount": {
+      "breaking_count": {
         "type": "integer",
         "minimum": 0
       },
-      "nonBreakingCount": {
+      "non_breaking_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -2332,9 +2332,9 @@ cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
 
   | Property | Type | Required | Description |
   |---|---|---|---|
-  | `hasBreakingChanges` | `boolean` | Yes |  |
-  | `breakingCount` | `integer (min: 0)` | No |  |
-  | `nonBreakingCount` | `integer (min: 0)` | No |  |
+  | `has_breaking_changes` | `boolean` | Yes |  |
+  | `breaking_count` | `integer (min: 0)` | No |  |
+  | `non_breaking_count` | `integer (min: 0)` | No |  |
   | `changes` | `object[]` | Yes |  |
   | `changes[].type` | `"added" \| "removed" \| "changed"` | Yes |  |
   | `changes[].path` | `string` | Yes | JSON pointer to the changed location. |
@@ -2348,18 +2348,18 @@ cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
   {
     "type": "object",
     "required": [
-      "hasBreakingChanges",
+      "has_breaking_changes",
       "changes"
     ],
     "properties": {
-      "hasBreakingChanges": {
+      "has_breaking_changes": {
         "type": "boolean"
       },
-      "breakingCount": {
+      "breaking_count": {
         "type": "integer",
         "minimum": 0
       },
-      "nonBreakingCount": {
+      "non_breaking_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -3984,8 +3984,8 @@ cli-contracts extract --all
   | Property | Type | Required | Description |
   |---|---|---|---|
   | `valid` | `boolean` | Yes |  |
-  | `errorCount` | `integer (min: 0)` | Yes |  |
-  | `warningCount` | `integer (min: 0)` | Yes |  |
+  | `error_count` | `integer (min: 0)` | Yes |  |
+  | `warning_count` | `integer (min: 0)` | Yes |  |
   | `errors` | `object[]` | Yes |  |
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
@@ -4005,8 +4005,8 @@ cli-contracts extract --all
     "type": "object",
     "required": [
       "valid",
-      "errorCount",
-      "warningCount",
+      "error_count",
+      "warning_count",
       "errors",
       "warnings"
     ],
@@ -4014,11 +4014,11 @@ cli-contracts extract --all
       "valid": {
         "type": "boolean"
       },
-      "errorCount": {
+      "error_count": {
         "type": "integer",
         "minimum": 0
       },
-      "warningCount": {
+      "warning_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -7892,8 +7892,8 @@ Type: `object`
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `valid` | `boolean` | Yes |  |
-| `errorCount` | `integer (min: 0)` | Yes |  |
-| `warningCount` | `integer (min: 0)` | Yes |  |
+| `error_count` | `integer (min: 0)` | Yes |  |
+| `warning_count` | `integer (min: 0)` | Yes |  |
 | `errors` | `object[]` | Yes |  |
 | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
 | `errors[].message` | `string` | Yes |  |
@@ -7913,8 +7913,8 @@ Type: `object`
   "type": "object",
   "required": [
     "valid",
-    "errorCount",
-    "warningCount",
+    "error_count",
+    "warning_count",
     "errors",
     "warnings"
   ],
@@ -7922,11 +7922,11 @@ Type: `object`
     "valid": {
       "type": "boolean"
     },
-    "errorCount": {
+    "error_count": {
       "type": "integer",
       "minimum": 0
     },
-    "warningCount": {
+    "warning_count": {
       "type": "integer",
       "minimum": 0
     },
@@ -8563,9 +8563,9 @@ Type: `object`
 
 | Property | Type | Required | Description |
 |---|---|---|---|
-| `hasBreakingChanges` | `boolean` | Yes |  |
-| `breakingCount` | `integer (min: 0)` | No |  |
-| `nonBreakingCount` | `integer (min: 0)` | No |  |
+| `has_breaking_changes` | `boolean` | Yes |  |
+| `breaking_count` | `integer (min: 0)` | No |  |
+| `non_breaking_count` | `integer (min: 0)` | No |  |
 | `changes` | `object[]` | Yes |  |
 | `changes[].type` | `"added" \| "removed" \| "changed"` | Yes |  |
 | `changes[].path` | `string` | Yes | JSON pointer to the changed location. |
@@ -8579,18 +8579,18 @@ Type: `object`
 {
   "type": "object",
   "required": [
-    "hasBreakingChanges",
+    "has_breaking_changes",
     "changes"
   ],
   "properties": {
-    "hasBreakingChanges": {
+    "has_breaking_changes": {
       "type": "boolean"
     },
-    "breakingCount": {
+    "breaking_count": {
       "type": "integer",
       "minimum": 0
     },
-    "nonBreakingCount": {
+    "non_breaking_count": {
       "type": "integer",
       "minimum": 0
     },

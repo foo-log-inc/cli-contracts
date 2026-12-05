@@ -37,6 +37,7 @@ import type {
   Diagnostic,
   Effects,
   XAgent,
+  ValidateResult,
 } from "./generated/types.js";
 import { knownKeys, xagentViolations } from "./contract-source.js";
 import { validateRefs } from "./ref-resolver.js";
@@ -129,13 +130,6 @@ function levenshtein(a: string, b: string): number {
   return dp[cols - 1];
 }
 
-export interface ValidateResult {
-  valid: boolean;
-  error_count: number;
-  warning_count: number;
-  errors: Diagnostic[];
-  warnings: Diagnostic[];
-}
 
 export async function validateContract(
   doc: CliContractsDocument,

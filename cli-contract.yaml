@@ -2203,14 +2203,14 @@ components:
 
     ValidateResult:
       type: object
-      required: [valid, errorCount, warningCount, errors, warnings]
+      required: [valid, error_count, warning_count, errors, warnings]
       properties:
         valid:
           type: boolean
-        errorCount:
+        error_count:
           type: integer
           minimum: 0
-        warningCount:
+        warning_count:
           type: integer
           minimum: 0
         errors:
@@ -2376,14 +2376,14 @@ components:
 
     DiffResult:
       type: object
-      required: [hasBreakingChanges, changes]
+      required: [has_breaking_changes, changes]
       properties:
-        hasBreakingChanges:
+        has_breaking_changes:
           type: boolean
-        breakingCount:
+        breaking_count:
           type: integer
           minimum: 0
-        nonBreakingCount:
+        non_breaking_count:
           type: integer
           minimum: 0
         changes:

@@ -38,6 +38,8 @@ export type {
   NetworkEffect,
   Effects,
   DiffChange,
+  DiffResult,
+  ValidateResult,
 } from "./generated/types.js";
 
 export type { JsonSchema } from "./json-schema.js";
@@ -49,8 +51,6 @@ export type {
   NormalizedExit,
 } from "./normalizer.js";
 
-export type { ValidateResult } from "./validator.js";
-export type { DiffResult } from "./commands/diff.js";
 
 export type {
   DerivedPolicy,

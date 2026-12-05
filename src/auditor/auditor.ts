@@ -10,7 +10,7 @@
  */
 
 import type { AuditConfig, AuditOptions, AuditRunResult } from "./types.js";
-import { resolvedDsl } from "../generated/dsl/index.js";
+import { resolvedDsl } from "../generated/dsl/dsl-data.js";
 
 const EXIT_RUNTIME_MISSING = 11;
 const EXIT_ADAPTER_ERROR = 12;
