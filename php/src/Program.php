@@ -335,15 +335,29 @@ final class Program
     {
         if ($unknown !== []) {
             $flag = $unknown[0];
-            $suggestion = str_starts_with($flag, '--') ? Suggest::similar($flag, $cmd->optionSuggestions) : '';
+            $suggestion = str_starts_with($flag, '--') ? self::didYouMean($flag, $cmd->optionSuggestions) : '';
             $this->error($cmd, "error: unknown option '{$flag}'{$suggestion}", 'commander.unknownOption');
         }
     }
 
     private function unknownCommand(Command $cmd, string $name): never
     {
-        $suggestion = Suggest::similar($name, $cmd->commandSuggestions);
+        $suggestion = self::didYouMean($name, $cmd->commandSuggestions);
         $this->error($cmd, "error: unknown command '{$name}'{$suggestion}", 'commander.unknownCommand');
+    }
+
+    /**
+     * The "(Did you mean ...?)" of an unknown option or command: the
+     * CliProgram.suggestSimilar behavior (src/behaviors/cli-program.ts), generated
+     * into CliProgram.php, which `require` returns as an object.
+     *
+     * @param list<string> $candidates
+     */
+    private static function didYouMean(string $word, array $candidates): string
+    {
+        static $behaviors = null;
+        $behaviors ??= require __DIR__ . '/CliProgram.php';
+        return $behaviors::suggestSimilar($word, $candidates);
     }
 
     /**

@@ -1,13 +1,15 @@
 package cli_contracts_runtime
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
 	"regexp"
 	"strings"
-	"unicode/utf16"
 	"unicode/utf8"
+
+	"github.com/foo-log-inc/cli-contracts/go/cli_contracts_runtime/cliprogram"
 )
 
 // The parsing of an invocation, by the rules of commander 14 (lib/command.js:
@@ -404,13 +406,13 @@ func (r *run) processArguments(cmd *Command, args []string) []Arg {
 func (r *run) unknownOption(cmd *Command, flag string) {
 	suggestion := ""
 	if strings.HasPrefix(flag, "--") {
-		suggestion = suggestSimilar(flag, cmd.OptionSuggestions)
+		suggestion = didYouMean(flag, cmd.OptionSuggestions)
 	}
 	r.error(cmd, fmt.Sprintf("error: unknown option '%s'%s", flag, suggestion), "commander.unknownOption")
 }
 
 func (r *run) unknownCommand(cmd *Command, name string) {
-	suggestion := suggestSimilar(name, cmd.CommandSuggestions)
+	suggestion := didYouMean(name, cmd.CommandSuggestions)
 	r.error(cmd, fmt.Sprintf("error: unknown command '%s'%s", name, suggestion), "commander.unknownCommand")
 }
 
@@ -463,7 +465,13 @@ func (r *run) runAction(cmd *Command, args []Arg) int {
 	return 0
 }
 
-// toUTF16 is a string as JavaScript's code units.
-func toUTF16(s string) []uint16 {
-	return utf16.Encode([]rune(s))
+// didYouMean is the "(Did you mean ...?)" of an unknown option or command: the
+// CliProgram.suggestSimilar behavior (src/behaviors/cli-program.ts), generated
+// into the cliprogram package.
+func didYouMean(word string, candidates []string) string {
+	suggestion, err := cliprogram.SuggestSimilar(context.Background(), word, candidates)
+	if err != nil {
+		panic(err) // the behavior is total over strings
+	}
+	return suggestion
 }

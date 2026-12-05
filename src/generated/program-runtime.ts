@@ -1,5 +1,5 @@
 // Standalone program runtime. Copied by cli-contracts generate.
-// This file is self-contained — no imports.
+// This file imports the generated behaviors (./bc/cli-program.js) and nothing else.
 //
 // The runtime of a generated TypeScript program: the types of the command tree
 // the generator writes as a literal into program.ts, and the parsing of an
@@ -10,6 +10,8 @@
 // generated program uses. The runtimes of the other languages parse by the same
 // rules (python/cli_contracts_runtime/program.py); test/conformance compares
 // them.
+
+import { bind } from "./bc/cli-program.js";
 
 export interface TreeOption {
   flags: string;
@@ -422,55 +424,12 @@ class Invocation {
 
 // ─── suggestions (lib/suggestSimilar.js) ─────────────────────────────
 
-const MAX_DISTANCE = 3;
-
-function editDistance(a: string, b: string): number {
-  if (Math.abs(a.length - b.length) > MAX_DISTANCE) return Math.max(a.length, b.length);
-  const d: number[][] = [];
-  for (let i = 0; i <= a.length; i++) d[i] = [i];
-  for (let j = 0; j <= b.length; j++) d[0]![j] = j;
-  for (let j = 1; j <= b.length; j++) {
-    for (let i = 1; i <= a.length; i++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      d[i]![j] = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + cost);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        d[i]![j] = Math.min(d[i]![j]!, d[i - 2]![j - 2]! + 1);
-      }
-    }
-  }
-  return d[a.length]![b.length]!;
-}
+// The "(Did you mean ...?)" is the CliProgram.suggestSimilar behavior
+// (src/behaviors/cli-program.ts), generated for TypeScript into ./bc/.
+const behaviors = bind({});
 
 function suggestSimilar(word: string, candidates: string[]): string {
-  if (candidates.length === 0) return "";
-  let unique = Array.from(new Set(candidates));
-  const searchingOptions = word.startsWith("--");
-  if (searchingOptions) {
-    word = word.slice(2);
-    unique = unique.map((candidate) => candidate.slice(2));
-  }
-  let similar: string[] = [];
-  let bestDistance = MAX_DISTANCE;
-  const minSimilarity = 0.4;
-  for (const candidate of unique) {
-    if (candidate.length <= 1) continue;
-    const distance = editDistance(word, candidate);
-    const length = Math.max(word.length, candidate.length);
-    const similarity = (length - distance) / length;
-    if (similarity > minSimilarity) {
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        similar = [candidate];
-      } else if (distance === bestDistance) {
-        similar.push(candidate);
-      }
-    }
-  }
-  similar.sort((a, b) => a.localeCompare(b));
-  if (searchingOptions) similar = similar.map((candidate) => `--${candidate}`);
-  if (similar.length > 1) return `\n(Did you mean one of ${similar.join(", ")}?)`;
-  if (similar.length === 1) return `\n(Did you mean ${similar[0]}?)`;
-  return "";
+  return behaviors["suggestSimilar"]!({ word, candidates }) as string;
 }
 
 /** Creates the program for a command tree. `version` is what `--version` writes. */

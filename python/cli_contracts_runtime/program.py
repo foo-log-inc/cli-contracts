@@ -18,6 +18,7 @@ import sys
 from dataclasses import dataclass, field
 from typing import IO, Any, Callable, Dict, List, Optional, Tuple
 
+from .cli_program import suggest_similar
 from .jsonvalue import stringify
 from .policy import introspect
 
@@ -442,95 +443,6 @@ class _Run:
         if show_prompt and outcome.prompt is not None:
             self.stdout.write(outcome.prompt + "\n")
         return outcome.exit_code
-
-
-# ─── suggestions (lib/suggestSimilar.js) ─────────────────────────────
-
-_MAX_DISTANCE = 3
-
-
-def _units(s: str) -> List[int]:
-    """A string as JavaScript's UTF-16 code units."""
-    data = s.encode("utf-16-le", "surrogatepass")
-    return [data[i] | (data[i + 1] << 8) for i in range(0, len(data), 2)]
-
-
-def _edit_distance(a: List[int], b: List[int]) -> int:
-    if abs(len(a) - len(b)) > _MAX_DISTANCE:
-        return max(len(a), len(b))
-    d = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
-    for i in range(len(a) + 1):
-        d[i][0] = i
-    for j in range(len(b) + 1):
-        d[0][j] = j
-    for j in range(1, len(b) + 1):
-        for i in range(1, len(a) + 1):
-            cost = 0 if a[i - 1] == b[j - 1] else 1
-            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
-            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
-                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
-    return d[len(a)][len(b)]
-
-
-def _collation_key(c: str) -> Tuple[int, bool]:
-    """The order of a character in the root collation ``String.prototype.localeCompare``
-    uses, for the characters of option and command names: punctuation (``_``
-    before ``-``), then digits, then letters alphabetically without regard to
-    case; any other character by its code point after them."""
-    o = ord(c)
-    if c == "_":
-        return 1, False
-    if c == "-":
-        return 2, False
-    if "0" <= c <= "9":
-        return 200 + o - ord("0"), False
-    if "a" <= c <= "z":
-        return 300 + o - ord("a"), False
-    if "A" <= c <= "Z":
-        return 300 + o - ord("A"), True
-    if o < 0x80:
-        return 3 + o, False
-    return 1000 + o, False
-
-
-def _locale_key(s: str) -> Tuple[List[int], List[bool]]:
-    keys = [_collation_key(c) for c in s]
-    return [k[0] for k in keys], [k[1] for k in keys]
-
-
-def suggest_similar(word: str, candidates: List[str]) -> str:
-    if not candidates:
-        return ""
-    unique = list(dict.fromkeys(candidates))
-    searching_options = word.startswith("--")
-    if searching_options:
-        word = word[2:]
-        unique = [c[2:] for c in unique]
-    w = _units(word)
-    similar: List[str] = []
-    best_distance = _MAX_DISTANCE
-    min_similarity = 0.4
-    for candidate in unique:
-        c = _units(candidate)
-        if len(c) <= 1:
-            continue
-        distance = _edit_distance(w, c)
-        length = max(len(w), len(c))
-        similarity = (length - distance) / length
-        if similarity > min_similarity:
-            if distance < best_distance:
-                best_distance = distance
-                similar = [candidate]
-            elif distance == best_distance:
-                similar.append(candidate)
-    similar.sort(key=_locale_key)
-    if searching_options:
-        similar = ["--" + c for c in similar]
-    if len(similar) > 1:
-        return "\n(Did you mean one of " + ", ".join(similar) + "?)"
-    if len(similar) == 1:
-        return "\n(Did you mean " + similar[0] + "?)"
-    return ""
 
 
 def outcome(result: Any) -> Outcome:

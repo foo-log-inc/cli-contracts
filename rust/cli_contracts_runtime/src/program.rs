@@ -8,10 +8,10 @@
 use std::collections::{HashMap, HashSet};
 use std::io::Write;
 
+use crate::cli_program;
 use crate::extract::ExtractSpec;
 use crate::json::{stringify, Object, Value};
 use crate::policy::introspect;
-use crate::suggest::suggest_similar;
 use crate::tree::{Action, Arg, Command, Invocation, OptionKind, Outcome};
 
 /// An invocation the program rejects: an unknown option or command, an option
@@ -503,7 +503,7 @@ impl<'a> Run<'a> {
 
     fn unknown_option<T>(&mut self, path: &[usize], flag: &str) -> Flow<T> {
         let suggestion = if flag.starts_with("--") {
-            suggest_similar(flag, &self.node(path).option_suggestions)
+            did_you_mean(flag, &self.node(path).option_suggestions)
         } else {
             String::new()
         };
@@ -515,7 +515,7 @@ impl<'a> Run<'a> {
     }
 
     fn unknown_command<T>(&mut self, path: &[usize], name: &str) -> Flow<T> {
-        let suggestion = suggest_similar(name, &self.node(path).command_suggestions);
+        let suggestion = did_you_mean(name, &self.node(path).command_suggestions);
         self.error(
             path,
             format!("error: unknown command '{name}'{suggestion}"),
@@ -577,4 +577,15 @@ impl<'a> Run<'a> {
             }
         }
     }
+}
+
+/// The "(Did you mean ...?)" of an unknown option or command: the
+/// `CliProgram.suggestSimilar` behavior (src/behaviors/cli-program.ts),
+/// generated into cli_program.rs.
+fn did_you_mean(word: &str, candidates: &[&str]) -> String {
+    cli_program::suggestSimilar(
+        word.to_string(),
+        candidates.iter().map(|c| c.to_string()).collect(),
+    )
+    .expect("the behavior is total over strings")
 }

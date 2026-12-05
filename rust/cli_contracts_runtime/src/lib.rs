@@ -4,12 +4,12 @@
 //! tree by commander's rules, so the program behaves as the TypeScript program
 //! generated from the same contract.
 
+mod cli_program;
 pub mod client;
 pub mod extract;
 pub mod json;
 pub mod policy;
 pub mod program;
-mod suggest;
 pub mod tree;
 
 pub use client::{arg_string, exec, format_number, ExecResult};

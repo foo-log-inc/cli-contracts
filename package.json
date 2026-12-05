@@ -29,6 +29,7 @@
     "dist/**/*.d.ts",
     "dist/**/*.d.ts.map",
     "schemas",
+    "src/bc",
     "src/policy-runtime.ts",
     "src/program-runtime.ts",
     "cli-contract.yaml",
@@ -37,7 +38,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node scripts/build-bc-runtime.mjs --dist",
     "clean": "rm -rf dist",
     "generate": "node dist/cli.js generate",
     "generate:check": "node dist/cli.js generate --dry-run",
@@ -53,7 +54,11 @@
     "audit:signatures": "npx --yes npm@11.19.1 audit signatures",
     "sync:versions": "node scripts/sync-versions.mjs",
     "sync:versions:check": "node scripts/sync-versions.mjs --check",
-    "conformance": "tsx test/conformance/run.ts check"
+    "conformance": "tsx test/conformance/run.ts check",
+    "bc:generate": "node scripts/bc.mjs generate",
+    "bc:check": "node scripts/bc.mjs check",
+    "bc:runtime": "node scripts/build-bc-runtime.mjs",
+    "bc:runtime:check": "node scripts/build-bc-runtime.mjs --check"
   },
   "keywords": [
     "cli",
@@ -89,6 +94,7 @@
     "agent-contracts": "^0.35.13",
     "agent-contracts-runtime": "^0.36.17",
     "ajv": "^8.17.1",
+    "behavior-contracts": "0.13.4",
     "esbuild": "^0.28.2",
     "handlebars": "^4.7.10",
     "tsx": "^4.23.15",

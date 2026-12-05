@@ -8,6 +8,7 @@ import { parseContractFile, parseContractString } from "../../src/parser.js";
 import { normalizeContract } from "../../src/normalizer.js";
 import { generateTypeScript } from "../../src/generators/typescript.js";
 import { build } from "esbuild";
+import { writeGenerated } from "../helpers/write-generated.js";
 import {
   LARGE_CONTRACT_COMMAND_SET,
   largeContractYaml,
@@ -108,9 +109,7 @@ describe("generated code standalone compilation", () => {
     for (const filename of ["index.ts", "policy.ts", "policy-runtime.ts"]) {
       expect(output, `${filename} must be generated`).toHaveProperty(filename);
     }
-    for (const [filename, content] of Object.entries(output)) {
-      await writeFile(join(srcDir, filename), content, "utf-8");
-    }
+    writeGenerated(srcDir, output);
 
     const tsconfig = {
       compilerOptions: {
@@ -183,9 +182,7 @@ describe("generated code standalone compilation", () => {
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
-    for (const [filename, content] of Object.entries(output)) {
-      await writeFile(join(srcDir, filename), content, "utf-8");
-    }
+    writeGenerated(srcDir, output);
     await writeFile(
       join(srcDir, "main.ts"),
       'import { createProgram } from "./program.js";\ncreateProgram({} as never, "1.0.0").parse();\n',
@@ -258,9 +255,7 @@ components:
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
-    for (const [filename, content] of Object.entries(output)) {
-      await writeFile(join(srcDir, filename), content, "utf-8");
-    }
+    writeGenerated(srcDir, output);
     // The handler implements the contract's exit 2 for invalid arguments.
     await writeFile(
       join(srcDir, "main.ts"),
@@ -331,9 +326,7 @@ command_sets:
     const output = generateTypeScript(normalizeContract(await parseContractFile(contractPath)), { contractYaml });
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
-    for (const [filename, content] of Object.entries(output)) {
-      await writeFile(join(srcDir, filename), content, "utf-8");
-    }
+    writeGenerated(srcDir, output);
     const bin = async (name: string, programOptions: string) => {
       await writeFile(
         join(srcDir, `${name}.ts`),
@@ -390,9 +383,7 @@ command_sets:
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
-    for (const [filename, content] of Object.entries(output)) {
-      await writeFile(join(srcDir, filename), content, "utf-8");
-    }
+    writeGenerated(srcDir, output);
     await writeFile(
       join(srcDir, "main.ts"),
       'import { createProgram } from "./program.js";\ncreateProgram({} as never, "1.0.0").parse();\n',
@@ -448,9 +439,7 @@ command_sets:
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
-    for (const [filename, content] of Object.entries(output)) {
-      await writeFile(join(srcDir, filename), content, "utf-8");
-    }
+    writeGenerated(srcDir, output);
     await writeFile(
       join(srcDir, "main.ts"),
       'import { createProgram } from "./program.js";\ncreateProgram({ async deploy() {} }, "1.0.0").parse();\n',

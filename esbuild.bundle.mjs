@@ -13,7 +13,8 @@
  */
 
 import { build } from "esbuild";
-import { readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { sep } from "node:path";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const minify = process.argv.includes("--minify");
@@ -36,8 +37,8 @@ const resolveRuntimeDynamicImports = {
  *
  * - src/index.ts: replaces createRequire + package.json read with a constant.
  * - src/cli.ts: strips the source shebang (banner provides it).
- * - src/generators/typescript.ts: inlines the policy-runtime.ts and
- *   program-runtime.ts content so the generate command works without the
+ * - src/generators/typescript.ts: inlines the policy-runtime.ts,
+ *   program-runtime.ts and src/bc/ content so the generate command works without the
  *   source tree on disk.
  */
 const inlineBuildTimeConstants = {
@@ -60,18 +61,25 @@ const inlineBuildTimeConstants = {
       return { contents, loader: "ts" };
     });
 
-    const runtimeSources = {
-      "policy-runtime.ts": readFileSync("src/policy-runtime.ts", "utf8"),
-      "program-runtime.ts": readFileSync("src/program-runtime.ts", "utf8"),
-    };
+    // The files runtimeSources() reads (src/generators/typescript.ts): the runtimes and src/bc/.
+    const runtimeSources = Object.fromEntries(
+      ["policy-runtime.ts", "program-runtime.ts"]
+        .concat(
+          readdirSync("src/bc", { recursive: true, encoding: "utf-8" })
+            .filter((path) => statSync(`src/bc/${path}`).isFile())
+            .map((path) => `bc/${path.split(sep).join("/")}`),
+        )
+        .map((path) => [path, readFileSync(`src/${path}`, "utf8")]),
+    );
     build.onLoad({ filter: /generators[\\/]typescript\.ts$/ }, async (args) => {
       let contents = readFileSync(args.path, "utf8");
 
       const replaced = contents.replace(
-        /const __filename = fileURLToPath\(import\.meta\.url\);\nconst __dirname = dirname\(__filename\);\n\n\/\*\* A runtime source under src\/, copied next to the generated program\. \*\/\nfunction loadRuntime\(file: "policy-runtime\.ts" \| "program-runtime\.ts"\): string \{\n\s*const pkgRoot = resolve\(__dirname, "\.\.", "\.\."\);\n\s*return readFileSync\(resolve\(pkgRoot, "src", file\), "utf-8"\);\n\}/,
-        `function loadRuntime(file: string): string {\n  return (${JSON.stringify(runtimeSources)} as Record<string, string>)[file]!;\n}`,
+        /\/\/ <runtime-sources>[^\n]*\n[\s\S]*?\/\/ <\/runtime-sources>/,
+        // A function, so that a `$` in the files is not read as a replacement pattern.
+        () => `function runtimeSources(): Record<string, string> {\n  return ${JSON.stringify(runtimeSources)};\n}`,
       );
-      if (replaced === contents) throw new Error("esbuild.bundle.mjs: loadRuntime in typescript.ts was not found");
+      if (replaced === contents) throw new Error("esbuild.bundle.mjs: runtime-sources in typescript.ts was not found");
       contents = replaced;
 
       return { contents, loader: "ts" };

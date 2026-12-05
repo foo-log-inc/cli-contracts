@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 import type {
@@ -55,9 +55,13 @@ export function generateTypeScript(
     "schemas.ts": emitValidators ? generateSchemas(ctx) : "// validators generation disabled\nexport {};\n",
   };
 
+  const runtime = runtimeSources();
+
   if (emitProgram) {
     output["program.ts"] = generateProgram(ctx, buildRuntimeSpec(ctx, contractYaml));
-    output["program-runtime.ts"] = loadRuntime("program-runtime.ts");
+    for (const [path, text] of Object.entries(runtime)) {
+      if (path === "program-runtime.ts" || path.startsWith("bc/")) output[path] = text;
+    }
   }
 
   if (hasExtract && contractYaml) {
@@ -66,7 +70,7 @@ export function generateTypeScript(
 
   if (hasEffects) {
     output["policy.ts"] = generatePolicyModule(ctx);
-    output["policy-runtime.ts"] = loadRuntime("policy-runtime.ts");
+    output["policy-runtime.ts"] = runtime["policy-runtime.ts"]!;
   }
 
   return output;
@@ -646,14 +650,24 @@ function buildHandlerSignature(cmd: NormalizedCommand): string {
 }
 
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+// <runtime-sources> (esbuild.bundle.mjs replaces what is between these markers with the files themselves)
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
-/** A runtime source under src/, copied next to the generated program. */
-function loadRuntime(file: "policy-runtime.ts" | "program-runtime.ts"): string {
-  const pkgRoot = resolve(__dirname, "..", "..");
-  return readFileSync(resolve(pkgRoot, "src", file), "utf-8");
+/**
+ * The files under src/ copied next to the generated program, by path: the
+ * runtimes, and the behaviors they call with the runtime those import (src/bc/).
+ */
+function runtimeSources(): Record<string, string> {
+  const src = resolve(__dirname, "..", "..", "src");
+  const bcDir = resolve(src, "bc");
+  const bc = readdirSync(bcDir, { recursive: true, encoding: "utf-8" })
+    .filter((path) => statSync(resolve(bcDir, path)).isFile())
+    .map((path) => `bc/${path.split(sep).join("/")}`);
+  return Object.fromEntries(
+    ["policy-runtime.ts", "program-runtime.ts", ...bc].map((path) => [path, readFileSync(resolve(src, path), "utf-8")]),
+  );
 }
+// </runtime-sources>
 
 function generatePolicyModule(ctx: NormalizedContext): string {
   const lines: string[] = [];

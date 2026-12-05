@@ -1,9 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
 import { join, resolve } from "node:path";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { writeGenerated } from "../../helpers/write-generated.js";
 import { parseContractFile, parseContractString } from "../../../src/parser.js";
 import { normalizeContract } from "../../../src/normalizer.js";
 import { generateTypeScript } from "../../../src/generators/typescript.js";
@@ -62,9 +63,7 @@ interface LoadedProgram {
 async function loadProgram(contract: string): Promise<LoadedProgram> {
   const output = generateTypeScript(normalizeContract(parseContractString(contract)), { contractYaml: contract });
   const dir = await mkdtemp(join(tmpdir(), "cli-contracts-program-"));
-  for (const [file, content] of Object.entries(output)) {
-    await writeFile(join(dir, file), content, "utf-8");
-  }
+  writeGenerated(dir, output);
   const bundle = join(dir, "program.mjs");
   // No nodePaths: the generated program imports nothing outside its own files.
   await build({

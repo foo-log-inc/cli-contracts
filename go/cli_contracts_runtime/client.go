@@ -81,14 +81,16 @@ func FormatNumber(f float64) string {
 		out = "0." + strings.Repeat("0", -n) + digits
 	default:
 		expSign := "+"
-		if n-1 < 0 {
+		exp := n - 1
+		if exp < 0 {
 			expSign = "-"
+			exp = -exp
 		}
 		m := digits[:1]
 		if k > 1 {
 			m += "." + digits[1:]
 		}
-		out = m + "e" + expSign + strconv.Itoa(abs(n-1))
+		out = m + "e" + expSign + strconv.Itoa(exp)
 	}
 	return sign + out
 }

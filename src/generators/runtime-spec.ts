@@ -74,6 +74,27 @@ export interface RuntimeSpec {
   contract?: { yaml: string; json: string };
 }
 
+// The order commander lists the candidates of "(Did you mean ...?)": it sorts
+// the candidates that remain with `String.prototype.localeCompare`, whose order
+// `Intl.Collator` gives. The candidates of a command are fixed by the contract,
+// so they are sorted here, once; the CliProgram.suggestSimilar behavior keeps
+// the order of what it is given and only narrows it down.
+const collator = new Intl.Collator();
+
+/** An option's candidate is compared without its `--`, as commander compares it once the word's `--` is removed. */
+function optionCandidateKey(flag: string): string {
+  return flag.startsWith("--") ? flag.slice(2) : flag;
+}
+
+function sortSuggestions(node: TreeNode): TreeNode {
+  return {
+    ...node,
+    optionSuggestions: [...node.optionSuggestions].sort((a, b) => collator.compare(optionCandidateKey(a), optionCandidateKey(b))),
+    commandSuggestions: [...node.commandSuggestions].sort(collator.compare),
+    commands: node.commands.map(sortSuggestions),
+  };
+}
+
 /** The contract's commands, one per id (a later command of the same id replaces an earlier one, as in TypeScript). */
 export function uniqueCommands(spec: RuntimeSpec): SpecCommand[] {
   return [...new Map(spec.commands.map((cmd) => [cmd.id, cmd])).values()];
@@ -203,7 +224,7 @@ export function buildRuntimeSpec(ctx: NormalizedContext, contractYaml?: string):
   const commands = ctx.command_sets.flatMap((cs) => cs.commands.map(specCommand));
   return {
     executable: model.executable,
-    tree: buildCommandTree(model),
+    tree: sortSuggestions(buildCommandTree(model)),
     commands,
     ...(model.hasEffects ? { policyDefinitions: buildPolicyDefinitions(ctx) } : {}),
     ...(model.hasExtract && contractYaml !== undefined ? { extract: buildExtract(ctx, contractYaml) } : {}),
