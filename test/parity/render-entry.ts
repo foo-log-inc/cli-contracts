@@ -6,7 +6,7 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { normalizeContract } from "../../src/normalizer.js";
-import { generateMarkdown } from "../../src/generators/markdown.js";
+import { generateMarkdown } from "../../src/contract-source.js";
 import { runGenerators } from "../../src/generators/index.js";
 import { parseContractFile } from "../../src/parser.js";
 import { resolveRefs } from "../../src/ref-resolver.js";
@@ -36,7 +36,7 @@ export interface TemplatesObserved {
 }
 
 /** 文書（解決済み）と option から、markdown を描画する。 */
-export function renderMarkdown(doc: unknown, options: MarkdownOptions | null): string {
+export function renderMarkdown(doc: unknown, options: MarkdownOptions | null): Promise<string> {
   return generateMarkdown(normalizeContract(doc as never), options ?? undefined);
 }
 

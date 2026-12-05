@@ -4,7 +4,7 @@ import { parseContractFile } from "../parser.js";
 import { validateContract } from "../validator.js";
 import { resolveRefs } from "../ref-resolver.js";
 import { normalizeContract } from "../normalizer.js";
-import { generateMarkdown } from "../generators/markdown.js";
+import { generateMarkdown } from "../contract-source.js";
 import type { GenerateResult } from "../generated/types.js";
 import type { ValidateResult } from "../generated/types.js";
 
@@ -31,7 +31,7 @@ export async function runDocs(
 
     doc = resolveRefs(doc, { basePath: dirname(filePath) });
     const ctx = normalizeContract(doc);
-    const md = generateMarkdown(ctx);
+    const md = await generateMarkdown(ctx);
 
     await mkdir(dirname(outputPath), { recursive: true });
     await writeFile(outputPath, md, "utf-8");

@@ -1,0 +1,21 @@
+### {{schemaName}}
+
+{{#with schema}}
+{{#if description}}
+{{description}}
+
+{{/if}}
+{{#if type}}
+Type: `{{type}}`
+
+{{/if}}
+{{#if enum}}
+Values: {{#each enum as |value|}}`{{#if (eq (typeOf value) "null")}}null{{else}}{{value}}{{/if}}`{{#unless @last}}, {{/unless}}{{/each}}
+
+{{/if}}
+{{#if (or properties (and (eq type "array") items))}}
+{{> schema-table}}
+{{> schema-details}}
+{{/if}}
+{{/with}}
+

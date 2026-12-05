@@ -7,8 +7,8 @@ import { runAudit } from "../auditor/auditor.js";
 import { InvalidArgsError } from "./invalid-args.js";
 import type { AuditConfig, AuditOptions } from "../auditor/types.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const moduleFile = fileURLToPath(import.meta.url);
+const moduleDir = dirname(moduleFile);
 
 export interface BundleOptions {
   projectDir?: string;
@@ -65,7 +65,7 @@ export async function runBundle(
     tryReadFile(projectDir, "tsup.config.ts", files);
   }
 
-  const pkgRoot = resolve(__dirname, "..", "..");
+  const pkgRoot = resolve(moduleDir, "..", "..");
   let referenceTemplate: string;
   try {
     referenceTemplate = readFileSync(resolve(pkgRoot, "esbuild.bundle.mjs"), "utf-8");

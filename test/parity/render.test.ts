@@ -49,9 +49,9 @@ describe("描画の基準の構成", () => {
 
 describe("markdown の描画のバイト一致", () => {
   for (const item of markdownItems) {
-    it(`${item.id}`, () => {
+    it(`${item.id}`, async () => {
       const expected = readFileSync(join(BASE, `${item.id}.md`));
-      const r = compareBytes(renderMarkdown(item.doc, item.options), expected);
+      const r = compareBytes(await renderMarkdown(item.doc, item.options), expected);
       expect(r, `最初に異なるバイト位置: ${r.firstDiff}`).toEqual({ equal: true });
     });
   }
@@ -81,10 +81,10 @@ describe("利用者のテンプレートの描画のバイト一致とパスの�
 });
 
 describe("負の対照（期待値を 1 バイト変えた比較が失敗する）", () => {
-  it("markdown: 全ての項目で、末尾の 1 バイトを変えた期待値は一致しない", () => {
+  it("markdown: 全ての項目で、末尾の 1 バイトを変えた期待値は一致しない", async () => {
     for (const item of markdownItems) {
       const expected = Buffer.from(readFileSync(join(BASE, `${item.id}.md`)));
-      const actual = renderMarkdown(item.doc, item.options);
+      const actual = await renderMarkdown(item.doc, item.options);
       expect(compareBytes(actual, expected).equal, item.id).toBe(true);
       const mutated = Buffer.from(expected);
       mutated[mutated.length - 1] = mutated[mutated.length - 1]! ^ 0x01;
@@ -92,10 +92,10 @@ describe("負の対照（期待値を 1 バイト変えた比較が失敗する�
     }
   });
 
-  it("markdown: 先頭の 1 バイトと、1 バイトの追加・削除も一致しない", () => {
+  it("markdown: 先頭の 1 バイトと、1 バイトの追加・削除も一致しない", async () => {
     const item = markdownItems[0]!;
     const expected = Buffer.from(readFileSync(join(BASE, `${item.id}.md`)));
-    const actual = renderMarkdown(item.doc, item.options);
+    const actual = await renderMarkdown(item.doc, item.options);
     const head = Buffer.from(expected);
     head[0] = head[0]! ^ 0x01;
     expect(compareBytes(actual, head)).toEqual({ equal: false, firstDiff: 0 });

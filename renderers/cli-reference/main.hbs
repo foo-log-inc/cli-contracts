@@ -1,0 +1,35 @@
+{{#chomp}}
+# {{info.title}}
+
+{{#if info.description}}
+{{info.description}}
+
+{{/if}}
+**Version:** {{info.version}}
+
+{{#if options.includeToc}}
+## Table of Contents
+
+{{#each command_sets}}
+- [{{executable}}](#{{anchor executable}})
+{{#each commands}}
+  - [{{id}}](#{{anchor full_id}})
+{{/each}}
+{{/each}}
+
+{{/if}}
+---
+
+{{#each command_sets}}
+{{> command-set}}
+{{/each}}
+{{#if (and options.includeSchemas components.schemas)}}
+---
+
+## Schemas
+
+{{#each components.schemas}}
+{{> schema schema=this schemaName=@key}}
+{{/each}}
+{{/if}}
+{{/chomp}}

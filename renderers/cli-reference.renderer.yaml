@@ -1,0 +1,35 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: cli-reference
+description: The reference of a cli-contract.yaml document in markdown (the markdown generator and the docs command).
+input:
+  allOf:
+    - $ref: cli.reference-view
+    - type: object
+      properties:
+        options:
+          $ref: cli.markdown-options
+      required: [options]
+renderer:
+  engine: handlebars
+  template:
+    $ref: cli-reference/main.hbs
+  partials:
+    command-set:
+      $ref: cli-reference/command-set.hbs
+    command:
+      $ref: cli-reference/command.hbs
+    options-table:
+      $ref: cli-reference/options-table.hbs
+    output-contract:
+      $ref: cli-reference/output-contract.hbs
+    schema:
+      $ref: cli-reference/schema.hbs
+    schema-table:
+      $ref: cli-reference/schema-table.hbs
+    schema-details:
+      $ref: cli-reference/schema-details.hbs
+    yaml-like:
+      $ref: cli-reference/yaml-like.hbs
+output:
+  mediaType: text/markdown

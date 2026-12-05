@@ -1,0 +1,5 @@
+| Option | Aliases | Required | Default | Description |
+|---|---|---|---|---|
+{{#each options}}
+| {{#each spellings}}`{{this}}`{{#unless @last}}, {{/unless}}{{/each}} | {{#each aliases}}-{{this}}{{#unless @last}}, {{/unless}}{{/each}} | {{#if required}}Yes{{else}}No{{/if}} | {{#if (ne (typeOf schema.default) "undefined")}}`{{jsonInline schema.default}}`{{/if}} | {{description}} |
+{{/each}}

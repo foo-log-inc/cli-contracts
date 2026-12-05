@@ -74,12 +74,14 @@ const inlineBuildTimeConstants = {
         )
         .map((path) => [path, readFileSync(`src/${path}`, "utf8")]),
     );
-    // The files contractSources() reads (src/contract-source.ts): the Contracts, the bindings and the Schemas.
+    // The files contractSources() reads (src/contract-source.ts): the Contracts, the bindings, the Schemas and the Renderer Contracts with their templates.
     const contractSources = Object.fromEntries(
-      ["contracts", "schemas"].flatMap((dir) =>
-        readdirSync(dir)
+      ["contracts", "schemas", "renderers"].flatMap((dir) =>
+        readdirSync(dir, { recursive: true, encoding: "utf-8" })
+          .map((path) => path.split(sep).join("/"))
+          .filter((path) => statSync(`${dir}/${path}`).isFile())
           .sort()
-          .map((name) => [`${dir}/${name}`, readFileSync(`${dir}/${name}`, "utf8")]),
+          .map((path) => [`${dir}/${path}`, readFileSync(`${dir}/${path}`, "utf8")]),
       ),
     );
     build.onLoad({ filter: /src[\\/]contract-source\.ts$/ }, async (args) => {

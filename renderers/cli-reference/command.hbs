@@ -1,0 +1,129 @@
+### {{id}}
+
+{{summary}}
+
+{{#if description}}
+{{description}}
+
+{{/if}}
+{{#if deprecated}}
+> **Deprecated**{{#if deprecated.message}}: {{deprecated.message}}{{/if}}
+{{#if deprecated.alternative}}
+> Use `{{deprecated.alternative}}` instead.
+{{/if}}
+
+{{/if}}
+**Usage:**
+
+{{#if usage}}
+{{#each usage}}
+```
+{{this}}
+```
+{{/each}}
+{{else}}
+```
+{{invocation}}{{#each arguments}} {{#if required}}<{{name}}>{{else}}[{{name}}]{{/if}}{{/each}}{{#each options}} {{#if required}}{{join spellings " | "}}{{else}}[{{join spellings " | "}}]{{/if}}{{/each}}
+```
+{{/if}}
+
+{{#if arguments}}
+#### Arguments
+
+| Name | Required | Description |
+|---|---|---|
+{{#each arguments}}
+| `{{name}}`{{#if variadic}} *(variadic)*{{/if}} | {{#if required}}Yes{{else}}No{{/if}} | {{description}} |
+{{/each}}
+
+{{/if}}
+{{#if options}}
+#### Options
+
+{{> options-table}}
+
+{{/if}}
+{{#if (or (size constraints.mutuallyExclusive) (size constraints.requiredOneOf) (size constraints.requiredTogether))}}
+#### Constraints
+
+| Rule | Members |
+|---|---|
+{{#each constraints.mutuallyExclusive}}
+| Mutually exclusive | {{#each this}}`{{this}}`{{#unless @last}}, {{/unless}}{{/each}} |
+{{/each}}
+{{#if (size constraints.requiredOneOf)}}
+| Required one of | {{#each constraints.requiredOneOf}}`{{this}}`{{#unless @last}}, {{/unless}}{{/each}} |
+{{/if}}
+{{#each constraints.requiredTogether}}
+| Required together | {{#each this}}`{{this}}`{{#unless @last}}, {{/unless}}{{/each}} |
+{{/each}}
+
+{{/if}}
+{{#if streams}}
+#### Streams
+
+{{#each streams}}
+{{#if this}}
+**{{@key}}:**
+
+- Format: `{{format}}`
+{{#if encoding}}
+- Encoding: `{{encoding}}`
+{{/if}}
+{{#if (ne (typeOf required) "undefined")}}
+- Required: {{#if required}}Yes{{else}}No{{/if}}
+{{/if}}
+{{#if framing}}
+- Framing: `{{framing.type}}`
+{{#if framing.delimiter}}
+- Delimiter: `{{framing.delimiter}}`
+{{/if}}
+{{/if}}
+{{#if flush}}
+- Flush: `{{flush.policy}}`
+{{/if}}
+
+{{/if}}
+{{/each}}
+{{/if}}
+{{#if (size signals)}}
+#### Signals
+
+| Signal | Description |
+|---|---|
+{{#each signals}}
+| `{{@key}}` | {{description}} |
+{{/each}}
+
+{{/if}}
+{{#if exits}}
+#### Exit Codes
+
+{{#each exits}}
+**Exit {{exit_code}}:** {{description}}
+
+{{#if stdout}}
+{{> output-contract stdout label="stdout"}}
+{{/if}}
+{{#if stderr}}
+{{> output-contract stderr label="stderr"}}
+{{/if}}
+{{#if files}}
+- **Generated files:**
+{{#each files}}
+  - `{{path}}`{{#if media_type}} ({{media_type}}){{/if}}{{#if (eq required false)}} *(optional)*{{/if}}
+{{/each}}
+
+{{/if}}
+{{/each}}
+{{/if}}
+{{#if (and @root.options.includeExtensions (size extensions))}}
+#### Extensions
+
+```yaml
+{{> yaml-like value=extensions pad=""}}
+```
+
+{{/if}}
+---
+

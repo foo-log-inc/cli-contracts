@@ -30,6 +30,7 @@
     "dist/**/*.d.ts.map",
     "schemas",
     "contracts",
+    "renderers",
     "src/bc",
     "src/policy-leaf.ts",
     "src/program-runtime.ts",

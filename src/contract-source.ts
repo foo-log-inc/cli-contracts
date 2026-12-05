@@ -1,15 +1,19 @@
 /**
  * The one module that calls ssot-contracts. It checks a value against a Contract of contracts/ (the structure of a
- * document, of a configuration, of an x-agent) and reports the violations of the Schema.
+ * document, of a configuration, of an x-agent) and reports the violations of the Schema. It also renders the markdown
+ * reference with the Renderer Contract of renderers/.
  *
- * The Contracts, the Schemas they refer to and the bindings are the files of contracts/ and schemas/. They are given to
- * ssot-contracts as a memory source, so the check needs neither the working directory nor a configuration file.
+ * The Contracts, the Schemas they refer to, the bindings, the Renderer Contracts and their templates are the files of
+ * contracts/, schemas/ and renderers/. They are given to ssot-contracts as a memory source, so neither the check nor the
+ * rendering needs the working directory or a configuration file.
  */
-import { readdirSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { memorySource, parseYaml, ResolveError, validate } from "ssot-contracts";
+import { generate, memorySource, parseYaml, ResolveError, validate } from "ssot-contracts";
 import type { Config } from "ssot-contracts";
+import type { MarkdownGeneratorOptions, NormalizedContext } from "./generated/contract-types.js";
+import { cliHelpers } from "./render-helpers.js";
 
 /** The path of the checked value in the memory source. */
 const INSTANCE_FILE = "instance.json";
@@ -23,14 +27,16 @@ export interface StructureViolation {
 // <contract-sources> (esbuild.bundle.mjs replaces what is between these markers with the files themselves)
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-/** The files of contracts/ and schemas/ by path relative to the package root. */
+/** The files of contracts/, schemas/ and renderers/ (below the subdirectories too) by path relative to the package root. */
 function contractSources(): Record<string, string> {
   const root = resolve(__dirname, "..");
   return Object.fromEntries(
-    (["contracts", "schemas"] as const).flatMap((dir) =>
-      readdirSync(resolve(root, dir))
+    (["contracts", "schemas", "renderers"] as const).flatMap((dir) =>
+      readdirSync(resolve(root, dir), { recursive: true, encoding: "utf-8" })
+        .map((path) => path.split(sep).join("/"))
+        .filter((path) => statSync(resolve(root, dir, path)).isFile())
         .sort()
-        .map((name) => [`${dir}/${name}`, readFileSync(resolve(root, dir, name), "utf-8")] as const),
+        .map((path) => [`${dir}/${path}`, readFileSync(resolve(root, dir, path), "utf-8")] as const),
     ),
   );
 }
@@ -114,4 +120,44 @@ export function knownKeys(name: string): Set<string> {
   const properties = schema.$defs?.[name]?.properties;
   if (properties === undefined) throw new Error(`schemas/cli-contract.schema.json has no definition "${name}" with properties`);
   return new Set(Object.keys(properties));
+}
+
+const REFERENCE_VIEW = "cli.reference-view";
+const REFERENCE_RENDERER = "renderers/cli-reference.renderer.yaml";
+/** The path the generated markdown is written to in the memory source. */
+const REFERENCE_OUTPUT = "cli-reference.md";
+
+/**
+ * The markdown reference of a normalized contract: the Renderer Contract renderers/cli-reference.renderer.yaml run by
+ * `generate` of ssot-contracts. The normalized contract is the Instance of the Contract cli.reference-view, and the options
+ * are the `values` of the binding that the template reads as `options`.
+ */
+export async function generateMarkdown(ctx: NormalizedContext, options: MarkdownGeneratorOptions = {}): Promise<string> {
+  const { files, bindings: all } = staticParts();
+  const { includeExamples = true, includeSchemas = true, includeExtensions = true, includeToc = true } = options;
+  const view = all.filter((b) => b.contract.startsWith(`${REFERENCE_VIEW}@`));
+  if (view.length === 0) throw new Error(`contracts/bindings.yaml has no binding of the Contract "${REFERENCE_VIEW}"`);
+
+  const source = memorySource({
+    config: {
+      contracts: ["contracts"],
+      instances: view.map((b) => ({ ...b, files: [INSTANCE_FILE] })),
+      generate: [
+        {
+          renderer: REFERENCE_RENDERER,
+          // Only `forEach` gives the input an object (the view with the `values` added) and a value for the output path; `info` is the one element it selects.
+          input: {
+            contract: view[0]?.contract as string,
+            forEach: { select: "/info", as: "selectedInfo" },
+            values: { options: { includeExamples, includeSchemas, includeExtensions, includeToc }, file: REFERENCE_OUTPUT },
+          },
+          output: "{file}",
+        },
+      ],
+    },
+    // The normalized contract keeps a key whose value is absent in the document as `undefined`, which is not a JSON value.
+    files: { ...files, [INSTANCE_FILE]: JSON.parse(JSON.stringify(ctx)) },
+  });
+  await generate(source, {}, { helpers: cliHelpers });
+  return source.files()[REFERENCE_OUTPUT] as string;
 }

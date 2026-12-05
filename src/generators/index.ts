@@ -1,8 +1,8 @@
 import { mkdir, writeFile, rm } from "node:fs/promises";
-import { resolve, dirname } from "node:path";
+import { resolve, dirname, basename } from "node:path";
 import type { GeneratorOutput, GenerateResult } from "../generated/types.js";
 import type { GeneratorConfig, NormalizedContext } from "../generated/contract-types.js";
-import { generateMarkdown } from "./markdown.js";
+import { generateMarkdown } from "../contract-source.js";
 import { generateTypeScript } from "./typescript.js";
 import { generateGo } from "./go.js";
 import { generateRust } from "./rust.js";
@@ -77,7 +77,13 @@ async function runSingleGenerator(
   const options = config.options ?? {};
 
   if (templates === "builtin:markdown") {
-    return runMarkdownGenerator(ctx, outputPath, options, dryRun);
+    const md = await generateMarkdown(ctx, {
+      includeExamples: (options.includeExamples as boolean) ?? true,
+      includeSchemas: (options.includeSchemas as boolean) ?? true,
+      includeExtensions: (options.includeExtensions as boolean) ?? true,
+      includeToc: true,
+    });
+    return writeFiles(dirname(outputPath), { [basename(outputPath)]: md }, dryRun);
   }
 
   if (templates === "builtin:typescript") {
@@ -124,27 +130,6 @@ async function writeFiles(outputPath: string, output: Record<string, string>, dr
     }
   }
   return files;
-}
-
-async function runMarkdownGenerator(
-  ctx: NormalizedContext,
-  outputPath: string,
-  options: Record<string, unknown>,
-  dryRun: boolean,
-): Promise<string[]> {
-  const md = generateMarkdown(ctx, {
-    includeExamples: (options.includeExamples as boolean) ?? true,
-    includeSchemas: (options.includeSchemas as boolean) ?? true,
-    includeExtensions: (options.includeExtensions as boolean) ?? true,
-    includeToc: true,
-  });
-
-  if (!dryRun) {
-    await mkdir(dirname(outputPath), { recursive: true });
-    await writeFile(outputPath, md, "utf-8");
-  }
-
-  return [outputPath];
 }
 
 async function runTypeScriptGenerator(

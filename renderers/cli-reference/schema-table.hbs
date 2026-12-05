@@ -1,0 +1,7 @@
+{{#with (schemaRows this)}}
+| Property | Type | Required | Description |
+|---|---|---|---|
+{{#each this}}
+| `{{path}}` | `{{type}}` | {{#if required}}Yes{{else}}No{{/if}} | {{description}} |
+{{/each}}
+{{/with}}
