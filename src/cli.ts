@@ -24,7 +24,8 @@ import { runBundle } from "./commands/bundle.js";
 import { resolvedDsl } from "./generated/dsl/index.js";
 import { EXIT_RUNTIME_MISSING, EXIT_ADAPTER_ERROR } from "./auditor/auditor.js";
 import { formatOutput, type OutputFormat } from "./output.js";
-import { ContractValidationError, EXIT_CONTRACT_INVALID } from "./commands/validated-contract.js";
+import { ContractValidationError, EXIT_CONTRACT_INVALID, isContractInputError } from "./commands/validated-contract.js";
+import { InvalidArgsError } from "./commands/invalid-args.js";
 
 // What a command ends with, and where it is written, is decided by the
 // CliProgram.resolveExit behavior (src/behaviors/cli-program.ts), from the exits
@@ -85,20 +86,19 @@ function fail(commandId: string, parentOpts: Record<string, unknown>, exitCode: 
   finish(commandId, parentOpts, { exitCode, error: { code, message, ...(details ? { details } : {}) } });
 }
 
-/** A command that failed unexpectedly. */
-function unexpected(commandId: string, parentOpts: Record<string, unknown>, err: unknown): void {
-  fail(commandId, parentOpts, 1, "UNEXPECTED", (err as Error).message);
-}
-
-/** A command that runs an LLM adapter failed: the input contract is invalid, the adapter is missing, the adapter failed, or the failure is unexpected. */
-function adapterFailure(commandId: string, parentOpts: Record<string, unknown>, err: unknown): void {
-  if (err instanceof ContractValidationError) {
-    return fail(commandId, parentOpts, EXIT_CONTRACT_INVALID, "CONTRACT_INVALID", err.message, err.validation as unknown as object);
+/**
+ * A command failed: the arguments or input are invalid, the input contract is invalid (when the contract declares exit 3 for the command), the adapter runtime is missing, the adapter failed, or the failure is unexpected.
+ */
+function failed(commandId: string, parentOpts: Record<string, unknown>, err: unknown): void {
+  if (err instanceof InvalidArgsError) return fail(commandId, parentOpts, err.exitCode, err.code, err.message);
+  if (isContractInputError(err) && DECLARED_EXITS[commandId]?.some((e) => e.code === EXIT_CONTRACT_INVALID)) {
+    const validation = err instanceof ContractValidationError ? (err.validation as unknown as object) : undefined;
+    return fail(commandId, parentOpts, EXIT_CONTRACT_INVALID, "CONTRACT_INVALID", (err as Error).message, validation);
   }
   const exitCode = (err as { exitCode?: number }).exitCode;
   if (exitCode === EXIT_RUNTIME_MISSING) return fail(commandId, parentOpts, 11, "RUNTIME_MISSING", (err as Error).message);
   if (exitCode === EXIT_ADAPTER_ERROR) return fail(commandId, parentOpts, 12, "ADAPTER_ERROR", (err as Error).message);
-  unexpected(commandId, parentOpts, err);
+  fail(commandId, parentOpts, 1, "UNEXPECTED", (err as Error).message);
 }
 
 /** The report of a command that runs an LLM adapter, in the format asked for with --report-format. */
@@ -121,7 +121,7 @@ const handlers: CommandHandlers = {
         fail("init", parentOpts, 4, "FILE_EXISTS", err.message);
         return;
       }
-      unexpected("init", parentOpts, err);
+      failed("init", parentOpts, err);
     }
   },
 
@@ -140,7 +140,7 @@ const handlers: CommandHandlers = {
       });
       finish("version-sync", parentOpts, { exitCode: result.checked && !result.inSync ? 9 : 0 }, (fmt) => formatOutput(result, fmt));
     } catch (err) {
-      unexpected("version-sync", parentOpts, err);
+      failed("version-sync", parentOpts, err);
     }
   },
 
@@ -159,7 +159,7 @@ const handlers: CommandHandlers = {
       });
       finish("validate", parentOpts, { exitCode: result.valid ? 0 : 9 }, (fmt) => formatOutput(result, fmt));
     } catch (err) {
-      unexpected("validate", parentOpts, err);
+      failed("validate", parentOpts, err);
     }
   },
 
@@ -181,7 +181,7 @@ const handlers: CommandHandlers = {
       });
       finish("resolve", parentOpts, { exitCode: 0 }, () => result.output);
     } catch (err) {
-      unexpected("resolve", parentOpts, err);
+      failed("resolve", parentOpts, err);
     }
   },
 
@@ -210,7 +210,7 @@ const handlers: CommandHandlers = {
       const hasFailed = result.generators.some((g) => g.status === "failed");
       finish("generate", parentOpts, { exitCode: hasFailed ? 5 : 0 }, (fmt) => formatOutput(result, fmt));
     } catch (err) {
-      unexpected("generate", parentOpts, err);
+      failed("generate", parentOpts, err);
     }
   },
 
@@ -232,7 +232,7 @@ const handlers: CommandHandlers = {
 
       finish("docs", parentOpts, { exitCode: 0 }, (fmt) => formatOutput(result, fmt));
     } catch (err) {
-      unexpected("docs", parentOpts, err);
+      failed("docs", parentOpts, err);
     }
   },
 
@@ -255,7 +255,7 @@ const handlers: CommandHandlers = {
 
       finish("test", parentOpts, { exitCode: result.failed > 0 ? 6 : 0 }, (fmt) => formatOutput(result, fmt));
     } catch (err) {
-      unexpected("test", parentOpts, err);
+      failed("test", parentOpts, err);
     }
   },
 
@@ -270,7 +270,7 @@ const handlers: CommandHandlers = {
       });
       finish("diff", parentOpts, { exitCode: result.has_breaking_changes ? 7 : 0 }, (fmt) => formatOutput(result, fmt));
     } catch (err) {
-      unexpected("diff", parentOpts, err);
+      failed("diff", parentOpts, err);
     }
   },
 
@@ -291,7 +291,7 @@ const handlers: CommandHandlers = {
       const { result, exitCode } = ret;
       finish("propose-agent-policy", parentOpts, { exitCode }, () => report(result, options.reportFormat));
     } catch (err) {
-      adapterFailure("propose-agent-policy", parentOpts, err);
+      failed("propose-agent-policy", parentOpts, err);
     }
   },
 
@@ -312,7 +312,7 @@ const handlers: CommandHandlers = {
       const { result, exitCode } = ret;
       finish("audit", parentOpts, { exitCode }, () => report(result, options.reportFormat));
     } catch (err) {
-      adapterFailure("audit", parentOpts, err);
+      failed("audit", parentOpts, err);
     }
   },
 
@@ -333,7 +333,7 @@ const handlers: CommandHandlers = {
       const { result, exitCode } = ret;
       finish("propose-tests", parentOpts, { exitCode }, () => report(result, options.reportFormat));
     } catch (err) {
-      adapterFailure("propose-tests", parentOpts, err);
+      failed("propose-tests", parentOpts, err);
     }
   },
 
@@ -345,7 +345,7 @@ const handlers: CommandHandlers = {
       const { result, exitCode } = ret;
       finish("explain-diff", parentOpts, { exitCode }, () => report(result, options.reportFormat));
     } catch (err) {
-      adapterFailure("explain-diff", parentOpts, err);
+      failed("explain-diff", parentOpts, err);
     }
   },
 
@@ -369,7 +369,7 @@ const handlers: CommandHandlers = {
       const { result, exitCode } = ret;
       finish("check-reference", parentOpts, { exitCode }, () => report(result, options.reportFormat));
     } catch (err) {
-      adapterFailure("check-reference", parentOpts, err);
+      failed("check-reference", parentOpts, err);
     }
   },
 
@@ -384,7 +384,7 @@ const handlers: CommandHandlers = {
         yaml ? yaml.stringify(result) + "\n" : report(result, options.reportFormat),
       );
     } catch (err) {
-      adapterFailure("suggest", parentOpts, err);
+      failed("suggest", parentOpts, err);
     }
   },
 
@@ -396,19 +396,18 @@ const handlers: CommandHandlers = {
       const { result, exitCode } = ret;
       finish("bundle", parentOpts, { exitCode }, () => report(result, options.reportFormat));
     } catch (err) {
-      adapterFailure("bundle", parentOpts, err);
+      failed("bundle", parentOpts, err);
     }
   },
 
   async agents(_options, parentOpts) {
-    const YAML = await import("yaml");
     try {
+      const YAML = await import("yaml");
       finish("agents", parentOpts, { exitCode: 0 }, (format) =>
         format === "json" ? JSON.stringify(resolvedDsl, null, 2) + "\n" : YAML.stringify(resolvedDsl, { lineWidth: 120 }) + "\n",
       );
     } catch (err) {
-      process.stderr.write(`Failed to output DSL: ${(err as Error).message}\n`);
-      process.exitCode = 1;
+      failed("agents", parentOpts, err);
     }
   },
 
@@ -434,7 +433,7 @@ const handlers: CommandHandlers = {
       });
       finish("extract", parentOpts, { exitCode: 0 }, () => result.output);
     } catch (err) {
-      unexpected("extract", parentOpts, err);
+      failed("extract", parentOpts, err);
     }
   },
 };

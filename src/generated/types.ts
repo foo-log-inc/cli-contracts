@@ -329,7 +329,7 @@ export type AgentsExitCode = 0 | 1 | 2;
 
 export type AgentsExitResult =
   { exitCode: 0; stdout: unknown }
-  | { exitCode: 1; stderr: unknown }
+  | { exitCode: 1; stderr: { code: string; message: string; details?: Record<string, unknown> } }
   | { exitCode: 2; stderr: { code: string; message: string; details?: Record<string, unknown> } };
 
 export interface Error {

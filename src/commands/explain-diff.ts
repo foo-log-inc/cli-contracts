@@ -5,6 +5,7 @@ import { resolveRefs } from "../ref-resolver.js";
 import { runDiff } from "./diff.js";
 import { buildDiffExplainContext } from "../auditor/context-builder.js";
 import { runAudit } from "../auditor/auditor.js";
+import { InvalidArgsError } from "./invalid-args.js";
 import type { AuditConfig, AuditOptions } from "../auditor/types.js";
 
 export interface ExplainDiffOptions {
@@ -26,10 +27,7 @@ export async function runExplainDiff(
   options: ExplainDiffOptions,
 ): Promise<string | { result: unknown; exitCode: number }> {
   if (!oldPath || !newPath) {
-    return {
-      result: { code: "INVALID_ARGS", message: "Both old and new contract files are required" },
-      exitCode: 2,
-    };
+    throw new InvalidArgsError("INVALID_ARGS", "Both old and new contract files are required");
   }
 
   const absOld = resolve(oldPath);

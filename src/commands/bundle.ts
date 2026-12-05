@@ -4,6 +4,7 @@ import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { buildBundleContext } from "../auditor/context-builder.js";
 import { runAudit } from "../auditor/auditor.js";
+import { InvalidArgsError } from "./invalid-args.js";
 import type { AuditConfig, AuditOptions } from "../auditor/types.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -30,13 +31,7 @@ export async function runBundle(
   try {
     pkgContent = readFileSync(pkgPath, "utf-8");
   } catch {
-    return {
-      result: {
-        code: "INVALID_PROJECT",
-        message: `No package.json found in ${projectDir}`,
-      },
-      exitCode: 2,
-    };
+    throw new InvalidArgsError("INVALID_PROJECT", `No package.json found in ${projectDir}`);
   }
 
   const files: Array<{ path: string; content: string }> = [];

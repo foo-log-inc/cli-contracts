@@ -284,6 +284,99 @@ command_sets:
     );
   });
 
+  // ── a failure of the input contract, of an argument or of the agents command ─
+  describe("failures the contract declares an exit for", () => {
+    let tmpDir: string;
+
+    beforeEach(async () => {
+      tmpDir = await mkdtemp(join(tmpdir(), "cli-contracts-failure-"));
+    });
+
+    afterEach(async () => {
+      await rm(tmpDir, { recursive: true, force: true });
+    });
+
+    /** The arguments of each command that reads a contract, for the contract at `contract`. */
+    async function contractCommands(contract: string): Promise<Record<string, string[]>> {
+      const config = join(tmpDir, "cli-contracts.config.yaml");
+      await writeFile(
+        config,
+        [
+          "version: 0.1.0",
+          "input:",
+          "  files:",
+          `    - ${contract}`,
+          "generators:",
+          "  markdown:",
+          "    enabled: true",
+          `    output: ${join(tmpDir, "reference.md")}`,
+          "    templates: builtin:markdown",
+          "",
+        ].join("\n"),
+        "utf-8",
+      );
+      return {
+        audit: ["audit", "-f", contract],
+        "check-reference": ["check-reference", "-f", contract],
+        "propose-tests": ["propose-tests", "-f", contract],
+        "propose-agent-policy": ["propose-agent-policy", "-f", contract],
+        "explain-diff": ["explain-diff", contract, contract],
+        generate: ["generate", "-c", config],
+        docs: ["docs", "-f", contract, "-o", join(tmpDir, "docs.md")],
+        extract: ["extract", "--all", "-f", contract],
+        test: ["test", "-c", config],
+      };
+    }
+
+    async function expectContractInvalid(contract: string): Promise<void> {
+      const commands = await contractCommands(contract);
+      const results = await Promise.all(Object.values(commands).map((args) => runCli(args)));
+      Object.keys(commands).forEach((command, i) => {
+        const result = results[i]!;
+        expect([command, result.exitCode, result.stdout]).toEqual([command, 3, ""]);
+        const error = JSON.parse(result.stderr);
+        expect([command, error.code]).toEqual([command, "CONTRACT_INVALID"]);
+        expect(typeof error.message).toBe("string");
+      });
+    }
+
+    it("a contract file that does not exist ends the nine commands that read one with exit 3 and an Error JSON on stderr", async () => {
+      await expectContractInvalid(join(tmpDir, "missing.yaml"));
+    }, 60000);
+
+    it("a contract file that is not YAML ends the nine commands that read one with exit 3 and an Error JSON on stderr", async () => {
+      const broken = join(tmpDir, "broken.yaml");
+      await writeFile(broken, "command_sets: [unclosed\n  - : :\n", "utf-8");
+      await expectContractInvalid(broken);
+    }, 60000);
+
+    it("extract of a contract whose $ref cannot be resolved ends with exit 3 and an Error JSON on stderr", async () => {
+      const result = await runCli(["extract", "--all", "-f", resolve(FIXTURES, "invalid-contract.yaml")]);
+
+      expect([result.exitCode, result.stdout]).toEqual([3, ""]);
+      expect(JSON.parse(result.stderr).code).toBe("CONTRACT_INVALID");
+    }, 30000);
+
+    it("suggest without a source ends with exit 2 and an Error JSON on stderr, whatever --report-format is", async () => {
+      const results = await Promise.all(
+        ["json", "yaml", "text"].map((reportFormat) => runCli(["suggest", "--report-format", reportFormat])),
+      );
+
+      for (const result of results) {
+        expect([result.exitCode, result.stdout]).toEqual([2, ""]);
+        expect(JSON.parse(result.stderr).code).toBe("INVALID_ARGS");
+      }
+    }, 30000);
+
+    it("bundle of a directory without package.json ends with exit 2 and an Error JSON on stderr", async () => {
+      const result = await runCli(["bundle", "-d", tmpDir, "--report-format", "yaml"]);
+
+      expect([result.exitCode, result.stdout]).toEqual([2, ""]);
+      expect(JSON.parse(result.stderr).code).toBe("INVALID_PROJECT");
+    }, 30000);
+  });
+
+
   // ── arguments commander rejects ────────────────────────
   describe("arguments commander rejects", () => {
     it("end with the command's declared exit 2 and an Error JSON, or commander's own exit where none is declared", async () => {

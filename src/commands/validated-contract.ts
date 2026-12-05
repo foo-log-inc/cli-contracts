@@ -1,7 +1,8 @@
 import { dirname } from "node:path";
-import { parseContractFile } from "../parser.js";
+import { parseContractFile, ParseError } from "../parser.js";
+import { ResolveError, MergeError } from "../resolver/index.js";
 import { validateContract } from "../validator.js";
-import { resolveRefs } from "../ref-resolver.js";
+import { resolveRefs, RefResolutionError } from "../ref-resolver.js";
 import type { ValidateResult } from "../types.js";
 
 /** Exit code the contract declares for "Contract validation/parse failed." (LLM commands). */
@@ -26,4 +27,15 @@ export async function loadValidatedContract(filePath: string) {
   const validation = validateContract(doc, { basePath: dirname(filePath) });
   if (!validation.valid) throw new ContractValidationError(filePath, validation);
   return resolveRefs(doc, { basePath: dirname(filePath) });
+}
+
+/** Whether an error is a failure of the input contract: it could not be read, parsed, merged, validated or have its references resolved. */
+export function isContractInputError(err: unknown): boolean {
+  return (
+    err instanceof ContractValidationError ||
+    err instanceof ParseError ||
+    err instanceof ResolveError ||
+    err instanceof MergeError ||
+    err instanceof RefResolutionError
+  );
 }

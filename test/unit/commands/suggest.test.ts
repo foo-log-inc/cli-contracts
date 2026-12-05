@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
 import { runSuggest } from "../../../src/commands/suggest.js";
+import { InvalidArgsError } from "../../../src/commands/invalid-args.js";
 
 const FIXTURES = resolve(import.meta.dirname, "../../fixtures");
 
@@ -27,14 +28,12 @@ describe("suggest command", () => {
     expect(result as string).toContain("Source: README");
   });
 
-  it("returns exit code 2 when no source is provided", async () => {
-    const result = await runSuggest({
-      showPrompt: true,
-    });
+  it("throws InvalidArgsError (exit 2) when no source is provided", async () => {
+    const error = await runSuggest({ showPrompt: true }).catch((e: unknown) => e);
 
-    expect(typeof result).not.toBe("string");
-    const { exitCode } = result as { result: unknown; exitCode: number };
-    expect(exitCode).toBe(2);
+    expect(error).toBeInstanceOf(InvalidArgsError);
+    expect((error as InvalidArgsError).exitCode).toBe(2);
+    expect((error as InvalidArgsError).code).toBe("INVALID_ARGS");
   });
 
   it("accepts --from-source option", async () => {

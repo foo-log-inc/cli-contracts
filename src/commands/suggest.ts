@@ -3,6 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import * as yaml from "yaml";
 import { buildSuggestContext } from "../auditor/context-builder.js";
 import { runAudit } from "../auditor/auditor.js";
+import { InvalidArgsError } from "./invalid-args.js";
 import type { AuditConfig, AuditOptions } from "../auditor/types.js";
 
 export interface SuggestOptions {
@@ -22,13 +23,7 @@ export async function runSuggest(
   options: SuggestOptions,
 ): Promise<string | { result: unknown; exitCode: number }> {
   if (!options.fromReadme && !options.fromHelp && !options.fromSource) {
-    return {
-      result: {
-        code: "INVALID_ARGS",
-        message: "At least one source is required: --from-readme, --from-help, or --from-source",
-      },
-      exitCode: 2,
-    };
+    throw new InvalidArgsError("INVALID_ARGS", "At least one source is required: --from-readme, --from-help, or --from-source");
   }
 
   const sources: { readme?: string; help?: string; source?: string } = {};
