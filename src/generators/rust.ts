@@ -1,4 +1,4 @@
-import type { NormalizedContext } from "../normalizer.js";
+import type { NormalizedContext } from "../generated/types.js";
 import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";
 import { buildTypeModel, type Decl, type Field, type TypeExpr, type TypeModel } from "./type-model.js";

@@ -647,9 +647,12 @@ command_sets:
     const ctx = normalizeContract(doc);
     const cmd = ctx.command_sets[0].commands[0];
     expect(cmd.arguments[0]).toEqual({ name: "target" });
-    expect(cmd.options[0]).toEqual({ name: "force" });
-    expect(cmd.all_options).toEqual([{ name: "verbose" }, { name: "force" }]);
-    expect(ctx.command_sets[0].global_options[0]).toEqual({ name: "verbose" });
+    expect(cmd.options[0]).toEqual({ name: "force", spellings: ["--force"] });
+    expect(cmd.all_options).toEqual([
+      { name: "verbose", spellings: ["--verbose"] },
+      { name: "force", spellings: ["--force"] },
+    ]);
+    expect(ctx.command_sets[0].global_options[0]).toEqual({ name: "verbose", spellings: ["--verbose"] });
   });
 
   // ── Constraints reference-integrity (#81) ───────────────────

@@ -7,3 +7,4 @@ instances:
     select: /command_sets/*/commands/*/x-agent
     id: "{1}.{2}"
     scope: document
+  - contract: cli.reference-view@1.0.0

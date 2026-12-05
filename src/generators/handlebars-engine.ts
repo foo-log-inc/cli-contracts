@@ -2,7 +2,7 @@ import Handlebars from "handlebars";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parse as parseYaml } from "yaml";
-import type { NormalizedContext } from "../normalizer.js";
+import type { NormalizedContext } from "../generated/types.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";
 
 export interface GeneratorManifest {

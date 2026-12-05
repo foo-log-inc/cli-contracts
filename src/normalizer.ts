@@ -1,73 +1,18 @@
 import type {
   Argument,
   CliContractsDocument,
-  Command,
-  Components,
-  Constraints,
-  DeprecationInfo,
-  Effects,
-  EnvVar,
-  Example,
-  GeneratedFile,
-  Group,
-  Info,
+  NormalizedCommand,
+  NormalizedCommandSet,
+  NormalizedContext,
+  NormalizedExit,
+  NormalizedOption,
   Option,
-  OutputContract,
-  Signal,
-  Streams,
 } from "./generated/types.js";
 import { knownKeys } from "./contract-source.js";
+import { optionSpellings } from "./option-flags.js";
 
-// ─── Normalized Context (for generators) ────────────────────────
-
-export interface NormalizedContext {
-  spec_version: string;
-  info: Info;
-  command_sets: NormalizedCommandSet[];
-  components: Components;
-}
-
-export interface NormalizedCommandSet {
-  id: string;
-  executable: string;
-  summary?: string;
-  description?: string;
-  global_options: Option[];
-  env: Record<string, EnvVar>;
-  commands: NormalizedCommand[];
-  /** Parent command-group metadata, keyed by dotted-path prefix (e.g. "components", "a.b"). */
-  groups: Record<string, Group>;
-  extensions: Record<string, unknown>;
-}
-
-export interface NormalizedCommand {
-  id: string;
-  full_id: string;
-  path: string[];
-  invocation: string;
-  summary: string;
-  description?: string;
-  usage?: string[];
-  arguments: Argument[];
-  options: Option[];
-  all_options: Option[];
-  effects?: Effects;
-  constraints?: Constraints;
-  streams?: Streams;
-  signals?: Record<string, Signal>;
-  exits: NormalizedExit[];
-  examples?: Example[];
-  deprecated?: DeprecationInfo;
-  extensions: Record<string, unknown>;
-}
-
-export interface NormalizedExit {
-  exit_code: number;
-  description: string;
-  stdout?: OutputContract;
-  stderr?: OutputContract;
-  files?: GeneratedFile[];
-}
+// The types of the normalized context (the input of the generators and of the renderers) are generated from
+// schemas/cli-reference-view.schema.json (the Contract cli.reference-view).
 
 // Argument/Option schemas accept unknown keys so the validator can warn on
 // unknown-key typos (#83). To keep normalized output — and therefore all
@@ -85,8 +30,9 @@ function stripArgument(arg: Argument): Argument {
   return pickKnown(arg, KNOWN_ARGUMENT_KEYS);
 }
 
-function stripOption(opt: Option): Option {
-  return pickKnown(opt, KNOWN_OPTION_KEYS);
+/** The known keys of the option, and the spellings it is given on the command line. */
+function stripOption(opt: Option): NormalizedOption {
+  return { ...pickKnown(opt, KNOWN_OPTION_KEYS), spellings: optionSpellings(opt) };
 }
 
 /**
@@ -101,7 +47,7 @@ export function normalizeContract(
 
   for (const [setId, cs] of Object.entries(doc.command_sets)) {
     const executable = cs.executable ?? setId;
-    const global_options: Option[] = (cs.global_options ?? []).map(stripOption);
+    const global_options: NormalizedOption[] = (cs.global_options ?? []).map(stripOption);
 
     const commands: NormalizedCommand[] = [];
     for (const [cmdId, cmd] of Object.entries(cs.commands)) {

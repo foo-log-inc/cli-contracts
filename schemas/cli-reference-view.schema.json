@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CLI Contracts Reference View",
+  "description": "The input of the renderers and of the generators: a cli-contract.yaml document with its maps turned into arrays and its derived fields computed (src/normalizer.ts). Also the options of the markdown generator.",
+  "$ref": "#/$defs/NormalizedContext",
+  "$defs": {
+    "NormalizedContext": {
+      "type": "object",
+      "properties": {
+        "spec_version": {
+          "type": "string"
+        },
+        "info": {
+          "$ref": "./cli-contract.schema.json#/$defs/Info"
+        },
+        "command_sets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NormalizedCommandSet"
+          }
+        },
+        "components": {
+          "$ref": "./cli-contract.schema.json#/$defs/Components"
+        }
+      },
+      "required": [
+        "spec_version",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    },
+    "NormalizedCommandSet": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "executable": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "global_options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NormalizedOption"
+          }
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "./cli-contract.schema.json#/$defs/EnvVar"
+          }
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NormalizedCommand"
+          }
+        },
+        "groups": {
+          "description": "Parent command-group metadata, keyed by dotted-path prefix (e.g. \"components\", \"a.b\").",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "./cli-contract.schema.json#/$defs/Group"
+          }
+        },
+        "extensions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "executable",
+        "global_options",
+        "env",
+        "commands",
+        "groups",
+        "extensions"
+      ]
+    },
+    "NormalizedCommand": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "full_id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "invocation": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "usage": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "arguments": {
+          "type": "array",
+          "items": {
+            "$ref": "./cli-contract.schema.json#/$defs/Argument"
+          }
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NormalizedOption"
+          }
+        },
+        "all_options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NormalizedOption"
+          }
+        },
+        "effects": {
+          "$ref": "./cli-contract.schema.json#/$defs/Effects"
+        },
+        "constraints": {
+          "$ref": "./cli-contract.schema.json#/$defs/Constraints"
+        },
+        "streams": {
+          "$ref": "./cli-contract.schema.json#/$defs/Streams"
+        },
+        "signals": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "./cli-contract.schema.json#/$defs/Signal"
+          }
+        },
+        "exits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NormalizedExit"
+          }
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "$ref": "./cli-contract.schema.json#/$defs/Example"
+          }
+        },
+        "deprecated": {
+          "$ref": "./cli-contract.schema.json#/$defs/DeprecationInfo"
+        },
+        "extensions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "full_id",
+        "path",
+        "invocation",
+        "summary",
+        "arguments",
+        "options",
+        "all_options",
+        "exits",
+        "extensions"
+      ]
+    },
+    "NormalizedExit": {
+      "type": "object",
+      "properties": {
+        "exit_code": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "description": {
+          "type": "string"
+        },
+        "stdout": {
+          "$ref": "./cli-contract.schema.json#/$defs/OutputContract"
+        },
+        "stderr": {
+          "$ref": "./cli-contract.schema.json#/$defs/OutputContract"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "./cli-contract.schema.json#/$defs/GeneratedFile"
+          }
+        }
+      },
+      "required": [
+        "exit_code",
+        "description"
+      ]
+    },
+    "NormalizedOption": {
+      "description": "An option of the document, with the spellings it is given on the command line (`--<name>`, and `--no-<name>` for a boolean whose default is true).",
+      "allOf": [
+        {
+          "$ref": "./cli-contract.schema.json#/$defs/Option"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "spellings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "spellings"
+          ]
+        }
+      ]
+    },
+    "MarkdownGeneratorOptions": {
+      "description": "The options of the markdown generator (the `options` of a generator whose templates is builtin:markdown).",
+      "type": "object",
+      "properties": {
+        "includeExamples": {
+          "type": "boolean"
+        },
+        "includeSchemas": {
+          "type": "boolean"
+        },
+        "includeExtensions": {
+          "type": "boolean"
+        },
+        "includeToc": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

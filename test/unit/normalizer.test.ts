@@ -145,6 +145,39 @@ command_sets:
     expect(cmd.all_options.some((o) => o.name === "verbose")).toBe(true);
   });
 
+  it("gives every option its spellings: --<name>, and --no-<name> for a boolean whose default is true", async () => {
+    const doc = await parseContractString(`
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 1.0.0
+command_sets:
+  tool:
+    global_options:
+      - name: verbose
+    commands:
+      run:
+        summary: Run.
+        options:
+          - name: color
+            schema:
+              type: boolean
+              default: true
+          - name: quiet
+            schema:
+              type: boolean
+              default: false
+        exits:
+          '0':
+            description: OK.
+`);
+    const set = normalizeContract(doc).command_sets[0];
+    const cmd = set.commands[0];
+    expect(set.global_options[0].spellings).toEqual(["--verbose"]);
+    expect(cmd.options.map((o) => o.spellings)).toEqual([["--color", "--no-color"], ["--quiet"]]);
+    expect(cmd.all_options.map((o) => o.spellings)).toEqual([["--verbose"], ["--color", "--no-color"], ["--quiet"]]);
+  });
+
   it("extracts x- extension properties", async () => {
     const doc = await parseContractString(`
 cli_contracts: 0.1.0

@@ -40,17 +40,13 @@ export type {
   DiffChange,
   DiffResult,
   ValidateResult,
-} from "./generated/types.js";
-
-export type { JsonSchema } from "./json-schema.js";
-
-export type {
   NormalizedContext,
   NormalizedCommandSet,
   NormalizedCommand,
   NormalizedExit,
-} from "./normalizer.js";
+} from "./generated/types.js";
 
+export type { JsonSchema } from "./json-schema.js";
 
 export type {
   DerivedPolicy,

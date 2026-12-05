@@ -1,5 +1,4 @@
-import type { Group, Option } from "../generated/types.js";
-import type { NormalizedCommand, NormalizedContext } from "../normalizer.js";
+import type { Group, NormalizedCommand, NormalizedContext, Option } from "../generated/types.js";
 import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { policyDef } from "../policy-definition.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";

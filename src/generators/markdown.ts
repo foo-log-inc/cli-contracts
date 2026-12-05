@@ -1,11 +1,10 @@
 import type {
+  MarkdownGeneratorOptions,
   NormalizedContext,
   NormalizedCommandSet,
   NormalizedCommand,
   NormalizedExit,
-} from "../normalizer.js";
-import type {
-  Option,
+  NormalizedOption,
   Argument,
   OutputContract,
   Streams,
@@ -14,14 +13,6 @@ import type {
   Constraints,
 } from "../generated/types.js";
 import type { JsonSchema } from "../json-schema.js";
-import { optionSpellings } from "../option-flags.js";
-
-export interface MarkdownGeneratorOptions {
-  includeExamples?: boolean;
-  includeSchemas?: boolean;
-  includeExtensions?: boolean;
-  includeToc?: boolean;
-}
 
 export function generateMarkdown(
   ctx: NormalizedContext,
@@ -229,7 +220,7 @@ function renderArgumentsTable(args: Argument[], lines: string[]): void {
   }
 }
 
-function renderOptionsTable(opts: Option[], lines: string[]): void {
+function renderOptionsTable(opts: NormalizedOption[], lines: string[]): void {
   lines.push("| Option | Aliases | Required | Default | Description |");
   lines.push("|---|---|---|---|---|");
   for (const opt of opts) {
@@ -241,7 +232,7 @@ function renderOptionsTable(opts: Option[], lines: string[]): void {
       ? `\`${JSON.stringify(opt.schema.default)}\``
       : "";
     const desc = opt.description ?? "";
-    const spellings = optionSpellings(opt).map((f) => `\`${f}\``).join(", ");
+    const spellings = opt.spellings.map((f) => `\`${f}\``).join(", ");
     lines.push(`| ${spellings} | ${aliases} | ${req} | ${def} | ${desc} |`);
   }
 }
@@ -598,7 +589,7 @@ function buildUsageLine(cmd: NormalizedCommand): string {
     }
   }
   for (const opt of cmd.options) {
-    const forms = optionSpellings(opt).join(" | ");
+    const forms = opt.spellings.join(" | ");
     parts.push(opt.required ? forms : `[${forms}]`);
   }
   return parts.join(" ");

@@ -1,5 +1,5 @@
 import { parse as parseYaml } from "yaml";
-import type { NormalizedCommand, NormalizedContext } from "../normalizer.js";
+import type { NormalizedCommand, NormalizedContext } from "../generated/types.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { commandIsLlmPowered, commandOptions } from "../program-options.js";
 import type { Entry, ExtractSet, ExtractSpec, NodeSpec, OptionSpec } from "../bc/cli-program.js";

@@ -2533,3 +2533,23 @@ components:
 
     ValidationConfig:
       $ref: ./schemas/cli-contracts.config.schema.json#/$defs/ValidationConfig
+
+    # ── Reference view types (schemas/cli-reference-view.schema.json is the source of truth) ──
+
+    MarkdownGeneratorOptions:
+      $ref: ./schemas/cli-reference-view.schema.json#/$defs/MarkdownGeneratorOptions
+
+    NormalizedCommand:
+      $ref: ./schemas/cli-reference-view.schema.json#/$defs/NormalizedCommand
+
+    NormalizedCommandSet:
+      $ref: ./schemas/cli-reference-view.schema.json#/$defs/NormalizedCommandSet
+
+    NormalizedContext:
+      $ref: ./schemas/cli-reference-view.schema.json#/$defs/NormalizedContext
+
+    NormalizedExit:
+      $ref: ./schemas/cli-reference-view.schema.json#/$defs/NormalizedExit
+
+    NormalizedOption:
+      $ref: ./schemas/cli-reference-view.schema.json#/$defs/NormalizedOption
