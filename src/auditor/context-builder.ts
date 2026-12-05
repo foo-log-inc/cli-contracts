@@ -1,5 +1,5 @@
 import * as yaml from "yaml";
-import type { CliContractsDocument } from "../generated/types.js";
+import type { CliContractsDocument } from "../document-types.js";
 import type { DiffResult } from "../generated/types.js";
 import { optionSpellings } from "../option-flags.js";
 

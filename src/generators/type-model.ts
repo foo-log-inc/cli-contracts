@@ -1,4 +1,4 @@
-import type { Components, NormalizedCommand, NormalizedContext, Option } from "../generated/types.js";
+import type { Components, NormalizedCommand, NormalizedContext, Option } from "../document-types.js";
 import type { JsonSchema } from "../json-schema.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";

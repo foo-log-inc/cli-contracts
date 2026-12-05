@@ -1,7 +1,7 @@
 import { access } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { parseConfigFile } from "./parser.js";
-import type { CliContractsConfig } from "./generated/types.js";
+import type { CliContractsConfig } from "./document-types.js";
 
 const DEFAULT_CONFIG_FILENAME = "cli-contracts.config.yaml";
 const DEFAULT_CONTRACT_FILES = ["cli-contract.yaml"];

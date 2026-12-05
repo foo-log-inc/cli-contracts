@@ -5,7 +5,7 @@ import {
   buildIntrospection,
 } from "../../src/policy.js";
 import type { PolicyDerivationInput, OptionInput } from "../../src/policy.js";
-import type { Option, Effects, Command } from "../../src/generated/types.js";
+import type { Option, Effects, Command } from "../../src/document-types.js";
 
 function makeOption(overrides: Partial<Option> & { name: string }): Option {
   return { name: overrides.name, ...overrides } as Option;

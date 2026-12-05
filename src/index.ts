@@ -5,46 +5,8 @@ const pkg = require("../package.json") as { version: string };
 
 export const VERSION: string = pkg.version;
 
-export type {
-  CliContractsDocument,
-  Info,
-  CommandSet,
-  Command,
-  Argument,
-  Option,
-  FileContract,
-  CsvMetadata,
-  Exit,
-  OutputContract,
-  GeneratedFile,
-  Streams,
-  StreamContract,
-  Framing,
-  Signal,
-  Components,
-  CliContractsConfig,
-  Diagnostic,
-  GeneratorOutput,
-  GenerateResult,
-  XAgent,
-  HumanReview,
-  Rollback,
-  MemoryRef,
-  MemoryRefSpec,
-  RiskLevel,
-  ExecutionMode,
-  EffectWrite,
-  EffectRead,
-  NetworkEffect,
-  Effects,
-  DiffChange,
-  DiffResult,
-  ValidateResult,
-  NormalizedContext,
-  NormalizedCommandSet,
-  NormalizedCommand,
-  NormalizedExit,
-} from "./generated/types.js";
+export type { Diagnostic, GeneratorOutput, GenerateResult, DiffChange, DiffResult, ValidateResult } from "./generated/types.js";
+export type { CliContractsDocument, Info, CommandSet, Command, Argument, Option, FileContract, CsvMetadata, Exit, OutputContract, GeneratedFile, Streams, StreamContract, Framing, Signal, Components, CliContractsConfig, XAgent, HumanReview, Rollback, MemoryRef, MemoryRefSpec, RiskLevel, ExecutionMode, EffectWrite, EffectRead, NetworkEffect, Effects, NormalizedContext, NormalizedCommandSet, NormalizedCommand, NormalizedExit } from "./document-types.js";
 
 export type { JsonSchema } from "./json-schema.js";
 

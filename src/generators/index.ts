@@ -1,11 +1,7 @@
 import { mkdir, writeFile, rm } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
-import type {
-  GeneratorConfig,
-  GeneratorOutput,
-  GenerateResult,
-  NormalizedContext,
-} from "../generated/types.js";
+import type { GeneratorOutput, GenerateResult } from "../generated/types.js";
+import type { GeneratorConfig, NormalizedContext } from "../document-types.js";
 import { generateMarkdown } from "./markdown.js";
 import { generateTypeScript } from "./typescript.js";
 import { generateGo } from "./go.js";

@@ -1,17 +1,4 @@
-import type {
-  MarkdownGeneratorOptions,
-  NormalizedContext,
-  NormalizedCommandSet,
-  NormalizedCommand,
-  NormalizedExit,
-  NormalizedOption,
-  Argument,
-  OutputContract,
-  Streams,
-  StreamContract,
-  GeneratedFile,
-  Constraints,
-} from "../generated/types.js";
+import type { MarkdownGeneratorOptions, NormalizedContext, NormalizedCommandSet, NormalizedCommand, NormalizedExit, NormalizedOption, Argument, OutputContract, Streams, StreamContract, GeneratedFile, Constraints } from "../document-types.js";
 import type { JsonSchema } from "../json-schema.js";
 
 export function generateMarkdown(

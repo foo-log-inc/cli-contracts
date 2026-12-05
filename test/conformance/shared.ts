@@ -2,7 +2,7 @@
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { RuntimeSpec } from "../../src/generators/runtime-spec.js";
-import type { NormalizedContext } from "../../src/generated/types.js";
+import type { NormalizedContext } from "../../src/document-types.js";
 
 export const HERE = dirname(fileURLToPath(import.meta.url));
 export const REPO = resolve(HERE, "../..");

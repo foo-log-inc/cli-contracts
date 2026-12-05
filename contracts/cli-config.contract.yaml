@@ -1,6 +1,6 @@
 id: cli.config
 version: 1.0.0
-typeName: CliConfig
+typeName: CliContractsConfig
 identity: /version
 
 authority: |

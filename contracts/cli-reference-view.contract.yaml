@@ -1,6 +1,6 @@
 id: cli.reference-view
 version: 1.0.0
-typeName: CliReferenceView
+typeName: NormalizedContext
 identity: /info/title
 
 authority: |

@@ -28,17 +28,8 @@
  * runtime; the contract merely declares them.
  */
 
-import type {
-  CliContractsDocument,
-  CommandSet,
-  Command,
-  Option,
-  Argument,
-  Diagnostic,
-  Effects,
-  XAgent,
-  ValidateResult,
-} from "./generated/types.js";
+import type { Diagnostic, ValidateResult } from "./generated/types.js";
+import type { CliContractsDocument, CommandSet, Command, Option, Argument, Effects, XAgent } from "./document-types.js";
 import { knownKeys, xagentViolations } from "./contract-source.js";
 import { validateRefs } from "./ref-resolver.js";
 import { optionSpellings } from "./option-flags.js";

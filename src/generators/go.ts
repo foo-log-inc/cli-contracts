@@ -1,4 +1,4 @@
-import type { NormalizedContext } from "../generated/types.js";
+import type { NormalizedContext } from "../document-types.js";
 import type { Entry, ExtractSpec, NodeSpec } from "../bc/cli-program.js";
 import type { PolicyDefinition } from "../policy-leaf.js";
 import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";

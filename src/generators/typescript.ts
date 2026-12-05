@@ -2,13 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
-import type {
-  Components,
-  NormalizedContext,
-  NormalizedCommandSet,
-  NormalizedCommand,
-  NormalizedExit,
-} from "../generated/types.js";
+import type { Components, NormalizedContext, NormalizedCommandSet, NormalizedCommand, NormalizedExit } from "../document-types.js";
 import type { JsonSchema } from "../json-schema.js";
 import { camelCase, optionFlags, optionTakesManyValues } from "../option-flags.js";
 import {

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { dirname, resolve as resolvePath } from "node:path";
 import { parse as parseYaml } from "yaml";
-import type { CliContractsDocument } from "../generated/types.js";
+import type { CliContractsDocument } from "../document-types.js";
 import { ParseError } from "../parser.js";
 import { structureFailure } from "../contract-source.js";
 import { mergeCliContract } from "./merger.js";

@@ -1,0 +1,12 @@
+id: cli.memory-ref
+version: 1.0.0
+typeName: MemoryRef
+
+authority: |
+  The reference to a memory (id, provider, compat, created_at, parent_run_id) that the memory_ref check of
+  src/validator.ts and the exported type MemoryRef describe. The Schema is the MemoryRef definition of
+  schemas/cli-contract.schema.json, which is the source of the generated TypeScript type. No document of
+  cli-contract.yaml contains it, so no binding checks a value against this Contract.
+
+schema:
+  $ref: ../schemas/cli-contract.schema.json#/$defs/MemoryRef

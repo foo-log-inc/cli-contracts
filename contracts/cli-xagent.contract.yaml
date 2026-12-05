@@ -1,6 +1,6 @@
 id: cli.xagent
 version: 1.0.0
-typeName: CliXAgent
+typeName: XAgent
 
 authority: |
   The structure of the x-agent extension of a command. The Schema is the XAgent definition of

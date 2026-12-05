@@ -1,0 +1,11 @@
+id: cli.markdown-options
+version: 1.0.0
+typeName: MarkdownGeneratorOptions
+
+authority: |
+  The options of the markdown generator (the `options` of a generator whose templates is builtin:markdown). The Schema is the
+  MarkdownGeneratorOptions definition of schemas/cli-reference-view.schema.json, which is the source of the generated
+  TypeScript type. No document contains it as a whole, so no binding checks a value against this Contract.
+
+schema:
+  $ref: ../schemas/cli-reference-view.schema.json#/$defs/MarkdownGeneratorOptions
