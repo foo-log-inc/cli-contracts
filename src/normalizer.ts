@@ -1,4 +1,4 @@
-import type { Argument, CliContractsDocument, NormalizedCommand, NormalizedCommandSet, NormalizedContext, NormalizedExit, NormalizedOption, Option } from "./document-types.js";
+import type { Argument, CliContractsDocument, NormalizedCommand, NormalizedCommandSet, NormalizedContext, NormalizedExit, NormalizedOption, Option } from "./generated/contract-types.js";
 import { knownKeys } from "./contract-source.js";
 import { optionSpellings } from "./option-flags.js";
 

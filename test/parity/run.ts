@@ -14,7 +14,7 @@ interface RawDiag {
   code?: string;
   path: string;
   message: string;
-  severity: string;
+  severity?: string;
 }
 
 interface RawValidateResult {

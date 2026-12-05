@@ -14,6 +14,10 @@ import { runDiff } from "../../src/commands/diff.js";
 
 const FIXTURES = resolve(import.meta.dirname, "../fixtures");
 
+/** The `cli` command set of a merged document (mergeCliContract returns an untyped record). */
+const cliOf = (merged: Record<string, unknown>) =>
+  (merged.command_sets as Record<string, { commands: Record<string, unknown>; global_options: unknown }>).cli;
+
 describe("mergeCliContract", () => {
   it("deep merges command_sets maps", () => {
     const base = {
@@ -37,10 +41,10 @@ describe("mergeCliContract", () => {
       },
     };
     const merged = mergeCliContract(base, overlay);
-    expect(merged.command_sets.cli.commands.hello).toEqual({
+    expect(cliOf(merged).commands.hello).toEqual({
       summary: "Hello custom",
     });
-    expect(merged.command_sets.cli.commands.bye).toEqual({ summary: "Bye" });
+    expect(cliOf(merged).commands.bye).toEqual({ summary: "Bye" });
     expect(merged).not.toHaveProperty("extends");
   });
 
@@ -73,7 +77,7 @@ describe("mergeCliContract", () => {
       },
     };
     const merged = mergeCliContract(base, overlay);
-    expect(merged.command_sets.cli.global_options).toEqual([
+    expect(cliOf(merged).global_options).toEqual([
       { name: "help" },
       { name: "verbose" },
     ]);
@@ -96,7 +100,7 @@ describe("mergeCliContract", () => {
       },
     };
     const merged = mergeCliContract(base, overlay);
-    expect(merged.command_sets.cli.global_options).toEqual([
+    expect(cliOf(merged).global_options).toEqual([
       { name: "verbose" },
     ]);
   });

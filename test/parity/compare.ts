@@ -13,7 +13,7 @@ export interface Diag {
   code: string;
   path: string;
   message: string;
-  severity: string;
+  severity?: string;
 }
 
 export interface Expected {

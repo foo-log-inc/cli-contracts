@@ -1,4 +1,4 @@
-import type { NormalizedCommand, NormalizedCommandSet, NormalizedContext, Option } from "./document-types.js";
+import type { NormalizedCommand, NormalizedCommandSet, NormalizedContext, Option } from "./generated/contract-types.js";
 
 // The options a program generated from a contract accepts: the contract's
 // own, and the ones the TypeScript generator adds to them.

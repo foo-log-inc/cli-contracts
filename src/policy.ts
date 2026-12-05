@@ -2,7 +2,7 @@
 // (src/behaviors/cli-program.ts), generated for TypeScript into src/bc/. This
 // module gives them a command's contract as their input (policy-definition.ts)
 // and types the result with the contract schema.
-import type { Command, Option, Effects, EnvVar } from "./document-types.js";
+import type { Command, Option, Effects, EnvVar } from "./generated/contract-types.js";
 import { derivePolicy as deriveOf, introspectCommand, optionValueOf } from "./policy-leaf.js";
 import type { DerivedPolicy, IntrospectionResult } from "./policy-leaf.js";
 import { namedPolicyDef, policyDef } from "./policy-definition.js";

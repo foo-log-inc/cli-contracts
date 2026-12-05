@@ -9,7 +9,7 @@
  * (dsl_base/components.yaml).
  */
 
-export type { XAgent, HumanReview, Rollback } from "./document-types.js";
+export type { XAgent, HumanReview, Rollback } from "./generated/contract-types.js";
 
 export { validateXAgent } from "./validator.js";
 

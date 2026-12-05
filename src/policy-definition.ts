@@ -1,4 +1,4 @@
-import type { Effects, EnvVar, Option } from "./document-types.js";
+import type { Effects, EnvVar, Option } from "./generated/contract-types.js";
 import type {
   EffectsDefinition as EffectsDef,
   NetworkEntry as NetworkEffect,

@@ -1,5 +1,5 @@
 import * as yaml from "yaml";
-import type { CliContractsDocument } from "../document-types.js";
+import type { CliContractsDocument } from "../generated/contract-types.js";
 import type { DiffResult } from "../generated/types.js";
 import { optionSpellings } from "../option-flags.js";
 
@@ -35,7 +35,7 @@ export function buildPolicyAuditContext(
       const exitCodes = Object.keys(cmd.exits).join(", ");
       lines.push(`- Exit codes: ${exitCodes}`);
 
-      const xAgent = (cmd as Record<string, unknown>)["x-agent"];
+      const xAgent = (cmd as unknown as Record<string, unknown>)["x-agent"];
       if (xAgent) {
         lines.push(`- Current x-agent policy:\n\`\`\`yaml\n${yaml.stringify(xAgent)}\`\`\``);
       } else {
@@ -114,7 +114,7 @@ export function buildTestProposalContext(
         lines.push(`- Streams: ${Object.keys(cmd.streams).join(", ")}`);
       }
 
-      const xAgent = (cmd as Record<string, unknown>)["x-agent"];
+      const xAgent = (cmd as unknown as Record<string, unknown>)["x-agent"];
       if (xAgent) {
         lines.push(`- x-agent:\n\`\`\`yaml\n${yaml.stringify(xAgent)}\`\`\``);
       }

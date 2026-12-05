@@ -133,7 +133,7 @@ components:
     expect(schema).toBeDefined();
     expect(schema?.type).toBe("object");
     expect(schema?.required).toEqual(["status"]);
-    expect(schema?.properties?.status?.type).toBe("string");
+    expect((schema?.properties as Record<string, { type?: string }> | undefined)?.status?.type).toBe("string");
     // $ref should be gone
     expect(schema?.$ref).toBeUndefined();
   });

@@ -1,4 +1,4 @@
-import type { Option } from "./document-types.js";
+import type { Option } from "./generated/contract-types.js";
 
 /** How an option is spelled on the command line. */
 export interface OptionFlags {
