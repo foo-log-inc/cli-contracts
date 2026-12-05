@@ -8,8 +8,8 @@ import {
 } from "../../src/ref-resolver.js";
 
 describe("collectRefs", () => {
-  it("collects all $ref strings", () => {
-    const doc = parseContractString(`
+  it("collects all $ref strings", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Ref Test
@@ -47,8 +47,8 @@ components:
 });
 
 describe("validateRefs", () => {
-  it("validates all internal refs resolve", () => {
-    const doc = parseContractString(`
+  it("validates all internal refs resolve", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Valid Refs
@@ -75,8 +75,8 @@ components:
     expect(result.unresolvedRefs).toEqual([]);
   });
 
-  it("detects unresolved refs", () => {
-    const doc = parseContractString(`
+  it("detects unresolved refs", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Bad Refs
@@ -101,8 +101,8 @@ command_sets:
 });
 
 describe("resolveRefs", () => {
-  it("resolves internal $ref pointers", () => {
-    const doc = parseContractString(`
+  it("resolves internal $ref pointers", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Resolve Test
@@ -138,8 +138,8 @@ components:
     expect(schema?.$ref).toBeUndefined();
   });
 
-  it("throws on circular refs", () => {
-    const doc = parseContractString(`
+  it("throws on circular refs", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Circular
@@ -166,8 +166,8 @@ components:
     expect(() => resolveRefs(doc)).toThrow(RefResolutionError);
   });
 
-  it("leaves external refs untouched", () => {
-    const doc = parseContractString(`
+  it("leaves external refs untouched", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: External Ref

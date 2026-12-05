@@ -35,8 +35,8 @@ function command(id: string, summary: string, body = ""): string {
 ${body}${OK_EXIT}`;
 }
 
-function programOf(contract: string): string {
-  return generateTypeScript(normalizeContract(parseContractString(contract)))["program.ts"];
+async function programOf(contract: string): Promise<string> {
+  return generateTypeScript(normalizeContract(await parseContractString(contract)))["program.ts"];
 }
 
 type Handlers = Record<string, (...params: never[]) => Promise<unknown>>;
@@ -61,7 +61,7 @@ interface LoadedProgram {
 }
 
 async function loadProgram(contract: string): Promise<LoadedProgram> {
-  const output = generateTypeScript(normalizeContract(parseContractString(contract)), { contractYaml: contract });
+  const output = generateTypeScript(normalizeContract(await parseContractString(contract)), { contractYaml: contract });
   const dir = await mkdtemp(join(tmpdir(), "cli-contracts-program-"));
   writeGenerated(dir, output);
   const bundle = join(dir, "program.mjs");
@@ -454,7 +454,7 @@ describe("generateTypeScript program.ts", () => {
 `,
       ),
     );
-    expect(programOf(contract)).toContain("build: (options: { dry_run?: boolean }");
+    expect(await programOf(contract)).toContain("build: (options: { dry_run?: boolean }");
     await withProgram(contract, async ({ run }) => {
       const received: unknown[] = [];
       const handlers = { build: async (opts: Record<string, unknown>) => void received.push(opts) } as unknown as Handlers;
@@ -531,7 +531,7 @@ describe("generateTypeScript program.ts", () => {
 `,
       ),
     );
-    expect(programOf(contract)).toContain(
+    expect(await programOf(contract)).toContain(
       "compare: (old: string, newArg: string | undefined, options: Record<string, never>, parentOpts: Record<string, unknown>) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
@@ -550,7 +550,7 @@ describe("generateTypeScript program.ts", () => {
   it("handler signature and call match for a command with no options", async () => {
     const contract = contractOf(command("check", "Run full verification pipeline for CI."));
     // The options parameter is there even when the command has none.
-    expect(programOf(contract)).toContain(
+    expect(await programOf(contract)).toContain(
       "check: (options: Record<string, never>, parentOpts: Record<string, unknown>) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
@@ -581,7 +581,7 @@ describe("generateTypeScript program.ts", () => {
     );
     // The program stops before the handler when a required argument is missing,
     // so only the optional one is typed as possibly absent.
-    expect(programOf(contract)).toContain(
+    expect(await programOf(contract)).toContain(
       "deploy: (target: string, region: string | undefined, options: Record<string, never>, parentOpts: Record<string, unknown>) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
@@ -614,7 +614,7 @@ describe("generateTypeScript program.ts", () => {
 `,
       ),
     );
-    expect(programOf(contract)).toContain(
+    expect(await programOf(contract)).toContain(
       "build: (options: { watch?: boolean; outputDir?: string }, parentOpts: Record<string, unknown>) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
@@ -647,7 +647,7 @@ describe("generateTypeScript program.ts", () => {
 `,
       ),
     );
-    expect(programOf(contract)).toContain(
+    expect(await programOf(contract)).toContain(
       "run: (options: { target?: string[]; name?: string }, parentOpts: Record<string, unknown>) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
@@ -699,7 +699,7 @@ describe("generateTypeScript program.ts", () => {
 `,
       ),
     );
-    expect(programOf(contract)).toContain(
+    expect(await programOf(contract)).toContain(
       "scaffold: (options: { source?: string }, parentOpts: Record<string, unknown>) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {

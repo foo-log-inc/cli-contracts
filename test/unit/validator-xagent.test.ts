@@ -16,8 +16,8 @@ describe("x-agent validation", () => {
     expect(result.error_count).toBe(0);
   });
 
-  it("warns when high riskLevel lacks requiresConfirmation", () => {
-    const doc = parseContractString(`
+  it("warns when high riskLevel lacks requiresConfirmation", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Test
@@ -42,8 +42,8 @@ command_sets:
     expect(warn[0].message).toContain("requires_confirmation");
   });
 
-  it("warns when critical riskLevel lacks requiresConfirmation", () => {
-    const doc = parseContractString(`
+  it("warns when critical riskLevel lacks requiresConfirmation", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Test
@@ -66,8 +66,8 @@ command_sets:
     expect(warn.length).toBe(1);
   });
 
-  it("does not warn when high riskLevel has requires_confirmation: true", () => {
-    const doc = parseContractString(`
+  it("does not warn when high riskLevel has requires_confirmation: true", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Test
@@ -91,8 +91,8 @@ command_sets:
     expect(warn.length).toBe(0);
   });
 
-  it("warns when sideEffects present but idempotent not declared", () => {
-    const doc = parseContractString(`
+  it("warns when sideEffects present but idempotent not declared", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Test
@@ -117,8 +117,8 @@ command_sets:
     expect(warn.length).toBe(1);
   });
 
-  it("does not warn when sideEffects has idempotent declared", () => {
-    const doc = parseContractString(`
+  it("does not warn when sideEffects has idempotent declared", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Test
@@ -206,8 +206,8 @@ describe("x-agent DSL binding fields", () => {
     expect(mutualExclusive).toBeDefined();
   });
 
-  it("validates dsl_task and dsl_workflow in full contract", () => {
-    const doc = parseContractString(`
+  it("validates dsl_task and dsl_workflow in full contract", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Test
@@ -236,8 +236,8 @@ command_sets:
     expect(result.valid).toBe(true);
   });
 
-  it("reports error when both dsl_task and dsl_workflow in same command", () => {
-    const doc = parseContractString(`
+  it("reports error when both dsl_task and dsl_workflow in same command", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Test

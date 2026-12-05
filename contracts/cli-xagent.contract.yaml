@@ -1,0 +1,10 @@
+id: cli.xagent
+version: 1.0.0
+typeName: CliXAgent
+
+authority: |
+  The structure of the x-agent extension of a command. The Schema is the XAgent definition of
+  schemas/cli-contract.schema.json.
+
+schema:
+  $ref: ../schemas/cli-contract.schema.json#/$defs/XAgent

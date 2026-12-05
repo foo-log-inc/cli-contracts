@@ -141,8 +141,8 @@ describe("generateMarkdown", () => {
     expect(md).toContain("test-cli users import <input> [--dry-run]");
   });
 
-  it("auto-generates usage when not explicit", () => {
-    const doc = parseContractString(`
+  it("auto-generates usage when not explicit", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -171,8 +171,8 @@ command_sets:
     expect(md).toContain("foo bar <input> [--output]");
   });
 
-  it("lists the --no-<name> form of a boolean option whose default is true", () => {
-    const doc = parseContractString(`
+  it("lists the --no-<name> form of a boolean option whose default is true", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -205,8 +205,8 @@ command_sets:
   });
 
   // ── Schema table rendering ─────────────────────────────
-  it("renders inline schema as property table instead of raw JSON", () => {
-    const doc = parseContractString(`
+  it("renders inline schema as property table instead of raw JSON", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -241,8 +241,8 @@ command_sets:
     expect(md).toContain("| `count` | `integer (min: 0)` | Yes | Number of items. |");
   });
 
-  it("renders nested object properties with dot notation", () => {
-    const doc = parseContractString(`
+  it("renders nested object properties with dot notation", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -279,8 +279,8 @@ command_sets:
     expect(md).toContain("| `meta.region` | `string` | No |");
   });
 
-  it("renders array of objects with [] notation", () => {
-    const doc = parseContractString(`
+  it("renders array of objects with [] notation", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -319,8 +319,8 @@ command_sets:
     expect(md).toContain("| `items[].name` | `string` | Yes | Display name. |");
   });
 
-  it("wraps full JSON Schema in <details> tag", () => {
-    const doc = parseContractString(`
+  it("wraps full JSON Schema in <details> tag", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -351,8 +351,8 @@ command_sets:
     expect(md).toContain("</details>");
   });
 
-  it("renders $ref schemas as links to schema section", () => {
-    const doc = parseContractString(`
+  it("renders $ref schemas as links to schema section", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -395,8 +395,8 @@ components:
   });
 
   // ── yamlLike nested-array rendering (via Extensions) ────
-  it("renders array-of-arrays in the yaml-like block without malformed output", () => {
-    const doc = parseContractString(`
+  it("renders array-of-arrays in the yaml-like block without malformed output", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -427,8 +427,8 @@ command_sets:
     expect(block).toContain("    -\n      - c\n      - d");
   });
 
-  it("renders a scalar array in the yaml-like block as a simple list", () => {
-    const doc = parseContractString(`
+  it("renders a scalar array in the yaml-like block as a simple list", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -454,8 +454,8 @@ command_sets:
   });
 
   // ── Constraints rendering ──────────────────────────────
-  it("renders a Constraints section with mutuallyExclusive / requiredOneOf / requiredTogether", () => {
-    const doc = parseContractString(`
+  it("renders a Constraints section with mutuallyExclusive / requiredOneOf / requiredTogether", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -506,8 +506,8 @@ command_sets:
     expect(md).toContain("| Required together | `user`, `token` |");
   });
 
-  it("omits the Constraints section when a command has no constraints", () => {
-    const doc = parseContractString(`
+  it("omits the Constraints section when a command has no constraints", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -527,8 +527,8 @@ command_sets:
     expect(md).not.toContain("#### Constraints");
   });
 
-  it("omits the Constraints section when constraints is present but empty", () => {
-    const doc = parseContractString(`
+  it("omits the Constraints section when constraints is present but empty", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -549,8 +549,8 @@ command_sets:
     expect(md).not.toContain("#### Constraints");
   });
 
-  it("renders enum types in property table", () => {
-    const doc = parseContractString(`
+  it("renders enum types in property table", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T

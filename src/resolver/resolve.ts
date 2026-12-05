@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { dirname, resolve as resolvePath } from "node:path";
 import { parse as parseYaml } from "yaml";
-import { CliContractsDocumentSchema } from "../schema.js";
 import type { CliContractsDocument } from "../schema.js";
 import { ParseError } from "../parser.js";
+import { structureFailure } from "../contract-source.js";
 import { mergeCliContract } from "./merger.js";
 
 export class ResolveError extends Error {
@@ -72,23 +72,13 @@ async function readRawContract(
   return { data: raw, filePath: absPath };
 }
 
-function validateResolved(
+async function validateResolved(
   data: AnyRecord,
   filePath: string,
-): CliContractsDocument {
-  const result = CliContractsDocumentSchema.safeParse(data);
-  if (result.success) {
-    return result.data;
-  }
-
-  const lines = result.error.issues.map((issue) => {
-    const path = issue.path.length > 0 ? issue.path.join(".") : "(root)";
-    return `  ${path}: ${issue.message}`;
-  });
-  throw new ResolveError(
-    `Schema validation failed:\n${lines.join("\n")}`,
-    filePath,
-  );
+): Promise<CliContractsDocument> {
+  const failure = await structureFailure("cli.document", data);
+  if (failure !== undefined) throw new ResolveError(failure, filePath);
+  return data as CliContractsDocument;
 }
 
 async function resolveSingleBase(
@@ -149,7 +139,7 @@ export async function resolveContractRaw(
     resolvePath(filePath),
     new Set(),
   );
-  const document = validateResolved(data, filePath);
+  const document = await validateResolved(data, filePath);
   return {
     document,
     sourcePath: resolvePath(filePath),

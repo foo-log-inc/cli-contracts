@@ -1,0 +1,11 @@
+id: cli.document
+version: 1.0.0
+typeName: CliDocument
+identity: /info/title
+
+authority: |
+  The structure of a cli-contract.yaml document. The Schema is schemas/cli-contract.schema.json,
+  which is also the source of the generated TypeScript types.
+
+schema:
+  $ref: ../schemas/cli-contract.schema.json

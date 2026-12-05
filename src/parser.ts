@@ -1,11 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { parse as parseYaml } from "yaml";
-import type { ZodType } from "zod";
-import {
-  CliContractsDocumentSchema,
-  CliContractsConfigSchema,
-} from "./schema.js";
 import type { CliContractsDocument, CliContractsConfig } from "./schema.js";
+import { structureFailure } from "./contract-source.js";
 import { resolveContractFile } from "./resolver/resolve.js";
 
 export class ParseError extends Error {
@@ -26,10 +22,10 @@ export async function parseContractFile(
   return result.document;
 }
 
-export function parseContractString(
+export async function parseContractString(
   content: string,
   filePath = "<string>",
-): CliContractsDocument {
+): Promise<CliContractsDocument> {
   const raw = parseYamlContent(content, filePath);
   if (
     typeof raw === "object" &&
@@ -42,7 +38,9 @@ export function parseContractString(
       filePath,
     );
   }
-  return validateWithZod(CliContractsDocumentSchema, raw, filePath);
+  const failure = await structureFailure("cli.document", raw);
+  if (failure !== undefined) throw new ParseError(failure, filePath);
+  return raw as CliContractsDocument;
 }
 
 export async function parseConfigFile(
@@ -52,33 +50,14 @@ export async function parseConfigFile(
   return parseConfigString(content, filePath);
 }
 
-export function parseConfigString(
+export async function parseConfigString(
   content: string,
   filePath = "<string>",
-): CliContractsConfig {
+): Promise<CliContractsConfig> {
   const raw = parseYamlContent(content, filePath);
-  return validateWithZod(CliContractsConfigSchema, raw, filePath);
-}
-
-function validateWithZod<T>(
-  schema: ZodType<T>,
-  data: unknown,
-  filePath: string,
-): T {
-  const result = schema.safeParse(data);
-  if (result.success) {
-    return result.data;
-  }
-
-  const issues = result.error.issues;
-  const lines = issues.map((issue) => {
-    const path = issue.path.length > 0 ? issue.path.join(".") : "(root)";
-    return `  ${path}: ${issue.message}`;
-  });
-  throw new ParseError(
-    `Schema validation failed:\n${lines.join("\n")}`,
-    filePath,
-  );
+  const failure = await structureFailure("cli.config", raw);
+  if (failure !== undefined) throw new ParseError(failure, filePath);
+  return raw as CliContractsConfig;
 }
 
 async function readFileContent(filePath: string): Promise<string> {

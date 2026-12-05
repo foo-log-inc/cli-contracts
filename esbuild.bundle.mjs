@@ -71,6 +71,28 @@ const inlineBuildTimeConstants = {
         )
         .map((path) => [path, readFileSync(`src/${path}`, "utf8")]),
     );
+    // The files contractSources() reads (src/contract-source.ts): the Contracts, the bindings and the Schemas.
+    const contractSources = Object.fromEntries(
+      ["contracts", "schemas"].flatMap((dir) =>
+        readdirSync(dir)
+          .sort()
+          .map((name) => [`${dir}/${name}`, readFileSync(`${dir}/${name}`, "utf8")]),
+      ),
+    );
+    build.onLoad({ filter: /src[\\/]contract-source\.ts$/ }, async (args) => {
+      let contents = readFileSync(args.path, "utf8");
+
+      const replaced = contents.replace(
+        /\/\/ <contract-sources>[^\n]*\n[\s\S]*?\/\/ <\/contract-sources>/,
+        // A function, so that a `$` in the files is not read as a replacement pattern.
+        () => `function contractSources(): Record<string, string> {\n  return ${JSON.stringify(contractSources)};\n}`,
+      );
+      if (replaced === contents) throw new Error("esbuild.bundle.mjs: contract-sources in contract-source.ts was not found");
+      contents = replaced;
+
+      return { contents, loader: "ts" };
+    });
+
     build.onLoad({ filter: /generators[\\/]typescript\.ts$/ }, async (args) => {
       let contents = readFileSync(args.path, "utf8");
 
@@ -107,6 +129,10 @@ const result = await build({
       "#!/usr/bin/env node",
       "import { createRequire as __banner_createRequire } from 'module';",
       "const require = __banner_createRequire(import.meta.url);",
+      "import { fileURLToPath as __banner_fileURLToPath } from 'url';",
+      "import { dirname as __banner_dirname } from 'path';",
+      "const __filename = __banner_fileURLToPath(import.meta.url);",
+      "const __dirname = __banner_dirname(__filename);",
     ].join("\n"),
   },
 

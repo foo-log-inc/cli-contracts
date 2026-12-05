@@ -198,8 +198,8 @@ describe("parseContractFile with extends", () => {
 });
 
 describe("parseContractString with extends", () => {
-  it("rejects documents with extends field", () => {
-    expect(() =>
+  it("rejects documents with extends field", async () => {
+    await expect(
       parseContractString(
         `
 extends: base.yaml
@@ -217,7 +217,7 @@ command_sets:
             description: OK
 `,
       ),
-    ).toThrow(ParseError);
+    ).rejects.toThrow(ParseError);
   });
 });
 

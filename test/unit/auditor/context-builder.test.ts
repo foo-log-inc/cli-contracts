@@ -52,8 +52,8 @@ describe("buildPolicyAuditContext", () => {
 });
 
 describe("option spellings in the contexts", () => {
-  it("list the --no-<name> form of a boolean option whose default is true", () => {
-    const doc = parseContractString(`
+  it("list the --no-<name> form of a boolean option whose default is true", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T

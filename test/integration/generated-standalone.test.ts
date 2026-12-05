@@ -436,7 +436,7 @@ command_sets:
           '0':
             description: OK.
 `;
-    const ctx = normalizeContract(parseContractString(contractYaml));
+    const ctx = normalizeContract(await parseContractString(contractYaml));
     const output = generateTypeScript(ctx, { contractYaml });
 
     const srcDir = join(tmpDir, "src");

@@ -17,8 +17,8 @@ describe("normalizeContract", () => {
     expect(ctx.command_sets.length).toBe(2);
   });
 
-  it("derives executable from command set key when not specified", () => {
-    const doc = parseContractString(`
+  it("derives executable from command set key when not specified", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -36,8 +36,8 @@ command_sets:
     expect(ctx.command_sets[0].executable).toBe("foo-bar");
   });
 
-  it("uses explicit executable when specified", () => {
-    const doc = parseContractString(`
+  it("uses explicit executable when specified", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -56,8 +56,8 @@ command_sets:
     expect(ctx.command_sets[0].executable).toBe("my-tool");
   });
 
-  it("derives command path from ID by splitting on dots", () => {
-    const doc = parseContractString(`
+  it("derives command path from ID by splitting on dots", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -77,8 +77,8 @@ command_sets:
     expect(cmd.invocation).toBe("foo users import");
   });
 
-  it("uses explicit path override", () => {
-    const doc = parseContractString(`
+  it("uses explicit path override", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -111,8 +111,8 @@ command_sets:
     expect(cmd?.full_id).toBe("test-cli.users.list");
   });
 
-  it("sorts exit codes numerically", () => {
-    const doc = parseContractString(`
+  it("sorts exit codes numerically", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -145,8 +145,8 @@ command_sets:
     expect(cmd.all_options.some((o) => o.name === "verbose")).toBe(true);
   });
 
-  it("extracts x- extension properties", () => {
-    const doc = parseContractString(`
+  it("extracts x- extension properties", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T

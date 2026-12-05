@@ -51,8 +51,8 @@ describe("effects validation", () => {
 });
 
 describe("x-agent deprecation warnings", () => {
-  it("warns when deprecated x-agent fields co-exist with effects", () => {
-    const doc = parseContractString(`
+  it("warns when deprecated x-agent fields co-exist with effects", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Test
@@ -92,8 +92,8 @@ command_sets:
     expect(fields).toContain("side_effects");
   });
 
-  it("does not warn for non-derivable x-agent fields", () => {
-    const doc = parseContractString(`
+  it("does not warn for non-derivable x-agent fields", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Test
@@ -122,8 +122,8 @@ command_sets:
     expect(deprecationWarnings).toHaveLength(0);
   });
 
-  it("warns when x-agent.idempotent is used with effects", () => {
-    const doc = parseContractString(`
+  it("warns when x-agent.idempotent is used with effects", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Test
@@ -151,8 +151,8 @@ command_sets:
     expect(deprecationWarnings[0].path).toContain("idempotent");
   });
 
-  it("errors when x-agent.risk_level contradicts effects derivation", () => {
-    const doc = parseContractString(`
+  it("errors when x-agent.risk_level contradicts effects derivation", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Test
@@ -179,8 +179,8 @@ command_sets:
     expect(contradictions[0].message).toContain('"high"');
   });
 
-  it("no contradiction error when x-agent.risk_level matches", () => {
-    const doc = parseContractString(`
+  it("no contradiction error when x-agent.risk_level matches", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Test

@@ -25,10 +25,10 @@ describe("validateContract", () => {
     expect(result.error_count).toBe(0);
   });
 
-  // ── Structural checks (now caught by Zod at parse time) ─────
+  // ── Structural checks (caught by the Schema at parse time) ─────
 
-  it("rejects missing info.title at parse time", () => {
-    expect(() =>
+  it("rejects missing info.title at parse time", async () => {
+    await expect(
       parseContractString(`
 cli_contracts: 0.1.0
 info:
@@ -43,11 +43,11 @@ command_sets:
           '0':
             description: OK.
 `),
-    ).toThrow(/info\.title/);
+    ).rejects.toThrow(/\/info\/title: /);
   });
 
-  it("rejects missing command summary at parse time", () => {
-    expect(() =>
+  it("rejects missing command summary at parse time", async () => {
+    await expect(
       parseContractString(`
 cli_contracts: 0.1.0
 info:
@@ -61,11 +61,11 @@ command_sets:
           '0':
             description: OK.
 `),
-    ).toThrow(/summary/);
+    ).rejects.toThrow(/summary/);
   });
 
-  it("rejects empty commandSets at parse time", () => {
-    expect(() =>
+  it("rejects empty commandSets at parse time", async () => {
+    await expect(
       parseContractString(`
 cli_contracts: 0.1.0
 info:
@@ -73,7 +73,7 @@ info:
   version: 1.0.0
 command_sets: {}
 `),
-    ).toThrow(/At least one command set/);
+    ).rejects.toThrow(/\/command_sets: .*at least 1 properties/);
   });
 
   // ── Semantic checks (validator) ─────────────────────────────
@@ -109,8 +109,8 @@ command_sets: {}
     expect(dupOpt.length).toBeGreaterThan(0);
   });
 
-  it("rejects an option whose flag another option of the same command already uses", () => {
-    const doc = parseContractString(`
+  it("rejects an option whose flag another option of the same command already uses", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -145,8 +145,8 @@ command_sets:
     ]);
   });
 
-  it("rejects a boolean option's default that is not a boolean, and a value option's default that is", () => {
-    const doc = parseContractString(`
+  it("rejects a boolean option's default that is not a boolean, and a value option's default that is", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -224,8 +224,8 @@ command_sets:
     expect(unresolved.length).toBeGreaterThan(0);
   });
 
-  it("warns on stream schema conflict", () => {
-    const doc = parseContractString(`
+  it("warns on stream schema conflict", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Stream Test
@@ -254,8 +254,8 @@ command_sets:
     expect(streamWarn.length).toBeGreaterThan(0);
   });
 
-  it("accepts a groups entry that matches a real command prefix", () => {
-    const doc = parseContractString(`
+  it("accepts a groups entry that matches a real command prefix", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -278,8 +278,8 @@ command_sets:
     ).toHaveLength(0);
   });
 
-  it("warns on a typo'd (unknown non-x-) key on a command, naming key and path", () => {
-    const doc = parseContractString(`
+  it("warns on a typo'd (unknown non-x-) key on a command, naming key and path", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -304,8 +304,8 @@ command_sets:
     expect(unknown[0].path).toBe("/command_sets/tool/commands/build/descriptio");
   });
 
-  it("warns on an unknown key on a command set", () => {
-    const doc = parseContractString(`
+  it("warns on an unknown key on a command set", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -327,8 +327,8 @@ command_sets:
     expect(unknown[0].path).toBe("/command_sets/tool/executabl");
   });
 
-  it("does not flag x--prefixed extension keys", () => {
-    const doc = parseContractString(`
+  it("does not flag x--prefixed extension keys", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -351,8 +351,8 @@ command_sets:
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
   });
 
-  it("does not flag any known field on a fully-populated command / command set", () => {
-    const doc = parseContractString(`
+  it("does not flag any known field on a fully-populated command / command set", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -404,8 +404,8 @@ command_sets:
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
   });
 
-  it("treats a valid constraints block as a known field and round-trips it", () => {
-    const doc = parseContractString(`
+  it("treats a valid constraints block as a known field and round-trips it", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -446,8 +446,8 @@ command_sets:
 
   // ── Unknown-key on arguments / options / exits (#83) ────────
 
-  it("warns on a typo'd (unknown non-x-) key on an argument, naming key and path", () => {
-    const doc = parseContractString(`
+  it("warns on a typo'd (unknown non-x-) key on an argument, naming key and path", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -476,8 +476,8 @@ command_sets:
     );
   });
 
-  it("warns on a typo'd (unknown non-x-) key on an option, naming key and path", () => {
-    const doc = parseContractString(`
+  it("warns on a typo'd (unknown non-x-) key on an option, naming key and path", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -505,8 +505,8 @@ command_sets:
     );
   });
 
-  it("warns on a typo'd (unknown non-x-) key on a command-set global option, naming key and path", () => {
-    const doc = parseContractString(`
+  it("warns on a typo'd (unknown non-x-) key on a command-set global option, naming key and path", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -531,8 +531,8 @@ command_sets:
     );
   });
 
-  it("warns on a typo'd (unknown non-x-) key on an exit, naming key and path", () => {
-    const doc = parseContractString(`
+  it("warns on a typo'd (unknown non-x-) key on an exit, naming key and path", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -558,8 +558,8 @@ command_sets:
     );
   });
 
-  it("does not flag x--prefixed extension keys on arguments / options / exits", () => {
-    const doc = parseContractString(`
+  it("does not flag x--prefixed extension keys on arguments / options / exits", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -584,8 +584,8 @@ command_sets:
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
   });
 
-  it("does not flag known fields on fully-populated arguments / options / exits", () => {
-    const doc = parseContractString(`
+  it("does not flag known fields on fully-populated arguments / options / exits", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -618,8 +618,8 @@ command_sets:
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
   });
 
-  it("does not leak unknown / x- keys from arguments or options into normalized output", () => {
-    const doc = parseContractString(`
+  it("does not leak unknown / x- keys from arguments or options into normalized output", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -654,8 +654,8 @@ command_sets:
 
   // ── Constraints reference-integrity (#81) ───────────────────
 
-  it("accepts a constraints block whose names all reference real options/arguments", () => {
-    const doc = parseContractString(`
+  it("accepts a constraints block whose names all reference real options/arguments", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -684,8 +684,8 @@ command_sets:
     ).toHaveLength(0);
   });
 
-  it("errors when mutuallyExclusive references an unknown name", () => {
-    const doc = parseContractString(`
+  it("errors when mutuallyExclusive references an unknown name", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -715,8 +715,8 @@ command_sets:
     );
   });
 
-  it("errors when requiredOneOf references an unknown name", () => {
-    const doc = parseContractString(`
+  it("errors when requiredOneOf references an unknown name", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -745,8 +745,8 @@ command_sets:
     );
   });
 
-  it("errors when requiredTogether references an unknown name", () => {
-    const doc = parseContractString(`
+  it("errors when requiredTogether references an unknown name", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -775,8 +775,8 @@ command_sets:
     );
   });
 
-  it("errors when a constraint references an unknown argument name", () => {
-    const doc = parseContractString(`
+  it("errors when a constraint references an unknown argument name", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -802,8 +802,8 @@ command_sets:
     expect(errs[0].message).toContain("ghost");
   });
 
-  it("resolves constraint references against option aliases and global options", () => {
-    const doc = parseContractString(`
+  it("resolves constraint references against option aliases and global options", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -830,8 +830,8 @@ command_sets:
     ).toHaveLength(0);
   });
 
-  it("warns when a groups entry references a path with no commands under it", () => {
-    const doc = parseContractString(`
+  it("warns when a groups entry references a path with no commands under it", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T

@@ -1,0 +1,9 @@
+# The binding of each Contract to the part of a document it checks (the `instances` of the ssot-contracts configuration).
+# src/contract-source.ts adds `files` to the binding of the Contract it checks a value against.
+instances:
+  - contract: cli.document@1.0.0
+  - contract: cli.config@1.0.0
+  - contract: cli.xagent@1.0.0
+    select: /command_sets/*/commands/*/x-agent
+    id: "{1}.{2}"
+    scope: document

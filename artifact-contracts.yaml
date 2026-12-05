@@ -53,6 +53,13 @@ artifacts:
     change_control: approval-required
     path_patterns: ["schemas/**/*.json"]
 
+  ssot-contracts-definitions:
+    type: config
+    description: "Contracts and bindings that ssot-contracts checks the structure of documents with"
+    authority: canonical
+    change_control: approval-required
+    path_patterns: ["contracts/**/*.yaml"]
+
   agent-dsl:
     type: config
     description: "Agent-contracts DSL definitions for LLM commands"

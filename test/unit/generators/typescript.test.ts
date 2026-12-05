@@ -37,8 +37,8 @@ describe("generateTypeScript", () => {
     expect(output["index.ts"]).toContain('export * from "./schemas.js"');
   });
 
-  it("generates argument interfaces", () => {
-    const doc = parseContractString(`
+  it("generates argument interfaces", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -69,8 +69,8 @@ command_sets:
     expect(output["types.ts"]).toContain("extra?: string");
   });
 
-  it("generates option interfaces", () => {
-    const doc = parseContractString(`
+  it("generates option interfaces", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -101,8 +101,8 @@ command_sets:
     expect(output["types.ts"]).toContain("limit?: number");
   });
 
-  it("generates exit code union types", () => {
-    const doc = parseContractString(`
+  it("generates exit code union types", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -126,8 +126,8 @@ command_sets:
     expect(output["types.ts"]).toContain("export type UsersImportExitCode = 0 | 2 | 10;");
   });
 
-  it("generates discriminated union result types", () => {
-    const doc = parseContractString(`
+  it("generates discriminated union result types", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -178,8 +178,8 @@ components:
     expect(output["types.ts"]).toContain("export interface Tenant");
   });
 
-  it("generates command execution functions", () => {
-    const doc = parseContractString(`
+  it("generates command execution functions", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -206,7 +206,7 @@ command_sets:
   });
 
   it("the client passes false for a boolean whose default is true as --no-<name>", async () => {
-    const doc = parseContractString(`
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -274,8 +274,8 @@ command_sets:
     expect(output["schemas.ts"]).toContain("usersImportExitCodes");
   });
 
-  it("generates auto-generated header in all files", () => {
-    const doc = parseContractString(`
+  it("generates auto-generated header in all files", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -301,8 +301,8 @@ command_sets:
     expect(Object.keys(output)).toEqual(expect.arrayContaining(["bc/cli-program.ts", "bc/bc-runtime/runtime.js"]));
   });
 
-  it("handles variadic arguments", () => {
-    const doc = parseContractString(`
+  it("handles variadic arguments", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -328,8 +328,8 @@ command_sets:
     expect(output["types.ts"]).toContain("files: string[]");
   });
 
-  it("respects emitTypes=false option", () => {
-    const doc = parseContractString(`
+  it("respects emitTypes=false option", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -349,8 +349,8 @@ command_sets:
     expect(output["types.ts"]).toContain("types generation disabled");
   });
 
-  it("generates interface extends for allOf with $ref + object", () => {
-    const doc = parseContractString(`
+  it("generates interface extends for allOf with $ref + object", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -399,8 +399,8 @@ components:
     expect(types).toContain("notes?: string;");
   });
 
-  it("generates type alias for allOf with only $refs", () => {
-    const doc = parseContractString(`
+  it("generates type alias for allOf with only $refs", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -438,8 +438,8 @@ components:
     expect(output["types.ts"]).toContain("export type Combined = A & B;");
   });
 
-  it("generates intersection type for inline allOf in jsonSchemaToTs", () => {
-    const doc = parseContractString(`
+  it("generates intersection type for inline allOf in jsonSchemaToTs", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -495,7 +495,7 @@ components:
         "    <<: *defaults",
         "",
       ].join("\n");
-    const doc = parseContractString(contractYaml, "inline.yaml");
+    const doc = await parseContractString(contractYaml, "inline.yaml");
     const output = generateTypeScript(normalizeContract(doc), { contractYaml });
 
     const literal = /export const CONTRACT_JSON_STR: string = (".*");/.exec(output["contract.ts"]);
@@ -512,10 +512,10 @@ components:
     });
   });
 
-  it("fails the generation for a contract name that cannot be a TypeScript identifier", () => {
-    const contract = (schemaName: string, commandId: string) =>
+  it("fails the generation for a contract name that cannot be a TypeScript identifier", async () => {
+    const contract = async (schemaName: string, commandId: string) =>
       normalizeContract(
-        parseContractString(`
+        await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -535,20 +535,23 @@ components:
 `),
       );
 
-    expect(() => generateTypeScript(contract("Bad Name", "run"))).toThrow(
+    const badSchemaName = await contract("Bad Name", "run");
+    const badCommandId = await contract("Good", "run now");
+    const goodNames = await contract("Good", "db.run-now_x");
+    expect(() => generateTypeScript(badSchemaName)).toThrow(
       /"Bad Name" is not a TypeScript identifier/,
     );
-    expect(() => generateTypeScript(contract("Good", "run now"))).toThrow(
+    expect(() => generateTypeScript(badCommandId)).toThrow(
       /"run now" is not a TypeScript identifier/,
     );
     // Letters, digits and the separators . _ - keep generating.
-    expect(() => generateTypeScript(contract("Good", "db.run-now_x"))).not.toThrow();
+    expect(() => generateTypeScript(goodNames)).not.toThrow();
   });
 });
 
-describe("generateTypeScript types and command wrappers", () => {
+describe("generateTypeScript types and command wrappers", async () => {
   const ctx = normalizeContract(
-    parseContractString(`
+    await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T

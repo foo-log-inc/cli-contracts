@@ -76,8 +76,8 @@ describe("validateMemoryRef", () => {
     expect(result.error_count).toBe(0);
   });
 
-  it("warns when memory_ref.output lacks side-effect declaration", () => {
-    const doc = parseContractString(`
+  it("warns when memory_ref.output lacks side-effect declaration", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Memory Warn Test

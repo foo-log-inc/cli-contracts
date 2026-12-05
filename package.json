@@ -29,6 +29,7 @@
     "dist/**/*.d.ts",
     "dist/**/*.d.ts.map",
     "schemas",
+    "contracts",
     "src/bc",
     "src/policy-leaf.ts",
     "src/program-runtime.ts",
