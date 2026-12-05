@@ -1255,6 +1255,286 @@
   },
   {
     "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "csv"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"users.import\",\"args\":[\"a.csv\"],\"opts\":{\"color\":true,\"format\":\"csv\"},\"globals\":{\"color\":true,\"format\":\"csv\",\"profile\":\"default\",\"verbose\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--format",
+      "tsv"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"users.import\",\"args\":[\"a.csv\"],\"opts\":{\"color\":true,\"format\":\"tsv\"},\"globals\":{\"color\":true,\"format\":\"tsv\",\"profile\":\"default\",\"verbose\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "xml"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--format",
+      "xml"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--format=xml"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-fxml"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      ""
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-f, --format <fmt>' argument '' is invalid. Allowed choices are csv, tsv.\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "TSV"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-f, --format <fmt>' argument 'TSV' is invalid. Allowed choices are csv, tsv.\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "xml",
+      "-f",
+      "tsv"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"users.import\",\"args\":[\"a.csv\"],\"opts\":{\"color\":true,\"format\":\"tsv\"},\"globals\":{\"color\":true,\"format\":\"tsv\",\"profile\":\"default\",\"verbose\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "tsv",
+      "-f",
+      "xml"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "xml",
+      "--introspect"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "xml",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: acme users import [options] <file>\n\nImport users from a file. The file is read once and every row is validated\nbefore any user is written, so a failed import leaves the directory unchanged.\n\nArguments:\n  file                CSV file to import.\n\nOptions:\n  -n, --dry-run       Validate without writing.\n  -f, --format <fmt>  Input format. (default: \"csv\")\n  -t, --tag <tag...>  Tag to attach to every imported user.\n  --color             Colorize the report. (default: true)\n  --no-color\n  --no-cache          Bypass the import cache.\n  --limit <n>         Stop after this many rows.\n  --report <path>     Write a report to this file.\n  --all               Import deactivated users too.\n  -h, --help          display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "xml",
+      "--bogus"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option '--bogus'\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "-f",
+      "xml"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: missing required argument 'file'\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "ask",
+      "why?",
+      "--adapter",
+      "openai"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"ask\",\"args\":[\"why?\"],\"opts\":{\"adapter\":\"openai\",\"showPrompt\":false},\"globals\":{\"adapter\":\"openai\",\"profile\":\"default\",\"showPrompt\":false,\"verbose\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "ask",
+      "why?",
+      "--adapter",
+      "claude",
+      "--show-prompt"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"ask\",\"args\":[\"why?\"],\"opts\":{\"adapter\":\"claude\",\"showPrompt\":true},\"globals\":{\"adapter\":\"claude\",\"profile\":\"default\",\"showPrompt\":true,\"verbose\":false}}\nPROMPT why?\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "ask",
+      "why?",
+      "--adapter",
+      "gemini"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "ask",
+      "why?",
+      "--adapter",
+      "gemini",
+      "--show-prompt"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "ask",
+      "why?",
+      "--adapter",
+      "gemini",
+      "--introspect"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "ask",
+      "why?",
+      "--adapter"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--adapter <name>' argument missing\n"
+  },
+  {
+    "contract": "acme.yaml",
     "variant": "usage",
     "argv": [],
     "exitCode": 1,
@@ -2506,6 +2786,286 @@
     "exitCode": 2,
     "stdout": "",
     "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--al'\\n(Did you mean --all?)\",\"command\":\"extract\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "csv"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"users.import\",\"args\":[\"a.csv\"],\"opts\":{\"color\":true,\"format\":\"csv\"},\"globals\":{\"color\":true,\"format\":\"csv\",\"profile\":\"default\",\"verbose\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--format",
+      "tsv"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"users.import\",\"args\":[\"a.csv\"],\"opts\":{\"color\":true,\"format\":\"tsv\"},\"globals\":{\"color\":true,\"format\":\"tsv\",\"profile\":\"default\",\"verbose\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "xml"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--format",
+      "xml"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--format=xml"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-fxml"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      ""
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument '' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "TSV"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'TSV' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "xml",
+      "-f",
+      "tsv"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"users.import\",\"args\":[\"a.csv\"],\"opts\":{\"color\":true,\"format\":\"tsv\"},\"globals\":{\"color\":true,\"format\":\"tsv\",\"profile\":\"default\",\"verbose\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "tsv",
+      "-f",
+      "xml"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "xml",
+      "--introspect"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "xml",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: acme users import [options] <file>\n\nImport users from a file. The file is read once and every row is validated\nbefore any user is written, so a failed import leaves the directory unchanged.\n\nArguments:\n  file                CSV file to import.\n\nOptions:\n  -n, --dry-run       Validate without writing.\n  -f, --format <fmt>  Input format. (default: \"csv\")\n  -t, --tag <tag...>  Tag to attach to every imported user.\n  --color             Colorize the report. (default: true)\n  --no-color\n  --no-cache          Bypass the import cache.\n  --limit <n>         Stop after this many rows.\n  --report <path>     Write a report to this file.\n  --all               Import deactivated users too.\n  -h, --help          display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "-f",
+      "xml",
+      "--bogus"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--bogus'\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "-f",
+      "xml"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingArgument\",\"exitCode\":1,\"message\":\"error: missing required argument 'file'\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "ask",
+      "why?",
+      "--adapter",
+      "openai"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"ask\",\"args\":[\"why?\"],\"opts\":{\"adapter\":\"openai\",\"showPrompt\":false},\"globals\":{\"adapter\":\"openai\",\"profile\":\"default\",\"showPrompt\":false,\"verbose\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "ask",
+      "why?",
+      "--adapter",
+      "claude",
+      "--show-prompt"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"ask\",\"args\":[\"why?\"],\"opts\":{\"adapter\":\"claude\",\"showPrompt\":true},\"globals\":{\"adapter\":\"claude\",\"profile\":\"default\",\"showPrompt\":true,\"verbose\":false}}\nPROMPT why?\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "ask",
+      "why?",
+      "--adapter",
+      "gemini"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "ask",
+      "why?",
+      "--adapter",
+      "gemini",
+      "--show-prompt"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "ask",
+      "why?",
+      "--adapter",
+      "gemini",
+      "--introspect"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "ask",
+      "why?",
+      "--adapter"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.optionMissingArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument missing\",\"command\":\"ask\"}\n"
   },
   {
     "contract": "fmt.yaml",
