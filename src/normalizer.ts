@@ -1,13 +1,73 @@
 import type {
-  CliContractsDocument,
-  NormalizedContext,
-  NormalizedCommandSet,
-  NormalizedCommand,
-  NormalizedExit,
-  Option,
   Argument,
-} from "./types.js";
+  CliContractsDocument,
+  Command,
+  Components,
+  Constraints,
+  DeprecationInfo,
+  Effects,
+  EnvVar,
+  Example,
+  GeneratedFile,
+  Group,
+  Info,
+  Option,
+  OutputContract,
+  Signal,
+  Streams,
+} from "./generated/types.js";
 import { knownKeys } from "./contract-source.js";
+
+// ─── Normalized Context (for generators) ────────────────────────
+
+export interface NormalizedContext {
+  spec_version: string;
+  info: Info;
+  command_sets: NormalizedCommandSet[];
+  components: Components;
+}
+
+export interface NormalizedCommandSet {
+  id: string;
+  executable: string;
+  summary?: string;
+  description?: string;
+  global_options: Option[];
+  env: Record<string, EnvVar>;
+  commands: NormalizedCommand[];
+  /** Parent command-group metadata, keyed by dotted-path prefix (e.g. "components", "a.b"). */
+  groups: Record<string, Group>;
+  extensions: Record<string, unknown>;
+}
+
+export interface NormalizedCommand {
+  id: string;
+  full_id: string;
+  path: string[];
+  invocation: string;
+  summary: string;
+  description?: string;
+  usage?: string[];
+  arguments: Argument[];
+  options: Option[];
+  all_options: Option[];
+  effects?: Effects;
+  constraints?: Constraints;
+  streams?: Streams;
+  signals?: Record<string, Signal>;
+  exits: NormalizedExit[];
+  examples?: Example[];
+  deprecated?: DeprecationInfo;
+  extensions: Record<string, unknown>;
+}
+
+export interface NormalizedExit {
+  exit_code: number;
+  description: string;
+  stdout?: OutputContract;
+  stderr?: OutputContract;
+  files?: GeneratedFile[];
+}
 
 // Argument/Option schemas accept unknown keys so the validator can warn on
 // unknown-key typos (#83). To keep normalized output — and therefore all
@@ -17,23 +77,16 @@ import { knownKeys } from "./contract-source.js";
 const KNOWN_ARGUMENT_KEYS = knownKeys("Argument");
 const KNOWN_OPTION_KEYS = knownKeys("Option");
 
-function pickKnown<T extends Record<string, unknown>>(
-  obj: T,
-  knownKeys: Set<string>,
-): T {
-  const out: Record<string, unknown> = {};
-  for (const [key, val] of Object.entries(obj)) {
-    if (knownKeys.has(key)) out[key] = val;
-  }
-  return out as T;
+function pickKnown<T extends object>(obj: T, knownKeys: Set<string>): T {
+  return Object.fromEntries(Object.entries(obj).filter(([key]) => knownKeys.has(key))) as T;
 }
 
 function stripArgument(arg: Argument): Argument {
-  return pickKnown(arg as Record<string, unknown>, KNOWN_ARGUMENT_KEYS) as Argument;
+  return pickKnown(arg, KNOWN_ARGUMENT_KEYS);
 }
 
 function stripOption(opt: Option): Option {
-  return pickKnown(opt as Record<string, unknown>, KNOWN_OPTION_KEYS) as Option;
+  return pickKnown(opt, KNOWN_OPTION_KEYS);
 }
 
 /**

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { parse as parseYaml } from "yaml";
-import type { CliContractsDocument } from "./types.js";
+import type { CliContractsDocument } from "./generated/types.js";
 
 export class RefResolutionError extends Error {
   constructor(

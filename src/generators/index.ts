@@ -1,11 +1,11 @@
 import { mkdir, writeFile, rm } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
+import type { NormalizedContext } from "../normalizer.js";
 import type {
-  NormalizedContext,
   GeneratorConfig,
   GeneratorOutput,
   GenerateResult,
-} from "../types.js";
+} from "../generated/types.js";
 import { generateMarkdown } from "./markdown.js";
 import { generateTypeScript } from "./typescript.js";
 import { generateGo } from "./go.js";

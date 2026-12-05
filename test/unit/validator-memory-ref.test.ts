@@ -1,14 +1,22 @@
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import _Ajv from "ajv";
 import { parseContractFile, parseContractString } from "../../src/parser.js";
 import { validateContract, validateMemoryRef } from "../../src/validator.js";
-import {
-  MemoryRefSchema,
-  MemoryRefSpecSchema,
-  CommandSchema,
-} from "../../src/schema.js";
+
+const Ajv = _Ajv.default ?? _Ajv;
 
 const FIXTURES = resolve(import.meta.dirname, "../fixtures");
+
+/** Validates a value against a definition of the document Schema (schemas/cli-contract.schema.json). */
+function definitionAccepts(name: string, value: unknown): boolean {
+  const schema = JSON.parse(
+    readFileSync(resolve(import.meta.dirname, "../../schemas/cli-contract.schema.json"), "utf-8"),
+  ) as { $defs: Record<string, unknown> };
+  const ajv = new Ajv({ strict: false });
+  return ajv.validate({ $ref: `#/$defs/${name}`, $defs: schema.$defs }, value) as boolean;
+}
 
 describe("memory_ref schema", () => {
   it("parses a valid contract with memory_ref", async () => {
@@ -22,15 +30,20 @@ describe("memory_ref schema", () => {
   });
 
   it("validates MemoryRefSpec on commands", () => {
-    const parsed = CommandSchema.safeParse({
-      summary: "Test command",
-      memory_ref: { input: true, output: true },
-      exits: { "0": { description: "OK" } },
-    });
-    expect(parsed.success).toBe(true);
-    if (parsed.success) {
-      expect(parsed.data.memory_ref).toEqual({ input: true, output: true });
-    }
+    expect(
+      definitionAccepts("Command", {
+        summary: "Test command",
+        memory_ref: { input: true, output: true },
+        exits: { "0": { description: "OK" } },
+      }),
+    ).toBe(true);
+    expect(
+      definitionAccepts("Command", {
+        summary: "Test command",
+        memory_ref: { input: "yes" },
+        exits: { "0": { description: "OK" } },
+      }),
+    ).toBe(false);
   });
 
   it("accepts contracts without memory_ref", async () => {
@@ -43,19 +56,21 @@ describe("memory_ref schema", () => {
   });
 
   it("validates MemoryRef object shape", () => {
-    const parsed = MemoryRefSchema.safeParse({
-      id: "mem://run/abc123",
-      provider: "test-provider",
-      compat: "v1",
-      created_at: "2026-06-03T05:00:00Z",
-      parent_run_id: "run-001",
-    });
-    expect(parsed.success).toBe(true);
+    expect(
+      definitionAccepts("MemoryRef", {
+        id: "mem://run/abc123",
+        provider: "test-provider",
+        compat: "v1",
+        created_at: "2026-06-03T05:00:00Z",
+        parent_run_id: "run-001",
+      }),
+    ).toBe(true);
+    expect(definitionAccepts("MemoryRef", { id: "mem://run/abc123" })).toBe(false);
   });
 
-  it("validates MemoryRefSpecSchema independently", () => {
-    const parsed = MemoryRefSpecSchema.safeParse({ input: true, output: false });
-    expect(parsed.success).toBe(true);
+  it("validates MemoryRefSpec independently", () => {
+    expect(definitionAccepts("MemoryRefSpec", { input: true, output: false })).toBe(true);
+    expect(definitionAccepts("MemoryRefSpec", { input: "yes" })).toBe(false);
   });
 });
 

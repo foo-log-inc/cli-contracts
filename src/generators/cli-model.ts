@@ -1,9 +1,5 @@
-import type {
-  NormalizedCommand,
-  NormalizedContext,
-  Option,
-} from "../types.js";
-import type { Group } from "../schema.js";
+import type { Group, Option } from "../generated/types.js";
+import type { NormalizedCommand, NormalizedContext } from "../normalizer.js";
 import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { policyDef } from "../policy-definition.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
@@ -153,7 +149,7 @@ export function optionRegistrations(opt: Option): OptionRegistration[] {
           : String(def);
   // The values the contract allows a value option (its schema's enum).
   const allowed = opt.schema?.type !== "boolean" ? opt.schema?.enum : undefined;
-  const choices = allowed === undefined ? {} : { choices: allowed.map(String) };
+  const choices = Array.isArray(allowed) ? { choices: allowed.map(String) } : {};
   const registration: OptionRegistration = noPrefixed
     ? { kind: "declared", flags, description, key, defaultValue, ...choices }
     : { kind: "option", flags, description, defaultValue, ...choices };

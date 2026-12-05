@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { dirname, resolve as resolvePath } from "node:path";
 import { parse as parseYaml } from "yaml";
-import type { CliContractsDocument } from "../schema.js";
+import type { CliContractsDocument } from "../generated/types.js";
 import { ParseError } from "../parser.js";
 import { structureFailure } from "../contract-source.js";
 import { mergeCliContract } from "./merger.js";
@@ -78,7 +78,7 @@ async function validateResolved(
 ): Promise<CliContractsDocument> {
   const failure = await structureFailure("cli.document", data);
   if (failure !== undefined) throw new ResolveError(failure, filePath);
-  return data as CliContractsDocument;
+  return data as unknown as CliContractsDocument;
 }
 
 async function resolveSingleBase(

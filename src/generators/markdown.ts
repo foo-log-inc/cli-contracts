@@ -3,15 +3,17 @@ import type {
   NormalizedCommandSet,
   NormalizedCommand,
   NormalizedExit,
+} from "../normalizer.js";
+import type {
   Option,
   Argument,
   OutputContract,
   Streams,
   StreamContract,
-  JsonSchema,
   GeneratedFile,
-} from "../types.js";
-import type { Constraints } from "../schema.js";
+  Constraints,
+} from "../generated/types.js";
+import type { JsonSchema } from "../json-schema.js";
 import { optionSpellings } from "../option-flags.js";
 
 export interface MarkdownGeneratorOptions {
@@ -347,7 +349,7 @@ function renderOutputContract(
   lines.push(`- **${label}:** format=\`${output.format}\`${reqNote}`);
 
   if (opts.includeSchemas && output.schema) {
-    const ref = output.schema.$ref;
+    const ref = (output.schema as JsonSchema).$ref;
     if (ref) {
       const typeName = ref.split("/").pop() ?? ref;
       lines.push(`  - Schema: [\`${typeName}\`](#${anchor(typeName)})`);

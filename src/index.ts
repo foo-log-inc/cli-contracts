@@ -22,33 +22,35 @@ export type {
   Framing,
   Signal,
   Components,
-  JsonSchema,
   CliContractsConfig,
-  NormalizedContext,
-  NormalizedCommandSet,
-  NormalizedCommand,
-  NormalizedExit,
   Diagnostic,
-  ValidateResult,
   GeneratorOutput,
   GenerateResult,
-  DiffChange,
-  DiffResult,
   XAgent,
   HumanReview,
   Rollback,
   MemoryRef,
   MemoryRefSpec,
-} from "./types.js";
-
-export type {
   RiskLevel,
   ExecutionMode,
   EffectWrite,
   EffectRead,
   NetworkEffect,
   Effects,
-} from "./schema.js";
+  DiffChange,
+} from "./generated/types.js";
+
+export type { JsonSchema } from "./json-schema.js";
+
+export type {
+  NormalizedContext,
+  NormalizedCommandSet,
+  NormalizedCommand,
+  NormalizedExit,
+} from "./normalizer.js";
+
+export type { ValidateResult } from "./validator.js";
+export type { DiffResult } from "./commands/diff.js";
 
 export type {
   DerivedPolicy,
@@ -59,33 +61,6 @@ export type {
   PolicyDerivationInput,
   OptionInput,
 } from "./policy.js";
-
-export {
-  CliContractsDocumentSchema,
-  CliContractsConfigSchema,
-  InfoSchema,
-  CommandSetSchema,
-  CommandSchema,
-  ArgumentSchema,
-  OptionSchema,
-  ExitSchema,
-  OutputContractSchema,
-  FileContractSchema,
-  StreamsSchema,
-  StreamContractSchema,
-  ComponentsSchema,
-  XAgentSchema,
-  HumanReviewSchema,
-  RollbackSchema,
-  RiskLevelSchema,
-  ExecutionModeSchema,
-  EffectWriteSchema,
-  EffectReadSchema,
-  NetworkEffectSchema,
-  EffectsSchema,
-  MemoryRefSchema,
-  MemoryRefSpecSchema,
-} from "./schema.js";
 
 export { parseContractFile, parseContractString } from "./parser.js";
 export {

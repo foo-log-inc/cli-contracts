@@ -7,9 +7,9 @@ import type {
   NormalizedCommandSet,
   NormalizedCommand,
   NormalizedExit,
-  JsonSchema,
-  Components,
-} from "../types.js";
+} from "../normalizer.js";
+import type { Components } from "../generated/types.js";
+import type { JsonSchema } from "../json-schema.js";
 import { camelCase, optionFlags, optionTakesManyValues } from "../option-flags.js";
 import {
   commandIsLlmPowered,
@@ -446,7 +446,8 @@ function typeToTs(type: TypeExpr): string {
     case "object":
       return `{ ${type.fields.map((f) => `${propertyName(f.name)}${f.optional ? "?" : ""}: ${typeToTs(f.type)}`).join("; ")} }`;
     case "map":
-      return "Record<string, unknown>";
+      if (type.values === undefined) return "Record<string, unknown>";
+      return `Record<string, ${typeToTs(type.values)}>`;
   }
 }
 

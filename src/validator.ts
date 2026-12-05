@@ -35,9 +35,9 @@ import type {
   Option,
   Argument,
   Diagnostic,
-  ValidateResult,
-} from "./types.js";
-import type { Effects, XAgent } from "./types.js";
+  Effects,
+  XAgent,
+} from "./generated/types.js";
 import { knownKeys, xagentViolations } from "./contract-source.js";
 import { validateRefs } from "./ref-resolver.js";
 import { optionSpellings } from "./option-flags.js";
@@ -51,6 +51,11 @@ const KNOWN_COMMAND_SET_KEYS = knownKeys("CommandSet");
 const KNOWN_ARGUMENT_KEYS = knownKeys("Argument");
 const KNOWN_OPTION_KEYS = knownKeys("Option");
 const KNOWN_EXIT_KEYS = knownKeys("Exit");
+
+/** The command's `x-agent` extension (the document Schema accepts it without declaring it). */
+function xAgentOf(cmd: Command): unknown {
+  return (cmd as { "x-agent"?: unknown })["x-agent"];
+}
 
 /**
  * Flags keys on a command / command-set / argument / option / exit object that
@@ -122,6 +127,14 @@ function levenshtein(a: string, b: string): number {
     }
   }
   return dp[cols - 1];
+}
+
+export interface ValidateResult {
+  valid: boolean;
+  error_count: number;
+  warning_count: number;
+  errors: Diagnostic[];
+  warnings: Diagnostic[];
 }
 
 export async function validateContract(
@@ -341,7 +354,7 @@ async function validateCommand(
     validateStreams(cmd, basePath, diagnostics);
   }
 
-  const xAgent = (cmd as Record<string, unknown>)["x-agent"];
+  const xAgent = xAgentOf(cmd);
   if (xAgent !== undefined) {
     diagnostics.push(...(await validateXAgent(xAgent, basePath)));
   }
@@ -371,7 +384,7 @@ export function validateMemoryRef(
     return diagnostics;
   }
 
-  const xAgent = (cmd as Record<string, unknown>)["x-agent"];
+  const xAgent = xAgentOf(cmd);
   if (commandDeclaresSideEffects(cmd, xAgent)) {
     return diagnostics;
   }
@@ -781,7 +794,7 @@ export function validateEffectsConsistency(
 ): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
 
-  const xAgent = (cmd as Record<string, unknown>)["x-agent"] as
+  const xAgent = xAgentOf(cmd) as
     | Record<string, unknown>
     | undefined;
   if (!xAgent) return diagnostics;

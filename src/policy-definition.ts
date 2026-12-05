@@ -1,4 +1,4 @@
-import type { Effects, EnvVar, Option } from "./schema.js";
+import type { Effects, EnvVar, Option } from "./generated/types.js";
 import type {
   EffectsDefinition as EffectsDef,
   NetworkEntry as NetworkEffect,

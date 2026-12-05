@@ -904,13 +904,7 @@ if (validation.valid) {
 }
 ```
 
-Zod schemas are also exported for programmatic use:
-
-```typescript
-import { CliContractsDocumentSchema } from "cli-contracts";
-
-const result = CliContractsDocumentSchema.safeParse(rawYamlObject);
-```
+The document types (`CliContractsDocument`, `Command`, `Option`, ...) are exported as TypeScript types. To validate a raw object, use `parseContractString` or `validateContract`, or validate against `schemas/cli-contract.schema.json`.
 
 ## AI Agent Interoperability Reference
 
@@ -1073,7 +1067,7 @@ For backward compatibility, `AgentAuditResult`, `AgentFinding`, `AgentRecommende
 
 ```typescript
 import type { AgentAuditResult, AgentFinding } from "cli-contracts/agent";
-import { XAgentSchema, validateXAgent } from "cli-contracts/agent";
+import { validateXAgent } from "cli-contracts/agent";
 ```
 
 `AgentAuditResult` (canonical: `agent-contracts:components.schemas.agent-audit-result`) is the standard output format for LLM-backed audit commands across the toolchain:
@@ -1280,7 +1274,7 @@ Import/export support may be considered in the future if there is enough demand 
 
 CLI Contracts uses JSON Schema for data contracts embedded in arguments, options, exit outputs, streams, and file definitions.
 
-Currently supports a practical subset of JSON Schema. Full dialect compatibility (targeting draft 2020-12) will be finalized before 1.0. The contract format itself is validated using Zod, and machine-readable JSON Schema files for the contract and config formats are published in the `schemas/` directory:
+Currently supports a practical subset of JSON Schema. Full dialect compatibility (targeting draft 2020-12) will be finalized before 1.0. The contract format itself is validated against JSON Schema, which is the source of truth for the document types. The machine-readable files for the contract and config formats are published in the `schemas/` directory:
 
 - `schemas/cli-contract.schema.json` — schema for `cli-contract.yaml`
 - `schemas/cli-contracts.config.schema.json` — schema for `cli-contracts.config.yaml`

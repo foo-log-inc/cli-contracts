@@ -3,7 +3,7 @@ import { parseContractFile, ParseError } from "../parser.js";
 import { ResolveError, MergeError } from "../resolver/index.js";
 import { validateContract } from "../validator.js";
 import { resolveRefs, RefResolutionError } from "../ref-resolver.js";
-import type { ValidateResult } from "../types.js";
+import type { ValidateResult } from "../validator.js";
 
 /** Exit code the contract declares for "Contract validation/parse failed." (LLM commands). */
 export const EXIT_CONTRACT_INVALID = 3;

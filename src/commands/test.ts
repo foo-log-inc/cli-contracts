@@ -10,7 +10,8 @@ import { resolveRefs } from "../ref-resolver.js";
 import { normalizeContract } from "../normalizer.js";
 import { optionFlags } from "../option-flags.js";
 import { acceptedOptions } from "../program-options.js";
-import type { CliContractsDocument, ExecutionProfile, NormalizedContext } from "../types.js";
+import type { CliContractsDocument, ExecutionProfile } from "../generated/types.js";
+import type { NormalizedContext } from "../normalizer.js";
 
 const execFileAsync = promisify(execFile);
 

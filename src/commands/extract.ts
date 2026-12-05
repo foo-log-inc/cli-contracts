@@ -7,8 +7,8 @@ import type {
   CommandSet,
   Command,
   Components,
-  JsonSchema,
-} from "../types.js";
+} from "../generated/types.js";
+import type { JsonSchema } from "../json-schema.js";
 import type { OutputFormat } from "../output.js";
 
 export interface ExtractOptions {

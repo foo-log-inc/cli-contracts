@@ -5,11 +5,8 @@ import { validateContract } from "../validator.js";
 import { resolveRefs } from "../ref-resolver.js";
 import { normalizeContract } from "../normalizer.js";
 import { runGenerators } from "../generators/index.js";
-import type {
-  CliContractsConfig,
-  GenerateResult,
-  ValidateResult,
-} from "../types.js";
+import type { CliContractsConfig, GenerateResult } from "../generated/types.js";
+import type { ValidateResult } from "../validator.js";
 
 export interface GenerateOptions {
   file?: string[];

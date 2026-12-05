@@ -7,7 +7,7 @@ import { parseContractFile } from "../../src/parser.js";
 import { resolveRefs } from "../../src/ref-resolver.js";
 import { normalizeContract } from "../../src/normalizer.js";
 import { runGenerators } from "../../src/generators/index.js";
-import type { GeneratorConfig } from "../../src/types.js";
+import type { GeneratorConfig } from "../../src/generated/types.js";
 
 const FIXTURES = resolve(import.meta.dirname, "../fixtures");
 const REPO_ROOT = resolve(import.meta.dirname, "../..");

@@ -1,5 +1,5 @@
 import { parse as parseYaml } from "yaml";
-import type { NormalizedCommand, NormalizedContext } from "../types.js";
+import type { NormalizedCommand, NormalizedContext } from "../normalizer.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { commandIsLlmPowered, commandOptions } from "../program-options.js";
 import type { Entry, ExtractSet, ExtractSpec, NodeSpec, OptionSpec } from "../bc/cli-program.js";
@@ -146,7 +146,7 @@ export function uniqueCommands(spec: RuntimeSpec): SpecCommand[] {
   return [...new Map(spec.commands.map((cmd) => [cmd.id, cmd])).values()];
 }
 
-function handlerOptionType(opt: import("../types.js").Option): HandlerOptionType {
+function handlerOptionType(opt: import("../generated/types.js").Option): HandlerOptionType {
   return opt.schema?.type === "boolean" ? "boolean" : optionTakesManyValues(opt) ? "strings" : "string";
 }
 
