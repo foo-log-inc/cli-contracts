@@ -54,7 +54,7 @@ function resolveExit(commandId: string, parentOpts: Record<string, unknown>, out
 }
 
 /** The format a command writes its result in. */
-function getFormat(commandId: string, parentOpts: Record<string, unknown>): OutputFormat {
+function outputFormat(commandId: string, parentOpts: Record<string, unknown>): OutputFormat {
   return resolveExit(commandId, parentOpts, { exitCode: 0 }).format;
 }
 
@@ -173,7 +173,7 @@ const handlers: CommandHandlers = {
         return;
       }
       const result = await runResolve(files[0], {
-        format: getFormat("resolve", parentOpts),
+        format: outputFormat("resolve", parentOpts),
       });
       finish("resolve", parentOpts, { exitCode: 0 }, () => result.output);
     } catch (err) {
@@ -425,7 +425,7 @@ const handlers: CommandHandlers = {
       const cmdIds = allFlag ? [] : commands;
 
       const result = await runExtract(files, cmdIds, {
-        format: getFormat("extract", parentOpts),
+        format: outputFormat("extract", parentOpts),
         includeMeta: options.includeMeta,
       });
       finish("extract", parentOpts, { exitCode: 0 }, () => result.output);
