@@ -56,9 +56,9 @@ describe("generated code standalone compilation", () => {
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
 
-    // The policy derivation is the behaviors under bc/, called through program-runtime.ts.
+    // The policy derivation is the behaviors under bc/, called through policy-leaf.ts.
     const policyFiles = Object.fromEntries(
-      Object.entries(output).filter(([path]) => path === "policy.ts" || path === "program-runtime.ts" || path.startsWith("bc/")),
+      Object.entries(output).filter(([path]) => path === "policy.ts" || path === "policy-leaf.ts" || path.startsWith("bc/")),
     );
     expect(policyFiles, "policy.ts must be generated").toHaveProperty("policy.ts");
     writeGenerated(srcDir, policyFiles);
@@ -107,7 +107,7 @@ describe("generated code standalone compilation", () => {
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
-    for (const filename of ["index.ts", "policy.ts", "program-runtime.ts"]) {
+    for (const filename of ["index.ts", "policy.ts", "policy-leaf.ts"]) {
       expect(output, `${filename} must be generated`).toHaveProperty(filename);
     }
     writeGenerated(srcDir, output);
@@ -147,7 +147,7 @@ describe("generated code standalone compilation", () => {
     expect(stderr).toBe("");
   });
 
-  it("the runtime and the behaviors the policy derivation is made of are emitted alongside policy.ts", async () => {
+  it("the leaf and the behaviors the policy derivation is made of are emitted alongside policy.ts", async () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
@@ -155,12 +155,12 @@ describe("generated code standalone compilation", () => {
     const output = generateTypeScript(ctx);
 
     expect(output).toHaveProperty("policy.ts");
-    expect(output).toHaveProperty("program-runtime.ts");
+    expect(output).toHaveProperty("policy-leaf.ts");
     expect(output).toHaveProperty("bc/cli-program.ts");
     expect(output).not.toHaveProperty("policy-runtime.ts");
 
     const policyTs = output["policy.ts"];
-    expect(policyTs).toContain(`from "./program-runtime.js"`);
+    expect(policyTs).toContain(`from "./policy-leaf.js"`);
     expect(policyTs).not.toContain('from "cli-contracts');
   });
 

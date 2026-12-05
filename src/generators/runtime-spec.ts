@@ -3,7 +3,7 @@ import type { NormalizedCommand, NormalizedContext } from "../types.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { commandIsLlmPowered, commandOptions } from "../program-options.js";
 import type { ExtractSet, ExtractSpec } from "../bc/cli-program.js";
-import type { PolicyDefinition as PolicyDef } from "../program-runtime.js";
+import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { EXTRACTED_AT } from "../program-runtime.js";
 import { buildPolicyDefinitions, buildProgramModel } from "./cli-model.js";
 import { buildCommandTree, type TreeNode } from "./commander-tree.js";

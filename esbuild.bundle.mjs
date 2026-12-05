@@ -37,7 +37,7 @@ const resolveRuntimeDynamicImports = {
  *
  * - src/index.ts: replaces createRequire + package.json read with a constant.
  * - src/cli.ts: strips the source shebang (banner provides it).
- * - src/generators/typescript.ts: inlines the
+ * - src/generators/typescript.ts: inlines the policy-leaf.ts,
  *   program-runtime.ts and src/bc/ content so the generate command works without the
  *   source tree on disk.
  */
@@ -63,7 +63,7 @@ const inlineBuildTimeConstants = {
 
     // The files runtimeSources() reads (src/generators/typescript.ts): the runtimes and src/bc/.
     const runtimeSources = Object.fromEntries(
-      ["program-runtime.ts"]
+      ["policy-leaf.ts", "program-runtime.ts"]
         .concat(
           readdirSync("src/bc", { recursive: true, encoding: "utf-8" })
             .filter((path) => statSync(`src/bc/${path}`).isFile())

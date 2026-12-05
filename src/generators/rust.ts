@@ -4,7 +4,7 @@ import type { TreeNode, TreeOption } from "./commander-tree.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";
 import { buildTypeModel, type Decl, type Field, type TypeExpr, type TypeModel } from "./type-model.js";
 import type { ExtractSpec } from "../bc/cli-program.js";
-import type { PolicyDefinition } from "../program-runtime.js";
+import type { PolicyDefinition } from "../policy-leaf.js";
 
 // The Rust program of a contract: the command tree, handler trait and
 // dispatch for the runtime crate cli_contracts_runtime, which parses an

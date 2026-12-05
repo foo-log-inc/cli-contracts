@@ -30,6 +30,7 @@
     "dist/**/*.d.ts.map",
     "schemas",
     "src/bc",
+    "src/policy-leaf.ts",
     "src/program-runtime.ts",
     "cli-contract.yaml",
     "docs/cli-reference.md",

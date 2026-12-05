@@ -1,6 +1,6 @@
 import type { NormalizedContext } from "../types.js";
 import type { ExtractSpec } from "../bc/cli-program.js";
-import type { PolicyDefinition } from "../program-runtime.js";
+import type { PolicyDefinition } from "../policy-leaf.js";
 import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
 import type { TreeNode, TreeOption } from "./commander-tree.js";
 import { toPascalCase, toCamelCase } from "./typescript.js";

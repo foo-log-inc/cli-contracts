@@ -6,7 +6,7 @@ import type {
   PolicyDefinition as PolicyDef,
   ReadEntry as ReadEffect,
   WriteEntry as WriteEffect,
-} from "./program-runtime.js";
+} from "./policy-leaf.js";
 import { optionFlags } from "./option-flags.js";
 
 // The input of the policy derivation (the CliProgram.derivePolicy and

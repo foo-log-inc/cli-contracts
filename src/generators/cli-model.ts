@@ -4,7 +4,7 @@ import type {
   Option,
 } from "../types.js";
 import type { Group } from "../schema.js";
-import type { PolicyDefinition as PolicyDef } from "../program-runtime.js";
+import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { policyDef } from "../policy-definition.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import {

@@ -3,8 +3,8 @@
 // module gives them a command's contract as their input (policy-definition.ts)
 // and types the result with the contract schema.
 import type { Command, Option, Effects, EnvVar } from "./schema.js";
-import { derivePolicy as deriveOf, introspectCommand, optionValueOf } from "./program-runtime.js";
-import type { DerivedPolicy, IntrospectionResult } from "./program-runtime.js";
+import { derivePolicy as deriveOf, introspectCommand, optionValueOf } from "./policy-leaf.js";
+import type { DerivedPolicy, IntrospectionResult } from "./policy-leaf.js";
 import { namedPolicyDef, policyDef } from "./policy-definition.js";
 
 export type {
@@ -13,7 +13,7 @@ export type {
   DerivedNetworkEffect,
   DerivedPolicy,
   IntrospectionResult,
-} from "./program-runtime.js";
+} from "./policy-leaf.js";
 
 export interface OptionInput {
   value: unknown;
