@@ -154,7 +154,7 @@ function derivedPolicy(p: BcDerivedPolicy): DerivedPolicy {
     reads: p.reads.map(readEffect),
     writes: p.writes.map(writeEffect),
     ...(p.network.length > 0 ? { network: p.network.map(networkEffect) } : {}),
-    ...(p.executionMode !== "" ? { execution_mode: p.executionMode as ExecutionMode } : {}),
+    ...(p.executionMode !== null ? { execution_mode: p.executionMode as ExecutionMode } : {}),
     ...(p.requiresSecrets.length > 0 ? { requires_secrets: p.requiresSecrets } : {}),
   };
 }

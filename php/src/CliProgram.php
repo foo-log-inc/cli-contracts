@@ -39,60 +39,93 @@ namespace {
         /** The components on the native path (declaration order) — each a 1:1 entry <name>(<positional params>). */
         public const COMPONENT_NAMES_NATIVE = ["extractDocument", "derivePolicy", "introspect", "resolveExit", "parseInvocation"];
 
-        public static function extractDocument(mixed $spec, mixed $ids, mixed $all, mixed $includeMeta, mixed $format): mixed
+        public static function extractDocument(mixed $spec, mixed $ids, mixed $opts): mixed
         {
-            $x1 = \count($ids);
-            $x2 = (($x1 === 0) && (!$all));
-            if ($x2) {
-                $x21 = "";
-            } else {
-                if ($all) {
-                    $x4 = true;
-                } else {
-                    $x3 = \count($ids);
-                    $x4 = ($x3 === 0);
+            $t_n0 = null;
+            $produced_n0 = false;
+            // map 'n0' (pure expression)
+            $over_n0 = $opts;
+            $col_n0 = [];
+            foreach ($over_n0 as $e_n0) {
+                if ((!(($e_n0->key === "all") && (($e_n0->kind === "bool") ? $e_n0->bool : (($e_n0->kind === "string") ? ($e_n0->text !== "") : true))))) {
+                    continue;
                 }
-                if ($x4) {
-                    $x20 = (($format === "json") ? ($includeMeta ? $spec->jsonWithMeta : $spec->jsonWithoutMeta) : ($includeMeta ? $spec->yamlWithMeta : $spec->yamlWithoutMeta));
+                $col_n0[] = $e_n0;
+            }
+            $t_n0 = $col_n0;
+            $produced_n0 = true;
+            $x1 = \count($t_n0);
+            $x2 = ($x1 > 0);
+            $x3 = \count($ids);
+            $x4 = (($x3 === 0) && (!$x2));
+            if ($x4) {
+                $x31 = "";
+            } else {
+                if ($x2) {
+                    $x6 = true;
                 } else {
-                    $x5 = [];
-                    foreach ($spec->sets as $x6) {
-                        $x7 = [];
-                        foreach ($x6->commands as $x8) {
-                            $x9 = false;
-                            foreach ($ids as $x10) {
-                                $x9 = (((($x10 === $x8->id) || ($x10 === ($x6->id . "." . $x8->id))) || \str_starts_with($x8->id, ($x10 . "."))) || $x9);
+                    $x5 = \count($ids);
+                    $x6 = ($x5 === 0);
+                }
+                if ($x6) {
+                    $x7 = false;
+                    foreach ($opts as $x8) {
+                        $x7 = ((($x8->key === "includeMeta") && (($x8->kind === "bool") ? $x8->bool : (($x8->kind === "string") ? ($x8->text !== "") : true))) || $x7);
+                    }
+                    $x9 = $x7;
+                    $x10 = false;
+                    foreach ($opts as $x11) {
+                        $x10 = ((($x11->key === "format") && (($x11->kind === "bool") ? $x11->bool : (($x11->kind === "string") ? ($x11->text !== "") : true))) || $x10);
+                    }
+                    if ($x10) {
+                        $x12 = "";
+                        foreach ($opts as $x13) {
+                            $x12 = ((($x13->key === "format") && ($x13->kind === "string")) ? $x13->text : $x12);
+                        }
+                        $x14 = $x12;
+                    } else {
+                        $x14 = "yaml";
+                    }
+                    $x30 = (($x14 === "json") ? ($x9 ? $spec->jsonWithMeta : $spec->jsonWithoutMeta) : ($x9 ? $spec->yamlWithMeta : $spec->yamlWithoutMeta));
+                } else {
+                    $x15 = [];
+                    foreach ($spec->sets as $x16) {
+                        $x17 = [];
+                        foreach ($x16->commands as $x18) {
+                            $x19 = false;
+                            foreach ($ids as $x20) {
+                                $x19 = (((($x20 === $x18->id) || ($x20 === ($x16->id . "." . $x18->id))) || \str_starts_with($x18->id, ($x20 . "."))) || $x19);
                             }
-                            if ($x9) {
-                                $x7[] = $x8;
+                            if ($x19) {
+                                $x17[] = $x18;
                             }
                         }
-                        $x11 = \count($x7);
-                        if (($x11 > 0)) {
-                            $x16 = [];
-                            $x12 = [];
-                            foreach ($x6->commands as $x13) {
-                                $x14 = false;
-                                foreach ($ids as $x15) {
-                                    $x14 = (((($x15 === $x13->id) || ($x15 === ($x6->id . "." . $x13->id))) || \str_starts_with($x13->id, ($x15 . "."))) || $x14);
+                        $x21 = \count($x17);
+                        if (($x21 > 0)) {
+                            $x26 = [];
+                            $x22 = [];
+                            foreach ($x16->commands as $x23) {
+                                $x24 = false;
+                                foreach ($ids as $x25) {
+                                    $x24 = (((($x25 === $x23->id) || ($x25 === ($x16->id . "." . $x23->id))) || \str_starts_with($x23->id, ($x25 . "."))) || $x24);
                                 }
-                                if ($x14) {
-                                    $x12[] = $x13;
+                                if ($x24) {
+                                    $x22[] = $x23;
                                 }
                             }
-                            foreach ($x12 as $x17) {
-                                $x16[] = $x17->text;
+                            foreach ($x22 as $x27) {
+                                $x26[] = $x27->text;
                             }
-                            $x5[] = ($x6->key . "{\n" . \implode(",\n", \array_merge($x6->before, [("      \"commands\": {\n" . \implode(",\n", $x16) . "\n      }")], $x6->after)) . "\n    }");
+                            $x15[] = ($x16->key . "{\n" . \implode(",\n", \array_merge($x16->before, [("      \"commands\": {\n" . \implode(",\n", $x26) . "\n      }")], $x16->after)) . "\n    }");
                         }
                     }
-                    $x18 = $x5;
-                    $x19 = \count($x18);
-                    $x20 = ($spec->filterHead . (($x19 > 0) ? ("{\n" . \implode(",\n", $x18) . "\n  }") : "{}") . $spec->filterTail);
+                    $x28 = $x15;
+                    $x29 = \count($x28);
+                    $x30 = ($spec->filterHead . (($x29 > 0) ? ("{\n" . \implode(",\n", $x28) . "\n  }") : "{}") . $spec->filterTail);
                 }
-                $x21 = $x20;
+                $x31 = $x30;
             }
-            return (object) ["exitCode" => ($x2 ? 2 : 0), "stderr" => ($x2 ? "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n" : ""), "stdout" => $x21];
+            return (object) ["exitCode" => ($x4 ? 2 : 0), "stderr" => ($x4 ? "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n" : ""), "stdout" => $x31];
         }
 
         public static function derivePolicy(mixed $def, mixed $values): mixed
@@ -187,17 +220,21 @@ namespace {
             $produced_n0 = true;
             // expr 'n1'
             if ($produced_n0) {
-                $x26 = (object) ["confirmation" => false, "executionMode" => "", "network" => [], "reads" => [], "riskLevel" => "low", "riskRank" => 0, "sideEffects" => [], "writes" => []];
+                $x26 = (object) ["confirmation" => false, "executionMode" => null, "network" => [], "reads" => [], "riskLevel" => "low", "riskRank" => 0, "sideEffects" => [], "writes" => []];
                 foreach ($t_n0 as $x27) {
-                    $x28 = \count($x27->fileWrites);
-                    if (($x28 > 0)) {
-                        $x30 = true;
-                    } else {
-                        $x29 = \count($x27->effects->writes);
-                        $x30 = ($x29 > 0);
+                    $x28 = $x26->executionMode;
+                    if (($x28 === null)) {
+                        $x28 = $x27->effects->executionMode;
                     }
-                    $x31 = (($x30 && (!\in_array("file_write", $x26->sideEffects, true))) ? \array_merge($x26->sideEffects, ["file_write"]) : $x26->sideEffects);
-                    $x26 = (object) ["confirmation" => ($x26->confirmation || $x27->effects->confirmation), "executionMode" => (($x26->executionMode !== "") ? $x26->executionMode : $x27->effects->executionMode), "network" => \array_merge($x26->network, $x27->effects->networkEffects), "reads" => \array_merge($x26->reads, $x27->fileReads, $x27->effects->reads), "riskLevel" => (($x27->effects->riskRank > $x26->riskRank) ? $x27->effects->riskLevel : $x26->riskLevel), "riskRank" => (($x27->effects->riskRank > $x26->riskRank) ? $x27->effects->riskRank : $x26->riskRank), "sideEffects" => (($x27->effects->network && (!\in_array("network", $x31, true))) ? \array_merge($x31, ["network"]) : $x31), "writes" => \array_merge($x26->writes, $x27->fileWrites, $x27->effects->writes)];
+                    $x29 = \count($x27->fileWrites);
+                    if (($x29 > 0)) {
+                        $x31 = true;
+                    } else {
+                        $x30 = \count($x27->effects->writes);
+                        $x31 = ($x30 > 0);
+                    }
+                    $x32 = (($x31 && (!\in_array("file_write", $x26->sideEffects, true))) ? \array_merge($x26->sideEffects, ["file_write"]) : $x26->sideEffects);
+                    $x26 = (object) ["confirmation" => ($x26->confirmation || $x27->effects->confirmation), "executionMode" => $x28, "network" => \array_merge($x26->network, $x27->effects->networkEffects), "reads" => \array_merge($x26->reads, $x27->fileReads, $x27->effects->reads), "riskLevel" => (($x27->effects->riskRank > $x26->riskRank) ? $x27->effects->riskLevel : $x26->riskLevel), "riskRank" => (($x27->effects->riskRank > $x26->riskRank) ? $x27->effects->riskRank : $x26->riskRank), "sideEffects" => (($x27->effects->network && (!\in_array("network", $x32, true))) ? \array_merge($x32, ["network"]) : $x32), "writes" => \array_merge($x26->writes, $x27->fileWrites, $x27->effects->writes)];
                 }
                 $t_n1 = $x26;
                 $produced_n1 = true;
@@ -228,14 +265,14 @@ namespace {
                 $t_n3 = $col_n3;
                 $produced_n3 = true;
             }
-            $x32 = \count($t_n2);
-            if (($x32 <= 0)) {
-                $x33 = \count($t_n3);
-                $x34 = ($x33 <= 0);
+            $x33 = \count($t_n2);
+            if (($x33 <= 0)) {
+                $x34 = \count($t_n3);
+                $x35 = ($x34 <= 0);
             } else {
-                $x34 = false;
+                $x35 = false;
             }
-            return (object) ["executionMode" => $t_n1->executionMode, "idempotent" => $x34, "network" => $t_n1->network, "reads" => $t_n1->reads, "requiresConfirmation" => $t_n1->confirmation, "requiresSecrets" => $def->secrets, "riskLevel" => $t_n1->riskLevel, "sideEffects" => $t_n1->sideEffects, "writes" => $t_n1->writes];
+            return (object) ["executionMode" => $t_n1->executionMode, "idempotent" => $x35, "network" => $t_n1->network, "reads" => $t_n1->reads, "requiresConfirmation" => $t_n1->confirmation, "requiresSecrets" => $def->secrets, "riskLevel" => $t_n1->riskLevel, "sideEffects" => $t_n1->sideEffects, "writes" => $t_n1->writes];
         }
 
         public static function introspect(mixed $commandId, mixed $def, mixed $values): mixed
@@ -330,17 +367,21 @@ namespace {
             $produced_n0 = true;
             // expr 'n1'
             if ($produced_n0) {
-                $x26 = (object) ["confirmation" => false, "executionMode" => "", "network" => [], "reads" => [], "riskLevel" => "low", "riskRank" => 0, "sideEffects" => [], "writes" => []];
+                $x26 = (object) ["confirmation" => false, "executionMode" => null, "network" => [], "reads" => [], "riskLevel" => "low", "riskRank" => 0, "sideEffects" => [], "writes" => []];
                 foreach ($t_n0 as $x27) {
-                    $x28 = \count($x27->fileWrites);
-                    if (($x28 > 0)) {
-                        $x30 = true;
-                    } else {
-                        $x29 = \count($x27->effects->writes);
-                        $x30 = ($x29 > 0);
+                    $x28 = $x26->executionMode;
+                    if (($x28 === null)) {
+                        $x28 = $x27->effects->executionMode;
                     }
-                    $x31 = (($x30 && (!\in_array("file_write", $x26->sideEffects, true))) ? \array_merge($x26->sideEffects, ["file_write"]) : $x26->sideEffects);
-                    $x26 = (object) ["confirmation" => ($x26->confirmation || $x27->effects->confirmation), "executionMode" => (($x26->executionMode !== "") ? $x26->executionMode : $x27->effects->executionMode), "network" => \array_merge($x26->network, $x27->effects->networkEffects), "reads" => \array_merge($x26->reads, $x27->fileReads, $x27->effects->reads), "riskLevel" => (($x27->effects->riskRank > $x26->riskRank) ? $x27->effects->riskLevel : $x26->riskLevel), "riskRank" => (($x27->effects->riskRank > $x26->riskRank) ? $x27->effects->riskRank : $x26->riskRank), "sideEffects" => (($x27->effects->network && (!\in_array("network", $x31, true))) ? \array_merge($x31, ["network"]) : $x31), "writes" => \array_merge($x26->writes, $x27->fileWrites, $x27->effects->writes)];
+                    $x29 = \count($x27->fileWrites);
+                    if (($x29 > 0)) {
+                        $x31 = true;
+                    } else {
+                        $x30 = \count($x27->effects->writes);
+                        $x31 = ($x30 > 0);
+                    }
+                    $x32 = (($x31 && (!\in_array("file_write", $x26->sideEffects, true))) ? \array_merge($x26->sideEffects, ["file_write"]) : $x26->sideEffects);
+                    $x26 = (object) ["confirmation" => ($x26->confirmation || $x27->effects->confirmation), "executionMode" => $x28, "network" => \array_merge($x26->network, $x27->effects->networkEffects), "reads" => \array_merge($x26->reads, $x27->fileReads, $x27->effects->reads), "riskLevel" => (($x27->effects->riskRank > $x26->riskRank) ? $x27->effects->riskLevel : $x26->riskLevel), "riskRank" => (($x27->effects->riskRank > $x26->riskRank) ? $x27->effects->riskRank : $x26->riskRank), "sideEffects" => (($x27->effects->network && (!\in_array("network", $x32, true))) ? \array_merge($x32, ["network"]) : $x32), "writes" => \array_merge($x26->writes, $x27->fileWrites, $x27->effects->writes)];
                 }
                 $t_n1 = $x26;
                 $produced_n1 = true;
@@ -371,71 +412,71 @@ namespace {
                 $t_n3 = $col_n3;
                 $produced_n3 = true;
             }
-            $x32 = [];
-            foreach ($def->options as $x33) {
-                if ($x33->isBoolean) {
-                    $x35 = self::vocabAtMap($values, $x33->key);
-                    if ($x35 !== null) {
-                        $x34 = $x35->kind;
+            $x33 = [];
+            foreach ($def->options as $x34) {
+                if ($x34->isBoolean) {
+                    $x36 = self::vocabAtMap($values, $x34->key);
+                    if ($x36 !== null) {
+                        $x35 = $x36->kind;
                     } else {
-                        $x34 = null;
+                        $x35 = null;
                     }
-                    if ((($x34 ?? "") === "bool")) {
-                        $x37 = self::vocabAtMap($values, $x33->key);
-                        if ($x37 !== null) {
-                            $x36 = $x37->bool;
+                    if ((($x35 ?? "") === "bool")) {
+                        $x38 = self::vocabAtMap($values, $x34->key);
+                        if ($x38 !== null) {
+                            $x37 = $x38->bool;
                         } else {
-                            $x36 = null;
+                            $x37 = null;
                         }
-                        $x38 = ($x36 ?? false);
+                        $x39 = ($x37 ?? false);
                     } else {
-                        $x38 = false;
+                        $x39 = false;
                     }
-                    $x48 = $x38;
+                    $x49 = $x39;
                 } else {
-                    if ($x33->repeatable) {
-                        $x40 = self::vocabAtMap($values, $x33->key);
-                        if ($x40 !== null) {
-                            $x39 = $x40->kind;
+                    if ($x34->repeatable) {
+                        $x41 = self::vocabAtMap($values, $x34->key);
+                        if ($x41 !== null) {
+                            $x40 = $x41->kind;
                         } else {
-                            $x39 = null;
+                            $x40 = null;
                         }
-                        if ((($x39 ?? "") === "strings")) {
-                            $x42 = self::vocabAtMap($values, $x33->key);
-                            if ($x42 !== null) {
-                                $x41 = $x42->strings;
+                        if ((($x40 ?? "") === "strings")) {
+                            $x43 = self::vocabAtMap($values, $x34->key);
+                            if ($x43 !== null) {
+                                $x42 = $x43->strings;
                             } else {
-                                $x41 = null;
+                                $x42 = null;
                             }
-                            $x43 = \count(($x41 ?? []));
-                            $x44 = ($x43 > 0);
+                            $x44 = \count(($x42 ?? []));
+                            $x45 = ($x44 > 0);
                         } else {
-                            $x44 = false;
+                            $x45 = false;
                         }
-                        $x47 = $x44;
+                        $x48 = $x45;
                     } else {
-                        $x46 = self::vocabAtMap($values, $x33->key);
-                        if ($x46 !== null) {
-                            $x45 = $x46->kind;
+                        $x47 = self::vocabAtMap($values, $x34->key);
+                        if ($x47 !== null) {
+                            $x46 = $x47->kind;
                         } else {
-                            $x45 = null;
+                            $x46 = null;
                         }
-                        $x47 = (($x45 ?? "") !== "");
+                        $x48 = (($x46 ?? "") !== "");
                     }
-                    $x48 = $x47;
+                    $x49 = $x48;
                 }
-                if ($x48) {
-                    $x32[] = $x33->name;
+                if ($x49) {
+                    $x33[] = $x34->name;
                 }
             }
-            $x49 = \count($t_n2);
-            if (($x49 <= 0)) {
-                $x50 = \count($t_n3);
-                $x51 = ($x50 <= 0);
+            $x50 = \count($t_n2);
+            if (($x50 <= 0)) {
+                $x51 = \count($t_n3);
+                $x52 = ($x51 <= 0);
             } else {
-                $x51 = false;
+                $x52 = false;
             }
-            return (object) ["activeOptions" => $x32, "command" => $commandId, "policy" => (object) ["executionMode" => $t_n1->executionMode, "idempotent" => $x51, "network" => $t_n1->network, "reads" => $t_n1->reads, "requiresConfirmation" => $t_n1->confirmation, "requiresSecrets" => $def->secrets, "riskLevel" => $t_n1->riskLevel, "sideEffects" => $t_n1->sideEffects, "writes" => $t_n1->writes]];
+            return (object) ["activeOptions" => $x33, "command" => $commandId, "policy" => (object) ["executionMode" => $t_n1->executionMode, "idempotent" => $x52, "network" => $t_n1->network, "reads" => $t_n1->reads, "requiresConfirmation" => $t_n1->confirmation, "requiresSecrets" => $def->secrets, "riskLevel" => $t_n1->riskLevel, "sideEffects" => $t_n1->sideEffects, "writes" => $t_n1->writes]];
         }
 
         public static function resolveExit(mixed $exits, mixed $formatOption, mixed $outcome): mixed

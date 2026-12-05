@@ -134,7 +134,7 @@ function goNetwork(n: PolicyDefinition["effects"]["networkEffects"][number]): st
 }
 
 function goEffects(e: PolicyDefinition["effects"]): string {
-  return `${CLIPROGRAM}.EffectsDef{Confirmation: ${e.confirmation}, ExecutionMode: ${goString(e.executionMode)}, Network: ${e.network}, NetworkEffects: ${goList("NetworkEffect", e.networkEffects.map(goNetwork))}, Reads: ${goList("ReadEffect", e.reads.map(goRead))}, RiskLevel: ${goString(e.riskLevel)}, RiskRank: ${e.riskRank}, Writes: ${goList("WriteEffect", e.writes.map(goWrite))}}`;
+  return `${CLIPROGRAM}.EffectsDef{Confirmation: ${e.confirmation}, ExecutionMode: ${goOptional(e.executionMode)}, Network: ${e.network}, NetworkEffects: ${goList("NetworkEffect", e.networkEffects.map(goNetwork))}, Reads: ${goList("ReadEffect", e.reads.map(goRead))}, RiskLevel: ${goString(e.riskLevel)}, RiskRank: ${e.riskRank}, Writes: ${goList("WriteEffect", e.writes.map(goWrite))}}`;
 }
 
 function goOptionDef(o: PolicyDefinition["options"][number]): string {

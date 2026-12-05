@@ -136,8 +136,8 @@ export interface EffectsDef {
   network: boolean;
   /** The network effect as an object: none, or one. */
   networkEffects: NetworkEffect[];
-  /** The execution mode; "" when none is declared. */
-  executionMode: string;
+  /** The execution mode; null when none is declared. */
+  executionMode: string | null;
 }
 
 /** An option of a command, as the policy derivation reads it. */
@@ -181,8 +181,8 @@ export interface DerivedPolicy {
   reads: ReadEffect[];
   writes: WriteEffect[];
   network: NetworkEffect[];
-  /** The execution mode; "" when none is declared. */
-  executionMode: string;
+  /** The execution mode; null when none is declared. */
+  executionMode: string | null;
   requiresSecrets: string[];
 }
 
@@ -208,8 +208,8 @@ interface Collected {
   reads: ReadEffect[];
   writes: WriteEffect[];
   network: NetworkEffect[];
-  /** The execution mode; "" when none is declared. */
-  executionMode: string;
+  /** The execution mode; null when none is declared. */
+  executionMode: string | null;
 }
 
 // ─── exit ───────────────────────────────────────────────────────────
@@ -584,14 +584,21 @@ export class CliProgram {
    * The output of the built-in extract command: the contract's document, with
    * or without its metadata, or filtered to the commands whose ids are given
    * (a command's id, `<set>.<id>`, or the prefix of an id before a `.`).
+   * The options are `all` and `includeMeta` (true when they hold a true value)
+   * and `format` (`yaml` unless it holds a text).
    * `extractedAt` stands where the time of the invocation goes; the caller
    * replaces it.
    */
   @behavior
-  static extractDocument(spec: ExtractSpec, ids: string[], all: boolean, includeMeta: boolean, format: string): ExtractResult {
+  static extractDocument(spec: ExtractSpec, ids: string[], opts: Entry[]): ExtractResult {
+    const all: boolean = this._truthy(opts, "all");
     const missing: boolean = ids.length === 0 && !all;
     return {
-      stdout: missing ? "" : all || ids.length === 0 ? this._wholeDocument(spec, includeMeta, format) : this._filteredDocument(spec, ids),
+      stdout: missing
+        ? ""
+        : all || ids.length === 0
+          ? this._wholeDocument(spec, this._truthy(opts, "includeMeta"), this._truthy(opts, "format") ? this._textOf(opts, "format") : "yaml")
+          : this._filteredDocument(spec, ids),
       stderr: missing ? '{"code":"INVALID_ARGS","message":"Specify command IDs or use --all"}\n' : "",
       exitCode: missing ? (2 as Int) : (0 as Int),
     };
@@ -599,15 +606,13 @@ export class CliProgram {
 
   /** The document of one of the four outputs, by format and metadata. */
   private static _wholeDocument(spec: ExtractSpec, includeMeta: boolean, format: string): string {
-    const document: string =
-      format === "json"
-        ? includeMeta
-          ? spec.jsonWithMeta
-          : spec.jsonWithoutMeta
-        : includeMeta
-          ? spec.yamlWithMeta
-          : spec.yamlWithoutMeta;
-    return document;
+    return format === "json"
+      ? includeMeta
+        ? spec.jsonWithMeta
+        : spec.jsonWithoutMeta
+      : includeMeta
+        ? spec.yamlWithMeta
+        : spec.yamlWithoutMeta;
   }
 
   /** The document filtered to the commands whose ids are given, as JSON. */
@@ -722,7 +727,7 @@ export class CliProgram {
       reads: [],
       writes: [],
       network: [],
-      executionMode: "",
+      executionMode: null,
     };
     const collected: Collected = sources.reduce<Collected>(
       (acc, s) => ({
@@ -737,7 +742,7 @@ export class CliProgram {
         reads: [...acc.reads, ...s.fileReads, ...s.effects.reads],
         writes: [...acc.writes, ...s.fileWrites, ...s.effects.writes],
         network: [...acc.network, ...s.effects.networkEffects],
-        executionMode: acc.executionMode !== "" ? acc.executionMode : s.effects.executionMode,
+        executionMode: acc.executionMode ?? s.effects.executionMode,
       }),
       none,
     );
@@ -803,17 +808,17 @@ export class CliProgram {
   static parseInvocation(tree: NodeSpec[], levels: Int[], version: string, argv: string[]): Invocation {
     const end: Level = levels.reduce<Level>(
       (st, _l) => this._level(tree, version, st),
-      this._levelOf(
-        this._pending(),
-        [],
-        "",
-        this._nodeAt(tree, ""),
-        this._nodeAt(tree, "").initial,
-        [],
-        argv,
-        this._noScan(),
-        this._noFacts(),
-      ),
+      {
+        done: this._pending(),
+        ancestors: [],
+        path: "",
+        node: this._nodeAt(tree, ""),
+        values: this._nodeAt(tree, "").initial,
+        operands: [],
+        unknown: argv,
+        scan: this._noScan(),
+        facts: this._noFacts(),
+      },
     );
     return end.done;
   }
@@ -825,17 +830,17 @@ export class CliProgram {
 
   /** The options of the command are read, into `scan`. */
   private static _scanned(st: Level): Level {
-    return this._levelOf(
-      this._pending(),
-      st.ancestors,
-      st.path,
-      st.node,
-      st.values,
-      st.operands,
-      st.unknown,
-      this._scan(st.node, st),
-      st.facts,
-    );
+    return {
+      done: this._pending(),
+      ancestors: st.ancestors,
+      path: st.path,
+      node: st.node,
+      values: st.values,
+      operands: st.operands,
+      unknown: st.unknown,
+      scan: this._scan(st.node, st),
+      facts: st.facts,
+    };
   }
 
   /**
@@ -844,17 +849,17 @@ export class CliProgram {
    * option values outside an enum, and what a handler receives.
    */
   private static _prepared(st: Level): Level {
-    return this._levelOf(
-      this._pending(),
-      st.ancestors,
-      st.path,
-      st.node,
-      st.values,
-      st.operands,
-      st.unknown,
-      st.scan,
-      this._factsOf(st, [...st.operands, ...st.scan.operands, ...st.scan.unknown]),
-    );
+    return {
+      done: this._pending(),
+      ancestors: st.ancestors,
+      path: st.path,
+      node: st.node,
+      values: st.values,
+      operands: st.operands,
+      unknown: st.unknown,
+      scan: st.scan,
+      facts: this._factsOf(st, [...st.operands, ...st.scan.operands, ...st.scan.unknown]),
+    };
   }
 
   /** The options of a command read from what the invocation has left (parseOptions). */
@@ -870,7 +875,7 @@ export class CliProgram {
         values: st.values,
         given: [],
         stop: false,
-        halt: this._noHalt(),
+        halt: { kind: "", code: "", message: "" },
       },
     );
   }
@@ -890,22 +895,32 @@ export class CliProgram {
   /** Reads an argument; `rest` are the arguments after it. */
   private static _arg(node: NodeSpec, sc: Scan, arg: string, rest: string[]): Scan {
     return arg === "--"
-      ? this._scanOf(
-          [],
-          sc.toUnknown ? sc.operands : [...sc.operands, ...rest],
-          sc.toUnknown ? [...sc.unknown, arg, ...rest] : sc.unknown,
-          sc.toUnknown,
-          sc.variadic,
-          sc.values,
-          sc.given,
-          true,
-          sc.halt,
-        )
+      ? {
+          queue: [],
+          operands: sc.toUnknown ? sc.operands : [...sc.operands, ...rest],
+          unknown: sc.toUnknown ? [...sc.unknown, arg, ...rest] : sc.unknown,
+          toUnknown: sc.toUnknown,
+          variadic: sc.variadic,
+          values: sc.values,
+          given: sc.given,
+          stop: true,
+          halt: sc.halt,
+        }
       : sc.variadic !== "" && (!this._maybeOption(arg) || this._negativeNumber(node, arg))
         ? this._emit(sc, this._optionByFlags(node, sc.variadic), this._valueEntry(sc, this._optionByFlags(node, sc.variadic), arg), rest, sc.variadic)
         : this._plain(
             node,
-            this._scanOf(sc.queue, sc.operands, sc.unknown, sc.toUnknown, "", sc.values, sc.given, sc.stop, sc.halt),
+            {
+              queue: sc.queue,
+              operands: sc.operands,
+              unknown: sc.unknown,
+              toUnknown: sc.toUnknown,
+              variadic: "",
+              values: sc.values,
+              given: sc.given,
+              stop: sc.stop,
+              halt: sc.halt,
+            },
             arg,
             rest,
           );
@@ -922,17 +937,17 @@ export class CliProgram {
   private static _known(sc: Scan, opt: OptionSpec, rest: string[]): Scan {
     return opt.kind === "value"
       ? rest.length === 0
-        ? this._scanOf(
-            rest,
-            sc.operands,
-            sc.unknown,
-            sc.toUnknown,
-            sc.variadic,
-            sc.values,
-            sc.given,
-            sc.stop,
-            this._halt("usageError", "commander.optionMissingArgument", "error: option '" + opt.flags + "' argument missing"),
-          )
+        ? {
+            queue: rest,
+            operands: sc.operands,
+            unknown: sc.unknown,
+            toUnknown: sc.toUnknown,
+            variadic: sc.variadic,
+            values: sc.values,
+            given: sc.given,
+            stop: sc.stop,
+            halt: { kind: "usageError", code: "commander.optionMissingArgument", message: "error: option '" + opt.flags + "' argument missing" },
+          }
         : this._emit(sc, opt, this._valueEntry(sc, opt, rest[0] ?? ""), this._drop(rest, 1 as Int), opt.variadic ? opt.flags : "")
       : this._emit(sc, opt, this._flagEntry(opt), rest, opt.variadic ? opt.flags : "");
   }
@@ -975,39 +990,49 @@ export class CliProgram {
    * command is not an option.
    */
   private static _pushed(sc: Scan, rest: string[], arg: string, toUnknown: boolean): Scan {
-    return this._scanOf(
-      rest,
-      toUnknown ? sc.operands : [...sc.operands, arg],
-      toUnknown ? [...sc.unknown, arg] : sc.unknown,
-      toUnknown,
-      "",
-      sc.values,
-      sc.given,
-      false,
-      sc.halt,
-    );
+    return {
+      queue: rest,
+      operands: toUnknown ? sc.operands : [...sc.operands, arg],
+      unknown: toUnknown ? [...sc.unknown, arg] : sc.unknown,
+      toUnknown: toUnknown,
+      variadic: "",
+      values: sc.values,
+      given: sc.given,
+      stop: false,
+      halt: sc.halt,
+    };
   }
 
   /** An option's value taken (commander's addOption); the program's `--version` ends the parse. */
   private static _emit(sc: Scan, opt: OptionSpec, entry: Entry, queue: string[], variadic: string): Scan {
     return opt.version
-      ? this._scanOf(queue, sc.operands, sc.unknown, sc.toUnknown, variadic, sc.values, sc.given, sc.stop, this._halt("version", "", ""))
-      : this._scanOf(
-          queue,
-          sc.operands,
-          sc.unknown,
-          sc.toUnknown,
-          variadic,
-          this._setEntry(sc.values, entry),
-          sc.given.includes(opt.key) ? sc.given : [...sc.given, opt.key],
-          sc.stop,
-          sc.halt,
-        );
+      ? {
+          queue: queue,
+          operands: sc.operands,
+          unknown: sc.unknown,
+          toUnknown: sc.toUnknown,
+          variadic: variadic,
+          values: sc.values,
+          given: sc.given,
+          stop: sc.stop,
+          halt: { kind: "version", code: "", message: "" },
+        }
+      : {
+          queue: queue,
+          operands: sc.operands,
+          unknown: sc.unknown,
+          toUnknown: sc.toUnknown,
+          variadic: variadic,
+          values: this._setEntry(sc.values, entry),
+          given: sc.given.includes(opt.key) ? sc.given : [...sc.given, opt.key],
+          stop: sc.stop,
+          halt: sc.halt,
+        };
   }
 
   /** The value a flag sets: true, or false for a negated one. */
   private static _flagEntry(opt: OptionSpec): Entry {
-    return this._entry(opt.key, "bool", opt.kind !== "negate", "", []);
+    return { key: opt.key, kind: "bool", bool: opt.kind !== "negate", text: "", strings: [] };
   }
 
   /**
@@ -1015,17 +1040,17 @@ export class CliProgram {
    * and is added to the values given before it.
    */
   private static _valueEntry(sc: Scan, opt: OptionSpec, value: string): Entry {
-    return this._entry(
-      opt.key,
-      opt.variadic ? "strings" : "string",
-      false,
-      opt.variadic ? "" : value,
-      opt.variadic
+    return {
+      key: opt.key,
+      kind: opt.variadic ? "strings" : "string",
+      bool: false,
+      text: opt.variadic ? "" : value,
+      strings: opt.variadic
         ? sc.given.includes(opt.key) && this._isStrings(sc.values, opt.key)
           ? [...this._stringsOf(sc.values, opt.key), value]
           : [value]
         : [],
-    );
+    };
   }
 
   /** The option values with one set: replaced when the key is held, else added at the end. */
@@ -1043,6 +1068,11 @@ export class CliProgram {
   /** The list an option holds. */
   private static _stringsOf(values: Entry[], key: string): string[] {
     return values.reduce<string[]>((acc, x) => (x.key === key && x.kind === "strings" ? x.strings : acc), []);
+  }
+
+  /** The text an option holds; "" when it holds none. */
+  private static _textOf(values: Entry[], key: string): string {
+    return values.reduce<string>((acc, x) => (x.key === key && x.kind === "string" ? x.text : acc), "");
   }
 
   /** The values an option has, as strings (a boolean as `true` or `false`); none when it has none. */
@@ -1160,32 +1190,32 @@ export class CliProgram {
 
   /** The parse goes on in a subcommand, with what is left. */
   private static _descend(tree: NodeSpec[], st: Level, path: string, operands: string[], unknown: string[]): Level {
-    return this._levelOf(
-      this._pending(),
-      [...st.ancestors, this._frame(st.node, st.scan.values)],
-      path,
-      this._nodeAt(tree, path),
-      this._nodeAt(tree, path).initial,
-      operands,
-      unknown,
-      this._noScan(),
-      this._noFacts(),
-    );
+    return {
+      done: this._pending(),
+      ancestors: [...st.ancestors, { node: st.node, values: st.scan.values }],
+      path: path,
+      node: this._nodeAt(tree, path),
+      values: this._nodeAt(tree, path).initial,
+      operands: operands,
+      unknown: unknown,
+      scan: this._noScan(),
+      facts: this._noFacts(),
+    };
   }
 
   /** The parse ends with an outcome. */
   private static _finish(st: Level, done: Invocation): Level {
-    return this._levelOf(
-      done,
-      st.ancestors,
-      st.path,
-      st.node,
-      st.values,
-      [],
-      [],
-      this._noScan(),
-      this._noFacts(),
-    );
+    return {
+      done: done,
+      ancestors: st.ancestors,
+      path: st.path,
+      node: st.node,
+      values: st.values,
+      operands: [],
+      unknown: [],
+      scan: this._noScan(),
+      facts: this._noFacts(),
+    };
   }
 
   /** The command has no subcommand to run: an unknown option or command, a wrong number of arguments, or its action. */
@@ -1263,10 +1293,10 @@ export class CliProgram {
         items: [
           ...p.items,
           a.variadic
-            ? this._argument("strings", "", this._drop(args, p.index))
+            ? { kind: "strings", value: "", values: this._drop(args, p.index) }
             : p.index < args.length
-              ? this._argument("string", args[p.index] ?? "", [])
-              : this._argument("none", "", []),
+              ? { kind: "string", value: args[p.index] ?? "", values: [] }
+              : { kind: "none", value: "", values: [] },
         ],
       }),
       { index: 0 as Int, items: [] },
@@ -1275,10 +1305,7 @@ export class CliProgram {
 
   /** The message of the first argument a command requires that is missing, or else of too many arguments; "" when neither. */
   private static _argMessage(node: NodeSpec, sub: boolean, args: string[]): string {
-    return this._argMessageOf(node, sub, args, this._missingName(node, args));
-  }
-
-  private static _argMessageOf(node: NodeSpec, sub: boolean, args: string[], missing: string): string {
+    const missing: string = this._missingName(node, args);
     return missing !== ""
       ? "error: missing required argument '" + missing + "'"
       : !node.arguments.some((a) => a.variadic) && args.length > node.arguments.length
@@ -1330,34 +1357,6 @@ export class CliProgram {
   }
 
   // The values of the structures above.
-
-  private static _entry(key: string, kind: string, bool: boolean, text: string, strings: string[]): Entry {
-    return { key: key, kind: kind, bool: bool, text: text, strings: strings };
-  }
-
-  private static _scanOf(
-    queue: string[],
-    operands: string[],
-    unknown: string[],
-    toUnknown: boolean,
-    variadic: string,
-    values: Entry[],
-    given: string[],
-    stop: boolean,
-    halt: Halt,
-  ): Scan {
-    return {
-      queue: queue,
-      operands: operands,
-      unknown: unknown,
-      toUnknown: toUnknown,
-      variadic: variadic,
-      values: values,
-      given: given,
-      stop: stop,
-      halt: halt,
-    };
-  }
 
   /** The invocation of a command's action. */
   private static _invocation(
@@ -1440,30 +1439,6 @@ export class CliProgram {
     return this._text("", "", "", 0 as Int);
   }
 
-  private static _levelOf(
-    done: Invocation,
-    ancestors: Frame[],
-    path: string,
-    node: NodeSpec,
-    values: Entry[],
-    operands: string[],
-    unknown: string[],
-    scan: Scan,
-    facts: Facts,
-  ): Level {
-    return {
-      done: done,
-      ancestors: ancestors,
-      path: path,
-      node: node,
-      values: values,
-      operands: operands,
-      unknown: unknown,
-      scan: scan,
-      facts: facts,
-    };
-  }
-
   /** The facts about a command whose options have been read: `args` are the command's operands and the arguments that are not options. */
   private static _factsOf(st: Level, args: string[]): Facts {
     return {
@@ -1496,23 +1471,17 @@ export class CliProgram {
   }
 
   private static _noScan(): Scan {
-    return this._scanOf([], [], [], false, "", [], [], false, this._noHalt());
-  }
-
-  private static _noHalt(): Halt {
-    return this._halt("", "", "");
-  }
-
-  private static _halt(kind: string, code: string, message: string): Halt {
-    return { kind: kind, code: code, message: message };
-  }
-
-  private static _frame(node: NodeSpec, values: Entry[]): Frame {
-    return { node: node, values: values };
-  }
-
-  private static _argument(kind: string, value: string, values: string[]): Argument {
-    return { kind: kind, value: value, values: values };
+    return {
+      queue: [],
+      operands: [],
+      unknown: [],
+      toUnknown: false,
+      variadic: "",
+      values: [],
+      given: [],
+      stop: false,
+      halt: { kind: "", code: "", message: "" },
+    };
   }
 
   private static _noOption(): OptionSpec {

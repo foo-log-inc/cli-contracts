@@ -78,7 +78,7 @@ export function effectsDef(effects: Effects | undefined, source: string): Effect
     writes: ((effects?.writes ?? []) as WriteItem[]).map((w) => semanticWrite(w, source)),
     network: Boolean(network),
     networkEffects: typeof network === "object" ? [networkEffect(network, source)] : [],
-    executionMode: effects?.execution_mode ?? "",
+    executionMode: effects?.execution_mode ?? null,
   };
 }
 

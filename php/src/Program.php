@@ -71,7 +71,7 @@ final class Program
                 $this->err($inv->stderr);
                 return $inv->exitCode;
             case 'extract':
-                return $this->runExtract(self::arguments($inv->args), self::options($inv->opts));
+                return $this->runExtract(self::arguments($inv->args), $inv->opts);
             case 'introspect':
                 $result = self::introspect($inv->commandId, $this->policy[$inv->commandId] ?? null, self::options($inv->globals));
                 $this->out(Json::stringify($result, 2) . "\n");
@@ -135,28 +135,17 @@ final class Program
         return $values;
     }
 
-    /** JavaScript's truthiness of an option value. */
-    private static function truthy(array $values, string $key): bool
-    {
-        if (!array_key_exists($key, $values)) {
-            return false;
-        }
-        $v = $values[$key];
-        return !($v === null || $v === false || $v === '');
-    }
-
     /**
      * Runs the built-in extract command: writes what the
      * CliProgram.extractDocument behavior returns, at the time of the invocation.
      *
      * @param list<mixed> $args
-     * @param array<string, mixed> $opts
+     * @param list<mixed> $opts the option entries
      */
     private function runExtract(array $args, array $opts): int
     {
         $ids = is_array($args[0] ?? null) ? $args[0] : [];
-        $format = self::truthy($opts, 'format') ? $opts['format'] : 'yaml';
-        $result = self::behaviors()::extractDocument($this->extract, $ids, self::truthy($opts, 'all'), self::truthy($opts, 'includeMeta'), $format);
+        $result = self::behaviors()::extractDocument($this->extract, $ids, $opts);
         $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s.v\Z');
         $this->out(str_replace([self::EXTRACTED_AT_JSON, self::EXTRACTED_AT], $now, $result->stdout));
         $this->err($result->stderr);
@@ -266,7 +255,7 @@ final class Program
         if ($p->network !== []) {
             $o->set('network', array_map(self::networkEffect(...), array_values($p->network)));
         }
-        if ($p->executionMode !== '') {
+        if ($p->executionMode !== null) {
             $o->set('execution_mode', $p->executionMode);
         }
         if ($p->requiresSecrets !== []) {

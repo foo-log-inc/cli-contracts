@@ -128,7 +128,7 @@ func (p *Program) Run(argv []string, stdout, stderr io.Writer) int {
 		io.WriteString(stderr, inv.Stderr)
 		return int(inv.ExitCode)
 	case "extract":
-		return p.extract(handlerArgs(inv.Args), object(inv.Opts), stdout, stderr)
+		return p.extract(handlerArgs(inv.Args), inv.Opts, stdout, stderr)
 	case "introspect":
 		io.WriteString(stdout, Stringify(Introspect(inv.CommandId, p.Policy[inv.CommandId], object(inv.Globals)), 2)+"\n")
 		return 0
@@ -172,23 +172,6 @@ func object(entries []cliprogram.Entry) *Object {
 	return o
 }
 
-// truthy is JavaScript's truthiness of an option value.
-func truthy(v Value, ok bool) bool {
-	if !ok {
-		return false
-	}
-	switch x := v.(type) {
-	case bool:
-		return x
-	case string:
-		return x != ""
-	case nil:
-		return false
-	default:
-		return true
-	}
-}
-
 // ExtractedAt stands where the time of the invocation goes in the output of the
 // built-in extract command; the program writes the time in its place.
 const ExtractedAt = "\x00cli-contracts:extractedAt\x00"
@@ -203,15 +186,8 @@ func isoNow() string {
 
 // extract runs the built-in extract command: it writes what the
 // CliProgram.extractDocument behavior returns, at the time of the invocation.
-func (p *Program) extract(args []Arg, opts *Object, stdout, stderr io.Writer) int {
-	format := "yaml"
-	if v, ok := opts.Get("format"); truthy(v, ok) {
-		format, _ = v.(string)
-	}
-	result, err := cliprogram.ExtractDocument(
-		context.Background(), *p.Extract, args[0].Values,
-		truthy(opts.Get("all")), truthy(opts.Get("includeMeta")), format,
-	)
+func (p *Program) extract(args []Arg, opts []cliprogram.Entry, stdout, stderr io.Writer) int {
+	result, err := cliprogram.ExtractDocument(context.Background(), *p.Extract, args[0].Values, opts)
 	if err != nil {
 		panic(err) // the behavior is total over its input
 	}
@@ -340,8 +316,8 @@ func policyObject(p cliprogram.DerivedPolicy) *Object {
 		}
 		o.Set("network", network)
 	}
-	if p.ExecutionMode != "" {
-		o.Set("execution_mode", p.ExecutionMode)
+	if p.ExecutionMode != nil {
+		o.Set("execution_mode", *p.ExecutionMode)
 	}
 	if len(p.RequiresSecrets) > 0 {
 		o.Set("requires_secrets", append([]string{}, p.RequiresSecrets...))

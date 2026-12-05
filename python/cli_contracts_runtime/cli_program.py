@@ -42,47 +42,74 @@ _bc_len = len
 _bc_list = list
 
 
-def extract_document(spec, ids, all, includeMeta, format):
-    x1 = _bc_len(ids)
-    x2 = ((x1 == 0) and (not all))
-    if x2:
-        x21 = ""
+def extract_document(spec, ids, opts):
+    t_n0 = None
+    produced_n0 = False
+    # map 'n0' (pure expression)
+    over_n0 = opts
+    col_n0 = []
+    for e_n0 in over_n0:
+        if (not ((e_n0["key"] == "all") and (e_n0["bool"] if (e_n0["kind"] == "bool") else ((e_n0["text"] != "") if (e_n0["kind"] == "string") else True)))):
+            continue
+        col_n0.append(e_n0)
+    t_n0 = col_n0
+    produced_n0 = True
+    x1 = _bc_len(t_n0)
+    x2 = (x1 > 0)
+    x3 = _bc_len(ids)
+    x4 = ((x3 == 0) and (not x2))
+    if x4:
+        x31 = ""
     else:
-        if all:
-            x4 = True
+        if x2:
+            x6 = True
         else:
-            x3 = _bc_len(ids)
-            x4 = (x3 == 0)
-        if x4:
-            x20 = ((spec["jsonWithMeta"] if includeMeta else spec["jsonWithoutMeta"]) if (format == "json") else (spec["yamlWithMeta"] if includeMeta else spec["yamlWithoutMeta"]))
+            x5 = _bc_len(ids)
+            x6 = (x5 == 0)
+        if x6:
+            x7 = False
+            for x8 in opts:
+                x7 = (((x8["key"] == "includeMeta") and (x8["bool"] if (x8["kind"] == "bool") else ((x8["text"] != "") if (x8["kind"] == "string") else True))) or x7)
+            x9 = x7
+            x10 = False
+            for x11 in opts:
+                x10 = (((x11["key"] == "format") and (x11["bool"] if (x11["kind"] == "bool") else ((x11["text"] != "") if (x11["kind"] == "string") else True))) or x10)
+            if x10:
+                x12 = ""
+                for x13 in opts:
+                    x12 = (x13["text"] if ((x13["key"] == "format") and (x13["kind"] == "string")) else x12)
+                x14 = x12
+            else:
+                x14 = "yaml"
+            x30 = ((spec["jsonWithMeta"] if x9 else spec["jsonWithoutMeta"]) if (x14 == "json") else (spec["yamlWithMeta"] if x9 else spec["yamlWithoutMeta"]))
         else:
-            x5 = []
-            for x6 in spec["sets"]:
-                x7 = []
-                for x8 in x6["commands"]:
-                    x9 = False
-                    for x10 in ids:
-                        x9 = ((((x10 == x8["id"]) or (x10 == (x6["id"] + "." + x8["id"]))) or x8["id"].startswith((x10 + "."))) or x9)
-                    if x9:
-                        x7.append(x8)
-                x11 = _bc_len(x7)
-                if (x11 > 0):
-                    x16 = []
-                    x12 = []
-                    for x13 in x6["commands"]:
-                        x14 = False
-                        for x15 in ids:
-                            x14 = ((((x15 == x13["id"]) or (x15 == (x6["id"] + "." + x13["id"]))) or x13["id"].startswith((x15 + "."))) or x14)
-                        if x14:
-                            x12.append(x13)
-                    for x17 in x12:
-                        x16.append(x17["text"])
-                    x5.append((x6["key"] + "{\n" + ",\n".join((x6["before"] + [("      \"commands\": {\n" + ",\n".join(x16) + "\n      }")] + x6["after"])) + "\n    }"))
-            x18 = x5
-            x19 = _bc_len(x18)
-            x20 = (spec["filterHead"] + (("{\n" + ",\n".join(x18) + "\n  }") if (x19 > 0) else "{}") + spec["filterTail"])
-        x21 = x20
-    return {"exitCode": (2 if x2 else 0), "stderr": ("{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n" if x2 else ""), "stdout": x21}
+            x15 = []
+            for x16 in spec["sets"]:
+                x17 = []
+                for x18 in x16["commands"]:
+                    x19 = False
+                    for x20 in ids:
+                        x19 = ((((x20 == x18["id"]) or (x20 == (x16["id"] + "." + x18["id"]))) or x18["id"].startswith((x20 + "."))) or x19)
+                    if x19:
+                        x17.append(x18)
+                x21 = _bc_len(x17)
+                if (x21 > 0):
+                    x26 = []
+                    x22 = []
+                    for x23 in x16["commands"]:
+                        x24 = False
+                        for x25 in ids:
+                            x24 = ((((x25 == x23["id"]) or (x25 == (x16["id"] + "." + x23["id"]))) or x23["id"].startswith((x25 + "."))) or x24)
+                        if x24:
+                            x22.append(x23)
+                    for x27 in x22:
+                        x26.append(x27["text"])
+                    x15.append((x16["key"] + "{\n" + ",\n".join((x16["before"] + [("      \"commands\": {\n" + ",\n".join(x26) + "\n      }")] + x16["after"])) + "\n    }"))
+            x28 = x15
+            x29 = _bc_len(x28)
+            x30 = (spec["filterHead"] + (("{\n" + ",\n".join(x28) + "\n  }") if (x29 > 0) else "{}") + spec["filterTail"])
+        x31 = x30
+    return {"exitCode": (2 if x4 else 0), "stderr": ("{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n" if x4 else ""), "stdout": x31}
 
 
 def derive_policy(def_, values):
@@ -161,16 +188,19 @@ def derive_policy(def_, values):
     produced_n0 = True
     # expr 'n1'
     if produced_n0:
-        x26 = {"confirmation": False, "executionMode": "", "network": [], "reads": [], "riskLevel": "low", "riskRank": 0, "sideEffects": [], "writes": []}
+        x26 = {"confirmation": False, "executionMode": None, "network": [], "reads": [], "riskLevel": "low", "riskRank": 0, "sideEffects": [], "writes": []}
         for x27 in t_n0:
-            x28 = _bc_len(x27["fileWrites"])
-            if (x28 > 0):
-                x30 = True
+            x28 = x26["executionMode"]
+            if (x28 is None):
+                x28 = x27["effects"]["executionMode"]
+            x29 = _bc_len(x27["fileWrites"])
+            if (x29 > 0):
+                x31 = True
             else:
-                x29 = _bc_len(x27["effects"]["writes"])
-                x30 = (x29 > 0)
-            x31 = ((x26["sideEffects"] + ["file_write"]) if (x30 and (not _bc_includes(x26["sideEffects"], "file_write"))) else x26["sideEffects"])
-            x26 = {"confirmation": (x26["confirmation"] or x27["effects"]["confirmation"]), "executionMode": (x26["executionMode"] if (x26["executionMode"] != "") else x27["effects"]["executionMode"]), "network": (x26["network"] + x27["effects"]["networkEffects"]), "reads": (x26["reads"] + x27["fileReads"] + x27["effects"]["reads"]), "riskLevel": (x27["effects"]["riskLevel"] if (x27["effects"]["riskRank"] > x26["riskRank"]) else x26["riskLevel"]), "riskRank": (x27["effects"]["riskRank"] if (x27["effects"]["riskRank"] > x26["riskRank"]) else x26["riskRank"]), "sideEffects": ((x31 + ["network"]) if (x27["effects"]["network"] and (not _bc_includes(x31, "network"))) else x31), "writes": (x26["writes"] + x27["fileWrites"] + x27["effects"]["writes"])}
+                x30 = _bc_len(x27["effects"]["writes"])
+                x31 = (x30 > 0)
+            x32 = ((x26["sideEffects"] + ["file_write"]) if (x31 and (not _bc_includes(x26["sideEffects"], "file_write"))) else x26["sideEffects"])
+            x26 = {"confirmation": (x26["confirmation"] or x27["effects"]["confirmation"]), "executionMode": x28, "network": (x26["network"] + x27["effects"]["networkEffects"]), "reads": (x26["reads"] + x27["fileReads"] + x27["effects"]["reads"]), "riskLevel": (x27["effects"]["riskLevel"] if (x27["effects"]["riskRank"] > x26["riskRank"]) else x26["riskLevel"]), "riskRank": (x27["effects"]["riskRank"] if (x27["effects"]["riskRank"] > x26["riskRank"]) else x26["riskRank"]), "sideEffects": ((x32 + ["network"]) if (x27["effects"]["network"] and (not _bc_includes(x32, "network"))) else x32), "writes": (x26["writes"] + x27["fileWrites"] + x27["effects"]["writes"])}
         t_n1 = x26
         produced_n1 = True
     # map 'n2' (pure expression)
@@ -193,13 +223,13 @@ def derive_policy(def_, values):
             col_n3.append(e_n3)
         t_n3 = col_n3
         produced_n3 = True
-    x32 = _bc_len(t_n2)
-    if (x32 <= 0):
-        x33 = _bc_len(t_n3)
-        x34 = (x33 <= 0)
+    x33 = _bc_len(t_n2)
+    if (x33 <= 0):
+        x34 = _bc_len(t_n3)
+        x35 = (x34 <= 0)
     else:
-        x34 = False
-    return {"executionMode": t_n1["executionMode"], "idempotent": x34, "network": t_n1["network"], "reads": t_n1["reads"], "requiresConfirmation": t_n1["confirmation"], "requiresSecrets": def_["secrets"], "riskLevel": t_n1["riskLevel"], "sideEffects": t_n1["sideEffects"], "writes": t_n1["writes"]}
+        x35 = False
+    return {"executionMode": t_n1["executionMode"], "idempotent": x35, "network": t_n1["network"], "reads": t_n1["reads"], "requiresConfirmation": t_n1["confirmation"], "requiresSecrets": def_["secrets"], "riskLevel": t_n1["riskLevel"], "sideEffects": t_n1["sideEffects"], "writes": t_n1["writes"]}
 
 
 def introspect(commandId, def_, values):
@@ -278,16 +308,19 @@ def introspect(commandId, def_, values):
     produced_n0 = True
     # expr 'n1'
     if produced_n0:
-        x26 = {"confirmation": False, "executionMode": "", "network": [], "reads": [], "riskLevel": "low", "riskRank": 0, "sideEffects": [], "writes": []}
+        x26 = {"confirmation": False, "executionMode": None, "network": [], "reads": [], "riskLevel": "low", "riskRank": 0, "sideEffects": [], "writes": []}
         for x27 in t_n0:
-            x28 = _bc_len(x27["fileWrites"])
-            if (x28 > 0):
-                x30 = True
+            x28 = x26["executionMode"]
+            if (x28 is None):
+                x28 = x27["effects"]["executionMode"]
+            x29 = _bc_len(x27["fileWrites"])
+            if (x29 > 0):
+                x31 = True
             else:
-                x29 = _bc_len(x27["effects"]["writes"])
-                x30 = (x29 > 0)
-            x31 = ((x26["sideEffects"] + ["file_write"]) if (x30 and (not _bc_includes(x26["sideEffects"], "file_write"))) else x26["sideEffects"])
-            x26 = {"confirmation": (x26["confirmation"] or x27["effects"]["confirmation"]), "executionMode": (x26["executionMode"] if (x26["executionMode"] != "") else x27["effects"]["executionMode"]), "network": (x26["network"] + x27["effects"]["networkEffects"]), "reads": (x26["reads"] + x27["fileReads"] + x27["effects"]["reads"]), "riskLevel": (x27["effects"]["riskLevel"] if (x27["effects"]["riskRank"] > x26["riskRank"]) else x26["riskLevel"]), "riskRank": (x27["effects"]["riskRank"] if (x27["effects"]["riskRank"] > x26["riskRank"]) else x26["riskRank"]), "sideEffects": ((x31 + ["network"]) if (x27["effects"]["network"] and (not _bc_includes(x31, "network"))) else x31), "writes": (x26["writes"] + x27["fileWrites"] + x27["effects"]["writes"])}
+                x30 = _bc_len(x27["effects"]["writes"])
+                x31 = (x30 > 0)
+            x32 = ((x26["sideEffects"] + ["file_write"]) if (x31 and (not _bc_includes(x26["sideEffects"], "file_write"))) else x26["sideEffects"])
+            x26 = {"confirmation": (x26["confirmation"] or x27["effects"]["confirmation"]), "executionMode": x28, "network": (x26["network"] + x27["effects"]["networkEffects"]), "reads": (x26["reads"] + x27["fileReads"] + x27["effects"]["reads"]), "riskLevel": (x27["effects"]["riskLevel"] if (x27["effects"]["riskRank"] > x26["riskRank"]) else x26["riskLevel"]), "riskRank": (x27["effects"]["riskRank"] if (x27["effects"]["riskRank"] > x26["riskRank"]) else x26["riskRank"]), "sideEffects": ((x32 + ["network"]) if (x27["effects"]["network"] and (not _bc_includes(x32, "network"))) else x32), "writes": (x26["writes"] + x27["fileWrites"] + x27["effects"]["writes"])}
         t_n1 = x26
         produced_n1 = True
     # map 'n2' (pure expression)
@@ -310,59 +343,59 @@ def introspect(commandId, def_, values):
             col_n3.append(e_n3)
         t_n3 = col_n3
         produced_n3 = True
-    x32 = []
-    for x33 in def_["options"]:
-        if x33["isBoolean"]:
-            x35 = values.get(x33["key"])
-            if x35 is not None:
-                x34 = x35["kind"]
+    x33 = []
+    for x34 in def_["options"]:
+        if x34["isBoolean"]:
+            x36 = values.get(x34["key"])
+            if x36 is not None:
+                x35 = x36["kind"]
             else:
-                x34 = None
-            if (("" if x34 is None else x34) == "bool"):
-                x37 = values.get(x33["key"])
-                if x37 is not None:
-                    x36 = x37["bool"]
+                x35 = None
+            if (("" if x35 is None else x35) == "bool"):
+                x38 = values.get(x34["key"])
+                if x38 is not None:
+                    x37 = x38["bool"]
                 else:
-                    x36 = None
-                x38 = (False if x36 is None else x36)
+                    x37 = None
+                x39 = (False if x37 is None else x37)
             else:
-                x38 = False
-            x48 = x38
+                x39 = False
+            x49 = x39
         else:
-            if x33["repeatable"]:
-                x40 = values.get(x33["key"])
-                if x40 is not None:
-                    x39 = x40["kind"]
+            if x34["repeatable"]:
+                x41 = values.get(x34["key"])
+                if x41 is not None:
+                    x40 = x41["kind"]
                 else:
-                    x39 = None
-                if (("" if x39 is None else x39) == "strings"):
-                    x42 = values.get(x33["key"])
-                    if x42 is not None:
-                        x41 = x42["strings"]
+                    x40 = None
+                if (("" if x40 is None else x40) == "strings"):
+                    x43 = values.get(x34["key"])
+                    if x43 is not None:
+                        x42 = x43["strings"]
                     else:
-                        x41 = None
-                    x43 = _bc_len(([] if x41 is None else x41))
-                    x44 = (x43 > 0)
+                        x42 = None
+                    x44 = _bc_len(([] if x42 is None else x42))
+                    x45 = (x44 > 0)
                 else:
-                    x44 = False
-                x47 = x44
+                    x45 = False
+                x48 = x45
             else:
-                x46 = values.get(x33["key"])
-                if x46 is not None:
-                    x45 = x46["kind"]
+                x47 = values.get(x34["key"])
+                if x47 is not None:
+                    x46 = x47["kind"]
                 else:
-                    x45 = None
-                x47 = (("" if x45 is None else x45) != "")
-            x48 = x47
-        if x48:
-            x32.append(x33["name"])
-    x49 = _bc_len(t_n2)
-    if (x49 <= 0):
-        x50 = _bc_len(t_n3)
-        x51 = (x50 <= 0)
+                    x46 = None
+                x48 = (("" if x46 is None else x46) != "")
+            x49 = x48
+        if x49:
+            x33.append(x34["name"])
+    x50 = _bc_len(t_n2)
+    if (x50 <= 0):
+        x51 = _bc_len(t_n3)
+        x52 = (x51 <= 0)
     else:
-        x51 = False
-    return {"activeOptions": x32, "command": commandId, "policy": {"executionMode": t_n1["executionMode"], "idempotent": x51, "network": t_n1["network"], "reads": t_n1["reads"], "requiresConfirmation": t_n1["confirmation"], "requiresSecrets": def_["secrets"], "riskLevel": t_n1["riskLevel"], "sideEffects": t_n1["sideEffects"], "writes": t_n1["writes"]}}
+        x52 = False
+    return {"activeOptions": x33, "command": commandId, "policy": {"executionMode": t_n1["executionMode"], "idempotent": x52, "network": t_n1["network"], "reads": t_n1["reads"], "requiresConfirmation": t_n1["confirmation"], "requiresSecrets": def_["secrets"], "riskLevel": t_n1["riskLevel"], "sideEffects": t_n1["sideEffects"], "writes": t_n1["writes"]}}
 
 
 def resolve_exit(exits, formatOption, outcome):

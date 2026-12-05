@@ -62,18 +62,6 @@ Dispatch = Callable[[str, Invocation], Outcome]
 UsageErrorHandler = Callable[[UsageError, Command], int]
 
 
-def _truthy(values: Dict[str, Any], key: str) -> bool:
-    """JavaScript's truthiness of an option value."""
-    if key not in values:
-        return False
-    v = values[key]
-    if v is None or v is False:
-        return False
-    if isinstance(v, str):
-        return v != ""
-    return True
-
-
 def _arguments(items: List[Dict[str, Any]]) -> List[Any]:
     """The arguments as a handler receives them."""
     return [list(a["values"]) if a["kind"] == "strings" else a["value"] if a["kind"] == "string" else None for a in items]
@@ -129,7 +117,7 @@ class Program:
             err.write(inv["stderr"])
             return int(inv["exitCode"])
         if kind == "extract":
-            return self._run_extract(_arguments(inv["args"]), _options(inv["opts"]), out, err)
+            return self._run_extract(_arguments(inv["args"]), inv["opts"], out, err)
         if kind == "introspect":
             result = introspect(inv["commandId"], self.policy.get(inv["commandId"]), _options(inv["globals"]))
             out.write(stringify(result, 2) + "\n")
@@ -148,12 +136,11 @@ class Program:
         """Runs the program with the process's arguments and exits with its exit code."""
         sys.exit(self.run(sys.argv[1:]))
 
-    def _run_extract(self, args: List[Any], opts: Dict[str, Any], out: IO[str], err: IO[str]) -> int:
+    def _run_extract(self, args: List[Any], opts: List[Dict[str, Any]], out: IO[str], err: IO[str]) -> int:
         """Runs the built-in extract command: writes what the CliProgram.extract_document
         behavior returns, at the time of the invocation."""
         ids = list(args[0]) if args and isinstance(args[0], list) else []
-        fmt = opts.get("format") if _truthy(opts, "format") else "yaml"
-        result = extract_document(self.extract, ids, _truthy(opts, "all"), _truthy(opts, "includeMeta"), fmt)
+        result = extract_document(self.extract, ids, opts)
         now = _iso_now()
         out.write(result["stdout"].replace(_EXTRACTED_AT_JSON, now).replace(EXTRACTED_AT, now))
         err.write(result["stderr"])
@@ -242,7 +229,7 @@ def _derived_policy(p: Dict[str, Any]) -> Dict[str, Any]:
     }
     if p["network"]:
         out["network"] = [_network_effect(n) for n in p["network"]]
-    if p["executionMode"] != "":
+    if p["executionMode"] is not None:
         out["execution_mode"] = p["executionMode"]
     if p["requiresSecrets"]:
         out["requires_secrets"] = list(p["requiresSecrets"])

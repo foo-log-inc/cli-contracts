@@ -156,9 +156,7 @@ impl Program {
                     inv.exitCode as i32
                 }
             },
-            "extract" => {
-                self.run_extract(&arguments(&inv.args), &options(&inv.opts), stdout, stderr)
-            }
+            "extract" => self.run_extract(&arguments(&inv.args), inv.opts.clone(), stdout, stderr),
             "introspect" => {
                 let definition = self
                     .policy
@@ -197,7 +195,7 @@ impl Program {
     fn run_extract(
         &self,
         args: &[Arg],
-        opts: &Object,
+        opts: Vec<cli_program::Entry>,
         stdout: &mut dyn Write,
         stderr: &mut dyn Write,
     ) -> i32 {
@@ -205,16 +203,10 @@ impl Program {
             .extract
             .as_ref()
             .expect("the program has the built-in extract command");
-        let format = match opts.get("format") {
-            Some(Value::String(s)) if !s.is_empty() => s.clone(),
-            _ => "yaml".to_string(),
-        };
         let result = cli_program::extractDocument(
             spec.clone(),
             args.first().map(|a| a.values()).unwrap_or_default(),
-            truthy(opts.get("all")),
-            truthy(opts.get("includeMeta")),
-            format,
+            opts,
         )
         .expect("the behavior is total over its input");
         let now = iso_now();
@@ -252,16 +244,6 @@ fn options(entries: &[Entry]) -> Object {
         o.set(&e.key, value);
     }
     o
-}
-
-/// JavaScript's truthiness of an option value.
-fn truthy(v: Option<&Value>) -> bool {
-    match v {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(b)) => *b,
-        Some(Value::String(s)) => !s.is_empty(),
-        Some(_) => true,
-    }
 }
 
 /// Stands where the time of the invocation goes in the output of the built-in
@@ -414,8 +396,8 @@ fn derived_policy(p: &cli_program::DerivedPolicy) -> Value {
             Value::Array(p.network.iter().map(network_effect).collect()),
         );
     }
-    if !p.executionMode.is_empty() {
-        o.set("execution_mode", Value::String(p.executionMode.clone()));
+    if let Some(mode) = &p.executionMode {
+        o.set("execution_mode", Value::String(mode.clone()));
     }
     if !p.requiresSecrets.is_empty() {
         o.set("requires_secrets", strings(&p.requiresSecrets));

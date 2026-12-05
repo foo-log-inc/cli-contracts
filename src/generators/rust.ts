@@ -129,7 +129,7 @@ function rsNetwork(n: PolicyDefinition["effects"]["networkEffects"][number]): st
 function rsEffects(e: PolicyDefinition["effects"]): string {
   return rsStruct("EffectsDef", [
     ["confirmation", String(e.confirmation)],
-    ["executionMode", rsString(e.executionMode)],
+    ["executionMode", rsSome(e.executionMode)],
     ["network", String(e.network)],
     ["networkEffects", rsVec(e.networkEffects.map(rsNetwork))],
     ["reads", rsVec(e.reads.map(rsRead))],

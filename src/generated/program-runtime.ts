@@ -41,7 +41,7 @@ export interface ProgramHooks {
   /** Writes the policy a command derives, for `--introspect`. */
   introspect?(commandId: string, globals: Record<string, unknown>): void;
   /** Runs the built-in extract command. */
-  extract?(args: ProcessedArgument[], opts: Record<string, unknown>): Promise<void>;
+  extract?(args: ProcessedArgument[], opts: Entry[]): Promise<void>;
   /** Ends an invocation the program rejects and returns the exit code; without it the message is written to stderr and the exit code is 1. */
   onUsageError?(error: UsageError, command: UsageCommand): number;
 }
@@ -75,13 +75,11 @@ export const EXTRACTED_AT = "\u0000cli-contracts:extractedAt\u0000";
 export const EXTRACTED_AT_JSON = JSON.stringify(EXTRACTED_AT).slice(1, -1);
 
 /** Runs the built-in extract command: writes what the CliProgram.extractDocument behavior returns, at the time of the invocation. */
-export function runExtract(spec: ExtractSpec, args: ProcessedArgument[], opts: Record<string, unknown>): void {
+export function runExtract(spec: ExtractSpec, args: ProcessedArgument[], opts: Entry[]): void {
   const result = behavior<{ stdout: string; stderr: string; exitCode: number | bigint }>("extractDocument", {
     spec,
     ids: args[0] as string[],
-    all: Boolean(opts.all),
-    includeMeta: Boolean(opts.includeMeta),
-    format: typeof opts.format === "string" && opts.format !== "" ? opts.format : "yaml",
+    opts,
   });
   const now = new Date().toISOString();
   if (result.stdout !== "") process.stdout.write(result.stdout.split(EXTRACTED_AT_JSON).join(now).split(EXTRACTED_AT).join(now));
@@ -115,7 +113,7 @@ async function carryOut(inv: Invocation, hooks: ProgramHooks): Promise<void> {
       return;
     }
     case "extract":
-      await hooks.extract!(args, record(inv.opts));
+      await hooks.extract!(args, inv.opts);
       return;
     case "introspect":
       hooks.introspect!(inv.commandId, record(inv.globals));
