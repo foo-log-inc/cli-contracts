@@ -1,27 +1,25 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "type": "object",
-  "properties": {
-    "version": {
-      "type": "string"
-    },
-    "input": {
+  "title": "CLI Contracts Config",
+  "description": "Schema for cli-contracts.config.yaml — tooling configuration for validation, generation, and testing.",
+  "$ref": "#/$defs/CliContractsConfig",
+  "$defs": {
+    "InputConfig": {
       "type": "object",
       "properties": {
         "files": {
-          "minItems": 1,
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "minItems": 1
         }
       },
       "required": [
         "files"
-      ],
-      "additionalProperties": false
+      ]
     },
-    "validation": {
+    "ValidationConfig": {
       "type": "object",
       "properties": {
         "schema": {
@@ -36,79 +34,59 @@
         "allow_unknown_extensions": {
           "type": "boolean"
         }
-      },
-      "additionalProperties": false
-    },
-    "execution_profiles": {
-      "type": "object",
-      "propertyNames": {
-        "type": "string"
-      },
-      "additionalProperties": {
-        "type": "object",
-        "properties": {
-          "default": {
-            "type": "boolean"
-          },
-          "command_sets": {
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {
-              "type": "object",
-              "properties": {
-                "command": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "command"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "command_sets"
-        ],
-        "additionalProperties": false
       }
     },
-    "generators": {
+    "ExecutionProfileCommandSet": {
       "type": "object",
-      "propertyNames": {
-        "type": "string"
+      "properties": {
+        "command": {
+          "type": "string"
+        }
       },
-      "additionalProperties": {
-        "type": "object",
-        "properties": {
-          "enabled": {
-            "type": "boolean"
-          },
-          "output": {
-            "type": "string"
-          },
-          "templates": {
-            "type": "string"
-          },
-          "options": {
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {}
-          }
-        },
-        "required": [
-          "enabled",
-          "output",
-          "templates"
-        ],
-        "additionalProperties": false
-      }
+      "required": [
+        "command"
+      ]
     },
-    "contract_tests": {
+    "ExecutionProfile": {
+      "type": "object",
+      "properties": {
+        "default": {
+          "type": "boolean"
+        },
+        "command_sets": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ExecutionProfileCommandSet"
+          }
+        }
+      },
+      "required": [
+        "command_sets"
+      ]
+    },
+    "GeneratorConfig": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "output": {
+          "type": "string"
+        },
+        "templates": {
+          "type": "string"
+        },
+        "options": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "enabled",
+        "output",
+        "templates"
+      ]
+    },
+    "ContractTestsConfig": {
       "type": "object",
       "properties": {
         "enabled": {
@@ -136,17 +114,13 @@
         },
         "env": {
           "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
           "additionalProperties": {
             "type": "string"
           }
         }
-      },
-      "additionalProperties": false
+      }
     },
-    "diff": {
+    "DiffConfig": {
       "type": "object",
       "properties": {
         "breaking_change_policy": {
@@ -158,14 +132,42 @@
             "type": "string"
           }
         }
+      }
+    },
+    "CliContractsConfig": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/InputConfig"
+        },
+        "validation": {
+          "$ref": "#/$defs/ValidationConfig"
+        },
+        "execution_profiles": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ExecutionProfile"
+          }
+        },
+        "generators": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/GeneratorConfig"
+          }
+        },
+        "contract_tests": {
+          "$ref": "#/$defs/ContractTestsConfig"
+        },
+        "diff": {
+          "$ref": "#/$defs/DiffConfig"
+        }
       },
-      "additionalProperties": false
+      "required": [
+        "version"
+      ]
     }
-  },
-  "required": [
-    "version"
-  ],
-  "additionalProperties": false,
-  "title": "CLI Contracts Config",
-  "description": "Schema for cli-contracts.config.yaml — tooling configuration for validation, generation, and testing."
+  }
 }
