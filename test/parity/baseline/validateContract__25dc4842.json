@@ -112,7 +112,7 @@
       }
     },
     "options": {
-      "basePath": "/Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clicommon-epic/test/fixtures"
+      "basePath": "<REPO>/test/fixtures"
     }
   },
   "outcome": {

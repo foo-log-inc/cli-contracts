@@ -889,11 +889,10 @@ import {
   normalizeContract,
   generateMarkdown,
   generateTypeScript,
-  CliContractsDocumentSchema,
 } from "cli-contracts";
 
 const doc = await parseContractFile("cli-contract.yaml");
-const validation = validateContract(doc);
+const validation = await validateContract(doc);
 
 if (validation.valid) {
   const resolved = resolveRefs(doc);

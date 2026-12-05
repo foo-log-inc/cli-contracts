@@ -43,7 +43,12 @@ export interface Item {
   note?: string;
 }
 
-const readJson = (p: string): any => JSON.parse(readFileSync(p, "utf-8"));
+/** 基準の入力に記録した置換子 `<REPO>` を、固定した入力 baseline/inputs/repo の絶対パスに展開する。 */
+function expandRepo<T extends string | null | undefined>(s: T): T {
+  return (typeof s === "string" ? s.split("<REPO>").join(REPO) : s) as T;
+}
+
+const readJson =(p: string): any => JSON.parse(readFileSync(p, "utf-8"));
 
 function expectedOf(j: any): Expected {
   const o = j.outcome;
@@ -95,16 +100,16 @@ function baselineBuild(j: any): Item["build"] {
     case "resolveContractFile":
       return () => ({ spec: { run: "resolveFile", path: join(REPO, inp.file) } });
     case "parseContractString":
-      return () => ({ spec: { run: "parseString", content: inp.content, filePath: inp.filePath ?? undefined, basePath: REPO } });
+      return () => ({ spec: { run: "parseString", content: expandRepo(inp.content), filePath: expandRepo(inp.filePath) ?? undefined, basePath: REPO } });
     case "resolveContractString":
-      return () => ({ spec: { run: "resolveString", content: inp.content, filePath: inp.filePath ?? undefined, basePath: REPO } });
+      return () => ({ spec: { run: "resolveString", content: expandRepo(inp.content), filePath: expandRepo(inp.filePath) ?? undefined, basePath: REPO } });
     case "parseConfigString":
       return () => ({ spec: { run: "parseConfigString", content: inp.content, filePath: inp.filePath ?? undefined } });
     case "parseConfigFile":
       return () => ({ spec: { run: "parseConfigFile", path: join(REPO, inp.file) } });
     case "validateContract": {
       const bp: string | undefined = inp.options?.basePath;
-      const basePath = bp?.endsWith("/test/fixtures") ? join(REPO, "test/fixtures") : undefined;
+      const basePath = bp ? expandRepo(bp) : undefined;
       return () => ({ spec: { run: "validate", doc: inp.doc, basePath } });
     }
     case "cliSubprocessValidate":
