@@ -691,24 +691,20 @@ export class CliProgram {
   }
 
   /**
-   * The first option value outside the values its contract allows, as the
-   * message of an invalid argument; "" when every value is allowed. The checks
-   * are in the order the program tests them: the command's ancestors first,
-   * then the command, each with its options in the contract's order.
+   * The message of an invalid argument for the first option given a value
+   * outside the values its contract allows; "" when every value is allowed. The
+   * message does not repeat the value, which may be anything (a secret given in
+   * the wrong place included). The checks are in the order the program tests
+   * them: the command's ancestors first, then the command, each with its
+   * options in the contract's order.
    */
   private static _checkChoices(checks: ChoiceCheck[]): string {
     return checks.reduce<string>(
       (found, c) =>
         found !== ""
           ? found
-          : c.given.filter((v) => !c.choices.includes(v)).length > 0
-            ? "error: option '" +
-              c.flags +
-              "' argument '" +
-              (c.given.filter((v) => !c.choices.includes(v))[0] ?? "") +
-              "' is invalid. Allowed choices are " +
-              c.choices.join(", ") +
-              "."
+          : c.given.some((v) => !c.choices.includes(v))
+            ? "error: option '" + c.flags + "' argument is invalid. Allowed choices are " + c.choices.join(", ") + "."
             : "",
       "",
     );
@@ -1745,13 +1741,17 @@ export class CliProgram {
   }
 
   /**
-   * The message of an unknown option, with the options it may have meant. An
-   * argument that gives a value after `=` (`--name=value`) is named without it:
-   * the message does not repeat the value, which may be anything (a secret
-   * included).
+   * The message of an unknown option, with the options it may have meant. The
+   * option is named without a value the argument gives with it: a long option
+   * by what comes before `=` (`--name=value`), a short option by its flag
+   * (`-k` of `-kvalue` and `-k=value`). The message does not repeat the value,
+   * which may be anything (a secret included).
    */
   private static _unknownOption(node: NodeSpec, arg: string): string {
-    return this._unknownOptionNamed(node, arg.indexOf("=") >= 0 ? arg.slice(0, arg.indexOf("=")) : arg);
+    return this._unknownOptionNamed(
+      node,
+      arg.startsWith("--") ? (arg.indexOf("=") >= 0 ? arg.slice(0, arg.indexOf("=")) : arg) : arg.slice(0, 2),
+    );
   }
 
   /** The message of an unknown option named `flag`, with the options it may have meant. */

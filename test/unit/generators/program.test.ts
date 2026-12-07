@@ -904,13 +904,24 @@ describe("the contract's enum for an option", () => {
       const byAlias = await run(h, ["convert", "-t", "xml"]);
       const inList = await run(h, ["convert", "--level", "low", "--level", "medium"]);
 
-      const to = "error: option '-t, --to <format>' argument 'xml' is invalid. Allowed choices are json, yaml.\n";
+      const to = "error: option '-t, --to <format>' argument is invalid. Allowed choices are json, yaml.\n";
       expect([byFlag.stderr, byFlag.exitCode, byFlag.stdout]).toEqual([to, 1, ""]);
       expect([byAlias.stderr, byAlias.exitCode]).toEqual([to, 1]);
       expect([inList.stderr, inList.exitCode]).toEqual([
-        "error: option '--level <level...>' argument 'medium' is invalid. Allowed choices are low, high.\n",
+        "error: option '--level <level...>' argument is invalid. Allowed choices are low, high.\n",
         1,
       ]);
+      expect(calls).toEqual([]);
+    });
+  });
+
+  it("does not write the value outside the enum, which may be a secret given in the wrong place", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers: h } = handlers();
+      const result = await run(h, ["convert", "--to", "SECRETVALUE"]);
+
+      expect([result.exitCode, result.stderr]).toEqual([1, "error: option '-t, --to <format>' argument is invalid. Allowed choices are json, yaml.\n"]);
+      expect(result.stderr).not.toContain("SECRETVALUE");
       expect(calls).toEqual([]);
     });
   });
@@ -921,7 +932,7 @@ describe("the contract's enum for an option", () => {
       const result = await run(h, ["group", "leaf", "--mode", "medium"]);
 
       expect([result.stderr, result.exitCode]).toEqual([
-        "error: option '--mode <mode>' argument 'medium' is invalid. Allowed choices are fast, slow.\n",
+        "error: option '--mode <mode>' argument is invalid. Allowed choices are fast, slow.\n",
         1,
       ]);
       expect(calls).toEqual([]);
@@ -956,7 +967,7 @@ describe("the contract's enum for an option", () => {
           {
             code: "commander.invalidArgument",
             exitCode: 1,
-            message: "error: option '--to <format>' argument 'xml' is invalid. Allowed choices are json, yaml.",
+            message: "error: option '--to <format>' argument is invalid. Allowed choices are json, yaml.",
           },
           "convert",
           [0, 2],
@@ -990,7 +1001,7 @@ describe("the contract's enum for an option", () => {
 
         expect([result.exitCode, result.stderr]).toEqual([
           1,
-          "error: option '--to <format>' argument 'xml' is invalid. Allowed choices are json, yaml.\n",
+          "error: option '--to <format>' argument is invalid. Allowed choices are json, yaml.\n",
         ]);
         expect(log).not.toHaveBeenCalled();
       } finally {
@@ -1232,6 +1243,18 @@ describe("the checks of the contract before a handler runs", () => {
         expect([result.exitCode, result.stdout, result.stderr]).toEqual([1, "", "error: unknown option '--key'\n"]);
         expect(near.stderr).toBe("error: unknown option '--key-fil'\n(Did you mean --key-file?)\n");
         expect(result.stderr + near.stderr).not.toContain("SECRETVALUE");
+        expect(calls).toEqual([]);
+      });
+    });
+
+    it("an unknown short option followed by a value (-kVALUE, -k=VALUE) is named by its flag alone", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const attached = await run(handlers, ["decrypt", VALID_ID, "--key-stdin", "-kSECRETVALUE"]);
+        const equals = await run(handlers, ["decrypt", VALID_ID, "--key-stdin", "-k=SECRETVALUE"]);
+
+        expect([attached.exitCode, attached.stdout, attached.stderr]).toEqual([1, "", "error: unknown option '-k'\n"]);
+        expect([equals.exitCode, equals.stderr]).toEqual([1, "error: unknown option '-k'\n"]);
         expect(calls).toEqual([]);
       });
     });

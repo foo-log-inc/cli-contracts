@@ -551,7 +551,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '-5\n'\n"
+    "stderr": "error: unknown option '-5'\n"
   },
   {
     "contract": "acme.yaml",
@@ -1293,7 +1293,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1307,7 +1307,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1320,7 +1320,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1333,7 +1333,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1347,7 +1347,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument '' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1361,7 +1361,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument 'TSV' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1393,7 +1393,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1408,7 +1408,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1491,7 +1491,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\n"
+    "stderr": "error: option '--adapter <name>' argument is invalid. Allowed choices are claude, openai.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1505,7 +1505,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\n"
+    "stderr": "error: option '--adapter <name>' argument is invalid. Allowed choices are claude, openai.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1519,7 +1519,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\n"
+    "stderr": "error: option '--adapter <name>' argument is invalid. Allowed choices are claude, openai.\n"
   },
   {
     "contract": "acme.yaml",
@@ -2085,7 +2085,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '-5\\n'\",\"command\":\"remove\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '-5'\",\"command\":\"remove\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2827,7 +2827,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2841,7 +2841,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2854,7 +2854,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2867,7 +2867,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2881,7 +2881,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument '' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2895,7 +2895,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'TSV' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2927,7 +2927,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2942,7 +2942,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3025,7 +3025,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3039,7 +3039,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3053,7 +3053,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3721,6 +3721,43 @@
     "variant": "plain",
     "argv": [
       "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-kSECRETVALUE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option '-k'\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-k=SECRETVALUE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option '-k'\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "pick",
+      "SECRETVALUE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'mode' is invalid. Allowed choices are fast, slow.\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
       "NOT-A-VALID-ID",
       "--key-stdin"
     ],
@@ -4003,6 +4040,43 @@
     "exitCode": 2,
     "stdout": "",
     "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--key-fil'\\n(Did you mean --key-file?)\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-kSECRETVALUE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '-k'\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-k=SECRETVALUE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '-k'\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "pick",
+      "SECRETVALUE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'mode' is invalid. Allowed choices are fast, slow.\",\"command\":\"pick\"}\n"
   },
   {
     "contract": "checks.yaml",
