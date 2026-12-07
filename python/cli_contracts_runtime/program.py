@@ -59,7 +59,10 @@ class Outcome:
 
 
 Dispatch = Callable[[str, Invocation], Outcome]
-UsageErrorHandler = Callable[[UsageError, Command], int]
+# Ends an invocation the program rejects: writes what the contract declares for
+# invalid arguments to the stream given (the stderr the program writes its errors
+# to, the one given to ``run``) and returns the exit code.
+UsageErrorHandler = Callable[[UsageError, Command, IO[str]], int]
 
 
 def _arguments(items: List[Dict[str, Any]]) -> List[Any]:
@@ -113,6 +116,7 @@ class Program:
                 return self.on_usage_error(
                     UsageError(code=inv["errorCode"], message=inv["message"], exit_code=int(inv["exitCode"])),
                     Command(name=inv["commandName"], command_id=inv["commandId"]),
+                    err,
                 )
             err.write(inv["stderr"])
             return int(inv["exitCode"])

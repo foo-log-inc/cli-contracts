@@ -43,8 +43,8 @@ impl cli::CommandHandlers for Handlers {
 fn main() {
     let options = rt::ProgramOptions {
         // Optional: for an invocation the program rejects, writes what the contract declares for invalid arguments and returns the exit code.
-        on_usage_error: Some(Box::new(|err: &rt::UsageError, _command: &rt::Command| {
-            eprintln!("{{\"code\":\"INVALID_ARGS\",\"message\":{}}}", rt::quote(&err.message));
+        on_usage_error: Some(Box::new(|err: &rt::UsageError, _command: &rt::Command, stderr: &mut dyn std::io::Write| {
+            let _ = writeln!(stderr, "{{\"code\":\"INVALID_ARGS\",\"message\":{}}}", rt::quote(&err.message));
             2
         })),
     };

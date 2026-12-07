@@ -29,7 +29,7 @@ package main
 
 import (
 	"fmt"
-	"os"
+	"io"
 
 	"example.com/tool/internal/cli"
 	rt "github.com/foo-log-inc/cli-contracts/go/cli_contracts_runtime"
@@ -48,8 +48,8 @@ func (handlers) UsersImport(file string, options cli.UsersImportHandlerOptions, 
 func main() {
 	cli.NewProgram(handlers{}, "1.0.0", rt.ProgramOptions{
 		// Optional: for an invocation the program rejects, writes what the contract declares for invalid arguments and returns the exit code.
-		OnUsageError: func(err rt.UsageError, command *rt.Command) int {
-			fmt.Fprintf(os.Stderr, "{\"code\":\"INVALID_ARGS\",\"message\":%s}\n", rt.Quote(err.Message))
+		OnUsageError: func(err rt.UsageError, command *rt.Command, stderr io.Writer) int {
+			fmt.Fprintf(stderr, "{\"code\":\"INVALID_ARGS\",\"message\":%s}\n", rt.Quote(err.Message))
 			return 2
 		},
 	}).Main()

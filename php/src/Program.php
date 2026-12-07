@@ -27,9 +27,10 @@ final class Program
      * @param list<\stdClass> $nodes the command tree
      * @param list<int> $levels the steps of the parse over the tree
      * @param \Closure(string, Invocation): Outcome $dispatch runs a contract command
-     * @param (\Closure(UsageError, Command): int)|null $onUsageError ends an invocation the program
-     *     rejects: writes what the contract declares for invalid arguments and returns the exit
-     *     code; without it, the program writes the error's message and exits 1
+     * @param (\Closure(UsageError, Command, resource): int)|null $onUsageError ends an invocation the
+     *     program rejects: writes what the contract declares for invalid arguments to the stream
+     *     it is given (the stderr the program writes its errors to, the one given to run()) and
+     *     returns the exit code; without it, the program writes the error's message and exits 1
      * @param array<string, \stdClass> $policy the policy definitions by command id
      */
     public function __construct(
@@ -66,6 +67,7 @@ final class Program
                     return ($this->onUsageError)(
                         new UsageError($inv->errorCode, $inv->message, $inv->exitCode),
                         new Command($inv->commandName, $inv->commandId),
+                        $this->stderr,
                     );
                 }
                 $this->err($inv->stderr);

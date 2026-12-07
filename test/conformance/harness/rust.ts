@@ -125,8 +125,8 @@ ${cases}
         let stderr = Shared::default();
         let mut options = rt::ProgramOptions::default();
         if variant == "usage" {
-            let mut err_out = stderr.clone();
-            options.on_usage_error = Some(Box::new(move |err: &rt::UsageError, command: &rt::Command| {
+            // The handler writes to the stderr the program gives it: the one given to run.
+            options.on_usage_error = Some(Box::new(|err: &rt::UsageError, command: &rt::Command, stderr: &mut dyn Write| {
                 let line = rt::obj(vec![
                     ("code", rt::Value::from(err.code.clone())),
                     ("exitCode", rt::Value::from(err.exit_code)),
@@ -134,7 +134,7 @@ ${cases}
                     ("command", rt::Value::from(command.name.clone())),
                 ]);
                 let text = format!("{}{}\\n", ${rustString(USAGE_PREFIX)}, rt::stringify(&line, 0));
-                err_out.write_all(text.as_bytes()).expect("write");
+                stderr.write_all(text.as_bytes()).expect("write");
                 2
             }));
         }

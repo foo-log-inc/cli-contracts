@@ -61,6 +61,7 @@ function mainSource(c: ConformanceContract): string {
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"os"
 	"sort"
 	"strings"
@@ -109,10 +110,10 @@ ${cases}
 
 func main() {
 	h := &handlers{}
-	var stderr *bytes.Buffer
-	usage := rt.ProgramOptions{OnUsageError: func(err rt.UsageError, command *rt.Command) int {
+	// The handler writes to the stderr the program gives it: the one given to Run.
+	usage := rt.ProgramOptions{OnUsageError: func(err rt.UsageError, command *rt.Command, stderr io.Writer) int {
 		line := rt.Obj("code", err.Code, "exitCode", err.ExitCode, "message", err.Message, "command", command.Name)
-		stderr.WriteString(${goString(USAGE_PREFIX)} + rt.Stringify(line, 0) + "\\n")
+		io.WriteString(stderr, ${goString(USAGE_PREFIX)}+rt.Stringify(line, 0)+"\\n")
 		return 2
 	}}
 	results := rt.NewObject()
@@ -124,7 +125,7 @@ func main() {
 		outcomes := []rt.Value{}
 		for _, argv := range cases {
 			var stdout bytes.Buffer
-			stderr = &bytes.Buffer{}
+			stderr := &bytes.Buffer{}
 			h.stdout = &stdout
 			code := gen.NewProgram(h, ${goString(PROGRAM_VERSION)}, options).Run(argv, &stdout, stderr)
 			outcomes = append(outcomes, rt.Obj("exitCode", code, "stdout", stdout.String(), "stderr", stderr.String()))

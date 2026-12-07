@@ -30,6 +30,8 @@
   - 移行: `parse`・`parseAsync` の呼び出しは `await createProgram(handlers, version, options).parse(process.argv)` にする。commander の `Command` の他のメソッド（`configureOutput`・`exitOverride` など）は使えない。生成先の project は、生成 program のために commander を依存に持つ必要が無い。
 - Go・Rust・Python・PHP の runtime から、引数の解析・方針の導出・`extract`・候補の提示の手書きの型と関数を削除し、宣言から生成した処理（Go の `cli_contracts_runtime/cliprogram`、Rust・Python の `cli_program`、PHP の `CliProgram`）に置き換えた。削除したファイル: Go の `tree.go`・`policy.go`・`extract.go`・`suggest.go`、Rust の `tree.rs`・`policy.rs`・`extract.rs`・`suggest.rs`、Python の `policy.py`・`extract.py`、PHP の `Action`・`Argument`・`ExitNow`・`Extract`・`ExtractSet`・`ExtractSpec`・`Option`・`Policy`・`Suggest`。0.36.x の生成物はこれらの型と関数を参照するため、0.37.0 の runtime と組み合わせて使えない。
   - 移行: 0.37.0 の cli-contracts で生成し直し、runtime も 0.37.0 にする。
+- Go・Rust・Python・PHP の runtime の引数の誤りの handler（Go の `ProgramOptions.OnUsageError`、Rust の `UsageErrorHandler`〔`ProgramOptions.on_usage_error`〕、Python の `on_usage_error`、PHP の `$onUsageError`）は、3 番目の引数に、program が誤りを書く stderr（`Run`・`run` に渡した writer・stream。渡さない場合はプロセスの標準エラー出力）を受け取る（下記の「修正」の foo-log-inc/cli-contracts#152）。生成する `NewProgram`・`create_program`・`Program::create` の引数の型も同じである。
+  - 移行: handler に 3 番目の引数（Go は `io.Writer`、Rust は `&mut dyn Write`、Python は `IO[str]`、PHP は resource）を加え、出力はその writer・stream に書く。
 
 ### 挙動の変更
 
@@ -109,6 +111,7 @@
 - `test` が、設定の `contract_tests.timeout_ms` を使わず、常に 30000 ミリ秒で case を打ち切っていた欠陥（foo-log-inc/cli-contracts#149）を修正した。`--timeout` を指定しない場合は `contract_tests.timeout_ms`、それも無い場合は 30000 ミリ秒を使う。cli-contracts の契約の `test` の `--timeout` から既定値 `30000` を除き、説明に上記を記載した（help の `(default: "30000")` の表示は無くなる）。
 - `test` が、case の `stdin` をコマンドの標準入力に渡さず、標準入力を読むコマンドの case が timeout まで終わらなかった欠陥（foo-log-inc/cli-contracts#150）を修正した。case の `stdin` を標準入力に書いて閉じる。コマンドが入力を読まずに終わった場合（EPIPE）も、終了コードと出力で case を判定する。`stdin` の無い case の標準入力は従来どおりである。
 - 生成する program（TypeScript・Go・Rust・Python・PHP）が、副コマンドを持つコマンドを副コマンド無しで実行した場合に、`onUsageError` を呼ばずに help を stderr に書いて終了コード 1 で終わっていた欠陥（foo-log-inc/cli-contracts#151）を修正した。契約が引数の誤りに決めた終了コードと出力（`onUsageError` が返す値と書く内容）が、この場合だけ効かなかった。宣言（`src/behaviors/cli-program.ts`）の help の誤りを引数の誤り（`commander.help`）にし、全ての言語の生成物を作り直した。`help` に知らない名前を渡した場合も同じである。
+- Go の runtime が、`Program.Run(argv, stdout, stderr)` に渡した stderr を `OnUsageError` に渡さず、handler がその writer に書けなかった欠陥（foo-log-inc/cli-contracts#152）を修正した。handler は自分で writer を保持する必要があった。同じ口を持つ Rust・Python・PHP の runtime も同じ欠陥を持っていたため、4 つの runtime とも handler の 3 番目の引数に、その回の stderr を渡す（上記の「公開 API の変更」）。TypeScript の生成 program は stream を受け取らず、program と handler の両方がプロセスの標準エラー出力に書くため、変更しない。
 
 ## 0.36.3
 

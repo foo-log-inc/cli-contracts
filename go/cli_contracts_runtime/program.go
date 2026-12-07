@@ -39,10 +39,11 @@ type Command struct {
 // ProgramOptions configure a program.
 type ProgramOptions struct {
 	// OnUsageError ends an invocation the program rejects: it writes what the
-	// contract declares for invalid arguments and returns the exit code. The
-	// program then writes nothing of its own. Without it, the program writes
-	// its message and exits 1.
-	OnUsageError func(err UsageError, command *Command) int
+	// contract declares for invalid arguments to stderr, the writer the
+	// program writes its errors to (the one given to Run), and returns the
+	// exit code. The program then writes nothing of its own. Without it, the
+	// program writes its message and exits 1.
+	OnUsageError func(err UsageError, command *Command, stderr io.Writer) int
 }
 
 // Arg is the value a handler receives for an argument.
@@ -124,6 +125,7 @@ func (p *Program) Run(argv []string, stdout, stderr io.Writer) int {
 			return p.Options.OnUsageError(
 				UsageError{Code: inv.ErrorCode, Message: inv.Message, ExitCode: int(inv.ExitCode)},
 				&Command{Name: inv.CommandName, CommandID: inv.CommandId},
+				stderr,
 			)
 		}
 		io.WriteString(stderr, inv.Stderr)

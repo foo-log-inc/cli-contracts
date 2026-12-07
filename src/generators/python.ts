@@ -92,7 +92,7 @@ function generateProgram(spec: RuntimeSpec): string {
     HEADER,
     "from __future__ import annotations",
     "",
-    "from typing import Any, Callable, Dict, List, Optional, Tuple, Union",
+    "from typing import IO, Any, Callable, Dict, List, Optional, Tuple, Union",
     "",
     "from typing import Protocol, TypedDict",
     "",
@@ -120,12 +120,13 @@ function generateProgram(spec: RuntimeSpec): string {
   lines.push("def create_program(");
   lines.push("    handlers: CommandHandlers,");
   lines.push("    version: str,");
-  lines.push("    on_usage_error: Optional[Callable[[rt.UsageError, rt.Command], int]] = None,");
+  lines.push("    on_usage_error: Optional[Callable[[rt.UsageError, rt.Command, IO[str]], int]] = None,");
   lines.push(") -> rt.Program:");
   lines.push('    """Creates the program. ``version`` is what --version writes. ``on_usage_error``');
   lines.push("    ends an invocation the program rejects: it writes what the contract declares");
-  lines.push("    for invalid arguments and returns the exit code; without it, the program");
-  lines.push('    writes the error\'s message and exits 1."""');
+  lines.push("    for invalid arguments to the stderr it is given (the one the program writes");
+  lines.push("    its errors to) and returns the exit code; without it, the program writes the");
+  lines.push('    error\'s message and exits 1."""');
   lines.push("");
   lines.push("    def dispatch(command_id: str, inv: rt.Invocation) -> rt.Outcome:");
   commands.forEach((cmd, i) => {

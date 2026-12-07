@@ -49,9 +49,9 @@ final class Handlers implements CommandHandlers
     }
 }
 
-Program::create(new Handlers(), '1.0.0', static function (Rt\UsageError $err, Rt\Command $command): int {
+Program::create(new Handlers(), '1.0.0', static function (Rt\UsageError $err, Rt\Command $command, $stderr): int {
     // Optional: for an invocation the program rejects, writes what the contract declares for invalid arguments and returns the exit code.
-    fwrite(STDERR, '{"code":"INVALID_ARGS","message":' . Rt\Json::quote($err->message) . "}\n");
+    fwrite($stderr, '{"code":"INVALID_ARGS","message":' . Rt\Json::quote($err->message) . "}\n");
     return 2;
 })->main();
 ```

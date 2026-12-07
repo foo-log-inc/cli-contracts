@@ -124,10 +124,11 @@ function generateProgram(spec: RuntimeSpec, namespace: string): string {
   lines.push("    /**");
   lines.push("     * Creates the program. $version is what --version writes. $onUsageError ends an");
   lines.push("     * invocation the program rejects: it writes what the contract declares for");
-  lines.push("     * invalid arguments and returns the exit code; without it, the program writes");
-  lines.push("     * the error's message and exits 1.");
+  lines.push("     * invalid arguments to the stderr it is given (the one the program writes its");
+  lines.push("     * errors to) and returns the exit code; without it, the program writes the");
+  lines.push("     * error's message and exits 1.");
   lines.push("     *");
-  lines.push("     * @param (\\Closure(Rt\\UsageError, Rt\\Command): int)|null $onUsageError");
+  lines.push("     * @param (\\Closure(Rt\\UsageError, Rt\\Command, resource): int)|null $onUsageError");
   lines.push("     */");
   lines.push("    public static function create(CommandHandlers $handlers, string $version, ?\\Closure $onUsageError = null): Rt\\Program");
   lines.push("    {");

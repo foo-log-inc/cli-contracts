@@ -36,9 +36,10 @@ pub struct Command {
 }
 
 /// Ends an invocation the program rejects: writes what the contract declares
-/// for invalid arguments and returns the exit code. The program then writes
-/// nothing of its own.
-pub type UsageErrorHandler = Box<dyn FnMut(&UsageError, &Command) -> i32>;
+/// for invalid arguments to the writer given (the stderr the program writes its
+/// errors to, the one given to `run`) and returns the exit code. The program
+/// then writes nothing of its own.
+pub type UsageErrorHandler = Box<dyn FnMut(&UsageError, &Command, &mut dyn Write) -> i32>;
 
 /// The options of a program.
 #[derive(Default)]
@@ -151,6 +152,7 @@ impl Program {
                         name: inv.commandName.clone(),
                         command_id: inv.commandId.clone(),
                     },
+                    stderr,
                 ),
                 None => {
                     let _ = stderr.write_all(inv.stderr.as_bytes());
