@@ -1,5 +1,78 @@
 # Changelog
 
+## 0.37.0
+
+文書の構造の検査（zod）、意味の検査（src/validator.ts）、`$ref` と `extends` の処理、markdown と利用者のテンプレートの描画を、ssot-contracts の Contract（`contracts/`・`schemas/`・`renderers/`）とその実行に置き換えた。公開の API に移行の必要な変更がある。
+
+### 公開 API の変更（移行が必要）
+
+- zod の schema の export を削除し、dependencies から zod を除いた。削除した export: `CliContractsDocumentSchema`・`CliContractsConfigSchema`・`InfoSchema`・`CommandSetSchema`・`CommandSchema`・`ArgumentSchema`・`OptionSchema`・`ExitSchema`・`OutputContractSchema`・`FileContractSchema`・`StreamsSchema`・`StreamContractSchema`・`ComponentsSchema`・`XAgentSchema`・`HumanReviewSchema`・`RollbackSchema`・`RiskLevelSchema`・`ExecutionModeSchema`・`EffectWriteSchema`・`EffectReadSchema`・`NetworkEffectSchema`・`EffectsSchema`・`MemoryRefSchema`・`MemoryRefSpecSchema`。
+  - 移行: 値の検査には `parseContractString`・`validateContract` を使うか、パッケージに含まれる `schemas/cli-contract.schema.json` で検査する。型（`CliContractsDocument`・`Command` など）の名前は変わらない。
+- 次の関数は Promise を返す（非同期）: `parseContractString`・`validateContract`・`normalizeContract`・`generateMarkdown`。
+  - 移行: 呼び出しに `await` を付ける。
+- 次の export を削除した。
+  - `resolveContractString`: `parseContractString(content, filePath)` に統合した。文字列の `extends` は `filePath` のディレクトリから読み、ファイルと同じ経路で合成する（これまでは `extends` を持つ文字列は `ParseError` になった）。返すのは合成した文書だけで、`sourcePath`・`basePaths` は返さない。移行: `parseContractString` を使う。合成元のパスが必要な場合は、文書をファイルに置いて `resolveContractFile` を使う。
+  - `mergeCliContract`・`MergeError`: 移行: 合成は文書の `extends` に書き、`resolveContractFile`・`parseContractFile`・`parseContractString` で行う。合成の誤りは `ResolveError`・`ParseError` で報告する（下記の「読み込みと合成」）。
+  - `validateXAgentDeprecation`・`validateEffectsConsistency`・`validateMemoryRef`: 移行: `validateContract` の診断（rule `xagent-deprecated-field`・`xagent-effects-contradiction`・`memory-ref-output-no-side-effects`）を使う。
+  - `collectRefs`・`validateRefs`: 移行: 未解決の `$ref` は `validateContract` の診断（rule `unresolved-ref`）を、展開は `resolveRefs` を使う。
+- `normalizeContract` は、文書の Schema の error の違反を持つ文書を ssot-contracts の誤り（`instance-invalid`）で拒否する。`parseContractFile`・`parseContractString` が返した文書は該当しない。
+  - 移行: 構文解析を経ずに作った値は、`validateContract` で確認してから渡す。
+- `NormalizedContext` に `builtin_options`（生成するプログラムが加える option〔`--introspect`・`--show-prompt`、`extract` の `--all`・`--include-meta`・`--format`〕の正規化した値）が加わる。正規化した option に `spellings`（コマンドラインの綴り。`--<name>` と、既定値が true の boolean は `--no-<name>`）が加わる。`NormalizedContext`・`NormalizedCommandSet`・`NormalizedCommand`・`NormalizedExit` の型は `schemas/cli-reference-view.schema.json` から生成する（名前は変わらない）。
+  - 利用者のテンプレートが受け取るデータにも `builtin_options` と `spellings` が加わる。正規化した文書や option を JSON で出力するテンプレートは、出力が変わる。
+
+### 挙動の変更
+
+#### 読み込みと合成
+
+- 読み込み・YAML・合成の誤りの文言は、ssot-contracts の誤りの code を付けた `<code>: <message>`（複数は `; ` で連結）になる。例: 存在しないファイルは `instance-file-missing`、YAML の構文の誤りは `yaml-error`、合成の演算子の誤りは `operator-*`。これまでの `Cannot read file`・`Circular extends detected`・`Invalid YAML: <YAML の文言>` の文言は無くなる（複数の YAML の document を持つファイルの文言 `Invalid YAML: a contract is one YAML document; ...` は変わらない）。例外の区分（`ResolveError`・`ParseError`）は変わらない。
+  - 移行: 誤りを文言で判定している場合は、code で判定する。
+- `extends` が文字列でも文字列の配列でもない文書は、誤り（`extends-format`）になる。これまでは黙って無視した。
+- 合成は、最上位の節の外の object も deep merge し、深い位置の合成の演算子も解決する。
+
+#### 参照（`$ref`）
+
+- `unresolved-ref` の診断の path は、参照の値から、`$ref` の member の JSON Pointer（例 `/components/schemas/A/$ref`）に変わる。message は変わらない。
+- `undefined-slot-reference` の診断の path に、要素の添字が加わる（`…/effects/reads` から `…/effects/reads/<添字>`）。
+- `#` で始まらない `$ref`（ファイルへの参照）も検査し、`resolveRefs` はファイル全体を展開する。文字列でない `$ref` と、JSON Pointer でない fragment も報告する。展開できない参照では、`resolveRefs` が `RefResolutionError`（`Cannot resolve $ref: <code>: <message>`）を投げる。
+- `resolveRefs` は、data keyword（`enum`・`const`・`default`・`examples`）の中の `$ref` を展開せず、`$defs`・`definitions` を除く。`$ref` と兄弟の keyword を合わせられない場合は誤りにする。
+
+#### 診断
+
+- 診断の path の中の名前は、RFC 6901 で escape する（`~` は `~0`、`/` は `~1`）。command set・group・command の名前に `~`・`/` を含む文書だけが影響を受ける。
+- x-agent が文書の Schema の error の違反（rule `xagent-invalid-type`・`xagent-schema-error`）を持つ文書では、他の意味の検査の診断（`slot-reference-without-artifact-slots`・`memory-ref-output-no-side-effects` を含む）を出さない。
+- `$commandSet`・`$name` というキーを持つ command は、誤り（ssot-contracts の `member-conflict`。`validate` の終了コードは 2）になる。これまでは unknown-key の warning だった。
+- option の `schema.type` は、文字列か文字列の配列を受理する。option の `schema.default` と、x-agent の非推奨の項目（`sideEffectNote`・`requiresConfirmationWhen`・`dangerousOptions`・`idempotent_note`）の値 `null` は、値が無いものとして扱う（これまでは `null` の default を値ありとして `option-default-type` を報告し、`null` の非推奨の項目を `xagent-deprecated-field` で報告した）。
+
+#### 公開の Schema（`schemas/cli-contract.schema.json`）
+
+- 未知のキーを報告する object に `additionalProperties: false` を宣言する。cli-contracts は注記（`x-ssot-violation`）により unknown-key の warning として報告するが、yaml-language-server の `$schema` などの標準の検証器は注記を解釈しないため、未知のキーと不正な x-agent を error として表示する。
+  - 移行: 拡張のキーは `x-` で始める。未知のキーは修正する。
+- `components.exits` の未知のキーも unknown-key の warning になる。unknown-key の候補（`Did you mean`）に `x-agent` が加わる。
+- `stream-schema-conflict` は、Schema が stream として宣言するキー（`stdin`・`stdout`・`stderr`）だけを検査する。これまでは `streams` の全てのキーを検査した。
+
+#### 利用者のテンプレート（generator.yaml。詳細は docs/custom-templates.md）
+
+- 描画を ssot-contracts の generate で行う。テンプレートで使える helper は ssot-contracts の標準の helper（`eq`・`ne`・`json`・`pascalCase`・`camelCase`・`snakeCase`・`upper`・`lower`・`join`）で、`log` は使えない。`upper`・`lower`・`snakeCase` に `null` を渡すと空の文字列になる（これまでは例外）。
+- 出力のパスに書けるのは値（`{{name}}`・`{{name.member}}`）だけで、他の Handlebars の式（helper・ブロック）は誤りになる。出力のパスの値は HTML のエスケープをしない（これまでは `&` を `&amp;` にしていた）。
+- 次の場合は誤りになる: 出力のパスの値が無い（これまでは空にして出力先の外の絶対パスに書いた）、出力のパスが出力先の外（`..`・絶対パス）を指す、2 つの entry が同じパスに書く（ssot-contracts の `output-conflict`。これまでは上書き）、`each` が `command_sets`・`commandSets` 以外（これまではファイルを作らなかった）、`each` のある entry の出力のパスが要素の値を持たない（これまでは同じパスに上書き）。
+- テンプレートの改行の CR LF・CR は LF に変換する。
+- `each` は契約の項目名 `command_sets` と、その camelCase の `commandSets` を受理する。README の generator.yaml の例（`each: command_sets`）が実装と一致せず、command set ごとのファイルが作られなかった欠陥（foo-log-inc/cli-contracts#165）を修正した。
+
+#### 依存と配布物
+
+- `handlebars` を devDependencies から dependencies に移した（`docs` と利用者のテンプレートが実行時に使う）。
+- パッケージに `contracts`・`renderers`・`docs/custom-templates.md` を含める。
+
+#### 性能と大きさ
+
+- 意味の検査を behavior-contracts の生成物で実行するため、3000 command の文書の読み込み（parseContractFile）は、意味の検査を TypeScript で実装していた版の 216 ms から約 480 ms に増える。原因の behavior-contracts の欠陥（式の中の map・reduce が要素ごとに配列を複写し、要素数の 2 乗の時間がかかる。foo-ogawa/behavior-contracts#396）の修正で改善する予定である。
+- bundle（`dist/cli-contracts.bundle.mjs`）は、意味の検査の生成物を含むため約 2.75 MB から約 4.1 MB に増える。
+
+### 修正
+
+- `validateContract` に、構文解析を経ずに文書の Schema の error の違反（`parseContractFile`・`parseContractString` が `Schema validation failed` で報告する構造の失敗。例: summary の無い command、空の `command_sets`、object でない値）を持つ値を渡すと、違反を返さずに `valid: true` を返していた欠陥を修正した。違反を rule `schema-error` の error としてその位置で返し、`valid` は false になる。このような文書の意味の検査は実行しない。CLI の `validate` は構文解析で構造の失敗を報告するため、影響を受けない。
+- 利用者のテンプレートの生成の結果（`generate` の出力するファイルの一覧）の順が、整数を表す出力のパス（例 `10`・`2`）を含む場合に entry の順と異なっていた欠陥を修正した。一覧は entry の順になる。
+
 ## 0.36.3
 
 ### 修正
