@@ -3,7 +3,7 @@
  * Single-file bundle builder for cli-contracts CLI.
  *
  * Produces dist/cli-contracts.bundle.mjs — a self-contained CLI that only
- * requires Node.js 20+ and (optionally) the LLM SDK packages that are kept
+ * requires Node.js 22.5+ and (optionally) the LLM SDK packages that are kept
  * external: @anthropic-ai/claude-agent-sdk, @google/adk, @openai/agents,
  * @google/genai, agent-contracts-runtime.
  *
@@ -119,7 +119,7 @@ const result = await build({
   bundle: true,
   format: "esm",
   platform: "node",
-  target: "node20",
+  target: "node22",
   outfile: "dist/cli-contracts.bundle.mjs",
   minify,
   sourcemap: true,
