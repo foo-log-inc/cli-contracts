@@ -2,11 +2,12 @@ import { parse as parseYaml } from "yaml";
 import type { NormalizedCommand, NormalizedContext } from "../generated/contract-types.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { commandIsLlmPowered, commandOptions } from "../program-options.js";
-import type { Entry, ExtractSet, ExtractSpec, NodeSpec, OptionSpec } from "../bc/cli-program.js";
+import type { ArgumentSpec, ConstraintSpec, Entry, ExtractSet, ExtractSpec, NodeSpec, OptionSpec, PatternSpec } from "../bc/cli-program.js";
 import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { EXTRACTED_AT } from "../program-runtime.js";
-import { buildPolicyDefinitions, buildProgramModel } from "./cli-model.js";
-import { buildCommandTree, type TreeNode, type TreeOption } from "./commander-tree.js";
+import { buildPolicyDefinitions, buildProgramModel, type ConstraintRegistration } from "./cli-model.js";
+import { buildCommandTree, type TreeArgument, type TreeNode, type TreeOption } from "./commander-tree.js";
+import { compilePattern, PatternError } from "./pattern.js";
 
 // What the generators of the languages other than TypeScript emit for their
 // runtime: the program's command tree (commander-tree.ts), the contract's
@@ -90,7 +91,23 @@ function entryOf(key: string, value: string | boolean | string[]): Entry {
   };
 }
 
-function optionSpec(opt: TreeOption): OptionSpec {
+/** The command at a path of the tree, as an error names it. */
+function commandAt(path: string): string {
+  return path === "" ? "the program" : `the command '${path}'`;
+}
+
+/** The automaton of a pattern (none when there is no pattern); `of` names what declares it, for the error of one that cannot be compiled. */
+function patternsOf(pattern: string | undefined, of: string): PatternSpec[] {
+  if (pattern === undefined) return [];
+  try {
+    return [compilePattern(pattern)];
+  } catch (error) {
+    if (!(error instanceof PatternError)) throw error;
+    throw new Error(`Cannot generate the program: the pattern ${JSON.stringify(pattern)} of ${of} is not supported (${error.message})`);
+  }
+}
+
+function optionSpec(opt: TreeOption, path: string): OptionSpec {
   return {
     flags: opt.flags,
     short: opt.short ?? "",
@@ -101,6 +118,31 @@ function optionSpec(opt: TreeOption): OptionSpec {
     version: opt.version,
     hasChoices: opt.choices !== undefined,
     choices: opt.choices ?? [],
+    patterns: patternsOf(opt.pattern, `the option '${opt.flags}' of ${commandAt(path)}`),
+    mustExist: opt.mustExist,
+  };
+}
+
+function argumentSpec(arg: TreeArgument, path: string): ArgumentSpec {
+  return {
+    name: arg.name,
+    required: arg.required,
+    variadic: arg.variadic,
+    hasChoices: arg.choices !== undefined,
+    choices: arg.choices ?? [],
+    patterns: patternsOf(arg.pattern, `the argument '${arg.name}' of ${commandAt(path)}`),
+    mustExist: arg.mustExist,
+  };
+}
+
+function constraintSpec(c: ConstraintRegistration): ConstraintSpec {
+  return {
+    kind: c.kind,
+    members: c.members.map((m) =>
+      m.kind === "option"
+        ? { key: m.key, flags: m.flags, argument: -1n, name: "" }
+        : { key: "", flags: "", argument: BigInt(m.index), name: m.name },
+    ),
   };
 }
 
@@ -112,9 +154,9 @@ function nodeSpecs(node: TreeNode, path: string): NodeSpec[] {
   const own: NodeSpec = {
     path,
     name: node.name,
-    options: node.options.map(optionSpec),
+    options: node.options.map((opt) => optionSpec(opt, path)),
     initial: node.initialValues.map(([key, value]) => entryOf(key, value)),
-    arguments: node.arguments,
+    arguments: node.arguments.map((arg) => argumentSpec(arg, path)),
     children: node.commands.map((sub) => ({ name: sub.name, path: pathOf(path, sub.name) })),
     defaultCommand: node.defaultCommand ?? "",
     helpCommand: node.helpCommand ?? "",
@@ -128,6 +170,7 @@ function nodeSpecs(node: TreeNode, path: string): NodeSpec[] {
     optionSuggestions: node.optionSuggestions,
     commandSuggestions: node.commandSuggestions,
     digitShortOption: node.digitShortOption,
+    constraints: node.constraints.map(constraintSpec),
   };
   return [own, ...node.commands.flatMap((sub) => nodeSpecs(sub, pathOf(path, sub.name)))];
 }

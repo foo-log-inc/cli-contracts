@@ -40,6 +40,118 @@ export interface ChoiceCheck {
   given: string[];
 }
 
+// ─── input check (pattern, an argument's enum, constraints, files) ──
+
+/** The code points from `lo` to `hi` (each one code point), both included. */
+export interface CharRange {
+  lo: string;
+  hi: string;
+}
+
+/** A state of the automaton of a pattern: it reads one code point. */
+export interface PatternState {
+  /** The code points it reads: those in `ranges`, or, when `negate`, those in none of them. */
+  ranges: CharRange[];
+  negate: boolean;
+  /** The states the automaton is in once the state has read a code point: when more follow, and at the end of the value. */
+  next: Int[];
+  nextAtEnd: Int[];
+}
+
+/**
+ * The pattern of a schema (a regular expression of ECMA-262, matched over code
+ * points), as the automaton the generator compiles it into
+ * (src/generators/pattern.ts). A value matches when a part of it does, as
+ * `RegExp.prototype.test` decides. A list of states holds indexes of `states`,
+ * and `accept` (the number of states) once a match has been found.
+ */
+export interface PatternSpec {
+  /** The pattern as the contract writes it. */
+  source: string;
+  states: PatternState[];
+  accept: Int;
+  /** The states before the first code point of a value, and those of the empty value. */
+  first: Int[];
+  firstEmpty: Int[];
+  /** The states a match that starts after the first code point begins in: when more follow, and at the end of the value. */
+  later: Int[];
+  laterAtEnd: Int[];
+}
+
+/** The values of an option or an argument checked against its schema's pattern, or an argument's enum. */
+interface ValueCheck {
+  /** What the message names: `option '<flags>' argument` or `argument '<name>'`. */
+  label: string;
+  hasChoices: boolean;
+  choices: string[];
+  /** The schema's pattern: none, or one. */
+  patterns: PatternSpec[];
+  given: string[];
+}
+
+/** A name a constraint lists: an option (`argument` is -1) or the argument at the position `argument`. */
+export interface ConstraintMember {
+  /** The key of the option's value; "" for an argument. */
+  key: string;
+  /** The option's flags as the help writes them; "" for an argument. */
+  flags: string;
+  argument: Int;
+  /** The argument's name; "" for an option. */
+  name: string;
+}
+
+/**
+ * A constraint of a command: `mutuallyExclusive` (at most one of the members is
+ * given), `requiredOneOf` (at least one is) or `requiredTogether` (all or none are).
+ */
+export interface ConstraintSpec {
+  kind: string;
+  members: ConstraintMember[];
+}
+
+/** The error of a constraint the invocation breaks: commander's code and the message; both "" when it breaks none. */
+interface Violation {
+  code: string;
+  message: string;
+}
+
+/** A file an invocation names that must exist before its command runs, and the message of an invocation that names one that does not. */
+export interface FileCheck {
+  path: string;
+  message: string;
+}
+
+/** A text built from the items of a list read so far, and the position of the item read next. */
+interface Indexed {
+  index: Int;
+  text: string;
+}
+
+/** The files of the arguments read so far, and the position of the argument read next. */
+interface ArgumentFiles {
+  index: Int;
+  files: FileCheck[];
+}
+
+/** The checks of the arguments read so far, and the position of the argument read next. */
+interface ArgumentChecks {
+  index: Int;
+  checks: ValueCheck[];
+}
+
+/** The states of a pattern's automaton after the code points read so far, and whether it has found a match. */
+interface Run {
+  index: Int;
+  found: boolean;
+  states: Int[];
+}
+
+/** The states a step reaches, and the position of the state read next. */
+interface Stepped {
+  index: Int;
+  states: Int[];
+}
+
 // ─── extract ────────────────────────────────────────────────────────
 
 /** A command of the embedded contract, as JSON at its depth. */
@@ -268,6 +380,10 @@ export interface OptionSpec {
   /** The option has an enum: the values its contract allows are `choices`. */
   hasChoices: boolean;
   choices: string[];
+  /** The pattern its schema declares: none, or one. */
+  patterns: PatternSpec[];
+  /** A value the invocation gives names a file that must exist (the contract's `file.exists`). */
+  mustExist: boolean;
 }
 
 /** An argument of a command. */
@@ -275,6 +391,13 @@ export interface ArgumentSpec {
   name: string;
   required: boolean;
   variadic: boolean;
+  /** The argument has an enum: the values its contract allows are `choices`. */
+  hasChoices: boolean;
+  choices: string[];
+  /** The pattern its schema declares: none, or one. */
+  patterns: PatternSpec[];
+  /** A value the invocation gives names a file that must exist (the contract's `file.exists`). */
+  mustExist: boolean;
 }
 
 /** A command a command has, and its path in the tree. */
@@ -323,6 +446,8 @@ export interface NodeSpec {
   commandSuggestions: string[];
   /** An option of the command or of an ancestor has a digit as its short flag (a negative number is then an option). */
   digitShortOption: boolean;
+  /** The constraints the contract declares for the command, in the order they are checked. */
+  constraints: ConstraintSpec[];
 }
 
 /** An argument as a handler receives it: `kind` is `string` (`value`), `strings` (`values`, for a variadic one) or `none` (an optional one not given). */
@@ -335,7 +460,8 @@ export interface Argument {
 /**
  * What an invocation comes to.
  *
- * - `run`: run the command `commandId` with `args`, `opts` and `globals` (`showPrompt`: write the prompt it returns).
+ * - `run`: run the command `commandId` with `args`, `opts` and `globals` (`showPrompt`: write the prompt it returns),
+ *   once the files in `files` are found to exist (the `checkFiles` behavior).
  * - `introspect`: write the policy the command `commandId` derives (`--introspect`) from `globals`.
  * - `extract`: run the built-in extract command with `args` and `opts`.
  * - `help`, `version`: write `stdout` or `stderr`, and exit with `exitCode`.
@@ -359,6 +485,8 @@ export interface Invocation {
   exitCode: Int;
   errorCode: string;
   message: string;
+  /** For `run`: the files the invocation names that must exist before the command runs, in the order they are checked. */
+  files: FileCheck[];
 }
 
 /** What ends the parse of a command's options before its end: `version`, or a `usageError`. */
@@ -386,10 +514,11 @@ interface Scan {
   halt: Halt;
 }
 
-/** An ancestor of a command, and the option values the invocation gave it. */
+/** An ancestor of a command, its option values, and the keys of the options the invocation gave it. */
 interface Frame {
   node: NodeSpec;
   values: Entry[];
+  given: string[];
 }
 
 /** The parse of the commands from the program down to the one that has been reached. */
@@ -419,6 +548,10 @@ interface Facts {
   code: string;
   /** The message of an option value outside its enum; "" when none. */
   choice: string;
+  /** The message of a value that does not match its pattern, or of an argument outside its enum; "" when none. */
+  invalid: string;
+  /** The constraint of the command the invocation breaks. */
+  violation: Violation;
   /** The message of an unknown option (the first of `rest`) and of an unknown command (the first of `args`); "" when none. */
   optionMessage: string;
   commandMessage: string;
@@ -558,27 +691,180 @@ export class CliProgram {
   }
 
   /**
-   * The first option value outside the values its contract allows, as the
-   * message of an invalid argument; "" when every value is allowed. The checks
-   * are in the order the program tests them: the command's ancestors first,
-   * then the command, each with its options in the contract's order.
+   * The message of an invalid argument for the first option given a value
+   * outside the values its contract allows; "" when every value is allowed. The
+   * message does not repeat the value, which may be anything (a secret given in
+   * the wrong place included). The checks are in the order the program tests
+   * them: the command's ancestors first, then the command, each with its
+   * options in the contract's order.
    */
   private static _checkChoices(checks: ChoiceCheck[]): string {
     return checks.reduce<string>(
       (found, c) =>
         found !== ""
           ? found
-          : c.given.filter((v) => !c.choices.includes(v)).length > 0
-            ? "error: option '" +
-              c.flags +
-              "' argument '" +
-              (c.given.filter((v) => !c.choices.includes(v))[0] ?? "") +
-              "' is invalid. Allowed choices are " +
-              c.choices.join(", ") +
-              "."
+          : c.given.some((v) => !c.choices.includes(v))
+            ? "error: option '" + c.flags + "' argument is invalid. Allowed choices are " + c.choices.join(", ") + "."
             : "",
       "",
     );
+  }
+
+  /**
+   * The first value outside an argument's enum, or that does not match its
+   * pattern, as the message of an invalid argument; "" when every value is
+   * valid. The message does not repeat the value, which may be anything (a
+   * secret given in the wrong place included). The checks are in the order the
+   * program tests them: the options of the command's ancestors, then of the
+   * command, then the command's arguments; the values of a check are tested
+   * against its enum first.
+   */
+  private static _checkValues(checks: ValueCheck[]): string {
+    return checks.reduce<string>(
+      (found, c) =>
+        found !== ""
+          ? found
+          : c.hasChoices && c.given.some((v) => !c.choices.includes(v))
+            ? "error: " + c.label + " is invalid. Allowed choices are " + c.choices.join(", ") + "."
+            : c.patterns.reduce<string>(
+                (m, p) =>
+                  m === "" && c.given.some((v) => !this._matches(p, v))
+                    ? "error: " + c.label + " is invalid. It must match the pattern '" + p.source + "'."
+                    : m,
+                "",
+              ),
+      "",
+    );
+  }
+
+  /**
+   * Whether a part of the value matches the pattern (`RegExp.prototype.test`):
+   * the automaton reads the value's code points, a match being able to start
+   * before each of them and at the end.
+   */
+  private static _matches(p: PatternSpec, value: string): boolean {
+    const chars: string[] = [...value];
+    const end: Run = chars.reduce<Run>(
+      (run, c) => ({
+        index: (run.index + 1) as Int,
+        found: run.found || run.states.includes(p.accept),
+        states: this._union(
+          this._step(p, run.states, c, run.index + 1 === chars.length),
+          run.index + 1 === chars.length ? p.laterAtEnd : p.later,
+        ),
+      }),
+      { index: 0 as Int, found: false, states: chars.length === 0 ? p.firstEmpty : p.first },
+    );
+    return end.found || end.states.includes(p.accept);
+  }
+
+  /** The states the automaton reaches from `states` by reading the code point `c`; `atEnd` when `c` is the value's last. */
+  private static _step(p: PatternSpec, states: Int[], c: string, atEnd: boolean): Int[] {
+    return p.states.reduce<Stepped>(
+      (acc, s) => ({
+        index: (acc.index + 1) as Int,
+        states: states.includes(acc.index) && this._reads(s, c) ? this._union(acc.states, atEnd ? s.nextAtEnd : s.next) : acc.states,
+      }),
+      { index: 0 as Int, states: [] },
+    ).states;
+  }
+
+  /** Whether a state of an automaton reads the code point `c`. */
+  private static _reads(s: PatternState, c: string): boolean {
+    return s.negate ? !s.ranges.some((r) => c >= r.lo && c <= r.hi) : s.ranges.some((r) => c >= r.lo && c <= r.hi);
+  }
+
+  /** The states of `a`, and those of `b` that `a` does not hold. */
+  private static _union(a: Int[], b: Int[]): Int[] {
+    return b.reduce<Int[]>((u, x) => (u.includes(x) ? u : [...u, x]), a);
+  }
+
+  /**
+   * The first constraint of a command the invocation breaks, by the members it
+   * gives (`given`: the keys of the options given to the command and its
+   * ancestors; `args`: the command's arguments): at most one member of a
+   * `mutuallyExclusive` constraint, at least one of a `requiredOneOf`, and all
+   * or none of a `requiredTogether`.
+   */
+  private static _violated(node: NodeSpec, given: string[], args: Argument[]): Violation {
+    return node.constraints.reduce<Violation>(
+      (v, c) =>
+        v.message !== ""
+          ? v
+          : this._violation(
+              c,
+              c.members.filter((m) => this._supplied(m, given, args)),
+              c.members.filter((m) => !this._supplied(m, given, args)),
+            ),
+      { code: "", message: "" },
+    );
+  }
+
+  /** The error of a constraint, by the members the invocation gives (`supplied`) and those it does not (`missing`). */
+  private static _violation(c: ConstraintSpec, supplied: ConstraintMember[], missing: ConstraintMember[]): Violation {
+    return c.kind === "mutuallyExclusive" && supplied.length > 1
+      ? {
+          code: "commander.conflictingOption",
+          message:
+            "error: " +
+            this._memberLabel(supplied[0] ?? this._noMember()) +
+            " cannot be used with " +
+            this._memberLabel(supplied[1] ?? this._noMember()),
+        }
+      : c.kind === "requiredOneOf" && supplied.length === 0
+        ? { code: "commander.missingMandatoryOptionValue", message: "error: " + this._either(c.members) + " is required" }
+        : c.kind === "requiredTogether" && supplied.length > 0 && missing.length > 0
+          ? {
+              code: "commander.missingMandatoryOptionValue",
+              message:
+                "error: " +
+                this._memberLabel(supplied[0] ?? this._noMember()) +
+                " cannot be used without " +
+                this._memberLabel(missing[0] ?? this._noMember()),
+            }
+          : { code: "", message: "" };
+  }
+
+  /** Whether the invocation gives a constraint's member: the option, or a value of the argument. */
+  private static _supplied(m: ConstraintMember, given: string[], args: Argument[]): boolean {
+    return m.argument < 0 ? given.includes(m.key) : this._argValues(args, m.argument).length > 0;
+  }
+
+  /** How a message names a constraint's member. */
+  private static _memberLabel(m: ConstraintMember): string {
+    return m.argument < 0 ? "option '" + m.flags + "'" : "argument '" + m.name + "'";
+  }
+
+  /** The members, as `a`, `a or b`, `a, b or c`. */
+  private static _either(members: ConstraintMember[]): string {
+    return members.reduce<Indexed>(
+      (acc, m) => ({
+        index: (acc.index + 1) as Int,
+        text:
+          acc.index === 0
+            ? this._memberLabel(m)
+            : acc.text + (acc.index === members.length - 1 ? " or " : ", ") + this._memberLabel(m),
+      }),
+      { index: 0 as Int, text: "" },
+    ).text;
+  }
+
+  /**
+   * The invocation once it is known whether the files it names exist
+   * (`present` holds, for each of `inv.files`, whether it exists): the first
+   * that does not rejects the invocation as an invalid argument, before its
+   * command runs. The message does not repeat the path.
+   */
+  @behavior
+  static checkFiles(inv: Invocation, present: boolean[]): Invocation {
+    const missing: string = inv.files.reduce<Indexed>(
+      (acc, f) => ({
+        index: (acc.index + 1) as Int,
+        text: acc.text !== "" || (present[acc.index] ?? false) ? acc.text : f.message,
+      }),
+      { index: 0 as Int, text: "" },
+    ).text;
+    return missing === "" ? inv : this._rejected(inv.commandId, inv.commandName, "commander.invalidArgument", missing);
   }
 
   /**
@@ -1193,7 +1479,7 @@ export class CliProgram {
   private static _descend(tree: NodeSpec[], st: Level, path: string, operands: string[], unknown: string[]): Level {
     return {
       done: this._pending(),
-      ancestors: [...st.ancestors, { node: st.node, values: st.scan.values }],
+      ancestors: [...st.ancestors, { node: st.node, values: st.scan.values, given: st.scan.given }],
       path: path,
       node: this._nodeAt(tree, path),
       values: this._nodeAt(tree, path).initial,
@@ -1228,7 +1514,11 @@ export class CliProgram {
           ? this._usage(st.node, st.facts.code, st.facts.message)
           : st.facts.choice !== ""
             ? this._usage(st.node, "commander.invalidArgument", st.facts.choice)
-            : this._ran(st)
+            : st.facts.invalid !== ""
+              ? this._usage(st.node, "commander.invalidArgument", st.facts.invalid)
+              : st.facts.violation.message !== ""
+                ? this._usage(st.node, st.facts.violation.code, st.facts.violation.message)
+                : this._ran(st)
       : st.facts.ops.length > 0
         ? st.node.children.length > 0
           ? this._usage(st.node, "commander.unknownCommand", st.facts.commandMessage)
@@ -1247,12 +1537,12 @@ export class CliProgram {
     return st.facts.message !== "" ? this._usage(st.node, st.facts.code, st.facts.message) : this._text("none", "", "", 0 as Int);
   }
 
-  /** What the command's action is: extract, the policy of the command, or the command. */
+  /** What the command's action is: extract, the policy of the command, or the command (once the files it names are found). */
   private static _ran(st: Level): Invocation {
     return st.node.action === "extract"
-      ? this._invocation("extract", st.node, st.facts.processed, st.scan.values, st.facts.globals, false)
+      ? this._invocation("extract", st.node, st.facts.processed, st.scan.values, st.facts.globals, false, [])
       : st.node.introspect && this._truthy(st.facts.globals, "introspect")
-        ? this._invocation("introspect", st.node, st.facts.processed, st.scan.values, st.facts.globals, false)
+        ? this._invocation("introspect", st.node, st.facts.processed, st.scan.values, st.facts.globals, false, [])
         : this._invocation(
             "run",
             st.node,
@@ -1260,7 +1550,61 @@ export class CliProgram {
             st.scan.values,
             st.facts.globals,
             st.node.llm && this._truthy(st.scan.values, "showPrompt"),
+            this._files(st),
           );
+  }
+
+  /**
+   * The files a command's invocation names that must exist: the values the
+   * invocation gave the options of the command's ancestors, then of the
+   * command (a default is not checked), then the command's arguments.
+   */
+  private static _files(st: Level): FileCheck[] {
+    return [
+      ...st.ancestors.reduce<FileCheck[]>((acc, f) => [...acc, ...this._optionFiles(f.node, f.values, f.given)], []),
+      ...this._optionFiles(st.node, st.scan.values, st.scan.given),
+      ...this._argumentFiles(st.node, st.facts.processed),
+    ];
+  }
+
+  /** The files the options of a command name that must exist, of those the invocation gave (`given`). */
+  private static _optionFiles(node: NodeSpec, values: Entry[], given: string[]): FileCheck[] {
+    return node.options
+      .filter((o) => o.mustExist && given.includes(o.key))
+      .reduce<FileCheck[]>(
+        (acc, o) => [
+          ...acc,
+          ...this._givenOf(values, o.key).map<FileCheck>((v) => ({
+            path: v,
+            message: "error: option '" + o.flags + "' argument is invalid. It must name a file that exists.",
+          })),
+        ],
+        [],
+      );
+  }
+
+  /** The files the arguments of a command name that must exist. */
+  private static _argumentFiles(node: NodeSpec, args: Argument[]): FileCheck[] {
+    return node.arguments.reduce<ArgumentFiles>(
+      (acc, a) => ({
+        index: (acc.index + 1) as Int,
+        files: a.mustExist
+          ? [
+              ...acc.files,
+              ...this._argValues(args, acc.index).map<FileCheck>((v) => ({
+                path: v,
+                message: "error: argument '" + a.name + "' is invalid. It must name a file that exists.",
+              })),
+            ]
+          : acc.files,
+      }),
+      { index: 0 as Int, files: [] },
+    ).files;
+  }
+
+  /** The values the invocation gave the argument at a position: none for an optional one not given. */
+  private static _argValues(args: Argument[], index: Int): string[] {
+    return (args[index]?.kind ?? "none") === "string" ? [args[index]?.value ?? ""] : (args[index]?.values ?? []);
   }
 
   /** The option values of the command and its ancestors: from the program down, the first value of a key holds. */
@@ -1284,6 +1628,60 @@ export class CliProgram {
     return node.options
       .filter((o) => o.hasChoices)
       .map<ChoiceCheck>((o) => ({ flags: o.flags, choices: o.choices, given: this._givenOf(values, o.key) }));
+  }
+
+  /**
+   * The values checked against a pattern, or an argument's enum: of the options
+   * of the command's ancestors and of the command (from the program down), then
+   * of the command's arguments.
+   */
+  private static _valueChecks(st: Level, args: Argument[]): ValueCheck[] {
+    return [
+      ...st.ancestors.reduce<ValueCheck[]>((acc, f) => [...acc, ...this._patternChecksOf(f.node, f.values)], []),
+      ...this._patternChecksOf(st.node, st.scan.values),
+      ...this._argumentChecks(st.node, args),
+    ];
+  }
+
+  /** The options of a command that have a pattern, and the values they hold. */
+  private static _patternChecksOf(node: NodeSpec, values: Entry[]): ValueCheck[] {
+    return node.options
+      .filter((o) => o.patterns.length > 0)
+      .map<ValueCheck>((o) => ({
+        label: "option '" + o.flags + "' argument",
+        hasChoices: false,
+        choices: [],
+        patterns: o.patterns,
+        given: this._givenOf(values, o.key),
+      }));
+  }
+
+  /** The arguments of a command that have an enum or a pattern, and the values the invocation gave them. */
+  private static _argumentChecks(node: NodeSpec, args: Argument[]): ValueCheck[] {
+    return node.arguments.reduce<ArgumentChecks>(
+      (acc, a) => ({
+        index: (acc.index + 1) as Int,
+        checks:
+          a.hasChoices || a.patterns.length > 0
+            ? [
+                ...acc.checks,
+                {
+                  label: "argument '" + a.name + "'",
+                  hasChoices: a.hasChoices,
+                  choices: a.choices,
+                  patterns: a.patterns,
+                  given: this._argValues(args, acc.index),
+                },
+              ]
+            : acc.checks,
+      }),
+      { index: 0 as Int, checks: [] },
+    ).checks;
+  }
+
+  /** The keys of the options the invocation gave the command and its ancestors. */
+  private static _givenKeys(st: Level): string[] {
+    return [...st.ancestors.reduce<string[]>((acc, f) => [...acc, ...f.given], []), ...st.scan.given];
   }
 
   /** The arguments a handler receives: a string, a missing optional one, or the rest for a variadic one. */
@@ -1337,16 +1735,51 @@ export class CliProgram {
     ).name;
   }
 
-  /** The message of an unknown command, with the commands it may have meant. */
+  /**
+   * The message of an unknown command. The word is written only when it is in
+   * the form of a name (`_named`) and a known command is suggested for it
+   * ("Did you mean …"); otherwise it may be a value given in the wrong place,
+   * which may be anything (a secret included), and is not written.
+   */
   private static _unknownCommand(node: NodeSpec, name: string): string {
-    return "error: unknown command '" + name + "'" + this._suggest(name, node.commandSuggestions);
+    return this._unknownWord("command", name, this._named(name) ? this._suggest(name, node.commandSuggestions) : "");
   }
 
-  /** The message of an unknown option, with the options it may have meant. */
-  private static _unknownOption(node: NodeSpec, flag: string): string {
-    return (
-      "error: unknown option '" + flag + "'" + (flag.startsWith("--") ? this._suggest(flag, node.optionSuggestions) : "")
+  /**
+   * The message of an unknown option. Its name is written only when it is a
+   * long option in the form of a name (`--` and `_named`, what comes before
+   * `=` of `--name=value`) and a known option is suggested for it ("Did you
+   * mean …"). Otherwise (a short option such as `-k` of `-kvalue`, a word not in
+   * the form of a name such as a private key in PEM, or one no known option is
+   * near) the argument is not written: it may hold a value, which may be
+   * anything (a secret included).
+   */
+  private static _unknownOption(node: NodeSpec, arg: string): string {
+    const flag: string = arg.indexOf("=") >= 0 ? arg.slice(0, arg.indexOf("=")) : arg;
+    return this._unknownWord(
+      "option",
+      flag,
+      flag.startsWith("--") && this._named(flag.slice(2)) ? this._suggest(flag, node.optionSuggestions) : "",
     );
+  }
+
+  /** The message of an unknown command or option (`what`): the word, with the known names suggested for it, only when there are some. */
+  private static _unknownWord(what: string, word: string, suggestion: string): string {
+    return suggestion !== "" ? "error: unknown " + what + " '" + word + "'" + suggestion : "error: unknown " + what;
+  }
+
+  /** The word is in the form of a name: letters and digits of ASCII and `-`, the first not `-`. */
+  private static _named(word: string): boolean {
+    return (
+      word.length > 0 &&
+      this._nameChar(word.slice(0, 1), false) &&
+      [...word].reduce<boolean>((all, c) => all && this._nameChar(c, true), true)
+    );
+  }
+
+  /** The character is an ASCII letter or digit, or (when `hyphen`) `-`. */
+  private static _nameChar(c: string, hyphen: boolean): boolean {
+    return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".indexOf(c) >= 0 || (hyphen && c === "-");
   }
 
   /** The items of a list from an index on. */
@@ -1367,6 +1800,7 @@ export class CliProgram {
     opts: Entry[],
     globals: Entry[],
     showPrompt: boolean,
+    files: FileCheck[],
   ): Invocation {
     return {
       kind: kind,
@@ -1381,6 +1815,7 @@ export class CliProgram {
       exitCode: 0 as Int,
       errorCode: "",
       message: "",
+      files: files,
     };
   }
 
@@ -1399,6 +1834,7 @@ export class CliProgram {
       exitCode: exitCode,
       errorCode: "",
       message: "",
+      files: [],
     };
   }
 
@@ -1418,10 +1854,15 @@ export class CliProgram {
 
   /** An invocation rejected at a command. */
   private static _usage(node: NodeSpec, code: string, message: string): Invocation {
+    return this._rejected(node.commandId, node.name, code, message);
+  }
+
+  /** An invocation rejected at the command `commandName` (`commandId` when it is a contract command). */
+  private static _rejected(commandId: string, commandName: string, code: string, message: string): Invocation {
     return {
       kind: "usageError",
-      commandId: node.commandId,
-      commandName: node.name,
+      commandId: commandId,
+      commandName: commandName,
       args: [],
       opts: [],
       globals: [],
@@ -1431,6 +1872,7 @@ export class CliProgram {
       exitCode: 1 as Int,
       errorCode: code,
       message: message,
+      files: [],
     };
   }
 
@@ -1446,6 +1888,7 @@ export class CliProgram {
 
   /** The facts about a command whose options have been read: `args` are the command's operands and the arguments that are not options. */
   private static _factsOf(st: Level, args: string[]): Facts {
+    const processed: Argument[] = this._processed(st.node, args);
     return {
       ops: [...st.operands, ...st.scan.operands],
       rest: st.scan.unknown,
@@ -1453,10 +1896,12 @@ export class CliProgram {
       message: this._argMessage(st.node, st.path !== "", args),
       code: this._argCode(st.node, args),
       choice: this._checkChoices(this._checks(st)),
+      invalid: this._checkValues(this._valueChecks(st, processed)),
+      violation: this._violated(st.node, this._givenKeys(st), processed),
       optionMessage: this._unknownOption(st.node, st.scan.unknown[0] ?? ""),
       commandMessage: this._unknownCommand(st.node, args[0] ?? ""),
       globals: this._globals(st),
-      processed: this._processed(st.node, args),
+      processed: processed,
     };
   }
 
@@ -1468,6 +1913,8 @@ export class CliProgram {
       message: "",
       code: "",
       choice: "",
+      invalid: "",
+      violation: { code: "", message: "" },
       optionMessage: "",
       commandMessage: "",
       globals: [],
@@ -1490,7 +1937,23 @@ export class CliProgram {
   }
 
   private static _noOption(): OptionSpec {
-    return { flags: "", short: "", long: "", key: "", kind: "", variadic: false, version: false, hasChoices: false, choices: [] };
+    return {
+      flags: "",
+      short: "",
+      long: "",
+      key: "",
+      kind: "",
+      variadic: false,
+      version: false,
+      hasChoices: false,
+      choices: [],
+      patterns: [],
+      mustExist: false,
+    };
+  }
+
+  private static _noMember(): ConstraintMember {
+    return { key: "", flags: "", argument: -1 as Int, name: "" };
   }
 
   private static _noChild(): ChildSpec {
@@ -1518,6 +1981,7 @@ export class CliProgram {
       optionSuggestions: [],
       commandSuggestions: [],
       digitShortOption: false,
+      constraints: [],
     };
   }
 }

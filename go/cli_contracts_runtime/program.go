@@ -17,12 +17,14 @@ import (
 // TypeScript program generated from the same contract is commander itself, and
 // test/conformance compares the two. This file gives the behaviors their inputs
 // and carries out what they return: it writes the text, runs the handler and
-// exits.
+// exits. It also finds whether the files the invocation names exist.
 
 // UsageError is an invocation the program rejects: an unknown option or
-// command, an option without its value, a missing or an excess argument, no
-// subcommand of a command that has subcommands (code commander.help, the
-// command's help as the message). Code is commander's code for the error.
+// command, an option without its value, a missing or an excess argument, a
+// value outside the contract's enum or that does not match its pattern, a
+// broken constraint, a file that must exist and does not, no subcommand of a
+// command that has subcommands (code commander.help, the command's help as
+// the message). Code is commander's code for the error.
 type UsageError struct {
 	Code     string
 	Message  string
@@ -115,6 +117,7 @@ func (p *Program) Run(argv []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		panic(err) // the behavior is total over its input
 	}
+	inv = withFiles(inv)
 	switch inv.Kind {
 	case "help", "version":
 		io.WriteString(stdout, inv.Stdout)
@@ -143,6 +146,24 @@ func (p *Program) Run(argv []string, stdout, stderr io.Writer) int {
 		return outcome.ExitCode
 	}
 	return 0
+}
+
+// withFiles is the invocation once the files it names that must exist have
+// been looked for (the CheckFiles behavior): rejected when one does not exist.
+func withFiles(inv cliprogram.Invocation) cliprogram.Invocation {
+	if len(inv.Files) == 0 {
+		return inv
+	}
+	present := make([]bool, len(inv.Files))
+	for i, f := range inv.Files {
+		_, err := os.Stat(f.Path)
+		present[i] = err == nil
+	}
+	checked, err := cliprogram.CheckFiles(context.Background(), inv, present)
+	if err != nil {
+		panic(err) // the behavior is total over its input
+	}
+	return checked
 }
 
 // handlerArgs are the arguments as a handler receives them.

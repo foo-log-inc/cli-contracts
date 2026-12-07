@@ -30,8 +30,10 @@ export interface ProgramOptions {
   /**
    * Ends an invocation whose arguments the program rejects (an unknown option,
    * an option without its value, a missing argument, a value outside the
-   * contract's enum): writes what the contract declares for invalid arguments
-   * and returns the exit code. The program then writes nothing of its own.
+   * contract's enum or that does not match its pattern, a broken constraint,
+   * a file that must exist and does not): writes what the contract declares
+   * for invalid arguments and returns the exit code. The program then writes
+   * nothing of its own.
    * Without it, the program writes the error's message and exits 1.
    */
   onUsageError?: (error: UsageError, command: UsageCommand) => number;
@@ -52,7 +54,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": true,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-c, --config <file>",
@@ -63,7 +67,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-v, --verbose",
@@ -74,7 +80,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-F, --format <format>",
@@ -88,7 +96,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "choices": [
           "yaml",
           "json"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-q, --quiet",
@@ -99,7 +109,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--introspect",
@@ -110,7 +122,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -252,7 +266,8 @@ const COMMAND_TREE: NodeSpec[] = [
       "validate",
       "version-sync"
     ],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": []
   },
   {
     "path": "init",
@@ -267,7 +282,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-m, --multi-command-set",
@@ -278,7 +295,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-o, --output <dir>",
@@ -289,7 +308,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--with-config",
@@ -300,7 +321,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -352,7 +375,8 @@ const COMMAND_TREE: NodeSpec[] = [
       "--with-config"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": []
   },
   {
     "path": "version-sync",
@@ -367,7 +391,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": true,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--package-file <path>",
@@ -378,7 +404,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       },
       {
         "flags": "--check",
@@ -389,7 +417,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -433,7 +463,8 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": []
   },
   {
     "path": "validate",
@@ -448,7 +479,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": true,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       },
       {
         "flags": "--strict",
@@ -459,7 +492,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--resolve-refs",
@@ -470,7 +505,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--no-resolve-refs",
@@ -481,7 +518,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -526,7 +565,8 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": []
   },
   {
     "path": "resolve",
@@ -541,7 +581,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       }
     ],
     "initial": [],
@@ -568,7 +610,8 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": []
   },
   {
     "path": "generate",
@@ -583,7 +626,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": true,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       },
       {
         "flags": "-o, --output <dir>",
@@ -594,7 +639,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-n, --dry-run",
@@ -605,7 +652,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--clean",
@@ -616,7 +665,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -639,7 +690,11 @@ const COMMAND_TREE: NodeSpec[] = [
       {
         "name": "generators",
         "required": false,
-        "variadic": true
+        "variadic": true,
+        "hasChoices": false,
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "children": [],
@@ -667,7 +722,8 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": []
   },
   {
     "path": "docs",
@@ -682,7 +738,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": true,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       },
       {
         "flags": "-o, --output <file>",
@@ -693,7 +751,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-n, --dry-run",
@@ -704,7 +764,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -741,7 +803,8 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": []
   },
   {
     "path": "test",
@@ -756,7 +819,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--case <id...>",
@@ -767,7 +832,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": true,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--cases-dir <dir>",
@@ -778,7 +845,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-t, --timeout <ms>",
@@ -789,7 +858,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--bail",
@@ -800,7 +871,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -839,7 +912,8 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": []
   },
   {
     "path": "diff",
@@ -854,7 +928,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--head <ref>",
@@ -865,7 +941,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-p, --contract-path <path>",
@@ -876,7 +954,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--breaking-only",
@@ -887,7 +967,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--text",
@@ -898,7 +980,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -928,12 +1012,20 @@ const COMMAND_TREE: NodeSpec[] = [
       {
         "name": "old",
         "required": false,
-        "variadic": false
+        "variadic": false,
+        "hasChoices": false,
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       },
       {
         "name": "new",
         "required": false,
-        "variadic": false
+        "variadic": false,
+        "hasChoices": false,
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       }
     ],
     "children": [],
@@ -962,7 +1054,8 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": []
   },
   {
     "path": "propose-agent-policy",
@@ -977,7 +1070,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       },
       {
         "flags": "--adapter <name>",
@@ -993,7 +1088,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "claude",
           "openai",
           "gemini"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--model <name>",
@@ -1004,7 +1101,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--show-prompt",
@@ -1015,7 +1114,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--fail-on <level>",
@@ -1030,7 +1131,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "warning",
           "error",
           "critical"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-o, --output <file>",
@@ -1041,7 +1144,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--report-format <fmt>",
@@ -1056,7 +1161,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "json",
           "text",
           "yaml"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-l, --log-file <value>",
@@ -1067,7 +1174,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -1097,7 +1206,11 @@ const COMMAND_TREE: NodeSpec[] = [
       {
         "name": "contract",
         "required": false,
-        "variadic": false
+        "variadic": false,
+        "hasChoices": false,
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       }
     ],
     "children": [],
@@ -1109,7 +1222,7 @@ const COMMAND_TREE: NodeSpec[] = [
     "commandId": "propose-agent-policy",
     "llm": true,
     "introspect": true,
-    "help": "Usage: cli-contracts propose-agent-policy [options] [contract]\n\nDetect missing or inconsistent x-agent policies via LLM.\n\nArguments:\n  contract                Contract file to analyze. Mutually exclusive with\n                          --file; positional argument takes precedence if both\n                          are provided.\n\nOptions:\n  -f, --file <file>       Contract file to analyze (alternative to positional\n                          argument).\n  --adapter <name>        LLM adapter to use.\n  --model <name>          Model name to pass to the adapter.\n  --show-prompt           Output the constructed prompt without calling the LLM\n                          API. (default: false)\n  --fail-on <level>       Minimum severity that causes a non-zero exit.\n                          (default: \"error\")\n  -o, --output <file>     Write result to a file instead of stdout.\n  --report-format <fmt>   Output format for the audit report. (default: \"json\")\n  -l, --log-file <value>  Write agent progress log to this file path.\n  -h, --help              display help for command\n",
+    "help": "Usage: cli-contracts propose-agent-policy [options] [contract]\n\nDetect missing or inconsistent x-agent policies via LLM.\n\nArguments:\n  contract                Contract file to analyze. Mutually exclusive with\n                          --file.\n\nOptions:\n  -f, --file <file>       Contract file to analyze (alternative to positional\n                          argument).\n  --adapter <name>        LLM adapter to use.\n  --model <name>          Model name to pass to the adapter.\n  --show-prompt           Output the constructed prompt without calling the LLM\n                          API. (default: false)\n  --fail-on <level>       Minimum severity that causes a non-zero exit.\n                          (default: \"error\")\n  -o, --output <file>     Write result to a file instead of stdout.\n  --report-format <fmt>   Output format for the audit report. (default: \"json\")\n  -l, --log-file <value>  Write agent progress log to this file path.\n  -h, --help              display help for command\n",
     "optionSuggestions": [
       "--adapter",
       "--config",
@@ -1129,7 +1242,26 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": [
+      {
+        "kind": "mutuallyExclusive",
+        "members": [
+          {
+            "key": "",
+            "flags": "",
+            "argument": BigInt(0),
+            "name": "contract"
+          },
+          {
+            "key": "file",
+            "flags": "-f, --file <file>",
+            "argument": BigInt(-1),
+            "name": ""
+          }
+        ]
+      }
+    ]
   },
   {
     "path": "audit",
@@ -1144,7 +1276,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       },
       {
         "flags": "--checks <check...>",
@@ -1161,7 +1295,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "exit-code",
           "output-schema",
           "breaking-risk"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--adapter <name>",
@@ -1177,7 +1313,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "claude",
           "openai",
           "gemini"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--model <name>",
@@ -1188,7 +1326,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--show-prompt",
@@ -1199,7 +1339,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--fail-on <level>",
@@ -1214,7 +1356,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "warning",
           "error",
           "critical"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-o, --output <file>",
@@ -1225,7 +1369,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--report-format <fmt>",
@@ -1240,7 +1386,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "json",
           "text",
           "yaml"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-l, --log-file <value>",
@@ -1251,7 +1399,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -1281,7 +1431,11 @@ const COMMAND_TREE: NodeSpec[] = [
       {
         "name": "contract",
         "required": false,
-        "variadic": false
+        "variadic": false,
+        "hasChoices": false,
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       }
     ],
     "children": [],
@@ -1293,7 +1447,7 @@ const COMMAND_TREE: NodeSpec[] = [
     "commandId": "audit",
     "llm": true,
     "introspect": true,
-    "help": "Usage: cli-contracts audit [options] [contract]\n\nSemantic audit of CLI contract design quality.\n\nArguments:\n  contract                Contract file to audit. Mutually exclusive with\n                          --file; positional argument takes precedence if both\n                          are provided.\n\nOptions:\n  -f, --file <file>       Contract file to audit (alternative to positional\n                          argument).\n  --checks <check...>     Audit dimension(s) to run.\n  --adapter <name>        LLM adapter to use.\n  --model <name>          Model name to pass to the adapter.\n  --show-prompt           Output the constructed prompt without calling the LLM\n                          API. (default: false)\n  --fail-on <level>       Minimum severity that causes a non-zero exit.\n                          (default: \"error\")\n  -o, --output <file>     Write result to a file instead of stdout.\n  --report-format <fmt>   Output format for the audit report. (default: \"json\")\n  -l, --log-file <value>  Write agent progress log to this file path.\n  -h, --help              display help for command\n",
+    "help": "Usage: cli-contracts audit [options] [contract]\n\nSemantic audit of CLI contract design quality.\n\nArguments:\n  contract                Contract file to audit. Mutually exclusive with\n                          --file.\n\nOptions:\n  -f, --file <file>       Contract file to audit (alternative to positional\n                          argument).\n  --checks <check...>     Audit dimension(s) to run.\n  --adapter <name>        LLM adapter to use.\n  --model <name>          Model name to pass to the adapter.\n  --show-prompt           Output the constructed prompt without calling the LLM\n                          API. (default: false)\n  --fail-on <level>       Minimum severity that causes a non-zero exit.\n                          (default: \"error\")\n  -o, --output <file>     Write result to a file instead of stdout.\n  --report-format <fmt>   Output format for the audit report. (default: \"json\")\n  -l, --log-file <value>  Write agent progress log to this file path.\n  -h, --help              display help for command\n",
     "optionSuggestions": [
       "--adapter",
       "--checks",
@@ -1314,7 +1468,26 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": [
+      {
+        "kind": "mutuallyExclusive",
+        "members": [
+          {
+            "key": "",
+            "flags": "",
+            "argument": BigInt(0),
+            "name": "contract"
+          },
+          {
+            "key": "file",
+            "flags": "-f, --file <file>",
+            "argument": BigInt(-1),
+            "name": ""
+          }
+        ]
+      }
+    ]
   },
   {
     "path": "extract",
@@ -1329,7 +1502,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       },
       {
         "flags": "-a, --all",
@@ -1340,7 +1515,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--include-meta",
@@ -1351,7 +1528,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--no-include-meta",
@@ -1362,7 +1541,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -1385,7 +1566,11 @@ const COMMAND_TREE: NodeSpec[] = [
       {
         "name": "commands",
         "required": false,
-        "variadic": true
+        "variadic": true,
+        "hasChoices": false,
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "children": [],
@@ -1413,7 +1598,8 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": []
   },
   {
     "path": "propose-tests",
@@ -1428,7 +1614,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       },
       {
         "flags": "--adapter <name>",
@@ -1444,7 +1632,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "claude",
           "openai",
           "gemini"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--model <name>",
@@ -1455,7 +1645,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--show-prompt",
@@ -1466,7 +1658,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--fail-on <level>",
@@ -1481,7 +1675,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "warning",
           "error",
           "critical"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-o, --output <file>",
@@ -1492,7 +1688,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--report-format <fmt>",
@@ -1507,7 +1705,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "json",
           "text",
           "yaml"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-l, --log-file <value>",
@@ -1518,7 +1718,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -1548,7 +1750,11 @@ const COMMAND_TREE: NodeSpec[] = [
       {
         "name": "contract",
         "required": false,
-        "variadic": false
+        "variadic": false,
+        "hasChoices": false,
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       }
     ],
     "children": [],
@@ -1560,7 +1766,7 @@ const COMMAND_TREE: NodeSpec[] = [
     "commandId": "propose-tests",
     "llm": true,
     "introspect": true,
-    "help": "Usage: cli-contracts propose-tests [options] [contract]\n\nPropose contract test cases via LLM analysis.\n\nArguments:\n  contract                Contract file to analyze. Mutually exclusive with\n                          --file; positional argument takes precedence if both\n                          are provided.\n\nOptions:\n  -f, --file <file>       Contract file to analyze (alternative to positional\n                          argument).\n  --adapter <name>        LLM adapter to use.\n  --model <name>          Model name to pass to the adapter.\n  --show-prompt           Output the constructed prompt without calling the LLM\n                          API. (default: false)\n  --fail-on <level>       Minimum severity that causes a non-zero exit.\n                          (default: \"error\")\n  -o, --output <file>     Write result to a file instead of stdout.\n  --report-format <fmt>   Output format for the audit report. (default: \"json\")\n  -l, --log-file <value>  Write agent progress log to this file path.\n  -h, --help              display help for command\n",
+    "help": "Usage: cli-contracts propose-tests [options] [contract]\n\nPropose contract test cases via LLM analysis.\n\nArguments:\n  contract                Contract file to analyze. Mutually exclusive with\n                          --file.\n\nOptions:\n  -f, --file <file>       Contract file to analyze (alternative to positional\n                          argument).\n  --adapter <name>        LLM adapter to use.\n  --model <name>          Model name to pass to the adapter.\n  --show-prompt           Output the constructed prompt without calling the LLM\n                          API. (default: false)\n  --fail-on <level>       Minimum severity that causes a non-zero exit.\n                          (default: \"error\")\n  -o, --output <file>     Write result to a file instead of stdout.\n  --report-format <fmt>   Output format for the audit report. (default: \"json\")\n  -l, --log-file <value>  Write agent progress log to this file path.\n  -h, --help              display help for command\n",
     "optionSuggestions": [
       "--adapter",
       "--config",
@@ -1580,7 +1786,26 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": [
+      {
+        "kind": "mutuallyExclusive",
+        "members": [
+          {
+            "key": "",
+            "flags": "",
+            "argument": BigInt(0),
+            "name": "contract"
+          },
+          {
+            "key": "file",
+            "flags": "-f, --file <file>",
+            "argument": BigInt(-1),
+            "name": ""
+          }
+        ]
+      }
+    ]
   },
   {
     "path": "explain-diff",
@@ -1595,7 +1820,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--head <ref>",
@@ -1606,7 +1833,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-p, --contract-path <path>",
@@ -1617,7 +1846,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--adapter <name>",
@@ -1633,7 +1864,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "claude",
           "openai",
           "gemini"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--model <name>",
@@ -1644,7 +1877,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--show-prompt",
@@ -1655,7 +1890,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--fail-on <level>",
@@ -1670,7 +1907,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "warning",
           "error",
           "critical"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-o, --output <file>",
@@ -1681,7 +1920,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--report-format <fmt>",
@@ -1696,7 +1937,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "json",
           "text",
           "yaml"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-l, --log-file <value>",
@@ -1707,7 +1950,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -1744,12 +1989,20 @@ const COMMAND_TREE: NodeSpec[] = [
       {
         "name": "old",
         "required": false,
-        "variadic": false
+        "variadic": false,
+        "hasChoices": false,
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       },
       {
         "name": "new",
         "required": false,
-        "variadic": false
+        "variadic": false,
+        "hasChoices": false,
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       }
     ],
     "children": [],
@@ -1783,7 +2036,8 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": []
   },
   {
     "path": "check-reference",
@@ -1798,7 +2052,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       },
       {
         "flags": "--adapter <name>",
@@ -1814,7 +2070,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "claude",
           "openai",
           "gemini"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--model <name>",
@@ -1825,7 +2083,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--show-prompt",
@@ -1836,7 +2096,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--fail-on <level>",
@@ -1851,7 +2113,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "warning",
           "error",
           "critical"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-o, --output <file>",
@@ -1862,7 +2126,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--scope <scope>",
@@ -1877,7 +2143,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "contract",
           "implementation",
           "all"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--report-format <fmt>",
@@ -1892,7 +2160,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "json",
           "text",
           "yaml"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-l, --log-file <value>",
@@ -1903,7 +2173,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -1940,7 +2212,11 @@ const COMMAND_TREE: NodeSpec[] = [
       {
         "name": "contract",
         "required": false,
-        "variadic": false
+        "variadic": false,
+        "hasChoices": false,
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       }
     ],
     "children": [],
@@ -1952,7 +2228,7 @@ const COMMAND_TREE: NodeSpec[] = [
     "commandId": "check-reference",
     "llm": true,
     "introspect": true,
-    "help": "Usage: cli-contracts check-reference [options] [contract]\n\nCheck LLM command conformance against the reference specification.\n\nArguments:\n  contract                Contract file to check. Mutually exclusive with\n                          --file; positional argument takes precedence if both\n                          are provided.\n\nOptions:\n  -f, --file <file>       Contract file to check (alternative to positional\n                          argument).\n  --adapter <name>        LLM adapter to use.\n  --model <name>          Model name to pass to the adapter.\n  --show-prompt           Output the constructed prompt without calling the LLM\n                          API. (default: false)\n  --fail-on <level>       Minimum severity that causes a non-zero exit.\n                          (default: \"error\")\n  -o, --output <file>     Write result to a file instead of stdout.\n  --scope <scope>         What to check. \"contract\" checks the contract\n                          definition against the reference spec (default).\n                          \"implementation\" checks that source code conforms to\n                          the contract. \"all\" checks both. (default: \"contract\")\n  --report-format <fmt>   Output format for the conformance report. (default:\n                          \"json\")\n  -l, --log-file <value>  Write agent progress log to this file path.\n  -h, --help              display help for command\n",
+    "help": "Usage: cli-contracts check-reference [options] [contract]\n\nCheck LLM command conformance against the reference specification.\n\nArguments:\n  contract                Contract file to check. Mutually exclusive with\n                          --file.\n\nOptions:\n  -f, --file <file>       Contract file to check (alternative to positional\n                          argument).\n  --adapter <name>        LLM adapter to use.\n  --model <name>          Model name to pass to the adapter.\n  --show-prompt           Output the constructed prompt without calling the LLM\n                          API. (default: false)\n  --fail-on <level>       Minimum severity that causes a non-zero exit.\n                          (default: \"error\")\n  -o, --output <file>     Write result to a file instead of stdout.\n  --scope <scope>         What to check. \"contract\" checks the contract\n                          definition against the reference spec (default).\n                          \"implementation\" checks that source code conforms to\n                          the contract. \"all\" checks both. (default: \"contract\")\n  --report-format <fmt>   Output format for the conformance report. (default:\n                          \"json\")\n  -l, --log-file <value>  Write agent progress log to this file path.\n  -h, --help              display help for command\n",
     "optionSuggestions": [
       "--adapter",
       "--config",
@@ -1973,7 +2249,26 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": [
+      {
+        "kind": "mutuallyExclusive",
+        "members": [
+          {
+            "key": "",
+            "flags": "",
+            "argument": BigInt(0),
+            "name": "contract"
+          },
+          {
+            "key": "file",
+            "flags": "-f, --file <file>",
+            "argument": BigInt(-1),
+            "name": ""
+          }
+        ]
+      }
+    ]
   },
   {
     "path": "suggest",
@@ -1988,7 +2283,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       },
       {
         "flags": "--from-help <file>",
@@ -1999,7 +2296,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       },
       {
         "flags": "--from-source <file>",
@@ -2010,7 +2309,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": true
       },
       {
         "flags": "--adapter <name>",
@@ -2026,7 +2327,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "claude",
           "openai",
           "gemini"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--model <name>",
@@ -2037,7 +2340,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--show-prompt",
@@ -2048,7 +2353,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--fail-on <level>",
@@ -2063,7 +2370,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "warning",
           "error",
           "critical"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-o, --output <file>",
@@ -2074,7 +2383,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--report-format <fmt>",
@@ -2089,7 +2400,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "json",
           "text",
           "yaml"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-l, --log-file <value>",
@@ -2100,7 +2413,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -2158,7 +2473,32 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": [
+      {
+        "kind": "requiredOneOf",
+        "members": [
+          {
+            "key": "fromReadme",
+            "flags": "--from-readme <file>",
+            "argument": BigInt(-1),
+            "name": ""
+          },
+          {
+            "key": "fromHelp",
+            "flags": "--from-help <file>",
+            "argument": BigInt(-1),
+            "name": ""
+          },
+          {
+            "key": "fromSource",
+            "flags": "--from-source <file>",
+            "argument": BigInt(-1),
+            "name": ""
+          }
+        ]
+      }
+    ]
   },
   {
     "path": "bundle",
@@ -2173,7 +2513,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--adapter <name>",
@@ -2189,7 +2531,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "claude",
           "openai",
           "gemini"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--model <name>",
@@ -2200,7 +2544,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--show-prompt",
@@ -2211,7 +2557,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--fail-on <level>",
@@ -2226,7 +2574,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "warning",
           "error",
           "critical"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-o, --output <file>",
@@ -2237,7 +2587,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "--report-format <fmt>",
@@ -2252,7 +2604,9 @@ const COMMAND_TREE: NodeSpec[] = [
           "json",
           "text",
           "yaml"
-        ]
+        ],
+        "patterns": [],
+        "mustExist": false
       },
       {
         "flags": "-l, --log-file <value>",
@@ -2263,7 +2617,9 @@ const COMMAND_TREE: NodeSpec[] = [
         "variadic": false,
         "version": false,
         "hasChoices": false,
-        "choices": []
+        "choices": [],
+        "patterns": [],
+        "mustExist": false
       }
     ],
     "initial": [
@@ -2326,7 +2682,8 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": []
   },
   {
     "path": "agents",
@@ -2355,7 +2712,8 @@ const COMMAND_TREE: NodeSpec[] = [
       "--version"
     ],
     "commandSuggestions": [],
-    "digitShortOption": false
+    "digitShortOption": false,
+    "constraints": []
   }
 ];
 const PARSE_LEVELS: number[] = [0,0];

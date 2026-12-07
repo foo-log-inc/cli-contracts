@@ -363,6 +363,19 @@ export declare function nodeWirePassthrough(n: unknown): boolean;
  */
 export declare function mapTransformExpr(m: MapNode["map"]): unknown | undefined;
 /**
+ * nodeConstructsValue — body ノードが結果を**式から構成する**か（`expr` ノード・純式 map）。ワイヤを跨がない（leaf の戻り値ではない）ので
+ * de-box も出力ワイヤ透過の形規則も無く、宣言型の `value` 位置は入力側の不透明値（下流の port が 1 回 box する）である。判定はこの 1 関数
+ * （lowering の setNodeOutType・guard・{@link nodeStoresOpaqueAsIs} が共有する）。
+ */
+export declare function nodeConstructsValue(n: BodyNode): boolean;
+/**
+ * nodeStoresOpaqueAsIs — node の結果の宣言型に不透明位置（`value`）があり、その位置の値を**そのまま**格納するか。出力ワイヤ透過の node
+ * （{@link nodeWirePassthrough}。guard がフラグ ⇒ 不透明位置ありを保証する）と、不透明位置を持つ型で結果を式から構成する node
+ * （{@link nodeConstructsValue}）。interpreter（{@link checkNodeOutTypeIn}）と生成された TypeScript の格納（conformResultToOutType の
+ * opaque 引数）がこの 1 つの判定を読む（判定が 2 か所で異なると、同じ Behavior を interpreter は実行し、生成物は拒否する）。
+ */
+export declare function nodeStoresOpaqueAsIs(n: BodyNode): boolean;
+/**
  * wirePassthroughOutTypeOk — 出力ワイヤ透過ノードの `outType` が不透明位置を持つか（＝透過フラグが
  * 意味を持つ形か）。
  *
@@ -521,7 +534,8 @@ export declare function portableTypeOfInputPort(schema: PortSchema): PortableTyp
 /**
  * descend — 確定型 `t` に `field` を 1 段降りた型を返す（解決不能なら undefined）。
  *   - `{obj:{…}}`: 当該 field の型。無い field は解決不能。
- *   - `{opt:U}`: 内側 U を降りて `{opt: …}` で包み直す（optional chain 相当）。
+ *   - `{opt:U}`: 内側 U を降りて `{opt: …}` で包み直す（optional chain 相当）。降りた field 自身が optional なら包み直さない
+ *     （不在は 1 つの `null` で、`{opt:{opt:T}}` は `{opt:T}` と同じ値の集合 — 二重に包むと `??`・比較・`Wire.*` の被演算子の型が T に戻らない）。
  * scalar / arr / map へのフィールドアクセスは解決不能（{obj} だけが静的キー field を持つ）。
  */
 export declare function descend(t: PortableType, field: string): PortableType | undefined;
@@ -621,8 +635,13 @@ export declare function holdsUnproduced(t: PortableType | undefined, kind: Relat
  * ランタイム（{@link bindUnproduced}）は skip したノードへ `unproducedValue(relationKind)` を束縛し、
  * 出力の参照はそれを読む。`{opt:t}` を余計に被せると「起こり得ない null」を宣言型に載せることになり、
  * consumer は永久に来ない分岐を書かされる（実態より**広い**宣言 — #232/#239 の裏返し）。
+ *
+ * `refOpt`（`optional`）が未生成値の null を中間として踏む読みは null を返し、`t` は経路上の opt を既に持つ（{@link descend}）。
+ * その null は `t` の住人なので `{opt:…}` を重ねない（skip の opt と member の opt は 1 段の opt — issue 403）。
+ *
+ * @param optional 参照が `refOpt` か（{@link holdsUnproduced} の `optional` と同じ）。既定 `false` ＝ `ref`。
  */
-export declare function unproducedRefType(t: PortableType, kind: RelationKind | undefined, rest?: readonly string[]): PortableType;
+export declare function unproducedRefType(t: PortableType, kind: RelationKind | undefined, rest?: readonly string[], optional?: boolean): PortableType;
 /**
  * nodeResultType — body ノードの「結果参照が読む型」。map ノードの `outType` は**要素型**ゆえ結果配列は
  * `{arr: 要素型}`、fanout/cond/componentRef は `outType` そのもの（type-gate と emitter が共有する SSoT）。
@@ -679,6 +698,50 @@ export interface FanoutDedupDropSpec {
     implicitSource?: string;
 }
 export declare function fanoutDedupDrop(alignedBodies: Value[], spec: FanoutDedupDropSpec): Value[];
+/**
+ * runBehavior — component-graph IR の統合実行 IF（§7）。
+ *
+ * @internal **低レベル IR 実行プリミティブ（consumer authoring surface ではない — #128/A6）。**
+ * 0.8.0 の consumer 向け実行契約は {@link bindBehaviors}（登録 → 自動 dispatch）であり、handlers を
+ * 呼び出しごとに手注入する `runBehavior` は authoring surface から外す（consumer-interface.md §2.2/SA8）。
+ * これは撤去はしない: 生成 literal/typed モジュール（`bind`/`bindAsync` の中身）と conformance/test
+ * harness が依然として叩く BC 内部の**規範 IR 実行 runtime**である（IR 実行モデル = literal のみ。
+ * codegen 側は静的直呼びで本関数を経由しない）。入口では {@link assertCompiled} を通した compile 済み
+ * handle だけを受ける（無 token/改竄 IR は `NON_COMPILED_IR`、SA7）。
+ *
+ * @param ir       component-graph 可搬 IR（compile 済み handle — SA7 出自ゲート対象）。
+ * @param handlers 専用コンポーネント handler registry（catalog名 → 実装。境界注入）。
+ * @param input    エントリ component の inputPorts 束縛（param 値）。
+ * @param entry    実行する component 名（省略時は先頭 component）。
+ * @returns        `output` を評価した最終 Value（Φ 合流）。
+ *
+ * 責務（P0-3）: ①plan の stage 実行（runPlan）、②各 componentRef の port 式を
+ * evaluateExpression で評価、③catalog名→handlers[name] を解決し exec 委譲、④map/cond/Skip 伝播。
+ *
+ * 同期 handler seam のため stage 内は逐次実行（execution-plan.md §4.1 の conforming
+ * fallback）。stage 内 bounded 並列が必要な consumer は {@link runBehaviorAsync} を使う
+ * （観測結果は本関数と byte 一致 — 本関数が規範実装）。
+ */
+/**
+ * materializeAbsentOpt — 入力の値を宣言型 `t` の struct の形に束縛した値を返す（再帰。`arr`・`map`・`opt` の中の struct も同じ）:
+ *   - **キーごと省略された `{opt:T}` の struct member** を `null` に束縛する。「キーの省略」と「null を渡す」は同じ「値が無い」の
+ *     2 通りの綴りで、native・TypeScript の直接実行と同じく interpreter も不在を null として読む（入力の struct の省略可能な
+ *     member が interpreter の `ref` で MISSING_PROP になる食い違いを作らない）。
+ *   - **宣言に無い struct member を落とす**（ノードの結果の #233 と同じ全域の規則）。go・rust の生成物の入口は宣言の型の
+ *     struct で、宣言に無い member を持てない。interpreter・TypeScript・python・php が保つと、入力をそのまま返す Behavior の
+ *     出力の member の集合が言語で割れる（issue 401）。`map` のキーと `value`（不透明）の位置の中身は宣言の外ではないので保つ。
+ * 型の検査はしない（required の欠落・型の不一致は変えない）。入力は変更せず、組み直した値を返す。
+ *
+ * interpreter の入力の束縛（{@link bindInputScope}）と、生成された TypeScript の入力の prologue（型消去の TS でも
+ * 生成コードは runtime でこの 1 つを呼ぶ）が共有する。
+ */
+export declare function materializeAbsentOpt(v: Value, t: PortableType | undefined): Value;
+/**
+ * bindsStruct — 宣言型 `t` の値に {@link materializeAbsentOpt} が手を入れ得るか（`t` の中のどこかに struct があるか。struct の
+ * 宣言に無い member を落とし、省略された `{opt:T}` の member に null を補う）を静的に返す。生成器はこれが真の input port だけに
+ * 入力の束縛を出す。
+ */
+export declare function bindsStruct(t: PortableType | undefined): boolean;
 export declare function runBehavior(ir: ComponentGraphIR, handlers: Handlers, input?: Scope, entry?: string): Value;
 /**
  * runBehaviorAsync — runBehavior の非同期版（bc#23）。handler が Promise を返せる。

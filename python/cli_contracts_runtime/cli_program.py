@@ -38,11 +38,191 @@ def _bc_at_arr(a, i):
 
 
 # The builtins the entries call, bound once — an entry parameter keeps its authored name without shadowing them.
+_bc_isinstance = isinstance
 _bc_len = len
+_bc_dict = dict
 _bc_list = list
 
 
+def check_files(inv, present):
+    in1 = inv
+    if _bc_isinstance(inv, _bc_dict):
+        in1 = {}
+        if ("args" in inv):
+            in2 = inv["args"]
+            in3 = in2
+            if _bc_isinstance(in2, _bc_list):
+                in3 = []
+                for in4 in in2:
+                    in5 = in4
+                    if _bc_isinstance(in4, _bc_dict):
+                        in5 = {}
+                        if ("kind" in in4):
+                            in5["kind"] = in4["kind"]
+                        if ("value" in in4):
+                            in5["value"] = in4["value"]
+                        if ("values" in in4):
+                            in5["values"] = in4["values"]
+                    in3.append(in5)
+            in1["args"] = in3
+        if ("commandId" in inv):
+            in1["commandId"] = inv["commandId"]
+        if ("commandName" in inv):
+            in1["commandName"] = inv["commandName"]
+        if ("errorCode" in inv):
+            in1["errorCode"] = inv["errorCode"]
+        if ("exitCode" in inv):
+            in1["exitCode"] = inv["exitCode"]
+        if ("files" in inv):
+            in6 = inv["files"]
+            in7 = in6
+            if _bc_isinstance(in6, _bc_list):
+                in7 = []
+                for in8 in in6:
+                    in9 = in8
+                    if _bc_isinstance(in8, _bc_dict):
+                        in9 = {}
+                        if ("message" in in8):
+                            in9["message"] = in8["message"]
+                        if ("path" in in8):
+                            in9["path"] = in8["path"]
+                    in7.append(in9)
+            in1["files"] = in7
+        if ("globals" in inv):
+            in10 = inv["globals"]
+            in11 = in10
+            if _bc_isinstance(in10, _bc_list):
+                in11 = []
+                for in12 in in10:
+                    in13 = in12
+                    if _bc_isinstance(in12, _bc_dict):
+                        in13 = {}
+                        if ("bool" in in12):
+                            in13["bool"] = in12["bool"]
+                        if ("key" in in12):
+                            in13["key"] = in12["key"]
+                        if ("kind" in in12):
+                            in13["kind"] = in12["kind"]
+                        if ("strings" in in12):
+                            in13["strings"] = in12["strings"]
+                        if ("text" in in12):
+                            in13["text"] = in12["text"]
+                    in11.append(in13)
+            in1["globals"] = in11
+        if ("kind" in inv):
+            in1["kind"] = inv["kind"]
+        if ("message" in inv):
+            in1["message"] = inv["message"]
+        if ("opts" in inv):
+            in14 = inv["opts"]
+            in15 = in14
+            if _bc_isinstance(in14, _bc_list):
+                in15 = []
+                for in16 in in14:
+                    in17 = in16
+                    if _bc_isinstance(in16, _bc_dict):
+                        in17 = {}
+                        if ("bool" in in16):
+                            in17["bool"] = in16["bool"]
+                        if ("key" in in16):
+                            in17["key"] = in16["key"]
+                        if ("kind" in in16):
+                            in17["kind"] = in16["kind"]
+                        if ("strings" in in16):
+                            in17["strings"] = in16["strings"]
+                        if ("text" in in16):
+                            in17["text"] = in16["text"]
+                    in15.append(in17)
+            in1["opts"] = in15
+        if ("showPrompt" in inv):
+            in1["showPrompt"] = inv["showPrompt"]
+        if ("stderr" in inv):
+            in1["stderr"] = inv["stderr"]
+        if ("stdout" in inv):
+            in1["stdout"] = inv["stdout"]
+    inv = in1
+    t_n0 = None
+    produced_n0 = False
+    # expr 'n0'
+    x1 = {"index": 0, "text": ""}
+    for x2 in inv["files"]:
+        x3 = _bc_i64(x1["index"] + 1)
+        x1 = {"index": x3, "text": (x1["text"] if ((x1["text"] != "") or (False if _bc_at_arr(present, x1["index"]) is None else _bc_at_arr(present, x1["index"]))) else x2["message"])}
+    t_n0 = x1["text"]
+    produced_n0 = True
+    return (inv if (t_n0 == "") else {"args": [], "commandId": inv["commandId"], "commandName": inv["commandName"], "errorCode": "commander.invalidArgument", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": t_n0, "opts": [], "showPrompt": False, "stderr": (t_n0 + "\n"), "stdout": ""})
+
+
 def extract_document(spec, ids, opts):
+    in1 = spec
+    if _bc_isinstance(spec, _bc_dict):
+        in1 = {}
+        if ("filterHead" in spec):
+            in1["filterHead"] = spec["filterHead"]
+        if ("filterTail" in spec):
+            in1["filterTail"] = spec["filterTail"]
+        if ("jsonWithMeta" in spec):
+            in1["jsonWithMeta"] = spec["jsonWithMeta"]
+        if ("jsonWithoutMeta" in spec):
+            in1["jsonWithoutMeta"] = spec["jsonWithoutMeta"]
+        if ("sets" in spec):
+            in2 = spec["sets"]
+            in3 = in2
+            if _bc_isinstance(in2, _bc_list):
+                in3 = []
+                for in4 in in2:
+                    in5 = in4
+                    if _bc_isinstance(in4, _bc_dict):
+                        in5 = {}
+                        if ("after" in in4):
+                            in5["after"] = in4["after"]
+                        if ("before" in in4):
+                            in5["before"] = in4["before"]
+                        if ("commands" in in4):
+                            in6 = in4["commands"]
+                            in7 = in6
+                            if _bc_isinstance(in6, _bc_list):
+                                in7 = []
+                                for in8 in in6:
+                                    in9 = in8
+                                    if _bc_isinstance(in8, _bc_dict):
+                                        in9 = {}
+                                        if ("id" in in8):
+                                            in9["id"] = in8["id"]
+                                        if ("text" in in8):
+                                            in9["text"] = in8["text"]
+                                    in7.append(in9)
+                            in5["commands"] = in7
+                        if ("id" in in4):
+                            in5["id"] = in4["id"]
+                        if ("key" in in4):
+                            in5["key"] = in4["key"]
+                    in3.append(in5)
+            in1["sets"] = in3
+        if ("yamlWithMeta" in spec):
+            in1["yamlWithMeta"] = spec["yamlWithMeta"]
+        if ("yamlWithoutMeta" in spec):
+            in1["yamlWithoutMeta"] = spec["yamlWithoutMeta"]
+    spec = in1
+    in10 = opts
+    if _bc_isinstance(opts, _bc_list):
+        in10 = []
+        for in11 in opts:
+            in12 = in11
+            if _bc_isinstance(in11, _bc_dict):
+                in12 = {}
+                if ("bool" in in11):
+                    in12["bool"] = in11["bool"]
+                if ("key" in in11):
+                    in12["key"] = in11["key"]
+                if ("kind" in in11):
+                    in12["kind"] = in11["kind"]
+                if ("strings" in in11):
+                    in12["strings"] = in11["strings"]
+                if ("text" in in11):
+                    in12["text"] = in11["text"]
+            in10.append(in12)
+    opts = in10
     t_n0 = None
     produced_n0 = False
     # map 'n0' (pure expression)
@@ -113,6 +293,410 @@ def extract_document(spec, ids, opts):
 
 
 def derive_policy(def_, values):
+    in1 = def_
+    if _bc_isinstance(def_, _bc_dict):
+        in1 = {}
+        if ("effects" in def_):
+            in2 = def_["effects"]
+            in3 = in2
+            if _bc_isinstance(in2, _bc_dict):
+                in3 = {}
+                if ("confirmation" in in2):
+                    in3["confirmation"] = in2["confirmation"]
+                if ("executionMode" in in2):
+                    in3["executionMode"] = in2["executionMode"]
+                else:
+                    in3["executionMode"] = None
+                if ("network" in in2):
+                    in3["network"] = in2["network"]
+                if ("networkEffects" in in2):
+                    in4 = in2["networkEffects"]
+                    in5 = in4
+                    if _bc_isinstance(in4, _bc_list):
+                        in5 = []
+                        for in6 in in4:
+                            in7 = in6
+                            if _bc_isinstance(in6, _bc_dict):
+                                in7 = {}
+                                if ("description" in in6):
+                                    in7["description"] = in6["description"]
+                                else:
+                                    in7["description"] = None
+                                if ("domains" in in6):
+                                    in7["domains"] = in6["domains"]
+                                else:
+                                    in7["domains"] = None
+                                if ("idempotencyKey" in in6):
+                                    in7["idempotencyKey"] = in6["idempotencyKey"]
+                                else:
+                                    in7["idempotencyKey"] = None
+                                if ("idempotent" in in6):
+                                    in7["idempotent"] = in6["idempotent"]
+                                else:
+                                    in7["idempotent"] = None
+                                if ("idempotentNote" in in6):
+                                    in7["idempotentNote"] = in6["idempotentNote"]
+                                else:
+                                    in7["idempotentNote"] = None
+                                if ("source" in in6):
+                                    in7["source"] = in6["source"]
+                            in5.append(in7)
+                    in3["networkEffects"] = in5
+                if ("reads" in in2):
+                    in8 = in2["reads"]
+                    in9 = in8
+                    if _bc_isinstance(in8, _bc_list):
+                        in9 = []
+                        for in10 in in8:
+                            in11 = in10
+                            if _bc_isinstance(in10, _bc_dict):
+                                in11 = {}
+                                if ("description" in in10):
+                                    in11["description"] = in10["description"]
+                                else:
+                                    in11["description"] = None
+                                if ("kind" in in10):
+                                    in11["kind"] = in10["kind"]
+                                if ("option" in in10):
+                                    in11["option"] = in10["option"]
+                                else:
+                                    in11["option"] = None
+                                if ("path" in in10):
+                                    in11["path"] = in10["path"]
+                                else:
+                                    in11["path"] = None
+                                if ("source" in in10):
+                                    in11["source"] = in10["source"]
+                                if ("target" in in10):
+                                    in11["target"] = in10["target"]
+                                else:
+                                    in11["target"] = None
+                            in9.append(in11)
+                    in3["reads"] = in9
+                if ("riskLevel" in in2):
+                    in3["riskLevel"] = in2["riskLevel"]
+                if ("riskRank" in in2):
+                    in3["riskRank"] = in2["riskRank"]
+                if ("writes" in in2):
+                    in12 = in2["writes"]
+                    in13 = in12
+                    if _bc_isinstance(in12, _bc_list):
+                        in13 = []
+                        for in14 in in12:
+                            in15 = in14
+                            if _bc_isinstance(in14, _bc_dict):
+                                in15 = {}
+                                if ("description" in in14):
+                                    in15["description"] = in14["description"]
+                                else:
+                                    in15["description"] = None
+                                if ("destructive" in in14):
+                                    in15["destructive"] = in14["destructive"]
+                                else:
+                                    in15["destructive"] = None
+                                if ("idempotencyKey" in in14):
+                                    in15["idempotencyKey"] = in14["idempotencyKey"]
+                                else:
+                                    in15["idempotencyKey"] = None
+                                if ("idempotent" in in14):
+                                    in15["idempotent"] = in14["idempotent"]
+                                else:
+                                    in15["idempotent"] = None
+                                if ("idempotentNote" in in14):
+                                    in15["idempotentNote"] = in14["idempotentNote"]
+                                else:
+                                    in15["idempotentNote"] = None
+                                if ("kind" in in14):
+                                    in15["kind"] = in14["kind"]
+                                if ("mode" in in14):
+                                    in15["mode"] = in14["mode"]
+                                else:
+                                    in15["mode"] = None
+                                if ("option" in in14):
+                                    in15["option"] = in14["option"]
+                                else:
+                                    in15["option"] = None
+                                if ("overwrite" in in14):
+                                    in15["overwrite"] = in14["overwrite"]
+                                else:
+                                    in15["overwrite"] = None
+                                if ("path" in in14):
+                                    in15["path"] = in14["path"]
+                                else:
+                                    in15["path"] = None
+                                if ("source" in in14):
+                                    in15["source"] = in14["source"]
+                                if ("target" in in14):
+                                    in15["target"] = in14["target"]
+                                else:
+                                    in15["target"] = None
+                            in13.append(in15)
+                    in3["writes"] = in13
+            in1["effects"] = in3
+        if ("options" in def_):
+            in16 = def_["options"]
+            in17 = in16
+            if _bc_isinstance(in16, _bc_list):
+                in17 = []
+                for in18 in in16:
+                    in19 = in18
+                    if _bc_isinstance(in18, _bc_dict):
+                        in19 = {}
+                        if ("effects" in in18):
+                            in20 = in18["effects"]
+                            in21 = in20
+                            if _bc_isinstance(in20, _bc_dict):
+                                in21 = {}
+                                if ("confirmation" in in20):
+                                    in21["confirmation"] = in20["confirmation"]
+                                if ("executionMode" in in20):
+                                    in21["executionMode"] = in20["executionMode"]
+                                else:
+                                    in21["executionMode"] = None
+                                if ("network" in in20):
+                                    in21["network"] = in20["network"]
+                                if ("networkEffects" in in20):
+                                    in22 = in20["networkEffects"]
+                                    in23 = in22
+                                    if _bc_isinstance(in22, _bc_list):
+                                        in23 = []
+                                        for in24 in in22:
+                                            in25 = in24
+                                            if _bc_isinstance(in24, _bc_dict):
+                                                in25 = {}
+                                                if ("description" in in24):
+                                                    in25["description"] = in24["description"]
+                                                else:
+                                                    in25["description"] = None
+                                                if ("domains" in in24):
+                                                    in25["domains"] = in24["domains"]
+                                                else:
+                                                    in25["domains"] = None
+                                                if ("idempotencyKey" in in24):
+                                                    in25["idempotencyKey"] = in24["idempotencyKey"]
+                                                else:
+                                                    in25["idempotencyKey"] = None
+                                                if ("idempotent" in in24):
+                                                    in25["idempotent"] = in24["idempotent"]
+                                                else:
+                                                    in25["idempotent"] = None
+                                                if ("idempotentNote" in in24):
+                                                    in25["idempotentNote"] = in24["idempotentNote"]
+                                                else:
+                                                    in25["idempotentNote"] = None
+                                                if ("source" in in24):
+                                                    in25["source"] = in24["source"]
+                                            in23.append(in25)
+                                    in21["networkEffects"] = in23
+                                if ("reads" in in20):
+                                    in26 = in20["reads"]
+                                    in27 = in26
+                                    if _bc_isinstance(in26, _bc_list):
+                                        in27 = []
+                                        for in28 in in26:
+                                            in29 = in28
+                                            if _bc_isinstance(in28, _bc_dict):
+                                                in29 = {}
+                                                if ("description" in in28):
+                                                    in29["description"] = in28["description"]
+                                                else:
+                                                    in29["description"] = None
+                                                if ("kind" in in28):
+                                                    in29["kind"] = in28["kind"]
+                                                if ("option" in in28):
+                                                    in29["option"] = in28["option"]
+                                                else:
+                                                    in29["option"] = None
+                                                if ("path" in in28):
+                                                    in29["path"] = in28["path"]
+                                                else:
+                                                    in29["path"] = None
+                                                if ("source" in in28):
+                                                    in29["source"] = in28["source"]
+                                                if ("target" in in28):
+                                                    in29["target"] = in28["target"]
+                                                else:
+                                                    in29["target"] = None
+                                            in27.append(in29)
+                                    in21["reads"] = in27
+                                if ("riskLevel" in in20):
+                                    in21["riskLevel"] = in20["riskLevel"]
+                                if ("riskRank" in in20):
+                                    in21["riskRank"] = in20["riskRank"]
+                                if ("writes" in in20):
+                                    in30 = in20["writes"]
+                                    in31 = in30
+                                    if _bc_isinstance(in30, _bc_list):
+                                        in31 = []
+                                        for in32 in in30:
+                                            in33 = in32
+                                            if _bc_isinstance(in32, _bc_dict):
+                                                in33 = {}
+                                                if ("description" in in32):
+                                                    in33["description"] = in32["description"]
+                                                else:
+                                                    in33["description"] = None
+                                                if ("destructive" in in32):
+                                                    in33["destructive"] = in32["destructive"]
+                                                else:
+                                                    in33["destructive"] = None
+                                                if ("idempotencyKey" in in32):
+                                                    in33["idempotencyKey"] = in32["idempotencyKey"]
+                                                else:
+                                                    in33["idempotencyKey"] = None
+                                                if ("idempotent" in in32):
+                                                    in33["idempotent"] = in32["idempotent"]
+                                                else:
+                                                    in33["idempotent"] = None
+                                                if ("idempotentNote" in in32):
+                                                    in33["idempotentNote"] = in32["idempotentNote"]
+                                                else:
+                                                    in33["idempotentNote"] = None
+                                                if ("kind" in in32):
+                                                    in33["kind"] = in32["kind"]
+                                                if ("mode" in in32):
+                                                    in33["mode"] = in32["mode"]
+                                                else:
+                                                    in33["mode"] = None
+                                                if ("option" in in32):
+                                                    in33["option"] = in32["option"]
+                                                else:
+                                                    in33["option"] = None
+                                                if ("overwrite" in in32):
+                                                    in33["overwrite"] = in32["overwrite"]
+                                                else:
+                                                    in33["overwrite"] = None
+                                                if ("path" in in32):
+                                                    in33["path"] = in32["path"]
+                                                else:
+                                                    in33["path"] = None
+                                                if ("source" in in32):
+                                                    in33["source"] = in32["source"]
+                                                if ("target" in in32):
+                                                    in33["target"] = in32["target"]
+                                                else:
+                                                    in33["target"] = None
+                                            in31.append(in33)
+                                    in21["writes"] = in31
+                            in19["effects"] = in21
+                        if ("fileReads" in in18):
+                            in34 = in18["fileReads"]
+                            in35 = in34
+                            if _bc_isinstance(in34, _bc_list):
+                                in35 = []
+                                for in36 in in34:
+                                    in37 = in36
+                                    if _bc_isinstance(in36, _bc_dict):
+                                        in37 = {}
+                                        if ("description" in in36):
+                                            in37["description"] = in36["description"]
+                                        else:
+                                            in37["description"] = None
+                                        if ("kind" in in36):
+                                            in37["kind"] = in36["kind"]
+                                        if ("option" in in36):
+                                            in37["option"] = in36["option"]
+                                        else:
+                                            in37["option"] = None
+                                        if ("path" in in36):
+                                            in37["path"] = in36["path"]
+                                        else:
+                                            in37["path"] = None
+                                        if ("source" in in36):
+                                            in37["source"] = in36["source"]
+                                        if ("target" in in36):
+                                            in37["target"] = in36["target"]
+                                        else:
+                                            in37["target"] = None
+                                    in35.append(in37)
+                            in19["fileReads"] = in35
+                        if ("fileWrites" in in18):
+                            in38 = in18["fileWrites"]
+                            in39 = in38
+                            if _bc_isinstance(in38, _bc_list):
+                                in39 = []
+                                for in40 in in38:
+                                    in41 = in40
+                                    if _bc_isinstance(in40, _bc_dict):
+                                        in41 = {}
+                                        if ("description" in in40):
+                                            in41["description"] = in40["description"]
+                                        else:
+                                            in41["description"] = None
+                                        if ("destructive" in in40):
+                                            in41["destructive"] = in40["destructive"]
+                                        else:
+                                            in41["destructive"] = None
+                                        if ("idempotencyKey" in in40):
+                                            in41["idempotencyKey"] = in40["idempotencyKey"]
+                                        else:
+                                            in41["idempotencyKey"] = None
+                                        if ("idempotent" in in40):
+                                            in41["idempotent"] = in40["idempotent"]
+                                        else:
+                                            in41["idempotent"] = None
+                                        if ("idempotentNote" in in40):
+                                            in41["idempotentNote"] = in40["idempotentNote"]
+                                        else:
+                                            in41["idempotentNote"] = None
+                                        if ("kind" in in40):
+                                            in41["kind"] = in40["kind"]
+                                        if ("mode" in in40):
+                                            in41["mode"] = in40["mode"]
+                                        else:
+                                            in41["mode"] = None
+                                        if ("option" in in40):
+                                            in41["option"] = in40["option"]
+                                        else:
+                                            in41["option"] = None
+                                        if ("overwrite" in in40):
+                                            in41["overwrite"] = in40["overwrite"]
+                                        else:
+                                            in41["overwrite"] = None
+                                        if ("path" in in40):
+                                            in41["path"] = in40["path"]
+                                        else:
+                                            in41["path"] = None
+                                        if ("source" in in40):
+                                            in41["source"] = in40["source"]
+                                        if ("target" in in40):
+                                            in41["target"] = in40["target"]
+                                        else:
+                                            in41["target"] = None
+                                    in39.append(in41)
+                            in19["fileWrites"] = in39
+                        if ("isBoolean" in in18):
+                            in19["isBoolean"] = in18["isBoolean"]
+                        if ("key" in in18):
+                            in19["key"] = in18["key"]
+                        if ("name" in in18):
+                            in19["name"] = in18["name"]
+                        if ("repeatable" in in18):
+                            in19["repeatable"] = in18["repeatable"]
+                    in17.append(in19)
+            in1["options"] = in17
+        if ("secrets" in def_):
+            in1["secrets"] = def_["secrets"]
+    def_ = in1
+    in42 = values
+    if _bc_isinstance(values, _bc_dict):
+        in42 = {}
+        for in43, in44 in values.items():
+            in45 = in44
+            if _bc_isinstance(in44, _bc_dict):
+                in45 = {}
+                if ("bool" in in44):
+                    in45["bool"] = in44["bool"]
+                if ("kind" in in44):
+                    in45["kind"] = in44["kind"]
+                if ("string" in in44):
+                    in45["string"] = in44["string"]
+                else:
+                    in45["string"] = None
+                if ("strings" in in44):
+                    in45["strings"] = in44["strings"]
+            in42[in43] = in45
+    values = in42
     t_n0 = None
     produced_n0 = False
     t_n1 = None
@@ -233,6 +817,410 @@ def derive_policy(def_, values):
 
 
 def introspect(commandId, def_, values):
+    in1 = def_
+    if _bc_isinstance(def_, _bc_dict):
+        in1 = {}
+        if ("effects" in def_):
+            in2 = def_["effects"]
+            in3 = in2
+            if _bc_isinstance(in2, _bc_dict):
+                in3 = {}
+                if ("confirmation" in in2):
+                    in3["confirmation"] = in2["confirmation"]
+                if ("executionMode" in in2):
+                    in3["executionMode"] = in2["executionMode"]
+                else:
+                    in3["executionMode"] = None
+                if ("network" in in2):
+                    in3["network"] = in2["network"]
+                if ("networkEffects" in in2):
+                    in4 = in2["networkEffects"]
+                    in5 = in4
+                    if _bc_isinstance(in4, _bc_list):
+                        in5 = []
+                        for in6 in in4:
+                            in7 = in6
+                            if _bc_isinstance(in6, _bc_dict):
+                                in7 = {}
+                                if ("description" in in6):
+                                    in7["description"] = in6["description"]
+                                else:
+                                    in7["description"] = None
+                                if ("domains" in in6):
+                                    in7["domains"] = in6["domains"]
+                                else:
+                                    in7["domains"] = None
+                                if ("idempotencyKey" in in6):
+                                    in7["idempotencyKey"] = in6["idempotencyKey"]
+                                else:
+                                    in7["idempotencyKey"] = None
+                                if ("idempotent" in in6):
+                                    in7["idempotent"] = in6["idempotent"]
+                                else:
+                                    in7["idempotent"] = None
+                                if ("idempotentNote" in in6):
+                                    in7["idempotentNote"] = in6["idempotentNote"]
+                                else:
+                                    in7["idempotentNote"] = None
+                                if ("source" in in6):
+                                    in7["source"] = in6["source"]
+                            in5.append(in7)
+                    in3["networkEffects"] = in5
+                if ("reads" in in2):
+                    in8 = in2["reads"]
+                    in9 = in8
+                    if _bc_isinstance(in8, _bc_list):
+                        in9 = []
+                        for in10 in in8:
+                            in11 = in10
+                            if _bc_isinstance(in10, _bc_dict):
+                                in11 = {}
+                                if ("description" in in10):
+                                    in11["description"] = in10["description"]
+                                else:
+                                    in11["description"] = None
+                                if ("kind" in in10):
+                                    in11["kind"] = in10["kind"]
+                                if ("option" in in10):
+                                    in11["option"] = in10["option"]
+                                else:
+                                    in11["option"] = None
+                                if ("path" in in10):
+                                    in11["path"] = in10["path"]
+                                else:
+                                    in11["path"] = None
+                                if ("source" in in10):
+                                    in11["source"] = in10["source"]
+                                if ("target" in in10):
+                                    in11["target"] = in10["target"]
+                                else:
+                                    in11["target"] = None
+                            in9.append(in11)
+                    in3["reads"] = in9
+                if ("riskLevel" in in2):
+                    in3["riskLevel"] = in2["riskLevel"]
+                if ("riskRank" in in2):
+                    in3["riskRank"] = in2["riskRank"]
+                if ("writes" in in2):
+                    in12 = in2["writes"]
+                    in13 = in12
+                    if _bc_isinstance(in12, _bc_list):
+                        in13 = []
+                        for in14 in in12:
+                            in15 = in14
+                            if _bc_isinstance(in14, _bc_dict):
+                                in15 = {}
+                                if ("description" in in14):
+                                    in15["description"] = in14["description"]
+                                else:
+                                    in15["description"] = None
+                                if ("destructive" in in14):
+                                    in15["destructive"] = in14["destructive"]
+                                else:
+                                    in15["destructive"] = None
+                                if ("idempotencyKey" in in14):
+                                    in15["idempotencyKey"] = in14["idempotencyKey"]
+                                else:
+                                    in15["idempotencyKey"] = None
+                                if ("idempotent" in in14):
+                                    in15["idempotent"] = in14["idempotent"]
+                                else:
+                                    in15["idempotent"] = None
+                                if ("idempotentNote" in in14):
+                                    in15["idempotentNote"] = in14["idempotentNote"]
+                                else:
+                                    in15["idempotentNote"] = None
+                                if ("kind" in in14):
+                                    in15["kind"] = in14["kind"]
+                                if ("mode" in in14):
+                                    in15["mode"] = in14["mode"]
+                                else:
+                                    in15["mode"] = None
+                                if ("option" in in14):
+                                    in15["option"] = in14["option"]
+                                else:
+                                    in15["option"] = None
+                                if ("overwrite" in in14):
+                                    in15["overwrite"] = in14["overwrite"]
+                                else:
+                                    in15["overwrite"] = None
+                                if ("path" in in14):
+                                    in15["path"] = in14["path"]
+                                else:
+                                    in15["path"] = None
+                                if ("source" in in14):
+                                    in15["source"] = in14["source"]
+                                if ("target" in in14):
+                                    in15["target"] = in14["target"]
+                                else:
+                                    in15["target"] = None
+                            in13.append(in15)
+                    in3["writes"] = in13
+            in1["effects"] = in3
+        if ("options" in def_):
+            in16 = def_["options"]
+            in17 = in16
+            if _bc_isinstance(in16, _bc_list):
+                in17 = []
+                for in18 in in16:
+                    in19 = in18
+                    if _bc_isinstance(in18, _bc_dict):
+                        in19 = {}
+                        if ("effects" in in18):
+                            in20 = in18["effects"]
+                            in21 = in20
+                            if _bc_isinstance(in20, _bc_dict):
+                                in21 = {}
+                                if ("confirmation" in in20):
+                                    in21["confirmation"] = in20["confirmation"]
+                                if ("executionMode" in in20):
+                                    in21["executionMode"] = in20["executionMode"]
+                                else:
+                                    in21["executionMode"] = None
+                                if ("network" in in20):
+                                    in21["network"] = in20["network"]
+                                if ("networkEffects" in in20):
+                                    in22 = in20["networkEffects"]
+                                    in23 = in22
+                                    if _bc_isinstance(in22, _bc_list):
+                                        in23 = []
+                                        for in24 in in22:
+                                            in25 = in24
+                                            if _bc_isinstance(in24, _bc_dict):
+                                                in25 = {}
+                                                if ("description" in in24):
+                                                    in25["description"] = in24["description"]
+                                                else:
+                                                    in25["description"] = None
+                                                if ("domains" in in24):
+                                                    in25["domains"] = in24["domains"]
+                                                else:
+                                                    in25["domains"] = None
+                                                if ("idempotencyKey" in in24):
+                                                    in25["idempotencyKey"] = in24["idempotencyKey"]
+                                                else:
+                                                    in25["idempotencyKey"] = None
+                                                if ("idempotent" in in24):
+                                                    in25["idempotent"] = in24["idempotent"]
+                                                else:
+                                                    in25["idempotent"] = None
+                                                if ("idempotentNote" in in24):
+                                                    in25["idempotentNote"] = in24["idempotentNote"]
+                                                else:
+                                                    in25["idempotentNote"] = None
+                                                if ("source" in in24):
+                                                    in25["source"] = in24["source"]
+                                            in23.append(in25)
+                                    in21["networkEffects"] = in23
+                                if ("reads" in in20):
+                                    in26 = in20["reads"]
+                                    in27 = in26
+                                    if _bc_isinstance(in26, _bc_list):
+                                        in27 = []
+                                        for in28 in in26:
+                                            in29 = in28
+                                            if _bc_isinstance(in28, _bc_dict):
+                                                in29 = {}
+                                                if ("description" in in28):
+                                                    in29["description"] = in28["description"]
+                                                else:
+                                                    in29["description"] = None
+                                                if ("kind" in in28):
+                                                    in29["kind"] = in28["kind"]
+                                                if ("option" in in28):
+                                                    in29["option"] = in28["option"]
+                                                else:
+                                                    in29["option"] = None
+                                                if ("path" in in28):
+                                                    in29["path"] = in28["path"]
+                                                else:
+                                                    in29["path"] = None
+                                                if ("source" in in28):
+                                                    in29["source"] = in28["source"]
+                                                if ("target" in in28):
+                                                    in29["target"] = in28["target"]
+                                                else:
+                                                    in29["target"] = None
+                                            in27.append(in29)
+                                    in21["reads"] = in27
+                                if ("riskLevel" in in20):
+                                    in21["riskLevel"] = in20["riskLevel"]
+                                if ("riskRank" in in20):
+                                    in21["riskRank"] = in20["riskRank"]
+                                if ("writes" in in20):
+                                    in30 = in20["writes"]
+                                    in31 = in30
+                                    if _bc_isinstance(in30, _bc_list):
+                                        in31 = []
+                                        for in32 in in30:
+                                            in33 = in32
+                                            if _bc_isinstance(in32, _bc_dict):
+                                                in33 = {}
+                                                if ("description" in in32):
+                                                    in33["description"] = in32["description"]
+                                                else:
+                                                    in33["description"] = None
+                                                if ("destructive" in in32):
+                                                    in33["destructive"] = in32["destructive"]
+                                                else:
+                                                    in33["destructive"] = None
+                                                if ("idempotencyKey" in in32):
+                                                    in33["idempotencyKey"] = in32["idempotencyKey"]
+                                                else:
+                                                    in33["idempotencyKey"] = None
+                                                if ("idempotent" in in32):
+                                                    in33["idempotent"] = in32["idempotent"]
+                                                else:
+                                                    in33["idempotent"] = None
+                                                if ("idempotentNote" in in32):
+                                                    in33["idempotentNote"] = in32["idempotentNote"]
+                                                else:
+                                                    in33["idempotentNote"] = None
+                                                if ("kind" in in32):
+                                                    in33["kind"] = in32["kind"]
+                                                if ("mode" in in32):
+                                                    in33["mode"] = in32["mode"]
+                                                else:
+                                                    in33["mode"] = None
+                                                if ("option" in in32):
+                                                    in33["option"] = in32["option"]
+                                                else:
+                                                    in33["option"] = None
+                                                if ("overwrite" in in32):
+                                                    in33["overwrite"] = in32["overwrite"]
+                                                else:
+                                                    in33["overwrite"] = None
+                                                if ("path" in in32):
+                                                    in33["path"] = in32["path"]
+                                                else:
+                                                    in33["path"] = None
+                                                if ("source" in in32):
+                                                    in33["source"] = in32["source"]
+                                                if ("target" in in32):
+                                                    in33["target"] = in32["target"]
+                                                else:
+                                                    in33["target"] = None
+                                            in31.append(in33)
+                                    in21["writes"] = in31
+                            in19["effects"] = in21
+                        if ("fileReads" in in18):
+                            in34 = in18["fileReads"]
+                            in35 = in34
+                            if _bc_isinstance(in34, _bc_list):
+                                in35 = []
+                                for in36 in in34:
+                                    in37 = in36
+                                    if _bc_isinstance(in36, _bc_dict):
+                                        in37 = {}
+                                        if ("description" in in36):
+                                            in37["description"] = in36["description"]
+                                        else:
+                                            in37["description"] = None
+                                        if ("kind" in in36):
+                                            in37["kind"] = in36["kind"]
+                                        if ("option" in in36):
+                                            in37["option"] = in36["option"]
+                                        else:
+                                            in37["option"] = None
+                                        if ("path" in in36):
+                                            in37["path"] = in36["path"]
+                                        else:
+                                            in37["path"] = None
+                                        if ("source" in in36):
+                                            in37["source"] = in36["source"]
+                                        if ("target" in in36):
+                                            in37["target"] = in36["target"]
+                                        else:
+                                            in37["target"] = None
+                                    in35.append(in37)
+                            in19["fileReads"] = in35
+                        if ("fileWrites" in in18):
+                            in38 = in18["fileWrites"]
+                            in39 = in38
+                            if _bc_isinstance(in38, _bc_list):
+                                in39 = []
+                                for in40 in in38:
+                                    in41 = in40
+                                    if _bc_isinstance(in40, _bc_dict):
+                                        in41 = {}
+                                        if ("description" in in40):
+                                            in41["description"] = in40["description"]
+                                        else:
+                                            in41["description"] = None
+                                        if ("destructive" in in40):
+                                            in41["destructive"] = in40["destructive"]
+                                        else:
+                                            in41["destructive"] = None
+                                        if ("idempotencyKey" in in40):
+                                            in41["idempotencyKey"] = in40["idempotencyKey"]
+                                        else:
+                                            in41["idempotencyKey"] = None
+                                        if ("idempotent" in in40):
+                                            in41["idempotent"] = in40["idempotent"]
+                                        else:
+                                            in41["idempotent"] = None
+                                        if ("idempotentNote" in in40):
+                                            in41["idempotentNote"] = in40["idempotentNote"]
+                                        else:
+                                            in41["idempotentNote"] = None
+                                        if ("kind" in in40):
+                                            in41["kind"] = in40["kind"]
+                                        if ("mode" in in40):
+                                            in41["mode"] = in40["mode"]
+                                        else:
+                                            in41["mode"] = None
+                                        if ("option" in in40):
+                                            in41["option"] = in40["option"]
+                                        else:
+                                            in41["option"] = None
+                                        if ("overwrite" in in40):
+                                            in41["overwrite"] = in40["overwrite"]
+                                        else:
+                                            in41["overwrite"] = None
+                                        if ("path" in in40):
+                                            in41["path"] = in40["path"]
+                                        else:
+                                            in41["path"] = None
+                                        if ("source" in in40):
+                                            in41["source"] = in40["source"]
+                                        if ("target" in in40):
+                                            in41["target"] = in40["target"]
+                                        else:
+                                            in41["target"] = None
+                                    in39.append(in41)
+                            in19["fileWrites"] = in39
+                        if ("isBoolean" in in18):
+                            in19["isBoolean"] = in18["isBoolean"]
+                        if ("key" in in18):
+                            in19["key"] = in18["key"]
+                        if ("name" in in18):
+                            in19["name"] = in18["name"]
+                        if ("repeatable" in in18):
+                            in19["repeatable"] = in18["repeatable"]
+                    in17.append(in19)
+            in1["options"] = in17
+        if ("secrets" in def_):
+            in1["secrets"] = def_["secrets"]
+    def_ = in1
+    in42 = values
+    if _bc_isinstance(values, _bc_dict):
+        in42 = {}
+        for in43, in44 in values.items():
+            in45 = in44
+            if _bc_isinstance(in44, _bc_dict):
+                in45 = {}
+                if ("bool" in in44):
+                    in45["bool"] = in44["bool"]
+                if ("kind" in in44):
+                    in45["kind"] = in44["kind"]
+                if ("string" in in44):
+                    in45["string"] = in44["string"]
+                else:
+                    in45["string"] = None
+                if ("strings" in in44):
+                    in45["strings"] = in44["strings"]
+            in42[in43] = in45
+    values = in42
     t_n0 = None
     produced_n0 = False
     t_n1 = None
@@ -399,6 +1387,33 @@ def introspect(commandId, def_, values):
 
 
 def resolve_exit(exits, formatOption, outcome):
+    in1 = exits
+    if _bc_isinstance(exits, _bc_list):
+        in1 = []
+        for in2 in exits:
+            in3 = in2
+            if _bc_isinstance(in2, _bc_dict):
+                in3 = {}
+                if ("code" in in2):
+                    in3["code"] = in2["code"]
+                if ("stderr" in in2):
+                    in3["stderr"] = in2["stderr"]
+                if ("stderrFormat" in in2):
+                    in3["stderrFormat"] = in2["stderrFormat"]
+                if ("stdout" in in2):
+                    in3["stdout"] = in2["stdout"]
+            in1.append(in3)
+    exits = in1
+    in4 = outcome
+    if _bc_isinstance(outcome, _bc_dict):
+        in4 = {}
+        if ("errorCode" in outcome):
+            in4["errorCode"] = outcome["errorCode"]
+        if ("exitCode" in outcome):
+            in4["exitCode"] = outcome["exitCode"]
+        if ("message" in outcome):
+            in4["message"] = outcome["message"]
+    outcome = in4
     t_n0 = None
     produced_n0 = False
     t_n1 = None
@@ -453,19 +1468,288 @@ def resolve_exit(exits, formatOption, outcome):
 
 
 def parse_invocation(tree, levels, version, argv):
+    in1 = tree
+    if _bc_isinstance(tree, _bc_list):
+        in1 = []
+        for in2 in tree:
+            in3 = in2
+            if _bc_isinstance(in2, _bc_dict):
+                in3 = {}
+                if ("action" in in2):
+                    in3["action"] = in2["action"]
+                if ("arguments" in in2):
+                    in4 = in2["arguments"]
+                    in5 = in4
+                    if _bc_isinstance(in4, _bc_list):
+                        in5 = []
+                        for in6 in in4:
+                            in7 = in6
+                            if _bc_isinstance(in6, _bc_dict):
+                                in7 = {}
+                                if ("choices" in in6):
+                                    in7["choices"] = in6["choices"]
+                                if ("hasChoices" in in6):
+                                    in7["hasChoices"] = in6["hasChoices"]
+                                if ("mustExist" in in6):
+                                    in7["mustExist"] = in6["mustExist"]
+                                if ("name" in in6):
+                                    in7["name"] = in6["name"]
+                                if ("patterns" in in6):
+                                    in8 = in6["patterns"]
+                                    in9 = in8
+                                    if _bc_isinstance(in8, _bc_list):
+                                        in9 = []
+                                        for in10 in in8:
+                                            in11 = in10
+                                            if _bc_isinstance(in10, _bc_dict):
+                                                in11 = {}
+                                                if ("accept" in in10):
+                                                    in11["accept"] = in10["accept"]
+                                                if ("first" in in10):
+                                                    in11["first"] = in10["first"]
+                                                if ("firstEmpty" in in10):
+                                                    in11["firstEmpty"] = in10["firstEmpty"]
+                                                if ("later" in in10):
+                                                    in11["later"] = in10["later"]
+                                                if ("laterAtEnd" in in10):
+                                                    in11["laterAtEnd"] = in10["laterAtEnd"]
+                                                if ("source" in in10):
+                                                    in11["source"] = in10["source"]
+                                                if ("states" in in10):
+                                                    in12 = in10["states"]
+                                                    in13 = in12
+                                                    if _bc_isinstance(in12, _bc_list):
+                                                        in13 = []
+                                                        for in14 in in12:
+                                                            in15 = in14
+                                                            if _bc_isinstance(in14, _bc_dict):
+                                                                in15 = {}
+                                                                if ("negate" in in14):
+                                                                    in15["negate"] = in14["negate"]
+                                                                if ("next" in in14):
+                                                                    in15["next"] = in14["next"]
+                                                                if ("nextAtEnd" in in14):
+                                                                    in15["nextAtEnd"] = in14["nextAtEnd"]
+                                                                if ("ranges" in in14):
+                                                                    in16 = in14["ranges"]
+                                                                    in17 = in16
+                                                                    if _bc_isinstance(in16, _bc_list):
+                                                                        in17 = []
+                                                                        for in18 in in16:
+                                                                            in19 = in18
+                                                                            if _bc_isinstance(in18, _bc_dict):
+                                                                                in19 = {}
+                                                                                if ("hi" in in18):
+                                                                                    in19["hi"] = in18["hi"]
+                                                                                if ("lo" in in18):
+                                                                                    in19["lo"] = in18["lo"]
+                                                                            in17.append(in19)
+                                                                    in15["ranges"] = in17
+                                                            in13.append(in15)
+                                                    in11["states"] = in13
+                                            in9.append(in11)
+                                    in7["patterns"] = in9
+                                if ("required" in in6):
+                                    in7["required"] = in6["required"]
+                                if ("variadic" in in6):
+                                    in7["variadic"] = in6["variadic"]
+                            in5.append(in7)
+                    in3["arguments"] = in5
+                if ("children" in in2):
+                    in20 = in2["children"]
+                    in21 = in20
+                    if _bc_isinstance(in20, _bc_list):
+                        in21 = []
+                        for in22 in in20:
+                            in23 = in22
+                            if _bc_isinstance(in22, _bc_dict):
+                                in23 = {}
+                                if ("name" in in22):
+                                    in23["name"] = in22["name"]
+                                if ("path" in in22):
+                                    in23["path"] = in22["path"]
+                            in21.append(in23)
+                    in3["children"] = in21
+                if ("commandId" in in2):
+                    in3["commandId"] = in2["commandId"]
+                if ("commandSuggestions" in in2):
+                    in3["commandSuggestions"] = in2["commandSuggestions"]
+                if ("constraints" in in2):
+                    in24 = in2["constraints"]
+                    in25 = in24
+                    if _bc_isinstance(in24, _bc_list):
+                        in25 = []
+                        for in26 in in24:
+                            in27 = in26
+                            if _bc_isinstance(in26, _bc_dict):
+                                in27 = {}
+                                if ("kind" in in26):
+                                    in27["kind"] = in26["kind"]
+                                if ("members" in in26):
+                                    in28 = in26["members"]
+                                    in29 = in28
+                                    if _bc_isinstance(in28, _bc_list):
+                                        in29 = []
+                                        for in30 in in28:
+                                            in31 = in30
+                                            if _bc_isinstance(in30, _bc_dict):
+                                                in31 = {}
+                                                if ("argument" in in30):
+                                                    in31["argument"] = in30["argument"]
+                                                if ("flags" in in30):
+                                                    in31["flags"] = in30["flags"]
+                                                if ("key" in in30):
+                                                    in31["key"] = in30["key"]
+                                                if ("name" in in30):
+                                                    in31["name"] = in30["name"]
+                                            in29.append(in31)
+                                    in27["members"] = in29
+                            in25.append(in27)
+                    in3["constraints"] = in25
+                if ("defaultCommand" in in2):
+                    in3["defaultCommand"] = in2["defaultCommand"]
+                if ("digitShortOption" in in2):
+                    in3["digitShortOption"] = in2["digitShortOption"]
+                if ("help" in in2):
+                    in3["help"] = in2["help"]
+                if ("helpCommand" in in2):
+                    in3["helpCommand"] = in2["helpCommand"]
+                if ("helpLong" in in2):
+                    in3["helpLong"] = in2["helpLong"]
+                if ("helpShort" in in2):
+                    in3["helpShort"] = in2["helpShort"]
+                if ("initial" in in2):
+                    in32 = in2["initial"]
+                    in33 = in32
+                    if _bc_isinstance(in32, _bc_list):
+                        in33 = []
+                        for in34 in in32:
+                            in35 = in34
+                            if _bc_isinstance(in34, _bc_dict):
+                                in35 = {}
+                                if ("bool" in in34):
+                                    in35["bool"] = in34["bool"]
+                                if ("key" in in34):
+                                    in35["key"] = in34["key"]
+                                if ("kind" in in34):
+                                    in35["kind"] = in34["kind"]
+                                if ("strings" in in34):
+                                    in35["strings"] = in34["strings"]
+                                if ("text" in in34):
+                                    in35["text"] = in34["text"]
+                            in33.append(in35)
+                    in3["initial"] = in33
+                if ("introspect" in in2):
+                    in3["introspect"] = in2["introspect"]
+                if ("llm" in in2):
+                    in3["llm"] = in2["llm"]
+                if ("name" in in2):
+                    in3["name"] = in2["name"]
+                if ("optionSuggestions" in in2):
+                    in3["optionSuggestions"] = in2["optionSuggestions"]
+                if ("options" in in2):
+                    in36 = in2["options"]
+                    in37 = in36
+                    if _bc_isinstance(in36, _bc_list):
+                        in37 = []
+                        for in38 in in36:
+                            in39 = in38
+                            if _bc_isinstance(in38, _bc_dict):
+                                in39 = {}
+                                if ("choices" in in38):
+                                    in39["choices"] = in38["choices"]
+                                if ("flags" in in38):
+                                    in39["flags"] = in38["flags"]
+                                if ("hasChoices" in in38):
+                                    in39["hasChoices"] = in38["hasChoices"]
+                                if ("key" in in38):
+                                    in39["key"] = in38["key"]
+                                if ("kind" in in38):
+                                    in39["kind"] = in38["kind"]
+                                if ("long" in in38):
+                                    in39["long"] = in38["long"]
+                                if ("mustExist" in in38):
+                                    in39["mustExist"] = in38["mustExist"]
+                                if ("patterns" in in38):
+                                    in40 = in38["patterns"]
+                                    in41 = in40
+                                    if _bc_isinstance(in40, _bc_list):
+                                        in41 = []
+                                        for in42 in in40:
+                                            in43 = in42
+                                            if _bc_isinstance(in42, _bc_dict):
+                                                in43 = {}
+                                                if ("accept" in in42):
+                                                    in43["accept"] = in42["accept"]
+                                                if ("first" in in42):
+                                                    in43["first"] = in42["first"]
+                                                if ("firstEmpty" in in42):
+                                                    in43["firstEmpty"] = in42["firstEmpty"]
+                                                if ("later" in in42):
+                                                    in43["later"] = in42["later"]
+                                                if ("laterAtEnd" in in42):
+                                                    in43["laterAtEnd"] = in42["laterAtEnd"]
+                                                if ("source" in in42):
+                                                    in43["source"] = in42["source"]
+                                                if ("states" in in42):
+                                                    in44 = in42["states"]
+                                                    in45 = in44
+                                                    if _bc_isinstance(in44, _bc_list):
+                                                        in45 = []
+                                                        for in46 in in44:
+                                                            in47 = in46
+                                                            if _bc_isinstance(in46, _bc_dict):
+                                                                in47 = {}
+                                                                if ("negate" in in46):
+                                                                    in47["negate"] = in46["negate"]
+                                                                if ("next" in in46):
+                                                                    in47["next"] = in46["next"]
+                                                                if ("nextAtEnd" in in46):
+                                                                    in47["nextAtEnd"] = in46["nextAtEnd"]
+                                                                if ("ranges" in in46):
+                                                                    in48 = in46["ranges"]
+                                                                    in49 = in48
+                                                                    if _bc_isinstance(in48, _bc_list):
+                                                                        in49 = []
+                                                                        for in50 in in48:
+                                                                            in51 = in50
+                                                                            if _bc_isinstance(in50, _bc_dict):
+                                                                                in51 = {}
+                                                                                if ("hi" in in50):
+                                                                                    in51["hi"] = in50["hi"]
+                                                                                if ("lo" in in50):
+                                                                                    in51["lo"] = in50["lo"]
+                                                                            in49.append(in51)
+                                                                    in47["ranges"] = in49
+                                                            in45.append(in47)
+                                                    in43["states"] = in45
+                                            in41.append(in43)
+                                    in39["patterns"] = in41
+                                if ("short" in in38):
+                                    in39["short"] = in38["short"]
+                                if ("variadic" in in38):
+                                    in39["variadic"] = in38["variadic"]
+                                if ("version" in in38):
+                                    in39["version"] = in38["version"]
+                            in37.append(in39)
+                    in3["options"] = in37
+                if ("path" in in2):
+                    in3["path"] = in2["path"]
+            in1.append(in3)
+    tree = in1
     t_n0 = None
     produced_n0 = False
     # expr 'n0'
-    x1 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+    x1 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
     for x2 in tree:
         x1 = (x2 if (x2["path"] == "") else x1)
-    x3 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+    x3 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
     for x4 in tree:
         x3 = (x4 if (x4["path"] == "") else x3)
-    x5 = {"ancestors": [], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x1, "operands": [], "path": "", "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": argv, "values": x3["initial"]}
+    x5 = {"ancestors": [], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x1, "operands": [], "path": "", "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": argv, "values": x3["initial"]}
     for _ in levels:
         if (x5["done"]["kind"] != ""):
-            x672 = x5
+            x835 = x5
         else:
             x7 = {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": x5["unknown"], "stop": False, "toUnknown": False, "unknown": [], "values": x5["values"], "variadic": ""}
             for _ in _bc_list((" ".join(x5["unknown"]) + " ")):
@@ -597,14 +1881,14 @@ def parse_invocation(tree, levels, version, argv):
                         else:
                             x63 = False
                         if x63:
-                            x64 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                            x64 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                             for x65 in x5["node"]["options"]:
                                 x64 = (x65 if ((x64["flags"] == "") and (x65["flags"] == x7["variadic"])) else x64)
                             x66 = x64
                             if x66["version"]:
                                 x83 = {"given": x7["given"], "halt": {"code": "", "kind": "version", "message": ""}, "operands": x7["operands"], "queue": x15, "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x7["values"], "variadic": x7["variadic"]}
                             else:
-                                x67 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                x67 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                 for x68 in x5["node"]["options"]:
                                     x67 = (x68 if ((x67["flags"] == "") and (x68["flags"] == x7["variadic"])) else x67)
                                 x69 = x67
@@ -641,14 +1925,14 @@ def parse_invocation(tree, levels, version, argv):
                             x237 = x83
                         else:
                             if ((_bc_len(x11) > 1) and x11.startswith("-")):
-                                x84 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                x84 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                 for x85 in x5["node"]["options"]:
                                     x84 = (x85 if ((x84["flags"] == "") and ((x85["short"] == x11) or (x85["long"] == x11))) else x84)
                                 x86 = (x84["flags"] != "")
                             else:
                                 x86 = False
                             if x86:
-                                x87 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                x87 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                 for x88 in x5["node"]["options"]:
                                     x87 = (x88 if ((x87["flags"] == "") and ((x88["short"] == x11) or (x88["long"] == x11))) else x87)
                                 x89 = x87
@@ -721,7 +2005,7 @@ def parse_invocation(tree, levels, version, argv):
                             else:
                                 if (((_bc_len(x11) > 2) and x11.startswith("-")) and (not x11.startswith("--"))):
                                     x121 = ("-" + (x11)[1:2])
-                                    x122 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                    x122 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                     for x123 in x5["node"]["options"]:
                                         x122 = (x123 if ((x122["flags"] == "") and ((x123["short"] == x121) or (x123["long"] == x121))) else x122)
                                     x124 = (x122["flags"] != "")
@@ -729,7 +2013,7 @@ def parse_invocation(tree, levels, version, argv):
                                     x124 = False
                                 if x124:
                                     x125 = ("-" + (x11)[1:2])
-                                    x126 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                    x126 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                     for x127 in x5["node"]["options"]:
                                         x126 = (x127 if ((x126["flags"] == "") and ((x127["short"] == x125) or (x127["long"] == x125))) else x126)
                                     x128 = x126
@@ -793,7 +2077,7 @@ def parse_invocation(tree, levels, version, argv):
                                 else:
                                     if (x11.startswith("--") and (x11.find("=") > 2)):
                                         x155 = (x11)[0:x11.find("=")]
-                                        x156 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                        x156 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                         for x157 in x5["node"]["options"]:
                                             x156 = (x157 if ((x156["flags"] == "") and ((x157["short"] == x155) or (x157["long"] == x155))) else x156)
                                         x158 = (x156["kind"] == "value")
@@ -801,7 +2085,7 @@ def parse_invocation(tree, levels, version, argv):
                                         x158 = False
                                     if x158:
                                         x159 = (x11)[0:x11.find("=")]
-                                        x160 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                        x160 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                         for x161 in x5["node"]["options"]:
                                             x160 = (x161 if ((x160["flags"] == "") and ((x161["short"] == x159) or (x161["long"] == x159))) else x160)
                                         x162 = x160
@@ -809,7 +2093,7 @@ def parse_invocation(tree, levels, version, argv):
                                             x182 = {"given": x7["given"], "halt": {"code": "", "kind": "version", "message": ""}, "operands": x7["operands"], "queue": x15, "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x7["values"], "variadic": ""}
                                         else:
                                             x163 = (x11)[0:x11.find("=")]
-                                            x164 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "short": "", "variadic": False, "version": False}
+                                            x164 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                             for x165 in x5["node"]["options"]:
                                                 x164 = (x165 if ((x164["flags"] == "") and ((x165["short"] == x163) or (x165["long"] == x163))) else x164)
                                             x166 = x164
@@ -972,521 +2256,861 @@ def parse_invocation(tree, levels, version, argv):
                 x7 = x239
             x240 = x7
             x241 = (x5["operands"] + x240["operands"] + x240["unknown"])
-            x256 = ""
-            x242 = []
-            for x243 in x5["ancestors"]:
-                x246 = []
-                x244 = []
-                for x245 in x243["node"]["options"]:
-                    if x245["hasChoices"]:
-                        x244.append(x245)
-                for x247 in x244:
-                    x248 = []
-                    for x249 in x243["values"]:
-                        x248 = (([("true" if x249["bool"] else "false")] if (x249["kind"] == "bool") else ([x249["text"]] if (x249["kind"] == "string") else x249["strings"])) if (x249["key"] == x247["key"]) else x248)
-                    x246.append({"choices": x247["choices"], "flags": x247["flags"], "given": x248})
-                x242.extend(x246)
-            x252 = []
-            x250 = []
-            for x251 in x5["node"]["options"]:
-                if x251["hasChoices"]:
-                    x250.append(x251)
-            for x253 in x250:
-                x254 = []
-                for x255 in x240["values"]:
-                    x254 = (([("true" if x255["bool"] else "false")] if (x255["kind"] == "bool") else ([x255["text"]] if (x255["kind"] == "string") else x255["strings"])) if (x255["key"] == x253["key"]) else x254)
-                x252.append({"choices": x253["choices"], "flags": x253["flags"], "given": x254})
-            for x257 in (x242 + x252):
-                if (x256 != ""):
-                    x264 = x256
+            x242 = {"index": 0, "items": []}
+            for x243 in x5["node"]["arguments"]:
+                x244 = _bc_i64(x242["index"] + 1)
+                if x243["variadic"]:
+                    x245 = {"items": [], "seen": 0}
+                    for x246 in x241:
+                        x247 = _bc_i64(x245["seen"] + 1)
+                        x245 = {"items": ((x245["items"] + [x246]) if (x245["seen"] >= x242["index"]) else x245["items"]), "seen": x247}
+                    x249 = {"kind": "strings", "value": "", "values": x245["items"]}
                 else:
-                    x258 = []
-                    for x259 in x257["given"]:
-                        if (not _bc_includes(x257["choices"], x259)):
-                            x258.append(x259)
-                    x260 = _bc_len(x258)
-                    if (x260 > 0):
-                        x261 = []
-                        for x262 in x257["given"]:
-                            if (not _bc_includes(x257["choices"], x262)):
-                                x261.append(x262)
-                        x263 = ("error: option '" + x257["flags"] + "' argument '" + ("" if _bc_at_arr(x261, 0) is None else _bc_at_arr(x261, 0)) + "' is invalid. Allowed choices are " + ", ".join(x257["choices"]) + ".")
-                    else:
-                        x263 = ""
-                    x264 = x263
-                x256 = x264
-            x265 = {"index": 0, "name": ""}
-            for x266 in x5["node"]["arguments"]:
-                x267 = _bc_i64(x265["index"] + 1)
-                if (x265["name"] != ""):
-                    x270 = x265["name"]
+                    x248 = _bc_len(x241)
+                    x249 = ({"kind": "string", "value": ("" if _bc_at_arr(x241, x242["index"]) is None else _bc_at_arr(x241, x242["index"])), "values": []} if (x242["index"] < x248) else {"kind": "none", "value": "", "values": []})
+                x242 = {"index": x244, "items": (x242["items"] + [x249])}
+            x250 = x242["items"]
+            x265 = ""
+            x251 = []
+            for x252 in x5["ancestors"]:
+                x255 = []
+                x253 = []
+                for x254 in x252["node"]["options"]:
+                    if x254["hasChoices"]:
+                        x253.append(x254)
+                for x256 in x253:
+                    x257 = []
+                    for x258 in x252["values"]:
+                        x257 = (([("true" if x258["bool"] else "false")] if (x258["kind"] == "bool") else ([x258["text"]] if (x258["kind"] == "string") else x258["strings"])) if (x258["key"] == x256["key"]) else x257)
+                    x255.append({"choices": x256["choices"], "flags": x256["flags"], "given": x257})
+                x251.extend(x255)
+            x261 = []
+            x259 = []
+            for x260 in x5["node"]["options"]:
+                if x260["hasChoices"]:
+                    x259.append(x260)
+            for x262 in x259:
+                x263 = []
+                for x264 in x240["values"]:
+                    x263 = (([("true" if x264["bool"] else "false")] if (x264["kind"] == "bool") else ([x264["text"]] if (x264["kind"] == "string") else x264["strings"])) if (x264["key"] == x262["key"]) else x263)
+                x261.append({"choices": x262["choices"], "flags": x262["flags"], "given": x263})
+            for x266 in (x251 + x261):
+                if (x265 != ""):
+                    x269 = x265
                 else:
-                    if x266["required"]:
-                        x268 = _bc_len(x241)
-                        x269 = (x265["index"] >= x268)
-                    else:
-                        x269 = False
-                    x270 = (x266["name"] if x269 else "")
-                x265 = {"index": x267, "name": x270}
-            x271 = ("" if _bc_at_arr(x241, 0) is None else _bc_at_arr(x241, 0))
-            x272 = x271.startswith("--")
-            x273 = _bc_list(((x271)[2:] if x271.startswith("--") else x271))
-            x402 = []
-            x392 = {"distance": 3, "similar": []}
-            x340 = []
-            x338 = []
-            for x339 in x5["node"]["commandSuggestions"]:
-                x338.append(((x339)[2:] if x272 else x339))
-            for x341 in x338:
-                x342 = False
-                for x343 in x340:
-                    x342 = ((x343["name"] == x341) or x342)
-                if x342:
-                    pass
+                    x267 = False
+                    for x268 in x266["given"]:
+                        x267 = ((not _bc_includes(x266["choices"], x268)) or x267)
+                    x269 = (("error: option '" + x266["flags"] + "' argument is invalid. Allowed choices are " + ", ".join(x266["choices"]) + ".") if x267 else "")
+                x265 = x269
+            x270 = {"index": 0, "name": ""}
+            for x271 in x5["node"]["arguments"]:
+                x272 = _bc_i64(x270["index"] + 1)
+                if (x270["name"] != ""):
+                    x275 = x270["name"]
                 else:
-                    x344 = _bc_list(x341)
-                    x345 = _bc_len(x273)
-                    x346 = _bc_len(x344)
-                    x347 = _bc_i64(x345 - x346)
-                    if (x347 > 3):
-                        x351 = True
+                    if x271["required"]:
+                        x273 = _bc_len(x241)
+                        x274 = (x270["index"] >= x273)
                     else:
-                        x348 = _bc_len(x344)
-                        x349 = _bc_len(x273)
-                        x350 = _bc_i64(x348 - x349)
-                        x351 = (x350 > 3)
-                    if x351:
-                        x352 = _bc_len(x273)
-                        x353 = x352
-                        x354 = _bc_len(x344)
-                        x355 = x354
-                        x390 = (x353 if (x353 > x355) else x355)
-                    else:
-                        x356 = [0]
-                        for _ in x273:
-                            x358 = _bc_len(x356)
-                            x356 = (x356 + [x358])
-                        x359 = {"prev": x356, "prev2": [], "read": 0}
-                        for x360 in x344:
-                            x361 = _bc_i64(x359["read"] + 1)
-                            x362 = [x361]
-                            for x363 in x273:
-                                x364 = _bc_len(x362)
-                                x365 = _bc_i64((0 if _bc_at_arr(x359["prev"], x364) is None else _bc_at_arr(x359["prev"], x364)) + 1)
-                                x366 = x365
-                                x367 = _bc_len(x362)
-                                x368 = _bc_i64(x367 - 1)
-                                x369 = _bc_i64((0 if _bc_at_arr(x362, x368) is None else _bc_at_arr(x362, x368)) + 1)
-                                x370 = x369
-                                x371 = (x366 if (x366 < x370) else x370)
-                                x372 = _bc_len(x362)
-                                x373 = _bc_i64(x372 - 1)
-                                x374 = _bc_i64((0 if _bc_at_arr(x359["prev"], x373) is None else _bc_at_arr(x359["prev"], x373)) + (0 if (x363 == x360) else 1))
-                                x375 = x374
-                                x376 = _bc_len(x362)
-                                if ((x376 > 1) and (x359["read"] > 0)):
-                                    x377 = _bc_i64(x359["read"] - 1)
-                                    x378 = (x363 == ("" if _bc_at_arr(x344, x377) is None else _bc_at_arr(x344, x377)))
-                                else:
-                                    x378 = False
-                                if x378:
-                                    x379 = _bc_len(x362)
-                                    x380 = _bc_i64(x379 - 2)
-                                    x381 = (("" if _bc_at_arr(x273, x380) is None else _bc_at_arr(x273, x380)) == x360)
-                                else:
-                                    x381 = False
-                                if x381:
-                                    x382 = _bc_len(x362)
-                                    x383 = _bc_i64(x382 - 2)
-                                    x384 = _bc_i64((0 if _bc_at_arr(x359["prev2"], x383) is None else _bc_at_arr(x359["prev2"], x383)) + 1)
-                                    x385 = x384
-                                else:
-                                    x385 = 1000000
-                                x386 = x385
-                                x387 = (x375 if (x375 < x386) else x386)
-                                x362 = (x362 + [(x371 if (x371 < x387) else x387)])
-                            x388 = _bc_i64(x359["read"] + 1)
-                            x359 = {"prev": x362, "prev2": x359["prev"], "read": x388}
-                        x389 = _bc_len(x273)
-                        x390 = (0 if _bc_at_arr(x359["prev"], x389) is None else _bc_at_arr(x359["prev"], x389))
-                    x391 = _bc_len(_bc_list(x341))
-                    x340.append({"distance": x390, "length": x391, "name": x341})
-            for x393 in x340:
-                if (x393["length"] > 1):
-                    x394 = _bc_len(x273)
-                    x395 = x394
-                    x396 = _bc_i64((x395 if (x395 > x393["length"]) else x393["length"]) - x393["distance"])
-                    x397 = _bc_i64(5 * x396)
-                    x398 = _bc_len(x273)
-                    x399 = x398
-                    x400 = _bc_i64(2 * (x399 if (x399 > x393["length"]) else x393["length"]))
-                    x401 = (x397 > x400)
-                else:
-                    x401 = False
-                x392 = (({"distance": x393["distance"], "similar": [x393["name"]]} if (x393["distance"] < x392["distance"]) else ({"distance": x392["distance"], "similar": (x392["similar"] + [x393["name"]])} if (x393["distance"] == x392["distance"]) else x392)) if x401 else x392)
-            for x403 in x392["similar"]:
-                x402.append((("--" + x403) if x272 else x403))
-            x404 = x402
-            x405 = _bc_len(x404)
-            if (x405 > 1):
-                x407 = ("\n(Did you mean one of " + ", ".join(x404) + "?)")
+                        x274 = False
+                    x275 = (x271["name"] if x274 else "")
+                x270 = {"index": x272, "name": x275}
+            x276 = ("" if _bc_at_arr(x241, 0) is None else _bc_at_arr(x241, 0))
+            if (_bc_len(x276) > 0):
+                x277 = (x276)[0:1]
+                x278 = (("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".find(x277) >= 0) or (False and (x277 == "-")))
             else:
-                x406 = _bc_len(x404)
-                x407 = (("\n(Did you mean " + ("" if _bc_at_arr(x404, 0) is None else _bc_at_arr(x404, 0)) + "?)") if (x406 == 1) else "")
-            x410 = []
-            x408 = []
-            for x409 in x5["ancestors"]:
-                x408.extend(x409["values"])
-            for x411 in (x408 + x240["values"]):
-                x412 = False
-                for x413 in x410:
-                    x412 = ((x413["key"] == x411["key"]) or x412)
-                if x412:
-                    pass
-                else:
-                    x410.append(x411)
-            x414 = {"index": 0, "name": ""}
-            for x415 in x5["node"]["arguments"]:
-                x416 = _bc_i64(x414["index"] + 1)
-                if (x414["name"] != ""):
-                    x419 = x414["name"]
-                else:
-                    if x415["required"]:
-                        x417 = _bc_len(x241)
-                        x418 = (x414["index"] >= x417)
-                    else:
-                        x418 = False
-                    x419 = (x415["name"] if x418 else "")
-                x414 = {"index": x416, "name": x419}
-            x420 = x414["name"]
-            if (x420 != ""):
-                x430 = ("error: missing required argument '" + x420 + "'")
+                x278 = False
+            if x278:
+                x279 = True
+                for x280 in _bc_list(x276):
+                    x279 = (x279 and (("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".find(x280) >= 0) or (True and (x280 == "-"))))
+                x281 = x279
             else:
-                x421 = False
-                for x422 in x5["node"]["arguments"]:
-                    x421 = (x422["variadic"] or x421)
-                if (not x421):
-                    x423 = _bc_len(x241)
-                    x424 = _bc_len(x5["node"]["arguments"])
-                    x425 = (x423 > x424)
-                else:
-                    x425 = False
-                if x425:
-                    x426 = _bc_len(x5["node"]["arguments"])
-                    x427 = _bc_len(x5["node"]["arguments"])
-                    x428 = _bc_len(x241)
-                    x429 = ("error: too many arguments" + ((" for '" + x5["node"]["name"] + "'") if (x5["path"] != "") else "") + ". Expected " + str(x426) + (" argument" if (x427 == 1) else " arguments") + " but got " + str(x428) + ".")
-                else:
-                    x429 = ""
-                x430 = x429
-            x431 = ("" if _bc_at_arr(x240["unknown"], 0) is None else _bc_at_arr(x240["unknown"], 0))
-            if x431.startswith("--"):
-                x432 = x431.startswith("--")
-                x433 = _bc_list(((x431)[2:] if x431.startswith("--") else x431))
-                x562 = []
-                x552 = {"distance": 3, "similar": []}
-                x500 = []
-                x498 = []
-                for x499 in x5["node"]["optionSuggestions"]:
-                    x498.append(((x499)[2:] if x432 else x499))
-                for x501 in x498:
-                    x502 = False
-                    for x503 in x500:
-                        x502 = ((x503["name"] == x501) or x502)
-                    if x502:
+                x281 = False
+            if x281:
+                x282 = x276.startswith("--")
+                x283 = _bc_list(((x276)[2:] if x276.startswith("--") else x276))
+                x412 = []
+                x402 = {"distance": 3, "similar": []}
+                x350 = []
+                x348 = []
+                for x349 in x5["node"]["commandSuggestions"]:
+                    x348.append(((x349)[2:] if x282 else x349))
+                for x351 in x348:
+                    x352 = False
+                    for x353 in x350:
+                        x352 = ((x353["name"] == x351) or x352)
+                    if x352:
                         pass
                     else:
-                        x504 = _bc_list(x501)
-                        x505 = _bc_len(x433)
-                        x506 = _bc_len(x504)
-                        x507 = _bc_i64(x505 - x506)
-                        if (x507 > 3):
-                            x511 = True
+                        x354 = _bc_list(x351)
+                        x355 = _bc_len(x283)
+                        x356 = _bc_len(x354)
+                        x357 = _bc_i64(x355 - x356)
+                        if (x357 > 3):
+                            x361 = True
                         else:
-                            x508 = _bc_len(x504)
-                            x509 = _bc_len(x433)
-                            x510 = _bc_i64(x508 - x509)
-                            x511 = (x510 > 3)
-                        if x511:
-                            x512 = _bc_len(x433)
-                            x513 = x512
-                            x514 = _bc_len(x504)
-                            x515 = x514
-                            x550 = (x513 if (x513 > x515) else x515)
+                            x358 = _bc_len(x354)
+                            x359 = _bc_len(x283)
+                            x360 = _bc_i64(x358 - x359)
+                            x361 = (x360 > 3)
+                        if x361:
+                            x362 = _bc_len(x283)
+                            x363 = x362
+                            x364 = _bc_len(x354)
+                            x365 = x364
+                            x400 = (x363 if (x363 > x365) else x365)
                         else:
-                            x516 = [0]
-                            for _ in x433:
-                                x518 = _bc_len(x516)
-                                x516 = (x516 + [x518])
-                            x519 = {"prev": x516, "prev2": [], "read": 0}
-                            for x520 in x504:
-                                x521 = _bc_i64(x519["read"] + 1)
-                                x522 = [x521]
-                                for x523 in x433:
-                                    x524 = _bc_len(x522)
-                                    x525 = _bc_i64((0 if _bc_at_arr(x519["prev"], x524) is None else _bc_at_arr(x519["prev"], x524)) + 1)
-                                    x526 = x525
-                                    x527 = _bc_len(x522)
-                                    x528 = _bc_i64(x527 - 1)
-                                    x529 = _bc_i64((0 if _bc_at_arr(x522, x528) is None else _bc_at_arr(x522, x528)) + 1)
-                                    x530 = x529
-                                    x531 = (x526 if (x526 < x530) else x530)
-                                    x532 = _bc_len(x522)
-                                    x533 = _bc_i64(x532 - 1)
-                                    x534 = _bc_i64((0 if _bc_at_arr(x519["prev"], x533) is None else _bc_at_arr(x519["prev"], x533)) + (0 if (x523 == x520) else 1))
-                                    x535 = x534
-                                    x536 = _bc_len(x522)
-                                    if ((x536 > 1) and (x519["read"] > 0)):
-                                        x537 = _bc_i64(x519["read"] - 1)
-                                        x538 = (x523 == ("" if _bc_at_arr(x504, x537) is None else _bc_at_arr(x504, x537)))
+                            x366 = [0]
+                            for _ in x283:
+                                x368 = _bc_len(x366)
+                                x366 = (x366 + [x368])
+                            x369 = {"prev": x366, "prev2": [], "read": 0}
+                            for x370 in x354:
+                                x371 = _bc_i64(x369["read"] + 1)
+                                x372 = [x371]
+                                for x373 in x283:
+                                    x374 = _bc_len(x372)
+                                    x375 = _bc_i64((0 if _bc_at_arr(x369["prev"], x374) is None else _bc_at_arr(x369["prev"], x374)) + 1)
+                                    x376 = x375
+                                    x377 = _bc_len(x372)
+                                    x378 = _bc_i64(x377 - 1)
+                                    x379 = _bc_i64((0 if _bc_at_arr(x372, x378) is None else _bc_at_arr(x372, x378)) + 1)
+                                    x380 = x379
+                                    x381 = (x376 if (x376 < x380) else x380)
+                                    x382 = _bc_len(x372)
+                                    x383 = _bc_i64(x382 - 1)
+                                    x384 = _bc_i64((0 if _bc_at_arr(x369["prev"], x383) is None else _bc_at_arr(x369["prev"], x383)) + (0 if (x373 == x370) else 1))
+                                    x385 = x384
+                                    x386 = _bc_len(x372)
+                                    if ((x386 > 1) and (x369["read"] > 0)):
+                                        x387 = _bc_i64(x369["read"] - 1)
+                                        x388 = (x373 == ("" if _bc_at_arr(x354, x387) is None else _bc_at_arr(x354, x387)))
                                     else:
-                                        x538 = False
-                                    if x538:
-                                        x539 = _bc_len(x522)
-                                        x540 = _bc_i64(x539 - 2)
-                                        x541 = (("" if _bc_at_arr(x433, x540) is None else _bc_at_arr(x433, x540)) == x520)
+                                        x388 = False
+                                    if x388:
+                                        x389 = _bc_len(x372)
+                                        x390 = _bc_i64(x389 - 2)
+                                        x391 = (("" if _bc_at_arr(x283, x390) is None else _bc_at_arr(x283, x390)) == x370)
                                     else:
-                                        x541 = False
-                                    if x541:
-                                        x542 = _bc_len(x522)
-                                        x543 = _bc_i64(x542 - 2)
-                                        x544 = _bc_i64((0 if _bc_at_arr(x519["prev2"], x543) is None else _bc_at_arr(x519["prev2"], x543)) + 1)
-                                        x545 = x544
+                                        x391 = False
+                                    if x391:
+                                        x392 = _bc_len(x372)
+                                        x393 = _bc_i64(x392 - 2)
+                                        x394 = _bc_i64((0 if _bc_at_arr(x369["prev2"], x393) is None else _bc_at_arr(x369["prev2"], x393)) + 1)
+                                        x395 = x394
                                     else:
-                                        x545 = 1000000
-                                    x546 = x545
-                                    x547 = (x535 if (x535 < x546) else x546)
-                                    x522 = (x522 + [(x531 if (x531 < x547) else x547)])
-                                x548 = _bc_i64(x519["read"] + 1)
-                                x519 = {"prev": x522, "prev2": x519["prev"], "read": x548}
-                            x549 = _bc_len(x433)
-                            x550 = (0 if _bc_at_arr(x519["prev"], x549) is None else _bc_at_arr(x519["prev"], x549))
-                        x551 = _bc_len(_bc_list(x501))
-                        x500.append({"distance": x550, "length": x551, "name": x501})
-                for x553 in x500:
-                    if (x553["length"] > 1):
-                        x554 = _bc_len(x433)
-                        x555 = x554
-                        x556 = _bc_i64((x555 if (x555 > x553["length"]) else x553["length"]) - x553["distance"])
-                        x557 = _bc_i64(5 * x556)
-                        x558 = _bc_len(x433)
-                        x559 = x558
-                        x560 = _bc_i64(2 * (x559 if (x559 > x553["length"]) else x553["length"]))
-                        x561 = (x557 > x560)
+                                        x395 = 1000000
+                                    x396 = x395
+                                    x397 = (x385 if (x385 < x396) else x396)
+                                    x372 = (x372 + [(x381 if (x381 < x397) else x397)])
+                                x398 = _bc_i64(x369["read"] + 1)
+                                x369 = {"prev": x372, "prev2": x369["prev"], "read": x398}
+                            x399 = _bc_len(x283)
+                            x400 = (0 if _bc_at_arr(x369["prev"], x399) is None else _bc_at_arr(x369["prev"], x399))
+                        x401 = _bc_len(_bc_list(x351))
+                        x350.append({"distance": x400, "length": x401, "name": x351})
+                for x403 in x350:
+                    if (x403["length"] > 1):
+                        x404 = _bc_len(x283)
+                        x405 = x404
+                        x406 = _bc_i64((x405 if (x405 > x403["length"]) else x403["length"]) - x403["distance"])
+                        x407 = _bc_i64(5 * x406)
+                        x408 = _bc_len(x283)
+                        x409 = x408
+                        x410 = _bc_i64(2 * (x409 if (x409 > x403["length"]) else x403["length"]))
+                        x411 = (x407 > x410)
                     else:
-                        x561 = False
-                    x552 = (({"distance": x553["distance"], "similar": [x553["name"]]} if (x553["distance"] < x552["distance"]) else ({"distance": x552["distance"], "similar": (x552["similar"] + [x553["name"]])} if (x553["distance"] == x552["distance"]) else x552)) if x561 else x552)
-                for x563 in x552["similar"]:
-                    x562.append((("--" + x563) if x432 else x563))
-                x564 = x562
-                x565 = _bc_len(x564)
-                if (x565 > 1):
-                    x567 = ("\n(Did you mean one of " + ", ".join(x564) + "?)")
+                        x411 = False
+                    x402 = (({"distance": x403["distance"], "similar": [x403["name"]]} if (x403["distance"] < x402["distance"]) else ({"distance": x402["distance"], "similar": (x402["similar"] + [x403["name"]])} if (x403["distance"] == x402["distance"]) else x402)) if x411 else x402)
+                for x413 in x402["similar"]:
+                    x412.append((("--" + x413) if x282 else x413))
+                x414 = x412
+                x415 = _bc_len(x414)
+                if (x415 > 1):
+                    x417 = ("\n(Did you mean one of " + ", ".join(x414) + "?)")
                 else:
-                    x566 = _bc_len(x564)
-                    x567 = (("\n(Did you mean " + ("" if _bc_at_arr(x564, 0) is None else _bc_at_arr(x564, 0)) + "?)") if (x566 == 1) else "")
-                x568 = x567
+                    x416 = _bc_len(x414)
+                    x417 = (("\n(Did you mean " + ("" if _bc_at_arr(x414, 0) is None else _bc_at_arr(x414, 0)) + "?)") if (x416 == 1) else "")
+                x418 = x417
             else:
-                x568 = ""
-            x569 = {"index": 0, "items": []}
-            for x570 in x5["node"]["arguments"]:
-                x571 = _bc_i64(x569["index"] + 1)
-                if x570["variadic"]:
-                    x572 = {"items": [], "seen": 0}
-                    for x573 in x241:
-                        x574 = _bc_i64(x572["seen"] + 1)
-                        x572 = {"items": ((x572["items"] + [x573]) if (x572["seen"] >= x569["index"]) else x572["items"]), "seen": x574}
-                    x576 = {"kind": "strings", "value": "", "values": x572["items"]}
+                x418 = ""
+            x419 = x418
+            x422 = []
+            x420 = []
+            for x421 in x5["ancestors"]:
+                x420.extend(x421["values"])
+            for x423 in (x420 + x240["values"]):
+                x424 = False
+                for x425 in x422:
+                    x424 = ((x425["key"] == x423["key"]) or x424)
+                if x424:
+                    pass
                 else:
-                    x575 = _bc_len(x241)
-                    x576 = ({"kind": "string", "value": ("" if _bc_at_arr(x241, x569["index"]) is None else _bc_at_arr(x241, x569["index"])), "values": []} if (x569["index"] < x575) else {"kind": "none", "value": "", "values": []})
-                x569 = {"index": x571, "items": (x569["items"] + [x576])}
-            x577 = {"ancestors": x5["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": x241, "choice": x256, "code": ("commander.missingArgument" if (x265["name"] != "") else "commander.excessArguments"), "commandMessage": ("error: unknown command '" + x271 + "'" + x407), "globals": x410, "message": x430, "ops": (x5["operands"] + x240["operands"]), "optionMessage": ("error: unknown option '" + x431 + "'" + x568), "processed": x569["items"], "rest": x240["unknown"]}, "node": x5["node"], "operands": x5["operands"], "path": x5["path"], "scan": x240, "unknown": x5["unknown"], "values": x5["values"]}
-            if (x577["scan"]["halt"]["kind"] != ""):
-                x671 = {"ancestors": x577["ancestors"], "done": ({"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "version", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": (version + "\n")} if (x577["scan"]["halt"]["kind"] == "version") else {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": x577["scan"]["halt"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["scan"]["halt"]["message"], "opts": [], "showPrompt": False, "stderr": (x577["scan"]["halt"]["message"] + "\n"), "stdout": ""}), "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
-            else:
-                x578 = _bc_len(x577["facts"]["ops"])
-                if (x578 > 0):
-                    x579 = ("" if _bc_at_arr(x577["facts"]["ops"], 0) is None else _bc_at_arr(x577["facts"]["ops"], 0))
-                    x582 = []
-                    for x583 in x577["node"]["children"]:
-                        if (x583["name"] == x579):
-                            x582.append(x583)
-                    x584 = (({"name": "", "path": ""} if _bc_at_arr(x582, 0) is None else _bc_at_arr(x582, 0))["path"] != "")
+                    x422.append(x423)
+            x455 = ""
+            x426 = []
+            for x427 in x5["ancestors"]:
+                x431 = []
+                x428 = []
+                for x429 in x427["node"]["options"]:
+                    x430 = _bc_len(x429["patterns"])
+                    if (x430 > 0):
+                        x428.append(x429)
+                for x432 in x428:
+                    x433 = []
+                    for x434 in x427["values"]:
+                        x433 = (([("true" if x434["bool"] else "false")] if (x434["kind"] == "bool") else ([x434["text"]] if (x434["kind"] == "string") else x434["strings"])) if (x434["key"] == x432["key"]) else x433)
+                    x431.append({"choices": [], "given": x433, "hasChoices": False, "label": ("option '" + x432["flags"] + "' argument"), "patterns": x432["patterns"]})
+                x426.extend(x431)
+            x438 = []
+            x435 = []
+            for x436 in x5["node"]["options"]:
+                x437 = _bc_len(x436["patterns"])
+                if (x437 > 0):
+                    x435.append(x436)
+            for x439 in x435:
+                x440 = []
+                for x441 in x240["values"]:
+                    x440 = (([("true" if x441["bool"] else "false")] if (x441["kind"] == "bool") else ([x441["text"]] if (x441["kind"] == "string") else x441["strings"])) if (x441["key"] == x439["key"]) else x440)
+                x438.append({"choices": [], "given": x440, "hasChoices": False, "label": ("option '" + x439["flags"] + "' argument"), "patterns": x439["patterns"]})
+            x442 = {"checks": [], "index": 0}
+            for x443 in x5["node"]["arguments"]:
+                if x443["hasChoices"]:
+                    x445 = True
                 else:
-                    x584 = False
-                if x584:
-                    x585 = ("" if _bc_at_arr(x577["facts"]["ops"], 0) is None else _bc_at_arr(x577["facts"]["ops"], 0))
-                    x588 = []
-                    for x589 in x577["node"]["children"]:
-                        if (x589["name"] == x585):
-                            x588.append(x589)
-                    x590 = ({"name": "", "path": ""} if _bc_at_arr(x588, 0) is None else _bc_at_arr(x588, 0))["path"]
-                    x591 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                    for x592 in tree:
-                        x591 = (x592 if (x592["path"] == x590) else x591)
-                    x593 = {"items": [], "seen": 0}
-                    for x594 in x577["facts"]["ops"]:
-                        x595 = _bc_i64(x593["seen"] + 1)
-                        x593 = {"items": ((x593["items"] + [x594]) if (x593["seen"] >= 1) else x593["items"]), "seen": x595}
-                    x596 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                    for x597 in tree:
-                        x596 = (x597 if (x597["path"] == x590) else x596)
-                    x670 = {"ancestors": (x577["ancestors"] + [{"node": x577["node"], "values": x577["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x591, "operands": x593["items"], "path": x590, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x577["facts"]["rest"], "values": x596["initial"]}
-                else:
-                    if (x577["node"]["helpCommand"] != ""):
-                        x598 = _bc_len(x577["facts"]["ops"])
-                        x599 = (x598 > 0)
+                    x444 = _bc_len(x443["patterns"])
+                    x445 = (x444 > 0)
+                if x445:
+                    x447 = _bc_at_arr(x250, x442["index"])
+                    if x447 is not None:
+                        x446 = x447["kind"]
                     else:
-                        x599 = False
-                    if (x599 and (("" if _bc_at_arr(x577["facts"]["ops"], 0) is None else _bc_at_arr(x577["facts"]["ops"], 0)) == x577["node"]["helpCommand"])):
-                        x600 = ("" if _bc_at_arr(x577["facts"]["ops"], 1) is None else _bc_at_arr(x577["facts"]["ops"], 1))
-                        if (x600 == ""):
-                            x615 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x577["node"]["help"]}
+                        x446 = None
+                    if (("none" if x446 is None else x446) == "string"):
+                        x449 = _bc_at_arr(x250, x442["index"])
+                        if x449 is not None:
+                            x448 = x449["value"]
                         else:
-                            x603 = []
-                            for x604 in x577["node"]["children"]:
-                                if (x604["name"] == x600):
-                                    x603.append(x604)
-                            if (({"name": "", "path": ""} if _bc_at_arr(x603, 0) is None else _bc_at_arr(x603, 0))["path"] != ""):
-                                x607 = []
-                                for x608 in x577["node"]["children"]:
-                                    if (x608["name"] == x600):
-                                        x607.append(x608)
-                                x609 = ({"name": "", "path": ""} if _bc_at_arr(x607, 0) is None else _bc_at_arr(x607, 0))["path"]
-                                x610 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                                for x611 in tree:
-                                    x610 = (x611 if (x611["path"] == x609) else x610)
-                                x614 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x610["help"]}
-                            else:
-                                x612 = _bc_i64(_bc_len(x577["node"]["help"]) - 1)
-                                x613 = (x577["node"]["help"])[0:x612]
-                                x614 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "globals": [], "kind": "usageError", "message": x613, "opts": [], "showPrompt": False, "stderr": (x613 + "\n"), "stdout": ""}
-                            x615 = x614
-                        x669 = {"ancestors": x577["ancestors"], "done": x615, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
+                            x448 = None
+                        x452 = [("" if x448 is None else x448)]
                     else:
-                        if (x577["node"]["defaultCommand"] != ""):
-                            x616 = False
-                            for x617 in x577["facts"]["rest"]:
-                                x616 = ((((x577["node"]["helpShort"] != "") and (x617 == x577["node"]["helpShort"])) or ((x577["node"]["helpLong"] != "") and (x617 == x577["node"]["helpLong"]))) or x616)
-                            if x616:
-                                x634 = {"ancestors": x577["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x577["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
-                            else:
-                                x620 = []
-                                for x621 in x577["node"]["children"]:
-                                    if (x621["name"] == x577["node"]["defaultCommand"]):
-                                        x620.append(x621)
-                                if (({"name": "", "path": ""} if _bc_at_arr(x620, 0) is None else _bc_at_arr(x620, 0))["path"] != ""):
-                                    x624 = []
-                                    for x625 in x577["node"]["children"]:
-                                        if (x625["name"] == x577["node"]["defaultCommand"]):
-                                            x624.append(x625)
-                                    x626 = ({"name": "", "path": ""} if _bc_at_arr(x624, 0) is None else _bc_at_arr(x624, 0))["path"]
-                                    x627 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                                    for x628 in tree:
-                                        x627 = (x628 if (x628["path"] == x626) else x627)
-                                    x629 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                                    for x630 in tree:
-                                        x629 = (x630 if (x630["path"] == x626) else x629)
-                                    x633 = {"ancestors": (x577["ancestors"] + [{"node": x577["node"], "values": x577["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x627, "operands": x577["facts"]["ops"], "path": x626, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x577["facts"]["rest"], "values": x629["initial"]}
-                                else:
-                                    x631 = _bc_i64(_bc_len(x577["node"]["help"]) - 1)
-                                    x632 = (x577["node"]["help"])[0:x631]
-                                    x633 = {"ancestors": x577["ancestors"], "done": {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "globals": [], "kind": "usageError", "message": x632, "opts": [], "showPrompt": False, "stderr": (x632 + "\n"), "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
-                                x634 = x633
-                            x668 = x634
+                        x451 = _bc_at_arr(x250, x442["index"])
+                        if x451 is not None:
+                            x450 = x451["values"]
                         else:
-                            x635 = _bc_len(x577["node"]["children"])
-                            if (x635 > 0):
-                                x636 = _bc_len(x577["facts"]["args"])
-                                x637 = (x636 == 0)
-                            else:
-                                x637 = False
-                            if (x637 and (x577["node"]["action"] == "")):
-                                x638 = _bc_i64(_bc_len(x577["node"]["help"]) - 1)
-                                x639 = (x577["node"]["help"])[0:x638]
-                                x667 = {"ancestors": x577["ancestors"], "done": {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "globals": [], "kind": "usageError", "message": x639, "opts": [], "showPrompt": False, "stderr": (x639 + "\n"), "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
-                            else:
-                                x640 = False
-                                for x641 in x577["facts"]["rest"]:
-                                    x640 = ((((x577["node"]["helpShort"] != "") and (x641 == x577["node"]["helpShort"])) or ((x577["node"]["helpLong"] != "") and (x641 == x577["node"]["helpLong"]))) or x640)
-                                if x640:
-                                    x666 = {"ancestors": x577["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x577["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
-                                else:
-                                    if (x577["node"]["action"] != ""):
-                                        x642 = _bc_len(x577["facts"]["rest"])
-                                        if (x642 > 0):
-                                            x653 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["optionMessage"] + "\n"), "stdout": ""}
-                                        else:
-                                            if (x577["facts"]["message"] != ""):
-                                                x652 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": x577["facts"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["message"] + "\n"), "stdout": ""}
-                                            else:
-                                                if (x577["facts"]["choice"] != ""):
-                                                    x651 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["choice"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["choice"] + "\n"), "stdout": ""}
+                            x450 = None
+                        x452 = ([] if x450 is None else x450)
+                    x453 = (x442["checks"] + [{"choices": x443["choices"], "given": x452, "hasChoices": x443["hasChoices"], "label": ("argument '" + x443["name"] + "'"), "patterns": x443["patterns"]}])
+                else:
+                    x453 = x442["checks"]
+                x454 = _bc_i64(x442["index"] + 1)
+                x442 = {"checks": x453, "index": x454}
+            for x456 in (x426 + x438 + x442["checks"]):
+                if (x455 != ""):
+                    x491 = x455
+                else:
+                    if x456["hasChoices"]:
+                        x457 = False
+                        for x458 in x456["given"]:
+                            x457 = ((not _bc_includes(x456["choices"], x458)) or x457)
+                        x459 = x457
+                    else:
+                        x459 = False
+                    if x459:
+                        x490 = ("error: " + x456["label"] + " is invalid. Allowed choices are " + ", ".join(x456["choices"]) + ".")
+                    else:
+                        x460 = ""
+                        for x461 in x456["patterns"]:
+                            if (x460 == ""):
+                                x462 = False
+                                for x463 in x456["given"]:
+                                    x464 = _bc_list(x463)
+                                    x465 = _bc_len(x464)
+                                    x466 = {"found": False, "index": 0, "states": (x461["firstEmpty"] if (x465 == 0) else x461["first"])}
+                                    for x467 in x464:
+                                        x468 = _bc_i64(x466["index"] + 1)
+                                        x469 = _bc_i64(x466["index"] + 1)
+                                        x470 = _bc_len(x464)
+                                        x471 = (x469 == x470)
+                                        x472 = {"index": 0, "states": []}
+                                        for x473 in x461["states"]:
+                                            x474 = _bc_i64(x472["index"] + 1)
+                                            if _bc_includes(x466["states"], x472["index"]):
+                                                if x473["negate"]:
+                                                    x475 = False
+                                                    for x476 in x473["ranges"]:
+                                                        x475 = (((x467 >= x476["lo"]) and (x467 <= x476["hi"])) or x475)
+                                                    x479 = (not x475)
                                                 else:
-                                                    if (x577["node"]["action"] == "extract"):
-                                                        x650 = {"args": x577["facts"]["processed"], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "", "exitCode": 0, "globals": x577["facts"]["globals"], "kind": "extract", "message": "", "opts": x577["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
+                                                    x477 = False
+                                                    for x478 in x473["ranges"]:
+                                                        x477 = (((x467 >= x478["lo"]) and (x467 <= x478["hi"])) or x477)
+                                                    x479 = x477
+                                                x480 = x479
+                                            else:
+                                                x480 = False
+                                            if x480:
+                                                x481 = [*x472["states"]]
+                                                for x482 in (x473["nextAtEnd"] if x471 else x473["next"]):
+                                                    if _bc_includes(x481, x482):
+                                                        pass
                                                     else:
-                                                        if x577["node"]["introspect"]:
-                                                            x643 = False
-                                                            for x644 in x577["facts"]["globals"]:
-                                                                x643 = (((x644["key"] == "introspect") and (x644["bool"] if (x644["kind"] == "bool") else ((x644["text"] != "") if (x644["kind"] == "string") else True))) or x643)
-                                                            x645 = x643
-                                                        else:
-                                                            x645 = False
-                                                        if x645:
-                                                            x649 = {"args": x577["facts"]["processed"], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "", "exitCode": 0, "globals": x577["facts"]["globals"], "kind": "introspect", "message": "", "opts": x577["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
-                                                        else:
-                                                            if x577["node"]["llm"]:
-                                                                x646 = False
-                                                                for x647 in x577["scan"]["values"]:
-                                                                    x646 = (((x647["key"] == "showPrompt") and (x647["bool"] if (x647["kind"] == "bool") else ((x647["text"] != "") if (x647["kind"] == "string") else True))) or x646)
-                                                                x648 = x646
-                                                            else:
-                                                                x648 = False
-                                                            x649 = {"args": x577["facts"]["processed"], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "", "exitCode": 0, "globals": x577["facts"]["globals"], "kind": "run", "message": "", "opts": x577["scan"]["values"], "showPrompt": x648, "stderr": "", "stdout": ""}
-                                                        x650 = x649
-                                                    x651 = x650
-                                                x652 = x651
-                                            x653 = x652
-                                        x665 = x653
+                                                        x481.append(x482)
+                                                x483 = x481
+                                            else:
+                                                x483 = x472["states"]
+                                            x472 = {"index": x474, "states": x483}
+                                        x486 = [*x472["states"]]
+                                        x484 = _bc_i64(x466["index"] + 1)
+                                        x485 = _bc_len(x464)
+                                        for x487 in (x461["laterAtEnd"] if (x484 == x485) else x461["later"]):
+                                            if _bc_includes(x486, x487):
+                                                pass
+                                            else:
+                                                x486.append(x487)
+                                        x466 = {"found": (x466["found"] or _bc_includes(x466["states"], x461["accept"])), "index": x468, "states": x486}
+                                    x488 = x466
+                                    x462 = ((not (x488["found"] or _bc_includes(x488["states"], x461["accept"]))) or x462)
+                                x489 = x462
+                            else:
+                                x489 = False
+                            x460 = (("error: " + x456["label"] + " is invalid. It must match the pattern '" + x461["source"] + "'.") if x489 else x460)
+                        x490 = x460
+                    x491 = x490
+                x455 = x491
+            x492 = {"index": 0, "name": ""}
+            for x493 in x5["node"]["arguments"]:
+                x494 = _bc_i64(x492["index"] + 1)
+                if (x492["name"] != ""):
+                    x497 = x492["name"]
+                else:
+                    if x493["required"]:
+                        x495 = _bc_len(x241)
+                        x496 = (x492["index"] >= x495)
+                    else:
+                        x496 = False
+                    x497 = (x493["name"] if x496 else "")
+                x492 = {"index": x494, "name": x497}
+            x498 = x492["name"]
+            if (x498 != ""):
+                x508 = ("error: missing required argument '" + x498 + "'")
+            else:
+                x499 = False
+                for x500 in x5["node"]["arguments"]:
+                    x499 = (x500["variadic"] or x499)
+                if (not x499):
+                    x501 = _bc_len(x241)
+                    x502 = _bc_len(x5["node"]["arguments"])
+                    x503 = (x501 > x502)
+                else:
+                    x503 = False
+                if x503:
+                    x504 = _bc_len(x5["node"]["arguments"])
+                    x505 = _bc_len(x5["node"]["arguments"])
+                    x506 = _bc_len(x241)
+                    x507 = ("error: too many arguments" + ((" for '" + x5["node"]["name"] + "'") if (x5["path"] != "") else "") + ". Expected " + str(x504) + (" argument" if (x505 == 1) else " arguments") + " but got " + str(x506) + ".")
+                else:
+                    x507 = ""
+                x508 = x507
+            x509 = ("" if _bc_at_arr(x240["unknown"], 0) is None else _bc_at_arr(x240["unknown"], 0))
+            x510 = ((x509)[0:x509.find("=")] if (x509.find("=") >= 0) else x509)
+            if x510.startswith("--"):
+                x511 = (x510)[2:]
+                if (_bc_len(x511) > 0):
+                    x512 = (x511)[0:1]
+                    x513 = (("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".find(x512) >= 0) or (False and (x512 == "-")))
+                else:
+                    x513 = False
+                if x513:
+                    x514 = True
+                    for x515 in _bc_list(x511):
+                        x514 = (x514 and (("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".find(x515) >= 0) or (True and (x515 == "-"))))
+                    x516 = x514
+                else:
+                    x516 = False
+                x517 = x516
+            else:
+                x517 = False
+            if x517:
+                x518 = x510.startswith("--")
+                x519 = _bc_list(((x510)[2:] if x510.startswith("--") else x510))
+                x648 = []
+                x638 = {"distance": 3, "similar": []}
+                x586 = []
+                x584 = []
+                for x585 in x5["node"]["optionSuggestions"]:
+                    x584.append(((x585)[2:] if x518 else x585))
+                for x587 in x584:
+                    x588 = False
+                    for x589 in x586:
+                        x588 = ((x589["name"] == x587) or x588)
+                    if x588:
+                        pass
+                    else:
+                        x590 = _bc_list(x587)
+                        x591 = _bc_len(x519)
+                        x592 = _bc_len(x590)
+                        x593 = _bc_i64(x591 - x592)
+                        if (x593 > 3):
+                            x597 = True
+                        else:
+                            x594 = _bc_len(x590)
+                            x595 = _bc_len(x519)
+                            x596 = _bc_i64(x594 - x595)
+                            x597 = (x596 > 3)
+                        if x597:
+                            x598 = _bc_len(x519)
+                            x599 = x598
+                            x600 = _bc_len(x590)
+                            x601 = x600
+                            x636 = (x599 if (x599 > x601) else x601)
+                        else:
+                            x602 = [0]
+                            for _ in x519:
+                                x604 = _bc_len(x602)
+                                x602 = (x602 + [x604])
+                            x605 = {"prev": x602, "prev2": [], "read": 0}
+                            for x606 in x590:
+                                x607 = _bc_i64(x605["read"] + 1)
+                                x608 = [x607]
+                                for x609 in x519:
+                                    x610 = _bc_len(x608)
+                                    x611 = _bc_i64((0 if _bc_at_arr(x605["prev"], x610) is None else _bc_at_arr(x605["prev"], x610)) + 1)
+                                    x612 = x611
+                                    x613 = _bc_len(x608)
+                                    x614 = _bc_i64(x613 - 1)
+                                    x615 = _bc_i64((0 if _bc_at_arr(x608, x614) is None else _bc_at_arr(x608, x614)) + 1)
+                                    x616 = x615
+                                    x617 = (x612 if (x612 < x616) else x616)
+                                    x618 = _bc_len(x608)
+                                    x619 = _bc_i64(x618 - 1)
+                                    x620 = _bc_i64((0 if _bc_at_arr(x605["prev"], x619) is None else _bc_at_arr(x605["prev"], x619)) + (0 if (x609 == x606) else 1))
+                                    x621 = x620
+                                    x622 = _bc_len(x608)
+                                    if ((x622 > 1) and (x605["read"] > 0)):
+                                        x623 = _bc_i64(x605["read"] - 1)
+                                        x624 = (x609 == ("" if _bc_at_arr(x590, x623) is None else _bc_at_arr(x590, x623)))
                                     else:
-                                        x654 = _bc_len(x577["facts"]["ops"])
-                                        if (x654 > 0):
-                                            x655 = _bc_len(x577["node"]["children"])
-                                            if (x655 > 0):
-                                                x657 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.unknownCommand", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["commandMessage"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["commandMessage"] + "\n"), "stdout": ""}
-                                            else:
-                                                x656 = _bc_len(x577["facts"]["rest"])
-                                                x657 = ({"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["optionMessage"] + "\n"), "stdout": ""} if (x656 > 0) else ({"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": x577["facts"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["message"] + "\n"), "stdout": ""} if (x577["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}))
-                                            x664 = x657
+                                        x624 = False
+                                    if x624:
+                                        x625 = _bc_len(x608)
+                                        x626 = _bc_i64(x625 - 2)
+                                        x627 = (("" if _bc_at_arr(x519, x626) is None else _bc_at_arr(x519, x626)) == x606)
+                                    else:
+                                        x627 = False
+                                    if x627:
+                                        x628 = _bc_len(x608)
+                                        x629 = _bc_i64(x628 - 2)
+                                        x630 = _bc_i64((0 if _bc_at_arr(x605["prev2"], x629) is None else _bc_at_arr(x605["prev2"], x629)) + 1)
+                                        x631 = x630
+                                    else:
+                                        x631 = 1000000
+                                    x632 = x631
+                                    x633 = (x621 if (x621 < x632) else x632)
+                                    x608 = (x608 + [(x617 if (x617 < x633) else x633)])
+                                x634 = _bc_i64(x605["read"] + 1)
+                                x605 = {"prev": x608, "prev2": x605["prev"], "read": x634}
+                            x635 = _bc_len(x519)
+                            x636 = (0 if _bc_at_arr(x605["prev"], x635) is None else _bc_at_arr(x605["prev"], x635))
+                        x637 = _bc_len(_bc_list(x587))
+                        x586.append({"distance": x636, "length": x637, "name": x587})
+                for x639 in x586:
+                    if (x639["length"] > 1):
+                        x640 = _bc_len(x519)
+                        x641 = x640
+                        x642 = _bc_i64((x641 if (x641 > x639["length"]) else x639["length"]) - x639["distance"])
+                        x643 = _bc_i64(5 * x642)
+                        x644 = _bc_len(x519)
+                        x645 = x644
+                        x646 = _bc_i64(2 * (x645 if (x645 > x639["length"]) else x639["length"]))
+                        x647 = (x643 > x646)
+                    else:
+                        x647 = False
+                    x638 = (({"distance": x639["distance"], "similar": [x639["name"]]} if (x639["distance"] < x638["distance"]) else ({"distance": x638["distance"], "similar": (x638["similar"] + [x639["name"]])} if (x639["distance"] == x638["distance"]) else x638)) if x647 else x638)
+                for x649 in x638["similar"]:
+                    x648.append((("--" + x649) if x518 else x649))
+                x650 = x648
+                x651 = _bc_len(x650)
+                if (x651 > 1):
+                    x653 = ("\n(Did you mean one of " + ", ".join(x650) + "?)")
+                else:
+                    x652 = _bc_len(x650)
+                    x653 = (("\n(Did you mean " + ("" if _bc_at_arr(x650, 0) is None else _bc_at_arr(x650, 0)) + "?)") if (x652 == 1) else "")
+                x654 = x653
+            else:
+                x654 = ""
+            x655 = x654
+            x656 = []
+            for x657 in x5["ancestors"]:
+                x656.extend(x657["given"])
+            x658 = (x656 + x240["given"])
+            x659 = {"code": "", "message": ""}
+            for x660 in x5["node"]["constraints"]:
+                if (x659["message"] != ""):
+                    x706 = x659
+                else:
+                    x661 = []
+                    for x662 in x660["members"]:
+                        if (x662["argument"] < 0):
+                            x671 = _bc_includes(x658, x662["key"])
+                        else:
+                            x664 = _bc_at_arr(x250, x662["argument"])
+                            if x664 is not None:
+                                x663 = x664["kind"]
+                            else:
+                                x663 = None
+                            if (("none" if x663 is None else x663) == "string"):
+                                x668 = _bc_at_arr(x250, x662["argument"])
+                                if x668 is not None:
+                                    x667 = x668["value"]
+                                else:
+                                    x667 = None
+                                x669 = [("" if x667 is None else x667)]
+                            else:
+                                x666 = _bc_at_arr(x250, x662["argument"])
+                                if x666 is not None:
+                                    x665 = x666["values"]
+                                else:
+                                    x665 = None
+                                x669 = ([] if x665 is None else x665)
+                            x670 = _bc_len(x669)
+                            x671 = (x670 > 0)
+                        if x671:
+                            x661.append(x662)
+                    x672 = x661
+                    x673 = []
+                    for x674 in x660["members"]:
+                        if (x674["argument"] < 0):
+                            x683 = _bc_includes(x658, x674["key"])
+                        else:
+                            x676 = _bc_at_arr(x250, x674["argument"])
+                            if x676 is not None:
+                                x675 = x676["kind"]
+                            else:
+                                x675 = None
+                            if (("none" if x675 is None else x675) == "string"):
+                                x680 = _bc_at_arr(x250, x674["argument"])
+                                if x680 is not None:
+                                    x679 = x680["value"]
+                                else:
+                                    x679 = None
+                                x681 = [("" if x679 is None else x679)]
+                            else:
+                                x678 = _bc_at_arr(x250, x674["argument"])
+                                if x678 is not None:
+                                    x677 = x678["values"]
+                                else:
+                                    x677 = None
+                                x681 = ([] if x677 is None else x677)
+                            x682 = _bc_len(x681)
+                            x683 = (x682 > 0)
+                        if (not x683):
+                            x673.append(x674)
+                    x684 = x673
+                    if (x660["kind"] == "mutuallyExclusive"):
+                        x685 = _bc_len(x672)
+                        x686 = (x685 > 1)
+                    else:
+                        x686 = False
+                    if x686:
+                        x687 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x672, 0) is None else _bc_at_arr(x672, 0))
+                        x688 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x672, 1) is None else _bc_at_arr(x672, 1))
+                        x705 = {"code": "commander.conflictingOption", "message": ("error: " + (("option '" + x687["flags"] + "'") if (x687["argument"] < 0) else ("argument '" + x687["name"] + "'")) + " cannot be used with " + (("option '" + x688["flags"] + "'") if (x688["argument"] < 0) else ("argument '" + x688["name"] + "'")))}
+                    else:
+                        if (x660["kind"] == "requiredOneOf"):
+                            x689 = _bc_len(x672)
+                            x690 = (x689 == 0)
+                        else:
+                            x690 = False
+                        if x690:
+                            x691 = {"index": 0, "text": ""}
+                            for x692 in x660["members"]:
+                                x693 = _bc_i64(x691["index"] + 1)
+                                if (x691["index"] == 0):
+                                    x696 = (("option '" + x692["flags"] + "'") if (x692["argument"] < 0) else ("argument '" + x692["name"] + "'"))
+                                else:
+                                    x694 = _bc_len(x660["members"])
+                                    x695 = _bc_i64(x694 - 1)
+                                    x696 = (x691["text"] + (" or " if (x691["index"] == x695) else ", ") + (("option '" + x692["flags"] + "'") if (x692["argument"] < 0) else ("argument '" + x692["name"] + "'")))
+                                x691 = {"index": x693, "text": x696}
+                            x704 = {"code": "commander.missingMandatoryOptionValue", "message": ("error: " + x691["text"] + " is required")}
+                        else:
+                            if (x660["kind"] == "requiredTogether"):
+                                x697 = _bc_len(x672)
+                                x698 = (x697 > 0)
+                            else:
+                                x698 = False
+                            if x698:
+                                x699 = _bc_len(x684)
+                                x700 = (x699 > 0)
+                            else:
+                                x700 = False
+                            if x700:
+                                x701 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x672, 0) is None else _bc_at_arr(x672, 0))
+                                x702 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x684, 0) is None else _bc_at_arr(x684, 0))
+                                x703 = {"code": "commander.missingMandatoryOptionValue", "message": ("error: " + (("option '" + x701["flags"] + "'") if (x701["argument"] < 0) else ("argument '" + x701["name"] + "'")) + " cannot be used without " + (("option '" + x702["flags"] + "'") if (x702["argument"] < 0) else ("argument '" + x702["name"] + "'")))}
+                            else:
+                                x703 = {"code": "", "message": ""}
+                            x704 = x703
+                        x705 = x704
+                    x706 = x705
+                x659 = x706
+            x707 = {"ancestors": x5["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": x241, "choice": x265, "code": ("commander.missingArgument" if (x270["name"] != "") else "commander.excessArguments"), "commandMessage": (("error: unknown " + "command" + " '" + x276 + "'" + x419) if (x419 != "") else ("error: unknown " + "command")), "globals": x422, "invalid": x455, "message": x508, "ops": (x5["operands"] + x240["operands"]), "optionMessage": (("error: unknown " + "option" + " '" + x510 + "'" + x655) if (x655 != "") else ("error: unknown " + "option")), "processed": x250, "rest": x240["unknown"], "violation": x659}, "node": x5["node"], "operands": x5["operands"], "path": x5["path"], "scan": x240, "unknown": x5["unknown"], "values": x5["values"]}
+            if (x707["scan"]["halt"]["kind"] != ""):
+                x834 = {"ancestors": x707["ancestors"], "done": ({"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "version", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": (version + "\n")} if (x707["scan"]["halt"]["kind"] == "version") else {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": x707["scan"]["halt"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["scan"]["halt"]["message"], "opts": [], "showPrompt": False, "stderr": (x707["scan"]["halt"]["message"] + "\n"), "stdout": ""}), "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x707["node"], "operands": [], "path": x707["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x707["values"]}
+            else:
+                x708 = _bc_len(x707["facts"]["ops"])
+                if (x708 > 0):
+                    x709 = ("" if _bc_at_arr(x707["facts"]["ops"], 0) is None else _bc_at_arr(x707["facts"]["ops"], 0))
+                    x712 = []
+                    for x713 in x707["node"]["children"]:
+                        if (x713["name"] == x709):
+                            x712.append(x713)
+                    x714 = (({"name": "", "path": ""} if _bc_at_arr(x712, 0) is None else _bc_at_arr(x712, 0))["path"] != "")
+                else:
+                    x714 = False
+                if x714:
+                    x715 = ("" if _bc_at_arr(x707["facts"]["ops"], 0) is None else _bc_at_arr(x707["facts"]["ops"], 0))
+                    x718 = []
+                    for x719 in x707["node"]["children"]:
+                        if (x719["name"] == x715):
+                            x718.append(x719)
+                    x720 = ({"name": "", "path": ""} if _bc_at_arr(x718, 0) is None else _bc_at_arr(x718, 0))["path"]
+                    x721 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                    for x722 in tree:
+                        x721 = (x722 if (x722["path"] == x720) else x721)
+                    x723 = {"items": [], "seen": 0}
+                    for x724 in x707["facts"]["ops"]:
+                        x725 = _bc_i64(x723["seen"] + 1)
+                        x723 = {"items": ((x723["items"] + [x724]) if (x723["seen"] >= 1) else x723["items"]), "seen": x725}
+                    x726 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                    for x727 in tree:
+                        x726 = (x727 if (x727["path"] == x720) else x726)
+                    x833 = {"ancestors": (x707["ancestors"] + [{"given": x707["scan"]["given"], "node": x707["node"], "values": x707["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x721, "operands": x723["items"], "path": x720, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x707["facts"]["rest"], "values": x726["initial"]}
+                else:
+                    if (x707["node"]["helpCommand"] != ""):
+                        x728 = _bc_len(x707["facts"]["ops"])
+                        x729 = (x728 > 0)
+                    else:
+                        x729 = False
+                    if (x729 and (("" if _bc_at_arr(x707["facts"]["ops"], 0) is None else _bc_at_arr(x707["facts"]["ops"], 0)) == x707["node"]["helpCommand"])):
+                        x730 = ("" if _bc_at_arr(x707["facts"]["ops"], 1) is None else _bc_at_arr(x707["facts"]["ops"], 1))
+                        if (x730 == ""):
+                            x745 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x707["node"]["help"]}
+                        else:
+                            x733 = []
+                            for x734 in x707["node"]["children"]:
+                                if (x734["name"] == x730):
+                                    x733.append(x734)
+                            if (({"name": "", "path": ""} if _bc_at_arr(x733, 0) is None else _bc_at_arr(x733, 0))["path"] != ""):
+                                x737 = []
+                                for x738 in x707["node"]["children"]:
+                                    if (x738["name"] == x730):
+                                        x737.append(x738)
+                                x739 = ({"name": "", "path": ""} if _bc_at_arr(x737, 0) is None else _bc_at_arr(x737, 0))["path"]
+                                x740 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                                for x741 in tree:
+                                    x740 = (x741 if (x741["path"] == x739) else x740)
+                                x744 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x740["help"]}
+                            else:
+                                x742 = _bc_i64(_bc_len(x707["node"]["help"]) - 1)
+                                x743 = (x707["node"]["help"])[0:x742]
+                                x744 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x743, "opts": [], "showPrompt": False, "stderr": (x743 + "\n"), "stdout": ""}
+                            x745 = x744
+                        x832 = {"ancestors": x707["ancestors"], "done": x745, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x707["node"], "operands": [], "path": x707["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x707["values"]}
+                    else:
+                        if (x707["node"]["defaultCommand"] != ""):
+                            x746 = False
+                            for x747 in x707["facts"]["rest"]:
+                                x746 = ((((x707["node"]["helpShort"] != "") and (x747 == x707["node"]["helpShort"])) or ((x707["node"]["helpLong"] != "") and (x747 == x707["node"]["helpLong"]))) or x746)
+                            if x746:
+                                x764 = {"ancestors": x707["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x707["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x707["node"], "operands": [], "path": x707["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x707["values"]}
+                            else:
+                                x750 = []
+                                for x751 in x707["node"]["children"]:
+                                    if (x751["name"] == x707["node"]["defaultCommand"]):
+                                        x750.append(x751)
+                                if (({"name": "", "path": ""} if _bc_at_arr(x750, 0) is None else _bc_at_arr(x750, 0))["path"] != ""):
+                                    x754 = []
+                                    for x755 in x707["node"]["children"]:
+                                        if (x755["name"] == x707["node"]["defaultCommand"]):
+                                            x754.append(x755)
+                                    x756 = ({"name": "", "path": ""} if _bc_at_arr(x754, 0) is None else _bc_at_arr(x754, 0))["path"]
+                                    x757 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                                    for x758 in tree:
+                                        x757 = (x758 if (x758["path"] == x756) else x757)
+                                    x759 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                                    for x760 in tree:
+                                        x759 = (x760 if (x760["path"] == x756) else x759)
+                                    x763 = {"ancestors": (x707["ancestors"] + [{"given": x707["scan"]["given"], "node": x707["node"], "values": x707["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x757, "operands": x707["facts"]["ops"], "path": x756, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x707["facts"]["rest"], "values": x759["initial"]}
+                                else:
+                                    x761 = _bc_i64(_bc_len(x707["node"]["help"]) - 1)
+                                    x762 = (x707["node"]["help"])[0:x761]
+                                    x763 = {"ancestors": x707["ancestors"], "done": {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x762, "opts": [], "showPrompt": False, "stderr": (x762 + "\n"), "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x707["node"], "operands": [], "path": x707["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x707["values"]}
+                                x764 = x763
+                            x831 = x764
+                        else:
+                            x765 = _bc_len(x707["node"]["children"])
+                            if (x765 > 0):
+                                x766 = _bc_len(x707["facts"]["args"])
+                                x767 = (x766 == 0)
+                            else:
+                                x767 = False
+                            if (x767 and (x707["node"]["action"] == "")):
+                                x768 = _bc_i64(_bc_len(x707["node"]["help"]) - 1)
+                                x769 = (x707["node"]["help"])[0:x768]
+                                x830 = {"ancestors": x707["ancestors"], "done": {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x769, "opts": [], "showPrompt": False, "stderr": (x769 + "\n"), "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x707["node"], "operands": [], "path": x707["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x707["values"]}
+                            else:
+                                x770 = False
+                                for x771 in x707["facts"]["rest"]:
+                                    x770 = ((((x707["node"]["helpShort"] != "") and (x771 == x707["node"]["helpShort"])) or ((x707["node"]["helpLong"] != "") and (x771 == x707["node"]["helpLong"]))) or x770)
+                                if x770:
+                                    x829 = {"ancestors": x707["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x707["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x707["node"], "operands": [], "path": x707["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x707["values"]}
+                                else:
+                                    if (x707["node"]["action"] != ""):
+                                        x772 = _bc_len(x707["facts"]["rest"])
+                                        if (x772 > 0):
+                                            x816 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["optionMessage"] + "\n"), "stdout": ""}
                                         else:
-                                            x658 = _bc_len(x577["facts"]["rest"])
-                                            if (x658 > 0):
-                                                x663 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["optionMessage"] + "\n"), "stdout": ""}
+                                            if (x707["facts"]["message"] != ""):
+                                                x815 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": x707["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["message"] + "\n"), "stdout": ""}
                                             else:
-                                                x659 = _bc_len(x577["node"]["children"])
-                                                if (x659 > 0):
-                                                    x660 = _bc_i64(_bc_len(x577["node"]["help"]) - 1)
-                                                    x661 = (x577["node"]["help"])[0:x660]
-                                                    x662 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "globals": [], "kind": "usageError", "message": x661, "opts": [], "showPrompt": False, "stderr": (x661 + "\n"), "stdout": ""}
+                                                if (x707["facts"]["choice"] != ""):
+                                                    x814 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["choice"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["choice"] + "\n"), "stdout": ""}
                                                 else:
-                                                    x662 = ({"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": x577["facts"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["message"] + "\n"), "stdout": ""} if (x577["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""})
-                                                x663 = x662
-                                            x664 = x663
-                                        x665 = x664
-                                    x666 = {"ancestors": x577["ancestors"], "done": x665, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
-                                x667 = x666
-                            x668 = x667
-                        x669 = x668
-                    x670 = x669
-                x671 = x670
-            x672 = x671
-        x5 = x672
+                                                    if (x707["facts"]["invalid"] != ""):
+                                                        x813 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["invalid"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["invalid"] + "\n"), "stdout": ""}
+                                                    else:
+                                                        if (x707["facts"]["violation"]["message"] != ""):
+                                                            x812 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": x707["facts"]["violation"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["violation"]["message"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["violation"]["message"] + "\n"), "stdout": ""}
+                                                        else:
+                                                            if (x707["node"]["action"] == "extract"):
+                                                                x811 = {"args": x707["facts"]["processed"], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "", "exitCode": 0, "files": [], "globals": x707["facts"]["globals"], "kind": "extract", "message": "", "opts": x707["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
+                                                            else:
+                                                                if x707["node"]["introspect"]:
+                                                                    x773 = False
+                                                                    for x774 in x707["facts"]["globals"]:
+                                                                        x773 = (((x774["key"] == "introspect") and (x774["bool"] if (x774["kind"] == "bool") else ((x774["text"] != "") if (x774["kind"] == "string") else True))) or x773)
+                                                                    x775 = x773
+                                                                else:
+                                                                    x775 = False
+                                                                if x775:
+                                                                    x810 = {"args": x707["facts"]["processed"], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "", "exitCode": 0, "files": [], "globals": x707["facts"]["globals"], "kind": "introspect", "message": "", "opts": x707["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
+                                                                else:
+                                                                    x776 = []
+                                                                    for x777 in x707["ancestors"]:
+                                                                        x780 = []
+                                                                        x778 = []
+                                                                        for x779 in x777["node"]["options"]:
+                                                                            if (x779["mustExist"] and _bc_includes(x777["given"], x779["key"])):
+                                                                                x778.append(x779)
+                                                                        for x781 in x778:
+                                                                            x784 = []
+                                                                            x782 = []
+                                                                            for x783 in x777["values"]:
+                                                                                x782 = (([("true" if x783["bool"] else "false")] if (x783["kind"] == "bool") else ([x783["text"]] if (x783["kind"] == "string") else x783["strings"])) if (x783["key"] == x781["key"]) else x782)
+                                                                            for x785 in x782:
+                                                                                x784.append({"message": ("error: option '" + x781["flags"] + "' argument is invalid. It must name a file that exists."), "path": x785})
+                                                                            x780.extend(x784)
+                                                                        x776.extend(x780)
+                                                                    x788 = []
+                                                                    x786 = []
+                                                                    for x787 in x707["node"]["options"]:
+                                                                        if (x787["mustExist"] and _bc_includes(x707["scan"]["given"], x787["key"])):
+                                                                            x786.append(x787)
+                                                                    for x789 in x786:
+                                                                        x792 = []
+                                                                        x790 = []
+                                                                        for x791 in x707["scan"]["values"]:
+                                                                            x790 = (([("true" if x791["bool"] else "false")] if (x791["kind"] == "bool") else ([x791["text"]] if (x791["kind"] == "string") else x791["strings"])) if (x791["key"] == x789["key"]) else x790)
+                                                                        for x793 in x790:
+                                                                            x792.append({"message": ("error: option '" + x789["flags"] + "' argument is invalid. It must name a file that exists."), "path": x793})
+                                                                        x788.extend(x792)
+                                                                    x794 = {"files": [], "index": 0}
+                                                                    for x795 in x707["node"]["arguments"]:
+                                                                        if x795["mustExist"]:
+                                                                            x803 = []
+                                                                            x797 = _bc_at_arr(x707["facts"]["processed"], x794["index"])
+                                                                            if x797 is not None:
+                                                                                x796 = x797["kind"]
+                                                                            else:
+                                                                                x796 = None
+                                                                            if (("none" if x796 is None else x796) == "string"):
+                                                                                x801 = _bc_at_arr(x707["facts"]["processed"], x794["index"])
+                                                                                if x801 is not None:
+                                                                                    x800 = x801["value"]
+                                                                                else:
+                                                                                    x800 = None
+                                                                                x802 = [("" if x800 is None else x800)]
+                                                                            else:
+                                                                                x799 = _bc_at_arr(x707["facts"]["processed"], x794["index"])
+                                                                                if x799 is not None:
+                                                                                    x798 = x799["values"]
+                                                                                else:
+                                                                                    x798 = None
+                                                                                x802 = ([] if x798 is None else x798)
+                                                                            for x804 in x802:
+                                                                                x803.append({"message": ("error: argument '" + x795["name"] + "' is invalid. It must name a file that exists."), "path": x804})
+                                                                            x805 = (x794["files"] + x803)
+                                                                        else:
+                                                                            x805 = x794["files"]
+                                                                        x806 = _bc_i64(x794["index"] + 1)
+                                                                        x794 = {"files": x805, "index": x806}
+                                                                    if x707["node"]["llm"]:
+                                                                        x807 = False
+                                                                        for x808 in x707["scan"]["values"]:
+                                                                            x807 = (((x808["key"] == "showPrompt") and (x808["bool"] if (x808["kind"] == "bool") else ((x808["text"] != "") if (x808["kind"] == "string") else True))) or x807)
+                                                                        x809 = x807
+                                                                    else:
+                                                                        x809 = False
+                                                                    x810 = {"args": x707["facts"]["processed"], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "", "exitCode": 0, "files": (x776 + x788 + x794["files"]), "globals": x707["facts"]["globals"], "kind": "run", "message": "", "opts": x707["scan"]["values"], "showPrompt": x809, "stderr": "", "stdout": ""}
+                                                                x811 = x810
+                                                            x812 = x811
+                                                        x813 = x812
+                                                    x814 = x813
+                                                x815 = x814
+                                            x816 = x815
+                                        x828 = x816
+                                    else:
+                                        x817 = _bc_len(x707["facts"]["ops"])
+                                        if (x817 > 0):
+                                            x818 = _bc_len(x707["node"]["children"])
+                                            if (x818 > 0):
+                                                x820 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.unknownCommand", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["commandMessage"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["commandMessage"] + "\n"), "stdout": ""}
+                                            else:
+                                                x819 = _bc_len(x707["facts"]["rest"])
+                                                x820 = ({"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["optionMessage"] + "\n"), "stdout": ""} if (x819 > 0) else ({"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": x707["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["message"] + "\n"), "stdout": ""} if (x707["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}))
+                                            x827 = x820
+                                        else:
+                                            x821 = _bc_len(x707["facts"]["rest"])
+                                            if (x821 > 0):
+                                                x826 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["optionMessage"] + "\n"), "stdout": ""}
+                                            else:
+                                                x822 = _bc_len(x707["node"]["children"])
+                                                if (x822 > 0):
+                                                    x823 = _bc_i64(_bc_len(x707["node"]["help"]) - 1)
+                                                    x824 = (x707["node"]["help"])[0:x823]
+                                                    x825 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x824, "opts": [], "showPrompt": False, "stderr": (x824 + "\n"), "stdout": ""}
+                                                else:
+                                                    x825 = ({"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": x707["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["message"] + "\n"), "stdout": ""} if (x707["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""})
+                                                x826 = x825
+                                            x827 = x826
+                                        x828 = x827
+                                    x829 = {"ancestors": x707["ancestors"], "done": x828, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x707["node"], "operands": [], "path": x707["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x707["values"]}
+                                x830 = x829
+                            x831 = x830
+                        x832 = x831
+                    x833 = x832
+                x834 = x833
+            x835 = x834
+        x5 = x835
     t_n0 = x5
     produced_n0 = True
     return t_n0["done"]
 
 
 # The components on the native path (declaration order) — each a 1:1 entry <name>(<positional params>).
-COMPONENT_NAMES_NATIVE = ("extractDocument", "derivePolicy", "introspect", "resolveExit", "parseInvocation")
+COMPONENT_NAMES_NATIVE = ("checkFiles", "extractDocument", "derivePolicy", "introspect", "resolveExit", "parseInvocation")

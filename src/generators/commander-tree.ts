@@ -1,10 +1,12 @@
-import { Command, Help, Option } from "commander";
+import { Argument, Command, Help, Option } from "commander";
 import {
   HELP_WIDTH,
   type ArgumentRegistration,
   type CommandStep,
+  type ConstraintRegistration,
   type OptionRegistration,
   type ProgramModel,
+  type ValueRules,
 } from "./cli-model.js";
 
 // The command tree of the program a contract generates, as commander builds
@@ -30,6 +32,20 @@ export interface TreeOption {
   version: boolean;
   /** The values the contract allows the option (its schema's enum); one outside them is an invalid argument. */
   choices?: string[];
+  /** The pattern of the option's schema; a value that does not match it is an invalid argument. */
+  pattern?: string;
+  /** A value the invocation gives names a file that must exist. */
+  mustExist: boolean;
+}
+
+/** An argument of a command, and what the program checks of its values (as an option's). */
+export interface TreeArgument {
+  name: string;
+  required: boolean;
+  variadic: boolean;
+  choices?: string[];
+  pattern?: string;
+  mustExist: boolean;
 }
 
 export type TreeAction =
@@ -41,7 +57,9 @@ export interface TreeNode {
   options: TreeOption[];
   /** Option values before parsing (the defaults), in the order commander holds them. */
   initialValues: Array<[string, string | boolean | string[]]>;
-  arguments: Array<{ name: string; required: boolean; variadic: boolean }>;
+  arguments: TreeArgument[];
+  /** The constraints the contract declares for the command (none for a group or the built-in extract command). */
+  constraints: ConstraintRegistration[];
   commands: TreeNode[];
   hidden: boolean;
   defaultCommand?: string;
@@ -76,13 +94,27 @@ class DeclaredNameOption extends Option {
   }
 }
 
-// The values the contract allows an option, by the commander option that holds
-// them. commander's own `choices` would change the help the tree carries.
-const choicesOf = new WeakMap<Option, string[]>();
+// What the program checks of the values of an option or an argument, by the
+// commander option or argument that holds them. commander's own `choices`
+// would change the help the tree carries.
+const rulesOf = new WeakMap<Option | Argument, ValueRules>();
+
+/** The rules read back: what a tree option or argument carries. */
+function readRules(holder: Option | Argument): { choices?: string[]; pattern?: string; mustExist: boolean } {
+  const rules = rulesOf.get(holder) ?? {};
+  return {
+    ...(rules.choices !== undefined ? { choices: rules.choices } : {}),
+    ...(rules.pattern !== undefined ? { pattern: rules.pattern } : {}),
+    mustExist: rules.mustExist === true,
+  };
+}
+
+// The constraints of a contract command, by the commander command that runs it.
+const constraintsOf = new WeakMap<Command, ConstraintRegistration[]>();
 
 function addOption(cmd: Command, reg: OptionRegistration): void {
   addRegistration(cmd, reg);
-  if (reg.choices !== undefined) choicesOf.set(cmd.options[cmd.options.length - 1]!, reg.choices);
+  rulesOf.set(cmd.options[cmd.options.length - 1]!, reg);
 }
 
 function addRegistration(cmd: Command, reg: OptionRegistration): void {
@@ -105,7 +137,10 @@ function argumentToken(arg: ArgumentRegistration): string {
 }
 
 function addArguments(cmd: Command, args: ArgumentRegistration[]): void {
-  for (const arg of args) cmd.argument(argumentToken(arg), arg.description);
+  for (const arg of args) {
+    cmd.argument(argumentToken(arg), arg.description);
+    rulesOf.set(cmd.registeredArguments[cmd.registeredArguments.length - 1]!, arg);
+  }
 }
 
 function prefixKey(segments: string[]): string {
@@ -164,6 +199,7 @@ function replay(model: ProgramModel, version: string): { program: Command; actio
     cmd.description(step.description);
     addArguments(cmd, step.arguments);
     for (const reg of step.options) addOption(cmd, reg);
+    if (step.kind === "command") constraintsOf.set(cmd, step.constraints);
     cmd.action(noop);
     actions.set(
       cmd,
@@ -209,7 +245,7 @@ function readOption(cmd: Command, opt: Option): TreeOption {
     kind: opt.required ? "value" : opt.negate ? "negate" : "flag",
     variadic: opt.variadic,
     version,
-    ...(choicesOf.has(opt) ? { choices: choicesOf.get(opt)! } : {}),
+    ...readRules(opt),
   };
 }
 
@@ -253,7 +289,9 @@ function readNode(cmd: Command, actions: Map<Command, TreeAction>): TreeNode {
       name: arg.name(),
       required: arg.required,
       variadic: arg.variadic,
+      ...readRules(arg),
     })),
+    constraints: constraintsOf.get(cmd) ?? [],
     commands: cmd.commands.map((sub) => readNode(sub, actions)),
     hidden: c._hidden,
     ...(c._defaultCommandName ? { defaultCommand: c._defaultCommandName } : {}),

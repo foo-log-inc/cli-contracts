@@ -1,0 +1,106 @@
+cli_contracts: 0.1.0
+
+info:
+  title: checks
+  version: 0.1.0
+
+command_sets:
+  checks:
+    executable: checks
+    global_options:
+      - name: profile
+        value_name: name
+        schema:
+          type: string
+          pattern: '^[a-z]+$'
+    commands:
+      decrypt:
+        summary: Decrypt a secret.
+        arguments:
+          - name: secret-id
+            required: true
+            schema:
+              $ref: '#/components/schemas/SecretId'
+        options:
+          - name: key-file
+            value_name: path
+            schema:
+              type: string
+            file:
+              mode: read
+              exists: true
+          - name: key-stdin
+            schema:
+              type: boolean
+              default: false
+          - name: env
+            value_name: env
+            schema:
+              type: string
+              pattern: '^(dev|stg|pro)$'
+        constraints:
+          mutuallyExclusive:
+            - [key-file, key-stdin]
+          requiredOneOf: [key-file, key-stdin]
+        exits:
+          '0':
+            description: Decrypted.
+          '2':
+            description: Invalid arguments.
+
+      pick:
+        summary: Pick inputs.
+        arguments:
+          - name: mode
+            required: true
+            schema:
+              type: string
+              enum: [fast, slow]
+          - name: inputs
+            variadic: true
+            schema:
+              type: array
+              items:
+                type: string
+                pattern: '\.csv$'
+            file:
+              mode: read
+              exists: true
+        options:
+          - name: cert
+            value_name: cert
+            schema:
+              type: string
+          - name: key
+            value_name: key
+            schema:
+              type: string
+          - name: all
+            schema:
+              type: boolean
+        constraints:
+          mutuallyExclusive:
+            - [inputs, all]
+          requiredTogether:
+            - [cert, key]
+        exits:
+          '0':
+            description: Picked.
+
+      name:
+        summary: Take a name of accented letters.
+        arguments:
+          - name: name
+            required: true
+            schema:
+              type: string
+              pattern: '^[à-ÿ]+$'
+        exits:
+          '0':
+            description: Taken.
+
+components:
+  schemas:
+    SecretId:
+      type: string
+      pattern: '^projects/[a-z0-9-]{1,32}/(dev|stg|pro)/[a-z0-9-]{1,64}$'

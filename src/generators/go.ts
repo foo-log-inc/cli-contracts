@@ -1,5 +1,5 @@
 import type { NormalizedContext } from "../generated/contract-types.js";
-import type { Entry, ExtractSpec, NodeSpec } from "../bc/cli-program.js";
+import type { Entry, ExtractSpec, NodeSpec, PatternSpec } from "../bc/cli-program.js";
 import type { PolicyDefinition } from "../policy-leaf.js";
 import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
 import { toPascalCase, toCamelCase } from "./typescript.js";
@@ -161,14 +161,34 @@ function goEntry(e: Entry): string {
   return `{Bool: ${e.bool}, Key: ${goString(e.key)}, Kind: ${goString(e.kind)}, Strings: ${goStrings(e.strings)}, Text: ${goString(e.text)}}`;
 }
 
+function goInts(items: bigint[]): string {
+  return `[]int64{${items.join(", ")}}`;
+}
+
+function goPatternSpec(p: PatternSpec): string {
+  const states = p.states.map(
+    (s) =>
+      `{Negate: ${s.negate}, Next: ${goInts(s.next)}, NextAtEnd: ${goInts(s.nextAtEnd)}, Ranges: ${goList("CharRange", s.ranges.map((r) => `{Hi: ${goString(r.hi)}, Lo: ${goString(r.lo)}}`))}}`,
+  );
+  return `{Accept: ${p.accept}, First: ${goInts(p.first)}, FirstEmpty: ${goInts(p.firstEmpty)}, Later: ${goInts(p.later)}, LaterAtEnd: ${goInts(p.laterAtEnd)}, Source: ${goString(p.source)}, States: ${goList("PatternState", states)}}`;
+}
+
 function goOptionSpec(o: NodeSpec["options"][number]): string {
-  return `{Choices: ${goStrings(o.choices)}, Flags: ${goString(o.flags)}, HasChoices: ${o.hasChoices}, Key: ${goString(o.key)}, Kind: ${goString(o.kind)}, Long: ${goString(o.long)}, Short: ${goString(o.short)}, Variadic: ${o.variadic}, Version: ${o.version}}`;
+  return `{Choices: ${goStrings(o.choices)}, Flags: ${goString(o.flags)}, HasChoices: ${o.hasChoices}, Key: ${goString(o.key)}, Kind: ${goString(o.kind)}, Long: ${goString(o.long)}, MustExist: ${o.mustExist}, Patterns: ${goList("PatternSpec", o.patterns.map(goPatternSpec))}, Short: ${goString(o.short)}, Variadic: ${o.variadic}, Version: ${o.version}}`;
+}
+
+function goArgumentSpec(a: NodeSpec["arguments"][number]): string {
+  return `{Choices: ${goStrings(a.choices)}, HasChoices: ${a.hasChoices}, MustExist: ${a.mustExist}, Name: ${goString(a.name)}, Patterns: ${goList("PatternSpec", a.patterns.map(goPatternSpec))}, Required: ${a.required}, Variadic: ${a.variadic}}`;
+}
+
+function goConstraintSpec(c: NodeSpec["constraints"][number]): string {
+  const members = c.members.map((m) => `{Argument: ${m.argument}, Flags: ${goString(m.flags)}, Key: ${goString(m.key)}, Name: ${goString(m.name)}}`);
+  return `{Kind: ${goString(c.kind)}, Members: ${goList("ConstraintMember", members)}}`;
 }
 
 function goNodeSpec(n: NodeSpec): string {
-  const args = n.arguments.map((a) => `{Name: ${goString(a.name)}, Required: ${a.required}, Variadic: ${a.variadic}}`);
   const children = n.children.map((c) => `{Name: ${goString(c.name)}, Path: ${goString(c.path)}}`);
-  return `{Action: ${goString(n.action)}, Arguments: ${goList("ArgumentSpec", args)}, Children: ${goList("ChildSpec", children)}, CommandId: ${goString(n.commandId)}, CommandSuggestions: ${goStrings(n.commandSuggestions)}, DefaultCommand: ${goString(n.defaultCommand)}, DigitShortOption: ${n.digitShortOption}, Help: ${goString(n.help)}, HelpCommand: ${goString(n.helpCommand)}, HelpLong: ${goString(n.helpLong)}, HelpShort: ${goString(n.helpShort)}, Initial: ${goList("Entry", n.initial.map(goEntry))}, Introspect: ${n.introspect}, Llm: ${n.llm}, Name: ${goString(n.name)}, OptionSuggestions: ${goStrings(n.optionSuggestions)}, Options: ${goList("OptionSpec", n.options.map(goOptionSpec))}, Path: ${goString(n.path)}}`;
+  return `{Action: ${goString(n.action)}, Arguments: ${goList("ArgumentSpec", n.arguments.map(goArgumentSpec))}, Children: ${goList("ChildSpec", children)}, CommandId: ${goString(n.commandId)}, CommandSuggestions: ${goStrings(n.commandSuggestions)}, Constraints: ${goList("ConstraintSpec", n.constraints.map(goConstraintSpec))}, DefaultCommand: ${goString(n.defaultCommand)}, DigitShortOption: ${n.digitShortOption}, Help: ${goString(n.help)}, HelpCommand: ${goString(n.helpCommand)}, HelpLong: ${goString(n.helpLong)}, HelpShort: ${goString(n.helpShort)}, Initial: ${goList("Entry", n.initial.map(goEntry))}, Introspect: ${n.introspect}, Llm: ${n.llm}, Name: ${goString(n.name)}, OptionSuggestions: ${goStrings(n.optionSuggestions)}, Options: ${goList("OptionSpec", n.options.map(goOptionSpec))}, Path: ${goString(n.path)}}`;
 }
 
 function generateProgram(spec: RuntimeSpec, pkg: string): string {

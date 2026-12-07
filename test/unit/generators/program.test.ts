@@ -191,7 +191,8 @@ describe("generateTypeScript program.ts", () => {
 
         // A command is named by its path's segments, not by the path as one word.
         const joined = await run(handlers, ["users list"]);
-        expect(joined.stderr).toMatch(/^error: unknown command 'users list'/);
+        // A word that is not in the form of a name (it has a space) is not written.
+        expect(joined.stderr).toBe("error: unknown command\n");
         expect(joined.exitCode).toBe(1);
         expect(calls).toHaveLength(5);
 
@@ -904,13 +905,24 @@ describe("the contract's enum for an option", () => {
       const byAlias = await run(h, ["convert", "-t", "xml"]);
       const inList = await run(h, ["convert", "--level", "low", "--level", "medium"]);
 
-      const to = "error: option '-t, --to <format>' argument 'xml' is invalid. Allowed choices are json, yaml.\n";
+      const to = "error: option '-t, --to <format>' argument is invalid. Allowed choices are json, yaml.\n";
       expect([byFlag.stderr, byFlag.exitCode, byFlag.stdout]).toEqual([to, 1, ""]);
       expect([byAlias.stderr, byAlias.exitCode]).toEqual([to, 1]);
       expect([inList.stderr, inList.exitCode]).toEqual([
-        "error: option '--level <level...>' argument 'medium' is invalid. Allowed choices are low, high.\n",
+        "error: option '--level <level...>' argument is invalid. Allowed choices are low, high.\n",
         1,
       ]);
+      expect(calls).toEqual([]);
+    });
+  });
+
+  it("does not write the value outside the enum, which may be a secret given in the wrong place", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers: h } = handlers();
+      const result = await run(h, ["convert", "--to", "SECRETVALUE"]);
+
+      expect([result.exitCode, result.stderr]).toEqual([1, "error: option '-t, --to <format>' argument is invalid. Allowed choices are json, yaml.\n"]);
+      expect(result.stderr).not.toContain("SECRETVALUE");
       expect(calls).toEqual([]);
     });
   });
@@ -921,7 +933,7 @@ describe("the contract's enum for an option", () => {
       const result = await run(h, ["group", "leaf", "--mode", "medium"]);
 
       expect([result.stderr, result.exitCode]).toEqual([
-        "error: option '--mode <mode>' argument 'medium' is invalid. Allowed choices are fast, slow.\n",
+        "error: option '--mode <mode>' argument is invalid. Allowed choices are fast, slow.\n",
         1,
       ]);
       expect(calls).toEqual([]);
@@ -956,7 +968,7 @@ describe("the contract's enum for an option", () => {
           {
             code: "commander.invalidArgument",
             exitCode: 1,
-            message: "error: option '--to <format>' argument 'xml' is invalid. Allowed choices are json, yaml.",
+            message: "error: option '--to <format>' argument is invalid. Allowed choices are json, yaml.",
           },
           "convert",
           [0, 2],
@@ -990,7 +1002,7 @@ describe("the contract's enum for an option", () => {
 
         expect([result.exitCode, result.stderr]).toEqual([
           1,
-          "error: option '--to <format>' argument 'xml' is invalid. Allowed choices are json, yaml.\n",
+          "error: option '--to <format>' argument is invalid. Allowed choices are json, yaml.\n",
         ]);
         expect(log).not.toHaveBeenCalled();
       } finally {
@@ -1108,6 +1120,370 @@ describe("onUsageError's command", () => {
       expect([help.exitCode, help.stdout.startsWith("Usage: tool hello")]).toEqual([0, true]);
       expect([version.exitCode, version.stdout]).toEqual([0, "0.0.0\n"]);
       expect(seen).toEqual([]);
+    });
+  });
+});
+
+// The checks the program makes before a command's handler runs, of what the
+// contract declares: the value of an unknown option is not repeated (#171), the
+// pattern and enum of arguments and the pattern of options (#172), the
+// constraints (#173) and the files that must exist (#174).
+describe("the checks of the contract before a handler runs", () => {
+  const SECRET_ID = "^projects/[a-z0-9-]{1,32}/(dev|stg|pro)/[a-z0-9-]{1,64}$";
+  const contract = contractOf(
+    command(
+      "decrypt",
+      "Decrypt.",
+      `        arguments:
+          - name: secret-id
+            required: true
+            schema:
+              type: string
+              pattern: '${SECRET_ID}'
+        options:
+          - name: key-file
+            value_name: path
+            schema:
+              type: string
+            file:
+              mode: read
+              exists: true
+          - name: key-stdin
+            schema:
+              type: boolean
+              default: false
+          - name: env
+            value_name: env
+            schema:
+              type: string
+              pattern: '^(dev|stg|pro)$'
+          - name: config
+            value_name: path
+            schema:
+              type: string
+              default: /nonexistent/cli-contracts-default.yaml
+            file:
+              mode: read
+              exists: true
+        constraints:
+          mutuallyExclusive:
+            - [key-file, key-stdin]
+          requiredOneOf: [key-file, key-stdin]
+`,
+    ).replace("          '0':", "          '2':\n            description: Invalid arguments.\n          '0':") +
+      command(
+        "pick",
+        "Pick.",
+        `        arguments:
+          - name: mode
+            required: true
+            schema:
+              type: string
+              enum: [fast, slow]
+          - name: inputs
+            variadic: true
+            schema:
+              type: array
+              items:
+                type: string
+                pattern: '\\.csv$'
+            file:
+              mode: read
+              exists: true
+        options:
+          - name: cert
+            value_name: cert
+            schema:
+              type: string
+          - name: key
+            value_name: key
+            schema:
+              type: string
+          - name: all
+            schema:
+              type: boolean
+        constraints:
+          mutuallyExclusive:
+            - [inputs, all]
+          requiredTogether:
+            - [cert, key]
+`,
+      ),
+    `    global_options:
+      - name: profile
+        value_name: name
+        schema:
+          type: string
+          pattern: '^[a-z]+$'
+`,
+  );
+
+  const VALID_ID = "projects/acme/dev/db-password";
+  /** A file that exists: this test's own source. */
+  const EXISTING = import.meta.filename;
+  const MISSING = "/nonexistent/cli-contracts-key";
+
+  const recorder = (): { calls: unknown[][]; handlers: Handlers } => {
+    const calls: unknown[][] = [];
+    return {
+      calls,
+      handlers: {
+        decrypt: async (...params: unknown[]) => void calls.push(["decrypt", ...params.slice(0, 2)]),
+        pick: async (...params: unknown[]) => void calls.push(["pick", ...params.slice(0, 3)]),
+      } as unknown as Handlers,
+    };
+  };
+
+  describe("an unknown option given with a value after = (#171)", () => {
+    it("is named without its value, which the program does not write", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const result = await run(handlers, ["decrypt", VALID_ID, "--key-stdin", "--key=SECRETVALUE"]);
+        const near = await run(handlers, ["decrypt", VALID_ID, "--key-stdin", "--key-fil=SECRETVALUE"]);
+
+        expect([result.exitCode, result.stdout, result.stderr]).toEqual([1, "", "error: unknown option\n"]);
+        expect(near.stderr).toBe("error: unknown option '--key-fil'\n(Did you mean --key-file?)\n");
+        expect(result.stderr + near.stderr).not.toContain("SECRETVALUE");
+        expect(calls).toEqual([]);
+      });
+    });
+
+    it("an unknown short option followed by a value (-kVALUE, -k=VALUE) is named by its flag alone", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const attached = await run(handlers, ["decrypt", VALID_ID, "--key-stdin", "-kSECRETVALUE"]);
+        const equals = await run(handlers, ["decrypt", VALID_ID, "--key-stdin", "-k=SECRETVALUE"]);
+
+        expect([attached.exitCode, attached.stdout, attached.stderr]).toEqual([1, "", "error: unknown option\n"]);
+        expect([equals.exitCode, equals.stderr]).toEqual([1, "error: unknown option\n"]);
+        expect(calls).toEqual([]);
+      });
+    });
+
+    it("an unknown argument read as an option that is not in the form of an option name is not written at all", async () => {
+      const pem = "-----BEGIN PRIVATE KEY-----\nMIIEvSECRETVALUE\n-----END PRIVATE KEY-----";
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const results = await Promise.all(
+          [pem, "---SECRETVALUE", "--key\nSECRETVALUE", "--key SECRETVALUE", "-\nSECRETVALUE", "-$SECRETVALUE"].map((token) =>
+            run(handlers, ["decrypt", VALID_ID, "--key-stdin", token]),
+          ),
+        );
+
+        expect(results.map((r) => [r.exitCode, r.stdout, r.stderr])).toEqual(results.map(() => [1, "", "error: unknown option\n"]));
+        expect(calls).toEqual([]);
+      });
+    });
+
+    it("an unknown command that is not in the form of a command name is not written, and one that is still is, with its suggestion", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const secret = await run(handlers, ["s3cr3t/SECRETVALUE+=="]);
+        const multiline = await run(handlers, ["dec\nSECRETVALUE"]);
+        const misspelled = await run(handlers, ["decrpyt"]);
+
+        expect([secret.exitCode, secret.stderr]).toEqual([1, "error: unknown command\n"]);
+        expect([multiline.exitCode, multiline.stderr]).toEqual([1, "error: unknown command\n"]);
+        expect([misspelled.exitCode, misspelled.stderr]).toEqual([1, "error: unknown command 'decrpyt'\n(Did you mean decrypt?)\n"]);
+        expect(calls).toEqual([]);
+      });
+    });
+
+    it("an unknown command or option in the form of a name is written only when a known one is suggested for it", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const results = await Promise.all([
+          run(handlers, ["AKIAIOSFODNN7EXAMPLE"]),
+          run(handlers, ["decrypt", VALID_ID, "--key-stdin", "--AKIAIOSFODNN7EXAMPLE"]),
+          run(handlers, ["decrypt", VALID_ID, "--key-stdin", "-AKIAIOSFODNN7EXAMPLE"]),
+          run(handlers, ["decrypt", VALID_ID, "--key-stdin", "--AKIAIOSFODNN7EXAMPLE=SECRETVALUE"]),
+        ]);
+        const suggested = await run(handlers, ["decrypt", VALID_ID, "--key-stdn"]);
+
+        expect(results.map((r) => [r.exitCode, r.stderr])).toEqual([
+          [1, "error: unknown command\n"],
+          [1, "error: unknown option\n"],
+          [1, "error: unknown option\n"],
+          [1, "error: unknown option\n"],
+        ]);
+        expect(suggested.stderr).toBe("error: unknown option '--key-stdn'\n(Did you mean --key-stdin?)\n");
+        expect(calls).toEqual([]);
+      });
+    });
+
+    it("reaches onUsageError without its value", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const seen: unknown[] = [];
+        const result = await run(recorder().handlers, ["decrypt", VALID_ID, "--key=SECRETVALUE"], {
+          onUsageError(error) {
+            seen.push(error);
+            return 2;
+          },
+        });
+
+        expect(seen).toEqual([{ code: "commander.unknownOption", exitCode: 1, message: "error: unknown option" }]);
+        expect([result.exitCode, result.stderr]).toEqual([2, ""]);
+      });
+    });
+  });
+
+  describe("the pattern and enum of arguments and the pattern of options (#172)", () => {
+    it("rejects an argument that does not match its pattern, before the handler runs", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const invalid = await run(handlers, ["decrypt", "NOT-A-VALID-ID", "--key-stdin"]);
+        const longer = await run(handlers, ["decrypt", VALID_ID + "/x", "--key-stdin"]);
+        const valid = await run(handlers, ["decrypt", VALID_ID, "--key-stdin"]);
+
+        const message = `error: argument 'secret-id' is invalid. It must match the pattern '${SECRET_ID}'.\n`;
+        expect([invalid.exitCode, invalid.stdout, invalid.stderr]).toEqual([1, "", message]);
+        expect([longer.exitCode, longer.stderr]).toEqual([1, message]);
+        expect(valid.exitCode).toBeUndefined();
+        expect(calls).toEqual([["decrypt", VALID_ID, { keyStdin: true, config: "/nonexistent/cli-contracts-default.yaml" }]]);
+      });
+    });
+
+    it("rejects an option value, of the command or a global option, that does not match its pattern", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const env = await run(handlers, ["decrypt", VALID_ID, "--key-stdin", "--env", "prod"]);
+        const global = await run(handlers, ["--profile", "Ops1", "decrypt", VALID_ID, "--key-stdin"]);
+        const valid = await run(handlers, ["--profile", "ops", "decrypt", VALID_ID, "--key-stdin", "--env=pro"]);
+
+        expect([env.exitCode, env.stderr]).toEqual([1, "error: option '--env <env>' argument is invalid. It must match the pattern '^(dev|stg|pro)$'.\n"]);
+        expect([global.exitCode, global.stderr]).toEqual([1, "error: option '--profile <name>' argument is invalid. It must match the pattern '^[a-z]+$'.\n"]);
+        expect(valid.exitCode).toBeUndefined();
+        expect(calls.length).toBe(1);
+      });
+    });
+
+    it("rejects an argument outside its enum, and each value of a variadic argument that does not match the pattern of its items", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const mode = await run(handlers, ["pick", "medium"]);
+        const item = await run(handlers, ["pick", "fast", EXISTING, "b.txt"]);
+
+        expect([mode.exitCode, mode.stderr]).toEqual([1, "error: argument 'mode' is invalid. Allowed choices are fast, slow.\n"]);
+        expect([item.exitCode, item.stderr]).toEqual([1, "error: argument 'inputs' is invalid. It must match the pattern '\\.csv$'.\n"]);
+        expect(calls).toEqual([]);
+      });
+    });
+
+    it("hands the violation to onUsageError as commander's invalid-argument error", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const seen: unknown[] = [];
+        await run(recorder().handlers, ["decrypt", "NOT-A-VALID-ID", "--key-stdin"], {
+          onUsageError(error, command) {
+            seen.push([error.code, command.name(), command.exitCodes]);
+            return 2;
+          },
+        });
+
+        expect(seen).toEqual([["commander.invalidArgument", "decrypt", [0, 2]]]);
+      });
+    });
+  });
+
+  describe("the constraints of a command (#173)", () => {
+    it("rejects two members of a mutuallyExclusive group, and none of requiredOneOf, before the handler runs", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const both = await run(handlers, ["decrypt", VALID_ID, "--key-file", EXISTING, "--key-stdin"]);
+        const neither = await run(handlers, ["decrypt", VALID_ID]);
+        const one = await run(handlers, ["decrypt", VALID_ID, "--key-file", EXISTING]);
+
+        expect([both.exitCode, both.stderr]).toEqual([1, "error: option '--key-file <path>' cannot be used with option '--key-stdin'\n"]);
+        expect([neither.exitCode, neither.stderr]).toEqual([1, "error: option '--key-file <path>' or option '--key-stdin' is required\n"]);
+        expect(one.exitCode).toBeUndefined();
+        expect(calls).toEqual([["decrypt", VALID_ID, { keyFile: EXISTING, keyStdin: false, config: "/nonexistent/cli-contracts-default.yaml" }]]);
+      });
+    });
+
+    it("counts an argument as given when the invocation gives it a value, and checks requiredTogether", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const argumentAndOption = await run(handlers, ["pick", "fast", EXISTING.replace(/\.ts$/, ".csv"), "--all"]);
+        const cert = await run(handlers, ["pick", "fast", "--cert", "c.pem"]);
+        const together = await run(handlers, ["pick", "fast", "--cert", "c.pem", "--key", "k.pem", "--all"]);
+
+        expect([argumentAndOption.exitCode, argumentAndOption.stderr]).toEqual([1, "error: argument 'inputs' cannot be used with option '--all'\n"]);
+        expect([cert.exitCode, cert.stderr]).toEqual([1, "error: option '--cert <cert>' cannot be used without option '--key <key>'\n"]);
+        expect(together.exitCode).toBeUndefined();
+        expect(calls).toEqual([["pick", "fast", [], { cert: "c.pem", key: "k.pem", all: true }]]);
+      });
+    });
+
+    it("hands a broken constraint to onUsageError with commander's codes", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const seen: unknown[] = [];
+        const options = {
+          onUsageError(error: { code: string }) {
+            seen.push(error.code);
+            return 2;
+          },
+        };
+        await run(recorder().handlers, ["decrypt", VALID_ID, "--key-file", EXISTING, "--key-stdin"], options);
+        await run(recorder().handlers, ["decrypt", VALID_ID], options);
+        await run(recorder().handlers, ["pick", "fast", "--key", "k.pem"], options);
+
+        expect(seen).toEqual(["commander.conflictingOption", "commander.missingMandatoryOptionValue", "commander.missingMandatoryOptionValue"]);
+      });
+    });
+  });
+
+  describe("the files that must exist (#174)", () => {
+    it("rejects an option value naming a file that does not exist, before the handler runs, without writing the path", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const missing = await run(handlers, ["decrypt", VALID_ID, "--key-file", MISSING]);
+
+        expect([missing.exitCode, missing.stdout, missing.stderr]).toEqual([
+          1,
+          "",
+          "error: option '--key-file <path>' argument is invalid. It must name a file that exists.\n",
+        ]);
+        expect(calls).toEqual([]);
+      });
+    });
+
+    it("rejects an argument naming a file that does not exist, and does not check a default the invocation does not give", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const csv = "/nonexistent/cli-contracts-input.csv";
+        const argument = await run(handlers, ["pick", "fast", csv]);
+        const given = await run(handlers, ["decrypt", VALID_ID, "--key-stdin", "--config", MISSING]);
+        const defaulted = await run(handlers, ["decrypt", VALID_ID, "--key-stdin"]);
+
+        expect([argument.exitCode, argument.stderr]).toEqual([1, "error: argument 'inputs' is invalid. It must name a file that exists.\n"]);
+        expect([given.exitCode, given.stderr]).toEqual([1, "error: option '--config <path>' argument is invalid. It must name a file that exists.\n"]);
+        expect(defaulted.exitCode).toBeUndefined();
+        expect(calls).toEqual([["decrypt", VALID_ID, { keyStdin: true, config: "/nonexistent/cli-contracts-default.yaml" }]]);
+      });
+    });
+
+    it("hands a missing file to onUsageError as commander's invalid-argument error", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const seen: unknown[] = [];
+        const result = await run(recorder().handlers, ["decrypt", VALID_ID, "--key-file", MISSING], {
+          onUsageError(error, command) {
+            seen.push([error, command.name(), command.exitCodes]);
+            return 2;
+          },
+        });
+
+        expect(seen).toEqual([
+          [
+            {
+              code: "commander.invalidArgument",
+              exitCode: 1,
+              message: "error: option '--key-file <path>' argument is invalid. It must name a file that exists.",
+            },
+            "decrypt",
+            [0, 2],
+          ],
+        ]);
+        expect([result.exitCode, result.stderr]).toEqual([2, ""]);
+      });
     });
   });
 });

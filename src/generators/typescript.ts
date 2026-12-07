@@ -513,6 +513,25 @@ function commandTypeName(cmd: NormalizedCommand): string {
 // ─── program.ts generator ───────────────────────────────────────
 
 /**
+ * A value as a TypeScript literal, laid out as `JSON.stringify(value, null, 2)`
+ * lays it out; an integer the behaviors read (a bigint) is written `BigInt(n)`.
+ */
+function tsLiteral(value: unknown, indent = ""): string {
+  if (typeof value === "bigint") return `BigInt(${value})`;
+  const inner = indent + "  ";
+  if (Array.isArray(value)) {
+    return value.length === 0 ? "[]" : `[\n${value.map((v) => inner + tsLiteral(v, inner)).join(",\n")}\n${indent}]`;
+  }
+  if (value !== null && typeof value === "object") {
+    const entries = Object.entries(value).filter(([, v]) => v !== undefined);
+    return entries.length === 0
+      ? "{}"
+      : `{\n${entries.map(([k, v]) => `${inner}${JSON.stringify(k)}: ${tsLiteral(v, inner)}`).join(",\n")}\n${indent}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/**
  * The program: the command tree (cli-model.ts, commander-tree.ts) as a
  * literal, the handlers each contract command runs, and the runtime
  * (program-runtime.ts, copied next to the program) that parses an invocation
@@ -552,8 +571,10 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
   lines.push("  /**");
   lines.push("   * Ends an invocation whose arguments the program rejects (an unknown option,");
   lines.push("   * an option without its value, a missing argument, a value outside the");
-  lines.push("   * contract's enum): writes what the contract declares for invalid arguments");
-  lines.push("   * and returns the exit code. The program then writes nothing of its own.");
+  lines.push("   * contract's enum or that does not match its pattern, a broken constraint,");
+  lines.push("   * a file that must exist and does not): writes what the contract declares");
+  lines.push("   * for invalid arguments and returns the exit code. The program then writes");
+  lines.push("   * nothing of its own.");
   lines.push("   * Without it, the program writes the error's message and exits 1.");
   lines.push("   */");
   lines.push("  onUsageError?: (error: UsageError, command: UsageCommand) => number;");
@@ -561,7 +582,7 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
   lines.push("");
 
   lines.push("// The command tree of the program, as commander builds it for the contract, and the steps of its parse.");
-  lines.push(`const COMMAND_TREE: NodeSpec[] = ${JSON.stringify(spec.nodes, null, 2)};`);
+  lines.push(`const COMMAND_TREE: NodeSpec[] = ${tsLiteral(spec.nodes)};`);
   lines.push(`const PARSE_LEVELS: number[] = ${JSON.stringify(spec.levels)};`);
   lines.push("");
 

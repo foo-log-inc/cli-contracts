@@ -1,6 +1,6 @@
 {
   "name": "cli-contracts",
-  "version": "0.37.0",
+  "version": "0.37.1",
   "description": "Contract-first specification and toolchain for command line interfaces",
   "type": "module",
   "main": "dist/index.js",
@@ -89,7 +89,7 @@
     "url": "https://github.com/foo-log-inc/cli-contracts/issues"
   },
   "dependencies": {
-    "behavior-contracts": "0.13.5",
+    "behavior-contracts": "0.13.7",
     "commander": "^14.0.3",
     "handlebars": "^4.7.10",
     "ssot-contracts": "0.21.1",

@@ -6,7 +6,7 @@
 //! in. The TypeScript program generated from the same contract is commander
 //! itself; test/conformance compares the two. This module gives the behaviors
 //! their inputs and carries out what they return: it writes the text, runs the
-//! handler and exits.
+//! handler and exits. It also finds whether the files the invocation names exist.
 
 use std::collections::{BTreeMap, HashMap};
 use std::io::Write;
@@ -17,9 +17,11 @@ use crate::cli_program::{Entry, ExtractSpec, NodeSpec, OptionValue, PolicyDef};
 use crate::json::{stringify, Object, Value};
 
 /// An invocation the program rejects: an unknown option or command, an option
-/// without its value, a missing or an excess argument, no subcommand of a
-/// command that has subcommands (code `commander.help`, the command's help as
-/// the message). `code` is commander's code for the error.
+/// without its value, a missing or an excess argument, a value outside the
+/// contract's enum or that does not match its pattern, a broken constraint, a
+/// file that must exist and does not, no subcommand of a command that has
+/// subcommands (code `commander.help`, the command's help as the message).
+/// `code` is commander's code for the error.
 #[derive(Debug, Clone, PartialEq)]
 pub struct UsageError {
     pub code: String,
@@ -128,13 +130,15 @@ impl Program {
         stderr: &mut dyn Write,
         dispatch: &mut Dispatch<'_>,
     ) -> i32 {
-        let inv = cli_program::parseInvocation(
-            self.nodes.clone(),
-            self.levels.clone(),
-            self.version.clone(),
-            argv.to_vec(),
-        )
-        .expect("the behavior is total over its input");
+        let inv = with_files(
+            cli_program::parseInvocation(
+                self.nodes.clone(),
+                self.levels.clone(),
+                self.version.clone(),
+                argv.to_vec(),
+            )
+            .expect("the behavior is total over its input"),
+        );
         let code = match inv.kind.as_str() {
             "help" | "version" => {
                 let _ = stdout.write_all(inv.stdout.as_bytes());
@@ -221,6 +225,20 @@ impl Program {
         let _ = stderr.write_all(result.stderr.as_bytes());
         result.exitCode as i32
     }
+}
+
+/// The invocation once the files it names that must exist have been looked for
+/// (the checkFiles behavior): rejected when one does not exist.
+fn with_files(inv: cli_program::Invocation) -> cli_program::Invocation {
+    if inv.files.is_empty() {
+        return inv;
+    }
+    let present = inv
+        .files
+        .iter()
+        .map(|f| std::path::Path::new(&f.path).exists())
+        .collect();
+    cli_program::checkFiles(inv, present).expect("the behavior is total over its input")
 }
 
 /// The arguments as a handler receives them.

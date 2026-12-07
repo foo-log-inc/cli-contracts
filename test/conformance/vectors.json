@@ -313,7 +313,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--bogus'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -551,7 +551,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '-5\n'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -634,7 +634,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--bogus'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -647,7 +647,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '-q'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -797,7 +797,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '-x'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -837,7 +837,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown command 'down'\n"
+    "stderr": "error: unknown command\n"
   },
   {
     "contract": "acme.yaml",
@@ -848,7 +848,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown command 'x'\n"
+    "stderr": "error: unknown command\n"
   },
   {
     "contract": "acme.yaml",
@@ -891,7 +891,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown command 'nope'\n"
+    "stderr": "error: unknown command\n"
   },
   {
     "contract": "acme.yaml",
@@ -911,7 +911,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--bogus'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1293,7 +1293,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1307,7 +1307,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1320,7 +1320,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1333,7 +1333,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1347,7 +1347,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument '' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1361,7 +1361,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument 'TSV' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1393,7 +1393,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1408,7 +1408,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\n"
+    "stderr": "error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1438,7 +1438,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--bogus'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1491,7 +1491,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\n"
+    "stderr": "error: option '--adapter <name>' argument is invalid. Allowed choices are claude, openai.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1505,7 +1505,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\n"
+    "stderr": "error: option '--adapter <name>' argument is invalid. Allowed choices are claude, openai.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1519,7 +1519,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\n"
+    "stderr": "error: option '--adapter <name>' argument is invalid. Allowed choices are claude, openai.\n"
   },
   {
     "contract": "acme.yaml",
@@ -1847,7 +1847,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--bogus'\",\"command\":\"users\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"users\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2085,7 +2085,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '-5\\n'\",\"command\":\"remove\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"remove\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2168,7 +2168,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--bogus'\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2181,7 +2181,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '-q'\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2331,7 +2331,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '-x'\",\"command\":\"get\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"get\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2371,7 +2371,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command 'down'\",\"command\":\"migrate\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"migrate\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2382,7 +2382,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command 'x'\",\"command\":\"db\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"db\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2425,7 +2425,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command 'nope'\",\"command\":\"acme\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"acme\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2445,7 +2445,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--bogus'\",\"command\":\"acme\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"acme\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2827,7 +2827,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2841,7 +2841,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2854,7 +2854,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2867,7 +2867,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2881,7 +2881,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument '' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2895,7 +2895,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'TSV' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2927,7 +2927,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2942,7 +2942,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument 'xml' is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-f, --format <fmt>' argument is invalid. Allowed choices are csv, tsv.\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2972,7 +2972,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--bogus'\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3025,7 +3025,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3039,7 +3039,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3053,7 +3053,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument 'gemini' is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument is invalid. Allowed choices are claude, openai.\",\"command\":\"ask\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3307,7 +3307,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--bogus'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "fmt.yaml",
@@ -3613,7 +3613,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--bogus'\",\"command\":\"format\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"format\"}\n"
   },
   {
     "contract": "fmt.yaml",
@@ -3678,5 +3678,845 @@
     "exitCode": 0,
     "stdout": "Usage: fmt format [options] [files...]\n\nFormat the given files.\n\nArguments:\n  files                 Files to format.\n\nOptions:\n  -c, --check           Exit 1 when a file is not formatted.\n  -w, --width <cols>    Maximum line width. (default: \"100\")\n  --exclude <glob...>\n  --indent <n>\n  -l, --lang <lang...>  Languages to format. (default: [\"go\"])\n  -h, --help            display help for command\n",
     "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"decrypt\",\"args\":[\"projects/acme/dev/db-password\"],\"opts\":{\"keyStdin\":true},\"globals\":{\"keyStdin\":true}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key=SECRETVALUE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "--key-fil=SECRETVALUE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option '--key-fil'\n(Did you mean --key-file?)\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-kSECRETVALUE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-k=SECRETVALUE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-----BEGIN PRIVATE KEY-----\nMIIEvSECRETVALUE\n-----END PRIVATE KEY-----"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "---SECRETVALUE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "--key\nSECRETVALUE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "s3cr3t/SECRETVALUE+=="
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown command\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrpyt"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown command 'decrpyt'\n(Did you mean decrypt?)\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "AKIAIOSFODNN7EXAMPLE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown command\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "--AKIAIOSFODNN7EXAMPLE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-AKIAIOSFODNN7EXAMPLE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "pick",
+      "SECRETVALUE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'mode' is invalid. Allowed choices are fast, slow.\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "NOT-A-VALID-ID",
+      "--key-stdin"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'secret-id' is invalid. It must match the pattern '^projects/[a-z0-9-]{1,32}/(dev|stg|pro)/[a-z0-9-]{1,64}$'.\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password/x",
+      "--key-stdin"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'secret-id' is invalid. It must match the pattern '^projects/[a-z0-9-]{1,32}/(dev|stg|pro)/[a-z0-9-]{1,64}$'.\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "--env",
+      "prod"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--env <env>' argument is invalid. It must match the pattern '^(dev|stg|pro)$'.\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "--env=pro"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"decrypt\",\"args\":[\"projects/acme/dev/db-password\"],\"opts\":{\"env\":\"pro\",\"keyStdin\":true},\"globals\":{\"env\":\"pro\",\"keyStdin\":true}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "Ops1",
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--profile <name>' argument is invalid. It must match the pattern '^[a-z]+$'.\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "ops",
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"decrypt\",\"args\":[\"projects/acme/dev/db-password\"],\"opts\":{\"keyStdin\":true},\"globals\":{\"keyStdin\":true,\"profile\":\"ops\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-file",
+      "/",
+      "--key-stdin"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--key-file <path>' cannot be used with option '--key-stdin'\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--key-file <path>' or option '--key-stdin' is required\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-file",
+      "/"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"decrypt\",\"args\":[\"projects/acme/dev/db-password\"],\"opts\":{\"keyFile\":\"/\",\"keyStdin\":false},\"globals\":{\"keyFile\":\"/\",\"keyStdin\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-file",
+      "/nonexistent/cli-contracts-conformance"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--key-file <path>' argument is invalid. It must name a file that exists.\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "pick",
+      "medium"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'mode' is invalid. Allowed choices are fast, slow.\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "pick",
+      "fast"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"pick\",\"args\":[\"fast\",[]],\"opts\":{},\"globals\":{}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "pick",
+      "fast",
+      "a.txt"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'inputs' is invalid. It must match the pattern '\\.csv$'.\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "pick",
+      "fast",
+      "/nonexistent/cli-contracts-conformance.csv"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'inputs' is invalid. It must name a file that exists.\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "pick",
+      "fast",
+      "x.csv",
+      "--all"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'inputs' cannot be used with option '--all'\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "pick",
+      "fast",
+      "--cert",
+      "c.pem"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--cert <cert>' cannot be used without option '--key <key>'\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "pick",
+      "fast",
+      "--cert",
+      "c.pem",
+      "--key",
+      "k.pem",
+      "--all"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"pick\",\"args\":[\"fast\",[]],\"opts\":{\"all\":true,\"cert\":\"c.pem\",\"key\":\"k.pem\"},\"globals\":{\"all\":true,\"cert\":\"c.pem\",\"key\":\"k.pem\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "name",
+      "àéÿ"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"name\",\"args\":[\"àéÿ\"],\"opts\":{},\"globals\":{}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "name",
+      "abc"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'name' is invalid. It must match the pattern '^[à-ÿ]+$'.\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "name",
+      "😀"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'name' is invalid. It must match the pattern '^[à-ÿ]+$'.\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"decrypt\",\"args\":[\"projects/acme/dev/db-password\"],\"opts\":{\"keyStdin\":true},\"globals\":{\"keyStdin\":true}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key=SECRETVALUE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "--key-fil=SECRETVALUE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--key-fil'\\n(Did you mean --key-file?)\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-kSECRETVALUE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-k=SECRETVALUE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-----BEGIN PRIVATE KEY-----\nMIIEvSECRETVALUE\n-----END PRIVATE KEY-----"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "---SECRETVALUE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "--key\nSECRETVALUE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "s3cr3t/SECRETVALUE+=="
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"checks\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrpyt"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command 'decrpyt'\\n(Did you mean decrypt?)\",\"command\":\"checks\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "AKIAIOSFODNN7EXAMPLE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"checks\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "--AKIAIOSFODNN7EXAMPLE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-AKIAIOSFODNN7EXAMPLE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "pick",
+      "SECRETVALUE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'mode' is invalid. Allowed choices are fast, slow.\",\"command\":\"pick\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "NOT-A-VALID-ID",
+      "--key-stdin"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'secret-id' is invalid. It must match the pattern '^projects/[a-z0-9-]{1,32}/(dev|stg|pro)/[a-z0-9-]{1,64}$'.\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password/x",
+      "--key-stdin"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'secret-id' is invalid. It must match the pattern '^projects/[a-z0-9-]{1,32}/(dev|stg|pro)/[a-z0-9-]{1,64}$'.\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "--env",
+      "prod"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--env <env>' argument is invalid. It must match the pattern '^(dev|stg|pro)$'.\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "--env=pro"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"decrypt\",\"args\":[\"projects/acme/dev/db-password\"],\"opts\":{\"env\":\"pro\",\"keyStdin\":true},\"globals\":{\"env\":\"pro\",\"keyStdin\":true}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "Ops1",
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--profile <name>' argument is invalid. It must match the pattern '^[a-z]+$'.\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "ops",
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"decrypt\",\"args\":[\"projects/acme/dev/db-password\"],\"opts\":{\"keyStdin\":true},\"globals\":{\"keyStdin\":true,\"profile\":\"ops\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-file",
+      "/",
+      "--key-stdin"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.conflictingOption\",\"exitCode\":1,\"message\":\"error: option '--key-file <path>' cannot be used with option '--key-stdin'\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: option '--key-file <path>' or option '--key-stdin' is required\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-file",
+      "/"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"decrypt\",\"args\":[\"projects/acme/dev/db-password\"],\"opts\":{\"keyFile\":\"/\",\"keyStdin\":false},\"globals\":{\"keyFile\":\"/\",\"keyStdin\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-file",
+      "/nonexistent/cli-contracts-conformance"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--key-file <path>' argument is invalid. It must name a file that exists.\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "pick",
+      "medium"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'mode' is invalid. Allowed choices are fast, slow.\",\"command\":\"pick\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "pick",
+      "fast"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"pick\",\"args\":[\"fast\",[]],\"opts\":{},\"globals\":{}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "pick",
+      "fast",
+      "a.txt"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'inputs' is invalid. It must match the pattern '\\\\.csv$'.\",\"command\":\"pick\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "pick",
+      "fast",
+      "/nonexistent/cli-contracts-conformance.csv"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'inputs' is invalid. It must name a file that exists.\",\"command\":\"pick\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "pick",
+      "fast",
+      "x.csv",
+      "--all"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.conflictingOption\",\"exitCode\":1,\"message\":\"error: argument 'inputs' cannot be used with option '--all'\",\"command\":\"pick\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "pick",
+      "fast",
+      "--cert",
+      "c.pem"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: option '--cert <cert>' cannot be used without option '--key <key>'\",\"command\":\"pick\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "pick",
+      "fast",
+      "--cert",
+      "c.pem",
+      "--key",
+      "k.pem",
+      "--all"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"pick\",\"args\":[\"fast\",[]],\"opts\":{\"all\":true,\"cert\":\"c.pem\",\"key\":\"k.pem\"},\"globals\":{\"all\":true,\"cert\":\"c.pem\",\"key\":\"k.pem\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "name",
+      "àéÿ"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"name\",\"args\":[\"àéÿ\"],\"opts\":{},\"globals\":{}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "name",
+      "abc"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'name' is invalid. It must match the pattern '^[à-ÿ]+$'.\",\"command\":\"name\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "name",
+      "😀"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'name' is invalid. It must match the pattern '^[à-ÿ]+$'.\",\"command\":\"name\"}\n"
   }
 ]

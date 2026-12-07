@@ -1,4 +1,4 @@
-import type { Group, NormalizedCommand, NormalizedContext, NormalizedOption } from "../generated/contract-types.js";
+import type { Argument, Group, JsonSchema, NormalizedCommand, NormalizedContext, NormalizedOption } from "../generated/contract-types.js";
 import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { policyDef } from "../policy-definition.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
@@ -18,32 +18,50 @@ import {
 /** The width every generated program wraps its help at. */
 export const HELP_WIDTH = 80;
 
+/** What the program checks of each value of an option or an argument before its command runs. */
+export interface ValueRules {
+  /** The values the contract allows (its schema's enum). */
+  choices?: string[];
+  /** Its schema's pattern. */
+  pattern?: string;
+  /** A value the invocation gives names a file that must exist (its file contract's `exists`). */
+  mustExist?: boolean;
+}
+
 /** An option as commander registers it. */
 export type OptionRegistration =
-  | {
+  | ({
       /** `.option(flags, description, default)`; the `--no-<name>` of a default-true boolean has no description. */
       kind: "option";
       flags: string;
       description?: string;
       defaultValue?: string | boolean | string[];
-      /** The values the contract allows the option. */
-      choices?: string[];
-    }
-  | {
+    } & ValueRules)
+  | ({
       /** An option declared under a `no-` name, which keeps that name as its key. */
       kind: "declared";
       flags: string;
       description: string;
       key: string;
       defaultValue?: string | boolean | string[];
-      choices?: string[];
-    };
+    } & ValueRules);
 
-export interface ArgumentRegistration {
+export interface ArgumentRegistration extends ValueRules {
   name: string;
   required: boolean;
   variadic: boolean;
   description: string;
+}
+
+/** A name a constraint of a command lists, resolved: an option (the key of its value and its flags) or an argument (its position). */
+export type ConstraintMemberRegistration =
+  | { kind: "option"; key: string; flags: string }
+  | { kind: "argument"; index: number; name: string };
+
+/** A constraint of a command (`constraints` of the contract), its names resolved. */
+export interface ConstraintRegistration {
+  kind: "mutuallyExclusive" | "requiredOneOf" | "requiredTogether";
+  members: ConstraintMemberRegistration[];
 }
 
 /** A parent command that exists because commands are nested under it. */
@@ -81,6 +99,8 @@ export interface CommandStep {
   description: string;
   arguments: ArgumentRegistration[];
   options: OptionRegistration[];
+  /** The command's constraints, in the order they are checked. */
+  constraints: ConstraintRegistration[];
   action: CommandAction;
 }
 
@@ -145,13 +165,29 @@ export function optionRegistrations(opt: NormalizedOption): OptionRegistration[]
         : optionTakesManyValues(opt)
           ? (Array.isArray(def) ? def : [def]).map(String)
           : String(def);
-  // The values the contract allows a value option (its schema's enum).
-  const allowed = opt.schema?.type !== "boolean" ? opt.schema?.enum : undefined;
-  const choices = Array.isArray(allowed) ? { choices: allowed.map(String) } : {};
+  // What the program checks of the values of a value option.
+  const rules = opt.schema?.type !== "boolean" ? valueRules(opt, optionTakesManyValues(opt)) : {};
   const registration: OptionRegistration = noPrefixed
-    ? { kind: "declared", flags, description, key, defaultValue, ...choices }
-    : { kind: "option", flags, description, defaultValue, ...choices };
+    ? { kind: "declared", flags, description, key, defaultValue, ...rules }
+    : { kind: "option", flags, description, defaultValue, ...rules };
   return negated === undefined ? [registration] : [registration, { kind: "option", flags: negated }];
+}
+
+/**
+ * What the program checks of each value of an option or an argument: its
+ * schema's enum and pattern (those of the schema's items first, for one that
+ * takes many values) and its file contract's `exists`.
+ */
+function valueRules(decl: Pick<Argument, "schema" | "file">, many: boolean): ValueRules {
+  const declaredItems = decl.schema?.items;
+  const items = many && typeof declaredItems === "object" && declaredItems !== null ? (declaredItems as JsonSchema) : undefined;
+  const allowed = items?.enum ?? decl.schema?.enum;
+  const pattern = items?.pattern ?? decl.schema?.pattern;
+  return {
+    ...(Array.isArray(allowed) ? { choices: allowed.map(String) } : {}),
+    ...(typeof pattern === "string" ? { pattern } : {}),
+    ...(decl.file?.exists === true ? { mustExist: true } : {}),
+  };
 }
 
 function argumentRegistrations(cmd: NormalizedCommand): ArgumentRegistration[] {
@@ -160,7 +196,34 @@ function argumentRegistrations(cmd: NormalizedCommand): ArgumentRegistration[] {
     required: arg.required === true,
     variadic: arg.variadic === true,
     description: arg.description ?? "",
+    ...valueRules(arg, arg.variadic === true),
   }));
+}
+
+/**
+ * A command's constraints with their names resolved, as the program checks
+ * them: the mutuallyExclusive groups, then requiredOneOf, then the
+ * requiredTogether groups. A name is an option of the command or a global
+ * option of its command set (by name or alias), else an argument of the
+ * command (cli.document's constraint-unknown-reference rejects any other).
+ */
+function constraintRegistrations(cmd: NormalizedCommand, globalOptions: NormalizedOption[]): ConstraintRegistration[] {
+  const resolve = (name: string): ConstraintMemberRegistration => {
+    const opt = [...cmd.options, ...globalOptions].find((o) => o.name === name || (o.aliases ?? []).includes(name));
+    if (opt) {
+      const { key, flags } = optionFlags(opt);
+      return { kind: "option", key, flags };
+    }
+    const index = cmd.arguments.findIndex((a) => a.name === name);
+    if (index < 0) throw new Error(`Command ${cmd.id}: its constraints name "${name}", which is neither an option nor an argument of the command`);
+    return { kind: "argument", index, name };
+  };
+  const c = cmd.constraints ?? {};
+  return [
+    ...(c.mutuallyExclusive ?? []).map((group): ConstraintRegistration => ({ kind: "mutuallyExclusive", members: group.map(resolve) })),
+    ...(c.requiredOneOf !== undefined ? [{ kind: "requiredOneOf" as const, members: c.requiredOneOf.map(resolve) }] : []),
+    ...(c.requiredTogether ?? []).map((group): ConstraintRegistration => ({ kind: "requiredTogether", members: group.map(resolve) })),
+  ];
 }
 
 /**
@@ -231,6 +294,7 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
         description: cmd.summary,
         arguments: argumentRegistrations(cmd),
         options: commandOptions(ctx, cmd).flatMap(optionRegistrations),
+        constraints: constraintRegistrations(cmd, cs.global_options),
         action: { command: cmd, llm: commandIsLlmPowered(cmd), introspect: hasEffects },
       });
     }

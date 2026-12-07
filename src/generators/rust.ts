@@ -2,7 +2,7 @@ import type { NormalizedContext } from "../generated/contract-types.js";
 import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";
 import { buildTypeModel, type Decl, type Field, type TypeExpr, type TypeModel } from "./type-model.js";
-import type { Entry, ExtractSpec, NodeSpec } from "../bc/cli-program.js";
+import type { Entry, ExtractSpec, NodeSpec, PatternSpec } from "../bc/cli-program.js";
 import type { PolicyDefinition } from "../policy-leaf.js";
 
 // The Rust program of a contract: the command tree, handler trait and
@@ -190,6 +190,28 @@ function rsEntry(e: Entry): string {
   ]);
 }
 
+const rsInts = (items: bigint[]): string => `vec![${items.join(", ")}]`;
+
+function rsPatternSpec(p: PatternSpec): string {
+  const states = p.states.map((s) =>
+    rsStruct("PatternState", [
+      ["negate", String(s.negate)],
+      ["next", rsInts(s.next)],
+      ["nextAtEnd", rsInts(s.nextAtEnd)],
+      ["ranges", rsVec(s.ranges.map((r) => rsStruct("CharRange", [["hi", rsString(r.hi)], ["lo", rsString(r.lo)]])))],
+    ]),
+  );
+  return rsStruct("PatternSpec", [
+    ["accept", String(p.accept)],
+    ["first", rsInts(p.first)],
+    ["firstEmpty", rsInts(p.firstEmpty)],
+    ["later", rsInts(p.later)],
+    ["laterAtEnd", rsInts(p.laterAtEnd)],
+    ["source", rsString(p.source)],
+    ["states", rsVec(states)],
+  ]);
+}
+
 function rsOptionSpec(o: NodeSpec["options"][number]): string {
   return rsStruct("OptionSpec", [
     ["choices", rsStrings(o.choices)],
@@ -198,22 +220,46 @@ function rsOptionSpec(o: NodeSpec["options"][number]): string {
     ["key", rsString(o.key)],
     ["kind", rsString(o.kind)],
     ["long", rsString(o.long)],
+    ["mustExist", String(o.mustExist)],
+    ["patterns", rsVec(o.patterns.map(rsPatternSpec))],
     ["short", rsString(o.short)],
     ["variadic", String(o.variadic)],
     ["version", String(o.version)],
   ]);
 }
 
+function rsArgumentSpec(a: NodeSpec["arguments"][number]): string {
+  return rsStruct("ArgumentSpec", [
+    ["choices", rsStrings(a.choices)],
+    ["hasChoices", String(a.hasChoices)],
+    ["mustExist", String(a.mustExist)],
+    ["name", rsString(a.name)],
+    ["patterns", rsVec(a.patterns.map(rsPatternSpec))],
+    ["required", String(a.required)],
+    ["variadic", String(a.variadic)],
+  ]);
+}
+
+function rsConstraintSpec(c: NodeSpec["constraints"][number]): string {
+  const members = c.members.map((m) =>
+    rsStruct("ConstraintMember", [
+      ["argument", String(m.argument)],
+      ["flags", rsString(m.flags)],
+      ["key", rsString(m.key)],
+      ["name", rsString(m.name)],
+    ]),
+  );
+  return rsStruct("ConstraintSpec", [["kind", rsString(c.kind)], ["members", rsVec(members)]]);
+}
+
 function rsNodeSpec(n: NodeSpec): string {
   return rsStruct("NodeSpec", [
     ["action", rsString(n.action)],
-    [
-      "arguments",
-      rsVec(n.arguments.map((a) => rsStruct("ArgumentSpec", [["name", rsString(a.name)], ["required", String(a.required)], ["variadic", String(a.variadic)]]))),
-    ],
+    ["arguments", rsVec(n.arguments.map(rsArgumentSpec))],
     ["children", rsVec(n.children.map((c) => rsStruct("ChildSpec", [["name", rsString(c.name)], ["path", rsString(c.path)]])))],
     ["commandId", rsString(n.commandId)],
     ["commandSuggestions", rsStrings(n.commandSuggestions)],
+    ["constraints", rsVec(n.constraints.map(rsConstraintSpec))],
     ["defaultCommand", rsString(n.defaultCommand)],
     ["digitShortOption", String(n.digitShortOption)],
     ["help", rsString(n.help)],

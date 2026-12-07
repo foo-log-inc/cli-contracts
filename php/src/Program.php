@@ -14,7 +14,7 @@ namespace CliContracts\Runtime;
  * in. The TypeScript program generated from the same contract is commander
  * itself; test/conformance compares the two. This class gives the behaviors
  * their inputs and carries out what they return: it writes the text, runs the
- * handler and exits.
+ * handler and exits. It also finds whether the files the invocation names exist.
  */
 final class Program
 {
@@ -55,7 +55,7 @@ final class Program
     {
         $this->stdout = $stdout ?? STDOUT;
         $this->stderr = $stderr ?? STDERR;
-        $inv = self::behaviors()::parseInvocation($this->nodes, $this->levels, $this->version, array_values($argv));
+        $inv = self::withFiles(self::behaviors()::parseInvocation($this->nodes, $this->levels, $this->version, array_values($argv)));
         switch ($inv->kind) {
             case 'help':
             case 'version':
@@ -106,6 +106,18 @@ final class Program
     private function err(string $text): void
     {
         fwrite($this->stderr, $text);
+    }
+
+    /**
+     * The invocation once the files it names that must exist have been looked
+     * for (the CliProgram::checkFiles behavior): rejected when one does not exist.
+     */
+    private static function withFiles(\stdClass $inv): \stdClass
+    {
+        if ($inv->files === []) {
+            return $inv;
+        }
+        return self::behaviors()::checkFiles($inv, array_map(static fn (\stdClass $f): bool => file_exists($f->path), $inv->files));
     }
 
     /**

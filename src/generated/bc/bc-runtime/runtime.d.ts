@@ -37,7 +37,7 @@ export type { CanonicalFailureCode } from "./canonical.js";
 export { validateEnvelope, EnvelopeFailure } from "./envelope.js";
 export type { EnvelopeFailureCode } from "./envelope.js";
 export { assertPortable, assertPortableComponentGraph, assertPortableTypeNotation, PORTABLE_EXPR_OPERATORS, PORTABLE_SCALAR_TYPES, PortabilityError, } from "./guard.js";
-export { runBehavior, runBehaviorAsync, BehaviorFailure, fanoutDedupDrop, portableTypeNotation, conformResultToOutType } from "./behavior.js";
+export { runBehavior, runBehaviorAsync, BehaviorFailure, fanoutDedupDrop, portableTypeNotation, conformResultToOutType, materializeAbsentOpt } from "./behavior.js";
 export type { FanoutDedupDropSpec, PortSchema, PortableType, PortableScalarType, CatalogEntry, CatalogOutput, Catalog, Handler, HandlerCtx, Handlers, AsyncHandler, AsyncHandlers, BehaviorFailureCode, } from "./behavior.js";
 export type { ComponentGraphIR, ComponentGraphIRDoc } from "./ir-handle.js";
 export { assertCompiled, loadCompiledIR, ProvenanceError, fingerprintComponentGraph } from "./provenance.js";

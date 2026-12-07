@@ -94,6 +94,10 @@ export declare function get(e: Value, key: string): Value;
 export declare function getOpt(e: Value, key: string): Value;
 /** fold — init・over は評価済みの値（評価の順は init → over）。step は (累積値, 要素) から次の累積値を返す（生成コードは束縛を足した scope で式を評価する）。 */
 export declare function fold(init: Value, over: Value, step: (acc: Value, e: Value) => Value): Value;
+/** foldAppend — step が累積値の配列に後ろから足す fold（foldStepAppendKind が "append"）。step は {@link arrAppend} で累積値に足す。 */
+export declare function foldAppend(init: Value, over: Value, step: (acc: Value, e: Value) => void): Value;
+/** arrAppend — `arrConcat:[acc, ...parts]` を、fold が持つ累積値の配列 `acc` に後ろから足して作る。 */
+export declare function arrAppend(acc: Value, parts: Value[]): void;
 /**
  * mapWithConcurrency — 入力順を保存し、in-flight を `concurrency` で上限する bounded 並行 map。
  * execution-plan.md §4 の determinism 規律（output[i]=worker(items[i]) / 完了順非依存 /

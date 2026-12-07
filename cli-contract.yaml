@@ -2,7 +2,7 @@ cli_contracts: 0.1.0
 
 info:
   title: CLI Contracts CLI
-  version: 0.37.0
+  version: 0.37.1
   description: >-
     Contract definition for the cli-contracts command line tool itself.
     This is a self-referential contract: cli-contracts defines its own interface
@@ -857,8 +857,7 @@ command_sets:
             index: 0
             required: false
             description: >-
-              Contract file to analyze. Mutually exclusive with --file;
-              positional argument takes precedence if both are provided.
+              Contract file to analyze. Mutually exclusive with --file.
             schema:
               type: string
             file:
@@ -1025,8 +1024,7 @@ command_sets:
             index: 0
             required: false
             description: >-
-              Contract file to audit. Mutually exclusive with --file;
-              positional argument takes precedence if both are provided.
+              Contract file to audit. Mutually exclusive with --file.
             schema:
               type: string
             file:
@@ -1291,8 +1289,7 @@ command_sets:
             index: 0
             required: false
             description: >-
-              Contract file to analyze. Mutually exclusive with --file;
-              positional argument takes precedence if both are provided.
+              Contract file to analyze. Mutually exclusive with --file.
             schema:
               type: string
             file:
@@ -1646,8 +1643,7 @@ command_sets:
             index: 0
             required: false
             description: >-
-              Contract file to check. Mutually exclusive with --file;
-              positional argument takes precedence if both are provided.
+              Contract file to check. Mutually exclusive with --file.
             schema:
               type: string
             file:
