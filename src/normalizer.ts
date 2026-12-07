@@ -16,11 +16,9 @@ import { BUILTIN_OPTIONS } from "./program-options.js";
 // The types of the normalized context (the input of the generators and of the renderers) are generated from
 // schemas/cli-reference-view.schema.json (the Contract cli.reference-view).
 
-// Argument/Option schemas accept unknown keys so the validator can warn on
-// unknown-key typos (#83). To keep normalized output — and therefore all
-// generated artifacts — free of those passthrough'd keys, strip each object
-// down to its known schema fields here (identical to the pre-passthrough
-// behavior, where a plain z.object() dropped unknown keys at parse time).
+// The Schema of the document admits an unknown key on an argument or an option and reports it as a warning
+// (unknown-key). The normalized arguments and options keep only the keys that the Schema declares for them
+// (knownKeys of schemas/cli-contract.schema.json), so the generated artifacts do not hold the unknown keys.
 const KNOWN_ARGUMENT_KEYS = knownKeys("Argument");
 const KNOWN_OPTION_KEYS = knownKeys("Option");
 

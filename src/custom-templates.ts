@@ -15,7 +15,7 @@ interface ManifestEntrypoint {
 }
 
 /** The list of the context that an entry iterates: the element is the `as` variable of the template, and `select` picks the elements of the context. */
-export interface EachList {
+interface EachList {
   select: string;
   as: string;
 }
@@ -42,7 +42,7 @@ const EACH_LISTS: Readonly<Record<string, EachList>> = {
 const camelCase = (field: string): string => field.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 
 /** The list that `each` names, or `undefined` when it names none. */
-export function eachList(each: string): EachList | undefined {
+function eachList(each: string): EachList | undefined {
   const field = Object.keys(EACH_LISTS).find((name) => each === name || each === camelCase(name));
   return field === undefined ? undefined : EACH_LISTS[field];
 }
@@ -53,7 +53,7 @@ const PLACEHOLDER_EXPRESSION = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Z
  * The output path of an entry as the placeholders of the output path of ssot-contracts: `{{options.packageName}}` is
  * `{options.packageName}`. An output path may hold nothing but such values.
  */
-export function outputTemplate(output: string, where: string): string {
+function outputTemplate(output: string, where: string): string {
   const converted = output.replace(PLACEHOLDER_EXPRESSION, (_, name: string) => `{${name}}`);
   if (/\{\{|\}\}/.test(converted)) {
     throw new Error(`${where}: output '${output}' may contain only values ({{name}} or {{name.member}}), not other Handlebars expressions`);
