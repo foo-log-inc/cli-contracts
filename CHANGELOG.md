@@ -104,6 +104,7 @@
 - 利用者のテンプレートの生成の結果（`generate` の出力するファイルの一覧）の順が、整数を表す出力のパス（例 `10`・`2`）を含む場合に entry の順と異なっていた欠陥を修正した。一覧は entry の順になる。
 - `generate` が、`--file` または設定の `input.files` に 2 本以上の契約を指定しても先頭の 1 本しか生成せず、2 本目以降を知らせずに無視していた欠陥（foo-log-inc/cli-contracts#146）を修正した。全ての契約を検査してから、各 generator を全ての契約に対して実行する。2 本目以降の契約の検査の失敗も終了コード 3 で報告し、何も生成しない。2 本の契約が同じファイルに書く generator は、どのファイルも書かずに失敗する（終了コード 5、`error` は `<契約 A> and <契約 B> write the same file '<パス>'`）。
 - `test` が、case の `expect.stderr.contains` を確認せず、stderr にその文字列が無い case を成功にしていた欠陥（foo-log-inc/cli-contracts#147）を修正した。stdout の `contains` と同じく、含まない場合は違反（`stderr_format_mismatch`、`stderr does not contain expected string`）として case を失敗にする。
+- `test` が、契約の command の `path` を使わず、case の `command`（command の id）を `.` で区切った語をコマンドラインに渡していた欠陥（foo-log-inc/cli-contracts#148）を修正した。`path: []` の command に名前を付けて実行し、`path` で名前を変えた command を id の綴りで実行していた。生成する program と同じく、契約の `path`（組み込みの `extract` は `extract`）で実行する。契約が宣言しない command の case は、undeclared の option と同じく誤り（`Test case "<id>": command "<command>" is not declared for <command set>`）にする。これまでは id を区切った語で実行した。
 
 ## 0.36.3
 

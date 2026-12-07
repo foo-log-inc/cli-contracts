@@ -175,6 +175,18 @@ command_sets:
         exits:
           '1':
             description: Failed.
+      serve:
+        summary: The command the program runs without a command name.
+        path: []
+        exits:
+          '0':
+            description: OK.
+      db.migrate:
+        summary: A command whose path is not its id.
+        path: [migrate-db]
+        exits:
+          '0':
+            description: OK.
 `;
 
 // Writes "boom" to stderr and exits 1 for \`fail\`; otherwise writes its arguments as JSON to stdout.
@@ -242,5 +254,29 @@ expect:
 `);
 
     expect(result).toMatchObject({ status: "passed" });
+  }, 30000);
+
+  it("names the command on the command line by the contract's path, not by its id", async () => {
+    const served = await runCase("path-root", `command: serve
+expect:
+  exitCode: 0
+  stdout:
+    contains: '[]'
+`);
+    const migrated = await runCase("path-other", `command: db.migrate
+expect:
+  exitCode: 0
+  stdout:
+    contains: '["migrate-db"]'
+`);
+
+    expect([served.status, migrated.status]).toEqual(["passed", "passed"]);
+  }, 30000);
+
+  it("rejects a case whose command the contract does not declare", async () => {
+    await expect(runCase("undeclared-command", `command: nosuch
+expect:
+  exitCode: 0
+`)).rejects.toThrow('Test case "undeclared-command": command "nosuch" is not declared for proc');
   }, 30000);
 });

@@ -8,7 +8,7 @@ const Ajv = _Ajv.default ?? _Ajv;
 import { parseContractFile, resolveRefs } from "../contract-source.js";
 import { normalizeContract } from "../normalizer.js";
 import { optionFlags } from "../option-flags.js";
-import { acceptedOptions } from "../program-options.js";
+import { programCommand } from "../program-options.js";
 import type { CliContractsDocument, ExecutionProfile, NormalizedContext } from "../generated/contract-types.js";
 
 const execFileAsync = promisify(execFile);
@@ -184,8 +184,13 @@ async function executeTestCase(
   const executable = cmdParts[0];
   const baseArgs = cmdParts.slice(1);
 
-  const cmdPath = testCase.command.split(".").join(" ").split(" ");
-  const allArgs = [...baseArgs, ...cmdPath];
+  const command = contract && programCommand(contract.ctx, testCase.commandSet, testCase.command);
+  if (!command) {
+    throw new Error(
+      `Test case "${testCase.id}": command "${testCase.command}" is not declared for ${testCase.commandSet}`,
+    );
+  }
+  const allArgs = [...baseArgs, ...command.path];
 
   if (testCase.args) {
     for (const val of Object.values(testCase.args)) {
@@ -194,10 +199,8 @@ async function executeTestCase(
   }
 
   if (testCase.options) {
-    const accepted =
-      (contract && acceptedOptions(contract.ctx, testCase.commandSet, testCase.command)) ?? [];
     for (const [key, val] of Object.entries(testCase.options)) {
-      const definition = accepted.find((o) => o.name === key);
+      const definition = command.options.find((o) => o.name === key);
       if (!definition) {
         throw new Error(
           `Test case "${testCase.id}": option "${key}" is not declared for ${testCase.commandSet}.${testCase.command}`,

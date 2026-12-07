@@ -57,23 +57,30 @@ export function commandOptions(ctx: NormalizedContext, cmd: NormalizedCommand): 
   return addsShowPrompt ? [...cmd.options, showPrompt] : cmd.options;
 }
 
+/** A command of the program generated from the contract. */
+export interface ProgramCommand {
+  /** The words that name the command on the command line (the contract's `path` of the command). */
+  path: string[];
+  /** The options the command accepts: its command set's global options and the command's own. */
+  options: NormalizedOption[];
+}
+
 /**
- * The options the program generated from the contract, with the contract
- * embedded as `cli-contracts generate` does, accepts for a command: its
- * command set's global options and the command's own. Undefined when the
- * program has no such command.
+ * A command of the program generated from the contract, with the contract
+ * embedded as `cli-contracts generate` does: a contract command, or the
+ * built-in extract command. Undefined when the program has no such command.
  */
-export function acceptedOptions(
+export function programCommand(
   ctx: NormalizedContext,
   commandSetId: string,
   commandId: string,
-): NormalizedOption[] | undefined {
+): ProgramCommand | undefined {
   const cs = ctx.command_sets.find((c) => c.id === commandSetId);
   if (!cs) return undefined;
   const cmd = cs.commands.find((c) => c.id === commandId);
-  if (cmd) return [...programGlobalOptions(ctx, cs), ...commandOptions(ctx, cmd)];
+  if (cmd) return { path: cmd.path, options: [...programGlobalOptions(ctx, cs), ...commandOptions(ctx, cmd)] };
   if (commandId === BUILTIN_EXTRACT_COMMAND && hasBuiltinExtract(ctx)) {
-    return [...programGlobalOptions(ctx, cs), ...ctx.builtin_options.extract];
+    return { path: [BUILTIN_EXTRACT_COMMAND], options: [...programGlobalOptions(ctx, cs), ...ctx.builtin_options.extract] };
   }
   return undefined;
 }
