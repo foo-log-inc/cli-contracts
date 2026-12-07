@@ -513,11 +513,6 @@ export async function renderCustomTemplates(
 
 const OPTION_LISTS_RENDERER = "renderers/option-lists.renderer.yaml";
 
-/** A name of a JSON Pointer as a token of the pointer (RFC 6901: `~` as `~0`, `/` as `~1`). */
-function pointerToken(name: string): string {
-  return name.replace(/~/g, "~0").replace(/\//g, "~1");
-}
-
 /**
  * The spellings of the options of a document on the command line, by list of options: `of(commandSet)` for the global options of the
  * command set, `of(commandSet, command)` for the options of the command. Each holds one array of spellings per option, in the order of
@@ -541,14 +536,14 @@ export async function optionSpellings(doc: CliContractsDocument): Promise<Option
     (contract) => [{ renderer: OPTION_LISTS_RENDERER, input: { contract, forEach: "instance", operation: "optionLists" }, output: "option-lists.json" }],
     { behaviors: compiledBehaviors },
   );
-  const lists = JSON.parse((rendered as RenderedFile).content) as { base: string; options: { spellings: string[] }[] }[];
-  const byList = new Map(lists.map((list) => [list.base, list.options.map((o) => o.spellings)]));
-  return {
-    of: (commandSet, command) =>
-      byList.get(
-        command === undefined
-          ? `/command_sets/${pointerToken(commandSet)}/global_options`
-          : `/command_sets/${pointerToken(commandSet)}/commands/${pointerToken(command)}/options`,
-      ) ?? [],
-  };
+  const lists = JSON.parse((rendered as RenderedFile).content) as {
+    set: string;
+    global: boolean;
+    command: string;
+    options: { spellings: string[] }[];
+  }[];
+  // A list is named by its command set, and by its command unless it is the global options of the command set.
+  const listKey = (commandSet: string, command?: string): string => JSON.stringify(command === undefined ? [commandSet] : [commandSet, command]);
+  const byList = new Map(lists.map((list) => [listKey(list.set, list.global ? undefined : list.command), list.options.map((o) => o.spellings)]));
+  return { of: (commandSet, command) => byList.get(listKey(commandSet, command)) ?? [] };
 }

@@ -855,4 +855,55 @@ command_sets:
     expect(orphan).toHaveLength(1);
     expect(orphan[0].message).toContain("nonexistent");
   });
+
+  it("writes the names of command sets, groups and commands that hold / and ~ as tokens of the JSON Pointers (RFC 6901)", async () => {
+    const doc = await parseContractString(`
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 1.0.0
+command_sets:
+  "s/~t":
+    global_options:
+      - name: v
+      - name: v
+    groups:
+      "g/h~":
+        description: Nothing here.
+    commands:
+      "a/b~c":
+        summary: A.
+        arguments:
+          - name: f
+          - name: f
+        options:
+          - name: x
+          - name: x
+        exits:
+          '0':
+            description: OK.
+          '300':
+            description: Out of range.
+  plain:
+    commands:
+      p:
+        summary: P.
+        arguments:
+          - name: f
+          - name: f
+        exits:
+          '0':
+            description: OK.
+`);
+    const result = await validateContract(doc);
+    const places = [...result.errors, ...result.warnings].map((d) => `${d.rule} ${d.path}`).sort();
+    expect(places).toEqual([
+      "duplicate-argument-name /command_sets/plain/commands/p/arguments/1",
+      "duplicate-argument-name /command_sets/s~1~0t/commands/a~1b~0c/arguments/1",
+      "duplicate-option-name /command_sets/s~1~0t/commands/a~1b~0c/options/1",
+      "duplicate-option-name /command_sets/s~1~0t/global_options/1",
+      "invalid-exit-code /command_sets/s~1~0t/commands/a~1b~0c/exits/300",
+      "orphan-group /command_sets/s~1~0t/groups/g~1h~0",
+    ]);
+  });
 });

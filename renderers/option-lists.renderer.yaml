@@ -2,15 +2,18 @@ apiVersion: render-contracts/v1
 kind: Renderer
 id: option-lists
 description: >-
-  The output of the operation optionLists of the Contract cli.document (each list of options of a document at its JSON
-  Pointer, with the spellings of each option on the command line) as JSON, which src/contract-source.ts reads as the
-  spellings of the normalized options.
+  The output of the operation optionLists of the Contract cli.document (each list of options of a document with the names
+  of its command set and its command and its JSON Pointer, with the spellings of each option on the command line) as JSON,
+  which src/contract-source.ts reads as the spellings of the normalized options.
 input:
   type: array
   items:
     type: object
-    required: [base, options]
+    required: [set, global, command, base, options]
     properties:
+      set: { type: string }
+      global: { type: boolean }
+      command: { type: string }
       base: { type: string }
       options:
         type: array

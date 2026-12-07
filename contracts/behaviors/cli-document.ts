@@ -4,38 +4,62 @@
  * the source of the method from this file, so the file is not compiled on its own and declares no import.
  *
  * Each invariant reports one item for each place that breaks its rule, at the JSON Pointer of that place. A name in a JSON Pointer is
- * escaped as a token (RFC 6901: `~` as `~0`, `/` as `~1`). The commands of a command set are taken in the code point order of their
- * names (the order of `Object.keys` in behavior-contracts), except by duplicateCommandPath, whose report depends on the order: it takes
- * them in the order the document writes them, from the Instances of the Contract cli.command (the inverse Relation commands).
+ * written as its token (RFC 6901: `~` as `~0`, `/` as `~1`), which the operation commandSets gives. The commands of a command set are
+ * taken in the code point order of their names (the order of `Object.keys` in behavior-contracts), except by duplicateCommandPath, whose
+ * report depends on the order: it takes them in the order the document writes them, from the Instances of the Contract cli.command (the
+ * inverse Relation commands).
  *
  * behavior-contracts inlines an operation where it is called, and builds the result of a `map` or a `reduce` inside an expression by
  * copying the array at each element. So the invariants go over the commands with `filter` and `some`, which copy nothing for an element
  * that breaks no rule, and build items only for the commands that break the rule.
  */
 export class CliContractsDocument {
-  /** Each command set: its name, its JSON Pointer and the names of its commands. */
-  @behavior static commandSets(self: Self): { set: string; base: string; ids: string[] }[] {
-    const sets: { set: string; base: string; ids: string[] }[] = Object.keys(self.command_sets).map((s) => ({
+  /**
+   * Each command set: its name, its JSON Pointer and the names of its commands, and the token of each name of a command set, a group or a
+   * command of the document that differs from the name (`escaped`, the names that hold `~` or `/`). This operation is the one place of the
+   * rule of the tokens: the token of a name is the `token` of its entry of `escaped`, else the name itself. The table holds only the names
+   * that differ from their token, as a `map` over every command inside an expression copies the array at each element.
+   */
+  @behavior static commandSets(self: Self): { set: string; base: string; ids: string[]; escaped: { name: string; token: string }[] }[] {
+    const setNames: string[] = Object.keys(self.command_sets);
+    const names: string[] = [
+      ...setNames,
+      ...setNames
+        .map((s) => [...Object.keys(self.command_sets[s]?.groups ?? {}), ...Object.keys(self.command_sets[s]?.commands ?? {})])
+        .flat(),
+    ];
+    const escaped: { name: string; token: string }[] = names
+      .filter((n) => /[~\/]/.test(n))
+      .map((n) => ({ name: n, token: [...n].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") }));
+    const sets: { set: string; base: string; ids: string[]; escaped: { name: string; token: string }[] }[] = setNames.map((s) => ({
       set: s,
-      base: "/command_sets/" + (/[~\/]/.test(s) ? [...s].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : s),
+      base: "/command_sets/" + escaped.reduce((t: string, e) => (e.name === s ? e.token : t), s),
       ids: Object.keys(self.command_sets[s]?.commands ?? {}),
+      escaped: escaped,
     }));
     return sets;
   }
 
   /**
-   * Each list of options: the global options of each command set, then the options of each of its commands that has options. `base` is
-   * the JSON Pointer of the list. The spellings of an option are the long flags it is given with on the command line: `--<name>`, and
-   * `--no-<name>` for a boolean whose default is true. This operation is the one place of that rule: the invariants of the options read
-   * it, and the generators read its output (src/contract-source.ts optionSpellings) as the spellings of the normalized options.
+   * Each list of options: the global options of each command set, then the options of each of its commands that has options. `set` is
+   * the name of the command set, `global` whether the list is its global options, `command` the name of the command (empty for the global
+   * options) and `base` the JSON Pointer of the list. The spellings of an option are the long flags it is given with on the command line:
+   * `--<name>`, and `--no-<name>` for a boolean whose default is true. This operation is the one place of that rule: the invariants of the
+   * options read it, and the generators read its output (src/contract-source.ts optionSpellings) as the spellings of the normalized options.
    */
   @behavior static optionLists(self: Self): {
+    set: string;
+    global: boolean;
+    command: string;
     base: string;
     options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean }[];
   }[] {
     const sets = this.commandSets(self);
     // The lists of a command set: its global options (`global`), then each command that has options (`command`).
     const nested: {
+      set: string;
+      global: boolean;
+      command: string;
       base: string;
       options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean }[];
     }[][] = sets.map((cs) =>
@@ -45,11 +69,14 @@ export class CliContractsDocument {
           .filter((c) => ((self.command_sets[cs.set]?.commands ?? {})[c]?.options ?? []).length > 0)
           .map((c) => ({ global: false, command: c })),
       ].map((l) => ({
+        set: cs.set,
+        global: l.global,
+        command: l.command,
         base: l.global
           ? cs.base + "/global_options"
           : cs.base +
             "/commands/" +
-            (/[~\/]/.test(l.command) ? [...l.command].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : l.command) +
+            cs.escaped.reduce((t: string, e) => (e.name === l.command ? e.token : t), l.command) +
             "/options",
         options: (l.global
           ? self.command_sets[cs.set]?.global_options ?? []
@@ -68,6 +95,9 @@ export class CliContractsDocument {
       })),
     );
     const lists: {
+      set: string;
+      global: boolean;
+      command: string;
       base: string;
       options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean }[];
     }[] = nested.flat();
@@ -131,7 +161,7 @@ export class CliContractsDocument {
                       items: [
                         ...acc.items,
                         {
-                          path: cs.base + "/commands/" + (/[~\/]/.test(v.id) ? [...v.id].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : v.id),
+                          path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === v.id ? e.token : t), v.id),
                           reason:
                             "Duplicate command path \"" +
                             v.spelled +
@@ -180,7 +210,7 @@ export class CliContractsDocument {
               ),
           )
           .map((g) => ({
-            path: cs.base + "/groups/" + (/[~\/]/.test(g) ? [...g].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : g),
+            path: cs.base + "/groups/" + cs.escaped.reduce((t: string, e) => (e.name === g ? e.token : t), g),
             reason: "Group \"" + g + "\" has no commands nested under it; the group description will not be emitted",
           })),
       );
@@ -200,7 +230,7 @@ export class CliContractsDocument {
           ...Object.keys((self.command_sets[cs.set]?.commands ?? {})[c]?.exits ?? {})
             .filter((code) => code.length === 3 && code > "255")
             .map((code) => ({
-              path: cs.base + "/commands/" + (/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c) + "/exits/" + code,
+              path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c) + "/exits/" + code,
               reason: "Invalid exit code \"" + code + "\" (must be integer 0-255)",
             })),
         ],
@@ -245,7 +275,7 @@ export class CliContractsDocument {
                                 : [
                                     ...n.items,
                                     {
-                                      path: `${cs.base}/commands/${/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c}/constraints/mutuallyExclusive/${g.i as Int}/${n.j as Int}`,
+                                      path: `${cs.base}/commands/${cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c)}/constraints/mutuallyExclusive/${g.i as Int}/${n.j as Int}`,
                                       reason: `Constraint references unknown option/argument name "${name}"; it does not match any option, alias, or argument on this command`,
                                     },
                                   ],
@@ -264,7 +294,7 @@ export class CliContractsDocument {
                           : [
                               ...n.items,
                               {
-                                path: `${cs.base}/commands/${/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c}/constraints/requiredOneOf/${n.j as Int}`,
+                                path: `${cs.base}/commands/${cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c)}/constraints/requiredOneOf/${n.j as Int}`,
                                 reason: `Constraint references unknown option/argument name "${name}"; it does not match any option, alias, or argument on this command`,
                               },
                             ],
@@ -284,7 +314,7 @@ export class CliContractsDocument {
                                 : [
                                     ...n.items,
                                     {
-                                      path: `${cs.base}/commands/${/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c}/constraints/requiredTogether/${g.i as Int}/${n.j as Int}`,
+                                      path: `${cs.base}/commands/${cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c)}/constraints/requiredTogether/${g.i as Int}/${n.j as Int}`,
                                       reason: `Constraint references unknown option/argument name "${name}"; it does not match any option, alias, or argument on this command`,
                                     },
                                   ],
@@ -326,7 +356,7 @@ export class CliContractsDocument {
                   ? [
                       ...a.items,
                       {
-                        path: `${cs.base}/commands/${/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c}/arguments/${a.i as Int}`,
+                        path: `${cs.base}/commands/${cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c)}/arguments/${a.i as Int}`,
                         reason: `Duplicate argument name "${arg.name}"`,
                       },
                     ]
@@ -362,7 +392,7 @@ export class CliContractsDocument {
                         ? [
                             ...a.items,
                             {
-                              path: `${cs.base}/commands/${/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c}/arguments/${a.i as Int}`,
+                              path: `${cs.base}/commands/${cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c)}/arguments/${a.i as Int}`,
                               reason: `Variadic argument "${arg.name}" must be the last argument`,
                             },
                           ]
@@ -533,7 +563,7 @@ export class CliContractsDocument {
                         (d.risk === "critical" ? 3 : d.risk === "high" ? 2 : d.risk === "medium" ? 1 : 0),
                   )
                   .map((d) => ({
-                    path: cs.base + "/commands/" + (/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c) + "/x-agent/risk_level",
+                    path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c) + "/x-agent/risk_level",
                     reason: `x-agent.risk_level "${d.risk}" contradicts effects-derived risk_level "${d.level}"`,
                   })),
               [] as VerdictItem[],
@@ -559,7 +589,7 @@ export class CliContractsDocument {
             (self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.requires_confirmation !== true,
         )
         .map((c) => ({
-          path: cs.base + "/commands/" + (/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c) + "/x-agent",
+          path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c) + "/x-agent",
           reason: `risk_level is "${(self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.risk_level ?? ""}" but requires_confirmation is not true`,
         })),
     );
@@ -579,7 +609,7 @@ export class CliContractsDocument {
             (self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.idempotent === null,
         )
         .map((c) => ({
-          path: cs.base + "/commands/" + (/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c) + "/x-agent",
+          path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c) + "/x-agent",
           reason: "Command has side_effects but idempotent is not declared",
         })),
     );
@@ -627,7 +657,7 @@ export class CliContractsDocument {
                 ]
                   .filter((r) => r.has)
                   .map((r) => ({
-                    path: cs.base + "/commands/" + (/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c) + "/x-agent/" + r.field,
+                    path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c) + "/x-agent/" + r.field,
                     reason: `x-agent.${r.field} is deprecated when effects are declared; use ${r.use} instead`,
                   })),
               [] as VerdictItem[],
@@ -664,7 +694,7 @@ export class CliContractsDocument {
             ),
         )
         .map((c) => ({
-          path: cs.base + "/commands/" + (/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c) + "/memory_ref",
+          path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c) + "/memory_ref",
           reason:
             "memory_ref.output is true but no side-effect declaration found; declare effects or x-agent side_effects for external memory store writes",
         })),
@@ -691,7 +721,7 @@ export class CliContractsDocument {
                   Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.writes ?? ([] as WireValue[]))[0]) === "string"),
             )
             .map((c) => ({
-              path: cs.base + "/commands/" + (/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c) + "/effects",
+              path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c) + "/effects",
               reason: "Effects use slot references but artifact_slots is not declared on the document",
             })),
     );
