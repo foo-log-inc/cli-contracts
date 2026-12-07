@@ -1713,7 +1713,7 @@ cli-contracts test --case users.import.success
 | `--profile` | -p | No |  | Execution profile to use. |
 | `--case` |  | No |  | Run a specific test case by ID. |
 | `--cases-dir` |  | No |  | Directory containing test case YAML files. |
-| `--timeout` | -t | No | `30000` | Timeout per test case in milliseconds. |
+| `--timeout` | -t | No |  | Timeout per test case in milliseconds. Without it, contract_tests.timeout_ms of the config, else 30000. |
 | `--bail` |  | No | `false` | Stop on first failure. |
 
 #### Exit Codes

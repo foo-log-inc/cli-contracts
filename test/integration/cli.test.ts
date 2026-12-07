@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { mkdtemp, rm, readFile, writeFile, access } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, readFile, writeFile, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
@@ -481,4 +481,67 @@ command_sets:
       ).toHaveLength(commandCount);
     });
   });
+});
+
+describe("test: how long a case may run", () => {
+  let tmpDir: string;
+
+  beforeEach(async () => {
+    tmpDir = await mkdtemp(join(tmpdir(), "cli-contracts-timeout-"));
+    await writeFile(
+      join(tmpDir, "cli-contract.yaml"),
+      "cli_contracts: 0.1.0\ninfo:\n  title: H\n  version: 0.1.0\ncommand_sets:\n  hang:\n    commands:\n      wait:\n        summary: Never ends.\n        exits:\n          '0':\n            description: OK.\n",
+      "utf-8",
+    );
+    // A CLI that runs for a minute.
+    await writeFile(join(tmpDir, "hang.mjs"), "setTimeout(() => {}, 60000);\n", "utf-8");
+    await mkdir(join(tmpDir, "cases"));
+    await writeFile(join(tmpDir, "cases", "wait.yaml"), "id: wait\ncommandSet: hang\ncommand: wait\nexpect:\n  exitCode: 0\n", "utf-8");
+  });
+
+  afterEach(async () => {
+    await rm(tmpDir, { recursive: true, force: true });
+  });
+
+  /** Writes a config whose contract_tests.timeout_ms is `timeoutMs`, and runs `test` with it and `args`. */
+  async function runTest(timeoutMs: number, args: string[] = []) {
+    const config = join(tmpDir, "cli-contracts.config.yaml");
+    await writeFile(
+      config,
+      [
+        "version: 0.1.0",
+        "input:",
+        "  files:",
+        `    - ${join(tmpDir, "cli-contract.yaml")}`,
+        "execution_profiles:",
+        "  local:",
+        "    command_sets:",
+        "      hang:",
+        `        command: ${process.execPath} ${join(tmpDir, "hang.mjs")}`,
+        "contract_tests:",
+        "  profile: local",
+        `  cases_dir: ${join(tmpDir, "cases")}`,
+        `  timeout_ms: ${timeoutMs}`,
+        "",
+      ].join("\n"),
+      "utf-8",
+    );
+    const result = await runCli(["test", "-c", config, ...args]);
+    return { exitCode: result.exitCode, cases: JSON.parse(result.stdout).cases as { id: string; status: string; durationMs: number }[] };
+  }
+
+  it("ends a case at contract_tests.timeout_ms of the config", async () => {
+    const { exitCode, cases } = await runTest(1000);
+
+    expect([exitCode, cases.map((c) => [c.id, c.status])]).toEqual([6, [["wait", "failed"]]]);
+    expect(cases[0]!.durationMs).toBeGreaterThanOrEqual(1000);
+    expect(cases[0]!.durationMs).toBeLessThan(10000);
+  }, 30000);
+
+  it("ends a case at --timeout, given in place of the config's", async () => {
+    const { exitCode, cases } = await runTest(60000, ["--timeout", "1000"]);
+
+    expect([exitCode, cases.map((c) => [c.id, c.status])]).toEqual([6, [["wait", "failed"]]]);
+    expect(cases[0]!.durationMs).toBeLessThan(10000);
+  }, 30000);
 });

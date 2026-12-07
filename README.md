@@ -570,7 +570,7 @@ contract_tests:
 | `--profile <name>` | `-p` | | Execution profile to use |
 | `--case <ids...>` | | | Run specific test case(s) by ID |
 | `--cases-dir <dir>` | | | Test case directory |
-| `--timeout <ms>` | `-t` | `30000` | Timeout per test case |
+| `--timeout <ms>` | `-t` | `contract_tests.timeout_ms` of the config, else `30000` | Timeout per test case |
 | `--bail` | | `false` | Stop on first failure |
 
 ### diff

@@ -805,13 +805,6 @@ const COMMAND_TREE: NodeSpec[] = [
     ],
     "initial": [
       {
-        "key": "timeout",
-        "kind": "string",
-        "bool": false,
-        "text": "30000",
-        "strings": []
-      },
-      {
         "key": "bail",
         "kind": "bool",
         "bool": false,
@@ -829,7 +822,7 @@ const COMMAND_TREE: NodeSpec[] = [
     "commandId": "test",
     "llm": false,
     "introspect": true,
-    "help": "Usage: cli-contracts test [options]\n\nRun contract tests.\n\nOptions:\n  -p, --profile <name>  Execution profile to use.\n  --case <id...>        Run a specific test case by ID.\n  --cases-dir <dir>     Directory containing test case YAML files.\n  -t, --timeout <ms>    Timeout per test case in milliseconds. (default:\n                        \"30000\")\n  --bail                Stop on first failure. (default: false)\n  -h, --help            display help for command\n",
+    "help": "Usage: cli-contracts test [options]\n\nRun contract tests.\n\nOptions:\n  -p, --profile <name>  Execution profile to use.\n  --case <id...>        Run a specific test case by ID.\n  --cases-dir <dir>     Directory containing test case YAML files.\n  -t, --timeout <ms>    Timeout per test case in milliseconds. Without it,\n                        contract_tests.timeout_ms of the config, else 30000.\n  --bail                Stop on first failure. (default: false)\n  -h, --help            display help for command\n",
     "optionSuggestions": [
       "--bail",
       "--case",

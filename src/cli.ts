@@ -250,7 +250,7 @@ const handlers: CommandHandlers = {
         profile: options.profile ?? config?.contract_tests?.profile,
         caseIds: options.case,
         casesDir: options.casesDir ?? config?.contract_tests?.cases_dir,
-        timeoutMs: options.timeout ? Number(options.timeout) : 30000,
+        timeoutMs: options.timeout !== undefined ? Number(options.timeout) : config?.contract_tests?.timeout_ms,
         bail: options.bail,
         env: config?.contract_tests?.env,
         executionProfiles: config?.execution_profiles,

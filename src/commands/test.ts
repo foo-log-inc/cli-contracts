@@ -62,6 +62,7 @@ export interface TestOptions {
   profile?: string;
   caseIds?: string[];
   casesDir?: string;
+  /** How long a case may run, in milliseconds; 30000 when not given. */
   timeoutMs?: number;
   bail?: boolean;
   env?: Record<string, string>;

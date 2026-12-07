@@ -661,11 +661,12 @@ command_sets:
 
           - name: timeout
             aliases: [t]
-            description: Timeout per test case in milliseconds.
+            description: >-
+              Timeout per test case in milliseconds. Without it, contract_tests.timeout_ms
+              of the config, else 30000.
             value_name: ms
             schema:
               type: integer
-              default: 30000
 
           - name: bail
             description: Stop on first failure.
