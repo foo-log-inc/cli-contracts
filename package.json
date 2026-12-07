@@ -91,6 +91,7 @@
   "dependencies": {
     "commander": "^14.0.3",
     "handlebars": "^4.7.10",
+    "ssot-contracts": "0.21.1",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
