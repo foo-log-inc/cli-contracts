@@ -367,20 +367,43 @@ command_sets:
       };
     }
 
-    async function expectContractInvalid(contract: string): Promise<void> {
-      const commands = await contractCommands(contract);
-      const results = await Promise.all(Object.values(commands).map((args) => runCli(args)));
-      Object.keys(commands).forEach((command, i) => {
+    /** The commands that read a contract (those named in `only`, when given) end with `exitCode` and an Error JSON of `code` on stderr. */
+    async function expectError(contract: string, exitCode: number, code: string, only?: string[]): Promise<Array<{ command: string; message: string }>> {
+      const commands = Object.entries(await contractCommands(contract)).filter(([command]) => only === undefined || only.includes(command));
+      const results = await Promise.all(commands.map(([, args]) => runCli(args)));
+      return commands.map(([command], i) => {
         const result = results[i]!;
-        expect([command, result.exitCode, result.stdout]).toEqual([command, 3, ""]);
+        expect([command, result.exitCode, result.stdout]).toEqual([command, exitCode, ""]);
         const error = JSON.parse(result.stderr);
-        expect([command, error.code]).toEqual([command, "CONTRACT_INVALID"]);
+        expect([command, error.code]).toEqual([command, code]);
         expect(typeof error.message).toBe("string");
+        return { command, message: error.message as string };
       });
     }
 
-    it("a contract file that does not exist ends the nine commands that read one with exit 3 and an Error JSON on stderr", async () => {
-      await expectContractInvalid(join(tmpDir, "missing.yaml"));
+    async function expectContractInvalid(contract: string): Promise<void> {
+      await expectError(contract, 3, "CONTRACT_INVALID");
+    }
+
+    it("a contract file that does not exist, given on the command line, ends the seven commands that take one there with exit 2 and an Error JSON on stderr", async () => {
+      // The contract declares the file `exists: true`: the program rejects the argument before the command runs.
+      const errors = await expectError(join(tmpDir, "missing.yaml"), 2, "INVALID_ARGS", [
+        "audit",
+        "check-reference",
+        "propose-tests",
+        "propose-agent-policy",
+        "explain-diff",
+        "docs",
+        "extract",
+      ]);
+
+      expect(errors.map((e) => [e.command, e.message.endsWith(" is invalid. It must name a file that exists.")])).toEqual(
+        errors.map((e) => [e.command, true]),
+      );
+    }, 60000);
+
+    it("a contract file that does not exist, named in the config, ends generate and test with exit 3 and an Error JSON on stderr", async () => {
+      await expectError(join(tmpDir, "missing.yaml"), 3, "CONTRACT_INVALID", ["generate", "test"]);
     }, 60000);
 
     it("a contract file that is not YAML ends the nine commands that read one with exit 3 and an Error JSON on stderr", async () => {

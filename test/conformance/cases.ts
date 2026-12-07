@@ -176,6 +176,36 @@ export const CASES: ContractCases[] = [
       ["format", "--help"],
     ],
   },
+  {
+    // What the program checks of the contract before a handler runs: the value of an unknown option is not written, the
+    // pattern and enum of arguments and the pattern of options, the constraints, and the files that must exist.
+    contract: "checks.yaml",
+    argv: [
+      ["decrypt", "projects/acme/dev/db-password", "--key-stdin"],
+      ["decrypt", "projects/acme/dev/db-password", "--key=SECRETVALUE"],
+      ["decrypt", "projects/acme/dev/db-password", "--key-stdin", "--key-fil=SECRETVALUE"],
+      ["decrypt", "NOT-A-VALID-ID", "--key-stdin"],
+      ["decrypt", "projects/acme/dev/db-password/x", "--key-stdin"],
+      ["decrypt", "projects/acme/dev/db-password", "--key-stdin", "--env", "prod"],
+      ["decrypt", "projects/acme/dev/db-password", "--key-stdin", "--env=pro"],
+      ["--profile", "Ops1", "decrypt", "projects/acme/dev/db-password", "--key-stdin"],
+      ["--profile", "ops", "decrypt", "projects/acme/dev/db-password", "--key-stdin"],
+      ["decrypt", "projects/acme/dev/db-password", "--key-file", "/", "--key-stdin"],
+      ["decrypt", "projects/acme/dev/db-password"],
+      ["decrypt", "projects/acme/dev/db-password", "--key-file", "/"],
+      ["decrypt", "projects/acme/dev/db-password", "--key-file", "/nonexistent/cli-contracts-conformance"],
+      ["pick", "medium"],
+      ["pick", "fast"],
+      ["pick", "fast", "a.txt"],
+      ["pick", "fast", "/nonexistent/cli-contracts-conformance.csv"],
+      ["pick", "fast", "x.csv", "--all"],
+      ["pick", "fast", "--cert", "c.pem"],
+      ["pick", "fast", "--cert", "c.pem", "--key", "k.pem", "--all"],
+      ["name", "àéÿ"],
+      ["name", "abc"],
+      ["name", "😀"],
+    ],
+  },
 ];
 
 /** A command wrapper's call: the command, its arguments and options (as JSON), run with argv.sh. */

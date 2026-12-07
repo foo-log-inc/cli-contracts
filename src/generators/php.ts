@@ -58,7 +58,7 @@ export function phpString(s: string): string {
 function phpPlain(v: unknown): string {
   if (v === null || v === undefined) return "null";
   if (typeof v === "boolean") return String(v);
-  if (typeof v === "number") return String(v);
+  if (typeof v === "number" || typeof v === "bigint") return String(v);
   if (typeof v === "string") return phpString(v);
   if (Array.isArray(v)) return `[${v.map(phpPlain).join(", ")}]`;
   const entries = Object.entries(v as Record<string, unknown>).filter(([, value]) => value !== undefined);

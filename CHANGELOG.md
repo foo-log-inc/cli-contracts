@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### 修正
+
+生成する program（TypeScript・Go・Rust・Python・PHP）は、次の検査を handler を呼ぶ前に行う。判定と文言は `src/behaviors/cli-program.ts` の宣言から全ての言語に生成した処理で行い、全ての言語で同じである。違反は、既存の usage error と同じく、`onUsageError` が無い場合は文言を stderr に書いて終了コード 1 で終わり、有る場合は `onUsageError` に渡す。
+
+- `--name=値` の形の不明なオプションのエラーの文言は、`=` の前の名前だけを書き、値を書かない。候補の提示も名前から求める（foo-log-inc/cli-contracts#171（生成された program の「不明なオプション」のエラーが、`--name=値` の値を stderr にそのまま出力する））。
+- 引数の schema の `enum`・`pattern` と、オプションの schema の `pattern` を検査する。違反の code は `commander.invalidArgument`。複数の値を取るオプションと可変長の引数は、schema の `items` の `enum`・`pattern`（無ければ schema の物）を値ごとに検査する。`pattern` は ECMA-262 の `u` フラグの `RegExp.prototype.test` と同じ判定を、生成の時に組み立てた automaton で行う。文言は値を書かない（foo-log-inc/cli-contracts#172（生成された program が、引数（arguments）の schema の pattern・enum と、オプションの schema の pattern を検査しない））。
+- コマンドの `constraints` を強制する。`mutuallyExclusive` の 2 つ以上の指定は code `commander.conflictingOption`、`requiredOneOf` の指定の無いこと・`requiredTogether` の一部だけの指定は code `commander.missingMandatoryOptionValue`。オプションは指定した場合（既定値を含まない）、引数は値を与えた場合に指定とみなす（foo-log-inc/cli-contracts#173（生成された program で、契約の constraints（排他・いずれかが必須）を実行時に強制する））。
+- `file.exists: true` の引数・オプションに与えた値のパスに何も存在しない場合（作業ディレクトリからの相対。ディレクトリは存在とみなす）は、code `commander.invalidArgument` で拒否する。指定していない既定値は検査しない。文言はパスを書かない（foo-log-inc/cli-contracts#174（生成された program で、引数・オプションの file の宣言（exists 等）を実行時に検査する））。
+
+### 移行が必要な変更
+
+- 後方参照・先読み・後読み・`\b`・`\B`・`\p{…}` を使う `pattern` を引数・オプションの schema に持つ契約は、program の生成が失敗する。
+  - 移行: 該当の `pattern` をこれらを使わない形に書き換える。
+- Go・Rust・Python・PHP の生成物と runtime は、同じ版の組み合わせでだけ動く（生成するコマンドの木に、`pattern`・`constraints`・`file.exists` の項目が加わり、runtime の behavior がそれを読む）。
+  - 移行: この版の cli-contracts で生成し直し、runtime もこの版にする。
+- cli-contracts 自身の CLI の `audit`・`check-reference`・`propose-tests`・`propose-agent-policy`・`explain-diff`・`docs`・`extract` は、コマンドラインで与えた契約のファイルが存在しない場合、終了コード 3（`CONTRACT_INVALID`）ではなく、自身の契約が宣言する終了コード 2（`INVALID_ARGS`）で終わる。`audit`・`check-reference`・`propose-tests`・`propose-agent-policy` に位置引数の契約と `--file` の両方を与えた場合は、位置引数を優先せず、終了コード 2（`INVALID_ARGS`）で終わる（自身の契約の `mutuallyExclusive` の宣言のとおり）。
+  - 移行: 終了コード 3 で存在しないファイルを判定していた場合は、終了コード 2 で判定する。契約のファイルは位置引数と `--file` のどちらか一方で与える。
+
 ## 0.37.0
 
 文書の構造の検査（zod）、意味の検査（src/validator.ts）、`$ref` と `extends` の処理、markdown と利用者のテンプレートの描画を、ssot-contracts の Contract（`contracts/`・`schemas/`・`renderers/`）とその実行に置き換えた。生成する program の引数の解析・方針の導出・`extract`・入力の検査・終了コードの選択を、behavior-contracts の宣言（`src/behaviors/cli-program.ts`）から 5 言語に生成した処理に置き換え、TypeScript の生成 program から commander への依存を除いた。公開の API に移行の必要な変更がある。

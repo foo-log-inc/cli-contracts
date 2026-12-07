@@ -48,7 +48,7 @@ export function pythonString(s: string): string {
 function pythonPlain(v: unknown): string {
   if (v === null || v === undefined) return "None";
   if (typeof v === "boolean") return v ? "True" : "False";
-  if (typeof v === "number") return String(v);
+  if (typeof v === "number" || typeof v === "bigint") return String(v);
   if (typeof v === "string") return pythonString(v);
   if (Array.isArray(v)) return `[${v.map(pythonPlain).join(", ")}]`;
   const entries = Object.entries(v as Record<string, unknown>).filter(([, value]) => value !== undefined);

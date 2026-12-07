@@ -2503,7 +2503,7 @@ cli-contracts propose-agent-policy --file cli-contract.yaml --adapter gemini --f
 
 | Name | Required | Description |
 |---|---|---|
-| `contract` | No | Contract file to analyze. Mutually exclusive with --file; positional argument takes precedence if both are provided. |
+| `contract` | No | Contract file to analyze. Mutually exclusive with --file. |
 
 #### Options
 
@@ -3192,7 +3192,7 @@ cli-contracts audit --file cli-contract.yaml --adapter claude --show-prompt
 
 | Name | Required | Description |
 |---|---|---|
-| `contract` | No | Contract file to audit. Mutually exclusive with --file; positional argument takes precedence if both are provided. |
+| `contract` | No | Contract file to audit. Mutually exclusive with --file. |
 
 #### Options
 
@@ -4316,7 +4316,7 @@ cli-contracts propose-tests --file cli-contract.yaml --show-prompt
 
 | Name | Required | Description |
 |---|---|---|
-| `contract` | No | Contract file to analyze. Mutually exclusive with --file; positional argument takes precedence if both are provided. |
+| `contract` | No | Contract file to analyze. Mutually exclusive with --file. |
 
 #### Options
 
@@ -5691,7 +5691,7 @@ cli-contracts check-reference --file path/to/cli-contract.yaml --show-prompt
 
 | Name | Required | Description |
 |---|---|---|
-| `contract` | No | Contract file to check. Mutually exclusive with --file; positional argument takes precedence if both are provided. |
+| `contract` | No | Contract file to check. Mutually exclusive with --file. |
 
 #### Options
 

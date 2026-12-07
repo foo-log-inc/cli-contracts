@@ -857,8 +857,7 @@ command_sets:
             index: 0
             required: false
             description: >-
-              Contract file to analyze. Mutually exclusive with --file;
-              positional argument takes precedence if both are provided.
+              Contract file to analyze. Mutually exclusive with --file.
             schema:
               type: string
             file:
@@ -1025,8 +1024,7 @@ command_sets:
             index: 0
             required: false
             description: >-
-              Contract file to audit. Mutually exclusive with --file;
-              positional argument takes precedence if both are provided.
+              Contract file to audit. Mutually exclusive with --file.
             schema:
               type: string
             file:
@@ -1291,8 +1289,7 @@ command_sets:
             index: 0
             required: false
             description: >-
-              Contract file to analyze. Mutually exclusive with --file;
-              positional argument takes precedence if both are provided.
+              Contract file to analyze. Mutually exclusive with --file.
             schema:
               type: string
             file:
@@ -1646,8 +1643,7 @@ command_sets:
             index: 0
             required: false
             description: >-
-              Contract file to check. Mutually exclusive with --file;
-              positional argument takes precedence if both are provided.
+              Contract file to check. Mutually exclusive with --file.
             schema:
               type: string
             file:

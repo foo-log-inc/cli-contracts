@@ -165,7 +165,10 @@ export function prepareGo(contracts: ConformanceContract[], workDir: string): st
 
 /** The command wrapper calls of CLIENT_CASES, writing their outcomes to client.json. */
 function clientSource(contracts: ConformanceContract[], workDir: string): string {
-  const imports = contracts.map((c) => `\t${c.name} "conformance/${c.name}/gen"`);
+  // Only the packages a call uses: Go rejects an import that is not used.
+  const imports = contracts
+    .filter((c) => CLIENT_CASES.some((k) => k.contract === c.file))
+    .map((c) => `\t${c.name} "conformance/${c.name}/gen"`);
   const calls: string[] = [];
   for (const k of CLIENT_CASES) {
     const c = contracts.find((x) => x.file === k.contract)!;

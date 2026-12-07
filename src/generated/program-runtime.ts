@@ -1,13 +1,15 @@
 // Standalone program runtime. Copied by cli-contracts generate.
-// This file imports the generated behaviors (./bc/cli-program.js) and nothing else.
+// This file imports the generated behaviors (./bc/cli-program.js) and Node.js's own modules, and nothing else.
 //
 // The runtime of a generated TypeScript program. How an invocation comes out is
 // the CliProgram.parseInvocation behavior (src/behaviors/cli-program.ts), which
 // follows the rules of commander 14 and is generated into ./bc/ for every
 // language; the program writes its command tree to it as an input value.
 // This file is the program's side of it: it gives the behavior the invocation
-// and carries out what it returns (writes the text, runs the handler, exits).
+// and carries out what it returns (writes the text, finds whether the files the
+// invocation names exist, runs the handler, exits).
 
+import { existsSync } from "node:fs";
 import { bind } from "./bc/cli-program.js";
 import type { Entry, ExtractSpec, Invocation, NodeSpec } from "./bc/cli-program.js";
 
@@ -125,10 +127,20 @@ async function carryOut(inv: Invocation, hooks: ProgramHooks): Promise<void> {
   }
 }
 
+/**
+ * The invocation once the files it names that must exist have been looked for
+ * (the CliProgram.checkFiles behavior): rejected when one does not exist.
+ */
+function withFiles(inv: Invocation): Invocation {
+  return inv.files.length === 0
+    ? inv
+    : behavior<Invocation>("checkFiles", { inv, present: inv.files.map((f) => existsSync(f.path)) });
+}
+
 /** Creates the program for a command tree (`nodes`, and the `levels` of steps to parse it in). `version` is what `--version` writes. */
 export function createProgramRuntime(nodes: NodeSpec[], levels: number[], version: string, hooks: ProgramHooks): Program {
   return {
     parse: (argv = process.argv) =>
-      carryOut(behavior<Invocation>("parseInvocation", { tree: nodes, levels, version, argv: argv.slice(2) }), hooks),
+      carryOut(withFiles(behavior<Invocation>("parseInvocation", { tree: nodes, levels, version, argv: argv.slice(2) })), hooks),
   };
 }

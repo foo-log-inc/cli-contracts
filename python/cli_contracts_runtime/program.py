@@ -6,17 +6,18 @@ the rules of commander 14 over the command tree the generated program passes
 in. The TypeScript program generated from the same contract is commander
 itself; test/conformance compares the two. This module gives the behaviors
 their inputs and carries out what they return: it writes the text, runs the
-handler and exits.
+handler and exits. It also finds whether the files the invocation names exist.
 """
 
 from __future__ import annotations
 
+import os
 import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import IO, Any, Callable, Dict, List, Optional
 
-from .cli_program import extract_document, parse_invocation
+from .cli_program import check_files, extract_document, parse_invocation
 from .cli_program import introspect as _introspect
 from .jsonvalue import stringify
 
@@ -65,6 +66,14 @@ Dispatch = Callable[[str, Invocation], Outcome]
 UsageErrorHandler = Callable[[UsageError, Command, IO[str]], int]
 
 
+def _with_files(inv: Dict[str, Any]) -> Dict[str, Any]:
+    """The invocation once the files it names that must exist have been looked
+    for (the check_files behavior): rejected when one does not exist."""
+    if not inv["files"]:
+        return inv
+    return check_files(inv, [os.path.exists(f["path"]) for f in inv["files"]])
+
+
 def _arguments(items: List[Dict[str, Any]]) -> List[Any]:
     """The arguments as a handler receives them."""
     return [list(a["values"]) if a["kind"] == "strings" else a["value"] if a["kind"] == "string" else None for a in items]
@@ -105,7 +114,7 @@ class Program:
         """Parses an invocation, runs what it names and returns the exit code."""
         out = stdout or sys.stdout
         err = stderr or sys.stderr
-        inv = parse_invocation(self.nodes, self.levels, self.version, list(argv))
+        inv = _with_files(parse_invocation(self.nodes, self.levels, self.version, list(argv)))
         kind = inv["kind"]
         if kind in ("help", "version"):
             out.write(inv["stdout"])
