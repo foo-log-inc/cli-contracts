@@ -127,6 +127,19 @@ describe("the slot references of the effects of a command (validateContract)", (
     expect(result.errors).toEqual([]);
     expect(result.warnings.map((w) => w.rule)).toEqual(["slot-reference-without-artifact-slots"]);
   });
+
+  it("warns at the effects for slot names in writes, and not for reads and writes written as objects or empty", async () => {
+    const warnings = async (effects: unknown) => (await validateContract(await document(effects))).warnings;
+    expect(await warnings({ reads: [], writes: ["out"] })).toEqual([
+      {
+        path: "/command_sets/t/commands/a/effects",
+        message: "Effects use slot references but artifact_slots is not declared on the document",
+        rule: "slot-reference-without-artifact-slots",
+        severity: "warning",
+      },
+    ]);
+    expect(await warnings({ reads: [{ target: "in" }], writes: [] })).toEqual([]);
+  });
 });
 
 describe("resolveRefs", () => {

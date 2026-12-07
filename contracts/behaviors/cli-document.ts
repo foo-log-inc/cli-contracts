@@ -642,4 +642,63 @@ export class CliContractsDocument {
       ? { valid: true, reason: "", items: [] as VerdictItem[] }
       : { valid: false, reason: "", items: items };
   }
+
+  @behavior static memoryRefOutputNoSideEffects(self: Self): VerdictWithItems {
+    const sets = this.commandSets(self);
+    // A command declares side effects with a non-empty side_effects or writes of its x-agent, or with effects that have reads, writes,
+    // a network effect (true, or an object), a risk level or a description. The reads and the writes of the effects are a list of slot
+    // names or a list of objects, whose elements are opaque values: only their number is read.
+    const nested: VerdictItem[][] = sets.map((cs) =>
+      cs.ids
+        .filter(
+          (c) =>
+            (self.command_sets[cs.set]?.commands ?? {})[c]?.memory_ref?.output === true &&
+            !(
+              ((self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.side_effects ?? []).length > 0 ||
+              ((self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.writes ?? []).length > 0 ||
+              ((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.writes ?? ([] as WireValue[])).length > 0 ||
+              ((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.reads ?? ([] as WireValue[])).length > 0 ||
+              Wire.asBool((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.network) === true ||
+              Wire.typeOf((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.network) === "object" ||
+              (self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.risk_level !== null ||
+              ((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.description ?? "") !== ""
+            ),
+        )
+        .map((c) => ({
+          path: cs.base + "/commands/" + (/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c) + "/memory_ref",
+          reason:
+            "memory_ref.output is true but no side-effect declaration found; declare effects or x-agent side_effects for external memory store writes",
+        })),
+    );
+    const items: VerdictItem[] = nested.flat();
+    return items.length === 0
+      ? { valid: true, reason: "", items: [] as VerdictItem[] }
+      : { valid: false, reason: "", items: items };
+  }
+
+  @behavior static slotReferenceWithoutArtifactSlots(self: Self): VerdictWithItems {
+    const sets = this.commandSets(self);
+    // The effects of a command use slot references when its reads or its writes are a non-empty list whose first element is a string
+    // (a slot name; the other form is a list of objects). The elements are opaque values, read by their index and Wire.typeOf.
+    const nested: VerdictItem[][] = sets.map((cs) =>
+      self.artifact_slots !== null
+        ? ([] as VerdictItem[])
+        : cs.ids
+            .filter(
+              (c) =>
+                (((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.reads ?? ([] as WireValue[])).length > 0 &&
+                  Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.reads ?? ([] as WireValue[]))[0]) === "string") ||
+                (((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.writes ?? ([] as WireValue[])).length > 0 &&
+                  Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.writes ?? ([] as WireValue[]))[0]) === "string"),
+            )
+            .map((c) => ({
+              path: cs.base + "/commands/" + (/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c) + "/effects",
+              reason: "Effects use slot references but artifact_slots is not declared on the document",
+            })),
+    );
+    const items: VerdictItem[] = nested.flat();
+    return items.length === 0
+      ? { valid: true, reason: "", items: [] as VerdictItem[] }
+      : { valid: false, reason: "", items: items };
+  }
 }

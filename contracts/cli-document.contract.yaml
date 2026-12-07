@@ -115,3 +115,15 @@ behaviors:
     code: xagent-deprecated-field
     description: The x-agent of a command that declares effects (on the command or an option) has none of the members that the effects replace.
     sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.xagentDeprecatedField
+  memoryRefOutputNoSideEffects:
+    kind: invariant
+    severity: warning
+    code: memory-ref-output-no-side-effects
+    description: A command whose memory_ref.output is true declares side effects (the effects of the command, or side_effects or writes of its x-agent).
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.memoryRefOutputNoSideEffects
+  slotReferenceWithoutArtifactSlots:
+    kind: invariant
+    severity: warning
+    code: slot-reference-without-artifact-slots
+    description: A document whose commands use slot references in their effects (reads or writes that are a list of slot names) declares artifact_slots.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.slotReferenceWithoutArtifactSlots
