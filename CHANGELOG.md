@@ -103,6 +103,7 @@
 - `validateContract` に、構文解析を経ずに文書の Schema の error の違反（`parseContractFile`・`parseContractString` が `Schema validation failed` で報告する構造の失敗。例: summary の無い command、空の `command_sets`、object でない値）を持つ値を渡すと、違反を返さずに `valid: true` を返していた欠陥を修正した。違反を rule `schema-error` の error としてその位置で返し、`valid` は false になる。このような文書の意味の検査は実行しない。CLI の `validate` は構文解析で構造の失敗を報告するため、影響を受けない。
 - 利用者のテンプレートの生成の結果（`generate` の出力するファイルの一覧）の順が、整数を表す出力のパス（例 `10`・`2`）を含む場合に entry の順と異なっていた欠陥を修正した。一覧は entry の順になる。
 - `generate` が、`--file` または設定の `input.files` に 2 本以上の契約を指定しても先頭の 1 本しか生成せず、2 本目以降を知らせずに無視していた欠陥（foo-log-inc/cli-contracts#146）を修正した。全ての契約を検査してから、各 generator を全ての契約に対して実行する。2 本目以降の契約の検査の失敗も終了コード 3 で報告し、何も生成しない。2 本の契約が同じファイルに書く generator は、どのファイルも書かずに失敗する（終了コード 5、`error` は `<契約 A> and <契約 B> write the same file '<パス>'`）。
+- `test` が、case の `expect.stderr.contains` を確認せず、stderr にその文字列が無い case を成功にしていた欠陥（foo-log-inc/cli-contracts#147）を修正した。stdout の `contains` と同じく、含まない場合は違反（`stderr_format_mismatch`、`stderr does not contain expected string`）として case を失敗にする。
 
 ## 0.36.3
 

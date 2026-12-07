@@ -161,3 +161,86 @@ expect:
     );
   });
 });
+
+// A contract whose commands the CLI under test (cli.mjs) tells apart by its first argument.
+const PROCESS_CONTRACT = `cli_contracts: 0.1.0
+info:
+  title: P
+  version: 0.1.0
+command_sets:
+  proc:
+    commands:
+      fail:
+        summary: Write to stderr and exit 1.
+        exits:
+          '1':
+            description: Failed.
+`;
+
+// Writes "boom" to stderr and exits 1 for \`fail\`; otherwise writes its arguments as JSON to stdout.
+const PROCESS_CLI = `const argv = process.argv.slice(2);
+if (argv[0] === "fail") {
+  process.stderr.write("boom: the input is invalid\\n");
+  process.exit(1);
+}
+process.stdout.write(JSON.stringify(argv));
+`;
+
+describe("runContractTests: the process a case runs", () => {
+  let dir: string;
+
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), "cli-contracts-process-"));
+    await mkdir(join(dir, "cases"));
+    await writeFile(join(dir, "cli-contract.yaml"), PROCESS_CONTRACT, "utf-8");
+    await writeFile(join(dir, "cli.mjs"), PROCESS_CLI, "utf-8");
+  });
+
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  /** Writes the case `id` (its YAML after the id) and runs it. */
+  const runCase = async (id: string, body: string) => {
+    await writeFile(join(dir, "cases", `${id}.yaml`), `id: ${id}\ncommandSet: proc\n${body}`, "utf-8");
+    const result = await runContractTests([join(dir, "cli-contract.yaml")], {
+      casesDir: join(dir, "cases"),
+      caseIds: [id],
+      timeoutMs: 10000,
+      executionProfiles: { local: { command_sets: { proc: { command: `${process.execPath} ${join(dir, "cli.mjs")}` } } } },
+    });
+    return result.cases[0]!;
+  };
+
+  it("fails a case whose stderr does not contain expect.stderr.contains", async () => {
+    const result = await runCase("stderr-missing", `command: fail
+expect:
+  exitCode: 1
+  stderr:
+    contains: not in the output
+`);
+
+    expect(result).toMatchObject({
+      status: "failed",
+      violations: [
+        {
+          type: "stderr_format_mismatch",
+          message: "stderr does not contain expected string",
+          expected: "not in the output",
+          actual: "boom: the input is invalid\n",
+        },
+      ],
+    });
+  }, 30000);
+
+  it("passes a case whose stderr contains expect.stderr.contains", async () => {
+    const result = await runCase("stderr-present", `command: fail
+expect:
+  exitCode: 1
+  stderr:
+    contains: the input is invalid
+`);
+
+    expect(result).toMatchObject({ status: "passed" });
+  }, 30000);
+});
