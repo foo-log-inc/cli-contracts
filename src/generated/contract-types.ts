@@ -8,6 +8,7 @@ export interface Argument {
   schema?: JsonSchema;
   file?: FileContract;
   variadic?: boolean;
+  [key: `x-${string}`]: unknown;
 }
 
 export interface ArtifactSlot {
@@ -47,7 +48,9 @@ export interface Command {
   description?: string;
   usage?: string[];
   arguments?: Argument[];
-  options?: Option[];
+  options?: (Option & {
+    [key: `x-${string}`]: unknown;
+  })[];
   effects?: Effects;
   constraints?: Constraints;
   memory_ref?: MemoryRefSpec;
@@ -60,6 +63,8 @@ export interface Command {
   };
   examples?: Example[];
   deprecated?: DeprecationInfo;
+  "x-agent"?: XAgent;
+  [key: `x-${string}`]: unknown;
 }
 
 export interface CommandSet {
@@ -72,10 +77,13 @@ export interface CommandSet {
   groups?: {
     [key: string]: Group;
   };
-  global_options?: Option[];
+  global_options?: (Option & {
+    [key: `x-${string}`]: unknown;
+  })[];
   env?: {
     [key: string]: EnvVar;
   };
+  [key: `x-${string}`]: unknown;
 }
 
 export interface Components {
@@ -187,6 +195,7 @@ export interface Exit {
   stdout?: OutputContract;
   stderr?: OutputContract;
   files?: GeneratedFile[];
+  [key: `x-${string}`]: unknown;
 }
 
 export interface FileContract {

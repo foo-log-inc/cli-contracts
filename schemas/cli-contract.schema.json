@@ -90,7 +90,18 @@
       },
       "required": [
         "name"
-      ]
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "x-ssot-violation": {
+        "keyword": "false",
+        "code": "unknown-key",
+        "severity": "warning",
+        "suggest": true,
+        "message": "Unknown key \"{key}\" is not a recognized field and will be ignored.{#suggestion} Did you mean \"{suggestion}\"?{/suggestion}{^suggestion} Prefix it with \"x-\" if this is an intentional extension.{/suggestion}"
+      }
     },
     "RiskLevel": {
       "type": "string",
@@ -404,7 +415,18 @@
       },
       "required": [
         "description"
-      ]
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "x-ssot-violation": {
+        "keyword": "false",
+        "code": "unknown-key",
+        "severity": "warning",
+        "suggest": true,
+        "message": "Unknown key \"{key}\" is not a recognized field and will be ignored.{#suggestion} Did you mean \"{suggestion}\"?{/suggestion}{^suggestion} Prefix it with \"x-\" if this is an intentional extension.{/suggestion}"
+      }
     },
     "Framing": {
       "type": "object",
@@ -456,7 +478,20 @@
       },
       "required": [
         "format"
-      ]
+      ],
+      "not": {
+        "type": "object",
+        "required": [
+          "framing",
+          "schema"
+        ]
+      },
+      "x-ssot-violation": {
+        "keyword": "not",
+        "code": "stream-schema-conflict",
+        "severity": "warning",
+        "message": "Stream \"{key}\" has both \"framing\" and \"schema\"; use \"item_schema\" with framing"
+      }
     },
     "Streams": {
       "type": "object",
@@ -554,79 +589,145 @@
       "type": "object",
       "properties": {
         "required": {
-          "type": "boolean"
+          "type": "boolean",
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
+          }
         },
         "reason": {
-          "type": "string"
+          "type": "string",
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
+          }
         }
       },
       "required": [
         "required"
-      ]
+      ],
+      "x-ssot-violation": {
+        "code": "xagent-schema-error"
+      }
     },
     "Rollback": {
       "type": "object",
       "properties": {
         "supported": {
-          "type": "boolean"
+          "type": "boolean",
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
+          }
         },
         "notes": {
-          "type": "string"
+          "type": "string",
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
+          }
         }
       },
       "required": [
         "supported"
-      ]
+      ],
+      "x-ssot-violation": {
+        "code": "xagent-schema-error"
+      }
     },
     "XAgent": {
       "type": "object",
       "properties": {
         "risk_level": {
-          "$ref": "#/$defs/RiskLevel"
+          "$ref": "#/$defs/RiskLevel",
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
+          }
         },
         "requires_confirmation": {
-          "type": "boolean"
+          "type": "boolean",
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
+          }
         },
         "idempotent": {
-          "type": "boolean"
+          "type": "boolean",
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
+          }
         },
         "side_effects": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "x-ssot-violation": {
+              "code": "xagent-schema-error"
+            }
+          },
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
           }
         },
         "safe_dry_run_option": {
-          "type": "string"
+          "type": "string",
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
+          }
         },
         "recommended_before_use": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "x-ssot-violation": {
+              "code": "xagent-schema-error"
+            }
+          },
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
           }
         },
         "execution_mode": {
-          "type": "string"
+          "type": "string",
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
+          }
         },
         "reads": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "x-ssot-violation": {
+              "code": "xagent-schema-error"
+            }
+          },
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
           }
         },
         "writes": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "x-ssot-violation": {
+              "code": "xagent-schema-error"
+            }
+          },
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
           }
         },
         "requires_network": {
-          "type": "boolean"
+          "type": "boolean",
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
+          }
         },
         "requires_secrets": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "x-ssot-violation": {
+              "code": "xagent-schema-error"
+            }
+          },
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
           }
         },
         "human_review": {
@@ -636,13 +737,20 @@
           "$ref": "#/$defs/Rollback"
         },
         "dsl_task": {
-          "type": "string"
+          "type": "string",
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
+          }
         },
         "dsl_workflow": {
-          "type": "string"
+          "type": "string",
+          "x-ssot-violation": {
+            "code": "xagent-schema-error"
+          }
         }
       },
       "not": {
+        "type": "object",
         "required": [
           "dsl_task",
           "dsl_workflow"
@@ -657,7 +765,17 @@
             "minLength": 1
           }
         }
-      }
+      },
+      "x-ssot-violation": [
+        {
+          "keyword": "type",
+          "code": "xagent-invalid-type",
+          "message": "x-agent must be an object"
+        },
+        {
+          "code": "xagent-schema-error"
+        }
+      ]
     },
     "Constraints": {
       "type": "object",
@@ -719,7 +837,18 @@
         "options": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Option"
+            "$ref": "#/$defs/Option",
+            "patternProperties": {
+              "^x-": {}
+            },
+            "unevaluatedProperties": false,
+            "x-ssot-violation": {
+              "keyword": "false",
+              "code": "unknown-key",
+              "severity": "warning",
+              "suggest": true,
+              "message": "Unknown key \"{key}\" is not a recognized field and will be ignored.{#suggestion} Did you mean \"{suggestion}\"?{/suggestion}{^suggestion} Prefix it with \"x-\" if this is an intentional extension.{/suggestion}"
+            }
           }
         },
         "effects": {
@@ -757,12 +886,26 @@
         },
         "deprecated": {
           "$ref": "#/$defs/DeprecationInfo"
+        },
+        "x-agent": {
+          "$ref": "#/$defs/XAgent"
         }
       },
       "required": [
         "summary",
         "exits"
-      ]
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "x-ssot-violation": {
+        "keyword": "false",
+        "code": "unknown-key",
+        "severity": "warning",
+        "suggest": true,
+        "message": "Unknown key \"{key}\" is not a recognized field and will be ignored.{#suggestion} Did you mean \"{suggestion}\"?{/suggestion}{^suggestion} Prefix it with \"x-\" if this is an intentional extension.{/suggestion}"
+      }
     },
     "EnvVar": {
       "type": "object",
@@ -819,7 +962,18 @@
         "global_options": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Option"
+            "$ref": "#/$defs/Option",
+            "patternProperties": {
+              "^x-": {}
+            },
+            "unevaluatedProperties": false,
+            "x-ssot-violation": {
+              "keyword": "false",
+              "code": "unknown-key",
+              "severity": "warning",
+              "suggest": true,
+              "message": "Unknown key \"{key}\" is not a recognized field and will be ignored.{#suggestion} Did you mean \"{suggestion}\"?{/suggestion}{^suggestion} Prefix it with \"x-\" if this is an intentional extension.{/suggestion}"
+            }
           }
         },
         "env": {
@@ -831,7 +985,18 @@
       },
       "required": [
         "commands"
-      ]
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "x-ssot-violation": {
+        "keyword": "false",
+        "code": "unknown-key",
+        "severity": "warning",
+        "suggest": true,
+        "message": "Unknown key \"{key}\" is not a recognized field and will be ignored.{#suggestion} Did you mean \"{suggestion}\"?{/suggestion}{^suggestion} Prefix it with \"x-\" if this is an intentional extension.{/suggestion}"
+      }
     },
     "Info": {
       "type": "object",

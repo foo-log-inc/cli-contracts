@@ -6,9 +6,4 @@ instances:
   - contract: cli.document@1.0.0
     compose: { extends: /extends, packages: false }
   - contract: cli.config@1.0.0
-  - contract: cli.xagent@1.0.0
-    select: /command_sets/*/commands/*/x-agent
-    id: "{1}.{2}"
-    scope: document
-    compose: { extends: /extends, packages: false }
   - contract: cli.reference-view@1.0.0

@@ -2,16 +2,17 @@
  * Semantic validator for CLI Contracts documents.
  *
  * Structural validation (required fields, types, value constraints) is
- * handled by the Schema of the Contracts, checked by contract-source.ts, at parse time. This module
- * performs higher-level semantic checks that cannot be expressed in
- * a JSON Schema:
+ * handled by the Schema of the Contracts, checked by contract-source.ts, at parse time. The rules
+ * that the Schema of the document declares with a code (unknown keys, the stream schema vs framing
+ * conflict, the type and the Schema of x-agent) are diagnostics of the document that
+ * contract-source.ts reports (schemaDiagnostics). This module adds them to the higher-level
+ * semantic checks:
  *
  *  - duplicate command paths within a command set
  *  - duplicate argument / option names
  *  - duplicate option aliases
  *  - variadic argument placement
  *  - exit code range (0-255)
- *  - stream schema vs framing conflict
  *  - unresolved $ref targets
  *  - empty command set warnings
  *  - constraint references to unknown option / argument names
@@ -30,103 +31,28 @@
 
 import type { Diagnostic, ValidateResult } from "./generated/types.js";
 import type { CliContractsDocument, CommandSet, Command, Option, Argument, Effects, XAgent } from "./generated/contract-types.js";
-import { knownKeys, xagentViolations } from "./contract-source.js";
+import { schemaDiagnostics, xagentViolations } from "./contract-source.js";
 import { validateRefs } from "./ref-resolver.js";
 import { optionSpellings } from "./option-flags.js";
 
-// Known-key allow-lists taken from the properties of the definitions of the
-// Schema of the cli-contract document so they cannot drift from it. Any
-// property added to a definition is automatically recognized here without
-// touching this file.
-const KNOWN_COMMAND_KEYS = knownKeys("Command");
-const KNOWN_COMMAND_SET_KEYS = knownKeys("CommandSet");
-const KNOWN_ARGUMENT_KEYS = knownKeys("Argument");
-const KNOWN_OPTION_KEYS = knownKeys("Option");
-const KNOWN_EXIT_KEYS = knownKeys("Exit");
-
-/** The command's `x-agent` extension (the document Schema accepts it without declaring it). */
+/** The command's `x-agent` extension: any value, as validateContract takes a value that the Schema has not checked. */
 function xAgentOf(cmd: Command): unknown {
-  return (cmd as { "x-agent"?: unknown })["x-agent"];
+  return cmd["x-agent"];
 }
 
-/**
- * Flags keys on a command / command-set / argument / option / exit object that
- * are neither a known schema field nor an `x-`-prefixed extension. Because those
- * schemas use `.passthrough()`, such keys are silently accepted by Zod and then
- * dropped by the normalizer — a typo (`descriptio:`) or undocumented field
- * silently no-ops. Surfacing it as a warning (never an error) keeps existing
- * contracts valid while giving authors feedback. `x-*` extensions remain
- * silently allowed.
- */
-function validateUnknownKeys(
-  obj: Record<string, unknown>,
-  knownKeys: Set<string>,
-  basePath: string,
-  diagnostics: Diagnostic[],
-): void {
-  for (const key of Object.keys(obj)) {
-    if (knownKeys.has(key) || key.startsWith("x-")) continue;
-
-    const suggestion = closestKnownKey(key, knownKeys);
-    const hint = suggestion
-      ? ` Did you mean "${suggestion}"?`
-      : ' Prefix it with "x-" if this is an intentional extension.';
-    diagnostics.push({
-      path: `${basePath}/${key}`,
-      message: `Unknown key "${key}" is not a recognized field and will be ignored.${hint}`,
-      rule: "unknown-key",
-      severity: "warning",
-    });
-  }
+/** Whether `diagnostics` holds an error at `path` or below it: for an x-agent, a violation of its Schema. */
+function hasErrorWithin(diagnostics: readonly Diagnostic[], path: string): boolean {
+  return diagnostics.some(
+    (d) => d.severity === "error" && (d.path === path || d.path.startsWith(`${path}/`)),
+  );
 }
-
-/**
- * Returns the closest known key within a small edit distance, or undefined when
- * nothing is close enough to be a likely typo.
- */
-function closestKnownKey(key: string, knownKeys: Set<string>): string | undefined {
-  let best: string | undefined;
-  let bestDistance = Infinity;
-  for (const known of knownKeys) {
-    const distance = levenshtein(key, known);
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      best = known;
-    }
-  }
-  // Only suggest a near-miss: within edit distance 2 and no longer than the key.
-  const threshold = Math.min(2, Math.floor(key.length / 2));
-  return best !== undefined && bestDistance <= Math.max(1, threshold)
-    ? best
-    : undefined;
-}
-
-function levenshtein(a: string, b: string): number {
-  const rows = a.length + 1;
-  const cols = b.length + 1;
-  const dp: number[] = new Array(cols);
-  for (let j = 0; j < cols; j++) dp[j] = j;
-  for (let i = 1; i < rows; i++) {
-    let prev = dp[0];
-    dp[0] = i;
-    for (let j = 1; j < cols; j++) {
-      const temp = dp[j];
-      dp[j] =
-        a[i - 1] === b[j - 1]
-          ? prev
-          : 1 + Math.min(prev, dp[j], dp[j - 1]);
-      prev = temp;
-    }
-  }
-  return dp[cols - 1];
-}
-
 
 export async function validateContract(
   doc: CliContractsDocument,
   options: { basePath?: string; resolveExternalRefs?: boolean } = {},
 ): Promise<ValidateResult> {
-  const diagnostics: Diagnostic[] = [];
+  // The diagnostics that the Schema of the document declares come first: the checks of an x-agent read them.
+  const diagnostics: Diagnostic[] = await schemaDiagnostics("cli.document", doc);
 
   await validateCommandSets(doc, diagnostics);
   validateRefsIntegrity(doc, diagnostics, options);
@@ -143,37 +69,23 @@ export async function validateContract(
   };
 }
 
+/**
+ * The diagnostics of the x-agent `xAgent` of the command at `basePath`: the violations of its Schema (xagent-invalid-type,
+ * xagent-schema-error, which the Schema of the document declares), else the warnings of an x-agent.
+ */
 export async function validateXAgent(
   xAgent: unknown,
   basePath: string,
 ): Promise<Diagnostic[]> {
-  const diagnostics: Diagnostic[] = [];
   const path = `${basePath}/x-agent`;
+  const diagnostics = (await xagentViolations(xAgent)).map((d) => ({ ...d, path: `${path}${d.path}` }));
+  if (hasErrorWithin(diagnostics, path)) return diagnostics;
+  return [...diagnostics, ...xAgentWarnings(xAgent as XAgent, path)];
+}
 
-  if (typeof xAgent !== "object" || xAgent === null) {
-    diagnostics.push({
-      path,
-      message: "x-agent must be an object",
-      rule: "xagent-invalid-type",
-      severity: "error",
-    });
-    return diagnostics;
-  }
-
-  const violations = await xagentViolations(xAgent);
-  if (violations.length > 0) {
-    for (const violation of violations) {
-      diagnostics.push({
-        path: `${path}${violation.path}`,
-        message: violation.message,
-        rule: "xagent-schema-error",
-        severity: "error",
-      });
-    }
-    return diagnostics;
-  }
-
-  const data = xAgent as XAgent;
+/** The warnings of an x-agent that satisfies its Schema; `path` is the position of the x-agent. */
+function xAgentWarnings(data: XAgent, path: string): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
 
   if (
     (data.risk_level === "high" || data.risk_level === "critical") &&
@@ -210,13 +122,6 @@ async function validateCommandSets(
   for (const setId of Object.keys(doc.command_sets)) {
     const basePath = `/command_sets/${setId}`;
     const cs = doc.command_sets[setId];
-
-    validateUnknownKeys(
-      cs as unknown as Record<string, unknown>,
-      KNOWN_COMMAND_SET_KEYS,
-      basePath,
-      diagnostics,
-    );
 
     if (cs.global_options) {
       validateOptions(cs.global_options, `${basePath}/global_options`, diagnostics);
@@ -314,13 +219,6 @@ async function validateCommand(
   globalOptions: Option[],
   diagnostics: Diagnostic[],
 ): Promise<void> {
-  validateUnknownKeys(
-    cmd as unknown as Record<string, unknown>,
-    KNOWN_COMMAND_KEYS,
-    basePath,
-    diagnostics,
-  );
-
   validateExits(cmd, basePath, diagnostics);
 
   if (cmd.constraints) {
@@ -335,13 +233,11 @@ async function validateCommand(
     validateOptions(cmd.options, `${basePath}/options`, diagnostics);
   }
 
-  if (cmd.streams) {
-    validateStreams(cmd, basePath, diagnostics);
-  }
-
+  // The Schema of the document reports the violations of an x-agent (validateContract); the warnings are for an x-agent without them.
   const xAgent = xAgentOf(cmd);
-  if (xAgent !== undefined) {
-    diagnostics.push(...(await validateXAgent(xAgent, basePath)));
+  const xAgentPath = `${basePath}/x-agent`;
+  if (xAgent !== undefined && !hasErrorWithin(diagnostics, xAgentPath)) {
+    diagnostics.push(...xAgentWarnings(xAgent as XAgent, xAgentPath));
   }
 
   if (cmd.effects || cmd.options?.some((o) => o.effects)) {
@@ -509,13 +405,6 @@ function validateExits(
         severity: "error",
       });
     }
-
-    validateUnknownKeys(
-      exit as unknown as Record<string, unknown>,
-      KNOWN_EXIT_KEYS,
-      `${basePath}/exits/${code}`,
-      diagnostics,
-    );
   }
 }
 
@@ -598,13 +487,6 @@ function validateArguments(
     const arg = args[i];
     const argPath = `${basePath}/arguments/${i}`;
 
-    validateUnknownKeys(
-      arg as unknown as Record<string, unknown>,
-      KNOWN_ARGUMENT_KEYS,
-      argPath,
-      diagnostics,
-    );
-
     if (argNames.has(arg.name)) {
       diagnostics.push({
         path: argPath,
@@ -641,13 +523,6 @@ function validateOptions(
   for (let i = 0; i < opts.length; i++) {
     const opt = opts[i];
     const optPath = `${basePath}/${i}`;
-
-    validateUnknownKeys(
-      opt as unknown as Record<string, unknown>,
-      KNOWN_OPTION_KEYS,
-      optPath,
-      diagnostics,
-    );
 
     if (optNames.has(opt.name)) {
       diagnostics.push({
@@ -703,27 +578,6 @@ function validateOptions(
           aliasMap.set(alias, opt.name);
         }
       }
-    }
-  }
-}
-
-function validateStreams(
-  cmd: Command,
-  basePath: string,
-  diagnostics: Diagnostic[],
-): void {
-  const streams = cmd.streams!;
-  for (const [key, stream] of Object.entries(streams)) {
-    if (!stream) continue;
-    const streamPath = `${basePath}/streams/${key}`;
-
-    if (stream.framing && stream.schema) {
-      diagnostics.push({
-        path: streamPath,
-        message: `Stream "${key}" has both "framing" and "schema"; use "item_schema" with framing`,
-        rule: "stream-schema-conflict",
-        severity: "warning",
-      });
     }
   }
 }

@@ -1,7 +1,8 @@
 /**
  * The one module that calls ssot-contracts. It reads a cli-contract.yaml document (a file, or a text placed at a path of the
  * memory) composed with the documents its `extends` names, checks a value against a Contract of contracts/ (the structure of a
- * document, of a configuration, of an x-agent) and reports the violations of the Schema. It also renders the markdown
+ * document, of a configuration) and reports the violations of the Schema: a violation for which the Schema declares a code is
+ * a diagnostic of that rule, any other one a failure of the structure. It also renders the markdown
  * reference with the Renderer Contract of renderers/, and the templates of a user with Renderer Contracts that it builds for them.
  *
  * The Contracts, the Schemas they refer to, the bindings, the Renderer Contracts and their templates are the files of
@@ -26,16 +27,23 @@ import {
 import type { Config } from "ssot-contracts";
 import type { CliContractsConfig, CliContractsDocument } from "./generated/contract-types.js";
 import type { MarkdownGeneratorOptions, NormalizedContext } from "./generated/contract-types.js";
+import type { Diagnostic } from "./generated/types.js";
 import type { CustomEntry } from "./custom-templates.js";
 import { cliHelpers } from "./render-helpers.js";
 
 /** The path of the checked value in the memory source. */
 const INSTANCE_FILE = "instance.json";
 
-/** A violation of the Schema: where (a JSON Pointer into the value; empty for the value itself) and why. */
+/**
+ * A violation of the Schema: where (a JSON Pointer into the value; empty for the value itself), why, and the code and
+ * severity that the Schema declares for it (`x-ssot-violation`). A violation with a code is a diagnostic of the rule the
+ * code names; one without a code is a failure of the structure.
+ */
 export interface StructureViolation {
   path: string;
   message: string;
+  code?: string;
+  severity: "error" | "warning" | "info";
 }
 
 // <contract-sources> (esbuild.bundle.mjs replaces what is between these markers with the files themselves)
@@ -83,12 +91,12 @@ function bindingsOf(contract: string): Config["instances"] {
 
 /**
  * The violations of the Schema of the Contract `contract` (an id such as `cli.document`) by `value`: empty when
- * `value` satisfies it. For the Contract of a part of a document (cli.xagent), the parts of `value` it selects are checked.
+ * `value` satisfies it.
  */
 export async function structureViolations(contract: string, value: unknown): Promise<StructureViolation[]> {
   const selected = bindingsOf(contract);
   // An Instance of ssot-contracts is an object; any other value is a violation of the type that every Schema declares.
-  if (!isRecord(value)) return [{ path: "", message: `Expected an object, received ${value === null ? "null" : Array.isArray(value) ? "array" : typeof value}` }];
+  if (!isRecord(value)) return [{ path: "", message: `Expected an object, received ${value === null ? "null" : Array.isArray(value) ? "array" : typeof value}`, severity: "error" }];
 
   const source = memorySource({
     // The value is checked as it is given: a document is composed when it is read (readDocument), not when it is checked.
@@ -98,26 +106,45 @@ export async function structureViolations(contract: string, value: unknown): Pro
   try {
     const report = await validate(source);
     // The ID of the one Instance is not checked against anything: only the Schema decides what is a structural failure.
-    return report.violations.filter((v) => v.kind === "schema").map((v) => ({ path: v.path ?? "", message: v.reason }));
+    return report.violations
+      .filter((v) => v.kind === "schema")
+      .map((v) => ({ path: v.path ?? "", message: v.reason, ...(v.code === undefined ? {} : { code: v.code }), severity: v.severity }));
   } catch (error) {
     // A value outside the JSON data model (a number that is not finite) is a failure of the value; any other error is of the contracts.
     if (error instanceof SsotResolveError && error.errors.every((e) => e.code === "not-json-compatible")) {
-      return error.errors.map((e) => ({ path: "", message: e.message }));
+      return error.errors.map((e) => ({ path: "", message: e.message, severity: "error" as const }));
     }
     throw error;
   }
 }
 
 /** The text of a structural failure made of `violations`. */
-function failureText(violations: readonly StructureViolation[]): string {
+function failureText(violations: readonly Pick<StructureViolation, "path" | "message">[]): string {
   const lines = violations.map((v) => `  ${v.path === "" ? "(root)" : v.path}: ${v.message}`);
   return `Schema validation failed:\n${lines.join("\n")}`;
 }
 
-/** The text of a structural failure, or `undefined` when `value` satisfies the Contract. */
+/**
+ * The text of a structural failure (the violations of the Schema without a code), or `undefined` when `value` has none. A violation
+ * with a code is a diagnostic of the value (schemaDiagnostics), not a failure of its structure.
+ */
 export async function structureFailure(contract: string, value: unknown): Promise<string | undefined> {
-  const violations = await structureViolations(contract, value);
+  const violations = (await structureViolations(contract, value)).filter((v) => v.code === undefined);
   return violations.length === 0 ? undefined : failureText(violations);
+}
+
+/** A violation with a code as a diagnostic: the code is the rule. The Schemas declare a severity of `error` or `warning` only. */
+function diagnosticOf(violation: StructureViolation & { code: string }): Diagnostic {
+  const { path, message, code, severity } = violation;
+  if (severity === "info") throw new Error(`the Schema declares the severity info for the rule "${code}" at ${path}; a diagnostic is an error or a warning`);
+  return { path, message, rule: code, severity };
+}
+
+/** The diagnostics that the Schema of the Contract `contract` declares for `value`: its violations with a code (`x-ssot-violation`). */
+export async function schemaDiagnostics(contract: string, value: unknown): Promise<Diagnostic[]> {
+  return (await structureViolations(contract, value))
+    .filter((v): v is StructureViolation & { code: string } => v.code !== undefined)
+    .map(diagnosticOf);
 }
 
 /** A contract document (a file or a text) could not be read, parsed, composed or did not satisfy the Schema of the document. */
@@ -254,14 +281,16 @@ export async function parseConfigString(content: string, filePath = "<string>"):
 const XAGENT_PATH = "/command_sets/x/commands/x/x-agent";
 
 /**
- * The violations of the Schema of the x-agent (the Contract cli.xagent) by `xAgent`, with the path relative to the
- * x-agent (empty for the x-agent itself). The Contract selects the x-agent of the commands of a document, so the value
- * is put at that place of a document of its own.
+ * The diagnostics that the Schema of the document declares for `xAgent` as the x-agent of a command (xagent-invalid-type,
+ * xagent-schema-error), with the path relative to the x-agent (empty for the x-agent itself). The value is put at that place
+ * of a document of its own; the violations of the rest of that document are not of the x-agent.
  */
-export async function xagentViolations(xAgent: unknown): Promise<StructureViolation[]> {
+export async function xagentViolations(xAgent: unknown): Promise<Diagnostic[]> {
   const document = { command_sets: { x: { commands: { x: { "x-agent": xAgent } } } } };
-  const violations = await structureViolations("cli.xagent", document);
-  return violations.map((v) => ({ ...v, path: v.path.startsWith(XAGENT_PATH) ? v.path.slice(XAGENT_PATH.length) : v.path }));
+  const diagnostics = await schemaDiagnostics(DOCUMENT_CONTRACT, document);
+  return diagnostics
+    .filter((d) => d.path === XAGENT_PATH || d.path.startsWith(`${XAGENT_PATH}/`))
+    .map((d) => ({ ...d, path: d.path.slice(XAGENT_PATH.length) }));
 }
 
 /**

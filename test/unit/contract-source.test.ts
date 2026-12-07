@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { knownKeys, structureFailure, structureViolations, xagentViolations } from "../../src/contract-source.js";
+import { knownKeys, schemaDiagnostics, structureFailure, structureViolations, xagentViolations } from "../../src/contract-source.js";
 
 const document = (command: Record<string, unknown> = {}) => ({
   cli_contracts: "0.1.0",
@@ -17,7 +17,7 @@ describe("structureViolations", () => {
   it("accepts a document, a configuration and an x-agent that satisfy their Schemas", async () => {
     expect(await structureViolations("cli.document", document())).toEqual([]);
     expect(await structureViolations("cli.config", { version: "0.1.0" })).toEqual([]);
-    expect(await structureViolations("cli.xagent", document({ "x-agent": { risk_level: "low" } }))).toEqual([]);
+    expect(await structureViolations("cli.document", document({ "x-agent": { risk_level: "low" } }))).toEqual([]);
   });
 
   it("reports a violation of the Schema at the position of the value", async () => {
@@ -30,11 +30,15 @@ describe("structureViolations", () => {
     expect(violations.map((v) => v.path)).toEqual(["/input/files"]);
   });
 
-  it("checks only the x-agent of the commands by the Contract of x-agent", async () => {
-    const violations = await structureViolations("cli.xagent", document({ "x-agent": { risk_level: "extreme" } }));
-    expect(violations.map((v) => v.path)).toEqual(["/command_sets/tool/commands/run/x-agent/risk_level"]);
-    // The Contract of the document does not declare x-agent: the same document satisfies it.
-    expect(await structureViolations("cli.document", document({ "x-agent": { risk_level: "extreme" } }))).toEqual([]);
+  it("gives a violation the code and the severity that the Schema declares for it", async () => {
+    const violations = await structureViolations("cli.document", document({ "x-agent": { risk_level: "extreme" } }));
+    expect(violations.map(({ path, code, severity }) => ({ path, code, severity }))).toEqual([
+      { path: "/command_sets/tool/commands/run/x-agent/risk_level", code: "xagent-schema-error", severity: "error" },
+    ]);
+    const unknown = await structureViolations("cli.document", document({ descriptio: "a" }));
+    expect(unknown.map(({ path, code, severity }) => ({ path, code, severity }))).toEqual([
+      { path: "/command_sets/tool/commands/run/descriptio", code: "unknown-key", severity: "warning" },
+    ]);
   });
 
   it("reports a value that is not an object at the root", async () => {
@@ -60,6 +64,15 @@ describe("structureViolations", () => {
 });
 
 describe("structureFailure", () => {
+  it("is undefined for a value whose violations all have a code, which are diagnostics of the value", async () => {
+    const value = document({ descriptio: "a", "x-agent": "text" });
+    expect((await structureViolations("cli.document", value)).map((v) => v.code)).toEqual(["xagent-invalid-type", "unknown-key"]);
+    expect(await structureFailure("cli.document", value)).toBeUndefined();
+    expect(await structureFailure("cli.document", { ...value, info: { title: "", version: "1.0.0" } })).toBe(
+      "Schema validation failed:\n  /info/title: String is too short (0 < 1).",
+    );
+  });
+
   it("is undefined for a value that satisfies the Contract, and lists the violations otherwise", async () => {
     expect(await structureFailure("cli.config", { version: "0.1.0" })).toBeUndefined();
     expect(await structureFailure("cli.config", {})).toBe(
@@ -71,11 +84,35 @@ describe("structureFailure", () => {
   });
 });
 
+describe("schemaDiagnostics", () => {
+  it("reports the violations that have a code as diagnostics of the rule the code names", async () => {
+    const value = document({
+      descriptio: "a",
+      streams: { stdout: { format: "jsonl", framing: { type: "ndjson" }, schema: {} } },
+    });
+    expect(await schemaDiagnostics("cli.document", { ...value, info: { title: "", version: "1.0.0" } })).toEqual([
+      {
+        path: "/command_sets/tool/commands/run/streams/stdout",
+        message: 'Stream "stdout" has both "framing" and "schema"; use "item_schema" with framing',
+        rule: "stream-schema-conflict",
+        severity: "warning",
+      },
+      {
+        path: "/command_sets/tool/commands/run/descriptio",
+        message: 'Unknown key "descriptio" is not a recognized field and will be ignored. Did you mean "description"?',
+        rule: "unknown-key",
+        severity: "warning",
+      },
+    ]);
+  });
+});
+
 describe("xagentViolations", () => {
   it("reports the violations of an x-agent at paths relative to the x-agent", async () => {
     expect(await xagentViolations({ risk_level: "low" })).toEqual([]);
-    expect((await xagentViolations({ risk_level: "extreme" })).map((v) => v.path)).toEqual(["/risk_level"]);
-    expect((await xagentViolations({ dsl_task: "a", dsl_workflow: "b" })).map((v) => v.path)).toEqual([""]);
+    expect((await xagentViolations({ risk_level: "extreme" })).map((v) => [v.path, v.rule])).toEqual([["/risk_level", "xagent-schema-error"]]);
+    expect((await xagentViolations({ dsl_task: "a", dsl_workflow: "b" })).map((v) => [v.path, v.rule])).toEqual([["", "xagent-schema-error"]]);
+    expect(await xagentViolations("text")).toEqual([{ path: "", message: "x-agent must be an object", rule: "xagent-invalid-type", severity: "error" }]);
   });
 });
 
