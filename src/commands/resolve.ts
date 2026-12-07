@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { stringify as yamlStringify } from "yaml";
-import { resolveContractFile } from "../resolver/resolve.js";
+import { resolveContractFile } from "../contract-source.js";
 
 export interface ResolveCommandOptions {
   file?: string;

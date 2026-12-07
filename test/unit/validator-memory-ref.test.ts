@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import _Ajv from "ajv";
-import { parseContractFile, parseContractString } from "../../src/parser.js";
+import { parseContractFile, parseContractString } from "../../src/contract-source.js";
 import { validateContract, validateMemoryRef } from "../../src/validator.js";
 
 const Ajv = _Ajv.default ?? _Ajv;

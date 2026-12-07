@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mkdtemp, rm, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { parseContractFile } from "../../src/parser.js";
+import { parseContractFile } from "../../src/contract-source.js";
 import { resolveRefs } from "../../src/ref-resolver.js";
 import { normalizeContract } from "../../src/normalizer.js";
 import { runGenerators } from "../../src/generators/index.js";

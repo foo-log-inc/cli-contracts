@@ -5,7 +5,7 @@ import { promisify } from "node:util";
 import { parse as parseYaml } from "yaml";
 import _Ajv from "ajv";
 const Ajv = _Ajv.default ?? _Ajv;
-import { parseContractFile } from "../parser.js";
+import { parseContractFile } from "../contract-source.js";
 import { resolveRefs } from "../ref-resolver.js";
 import { normalizeContract } from "../normalizer.js";
 import { optionFlags } from "../option-flags.js";

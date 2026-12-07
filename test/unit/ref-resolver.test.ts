@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseContractString } from "../../src/parser.js";
+import { parseContractString } from "../../src/contract-source.js";
 import {
   resolveRefs,
   collectRefs,

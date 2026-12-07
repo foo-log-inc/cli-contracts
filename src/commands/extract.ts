@@ -1,6 +1,6 @@
 import { dirname, resolve, relative } from "node:path";
 import { stringify as yamlStringify } from "yaml";
-import { parseContractFile } from "../parser.js";
+import { parseContractFile } from "../contract-source.js";
 import { resolveRefs } from "../ref-resolver.js";
 import type { CliContractsDocument, CommandSet, Command, Components } from "../generated/contract-types.js";
 import type { JsonSchema } from "../json-schema.js";

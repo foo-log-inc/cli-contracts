@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import { writeGenerated } from "../../helpers/write-generated.js";
-import { parseContractFile, parseContractString } from "../../../src/parser.js";
+import { parseContractFile, parseContractString } from "../../../src/contract-source.js";
 import { normalizeContract } from "../../../src/normalizer.js";
 import { generateTypeScript } from "../../../src/generators/typescript.js";
 

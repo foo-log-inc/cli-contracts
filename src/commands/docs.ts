@@ -1,6 +1,6 @@
 import { resolve, dirname } from "node:path";
 import { mkdir, writeFile } from "node:fs/promises";
-import { parseContractFile } from "../parser.js";
+import { parseContractFile } from "../contract-source.js";
 import { validateContract } from "../validator.js";
 import { resolveRefs } from "../ref-resolver.js";
 import { normalizeContract } from "../normalizer.js";

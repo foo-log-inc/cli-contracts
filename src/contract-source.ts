@@ -1,17 +1,30 @@
 /**
- * The one module that calls ssot-contracts. It checks a value against a Contract of contracts/ (the structure of a
+ * The one module that calls ssot-contracts. It reads a cli-contract.yaml document (a file, or a text placed at a path of the
+ * memory) composed with the documents its `extends` names, checks a value against a Contract of contracts/ (the structure of a
  * document, of a configuration, of an x-agent) and reports the violations of the Schema. It also renders the markdown
  * reference with the Renderer Contract of renderers/, and the templates of a user with Renderer Contracts that it builds for them.
  *
  * The Contracts, the Schemas they refer to, the bindings, the Renderer Contracts and their templates are the files of
- * contracts/, schemas/ and renderers/. They are given to ssot-contracts as a memory source, so neither the check nor the
- * rendering needs the working directory or a configuration file.
+ * contracts/, schemas/ and renderers/. They are given to ssot-contracts as files of the memory (a memory source, or a mount
+ * of the source of the disk that reads a document), so neither the check nor the rendering needs the working directory or a
+ * configuration file.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, resolve, sep } from "node:path";
+import { readFile } from "node:fs/promises";
+import { dirname, parse as parsePath, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { generate, memorySource, parseYaml, ResolveError, validate } from "ssot-contracts";
+import { parse as parseYamlText } from "yaml";
+import {
+  directorySource,
+  generate,
+  memorySource,
+  parseYaml,
+  resolveInstance,
+  ResolveError as SsotResolveError,
+  validate,
+} from "ssot-contracts";
 import type { Config } from "ssot-contracts";
+import type { CliContractsConfig, CliContractsDocument } from "./generated/contract-types.js";
 import type { MarkdownGeneratorOptions, NormalizedContext } from "./generated/contract-types.js";
 import type { CustomEntry } from "./custom-templates.js";
 import { cliHelpers } from "./render-helpers.js";
@@ -61,20 +74,26 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** The bindings of contracts/bindings.yaml of the Contract `contract` (an id such as `cli.document`). */
+function bindingsOf(contract: string): Config["instances"] {
+  const selected = staticParts().bindings.filter((b) => b.contract.startsWith(`${contract}@`));
+  if (selected.length === 0) throw new Error(`contracts/bindings.yaml has no binding of the Contract "${contract}"`);
+  return selected;
+}
+
 /**
  * The violations of the Schema of the Contract `contract` (an id such as `cli.document`) by `value`: empty when
  * `value` satisfies it. For the Contract of a part of a document (cli.xagent), the parts of `value` it selects are checked.
  */
 export async function structureViolations(contract: string, value: unknown): Promise<StructureViolation[]> {
-  const { files, bindings: all } = staticParts();
-  const selected = all.filter((b) => b.contract.startsWith(`${contract}@`));
-  if (selected.length === 0) throw new Error(`contracts/bindings.yaml has no binding of the Contract "${contract}"`);
+  const selected = bindingsOf(contract);
   // An Instance of ssot-contracts is an object; any other value is a violation of the type that every Schema declares.
   if (!isRecord(value)) return [{ path: "", message: `Expected an object, received ${value === null ? "null" : Array.isArray(value) ? "array" : typeof value}` }];
 
   const source = memorySource({
-    config: { contracts: ["contracts"], instances: selected.map((b) => ({ ...b, files: [INSTANCE_FILE] })) },
-    files: { ...files, [INSTANCE_FILE]: value },
+    // The value is checked as it is given: a document is composed when it is read (readDocument), not when it is checked.
+    config: { contracts: ["contracts"], instances: selected.map(({ compose: _, ...b }) => ({ ...b, files: [INSTANCE_FILE] })) },
+    files: { ...staticParts().files, [INSTANCE_FILE]: value },
   });
   try {
     const report = await validate(source);
@@ -82,19 +101,153 @@ export async function structureViolations(contract: string, value: unknown): Pro
     return report.violations.filter((v) => v.kind === "schema").map((v) => ({ path: v.path ?? "", message: v.reason }));
   } catch (error) {
     // A value outside the JSON data model (a number that is not finite) is a failure of the value; any other error is of the contracts.
-    if (error instanceof ResolveError && error.errors.every((e) => e.code === "not-json-compatible")) {
+    if (error instanceof SsotResolveError && error.errors.every((e) => e.code === "not-json-compatible")) {
       return error.errors.map((e) => ({ path: "", message: e.message }));
     }
     throw error;
   }
 }
 
+/** The text of a structural failure made of `violations`. */
+function failureText(violations: readonly StructureViolation[]): string {
+  const lines = violations.map((v) => `  ${v.path === "" ? "(root)" : v.path}: ${v.message}`);
+  return `Schema validation failed:\n${lines.join("\n")}`;
+}
+
 /** The text of a structural failure, or `undefined` when `value` satisfies the Contract. */
 export async function structureFailure(contract: string, value: unknown): Promise<string | undefined> {
   const violations = await structureViolations(contract, value);
-  if (violations.length === 0) return undefined;
-  const lines = violations.map((v) => `  ${v.path === "" ? "(root)" : v.path}: ${v.message}`);
-  return `Schema validation failed:\n${lines.join("\n")}`;
+  return violations.length === 0 ? undefined : failureText(violations);
+}
+
+/** A contract document (a file or a text) could not be read, parsed, composed or did not satisfy the Schema of the document. */
+export class ParseError extends Error {
+  constructor(
+    message: string,
+    public readonly filePath: string,
+    public readonly cause?: Error,
+  ) {
+    super(`${filePath}: ${message}`);
+    this.name = "ParseError";
+  }
+}
+
+/** A contract file could not be read, parsed, composed with the documents its `extends` names or did not satisfy the Schema of the document. */
+export class ResolveError extends Error {
+  constructor(
+    message: string,
+    public readonly filePath: string,
+    public readonly cause?: Error,
+  ) {
+    super(`${filePath}: ${message}`);
+    this.name = "ResolveError";
+  }
+}
+
+/** A contract file composed with the documents its `extends` names. */
+export interface ResolveResult {
+  document: CliContractsDocument;
+  /** The absolute path of the file. */
+  sourcePath: string;
+  /** The absolute paths of the documents the file was composed from, the ancestors first. */
+  basePaths: string[];
+}
+
+const DOCUMENT_CONTRACT = "cli.document";
+/** The directory of the source (relative to its root) that holds contracts/, schemas/ and renderers/ when a document is read. */
+const MOUNT = ".cli-contracts";
+/** The path (relative to the root) at which the text of parseContractString is read. */
+const TEXT_FILE = `${MOUNT}/input/cli-contract.yaml`;
+/** The errors of ssot-contracts that say the document is not an object: a failure of the type that the Schema of the document declares. */
+const NOT_AN_OBJECT = new Set(["instance-not-object", "no-instance"]);
+
+/** What went wrong in reading a document: the text, and the error of ssot-contracts. */
+interface ReadFailure {
+  message: string;
+  cause?: Error;
+}
+
+/**
+ * The document at `instance` (a path relative to the root `root` of the disk) composed with the documents its `extends` names
+ * (ssot-contracts `resolveInstance` with the `compose` of the binding of cli.document), and checked against the Schema of the
+ * document. `text` places a text at `instance` (below the mount, which holds the files of contracts/, schemas/ and renderers/).
+ * Returns the document and the paths of the documents it was composed from (relative to the root), or the failure.
+ */
+async function readDocument(root: string, instance: string, text?: string): Promise<{ document: CliContractsDocument; bases: string[] } | ReadFailure> {
+  const mounted: Record<string, unknown> = { ...staticParts().files };
+  if (text !== undefined) mounted[instance.slice(MOUNT.length + 1)] = text;
+  const source = directorySource(root, {
+    config: { contracts: [`${MOUNT}/contracts`], instances: bindingsOf(DOCUMENT_CONTRACT).map((b) => ({ ...b, paths: [instance] })) },
+    mounts: { [MOUNT]: { files: mounted } },
+  });
+  let resolved: ReturnType<typeof resolveInstance>;
+  try {
+    resolved = resolveInstance(source, { instance });
+  } catch (error) {
+    if (!(error instanceof SsotResolveError)) throw error;
+    const reasons = error.errors.map((e) => ({ path: "", message: `${e.message}${e.path === undefined ? "" : ` (${e.path})`}`, code: e.code }));
+    return {
+      message: reasons.every((r) => NOT_AN_OBJECT.has(r.code)) ? failureText(reasons) : reasons.map((r) => `${r.code}: ${r.message}`).join("; "),
+      cause: error,
+    };
+  }
+  if (resolved.documents.length !== 1) {
+    return { message: `Invalid YAML: a contract is one YAML document; the file holds ${resolved.documents.length}` };
+  }
+  const [{ value, bases }] = resolved.documents;
+  const failure = await structureFailure(DOCUMENT_CONTRACT, value);
+  if (failure !== undefined) return { message: failure };
+  // The value satisfies the Schema of the document, which the type is generated from.
+  return { document: value as unknown as CliContractsDocument, bases };
+}
+
+/** A contract file composed with the documents its `extends` names, checked against the Schema of the document. Throws `ResolveError`. */
+export async function resolveContractFile(filePath: string): Promise<ResolveResult> {
+  const sourcePath = resolve(filePath);
+  const root = parsePath(sourcePath).root;
+  const result = await readDocument(root, relative(root, sourcePath).split(sep).join("/"));
+  if ("message" in result) throw new ResolveError(result.message, sourcePath, result.cause);
+  return { document: result.document, sourcePath, basePaths: result.bases.map((base) => resolve(root, base)) };
+}
+
+/** The document of a contract file (resolveContractFile). Throws `ResolveError`. */
+export async function parseContractFile(filePath: string): Promise<CliContractsDocument> {
+  return (await resolveContractFile(filePath)).document;
+}
+
+/**
+ * The document of the text of a contract, read as the file `TEXT_FILE` of the memory: composed with the documents its `extends`
+ * names like a file (a relative path is read from the directory of `TEXT_FILE`, an absolute path from the disk) and checked
+ * against the Schema of the document. `filePath` names the text in the errors. Throws `ParseError`.
+ */
+export async function parseContractString(content: string, filePath = "<string>"): Promise<CliContractsDocument> {
+  const result = await readDocument(parsePath(resolve(filePath)).root, TEXT_FILE, content);
+  if ("message" in result) throw new ParseError(result.message, filePath, result.cause);
+  return result.document;
+}
+
+/** The configuration of a file (parseConfigString). Throws `ParseError`. */
+export async function parseConfigFile(filePath: string): Promise<CliContractsConfig> {
+  let content: string;
+  try {
+    content = await readFile(filePath, "utf-8");
+  } catch (err) {
+    throw new ParseError(`Cannot read file: ${(err as Error).message}`, filePath, err as Error);
+  }
+  return parseConfigString(content, filePath);
+}
+
+/** The configuration of a text, checked against the Schema of the configuration. Throws `ParseError`. */
+export async function parseConfigString(content: string, filePath = "<string>"): Promise<CliContractsConfig> {
+  let raw: unknown;
+  try {
+    raw = parseYamlText(content);
+  } catch (err) {
+    throw new ParseError(`Invalid YAML: ${(err as Error).message}`, filePath, err as Error);
+  }
+  const failure = await structureFailure("cli.config", raw);
+  if (failure !== undefined) throw new ParseError(failure, filePath);
+  return raw as CliContractsConfig;
 }
 
 /** The place of the x-agent of the one command of the document `xagentViolations` builds. */

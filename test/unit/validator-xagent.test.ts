@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
-import { parseContractFile, parseContractString } from "../../src/parser.js";
+import { parseContractFile, parseContractString } from "../../src/contract-source.js";
 import { validateContract } from "../../src/validator.js";
 import { validateXAgent } from "../../src/validator.js";
 

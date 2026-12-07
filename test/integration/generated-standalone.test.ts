@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { parseContractFile, parseContractString } from "../../src/parser.js";
+import { parseContractFile, parseContractString } from "../../src/contract-source.js";
 import { normalizeContract } from "../../src/normalizer.js";
 import { generateTypeScript } from "../../src/generators/typescript.js";
 import { build } from "esbuild";

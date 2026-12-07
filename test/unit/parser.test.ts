@@ -5,8 +5,8 @@ import {
   parseContractString,
   parseConfigString,
   ParseError,
-} from "../../src/parser.js";
-import { ResolveError } from "../../src/resolver/index.js";
+  ResolveError,
+} from "../../src/contract-source.js";
 
 const FIXTURES = resolve(import.meta.dirname, "../fixtures");
 

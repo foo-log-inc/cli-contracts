@@ -43,5 +43,23 @@
       ]
     },
     "reason": "x-agent の dsl_task と dsl_workflow の排他の違反。zod の refine の文言と末尾の / の付いた path から、Schema の not の違反の文言と末尾の / の無い path に変わる（code・severity・error_count は同じ）"
+  },
+  {
+    "rule": "D-3",
+    "input": "mergeCliContract__50fe8be7",
+    "expect": {
+      "name": "ResolveError",
+      "message": "<REDO>/inputs/merge-50fe8be7/child.yaml: operator-without-extends: the merge operator $append needs a parent, but the document has no extends (<REDO>/inputs/merge-50fe8be7/child.yaml#/command_sets/cli/global_options/$append)"
+    },
+    "reason": "extends の無い文書の $append。旧版は合成せずに構造の失敗（global_options が配列でない）にした。新版は合成の誤り operator-without-extends にする。例外の区分（ResolveError）は同じで、構造の失敗の位置を持たない。文言は比べない（D-3）"
+  },
+  {
+    "rule": "D-14",
+    "input": "parseContractString__9025c0ae",
+    "expect": {
+      "name": "ParseError",
+      "message": "<string>: extends-unresolved: the reference \"base.yaml\" names no file (.cli-contracts/input/cli-contract.yaml#/extends)"
+    },
+    "reason": "文字列の入力の extends。旧版は extends を持つ文字列を ParseError で拒否した。新版はファイルと同じ経路で合成し、相対パスの base.yaml はメモリの仮のパスのディレクトリから探すため extends-unresolved の ParseError になる（区分は同じ。文言は比べない）"
   }
 ]

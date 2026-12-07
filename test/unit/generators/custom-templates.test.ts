@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
-import { parseContractFile } from "../../../src/parser.js";
+import { parseContractFile } from "../../../src/contract-source.js";
 import { normalizeContract } from "../../../src/normalizer.js";
 import { runGenerators } from "../../../src/generators/index.js";
 

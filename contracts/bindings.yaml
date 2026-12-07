@@ -1,10 +1,14 @@
 # The binding of each Contract to the part of a document it checks (the `instances` of the ssot-contracts configuration).
-# src/contract-source.ts adds `files` to the binding of the Contract it checks a value against.
+# src/contract-source.ts adds the files to the binding of the Contract it reads a document of or checks a value against.
+# A cli-contract.yaml document is composed with the documents its `extends` names (paths from the directory of the file that
+# writes them); the bindings that select the document declare the same `compose`.
 instances:
   - contract: cli.document@1.0.0
+    compose: { extends: /extends, packages: false }
   - contract: cli.config@1.0.0
   - contract: cli.xagent@1.0.0
     select: /command_sets/*/commands/*/x-agent
     id: "{1}.{2}"
     scope: document
+    compose: { extends: /extends, packages: false }
   - contract: cli.reference-view@1.0.0
