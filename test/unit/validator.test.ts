@@ -856,6 +856,25 @@ command_sets:
     expect(orphan[0].message).toContain("nonexistent");
   });
 
+  it("reports a value that violates the Schema of the document (a command without summary) as invalid, with the violation at its place", async () => {
+    const value = {
+      cli_contracts: "0.1.0",
+      info: { title: "T", version: "1.0.0" },
+      command_sets: {
+        x: { commands: { c: { arguments: [{ name: "f" }, { name: "f" }], exits: { "0": { description: "OK." } } } } },
+      },
+    };
+    const result = await validateContract(value as unknown as Parameters<typeof validateContract>[0]);
+    // The invariants (duplicate-argument-name) are not run on a value that violates the Schema.
+    expect(result).toEqual({
+      valid: false,
+      error_count: 1,
+      warning_count: 0,
+      errors: [{ path: "/command_sets/x/commands/c", message: 'Instance does not have required property "summary".', rule: "schema-error", severity: "error" }],
+      warnings: [],
+    });
+  });
+
   it("writes the names of command sets, groups and commands that hold / and ~ as tokens of the JSON Pointers (RFC 6901)", async () => {
     const doc = await parseContractString(`
 cli_contracts: 0.1.0

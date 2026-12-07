@@ -316,11 +316,16 @@ export async function parseConfigString(content: string, filePath = "<string>"):
   return raw as CliContractsConfig;
 }
 
+/** The rule of the diagnostic of a failure of the structure (a violation without a code) that validateContract reports. */
+const STRUCTURE_RULE = "schema-error";
+
 /**
  * The diagnostics of the document `doc`, read as a file of the directory `options.basePath` (the working directory when it is not given): the
- * violations with a code of the Contract cli.document (the rules that its Schema declares, its invariants, and its Relations: a `$ref` whose
- * target has no value, a slot reference of the effects of a command that artifact_slots does not declare). With `resolveExternalRefs: false`, the Contract cli.document-local checks only the `$ref` in the document. The
- * invariants are not run on a document that has a violation of the Schema with the severity error.
+ * violations of the Contract cli.document (the rules that its Schema declares, its invariants, and its Relations: a `$ref` whose target has no
+ * value, a slot reference of the effects of a command that artifact_slots does not declare). With `resolveExternalRefs: false`, the Contract
+ * cli.document-local checks only the `$ref` in the document. A violation with a code is a diagnostic of that rule; a violation without a code
+ * (a failure of the structure, which parseContractFile and parseContractString report as `Schema validation failed`) is an error of the rule
+ * `schema-error` at its place. The invariants are not run on a document that has a violation of the Schema with the severity error.
  */
 export async function validateContract(
   doc: CliContractsDocument,
@@ -329,9 +334,7 @@ export async function validateContract(
   const documentContract = options.resolveExternalRefs === false ? LOCAL_DOCUMENT_CONTRACT : DOCUMENT_CONTRACT;
   const instances = [documentContract, ...ELEMENT_CONTRACTS].flatMap(bindingsOf);
   const violations = await violationsOf(instances, doc, resolve(options.basePath ?? ".", INPUT_FILE), CHECKED_KINDS_WITH_RELATIONS);
-  const diagnostics: Diagnostic[] = violations
-    .filter((v): v is ContractViolation & { code: string } => v.code !== undefined)
-    .map(diagnosticOf);
+  const diagnostics: Diagnostic[] = violations.map((v) => diagnosticOf({ ...v, code: v.code ?? STRUCTURE_RULE }));
   const errors = diagnostics.filter((d) => d.severity === "error");
   const warnings = diagnostics.filter((d) => d.severity === "warning");
   return {

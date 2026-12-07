@@ -6,6 +6,8 @@
  *   あわせて valid・error_count・warning_count と、flag を立てた項目の内容の sha が一致する。
  * - 例外の入力: 例外の区分（クラス名）が一致する。構造の失敗は、zod の path と違反の位置が
  *   祖先か子孫の関係にあることで判定し、文言は比べない。
+ * - 旧版が構造の失敗とした値を validateContract に直接渡した結果: valid が false で、error は全て構造の失敗の
+ *   rule の診断であり、その位置が旧版の構造の失敗の位置と祖先か子孫の関係にある（compareStructureDiagnostics）。
  * - 差を許す項目は allowed-differences.json に、入力ごとに期待値を書く。規則で包括して許さない。
  */
 
@@ -113,6 +115,42 @@ export function relatedPosition(a: string, b: string): boolean {
   return y.startsWith(`${x}.`) || x.startsWith(`${y}.`);
 }
 
+/** 期待の構造の失敗の位置 `expected` と実際の位置 `actual` が、互いに祖先か子孫の位置を持たない理由（D-1）。 */
+function positionReasons(expected: string[], actual: string[]): string[] {
+  const reasons: string[] = [];
+  for (const p of expected) {
+    if (!actual.some((q) => relatedPosition(p, q))) {
+      reasons.push(`構造の失敗の位置 ${p} に、祖先か子孫の位置が無い（実際: ${actual.join(", ")}）`);
+    }
+  }
+  for (const q of actual) {
+    if (!expected.some((p) => relatedPosition(p, q))) {
+      reasons.push(`実際の構造の失敗の位置 ${q} に、対応する期待の位置が無い`);
+    }
+  }
+  return reasons;
+}
+
+/**
+ * 旧版が構造の失敗（例外の文言 `expectedMessage`）とした値を validateContract に直接渡した結果 `actual` が、同じ区分・位置であること。
+ * 区分: valid が false で、error は全て構造の失敗の rule `structureRule` の診断である。位置: 診断の位置と旧版の構造の失敗の位置が、
+ * 互いに祖先か子孫の関係にある（D-1）。文言は比べない。
+ */
+export function compareStructureDiagnostics(
+  expectedMessage: string | undefined,
+  actual: Pick<Observed, "diagnostics" | "valid">,
+  structureRule: string,
+): CompareResult {
+  const expected = structurePositions(expectedMessage);
+  if (!expected) return { ok: false, reasons: ["期待の例外が構造の失敗ではない"] };
+  const reasons: string[] = [];
+  if (actual.valid !== false) reasons.push(`valid: 期待 false、実際 ${String(actual.valid)}`);
+  const errors = actual.diagnostics.filter((d) => d.severity === "error");
+  for (const d of errors.filter((e) => e.code !== structureRule)) reasons.push(`構造の失敗の rule でない error: ${key(d)}`);
+  reasons.push(...positionReasons(expected, errors.map((d) => d.path)));
+  return { ok: reasons.length === 0, reasons };
+}
+
 export function compareObserved(
   expected: Expected,
   actual: Observed,
@@ -135,16 +173,7 @@ export function compareObserved(
       if (!ap) {
         reasons.push("構造の失敗の位置が実際の例外から取り出せない");
       } else {
-        for (const p of ep) {
-          if (!ap.some((q) => relatedPosition(p, q))) {
-            reasons.push(`構造の失敗の位置 ${p} に、祖先か子孫の位置が無い（実際: ${ap.join(", ")}）`);
-          }
-        }
-        for (const q of ap) {
-          if (!ep.some((p) => relatedPosition(p, q))) {
-            reasons.push(`実際の構造の失敗の位置 ${q} に、対応する期待の位置が無い`);
-          }
-        }
+        reasons.push(...positionReasons(ep, ap));
       }
     }
     return { ok: reasons.length === 0, reasons };

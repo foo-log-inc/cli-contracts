@@ -905,7 +905,7 @@ if (validation.valid) {
 }
 ```
 
-The document types (`CliContractsDocument`, `Command`, `Option`, ...) are exported as TypeScript types. To validate a raw object, use `parseContractString` or `validateContract`, or validate against `schemas/cli-contract.schema.json`.
+The document types (`CliContractsDocument`, `Command`, `Option`, ...) are exported as TypeScript types. To validate a raw object, use `parseContractString` or `validateContract`, or validate against `schemas/cli-contract.schema.json`. `validateContract` reports a violation of the structure of the document (one that `parseContractString` reports as `Schema validation failed`) as an error of the rule `schema-error` at its JSON Pointer, and does not check the semantic rules of such a document.
 
 ## AI Agent Interoperability Reference
 

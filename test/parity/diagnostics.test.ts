@@ -7,11 +7,14 @@
  */
 import { readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { parse as parseYaml } from "yaml";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   compareObserved,
+  compareStructureDiagnostics,
   diffDiagnostics,
+  structurePositions,
   type AllowedDifference,
   type Expected,
 } from "./compare.js";
@@ -89,6 +92,40 @@ describe("診断の一致（置き換えの前後）", () => {
       expect(result.reasons, `${item.id}\n${result.reasons.join("\n")}`).toEqual([]);
     }, 60_000);
   }
+});
+
+describe("構造の失敗の値を validateContract に直接渡す（旧版の構造の失敗と同じ区分・位置）", () => {
+  // 旧版が構造の失敗（Schema validation failed）とした基準の項目の文書を、構文解析を経ずに validateContract に渡す。
+  const structural = items.filter((i) => i.group === "baseline" && i.expected.kind === "throw" && structurePositions(i.expected.message) !== null);
+
+  async function observeValue(item: Item) {
+    const { spec } = item.build(tmp);
+    if (spec.run !== "parseString" && spec.run !== "parseFile") throw new Error(`${item.id}: 文書の入力ではない（${spec.run}）`);
+    const text = spec.run === "parseString" ? spec.content : readFileSync(spec.path, "utf-8");
+    const basePath = spec.run === "parseString" ? spec.basePath : dirname(spec.path);
+    return runSpec(entry, { run: "validate", doc: parseYaml(text), basePath });
+  }
+
+  it("対象の項目は 9 件（parseContractString 7 件・validateFile 2 件）", () => {
+    expect(structural.map((i) => i.fn).sort()).toEqual([...Array(7).fill("parseContractString"), ...Array(2).fill("validateFile")]);
+  });
+
+  for (const item of structural) {
+    it(item.id, async () => {
+      const result = compareStructureDiagnostics(item.expected.message, await observeValue(item), "schema-error");
+      expect(result.reasons, `${item.id}\n${result.reasons.join("\n")}`).toEqual([]);
+    }, 60_000);
+  }
+
+  it("負の対照: valid が true の結果・位置が祖先でも子孫でもない期待・別の rule の error は失敗する", async () => {
+    const item = structural.find((i) => i.id === "validateFile__test-fixtures-structurally-invalid-contract-yaml")!;
+    const actual = await observeValue(item);
+    expect(compareStructureDiagnostics(item.expected.message, actual, "schema-error").ok).toBe(true);
+    expect(compareStructureDiagnostics(item.expected.message, { ...actual, valid: true }, "schema-error").ok).toBe(false);
+    const unrelated = item.expected.message!.replace(/^( {2})(\S+?): /m, "$1unrelated.position: ");
+    expect(compareStructureDiagnostics(unrelated, actual, "schema-error").ok).toBe(false);
+    expect(compareStructureDiagnostics(item.expected.message, actual, "other-rule").ok).toBe(false);
+  });
 });
 
 describe("負の対照（期待値を 1 件書き換えた比較が失敗する）", () => {
