@@ -117,6 +117,7 @@
 - Go の runtime が、`Program.Run(argv, stdout, stderr)` に渡した stderr を `OnUsageError` に渡さず、handler がその writer に書けなかった欠陥（foo-log-inc/cli-contracts#152）を修正した。handler は自分で writer を保持する必要があった。同じ口を持つ Rust・Python・PHP の runtime も同じ欠陥を持っていたため、4 つの runtime とも handler の 3 番目の引数に、その回の stderr を渡す（上記の「公開 API の変更」）。TypeScript の生成 program は stream を受け取らず、program と handler の両方がプロセスの標準エラー出力に書くため、変更しない。
 - `docs` が、`--file` または設定の `input.files` に 2 本以上の契約を指定すると、全ての契約の markdown を同じ出力先（`--output`、既定は `docs/cli-reference.md`）に順に書き、最後の 1 本だけを残していた欠陥（foo-log-inc/cli-contracts#168）を修正した。これまでは終了コード 0 で何も知らせなかった。`generate` と同じく、全ての契約を書き込みの前に検査し、2 本の契約が同じファイルに書く場合は何も書かずに失敗する（終了コード 5、`error` は `<契約 A> and <契約 B> write the same file '<パス>'`）。出力先に書けない場合も、`generate` と同じく終了コード 5 と stdout の結果（`status: failed`）になる（これまでは終了コード 1、code `UNEXPECTED`）。cli-contracts の契約の `docs` に終了コード 5 を宣言した。
   - 移行: 2 本以上の契約の文書を作る場合は、`docs` を契約ごとに、`--file`（`-f`）と別の `--output`（`-o`）を指定して 1 本ずつ実行する。終了コード 1 で出力先の書き込みの失敗を判定していた場合は、終了コード 5 で判定する。
+- `docs --dry-run` が、契約の宣言（ファイルを書かずに生成する内容を示す）に反して出力のファイルを書いていた欠陥（foo-log-inc/cli-contracts#169）を修正した。`--dry-run` を `generate --dry-run` と同じ経路に渡し、ファイルもフォルダも作らずに、書くはずのファイルを結果の `files` で報告する。
 
 ## 0.36.3
 

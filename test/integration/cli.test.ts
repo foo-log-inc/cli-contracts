@@ -205,6 +205,15 @@ describe("CLI integration", () => {
       expect(minimal).toContain("# Minimal CLI");
       expect(minimal).not.toContain("# Test CLI");
     }, 30000);
+
+    it("with --dry-run, reports the file it would write and writes nothing", async () => {
+      const outputPath = join(tmpDir, "out", "cli-reference.md");
+      const { exitCode, stdout } = await runCli(["docs", "--dry-run", "-f", contracts[1]!, "-o", outputPath]);
+
+      expect(exitCode).toBe(0);
+      expect(JSON.parse(stdout)).toEqual({ generators: [{ name: "markdown", status: "success", files: [outputPath] }] });
+      await expect(access(join(tmpDir, "out"))).rejects.toThrow();
+    }, 30000);
   });
 
   // ── diff ───────────────────────────────────────────────

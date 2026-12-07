@@ -226,7 +226,7 @@ const handlers: CommandHandlers = {
       const files = fileOpt && fileOpt.length > 0
         ? fileOpt
         : getContractFiles(configResult?.config);
-      const result = await runDocs(files, { output: options.output });
+      const result = await runDocs(files, { output: options.output, dryRun: options.dryRun });
 
       if ("validationFailed" in result) {
         finish("docs", parentOpts, { exitCode: 3 }, (fmt) => formatOutput(result.result, fmt));
