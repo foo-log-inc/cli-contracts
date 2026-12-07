@@ -88,6 +88,7 @@
 - 対応する Node.js を 22.5 以上にした（`engines.node` は `>=22.5.0`。依存の ssot-contracts 0.21.1 の要件と同じ。Node.js 20 は 2026-04-30 に保守が終了している）。
   - 移行: Node.js 22.5 以上で実行する。
 - dependencies に `ssot-contracts` 0.21.1（完全固定）を加えた。ssot-contracts は `behavior-contracts`・`@cfworker/json-schema`・`yaml` に依存する。ssot-contracts の optional の peer の `typescript` は、cli-contracts の実行に要らない。bundle（`dist/cli-contracts.bundle.mjs`）は ssot-contracts とその依存を含み、Node.js だけで動く。
+- dependencies に `behavior-contracts` 0.13.5（完全固定。ssot-contracts 0.21.1 の依存と同じ版）を加えた。意味の検査の生成物（`dist/generated/behaviors/`）が、実行時に `behavior-contracts/runtime` を読み込む。
 - `handlebars` を devDependencies から dependencies に移した（`docs` と利用者のテンプレートが実行時に使う）。
 - パッケージに `contracts`・`renderers`・`docs/custom-templates.md` を含める。
 - パッケージに、TypeScript の生成物に複写する `src/program-runtime.ts`・`src/policy-leaf.ts`・`src/bc` を含め、`src/policy-runtime.ts` を含めない。
