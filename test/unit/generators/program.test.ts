@@ -1241,7 +1241,7 @@ describe("the checks of the contract before a handler runs", () => {
         const result = await run(handlers, ["decrypt", VALID_ID, "--key-stdin", "--key=SECRETVALUE"]);
         const near = await run(handlers, ["decrypt", VALID_ID, "--key-stdin", "--key-fil=SECRETVALUE"]);
 
-        expect([result.exitCode, result.stdout, result.stderr]).toEqual([1, "", "error: unknown option '--key'\n"]);
+        expect([result.exitCode, result.stdout, result.stderr]).toEqual([1, "", "error: unknown option\n"]);
         expect(near.stderr).toBe("error: unknown option '--key-fil'\n(Did you mean --key-file?)\n");
         expect(result.stderr + near.stderr).not.toContain("SECRETVALUE");
         expect(calls).toEqual([]);
@@ -1254,8 +1254,8 @@ describe("the checks of the contract before a handler runs", () => {
         const attached = await run(handlers, ["decrypt", VALID_ID, "--key-stdin", "-kSECRETVALUE"]);
         const equals = await run(handlers, ["decrypt", VALID_ID, "--key-stdin", "-k=SECRETVALUE"]);
 
-        expect([attached.exitCode, attached.stdout, attached.stderr]).toEqual([1, "", "error: unknown option '-k'\n"]);
-        expect([equals.exitCode, equals.stderr]).toEqual([1, "error: unknown option '-k'\n"]);
+        expect([attached.exitCode, attached.stdout, attached.stderr]).toEqual([1, "", "error: unknown option\n"]);
+        expect([equals.exitCode, equals.stderr]).toEqual([1, "error: unknown option\n"]);
         expect(calls).toEqual([]);
       });
     });
@@ -1289,6 +1289,28 @@ describe("the checks of the contract before a handler runs", () => {
       });
     });
 
+    it("an unknown command or option in the form of a name is written only when a known one is suggested for it", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const results = await Promise.all([
+          run(handlers, ["AKIAIOSFODNN7EXAMPLE"]),
+          run(handlers, ["decrypt", VALID_ID, "--key-stdin", "--AKIAIOSFODNN7EXAMPLE"]),
+          run(handlers, ["decrypt", VALID_ID, "--key-stdin", "-AKIAIOSFODNN7EXAMPLE"]),
+          run(handlers, ["decrypt", VALID_ID, "--key-stdin", "--AKIAIOSFODNN7EXAMPLE=SECRETVALUE"]),
+        ]);
+        const suggested = await run(handlers, ["decrypt", VALID_ID, "--key-stdn"]);
+
+        expect(results.map((r) => [r.exitCode, r.stderr])).toEqual([
+          [1, "error: unknown command\n"],
+          [1, "error: unknown option\n"],
+          [1, "error: unknown option\n"],
+          [1, "error: unknown option\n"],
+        ]);
+        expect(suggested.stderr).toBe("error: unknown option '--key-stdn'\n(Did you mean --key-stdin?)\n");
+        expect(calls).toEqual([]);
+      });
+    });
+
     it("reaches onUsageError without its value", async () => {
       await withProgram(contract, async ({ run }) => {
         const seen: unknown[] = [];
@@ -1299,7 +1321,7 @@ describe("the checks of the contract before a handler runs", () => {
           },
         });
 
-        expect(seen).toEqual([{ code: "commander.unknownOption", exitCode: 1, message: "error: unknown option '--key'" }]);
+        expect(seen).toEqual([{ code: "commander.unknownOption", exitCode: 1, message: "error: unknown option" }]);
         expect([result.exitCode, result.stderr]).toEqual([2, ""]);
       });
     });

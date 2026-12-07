@@ -313,7 +313,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--bogus'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -551,7 +551,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '-5'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -634,7 +634,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--bogus'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -647,7 +647,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '-q'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -797,7 +797,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '-x'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -837,7 +837,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown command 'down'\n"
+    "stderr": "error: unknown command\n"
   },
   {
     "contract": "acme.yaml",
@@ -848,7 +848,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown command 'x'\n"
+    "stderr": "error: unknown command\n"
   },
   {
     "contract": "acme.yaml",
@@ -891,7 +891,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown command 'nope'\n"
+    "stderr": "error: unknown command\n"
   },
   {
     "contract": "acme.yaml",
@@ -911,7 +911,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--bogus'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1438,7 +1438,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--bogus'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1847,7 +1847,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--bogus'\",\"command\":\"users\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"users\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2085,7 +2085,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '-5'\",\"command\":\"remove\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"remove\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2168,7 +2168,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--bogus'\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2181,7 +2181,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '-q'\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2331,7 +2331,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '-x'\",\"command\":\"get\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"get\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2371,7 +2371,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command 'down'\",\"command\":\"migrate\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"migrate\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2382,7 +2382,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command 'x'\",\"command\":\"db\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"db\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2425,7 +2425,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command 'nope'\",\"command\":\"acme\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"acme\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2445,7 +2445,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--bogus'\",\"command\":\"acme\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"acme\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2972,7 +2972,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--bogus'\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3307,7 +3307,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--bogus'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "fmt.yaml",
@@ -3613,7 +3613,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--bogus'\",\"command\":\"format\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"format\"}\n"
   },
   {
     "contract": "fmt.yaml",
@@ -3701,7 +3701,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--key'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "checks.yaml",
@@ -3727,7 +3727,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '-k'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "checks.yaml",
@@ -3740,7 +3740,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '-k'\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "checks.yaml",
@@ -3800,6 +3800,42 @@
     "exitCode": 1,
     "stdout": "",
     "stderr": "error: unknown command 'decrpyt'\n(Did you mean decrypt?)\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "AKIAIOSFODNN7EXAMPLE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown command\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "--AKIAIOSFODNN7EXAMPLE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-AKIAIOSFODNN7EXAMPLE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "checks.yaml",
@@ -4085,7 +4121,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--key'\",\"command\":\"decrypt\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
   },
   {
     "contract": "checks.yaml",
@@ -4111,7 +4147,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '-k'\",\"command\":\"decrypt\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
   },
   {
     "contract": "checks.yaml",
@@ -4124,7 +4160,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '-k'\",\"command\":\"decrypt\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
   },
   {
     "contract": "checks.yaml",
@@ -4184,6 +4220,42 @@
     "exitCode": 2,
     "stdout": "",
     "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command 'decrpyt'\\n(Did you mean decrypt?)\",\"command\":\"checks\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "AKIAIOSFODNN7EXAMPLE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"checks\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "--AKIAIOSFODNN7EXAMPLE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-AKIAIOSFODNN7EXAMPLE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
   },
   {
     "contract": "checks.yaml",

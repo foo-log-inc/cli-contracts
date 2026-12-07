@@ -574,7 +574,7 @@ namespace {
             $x5 = (object) ["ancestors" => [], "done" => (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => ""], "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x1, "operands" => [], "path" => "", "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => $argv, "values" => $x3->initial];
             foreach ($levels as $_) {
                 if (($x5->done->kind !== "")) {
-                    $x836 = $x5;
+                    $x835 = $x5;
                 } else {
                     $x7 = (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => $x5->unknown, "stop" => false, "toUnknown" => false, "unknown" => [], "values" => $x5->values, "variadic" => ""];
                     foreach (\mb_str_split((\implode(" ", $x5->unknown) . " "), 1, 'UTF-8') as $_) {
@@ -1417,846 +1417,837 @@ namespace {
                             $x416 = \count($x414);
                             $x417 = (($x416 === 1) ? ("\n(Did you mean " . (self::vocabAtArr($x414, 0) ?? "") . "?)") : "");
                         }
-                        $x418 = ("error: unknown command '" . $x276 . "'" . $x417);
+                        $x418 = $x417;
                     } else {
-                        $x418 = "error: unknown command";
+                        $x418 = "";
                     }
-                    $x421 = [];
-                    $x419 = [];
-                    foreach ($x5->ancestors as $x420) {
-                        $x419 = \array_merge($x419, $x420->values);
+                    $x419 = $x418;
+                    $x422 = [];
+                    $x420 = [];
+                    foreach ($x5->ancestors as $x421) {
+                        $x420 = \array_merge($x420, $x421->values);
                     }
-                    foreach (\array_merge($x419, $x240->values) as $x422) {
-                        $x423 = false;
-                        foreach ($x421 as $x424) {
-                            $x423 = (($x424->key === $x422->key) || $x423);
+                    foreach (\array_merge($x420, $x240->values) as $x423) {
+                        $x424 = false;
+                        foreach ($x422 as $x425) {
+                            $x424 = (($x425->key === $x423->key) || $x424);
                         }
-                        if ($x423) {
+                        if ($x424) {
                         } else {
-                            $x421[] = $x422;
+                            $x422[] = $x423;
                         }
                     }
-                    $x454 = "";
-                    $x425 = [];
-                    foreach ($x5->ancestors as $x426) {
-                        $x430 = [];
-                        $x427 = [];
-                        foreach ($x426->node->options as $x428) {
-                            $x429 = \count($x428->patterns);
-                            if (($x429 > 0)) {
-                                $x427[] = $x428;
+                    $x455 = "";
+                    $x426 = [];
+                    foreach ($x5->ancestors as $x427) {
+                        $x431 = [];
+                        $x428 = [];
+                        foreach ($x427->node->options as $x429) {
+                            $x430 = \count($x429->patterns);
+                            if (($x430 > 0)) {
+                                $x428[] = $x429;
                             }
                         }
-                        foreach ($x427 as $x431) {
-                            $x432 = [];
-                            foreach ($x426->values as $x433) {
-                                $x432 = (($x433->key === $x431->key) ? (($x433->kind === "bool") ? [($x433->bool ? "true" : "false")] : (($x433->kind === "string") ? [$x433->text] : $x433->strings)) : $x432);
+                        foreach ($x428 as $x432) {
+                            $x433 = [];
+                            foreach ($x427->values as $x434) {
+                                $x433 = (($x434->key === $x432->key) ? (($x434->kind === "bool") ? [($x434->bool ? "true" : "false")] : (($x434->kind === "string") ? [$x434->text] : $x434->strings)) : $x433);
                             }
-                            $x430[] = (object) ["choices" => [], "given" => $x432, "hasChoices" => false, "label" => ("option '" . $x431->flags . "' argument"), "patterns" => $x431->patterns];
+                            $x431[] = (object) ["choices" => [], "given" => $x433, "hasChoices" => false, "label" => ("option '" . $x432->flags . "' argument"), "patterns" => $x432->patterns];
                         }
-                        $x425 = \array_merge($x425, $x430);
+                        $x426 = \array_merge($x426, $x431);
                     }
-                    $x437 = [];
-                    $x434 = [];
-                    foreach ($x5->node->options as $x435) {
-                        $x436 = \count($x435->patterns);
-                        if (($x436 > 0)) {
-                            $x434[] = $x435;
+                    $x438 = [];
+                    $x435 = [];
+                    foreach ($x5->node->options as $x436) {
+                        $x437 = \count($x436->patterns);
+                        if (($x437 > 0)) {
+                            $x435[] = $x436;
                         }
                     }
-                    foreach ($x434 as $x438) {
-                        $x439 = [];
-                        foreach ($x240->values as $x440) {
-                            $x439 = (($x440->key === $x438->key) ? (($x440->kind === "bool") ? [($x440->bool ? "true" : "false")] : (($x440->kind === "string") ? [$x440->text] : $x440->strings)) : $x439);
+                    foreach ($x435 as $x439) {
+                        $x440 = [];
+                        foreach ($x240->values as $x441) {
+                            $x440 = (($x441->key === $x439->key) ? (($x441->kind === "bool") ? [($x441->bool ? "true" : "false")] : (($x441->kind === "string") ? [$x441->text] : $x441->strings)) : $x440);
                         }
-                        $x437[] = (object) ["choices" => [], "given" => $x439, "hasChoices" => false, "label" => ("option '" . $x438->flags . "' argument"), "patterns" => $x438->patterns];
+                        $x438[] = (object) ["choices" => [], "given" => $x440, "hasChoices" => false, "label" => ("option '" . $x439->flags . "' argument"), "patterns" => $x439->patterns];
                     }
-                    $x441 = (object) ["checks" => [], "index" => 0];
-                    foreach ($x5->node->arguments as $x442) {
-                        if ($x442->hasChoices) {
-                            $x444 = true;
+                    $x442 = (object) ["checks" => [], "index" => 0];
+                    foreach ($x5->node->arguments as $x443) {
+                        if ($x443->hasChoices) {
+                            $x445 = true;
                         } else {
-                            $x443 = \count($x442->patterns);
-                            $x444 = ($x443 > 0);
+                            $x444 = \count($x443->patterns);
+                            $x445 = ($x444 > 0);
                         }
-                        if ($x444) {
-                            $x446 = self::vocabAtArr($x250, $x441->index);
-                            if ($x446 !== null) {
-                                $x445 = $x446->kind;
+                        if ($x445) {
+                            $x447 = self::vocabAtArr($x250, $x442->index);
+                            if ($x447 !== null) {
+                                $x446 = $x447->kind;
                             } else {
-                                $x445 = null;
+                                $x446 = null;
                             }
-                            if ((($x445 ?? "none") === "string")) {
-                                $x448 = self::vocabAtArr($x250, $x441->index);
-                                if ($x448 !== null) {
-                                    $x447 = $x448->value;
+                            if ((($x446 ?? "none") === "string")) {
+                                $x449 = self::vocabAtArr($x250, $x442->index);
+                                if ($x449 !== null) {
+                                    $x448 = $x449->value;
                                 } else {
-                                    $x447 = null;
+                                    $x448 = null;
                                 }
-                                $x451 = [($x447 ?? "")];
+                                $x452 = [($x448 ?? "")];
                             } else {
-                                $x450 = self::vocabAtArr($x250, $x441->index);
-                                if ($x450 !== null) {
-                                    $x449 = $x450->values;
+                                $x451 = self::vocabAtArr($x250, $x442->index);
+                                if ($x451 !== null) {
+                                    $x450 = $x451->values;
                                 } else {
-                                    $x449 = null;
+                                    $x450 = null;
                                 }
-                                $x451 = ($x449 ?? []);
+                                $x452 = ($x450 ?? []);
                             }
-                            $x452 = \array_merge($x441->checks, [(object) ["choices" => $x442->choices, "given" => $x451, "hasChoices" => $x442->hasChoices, "label" => ("argument '" . $x442->name . "'"), "patterns" => $x442->patterns]]);
+                            $x453 = \array_merge($x442->checks, [(object) ["choices" => $x443->choices, "given" => $x452, "hasChoices" => $x443->hasChoices, "label" => ("argument '" . $x443->name . "'"), "patterns" => $x443->patterns]]);
                         } else {
-                            $x452 = $x441->checks;
+                            $x453 = $x442->checks;
                         }
-                        $x453 = self::i64($x441->index + 1);
-                        $x441 = (object) ["checks" => $x452, "index" => $x453];
+                        $x454 = self::i64($x442->index + 1);
+                        $x442 = (object) ["checks" => $x453, "index" => $x454];
                     }
-                    foreach (\array_merge($x425, $x437, $x441->checks) as $x455) {
-                        if (($x454 !== "")) {
-                            $x490 = $x454;
+                    foreach (\array_merge($x426, $x438, $x442->checks) as $x456) {
+                        if (($x455 !== "")) {
+                            $x491 = $x455;
                         } else {
-                            if ($x455->hasChoices) {
-                                $x456 = false;
-                                foreach ($x455->given as $x457) {
-                                    $x456 = ((!\in_array($x457, $x455->choices, true)) || $x456);
+                            if ($x456->hasChoices) {
+                                $x457 = false;
+                                foreach ($x456->given as $x458) {
+                                    $x457 = ((!\in_array($x458, $x456->choices, true)) || $x457);
                                 }
-                                $x458 = $x456;
+                                $x459 = $x457;
                             } else {
-                                $x458 = false;
+                                $x459 = false;
                             }
-                            if ($x458) {
-                                $x489 = ("error: " . $x455->label . " is invalid. Allowed choices are " . \implode(", ", $x455->choices) . ".");
+                            if ($x459) {
+                                $x490 = ("error: " . $x456->label . " is invalid. Allowed choices are " . \implode(", ", $x456->choices) . ".");
                             } else {
-                                $x459 = "";
-                                foreach ($x455->patterns as $x460) {
-                                    if (($x459 === "")) {
-                                        $x461 = false;
-                                        foreach ($x455->given as $x462) {
-                                            $x463 = \mb_str_split($x462, 1, 'UTF-8');
-                                            $x464 = \count($x463);
-                                            $x465 = (object) ["found" => false, "index" => 0, "states" => (($x464 === 0) ? $x460->firstEmpty : $x460->first)];
-                                            foreach ($x463 as $x466) {
-                                                $x467 = self::i64($x465->index + 1);
-                                                $x468 = self::i64($x465->index + 1);
-                                                $x469 = \count($x463);
-                                                $x470 = ($x468 === $x469);
-                                                $x471 = (object) ["index" => 0, "states" => []];
-                                                foreach ($x460->states as $x472) {
-                                                    $x473 = self::i64($x471->index + 1);
-                                                    if (\in_array($x471->index, $x465->states, true)) {
-                                                        if ($x472->negate) {
-                                                            $x474 = false;
-                                                            foreach ($x472->ranges as $x475) {
-                                                                $x474 = (((\strcmp($x466, $x475->lo) >= 0) && (\strcmp($x466, $x475->hi) <= 0)) || $x474);
+                                $x460 = "";
+                                foreach ($x456->patterns as $x461) {
+                                    if (($x460 === "")) {
+                                        $x462 = false;
+                                        foreach ($x456->given as $x463) {
+                                            $x464 = \mb_str_split($x463, 1, 'UTF-8');
+                                            $x465 = \count($x464);
+                                            $x466 = (object) ["found" => false, "index" => 0, "states" => (($x465 === 0) ? $x461->firstEmpty : $x461->first)];
+                                            foreach ($x464 as $x467) {
+                                                $x468 = self::i64($x466->index + 1);
+                                                $x469 = self::i64($x466->index + 1);
+                                                $x470 = \count($x464);
+                                                $x471 = ($x469 === $x470);
+                                                $x472 = (object) ["index" => 0, "states" => []];
+                                                foreach ($x461->states as $x473) {
+                                                    $x474 = self::i64($x472->index + 1);
+                                                    if (\in_array($x472->index, $x466->states, true)) {
+                                                        if ($x473->negate) {
+                                                            $x475 = false;
+                                                            foreach ($x473->ranges as $x476) {
+                                                                $x475 = (((\strcmp($x467, $x476->lo) >= 0) && (\strcmp($x467, $x476->hi) <= 0)) || $x475);
                                                             }
-                                                            $x478 = (!$x474);
+                                                            $x479 = (!$x475);
                                                         } else {
-                                                            $x476 = false;
-                                                            foreach ($x472->ranges as $x477) {
-                                                                $x476 = (((\strcmp($x466, $x477->lo) >= 0) && (\strcmp($x466, $x477->hi) <= 0)) || $x476);
+                                                            $x477 = false;
+                                                            foreach ($x473->ranges as $x478) {
+                                                                $x477 = (((\strcmp($x467, $x478->lo) >= 0) && (\strcmp($x467, $x478->hi) <= 0)) || $x477);
                                                             }
-                                                            $x478 = $x476;
+                                                            $x479 = $x477;
                                                         }
-                                                        $x479 = $x478;
+                                                        $x480 = $x479;
                                                     } else {
-                                                        $x479 = false;
+                                                        $x480 = false;
                                                     }
-                                                    if ($x479) {
-                                                        $x480 = $x471->states;
-                                                        foreach (($x470 ? $x472->nextAtEnd : $x472->next) as $x481) {
-                                                            if (\in_array($x481, $x480, true)) {
+                                                    if ($x480) {
+                                                        $x481 = $x472->states;
+                                                        foreach (($x471 ? $x473->nextAtEnd : $x473->next) as $x482) {
+                                                            if (\in_array($x482, $x481, true)) {
                                                             } else {
-                                                                $x480[] = $x481;
+                                                                $x481[] = $x482;
                                                             }
                                                         }
-                                                        $x482 = $x480;
+                                                        $x483 = $x481;
                                                     } else {
-                                                        $x482 = $x471->states;
+                                                        $x483 = $x472->states;
                                                     }
-                                                    $x471 = (object) ["index" => $x473, "states" => $x482];
+                                                    $x472 = (object) ["index" => $x474, "states" => $x483];
                                                 }
-                                                $x485 = $x471->states;
-                                                $x483 = self::i64($x465->index + 1);
-                                                $x484 = \count($x463);
-                                                foreach ((($x483 === $x484) ? $x460->laterAtEnd : $x460->later) as $x486) {
-                                                    if (\in_array($x486, $x485, true)) {
+                                                $x486 = $x472->states;
+                                                $x484 = self::i64($x466->index + 1);
+                                                $x485 = \count($x464);
+                                                foreach ((($x484 === $x485) ? $x461->laterAtEnd : $x461->later) as $x487) {
+                                                    if (\in_array($x487, $x486, true)) {
                                                     } else {
-                                                        $x485[] = $x486;
+                                                        $x486[] = $x487;
                                                     }
                                                 }
-                                                $x465 = (object) ["found" => ($x465->found || \in_array($x460->accept, $x465->states, true)), "index" => $x467, "states" => $x485];
+                                                $x466 = (object) ["found" => ($x466->found || \in_array($x461->accept, $x466->states, true)), "index" => $x468, "states" => $x486];
                                             }
-                                            $x487 = $x465;
-                                            $x461 = ((!($x487->found || \in_array($x460->accept, $x487->states, true))) || $x461);
+                                            $x488 = $x466;
+                                            $x462 = ((!($x488->found || \in_array($x461->accept, $x488->states, true))) || $x462);
                                         }
-                                        $x488 = $x461;
+                                        $x489 = $x462;
                                     } else {
-                                        $x488 = false;
+                                        $x489 = false;
                                     }
-                                    $x459 = ($x488 ? ("error: " . $x455->label . " is invalid. It must match the pattern '" . $x460->source . "'.") : $x459);
+                                    $x460 = ($x489 ? ("error: " . $x456->label . " is invalid. It must match the pattern '" . $x461->source . "'.") : $x460);
                                 }
-                                $x489 = $x459;
+                                $x490 = $x460;
                             }
-                            $x490 = $x489;
+                            $x491 = $x490;
                         }
-                        $x454 = $x490;
+                        $x455 = $x491;
                     }
-                    $x491 = (object) ["index" => 0, "name" => ""];
-                    foreach ($x5->node->arguments as $x492) {
-                        $x493 = self::i64($x491->index + 1);
-                        if (($x491->name !== "")) {
-                            $x496 = $x491->name;
+                    $x492 = (object) ["index" => 0, "name" => ""];
+                    foreach ($x5->node->arguments as $x493) {
+                        $x494 = self::i64($x492->index + 1);
+                        if (($x492->name !== "")) {
+                            $x497 = $x492->name;
                         } else {
-                            if ($x492->required) {
-                                $x494 = \count($x241);
-                                $x495 = ($x491->index >= $x494);
+                            if ($x493->required) {
+                                $x495 = \count($x241);
+                                $x496 = ($x492->index >= $x495);
                             } else {
-                                $x495 = false;
+                                $x496 = false;
                             }
-                            $x496 = ($x495 ? $x492->name : "");
+                            $x497 = ($x496 ? $x493->name : "");
                         }
-                        $x491 = (object) ["index" => $x493, "name" => $x496];
+                        $x492 = (object) ["index" => $x494, "name" => $x497];
                     }
-                    $x497 = $x491->name;
-                    if (($x497 !== "")) {
-                        $x507 = ("error: missing required argument '" . $x497 . "'");
+                    $x498 = $x492->name;
+                    if (($x498 !== "")) {
+                        $x508 = ("error: missing required argument '" . $x498 . "'");
                     } else {
-                        $x498 = false;
-                        foreach ($x5->node->arguments as $x499) {
-                            $x498 = ($x499->variadic || $x498);
+                        $x499 = false;
+                        foreach ($x5->node->arguments as $x500) {
+                            $x499 = ($x500->variadic || $x499);
                         }
-                        if ((!$x498)) {
-                            $x500 = \count($x241);
-                            $x501 = \count($x5->node->arguments);
-                            $x502 = ($x500 > $x501);
+                        if ((!$x499)) {
+                            $x501 = \count($x241);
+                            $x502 = \count($x5->node->arguments);
+                            $x503 = ($x501 > $x502);
                         } else {
-                            $x502 = false;
+                            $x503 = false;
                         }
-                        if ($x502) {
-                            $x503 = \count($x5->node->arguments);
+                        if ($x503) {
                             $x504 = \count($x5->node->arguments);
-                            $x505 = \count($x241);
-                            $x506 = ("error: too many arguments" . (($x5->path !== "") ? (" for '" . $x5->node->name . "'") : "") . ". Expected " . ((string) $x503) . (($x504 === 1) ? " argument" : " arguments") . " but got " . ((string) $x505) . ".");
+                            $x505 = \count($x5->node->arguments);
+                            $x506 = \count($x241);
+                            $x507 = ("error: too many arguments" . (($x5->path !== "") ? (" for '" . $x5->node->name . "'") : "") . ". Expected " . ((string) $x504) . (($x505 === 1) ? " argument" : " arguments") . " but got " . ((string) $x506) . ".");
                         } else {
-                            $x506 = "";
+                            $x507 = "";
                         }
-                        $x507 = $x506;
+                        $x508 = $x507;
                     }
-                    $x508 = (self::vocabAtArr($x240->unknown, 0) ?? "");
-                    $x509 = (\str_starts_with($x508, "--") ? ((self::vocabIndexOf($x508, "=") >= 0) ? self::vocabStrSlice($x508, 0, self::vocabIndexOf($x508, "=")) : $x508) : self::vocabStrSlice($x508, 0, 2));
-                    if (\str_starts_with($x509, "--")) {
-                        $x510 = self::vocabStrSlice($x509, 2, null);
-                        if ((\mb_strlen($x510, 'UTF-8') > 0)) {
-                            $x511 = self::vocabStrSlice($x510, 0, 1);
-                            $x512 = ((self::vocabIndexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", $x511) >= 0) || (false && ($x511 === "-")));
+                    $x509 = (self::vocabAtArr($x240->unknown, 0) ?? "");
+                    $x510 = ((self::vocabIndexOf($x509, "=") >= 0) ? self::vocabStrSlice($x509, 0, self::vocabIndexOf($x509, "=")) : $x509);
+                    if (\str_starts_with($x510, "--")) {
+                        $x511 = self::vocabStrSlice($x510, 2, null);
+                        if ((\mb_strlen($x511, 'UTF-8') > 0)) {
+                            $x512 = self::vocabStrSlice($x511, 0, 1);
+                            $x513 = ((self::vocabIndexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", $x512) >= 0) || (false && ($x512 === "-")));
                         } else {
-                            $x512 = false;
+                            $x513 = false;
                         }
-                        if ($x512) {
-                            $x513 = true;
-                            foreach (\mb_str_split($x510, 1, 'UTF-8') as $x514) {
-                                $x513 = ($x513 && ((self::vocabIndexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", $x514) >= 0) || (true && ($x514 === "-"))));
+                        if ($x513) {
+                            $x514 = true;
+                            foreach (\mb_str_split($x511, 1, 'UTF-8') as $x515) {
+                                $x514 = ($x514 && ((self::vocabIndexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", $x515) >= 0) || (true && ($x515 === "-"))));
                             }
-                            $x515 = $x513;
+                            $x516 = $x514;
                         } else {
-                            $x515 = false;
+                            $x516 = false;
                         }
-                        $x518 = $x515;
+                        $x517 = $x516;
                     } else {
-                        if ((\mb_strlen($x509, 'UTF-8') === 2)) {
-                            $x516 = self::vocabStrSlice($x509, 1, null);
-                            $x517 = ((self::vocabIndexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", $x516) >= 0) || (false && ($x516 === "-")));
-                        } else {
-                            $x517 = false;
-                        }
-                        $x518 = $x517;
+                        $x517 = false;
                     }
-                    if ($x518) {
-                        if (\str_starts_with($x509, "--")) {
-                            $x519 = \str_starts_with($x509, "--");
-                            $x520 = \mb_str_split((\str_starts_with($x509, "--") ? self::vocabStrSlice($x509, 2, null) : $x509), 1, 'UTF-8');
-                            $x649 = [];
-                            $x639 = (object) ["distance" => 3, "similar" => []];
-                            $x587 = [];
-                            $x585 = [];
-                            foreach ($x5->node->optionSuggestions as $x586) {
-                                $x585[] = ($x519 ? self::vocabStrSlice($x586, 2, null) : $x586);
-                            }
-                            foreach ($x585 as $x588) {
-                                $x589 = false;
-                                foreach ($x587 as $x590) {
-                                    $x589 = (($x590->name === $x588) || $x589);
-                                }
-                                if ($x589) {
-                                } else {
-                                    $x591 = \mb_str_split($x588, 1, 'UTF-8');
-                                    $x592 = \count($x520);
-                                    $x593 = \count($x591);
-                                    $x594 = self::i64($x592 - $x593);
-                                    if (($x594 > 3)) {
-                                        $x598 = true;
-                                    } else {
-                                        $x595 = \count($x591);
-                                        $x596 = \count($x520);
-                                        $x597 = self::i64($x595 - $x596);
-                                        $x598 = ($x597 > 3);
-                                    }
-                                    if ($x598) {
-                                        $x599 = \count($x520);
-                                        $x600 = $x599;
-                                        $x601 = \count($x591);
-                                        $x602 = $x601;
-                                        $x637 = (($x600 > $x602) ? $x600 : $x602);
-                                    } else {
-                                        $x603 = [0];
-                                        foreach ($x520 as $_) {
-                                            $x605 = \count($x603);
-                                            $x603 = \array_merge($x603, [$x605]);
-                                        }
-                                        $x606 = (object) ["prev" => $x603, "prev2" => [], "read" => 0];
-                                        foreach ($x591 as $x607) {
-                                            $x608 = self::i64($x606->read + 1);
-                                            $x609 = [$x608];
-                                            foreach ($x520 as $x610) {
-                                                $x611 = \count($x609);
-                                                $x612 = self::i64((self::vocabAtArr($x606->prev, $x611) ?? 0) + 1);
-                                                $x613 = $x612;
-                                                $x614 = \count($x609);
-                                                $x615 = self::i64($x614 - 1);
-                                                $x616 = self::i64((self::vocabAtArr($x609, $x615) ?? 0) + 1);
-                                                $x617 = $x616;
-                                                $x618 = (($x613 < $x617) ? $x613 : $x617);
-                                                $x619 = \count($x609);
-                                                $x620 = self::i64($x619 - 1);
-                                                $x621 = self::i64((self::vocabAtArr($x606->prev, $x620) ?? 0) + (($x610 === $x607) ? 0 : 1));
-                                                $x622 = $x621;
-                                                $x623 = \count($x609);
-                                                if ((($x623 > 1) && ($x606->read > 0))) {
-                                                    $x624 = self::i64($x606->read - 1);
-                                                    $x625 = ($x610 === (self::vocabAtArr($x591, $x624) ?? ""));
-                                                } else {
-                                                    $x625 = false;
-                                                }
-                                                if ($x625) {
-                                                    $x626 = \count($x609);
-                                                    $x627 = self::i64($x626 - 2);
-                                                    $x628 = ((self::vocabAtArr($x520, $x627) ?? "") === $x607);
-                                                } else {
-                                                    $x628 = false;
-                                                }
-                                                if ($x628) {
-                                                    $x629 = \count($x609);
-                                                    $x630 = self::i64($x629 - 2);
-                                                    $x631 = self::i64((self::vocabAtArr($x606->prev2, $x630) ?? 0) + 1);
-                                                    $x632 = $x631;
-                                                } else {
-                                                    $x632 = 1000000;
-                                                }
-                                                $x633 = $x632;
-                                                $x634 = (($x622 < $x633) ? $x622 : $x633);
-                                                $x609 = \array_merge($x609, [(($x618 < $x634) ? $x618 : $x634)]);
-                                            }
-                                            $x635 = self::i64($x606->read + 1);
-                                            $x606 = (object) ["prev" => $x609, "prev2" => $x606->prev, "read" => $x635];
-                                        }
-                                        $x636 = \count($x520);
-                                        $x637 = (self::vocabAtArr($x606->prev, $x636) ?? 0);
-                                    }
-                                    $x638 = \count(\mb_str_split($x588, 1, 'UTF-8'));
-                                    $x587[] = (object) ["distance" => $x637, "length" => $x638, "name" => $x588];
-                                }
-                            }
-                            foreach ($x587 as $x640) {
-                                if (($x640->length > 1)) {
-                                    $x641 = \count($x520);
-                                    $x642 = $x641;
-                                    $x643 = self::i64((($x642 > $x640->length) ? $x642 : $x640->length) - $x640->distance);
-                                    $x644 = self::i64(5 * $x643);
-                                    $x645 = \count($x520);
-                                    $x646 = $x645;
-                                    $x647 = self::i64(2 * (($x646 > $x640->length) ? $x646 : $x640->length));
-                                    $x648 = ($x644 > $x647);
-                                } else {
-                                    $x648 = false;
-                                }
-                                $x639 = ($x648 ? (($x640->distance < $x639->distance) ? (object) ["distance" => $x640->distance, "similar" => [$x640->name]] : (($x640->distance === $x639->distance) ? (object) ["distance" => $x639->distance, "similar" => \array_merge($x639->similar, [$x640->name])] : $x639)) : $x639);
-                            }
-                            foreach ($x639->similar as $x650) {
-                                $x649[] = ($x519 ? ("--" . $x650) : $x650);
-                            }
-                            $x651 = $x649;
-                            $x652 = \count($x651);
-                            if (($x652 > 1)) {
-                                $x654 = ("\n(Did you mean one of " . \implode(", ", $x651) . "?)");
-                            } else {
-                                $x653 = \count($x651);
-                                $x654 = (($x653 === 1) ? ("\n(Did you mean " . (self::vocabAtArr($x651, 0) ?? "") . "?)") : "");
-                            }
-                            $x655 = $x654;
-                        } else {
-                            $x655 = "";
+                    if ($x517) {
+                        $x518 = \str_starts_with($x510, "--");
+                        $x519 = \mb_str_split((\str_starts_with($x510, "--") ? self::vocabStrSlice($x510, 2, null) : $x510), 1, 'UTF-8');
+                        $x648 = [];
+                        $x638 = (object) ["distance" => 3, "similar" => []];
+                        $x586 = [];
+                        $x584 = [];
+                        foreach ($x5->node->optionSuggestions as $x585) {
+                            $x584[] = ($x518 ? self::vocabStrSlice($x585, 2, null) : $x585);
                         }
-                        $x656 = ("error: unknown option '" . $x509 . "'" . $x655);
-                    } else {
-                        $x656 = "error: unknown option";
-                    }
-                    $x657 = [];
-                    foreach ($x5->ancestors as $x658) {
-                        $x657 = \array_merge($x657, $x658->given);
-                    }
-                    $x659 = \array_merge($x657, $x240->given);
-                    $x660 = (object) ["code" => "", "message" => ""];
-                    foreach ($x5->node->constraints as $x661) {
-                        if (($x660->message !== "")) {
-                            $x707 = $x660;
-                        } else {
-                            $x662 = [];
-                            foreach ($x661->members as $x663) {
-                                if (($x663->argument < 0)) {
-                                    $x672 = \in_array($x663->key, $x659, true);
-                                } else {
-                                    $x665 = self::vocabAtArr($x250, $x663->argument);
-                                    if ($x665 !== null) {
-                                        $x664 = $x665->kind;
-                                    } else {
-                                        $x664 = null;
-                                    }
-                                    if ((($x664 ?? "none") === "string")) {
-                                        $x669 = self::vocabAtArr($x250, $x663->argument);
-                                        if ($x669 !== null) {
-                                            $x668 = $x669->value;
-                                        } else {
-                                            $x668 = null;
-                                        }
-                                        $x670 = [($x668 ?? "")];
-                                    } else {
-                                        $x667 = self::vocabAtArr($x250, $x663->argument);
-                                        if ($x667 !== null) {
-                                            $x666 = $x667->values;
-                                        } else {
-                                            $x666 = null;
-                                        }
-                                        $x670 = ($x666 ?? []);
-                                    }
-                                    $x671 = \count($x670);
-                                    $x672 = ($x671 > 0);
-                                }
-                                if ($x672) {
-                                    $x662[] = $x663;
-                                }
+                        foreach ($x584 as $x587) {
+                            $x588 = false;
+                            foreach ($x586 as $x589) {
+                                $x588 = (($x589->name === $x587) || $x588);
                             }
-                            $x673 = $x662;
-                            $x674 = [];
-                            foreach ($x661->members as $x675) {
-                                if (($x675->argument < 0)) {
-                                    $x684 = \in_array($x675->key, $x659, true);
-                                } else {
-                                    $x677 = self::vocabAtArr($x250, $x675->argument);
-                                    if ($x677 !== null) {
-                                        $x676 = $x677->kind;
-                                    } else {
-                                        $x676 = null;
-                                    }
-                                    if ((($x676 ?? "none") === "string")) {
-                                        $x681 = self::vocabAtArr($x250, $x675->argument);
-                                        if ($x681 !== null) {
-                                            $x680 = $x681->value;
-                                        } else {
-                                            $x680 = null;
-                                        }
-                                        $x682 = [($x680 ?? "")];
-                                    } else {
-                                        $x679 = self::vocabAtArr($x250, $x675->argument);
-                                        if ($x679 !== null) {
-                                            $x678 = $x679->values;
-                                        } else {
-                                            $x678 = null;
-                                        }
-                                        $x682 = ($x678 ?? []);
-                                    }
-                                    $x683 = \count($x682);
-                                    $x684 = ($x683 > 0);
-                                }
-                                if ((!$x684)) {
-                                    $x674[] = $x675;
-                                }
-                            }
-                            $x685 = $x674;
-                            if (($x661->kind === "mutuallyExclusive")) {
-                                $x686 = \count($x673);
-                                $x687 = ($x686 > 1);
+                            if ($x588) {
                             } else {
-                                $x687 = false;
-                            }
-                            if ($x687) {
-                                $x688 = (self::vocabAtArr($x673, 0) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
-                                $x689 = (self::vocabAtArr($x673, 1) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
-                                $x706 = (object) ["code" => "commander.conflictingOption", "message" => ("error: " . (($x688->argument < 0) ? ("option '" . $x688->flags . "'") : ("argument '" . $x688->name . "'")) . " cannot be used with " . (($x689->argument < 0) ? ("option '" . $x689->flags . "'") : ("argument '" . $x689->name . "'")))];
-                            } else {
-                                if (($x661->kind === "requiredOneOf")) {
-                                    $x690 = \count($x673);
-                                    $x691 = ($x690 === 0);
+                                $x590 = \mb_str_split($x587, 1, 'UTF-8');
+                                $x591 = \count($x519);
+                                $x592 = \count($x590);
+                                $x593 = self::i64($x591 - $x592);
+                                if (($x593 > 3)) {
+                                    $x597 = true;
                                 } else {
-                                    $x691 = false;
+                                    $x594 = \count($x590);
+                                    $x595 = \count($x519);
+                                    $x596 = self::i64($x594 - $x595);
+                                    $x597 = ($x596 > 3);
                                 }
-                                if ($x691) {
-                                    $x692 = (object) ["index" => 0, "text" => ""];
-                                    foreach ($x661->members as $x693) {
-                                        $x694 = self::i64($x692->index + 1);
-                                        if (($x692->index === 0)) {
-                                            $x697 = (($x693->argument < 0) ? ("option '" . $x693->flags . "'") : ("argument '" . $x693->name . "'"));
-                                        } else {
-                                            $x695 = \count($x661->members);
-                                            $x696 = self::i64($x695 - 1);
-                                            $x697 = ($x692->text . (($x692->index === $x696) ? " or " : ", ") . (($x693->argument < 0) ? ("option '" . $x693->flags . "'") : ("argument '" . $x693->name . "'")));
-                                        }
-                                        $x692 = (object) ["index" => $x694, "text" => $x697];
-                                    }
-                                    $x705 = (object) ["code" => "commander.missingMandatoryOptionValue", "message" => ("error: " . $x692->text . " is required")];
+                                if ($x597) {
+                                    $x598 = \count($x519);
+                                    $x599 = $x598;
+                                    $x600 = \count($x590);
+                                    $x601 = $x600;
+                                    $x636 = (($x599 > $x601) ? $x599 : $x601);
                                 } else {
-                                    if (($x661->kind === "requiredTogether")) {
-                                        $x698 = \count($x673);
-                                        $x699 = ($x698 > 0);
-                                    } else {
-                                        $x699 = false;
+                                    $x602 = [0];
+                                    foreach ($x519 as $_) {
+                                        $x604 = \count($x602);
+                                        $x602 = \array_merge($x602, [$x604]);
                                     }
-                                    if ($x699) {
-                                        $x700 = \count($x685);
-                                        $x701 = ($x700 > 0);
-                                    } else {
-                                        $x701 = false;
-                                    }
-                                    if ($x701) {
-                                        $x702 = (self::vocabAtArr($x673, 0) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
-                                        $x703 = (self::vocabAtArr($x685, 0) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
-                                        $x704 = (object) ["code" => "commander.missingMandatoryOptionValue", "message" => ("error: " . (($x702->argument < 0) ? ("option '" . $x702->flags . "'") : ("argument '" . $x702->name . "'")) . " cannot be used without " . (($x703->argument < 0) ? ("option '" . $x703->flags . "'") : ("argument '" . $x703->name . "'")))];
-                                    } else {
-                                        $x704 = (object) ["code" => "", "message" => ""];
-                                    }
-                                    $x705 = $x704;
-                                }
-                                $x706 = $x705;
-                            }
-                            $x707 = $x706;
-                        }
-                        $x660 = $x707;
-                    }
-                    $x708 = (object) ["ancestors" => $x5->ancestors, "done" => (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => ""], "facts" => (object) ["args" => $x241, "choice" => $x265, "code" => (($x270->name !== "") ? "commander.missingArgument" : "commander.excessArguments"), "commandMessage" => $x418, "globals" => $x421, "invalid" => $x454, "message" => $x507, "ops" => \array_merge($x5->operands, $x240->operands), "optionMessage" => $x656, "processed" => $x250, "rest" => $x240->unknown, "violation" => $x660], "node" => $x5->node, "operands" => $x5->operands, "path" => $x5->path, "scan" => $x240, "unknown" => $x5->unknown, "values" => $x5->values];
-                    if (($x708->scan->halt->kind !== "")) {
-                        $x835 = (object) ["ancestors" => $x708->ancestors, "done" => (($x708->scan->halt->kind === "version") ? (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "version", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => ($version . "\n")] : (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => $x708->scan->halt->code, "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x708->scan->halt->message, "opts" => [], "showPrompt" => false, "stderr" => ($x708->scan->halt->message . "\n"), "stdout" => ""]), "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x708->node, "operands" => [], "path" => $x708->path, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => [], "values" => $x708->values];
-                    } else {
-                        $x709 = \count($x708->facts->ops);
-                        if (($x709 > 0)) {
-                            $x710 = (self::vocabAtArr($x708->facts->ops, 0) ?? "");
-                            $x713 = [];
-                            foreach ($x708->node->children as $x714) {
-                                if (($x714->name === $x710)) {
-                                    $x713[] = $x714;
-                                }
-                            }
-                            $x715 = ((self::vocabAtArr($x713, 0) ?? (object) ["name" => "", "path" => ""])->path !== "");
-                        } else {
-                            $x715 = false;
-                        }
-                        if ($x715) {
-                            $x716 = (self::vocabAtArr($x708->facts->ops, 0) ?? "");
-                            $x719 = [];
-                            foreach ($x708->node->children as $x720) {
-                                if (($x720->name === $x716)) {
-                                    $x719[] = $x720;
-                                }
-                            }
-                            $x721 = (self::vocabAtArr($x719, 0) ?? (object) ["name" => "", "path" => ""])->path;
-                            $x722 = (object) ["action" => "", "arguments" => [], "children" => [], "commandId" => "", "commandSuggestions" => [], "constraints" => [], "defaultCommand" => "", "digitShortOption" => false, "help" => "", "helpCommand" => "", "helpLong" => "", "helpShort" => "", "initial" => [], "introspect" => false, "llm" => false, "name" => "", "optionSuggestions" => [], "options" => [], "path" => ""];
-                            foreach ($tree as $x723) {
-                                $x722 = (($x723->path === $x721) ? $x723 : $x722);
-                            }
-                            $x724 = (object) ["items" => [], "seen" => 0];
-                            foreach ($x708->facts->ops as $x725) {
-                                $x726 = self::i64($x724->seen + 1);
-                                $x724 = (object) ["items" => (($x724->seen >= 1) ? \array_merge($x724->items, [$x725]) : $x724->items), "seen" => $x726];
-                            }
-                            $x727 = (object) ["action" => "", "arguments" => [], "children" => [], "commandId" => "", "commandSuggestions" => [], "constraints" => [], "defaultCommand" => "", "digitShortOption" => false, "help" => "", "helpCommand" => "", "helpLong" => "", "helpShort" => "", "initial" => [], "introspect" => false, "llm" => false, "name" => "", "optionSuggestions" => [], "options" => [], "path" => ""];
-                            foreach ($tree as $x728) {
-                                $x727 = (($x728->path === $x721) ? $x728 : $x727);
-                            }
-                            $x834 = (object) ["ancestors" => \array_merge($x708->ancestors, [(object) ["given" => $x708->scan->given, "node" => $x708->node, "values" => $x708->scan->values]]), "done" => (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => ""], "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x722, "operands" => $x724->items, "path" => $x721, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => $x708->facts->rest, "values" => $x727->initial];
-                        } else {
-                            if (($x708->node->helpCommand !== "")) {
-                                $x729 = \count($x708->facts->ops);
-                                $x730 = ($x729 > 0);
-                            } else {
-                                $x730 = false;
-                            }
-                            if (($x730 && ((self::vocabAtArr($x708->facts->ops, 0) ?? "") === $x708->node->helpCommand))) {
-                                $x731 = (self::vocabAtArr($x708->facts->ops, 1) ?? "");
-                                if (($x731 === "")) {
-                                    $x746 = (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "help", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => $x708->node->help];
-                                } else {
-                                    $x734 = [];
-                                    foreach ($x708->node->children as $x735) {
-                                        if (($x735->name === $x731)) {
-                                            $x734[] = $x735;
-                                        }
-                                    }
-                                    if (((self::vocabAtArr($x734, 0) ?? (object) ["name" => "", "path" => ""])->path !== "")) {
-                                        $x738 = [];
-                                        foreach ($x708->node->children as $x739) {
-                                            if (($x739->name === $x731)) {
-                                                $x738[] = $x739;
-                                            }
-                                        }
-                                        $x740 = (self::vocabAtArr($x738, 0) ?? (object) ["name" => "", "path" => ""])->path;
-                                        $x741 = (object) ["action" => "", "arguments" => [], "children" => [], "commandId" => "", "commandSuggestions" => [], "constraints" => [], "defaultCommand" => "", "digitShortOption" => false, "help" => "", "helpCommand" => "", "helpLong" => "", "helpShort" => "", "initial" => [], "introspect" => false, "llm" => false, "name" => "", "optionSuggestions" => [], "options" => [], "path" => ""];
-                                        foreach ($tree as $x742) {
-                                            $x741 = (($x742->path === $x740) ? $x742 : $x741);
-                                        }
-                                        $x745 = (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "help", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => $x741->help];
-                                    } else {
-                                        $x743 = self::i64(\mb_strlen($x708->node->help, 'UTF-8') - 1);
-                                        $x744 = self::vocabStrSlice($x708->node->help, 0, $x743);
-                                        $x745 = (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => "commander.help", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x744, "opts" => [], "showPrompt" => false, "stderr" => ($x744 . "\n"), "stdout" => ""];
-                                    }
-                                    $x746 = $x745;
-                                }
-                                $x833 = (object) ["ancestors" => $x708->ancestors, "done" => $x746, "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x708->node, "operands" => [], "path" => $x708->path, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => [], "values" => $x708->values];
-                            } else {
-                                if (($x708->node->defaultCommand !== "")) {
-                                    $x747 = false;
-                                    foreach ($x708->facts->rest as $x748) {
-                                        $x747 = (((($x708->node->helpShort !== "") && ($x748 === $x708->node->helpShort)) || (($x708->node->helpLong !== "") && ($x748 === $x708->node->helpLong))) || $x747);
-                                    }
-                                    if ($x747) {
-                                        $x765 = (object) ["ancestors" => $x708->ancestors, "done" => (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "help", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => $x708->node->help], "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x708->node, "operands" => [], "path" => $x708->path, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => [], "values" => $x708->values];
-                                    } else {
-                                        $x751 = [];
-                                        foreach ($x708->node->children as $x752) {
-                                            if (($x752->name === $x708->node->defaultCommand)) {
-                                                $x751[] = $x752;
-                                            }
-                                        }
-                                        if (((self::vocabAtArr($x751, 0) ?? (object) ["name" => "", "path" => ""])->path !== "")) {
-                                            $x755 = [];
-                                            foreach ($x708->node->children as $x756) {
-                                                if (($x756->name === $x708->node->defaultCommand)) {
-                                                    $x755[] = $x756;
-                                                }
-                                            }
-                                            $x757 = (self::vocabAtArr($x755, 0) ?? (object) ["name" => "", "path" => ""])->path;
-                                            $x758 = (object) ["action" => "", "arguments" => [], "children" => [], "commandId" => "", "commandSuggestions" => [], "constraints" => [], "defaultCommand" => "", "digitShortOption" => false, "help" => "", "helpCommand" => "", "helpLong" => "", "helpShort" => "", "initial" => [], "introspect" => false, "llm" => false, "name" => "", "optionSuggestions" => [], "options" => [], "path" => ""];
-                                            foreach ($tree as $x759) {
-                                                $x758 = (($x759->path === $x757) ? $x759 : $x758);
-                                            }
-                                            $x760 = (object) ["action" => "", "arguments" => [], "children" => [], "commandId" => "", "commandSuggestions" => [], "constraints" => [], "defaultCommand" => "", "digitShortOption" => false, "help" => "", "helpCommand" => "", "helpLong" => "", "helpShort" => "", "initial" => [], "introspect" => false, "llm" => false, "name" => "", "optionSuggestions" => [], "options" => [], "path" => ""];
-                                            foreach ($tree as $x761) {
-                                                $x760 = (($x761->path === $x757) ? $x761 : $x760);
-                                            }
-                                            $x764 = (object) ["ancestors" => \array_merge($x708->ancestors, [(object) ["given" => $x708->scan->given, "node" => $x708->node, "values" => $x708->scan->values]]), "done" => (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => ""], "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x758, "operands" => $x708->facts->ops, "path" => $x757, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => $x708->facts->rest, "values" => $x760->initial];
-                                        } else {
-                                            $x762 = self::i64(\mb_strlen($x708->node->help, 'UTF-8') - 1);
-                                            $x763 = self::vocabStrSlice($x708->node->help, 0, $x762);
-                                            $x764 = (object) ["ancestors" => $x708->ancestors, "done" => (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => "commander.help", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x763, "opts" => [], "showPrompt" => false, "stderr" => ($x763 . "\n"), "stdout" => ""], "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x708->node, "operands" => [], "path" => $x708->path, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => [], "values" => $x708->values];
-                                        }
-                                        $x765 = $x764;
-                                    }
-                                    $x832 = $x765;
-                                } else {
-                                    $x766 = \count($x708->node->children);
-                                    if (($x766 > 0)) {
-                                        $x767 = \count($x708->facts->args);
-                                        $x768 = ($x767 === 0);
-                                    } else {
-                                        $x768 = false;
-                                    }
-                                    if (($x768 && ($x708->node->action === ""))) {
-                                        $x769 = self::i64(\mb_strlen($x708->node->help, 'UTF-8') - 1);
-                                        $x770 = self::vocabStrSlice($x708->node->help, 0, $x769);
-                                        $x831 = (object) ["ancestors" => $x708->ancestors, "done" => (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => "commander.help", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x770, "opts" => [], "showPrompt" => false, "stderr" => ($x770 . "\n"), "stdout" => ""], "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x708->node, "operands" => [], "path" => $x708->path, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => [], "values" => $x708->values];
-                                    } else {
-                                        $x771 = false;
-                                        foreach ($x708->facts->rest as $x772) {
-                                            $x771 = (((($x708->node->helpShort !== "") && ($x772 === $x708->node->helpShort)) || (($x708->node->helpLong !== "") && ($x772 === $x708->node->helpLong))) || $x771);
-                                        }
-                                        if ($x771) {
-                                            $x830 = (object) ["ancestors" => $x708->ancestors, "done" => (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "help", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => $x708->node->help], "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x708->node, "operands" => [], "path" => $x708->path, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => [], "values" => $x708->values];
-                                        } else {
-                                            if (($x708->node->action !== "")) {
-                                                $x773 = \count($x708->facts->rest);
-                                                if (($x773 > 0)) {
-                                                    $x817 = (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => "commander.unknownOption", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x708->facts->optionMessage, "opts" => [], "showPrompt" => false, "stderr" => ($x708->facts->optionMessage . "\n"), "stdout" => ""];
-                                                } else {
-                                                    if (($x708->facts->message !== "")) {
-                                                        $x816 = (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => $x708->facts->code, "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x708->facts->message, "opts" => [], "showPrompt" => false, "stderr" => ($x708->facts->message . "\n"), "stdout" => ""];
-                                                    } else {
-                                                        if (($x708->facts->choice !== "")) {
-                                                            $x815 = (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => "commander.invalidArgument", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x708->facts->choice, "opts" => [], "showPrompt" => false, "stderr" => ($x708->facts->choice . "\n"), "stdout" => ""];
-                                                        } else {
-                                                            if (($x708->facts->invalid !== "")) {
-                                                                $x814 = (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => "commander.invalidArgument", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x708->facts->invalid, "opts" => [], "showPrompt" => false, "stderr" => ($x708->facts->invalid . "\n"), "stdout" => ""];
-                                                            } else {
-                                                                if (($x708->facts->violation->message !== "")) {
-                                                                    $x813 = (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => $x708->facts->violation->code, "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x708->facts->violation->message, "opts" => [], "showPrompt" => false, "stderr" => ($x708->facts->violation->message . "\n"), "stdout" => ""];
-                                                                } else {
-                                                                    if (($x708->node->action === "extract")) {
-                                                                        $x812 = (object) ["args" => $x708->facts->processed, "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => $x708->facts->globals, "kind" => "extract", "message" => "", "opts" => $x708->scan->values, "showPrompt" => false, "stderr" => "", "stdout" => ""];
-                                                                    } else {
-                                                                        if ($x708->node->introspect) {
-                                                                            $x774 = false;
-                                                                            foreach ($x708->facts->globals as $x775) {
-                                                                                $x774 = ((($x775->key === "introspect") && (($x775->kind === "bool") ? $x775->bool : (($x775->kind === "string") ? ($x775->text !== "") : true))) || $x774);
-                                                                            }
-                                                                            $x776 = $x774;
-                                                                        } else {
-                                                                            $x776 = false;
-                                                                        }
-                                                                        if ($x776) {
-                                                                            $x811 = (object) ["args" => $x708->facts->processed, "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => $x708->facts->globals, "kind" => "introspect", "message" => "", "opts" => $x708->scan->values, "showPrompt" => false, "stderr" => "", "stdout" => ""];
-                                                                        } else {
-                                                                            $x777 = [];
-                                                                            foreach ($x708->ancestors as $x778) {
-                                                                                $x781 = [];
-                                                                                $x779 = [];
-                                                                                foreach ($x778->node->options as $x780) {
-                                                                                    if (($x780->mustExist && \in_array($x780->key, $x778->given, true))) {
-                                                                                        $x779[] = $x780;
-                                                                                    }
-                                                                                }
-                                                                                foreach ($x779 as $x782) {
-                                                                                    $x785 = [];
-                                                                                    $x783 = [];
-                                                                                    foreach ($x778->values as $x784) {
-                                                                                        $x783 = (($x784->key === $x782->key) ? (($x784->kind === "bool") ? [($x784->bool ? "true" : "false")] : (($x784->kind === "string") ? [$x784->text] : $x784->strings)) : $x783);
-                                                                                    }
-                                                                                    foreach ($x783 as $x786) {
-                                                                                        $x785[] = (object) ["message" => ("error: option '" . $x782->flags . "' argument is invalid. It must name a file that exists."), "path" => $x786];
-                                                                                    }
-                                                                                    $x781 = \array_merge($x781, $x785);
-                                                                                }
-                                                                                $x777 = \array_merge($x777, $x781);
-                                                                            }
-                                                                            $x789 = [];
-                                                                            $x787 = [];
-                                                                            foreach ($x708->node->options as $x788) {
-                                                                                if (($x788->mustExist && \in_array($x788->key, $x708->scan->given, true))) {
-                                                                                    $x787[] = $x788;
-                                                                                }
-                                                                            }
-                                                                            foreach ($x787 as $x790) {
-                                                                                $x793 = [];
-                                                                                $x791 = [];
-                                                                                foreach ($x708->scan->values as $x792) {
-                                                                                    $x791 = (($x792->key === $x790->key) ? (($x792->kind === "bool") ? [($x792->bool ? "true" : "false")] : (($x792->kind === "string") ? [$x792->text] : $x792->strings)) : $x791);
-                                                                                }
-                                                                                foreach ($x791 as $x794) {
-                                                                                    $x793[] = (object) ["message" => ("error: option '" . $x790->flags . "' argument is invalid. It must name a file that exists."), "path" => $x794];
-                                                                                }
-                                                                                $x789 = \array_merge($x789, $x793);
-                                                                            }
-                                                                            $x795 = (object) ["files" => [], "index" => 0];
-                                                                            foreach ($x708->node->arguments as $x796) {
-                                                                                if ($x796->mustExist) {
-                                                                                    $x804 = [];
-                                                                                    $x798 = self::vocabAtArr($x708->facts->processed, $x795->index);
-                                                                                    if ($x798 !== null) {
-                                                                                        $x797 = $x798->kind;
-                                                                                    } else {
-                                                                                        $x797 = null;
-                                                                                    }
-                                                                                    if ((($x797 ?? "none") === "string")) {
-                                                                                        $x802 = self::vocabAtArr($x708->facts->processed, $x795->index);
-                                                                                        if ($x802 !== null) {
-                                                                                            $x801 = $x802->value;
-                                                                                        } else {
-                                                                                            $x801 = null;
-                                                                                        }
-                                                                                        $x803 = [($x801 ?? "")];
-                                                                                    } else {
-                                                                                        $x800 = self::vocabAtArr($x708->facts->processed, $x795->index);
-                                                                                        if ($x800 !== null) {
-                                                                                            $x799 = $x800->values;
-                                                                                        } else {
-                                                                                            $x799 = null;
-                                                                                        }
-                                                                                        $x803 = ($x799 ?? []);
-                                                                                    }
-                                                                                    foreach ($x803 as $x805) {
-                                                                                        $x804[] = (object) ["message" => ("error: argument '" . $x796->name . "' is invalid. It must name a file that exists."), "path" => $x805];
-                                                                                    }
-                                                                                    $x806 = \array_merge($x795->files, $x804);
-                                                                                } else {
-                                                                                    $x806 = $x795->files;
-                                                                                }
-                                                                                $x807 = self::i64($x795->index + 1);
-                                                                                $x795 = (object) ["files" => $x806, "index" => $x807];
-                                                                            }
-                                                                            if ($x708->node->llm) {
-                                                                                $x808 = false;
-                                                                                foreach ($x708->scan->values as $x809) {
-                                                                                    $x808 = ((($x809->key === "showPrompt") && (($x809->kind === "bool") ? $x809->bool : (($x809->kind === "string") ? ($x809->text !== "") : true))) || $x808);
-                                                                                }
-                                                                                $x810 = $x808;
-                                                                            } else {
-                                                                                $x810 = false;
-                                                                            }
-                                                                            $x811 = (object) ["args" => $x708->facts->processed, "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => "", "exitCode" => 0, "files" => \array_merge($x777, $x789, $x795->files), "globals" => $x708->facts->globals, "kind" => "run", "message" => "", "opts" => $x708->scan->values, "showPrompt" => $x810, "stderr" => "", "stdout" => ""];
-                                                                        }
-                                                                        $x812 = $x811;
-                                                                    }
-                                                                    $x813 = $x812;
-                                                                }
-                                                                $x814 = $x813;
-                                                            }
-                                                            $x815 = $x814;
-                                                        }
-                                                        $x816 = $x815;
-                                                    }
-                                                    $x817 = $x816;
-                                                }
-                                                $x829 = $x817;
+                                    $x605 = (object) ["prev" => $x602, "prev2" => [], "read" => 0];
+                                    foreach ($x590 as $x606) {
+                                        $x607 = self::i64($x605->read + 1);
+                                        $x608 = [$x607];
+                                        foreach ($x519 as $x609) {
+                                            $x610 = \count($x608);
+                                            $x611 = self::i64((self::vocabAtArr($x605->prev, $x610) ?? 0) + 1);
+                                            $x612 = $x611;
+                                            $x613 = \count($x608);
+                                            $x614 = self::i64($x613 - 1);
+                                            $x615 = self::i64((self::vocabAtArr($x608, $x614) ?? 0) + 1);
+                                            $x616 = $x615;
+                                            $x617 = (($x612 < $x616) ? $x612 : $x616);
+                                            $x618 = \count($x608);
+                                            $x619 = self::i64($x618 - 1);
+                                            $x620 = self::i64((self::vocabAtArr($x605->prev, $x619) ?? 0) + (($x609 === $x606) ? 0 : 1));
+                                            $x621 = $x620;
+                                            $x622 = \count($x608);
+                                            if ((($x622 > 1) && ($x605->read > 0))) {
+                                                $x623 = self::i64($x605->read - 1);
+                                                $x624 = ($x609 === (self::vocabAtArr($x590, $x623) ?? ""));
                                             } else {
-                                                $x818 = \count($x708->facts->ops);
-                                                if (($x818 > 0)) {
-                                                    $x819 = \count($x708->node->children);
-                                                    if (($x819 > 0)) {
-                                                        $x821 = (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => "commander.unknownCommand", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x708->facts->commandMessage, "opts" => [], "showPrompt" => false, "stderr" => ($x708->facts->commandMessage . "\n"), "stdout" => ""];
-                                                    } else {
-                                                        $x820 = \count($x708->facts->rest);
-                                                        $x821 = (($x820 > 0) ? (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => "commander.unknownOption", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x708->facts->optionMessage, "opts" => [], "showPrompt" => false, "stderr" => ($x708->facts->optionMessage . "\n"), "stdout" => ""] : (($x708->facts->message !== "") ? (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => $x708->facts->code, "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x708->facts->message, "opts" => [], "showPrompt" => false, "stderr" => ($x708->facts->message . "\n"), "stdout" => ""] : (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "none", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => ""]));
-                                                    }
-                                                    $x828 = $x821;
-                                                } else {
-                                                    $x822 = \count($x708->facts->rest);
-                                                    if (($x822 > 0)) {
-                                                        $x827 = (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => "commander.unknownOption", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x708->facts->optionMessage, "opts" => [], "showPrompt" => false, "stderr" => ($x708->facts->optionMessage . "\n"), "stdout" => ""];
-                                                    } else {
-                                                        $x823 = \count($x708->node->children);
-                                                        if (($x823 > 0)) {
-                                                            $x824 = self::i64(\mb_strlen($x708->node->help, 'UTF-8') - 1);
-                                                            $x825 = self::vocabStrSlice($x708->node->help, 0, $x824);
-                                                            $x826 = (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => "commander.help", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x825, "opts" => [], "showPrompt" => false, "stderr" => ($x825 . "\n"), "stdout" => ""];
-                                                        } else {
-                                                            $x826 = (($x708->facts->message !== "") ? (object) ["args" => [], "commandId" => $x708->node->commandId, "commandName" => $x708->node->name, "errorCode" => $x708->facts->code, "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x708->facts->message, "opts" => [], "showPrompt" => false, "stderr" => ($x708->facts->message . "\n"), "stdout" => ""] : (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "none", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => ""]);
-                                                        }
-                                                        $x827 = $x826;
-                                                    }
-                                                    $x828 = $x827;
-                                                }
-                                                $x829 = $x828;
+                                                $x624 = false;
                                             }
-                                            $x830 = (object) ["ancestors" => $x708->ancestors, "done" => $x829, "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x708->node, "operands" => [], "path" => $x708->path, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => [], "values" => $x708->values];
+                                            if ($x624) {
+                                                $x625 = \count($x608);
+                                                $x626 = self::i64($x625 - 2);
+                                                $x627 = ((self::vocabAtArr($x519, $x626) ?? "") === $x606);
+                                            } else {
+                                                $x627 = false;
+                                            }
+                                            if ($x627) {
+                                                $x628 = \count($x608);
+                                                $x629 = self::i64($x628 - 2);
+                                                $x630 = self::i64((self::vocabAtArr($x605->prev2, $x629) ?? 0) + 1);
+                                                $x631 = $x630;
+                                            } else {
+                                                $x631 = 1000000;
+                                            }
+                                            $x632 = $x631;
+                                            $x633 = (($x621 < $x632) ? $x621 : $x632);
+                                            $x608 = \array_merge($x608, [(($x617 < $x633) ? $x617 : $x633)]);
                                         }
-                                        $x831 = $x830;
+                                        $x634 = self::i64($x605->read + 1);
+                                        $x605 = (object) ["prev" => $x608, "prev2" => $x605->prev, "read" => $x634];
                                     }
-                                    $x832 = $x831;
+                                    $x635 = \count($x519);
+                                    $x636 = (self::vocabAtArr($x605->prev, $x635) ?? 0);
                                 }
-                                $x833 = $x832;
+                                $x637 = \count(\mb_str_split($x587, 1, 'UTF-8'));
+                                $x586[] = (object) ["distance" => $x636, "length" => $x637, "name" => $x587];
                             }
-                            $x834 = $x833;
                         }
-                        $x835 = $x834;
+                        foreach ($x586 as $x639) {
+                            if (($x639->length > 1)) {
+                                $x640 = \count($x519);
+                                $x641 = $x640;
+                                $x642 = self::i64((($x641 > $x639->length) ? $x641 : $x639->length) - $x639->distance);
+                                $x643 = self::i64(5 * $x642);
+                                $x644 = \count($x519);
+                                $x645 = $x644;
+                                $x646 = self::i64(2 * (($x645 > $x639->length) ? $x645 : $x639->length));
+                                $x647 = ($x643 > $x646);
+                            } else {
+                                $x647 = false;
+                            }
+                            $x638 = ($x647 ? (($x639->distance < $x638->distance) ? (object) ["distance" => $x639->distance, "similar" => [$x639->name]] : (($x639->distance === $x638->distance) ? (object) ["distance" => $x638->distance, "similar" => \array_merge($x638->similar, [$x639->name])] : $x638)) : $x638);
+                        }
+                        foreach ($x638->similar as $x649) {
+                            $x648[] = ($x518 ? ("--" . $x649) : $x649);
+                        }
+                        $x650 = $x648;
+                        $x651 = \count($x650);
+                        if (($x651 > 1)) {
+                            $x653 = ("\n(Did you mean one of " . \implode(", ", $x650) . "?)");
+                        } else {
+                            $x652 = \count($x650);
+                            $x653 = (($x652 === 1) ? ("\n(Did you mean " . (self::vocabAtArr($x650, 0) ?? "") . "?)") : "");
+                        }
+                        $x654 = $x653;
+                    } else {
+                        $x654 = "";
                     }
-                    $x836 = $x835;
+                    $x655 = $x654;
+                    $x656 = [];
+                    foreach ($x5->ancestors as $x657) {
+                        $x656 = \array_merge($x656, $x657->given);
+                    }
+                    $x658 = \array_merge($x656, $x240->given);
+                    $x659 = (object) ["code" => "", "message" => ""];
+                    foreach ($x5->node->constraints as $x660) {
+                        if (($x659->message !== "")) {
+                            $x706 = $x659;
+                        } else {
+                            $x661 = [];
+                            foreach ($x660->members as $x662) {
+                                if (($x662->argument < 0)) {
+                                    $x671 = \in_array($x662->key, $x658, true);
+                                } else {
+                                    $x664 = self::vocabAtArr($x250, $x662->argument);
+                                    if ($x664 !== null) {
+                                        $x663 = $x664->kind;
+                                    } else {
+                                        $x663 = null;
+                                    }
+                                    if ((($x663 ?? "none") === "string")) {
+                                        $x668 = self::vocabAtArr($x250, $x662->argument);
+                                        if ($x668 !== null) {
+                                            $x667 = $x668->value;
+                                        } else {
+                                            $x667 = null;
+                                        }
+                                        $x669 = [($x667 ?? "")];
+                                    } else {
+                                        $x666 = self::vocabAtArr($x250, $x662->argument);
+                                        if ($x666 !== null) {
+                                            $x665 = $x666->values;
+                                        } else {
+                                            $x665 = null;
+                                        }
+                                        $x669 = ($x665 ?? []);
+                                    }
+                                    $x670 = \count($x669);
+                                    $x671 = ($x670 > 0);
+                                }
+                                if ($x671) {
+                                    $x661[] = $x662;
+                                }
+                            }
+                            $x672 = $x661;
+                            $x673 = [];
+                            foreach ($x660->members as $x674) {
+                                if (($x674->argument < 0)) {
+                                    $x683 = \in_array($x674->key, $x658, true);
+                                } else {
+                                    $x676 = self::vocabAtArr($x250, $x674->argument);
+                                    if ($x676 !== null) {
+                                        $x675 = $x676->kind;
+                                    } else {
+                                        $x675 = null;
+                                    }
+                                    if ((($x675 ?? "none") === "string")) {
+                                        $x680 = self::vocabAtArr($x250, $x674->argument);
+                                        if ($x680 !== null) {
+                                            $x679 = $x680->value;
+                                        } else {
+                                            $x679 = null;
+                                        }
+                                        $x681 = [($x679 ?? "")];
+                                    } else {
+                                        $x678 = self::vocabAtArr($x250, $x674->argument);
+                                        if ($x678 !== null) {
+                                            $x677 = $x678->values;
+                                        } else {
+                                            $x677 = null;
+                                        }
+                                        $x681 = ($x677 ?? []);
+                                    }
+                                    $x682 = \count($x681);
+                                    $x683 = ($x682 > 0);
+                                }
+                                if ((!$x683)) {
+                                    $x673[] = $x674;
+                                }
+                            }
+                            $x684 = $x673;
+                            if (($x660->kind === "mutuallyExclusive")) {
+                                $x685 = \count($x672);
+                                $x686 = ($x685 > 1);
+                            } else {
+                                $x686 = false;
+                            }
+                            if ($x686) {
+                                $x687 = (self::vocabAtArr($x672, 0) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
+                                $x688 = (self::vocabAtArr($x672, 1) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
+                                $x705 = (object) ["code" => "commander.conflictingOption", "message" => ("error: " . (($x687->argument < 0) ? ("option '" . $x687->flags . "'") : ("argument '" . $x687->name . "'")) . " cannot be used with " . (($x688->argument < 0) ? ("option '" . $x688->flags . "'") : ("argument '" . $x688->name . "'")))];
+                            } else {
+                                if (($x660->kind === "requiredOneOf")) {
+                                    $x689 = \count($x672);
+                                    $x690 = ($x689 === 0);
+                                } else {
+                                    $x690 = false;
+                                }
+                                if ($x690) {
+                                    $x691 = (object) ["index" => 0, "text" => ""];
+                                    foreach ($x660->members as $x692) {
+                                        $x693 = self::i64($x691->index + 1);
+                                        if (($x691->index === 0)) {
+                                            $x696 = (($x692->argument < 0) ? ("option '" . $x692->flags . "'") : ("argument '" . $x692->name . "'"));
+                                        } else {
+                                            $x694 = \count($x660->members);
+                                            $x695 = self::i64($x694 - 1);
+                                            $x696 = ($x691->text . (($x691->index === $x695) ? " or " : ", ") . (($x692->argument < 0) ? ("option '" . $x692->flags . "'") : ("argument '" . $x692->name . "'")));
+                                        }
+                                        $x691 = (object) ["index" => $x693, "text" => $x696];
+                                    }
+                                    $x704 = (object) ["code" => "commander.missingMandatoryOptionValue", "message" => ("error: " . $x691->text . " is required")];
+                                } else {
+                                    if (($x660->kind === "requiredTogether")) {
+                                        $x697 = \count($x672);
+                                        $x698 = ($x697 > 0);
+                                    } else {
+                                        $x698 = false;
+                                    }
+                                    if ($x698) {
+                                        $x699 = \count($x684);
+                                        $x700 = ($x699 > 0);
+                                    } else {
+                                        $x700 = false;
+                                    }
+                                    if ($x700) {
+                                        $x701 = (self::vocabAtArr($x672, 0) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
+                                        $x702 = (self::vocabAtArr($x684, 0) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
+                                        $x703 = (object) ["code" => "commander.missingMandatoryOptionValue", "message" => ("error: " . (($x701->argument < 0) ? ("option '" . $x701->flags . "'") : ("argument '" . $x701->name . "'")) . " cannot be used without " . (($x702->argument < 0) ? ("option '" . $x702->flags . "'") : ("argument '" . $x702->name . "'")))];
+                                    } else {
+                                        $x703 = (object) ["code" => "", "message" => ""];
+                                    }
+                                    $x704 = $x703;
+                                }
+                                $x705 = $x704;
+                            }
+                            $x706 = $x705;
+                        }
+                        $x659 = $x706;
+                    }
+                    $x707 = (object) ["ancestors" => $x5->ancestors, "done" => (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => ""], "facts" => (object) ["args" => $x241, "choice" => $x265, "code" => (($x270->name !== "") ? "commander.missingArgument" : "commander.excessArguments"), "commandMessage" => (($x419 !== "") ? ("error: unknown " . "command" . " '" . $x276 . "'" . $x419) : ("error: unknown " . "command")), "globals" => $x422, "invalid" => $x455, "message" => $x508, "ops" => \array_merge($x5->operands, $x240->operands), "optionMessage" => (($x655 !== "") ? ("error: unknown " . "option" . " '" . $x510 . "'" . $x655) : ("error: unknown " . "option")), "processed" => $x250, "rest" => $x240->unknown, "violation" => $x659], "node" => $x5->node, "operands" => $x5->operands, "path" => $x5->path, "scan" => $x240, "unknown" => $x5->unknown, "values" => $x5->values];
+                    if (($x707->scan->halt->kind !== "")) {
+                        $x834 = (object) ["ancestors" => $x707->ancestors, "done" => (($x707->scan->halt->kind === "version") ? (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "version", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => ($version . "\n")] : (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => $x707->scan->halt->code, "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x707->scan->halt->message, "opts" => [], "showPrompt" => false, "stderr" => ($x707->scan->halt->message . "\n"), "stdout" => ""]), "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x707->node, "operands" => [], "path" => $x707->path, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => [], "values" => $x707->values];
+                    } else {
+                        $x708 = \count($x707->facts->ops);
+                        if (($x708 > 0)) {
+                            $x709 = (self::vocabAtArr($x707->facts->ops, 0) ?? "");
+                            $x712 = [];
+                            foreach ($x707->node->children as $x713) {
+                                if (($x713->name === $x709)) {
+                                    $x712[] = $x713;
+                                }
+                            }
+                            $x714 = ((self::vocabAtArr($x712, 0) ?? (object) ["name" => "", "path" => ""])->path !== "");
+                        } else {
+                            $x714 = false;
+                        }
+                        if ($x714) {
+                            $x715 = (self::vocabAtArr($x707->facts->ops, 0) ?? "");
+                            $x718 = [];
+                            foreach ($x707->node->children as $x719) {
+                                if (($x719->name === $x715)) {
+                                    $x718[] = $x719;
+                                }
+                            }
+                            $x720 = (self::vocabAtArr($x718, 0) ?? (object) ["name" => "", "path" => ""])->path;
+                            $x721 = (object) ["action" => "", "arguments" => [], "children" => [], "commandId" => "", "commandSuggestions" => [], "constraints" => [], "defaultCommand" => "", "digitShortOption" => false, "help" => "", "helpCommand" => "", "helpLong" => "", "helpShort" => "", "initial" => [], "introspect" => false, "llm" => false, "name" => "", "optionSuggestions" => [], "options" => [], "path" => ""];
+                            foreach ($tree as $x722) {
+                                $x721 = (($x722->path === $x720) ? $x722 : $x721);
+                            }
+                            $x723 = (object) ["items" => [], "seen" => 0];
+                            foreach ($x707->facts->ops as $x724) {
+                                $x725 = self::i64($x723->seen + 1);
+                                $x723 = (object) ["items" => (($x723->seen >= 1) ? \array_merge($x723->items, [$x724]) : $x723->items), "seen" => $x725];
+                            }
+                            $x726 = (object) ["action" => "", "arguments" => [], "children" => [], "commandId" => "", "commandSuggestions" => [], "constraints" => [], "defaultCommand" => "", "digitShortOption" => false, "help" => "", "helpCommand" => "", "helpLong" => "", "helpShort" => "", "initial" => [], "introspect" => false, "llm" => false, "name" => "", "optionSuggestions" => [], "options" => [], "path" => ""];
+                            foreach ($tree as $x727) {
+                                $x726 = (($x727->path === $x720) ? $x727 : $x726);
+                            }
+                            $x833 = (object) ["ancestors" => \array_merge($x707->ancestors, [(object) ["given" => $x707->scan->given, "node" => $x707->node, "values" => $x707->scan->values]]), "done" => (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => ""], "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x721, "operands" => $x723->items, "path" => $x720, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => $x707->facts->rest, "values" => $x726->initial];
+                        } else {
+                            if (($x707->node->helpCommand !== "")) {
+                                $x728 = \count($x707->facts->ops);
+                                $x729 = ($x728 > 0);
+                            } else {
+                                $x729 = false;
+                            }
+                            if (($x729 && ((self::vocabAtArr($x707->facts->ops, 0) ?? "") === $x707->node->helpCommand))) {
+                                $x730 = (self::vocabAtArr($x707->facts->ops, 1) ?? "");
+                                if (($x730 === "")) {
+                                    $x745 = (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "help", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => $x707->node->help];
+                                } else {
+                                    $x733 = [];
+                                    foreach ($x707->node->children as $x734) {
+                                        if (($x734->name === $x730)) {
+                                            $x733[] = $x734;
+                                        }
+                                    }
+                                    if (((self::vocabAtArr($x733, 0) ?? (object) ["name" => "", "path" => ""])->path !== "")) {
+                                        $x737 = [];
+                                        foreach ($x707->node->children as $x738) {
+                                            if (($x738->name === $x730)) {
+                                                $x737[] = $x738;
+                                            }
+                                        }
+                                        $x739 = (self::vocabAtArr($x737, 0) ?? (object) ["name" => "", "path" => ""])->path;
+                                        $x740 = (object) ["action" => "", "arguments" => [], "children" => [], "commandId" => "", "commandSuggestions" => [], "constraints" => [], "defaultCommand" => "", "digitShortOption" => false, "help" => "", "helpCommand" => "", "helpLong" => "", "helpShort" => "", "initial" => [], "introspect" => false, "llm" => false, "name" => "", "optionSuggestions" => [], "options" => [], "path" => ""];
+                                        foreach ($tree as $x741) {
+                                            $x740 = (($x741->path === $x739) ? $x741 : $x740);
+                                        }
+                                        $x744 = (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "help", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => $x740->help];
+                                    } else {
+                                        $x742 = self::i64(\mb_strlen($x707->node->help, 'UTF-8') - 1);
+                                        $x743 = self::vocabStrSlice($x707->node->help, 0, $x742);
+                                        $x744 = (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => "commander.help", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x743, "opts" => [], "showPrompt" => false, "stderr" => ($x743 . "\n"), "stdout" => ""];
+                                    }
+                                    $x745 = $x744;
+                                }
+                                $x832 = (object) ["ancestors" => $x707->ancestors, "done" => $x745, "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x707->node, "operands" => [], "path" => $x707->path, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => [], "values" => $x707->values];
+                            } else {
+                                if (($x707->node->defaultCommand !== "")) {
+                                    $x746 = false;
+                                    foreach ($x707->facts->rest as $x747) {
+                                        $x746 = (((($x707->node->helpShort !== "") && ($x747 === $x707->node->helpShort)) || (($x707->node->helpLong !== "") && ($x747 === $x707->node->helpLong))) || $x746);
+                                    }
+                                    if ($x746) {
+                                        $x764 = (object) ["ancestors" => $x707->ancestors, "done" => (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "help", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => $x707->node->help], "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x707->node, "operands" => [], "path" => $x707->path, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => [], "values" => $x707->values];
+                                    } else {
+                                        $x750 = [];
+                                        foreach ($x707->node->children as $x751) {
+                                            if (($x751->name === $x707->node->defaultCommand)) {
+                                                $x750[] = $x751;
+                                            }
+                                        }
+                                        if (((self::vocabAtArr($x750, 0) ?? (object) ["name" => "", "path" => ""])->path !== "")) {
+                                            $x754 = [];
+                                            foreach ($x707->node->children as $x755) {
+                                                if (($x755->name === $x707->node->defaultCommand)) {
+                                                    $x754[] = $x755;
+                                                }
+                                            }
+                                            $x756 = (self::vocabAtArr($x754, 0) ?? (object) ["name" => "", "path" => ""])->path;
+                                            $x757 = (object) ["action" => "", "arguments" => [], "children" => [], "commandId" => "", "commandSuggestions" => [], "constraints" => [], "defaultCommand" => "", "digitShortOption" => false, "help" => "", "helpCommand" => "", "helpLong" => "", "helpShort" => "", "initial" => [], "introspect" => false, "llm" => false, "name" => "", "optionSuggestions" => [], "options" => [], "path" => ""];
+                                            foreach ($tree as $x758) {
+                                                $x757 = (($x758->path === $x756) ? $x758 : $x757);
+                                            }
+                                            $x759 = (object) ["action" => "", "arguments" => [], "children" => [], "commandId" => "", "commandSuggestions" => [], "constraints" => [], "defaultCommand" => "", "digitShortOption" => false, "help" => "", "helpCommand" => "", "helpLong" => "", "helpShort" => "", "initial" => [], "introspect" => false, "llm" => false, "name" => "", "optionSuggestions" => [], "options" => [], "path" => ""];
+                                            foreach ($tree as $x760) {
+                                                $x759 = (($x760->path === $x756) ? $x760 : $x759);
+                                            }
+                                            $x763 = (object) ["ancestors" => \array_merge($x707->ancestors, [(object) ["given" => $x707->scan->given, "node" => $x707->node, "values" => $x707->scan->values]]), "done" => (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => ""], "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x757, "operands" => $x707->facts->ops, "path" => $x756, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => $x707->facts->rest, "values" => $x759->initial];
+                                        } else {
+                                            $x761 = self::i64(\mb_strlen($x707->node->help, 'UTF-8') - 1);
+                                            $x762 = self::vocabStrSlice($x707->node->help, 0, $x761);
+                                            $x763 = (object) ["ancestors" => $x707->ancestors, "done" => (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => "commander.help", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x762, "opts" => [], "showPrompt" => false, "stderr" => ($x762 . "\n"), "stdout" => ""], "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x707->node, "operands" => [], "path" => $x707->path, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => [], "values" => $x707->values];
+                                        }
+                                        $x764 = $x763;
+                                    }
+                                    $x831 = $x764;
+                                } else {
+                                    $x765 = \count($x707->node->children);
+                                    if (($x765 > 0)) {
+                                        $x766 = \count($x707->facts->args);
+                                        $x767 = ($x766 === 0);
+                                    } else {
+                                        $x767 = false;
+                                    }
+                                    if (($x767 && ($x707->node->action === ""))) {
+                                        $x768 = self::i64(\mb_strlen($x707->node->help, 'UTF-8') - 1);
+                                        $x769 = self::vocabStrSlice($x707->node->help, 0, $x768);
+                                        $x830 = (object) ["ancestors" => $x707->ancestors, "done" => (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => "commander.help", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x769, "opts" => [], "showPrompt" => false, "stderr" => ($x769 . "\n"), "stdout" => ""], "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x707->node, "operands" => [], "path" => $x707->path, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => [], "values" => $x707->values];
+                                    } else {
+                                        $x770 = false;
+                                        foreach ($x707->facts->rest as $x771) {
+                                            $x770 = (((($x707->node->helpShort !== "") && ($x771 === $x707->node->helpShort)) || (($x707->node->helpLong !== "") && ($x771 === $x707->node->helpLong))) || $x770);
+                                        }
+                                        if ($x770) {
+                                            $x829 = (object) ["ancestors" => $x707->ancestors, "done" => (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "help", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => $x707->node->help], "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x707->node, "operands" => [], "path" => $x707->path, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => [], "values" => $x707->values];
+                                        } else {
+                                            if (($x707->node->action !== "")) {
+                                                $x772 = \count($x707->facts->rest);
+                                                if (($x772 > 0)) {
+                                                    $x816 = (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => "commander.unknownOption", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x707->facts->optionMessage, "opts" => [], "showPrompt" => false, "stderr" => ($x707->facts->optionMessage . "\n"), "stdout" => ""];
+                                                } else {
+                                                    if (($x707->facts->message !== "")) {
+                                                        $x815 = (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => $x707->facts->code, "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x707->facts->message, "opts" => [], "showPrompt" => false, "stderr" => ($x707->facts->message . "\n"), "stdout" => ""];
+                                                    } else {
+                                                        if (($x707->facts->choice !== "")) {
+                                                            $x814 = (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => "commander.invalidArgument", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x707->facts->choice, "opts" => [], "showPrompt" => false, "stderr" => ($x707->facts->choice . "\n"), "stdout" => ""];
+                                                        } else {
+                                                            if (($x707->facts->invalid !== "")) {
+                                                                $x813 = (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => "commander.invalidArgument", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x707->facts->invalid, "opts" => [], "showPrompt" => false, "stderr" => ($x707->facts->invalid . "\n"), "stdout" => ""];
+                                                            } else {
+                                                                if (($x707->facts->violation->message !== "")) {
+                                                                    $x812 = (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => $x707->facts->violation->code, "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x707->facts->violation->message, "opts" => [], "showPrompt" => false, "stderr" => ($x707->facts->violation->message . "\n"), "stdout" => ""];
+                                                                } else {
+                                                                    if (($x707->node->action === "extract")) {
+                                                                        $x811 = (object) ["args" => $x707->facts->processed, "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => $x707->facts->globals, "kind" => "extract", "message" => "", "opts" => $x707->scan->values, "showPrompt" => false, "stderr" => "", "stdout" => ""];
+                                                                    } else {
+                                                                        if ($x707->node->introspect) {
+                                                                            $x773 = false;
+                                                                            foreach ($x707->facts->globals as $x774) {
+                                                                                $x773 = ((($x774->key === "introspect") && (($x774->kind === "bool") ? $x774->bool : (($x774->kind === "string") ? ($x774->text !== "") : true))) || $x773);
+                                                                            }
+                                                                            $x775 = $x773;
+                                                                        } else {
+                                                                            $x775 = false;
+                                                                        }
+                                                                        if ($x775) {
+                                                                            $x810 = (object) ["args" => $x707->facts->processed, "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => $x707->facts->globals, "kind" => "introspect", "message" => "", "opts" => $x707->scan->values, "showPrompt" => false, "stderr" => "", "stdout" => ""];
+                                                                        } else {
+                                                                            $x776 = [];
+                                                                            foreach ($x707->ancestors as $x777) {
+                                                                                $x780 = [];
+                                                                                $x778 = [];
+                                                                                foreach ($x777->node->options as $x779) {
+                                                                                    if (($x779->mustExist && \in_array($x779->key, $x777->given, true))) {
+                                                                                        $x778[] = $x779;
+                                                                                    }
+                                                                                }
+                                                                                foreach ($x778 as $x781) {
+                                                                                    $x784 = [];
+                                                                                    $x782 = [];
+                                                                                    foreach ($x777->values as $x783) {
+                                                                                        $x782 = (($x783->key === $x781->key) ? (($x783->kind === "bool") ? [($x783->bool ? "true" : "false")] : (($x783->kind === "string") ? [$x783->text] : $x783->strings)) : $x782);
+                                                                                    }
+                                                                                    foreach ($x782 as $x785) {
+                                                                                        $x784[] = (object) ["message" => ("error: option '" . $x781->flags . "' argument is invalid. It must name a file that exists."), "path" => $x785];
+                                                                                    }
+                                                                                    $x780 = \array_merge($x780, $x784);
+                                                                                }
+                                                                                $x776 = \array_merge($x776, $x780);
+                                                                            }
+                                                                            $x788 = [];
+                                                                            $x786 = [];
+                                                                            foreach ($x707->node->options as $x787) {
+                                                                                if (($x787->mustExist && \in_array($x787->key, $x707->scan->given, true))) {
+                                                                                    $x786[] = $x787;
+                                                                                }
+                                                                            }
+                                                                            foreach ($x786 as $x789) {
+                                                                                $x792 = [];
+                                                                                $x790 = [];
+                                                                                foreach ($x707->scan->values as $x791) {
+                                                                                    $x790 = (($x791->key === $x789->key) ? (($x791->kind === "bool") ? [($x791->bool ? "true" : "false")] : (($x791->kind === "string") ? [$x791->text] : $x791->strings)) : $x790);
+                                                                                }
+                                                                                foreach ($x790 as $x793) {
+                                                                                    $x792[] = (object) ["message" => ("error: option '" . $x789->flags . "' argument is invalid. It must name a file that exists."), "path" => $x793];
+                                                                                }
+                                                                                $x788 = \array_merge($x788, $x792);
+                                                                            }
+                                                                            $x794 = (object) ["files" => [], "index" => 0];
+                                                                            foreach ($x707->node->arguments as $x795) {
+                                                                                if ($x795->mustExist) {
+                                                                                    $x803 = [];
+                                                                                    $x797 = self::vocabAtArr($x707->facts->processed, $x794->index);
+                                                                                    if ($x797 !== null) {
+                                                                                        $x796 = $x797->kind;
+                                                                                    } else {
+                                                                                        $x796 = null;
+                                                                                    }
+                                                                                    if ((($x796 ?? "none") === "string")) {
+                                                                                        $x801 = self::vocabAtArr($x707->facts->processed, $x794->index);
+                                                                                        if ($x801 !== null) {
+                                                                                            $x800 = $x801->value;
+                                                                                        } else {
+                                                                                            $x800 = null;
+                                                                                        }
+                                                                                        $x802 = [($x800 ?? "")];
+                                                                                    } else {
+                                                                                        $x799 = self::vocabAtArr($x707->facts->processed, $x794->index);
+                                                                                        if ($x799 !== null) {
+                                                                                            $x798 = $x799->values;
+                                                                                        } else {
+                                                                                            $x798 = null;
+                                                                                        }
+                                                                                        $x802 = ($x798 ?? []);
+                                                                                    }
+                                                                                    foreach ($x802 as $x804) {
+                                                                                        $x803[] = (object) ["message" => ("error: argument '" . $x795->name . "' is invalid. It must name a file that exists."), "path" => $x804];
+                                                                                    }
+                                                                                    $x805 = \array_merge($x794->files, $x803);
+                                                                                } else {
+                                                                                    $x805 = $x794->files;
+                                                                                }
+                                                                                $x806 = self::i64($x794->index + 1);
+                                                                                $x794 = (object) ["files" => $x805, "index" => $x806];
+                                                                            }
+                                                                            if ($x707->node->llm) {
+                                                                                $x807 = false;
+                                                                                foreach ($x707->scan->values as $x808) {
+                                                                                    $x807 = ((($x808->key === "showPrompt") && (($x808->kind === "bool") ? $x808->bool : (($x808->kind === "string") ? ($x808->text !== "") : true))) || $x807);
+                                                                                }
+                                                                                $x809 = $x807;
+                                                                            } else {
+                                                                                $x809 = false;
+                                                                            }
+                                                                            $x810 = (object) ["args" => $x707->facts->processed, "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => "", "exitCode" => 0, "files" => \array_merge($x776, $x788, $x794->files), "globals" => $x707->facts->globals, "kind" => "run", "message" => "", "opts" => $x707->scan->values, "showPrompt" => $x809, "stderr" => "", "stdout" => ""];
+                                                                        }
+                                                                        $x811 = $x810;
+                                                                    }
+                                                                    $x812 = $x811;
+                                                                }
+                                                                $x813 = $x812;
+                                                            }
+                                                            $x814 = $x813;
+                                                        }
+                                                        $x815 = $x814;
+                                                    }
+                                                    $x816 = $x815;
+                                                }
+                                                $x828 = $x816;
+                                            } else {
+                                                $x817 = \count($x707->facts->ops);
+                                                if (($x817 > 0)) {
+                                                    $x818 = \count($x707->node->children);
+                                                    if (($x818 > 0)) {
+                                                        $x820 = (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => "commander.unknownCommand", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x707->facts->commandMessage, "opts" => [], "showPrompt" => false, "stderr" => ($x707->facts->commandMessage . "\n"), "stdout" => ""];
+                                                    } else {
+                                                        $x819 = \count($x707->facts->rest);
+                                                        $x820 = (($x819 > 0) ? (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => "commander.unknownOption", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x707->facts->optionMessage, "opts" => [], "showPrompt" => false, "stderr" => ($x707->facts->optionMessage . "\n"), "stdout" => ""] : (($x707->facts->message !== "") ? (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => $x707->facts->code, "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x707->facts->message, "opts" => [], "showPrompt" => false, "stderr" => ($x707->facts->message . "\n"), "stdout" => ""] : (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "none", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => ""]));
+                                                    }
+                                                    $x827 = $x820;
+                                                } else {
+                                                    $x821 = \count($x707->facts->rest);
+                                                    if (($x821 > 0)) {
+                                                        $x826 = (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => "commander.unknownOption", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x707->facts->optionMessage, "opts" => [], "showPrompt" => false, "stderr" => ($x707->facts->optionMessage . "\n"), "stdout" => ""];
+                                                    } else {
+                                                        $x822 = \count($x707->node->children);
+                                                        if (($x822 > 0)) {
+                                                            $x823 = self::i64(\mb_strlen($x707->node->help, 'UTF-8') - 1);
+                                                            $x824 = self::vocabStrSlice($x707->node->help, 0, $x823);
+                                                            $x825 = (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => "commander.help", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x824, "opts" => [], "showPrompt" => false, "stderr" => ($x824 . "\n"), "stdout" => ""];
+                                                        } else {
+                                                            $x825 = (($x707->facts->message !== "") ? (object) ["args" => [], "commandId" => $x707->node->commandId, "commandName" => $x707->node->name, "errorCode" => $x707->facts->code, "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x707->facts->message, "opts" => [], "showPrompt" => false, "stderr" => ($x707->facts->message . "\n"), "stdout" => ""] : (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => "none", "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => ""]);
+                                                        }
+                                                        $x826 = $x825;
+                                                    }
+                                                    $x827 = $x826;
+                                                }
+                                                $x828 = $x827;
+                                            }
+                                            $x829 = (object) ["ancestors" => $x707->ancestors, "done" => $x828, "facts" => (object) ["args" => [], "choice" => "", "code" => "", "commandMessage" => "", "globals" => [], "invalid" => "", "message" => "", "ops" => [], "optionMessage" => "", "processed" => [], "rest" => [], "violation" => (object) ["code" => "", "message" => ""]], "node" => $x707->node, "operands" => [], "path" => $x707->path, "scan" => (object) ["given" => [], "halt" => (object) ["code" => "", "kind" => "", "message" => ""], "operands" => [], "queue" => [], "stop" => false, "toUnknown" => false, "unknown" => [], "values" => [], "variadic" => ""], "unknown" => [], "values" => $x707->values];
+                                        }
+                                        $x830 = $x829;
+                                    }
+                                    $x831 = $x830;
+                                }
+                                $x832 = $x831;
+                            }
+                            $x833 = $x832;
+                        }
+                        $x834 = $x833;
+                    }
+                    $x835 = $x834;
                 }
-                $x5 = $x836;
+                $x5 = $x835;
             }
             $t_n0 = $x5;
             $produced_n0 = true;

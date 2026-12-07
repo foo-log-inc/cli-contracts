@@ -1736,30 +1736,36 @@ export class CliProgram {
   }
 
   /**
-   * The message of an unknown command, with the commands it may have meant. A
-   * word that is not in the form of a name (`_named`) is not written: it is a
-   * value given in the wrong place, which may be anything (a secret included).
+   * The message of an unknown command. The word is written only when it is in
+   * the form of a name (`_named`) and a known command is suggested for it
+   * ("Did you mean …"); otherwise it may be a value given in the wrong place,
+   * which may be anything (a secret included), and is not written.
    */
   private static _unknownCommand(node: NodeSpec, name: string): string {
-    return this._named(name)
-      ? "error: unknown command '" + name + "'" + this._suggest(name, node.commandSuggestions)
-      : "error: unknown command";
+    return this._unknownWord("command", name, this._named(name) ? this._suggest(name, node.commandSuggestions) : "");
   }
 
   /**
-   * The message of an unknown option, with the options it may have meant. The
-   * option is named without a value the argument gives with it: a long option
-   * by what comes before `=` (`--name=value`), a short option by its flag
-   * (`-k` of `-kvalue` and `-k=value`). An argument whose name is not in the
-   * form of an option's (`--` and a name, or `-` and a letter or a digit) is
-   * not written at all (a private key in PEM begins `-----`). The message does
-   * not repeat the value, which may be anything (a secret included).
+   * The message of an unknown option. Its name is written only when it is a
+   * long option in the form of a name (`--` and `_named`, what comes before
+   * `=` of `--name=value`) and a known option is suggested for it ("Did you
+   * mean …"). Otherwise (a short option such as `-k` of `-kvalue`, a word not in
+   * the form of a name such as a private key in PEM, or one no known option is
+   * near) the argument is not written: it may hold a value, which may be
+   * anything (a secret included).
    */
   private static _unknownOption(node: NodeSpec, arg: string): string {
-    const flag: string = arg.startsWith("--") ? (arg.indexOf("=") >= 0 ? arg.slice(0, arg.indexOf("=")) : arg) : arg.slice(0, 2);
-    return (flag.startsWith("--") ? this._named(flag.slice(2)) : flag.length === 2 && this._nameChar(flag.slice(1), false))
-      ? this._unknownOptionNamed(node, flag)
-      : "error: unknown option";
+    const flag: string = arg.indexOf("=") >= 0 ? arg.slice(0, arg.indexOf("=")) : arg;
+    return this._unknownWord(
+      "option",
+      flag,
+      flag.startsWith("--") && this._named(flag.slice(2)) ? this._suggest(flag, node.optionSuggestions) : "",
+    );
+  }
+
+  /** The message of an unknown command or option (`what`): the word, with the known names suggested for it, only when there are some. */
+  private static _unknownWord(what: string, word: string, suggestion: string): string {
+    return suggestion !== "" ? "error: unknown " + what + " '" + word + "'" + suggestion : "error: unknown " + what;
   }
 
   /** The word is in the form of a name: letters and digits of ASCII and `-`, the first not `-`. */
@@ -1774,13 +1780,6 @@ export class CliProgram {
   /** The character is an ASCII letter or digit, or (when `hyphen`) `-`. */
   private static _nameChar(c: string, hyphen: boolean): boolean {
     return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".indexOf(c) >= 0 || (hyphen && c === "-");
-  }
-
-  /** The message of an unknown option named `flag`, with the options it may have meant. */
-  private static _unknownOptionNamed(node: NodeSpec, flag: string): string {
-    return (
-      "error: unknown option '" + flag + "'" + (flag.startsWith("--") ? this._suggest(flag, node.optionSuggestions) : "")
-    );
   }
 
   /** The items of a list from an index on. */

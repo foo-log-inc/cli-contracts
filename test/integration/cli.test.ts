@@ -454,7 +454,7 @@ command_sets:
         expect([result.exitCode, JSON.parse(result.stderr).code]).toEqual([2, "INVALID_ARGS"]);
       }
       // The top level declares no exits.
-      expect([topLevel.exitCode, topLevel.stderr]).toEqual([1, "error: unknown command 'bogus'\n"]);
+      expect([topLevel.exitCode, topLevel.stderr]).toEqual([1, "error: unknown command\n"]);
     }, 30000);
   });
 

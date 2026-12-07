@@ -375,7 +375,7 @@ command_sets:
     expect([noArgument.code, JSON.parse(noArgument.stderr)]).toEqual([2, { code: "INVALID_ARGS", command: "build", commander: "commander.missingArgument" }]);
     expect([help.code, help.stderr]).toEqual([0, ""]);
     expect(help.stdout).toContain("Usage: tool docs build");
-    expect([plain.code, plain.stderr]).toEqual([1, "error: unknown option '--bogus'\n"]);
+    expect([plain.code, plain.stderr]).toEqual([1, "error: unknown option\n"]);
   }, 60000);
 
   it("generated extract leaves out its metadata with --no-include-meta", async () => {
