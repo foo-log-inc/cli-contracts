@@ -6,7 +6,7 @@
 
 生成する program（TypeScript・Go・Rust・Python・PHP）は、次の検査を handler を呼ぶ前に行う。判定と文言は `src/behaviors/cli-program.ts` の宣言から全ての言語に生成した処理で行い、全ての言語で同じである。違反は、既存の usage error と同じく、`onUsageError` が無い場合は文言を stderr に書いて終了コード 1 で終わり、有る場合は `onUsageError` に渡す。
 
-- 不明なオプションのエラーの文言は、オプションとともに与えた値を書かない。`--name=値` は `=` の前の名前（`--name`）、短いオプションの `-k値`・`-k=値` はフラグ（`-k`）だけを書く。候補の提示も名前から求める（foo-log-inc/cli-contracts#171（生成された program の「不明なオプション」のエラーが、`--name=値` の値を stderr にそのまま出力する））。
+- 不明なオプションのエラーの文言は、オプションとともに与えた値を書かない。`--name=値` は `=` の前の名前（`--name`）、短いオプションの `-k値`・`-k=値` はフラグ（`-k`）だけを書く。名前の形（ASCII の英字・数字と `-`。オプションは `--` か `-` に続く物）でない不明なオプション・コマンド（PEM の秘密鍵〔`-----BEGIN …`〕、`---…`、空白・記号・改行を含む語等）は、語を書かない文言（`error: unknown option`・`error: unknown command`）にする。候補の提示も名前から求める（foo-log-inc/cli-contracts#171（生成された program の「不明なオプション」のエラーが、`--name=値` の値を stderr にそのまま出力する））。
 - オプションの `enum` の外の値のエラーの文言は値を書かない（`error: option '<flags>' argument is invalid. Allowed choices are …`）。秘密値を誤ってオプションに与えた場合に、値が出力に残らないようにするためで、commander の文言（値を含む）とは一致しない。
 - 引数の schema の `enum`・`pattern` と、オプションの schema の `pattern` を検査する。違反の code は `commander.invalidArgument`。複数の値を取るオプションと可変長の引数は、schema の `items` の `enum`・`pattern`（無ければ schema の物）を値ごとに検査する。`pattern` は ECMA-262 の `u` フラグの `RegExp.prototype.test` と同じ判定を、生成の時に組み立てた automaton で行う。文言は値を書かない（foo-log-inc/cli-contracts#172（生成された program が、引数（arguments）の schema の pattern・enum と、オプションの schema の pattern を検査しない））。
 - コマンドの `constraints` を強制する。`mutuallyExclusive` の 2 つ以上の指定は code `commander.conflictingOption`、`requiredOneOf` の指定の無いこと・`requiredTogether` の一部だけの指定は code `commander.missingMandatoryOptionValue`。オプションは指定した場合（既定値を含まない）、引数は値を与えた場合に指定とみなす（foo-log-inc/cli-contracts#173（生成された program で、契約の constraints（排他・いずれかが必須）を実行時に強制する））。

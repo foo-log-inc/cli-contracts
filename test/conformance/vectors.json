@@ -3746,6 +3746,65 @@
     "contract": "checks.yaml",
     "variant": "plain",
     "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-----BEGIN PRIVATE KEY-----\nMIIEvSECRETVALUE\n-----END PRIVATE KEY-----"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "---SECRETVALUE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "--key\nSECRETVALUE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "s3cr3t/SECRETVALUE+=="
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown command\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrpyt"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown command 'decrpyt'\n(Did you mean decrypt?)\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
       "pick",
       "SECRETVALUE"
     ],
@@ -4066,6 +4125,65 @@
     "exitCode": 2,
     "stdout": "",
     "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '-k'\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "-----BEGIN PRIVATE KEY-----\nMIIEvSECRETVALUE\n-----END PRIVATE KEY-----"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "---SECRETVALUE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdin",
+      "--key\nSECRETVALUE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "s3cr3t/SECRETVALUE+=="
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"checks\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrpyt"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command 'decrpyt'\\n(Did you mean decrypt?)\",\"command\":\"checks\"}\n"
   },
   {
     "contract": "checks.yaml",

@@ -1735,23 +1735,45 @@ export class CliProgram {
     ).name;
   }
 
-  /** The message of an unknown command, with the commands it may have meant. */
+  /**
+   * The message of an unknown command, with the commands it may have meant. A
+   * word that is not in the form of a name (`_named`) is not written: it is a
+   * value given in the wrong place, which may be anything (a secret included).
+   */
   private static _unknownCommand(node: NodeSpec, name: string): string {
-    return "error: unknown command '" + name + "'" + this._suggest(name, node.commandSuggestions);
+    return this._named(name)
+      ? "error: unknown command '" + name + "'" + this._suggest(name, node.commandSuggestions)
+      : "error: unknown command";
   }
 
   /**
    * The message of an unknown option, with the options it may have meant. The
    * option is named without a value the argument gives with it: a long option
    * by what comes before `=` (`--name=value`), a short option by its flag
-   * (`-k` of `-kvalue` and `-k=value`). The message does not repeat the value,
-   * which may be anything (a secret included).
+   * (`-k` of `-kvalue` and `-k=value`). An argument whose name is not in the
+   * form of an option's (`--` and a name, or `-` and a letter or a digit) is
+   * not written at all (a private key in PEM begins `-----`). The message does
+   * not repeat the value, which may be anything (a secret included).
    */
   private static _unknownOption(node: NodeSpec, arg: string): string {
-    return this._unknownOptionNamed(
-      node,
-      arg.startsWith("--") ? (arg.indexOf("=") >= 0 ? arg.slice(0, arg.indexOf("=")) : arg) : arg.slice(0, 2),
+    const flag: string = arg.startsWith("--") ? (arg.indexOf("=") >= 0 ? arg.slice(0, arg.indexOf("=")) : arg) : arg.slice(0, 2);
+    return (flag.startsWith("--") ? this._named(flag.slice(2)) : flag.length === 2 && this._nameChar(flag.slice(1), false))
+      ? this._unknownOptionNamed(node, flag)
+      : "error: unknown option";
+  }
+
+  /** The word is in the form of a name: letters and digits of ASCII and `-`, the first not `-`. */
+  private static _named(word: string): boolean {
+    return (
+      word.length > 0 &&
+      this._nameChar(word.slice(0, 1), false) &&
+      [...word].reduce<boolean>((all, c) => all && this._nameChar(c, true), true)
     );
+  }
+
+  /** The character is an ASCII letter or digit, or (when `hyphen`) `-`. */
+  private static _nameChar(c: string, hyphen: boolean): boolean {
+    return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".indexOf(c) >= 0 || (hyphen && c === "-");
   }
 
   /** The message of an unknown option named `flag`, with the options it may have meant. */

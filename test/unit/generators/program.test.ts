@@ -191,7 +191,8 @@ describe("generateTypeScript program.ts", () => {
 
         // A command is named by its path's segments, not by the path as one word.
         const joined = await run(handlers, ["users list"]);
-        expect(joined.stderr).toMatch(/^error: unknown command 'users list'/);
+        // A word that is not in the form of a name (it has a space) is not written.
+        expect(joined.stderr).toBe("error: unknown command\n");
         expect(joined.exitCode).toBe(1);
         expect(calls).toHaveLength(5);
 
@@ -1255,6 +1256,35 @@ describe("the checks of the contract before a handler runs", () => {
 
         expect([attached.exitCode, attached.stdout, attached.stderr]).toEqual([1, "", "error: unknown option '-k'\n"]);
         expect([equals.exitCode, equals.stderr]).toEqual([1, "error: unknown option '-k'\n"]);
+        expect(calls).toEqual([]);
+      });
+    });
+
+    it("an unknown argument read as an option that is not in the form of an option name is not written at all", async () => {
+      const pem = "-----BEGIN PRIVATE KEY-----\nMIIEvSECRETVALUE\n-----END PRIVATE KEY-----";
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const results = await Promise.all(
+          [pem, "---SECRETVALUE", "--key\nSECRETVALUE", "--key SECRETVALUE", "-\nSECRETVALUE", "-$SECRETVALUE"].map((token) =>
+            run(handlers, ["decrypt", VALID_ID, "--key-stdin", token]),
+          ),
+        );
+
+        expect(results.map((r) => [r.exitCode, r.stdout, r.stderr])).toEqual(results.map(() => [1, "", "error: unknown option\n"]));
+        expect(calls).toEqual([]);
+      });
+    });
+
+    it("an unknown command that is not in the form of a command name is not written, and one that is still is, with its suggestion", async () => {
+      await withProgram(contract, async ({ run }) => {
+        const { calls, handlers } = recorder();
+        const secret = await run(handlers, ["s3cr3t/SECRETVALUE+=="]);
+        const multiline = await run(handlers, ["dec\nSECRETVALUE"]);
+        const misspelled = await run(handlers, ["decrpyt"]);
+
+        expect([secret.exitCode, secret.stderr]).toEqual([1, "error: unknown command\n"]);
+        expect([multiline.exitCode, multiline.stderr]).toEqual([1, "error: unknown command\n"]);
+        expect([misspelled.exitCode, misspelled.stderr]).toEqual([1, "error: unknown command 'decrpyt'\n(Did you mean decrypt?)\n"]);
         expect(calls).toEqual([]);
       });
     });
