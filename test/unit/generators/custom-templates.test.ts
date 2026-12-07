@@ -95,6 +95,17 @@ describe("an entry without each", () => {
 });
 
 describe("the output path", () => {
+  it("lists the written files in the order of the entries, an output path of digits (an integer-like key) included", async () => {
+    const dir = templateDirectory(
+      `name: m\nentrypoints:\n  - template: types.go.hbs\n    output: z.txt\n  - template: types.go.hbs\n    output: '10'\n  - template: types.go.hbs\n    output: '2'\n`,
+      GO_TEMPLATES,
+    );
+    const { generator, files, read } = await run(dir);
+    expect(generator.status).toBe("success");
+    expect(files).toEqual(["z.txt", "10", "2"]);
+    expect(read("10")).toBe("package cli\n");
+  });
+
   it("rejects a Handlebars expression other than a value", async () => {
     const dir = templateDirectory(`name: m\nentrypoints:\n  - template: types.go.hbs\n    output: '{{upper options.packageName}}/types.go'\n`, GO_TEMPLATES);
     const { generator } = await run(dir);

@@ -80,7 +80,7 @@ async function runSingleGenerator(
       includeExtensions: (options.includeExtensions as boolean) ?? true,
       includeToc: true,
     });
-    return writeFiles(dirname(outputPath), { [basename(outputPath)]: md }, dryRun);
+    return writeFiles(dirname(outputPath), [[basename(outputPath), md]], dryRun);
   }
 
   if (templates === "builtin:typescript") {
@@ -89,11 +89,11 @@ async function runSingleGenerator(
 
   const language = LANGUAGE_GENERATORS[templates];
   if (language) {
-    return writeFiles(outputPath, language(ctx, options, contractYaml), dryRun);
+    return writeFiles(outputPath, Object.entries(language(ctx, options, contractYaml)), dryRun);
   }
 
   const rendered = await renderCustomTemplates(ctx, await loadCustomEntries(templates), options);
-  return writeFiles(outputPath, Object.fromEntries(rendered.map((file) => [file.path, file.content])), dryRun);
+  return writeFiles(outputPath, rendered.map((file) => [file.path, file.content] as const), dryRun);
 }
 
 function requiredOption(options: Record<string, unknown>, name: string, templates: string): string {
@@ -117,9 +117,13 @@ const LANGUAGE_GENERATORS: Record<
     generatePhp(ctx, { namespace: requiredOption(options, "namespace", "builtin:php"), contractYaml }),
 };
 
-async function writeFiles(outputPath: string, output: Record<string, string>, dryRun: boolean): Promise<string[]> {
+/**
+ * Writes each file of `output` (its path relative to `outputPath` and its text) in the order of `output`, unless `dryRun`, and returns their
+ * absolute paths in that order.
+ */
+async function writeFiles(outputPath: string, output: readonly (readonly [string, string])[], dryRun: boolean): Promise<string[]> {
   const files: string[] = [];
-  for (const [filename, content] of Object.entries(output)) {
+  for (const [filename, content] of output) {
     const filePath = resolve(outputPath, filename);
     files.push(filePath);
     if (!dryRun) {
@@ -145,5 +149,5 @@ async function runTypeScriptGenerator(
     contractYaml,
   });
 
-  return writeFiles(outputPath, output, dryRun);
+  return writeFiles(outputPath, Object.entries(output), dryRun);
 }
