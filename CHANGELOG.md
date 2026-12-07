@@ -106,6 +106,7 @@
 - `test` が、case の `expect.stderr.contains` を確認せず、stderr にその文字列が無い case を成功にしていた欠陥（foo-log-inc/cli-contracts#147）を修正した。stdout の `contains` と同じく、含まない場合は違反（`stderr_format_mismatch`、`stderr does not contain expected string`）として case を失敗にする。
 - `test` が、契約の command の `path` を使わず、case の `command`（command の id）を `.` で区切った語をコマンドラインに渡していた欠陥（foo-log-inc/cli-contracts#148）を修正した。`path: []` の command に名前を付けて実行し、`path` で名前を変えた command を id の綴りで実行していた。生成する program と同じく、契約の `path`（組み込みの `extract` は `extract`）で実行する。契約が宣言しない command の case は、undeclared の option と同じく誤り（`Test case "<id>": command "<command>" is not declared for <command set>`）にする。これまでは id を区切った語で実行した。
 - `test` が、設定の `contract_tests.timeout_ms` を使わず、常に 30000 ミリ秒で case を打ち切っていた欠陥（foo-log-inc/cli-contracts#149）を修正した。`--timeout` を指定しない場合は `contract_tests.timeout_ms`、それも無い場合は 30000 ミリ秒を使う。cli-contracts の契約の `test` の `--timeout` から既定値 `30000` を除き、説明に上記を記載した（help の `(default: "30000")` の表示は無くなる）。
+- `test` が、case の `stdin` をコマンドの標準入力に渡さず、標準入力を読むコマンドの case が timeout まで終わらなかった欠陥（foo-log-inc/cli-contracts#150）を修正した。case の `stdin` を標準入力に書いて閉じる。コマンドが入力を読まずに終わった場合（EPIPE）も、終了コードと出力で case を判定する。`stdin` の無い case の標準入力は従来どおりである。
 
 ## 0.36.3
 

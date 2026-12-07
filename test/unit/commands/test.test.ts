@@ -187,15 +187,27 @@ command_sets:
         exits:
           '0':
             description: OK.
+      cat:
+        summary: Write what it reads from stdin.
+        exits:
+          '0':
+            description: OK.
 `;
 
-// Writes "boom" to stderr and exits 1 for \`fail\`; otherwise writes its arguments as JSON to stdout.
+// For `fail`, writes "boom" to stderr and exits 1; for `cat`, writes what it reads from stdin after "stdin:";
+// otherwise writes its arguments as JSON to stdout.
 const PROCESS_CLI = `const argv = process.argv.slice(2);
 if (argv[0] === "fail") {
   process.stderr.write("boom: the input is invalid\\n");
   process.exit(1);
+} else if (argv[0] === "cat") {
+  let input = "";
+  process.stdin.setEncoding("utf8");
+  process.stdin.on("data", (chunk) => (input += chunk));
+  process.stdin.on("end", () => process.stdout.write("stdin:" + input));
+} else {
+  process.stdout.write(JSON.stringify(argv));
 }
-process.stdout.write(JSON.stringify(argv));
 `;
 
 describe("runContractTests: the process a case runs", () => {
@@ -278,5 +290,29 @@ expect:
 expect:
   exitCode: 0
 `)).rejects.toThrow('Test case "undeclared-command": command "nosuch" is not declared for proc');
+  }, 30000);
+
+  it("writes the case's stdin to the command", async () => {
+    const result = await runCase("stdin", `command: cat
+stdin: |
+  hello
+  world
+expect:
+  exitCode: 0
+  stdout:
+    contains: "stdin:hello\\nworld\\n"
+`);
+
+    expect(result).toMatchObject({ status: "passed" });
+  }, 30000);
+
+  it("runs a case whose command ends without reading its stdin", async () => {
+    const result = await runCase("stdin-unread", `command: fail
+stdin: "${"x".repeat(4 * 1024 * 1024)}"
+expect:
+  exitCode: 1
+`);
+
+    expect(result).toMatchObject({ status: "passed" });
   }, 30000);
 });

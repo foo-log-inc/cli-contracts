@@ -222,10 +222,18 @@ async function executeTestCase(
   let exitCode: number;
 
   try {
-    const result = await execFileAsync(executable, allArgs, {
+    const running = execFileAsync(executable, allArgs, {
       timeout: options.timeoutMs ?? 30000,
       env: { ...process.env, ...options.env },
     });
+    if (testCase.stdin !== undefined) {
+      const input = running.child.stdin!;
+      // The command may end without reading all of its input (EPIPE): what the
+      // case checks is how it ended and what it wrote.
+      input.on("error", () => {});
+      input.end(testCase.stdin);
+    }
+    const result = await running;
     stdout = result.stdout;
     stderr = result.stderr;
     exitCode = 0;
