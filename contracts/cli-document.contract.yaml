@@ -1,0 +1,129 @@
+id: cli.document
+version: 1.0.0
+typeName: CliContractsDocument
+identity: /info/title
+
+authority: |
+  The structure of a cli-contract.yaml document and its semantic rules. The Schema is schemas/cli-contract.schema.json,
+  which is also the source of the generated TypeScript types. The invariants are the semantic rules; their sources are
+  the methods of contracts/behaviors/cli-document.ts. Each reports a violation for each place that breaks it, with the code
+  of the rule as the code of the violation. The Relation refs reports each `$ref` of the document whose target (a JSON
+  Pointer in the document, or a file relative to the directory of the document) has no value. The Contract
+  cli.document-local checks the references in the document only.
+
+schema:
+  $ref: ../schemas/cli-contract.schema.json
+
+relations:
+  refs:
+    via: /**/$ref
+    cardinality: many
+    format: pointer
+    code: unresolved-ref
+    message: 'Unresolved $ref "{value}"'
+
+inverseRelations:
+  # The commands of the document (the Instances of cli.command) in the order the document writes them.
+  commands: { source: cli.command, relation: document }
+
+behaviors:
+  commandSets:
+    kind: operation
+    description: Each command set with its JSON Pointer and the names of its commands, which the invariants of the commands go over.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.commandSets
+  optionLists:
+    kind: operation
+    description: Each list of options (the global options of a command set, the options of a command), which the invariants of the options read.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.optionLists
+  emptyCommands:
+    kind: invariant
+    severity: warning
+    code: empty-commands
+    description: Every command set has a command.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.emptyCommands
+  duplicateCommandPath:
+    kind: invariant
+    code: duplicate-command-path
+    description: The commands of a command set have different paths. A command is compared with the commands the document writes before it (the inverse Relation commands).
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.duplicateCommandPath
+  orphanGroup:
+    kind: invariant
+    severity: warning
+    code: orphan-group
+    description: Every group of a command set has a command nested under it.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.orphanGroup
+  invalidExitCode:
+    kind: invariant
+    code: invalid-exit-code
+    description: Every exit code is an integer from 0 to 255.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.invalidExitCode
+  constraintUnknownReference:
+    kind: invariant
+    code: constraint-unknown-reference
+    description: Every name in the constraints of a command is an argument, an option or an alias of the command, or a global option or its alias.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.constraintUnknownReference
+  duplicateArgumentName:
+    kind: invariant
+    code: duplicate-argument-name
+    description: The arguments of a command have different names.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.duplicateArgumentName
+  variadicNotLast:
+    kind: invariant
+    code: variadic-not-last
+    description: A variadic argument is the last argument of its command.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.variadicNotLast
+  duplicateOptionName:
+    kind: invariant
+    code: duplicate-option-name
+    description: The options of a list (the global options of a command set, the options of a command) have different names.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.duplicateOptionName
+  conflictingOptionFlag:
+    kind: invariant
+    code: conflicting-option-flag
+    description: The options of a list with different names use different long flags (--<name>, and --no-<name> for a boolean whose default is true).
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.conflictingOptionFlag
+  optionDefaultType:
+    kind: invariant
+    code: option-default-type
+    description: The default of a boolean option is true or false, and the default of any other option is not.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.optionDefaultType
+  duplicateOptionAlias:
+    kind: invariant
+    code: duplicate-option-alias
+    description: The aliases of the options of a list (the global options of a command set, the options of a command) are different.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.duplicateOptionAlias
+  xagentEffectsContradiction:
+    kind: invariant
+    code: xagent-effects-contradiction
+    description: The risk level of the x-agent of a command is not below the highest risk level of the effects of the command and its options.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.xagentEffectsContradiction
+  xagentHighRiskNoConfirmation:
+    kind: invariant
+    severity: warning
+    code: xagent-high-risk-no-confirmation
+    description: An x-agent whose risk level is high or critical requires confirmation.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.xagentHighRiskNoConfirmation
+  xagentSideEffectsNoIdempotent:
+    kind: invariant
+    severity: warning
+    code: xagent-side-effects-no-idempotent
+    description: An x-agent that lists side effects declares idempotent.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.xagentSideEffectsNoIdempotent
+  xagentDeprecatedField:
+    kind: invariant
+    severity: warning
+    code: xagent-deprecated-field
+    description: The x-agent of a command that declares effects (on the command or an option) has none of the members that the effects replace.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.xagentDeprecatedField
+  memoryRefOutputNoSideEffects:
+    kind: invariant
+    severity: warning
+    code: memory-ref-output-no-side-effects
+    description: A command whose memory_ref.output is true declares side effects (the effects of the command, or side_effects or writes of its x-agent).
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.memoryRefOutputNoSideEffects
+  slotReferenceWithoutArtifactSlots:
+    kind: invariant
+    severity: warning
+    code: slot-reference-without-artifact-slots
+    description: A document whose commands use slot references in their effects (reads or writes that are a list of slot names) declares artifact_slots.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.slotReferenceWithoutArtifactSlots

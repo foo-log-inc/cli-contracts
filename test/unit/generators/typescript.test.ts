@@ -4,8 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
-import { parseContractFile, parseContractString } from "../../../src/parser.js";
-import { resolveRefs } from "../../../src/ref-resolver.js";
+import { parseContractFile, parseContractString, resolveRefs } from "../../../src/contract-source.js";
 import { normalizeContract } from "../../../src/normalizer.js";
 import { generateTypeScript } from "../../../src/generators/typescript.js";
 
@@ -16,7 +15,7 @@ describe("generateTypeScript", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output).toHaveProperty("index.ts");
@@ -29,7 +28,7 @@ describe("generateTypeScript", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output["index.ts"]).toContain('export * from "./types.js"');
@@ -37,8 +36,8 @@ describe("generateTypeScript", () => {
     expect(output["index.ts"]).toContain('export * from "./schemas.js"');
   });
 
-  it("generates argument interfaces", () => {
-    const doc = parseContractString(`
+  it("generates argument interfaces", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -61,7 +60,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("export interface UsersImportArgs");
@@ -69,8 +68,8 @@ command_sets:
     expect(output["types.ts"]).toContain("extra?: string");
   });
 
-  it("generates option interfaces", () => {
-    const doc = parseContractString(`
+  it("generates option interfaces", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -93,7 +92,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("export interface UsersListOptions");
@@ -101,8 +100,8 @@ command_sets:
     expect(output["types.ts"]).toContain("limit?: number");
   });
 
-  it("generates exit code union types", () => {
-    const doc = parseContractString(`
+  it("generates exit code union types", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -120,14 +119,14 @@ command_sets:
           '10':
             description: Partial.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("export type UsersImportExitCode = 0 | 2 | 10;");
   });
 
-  it("generates discriminated union result types", () => {
-    const doc = parseContractString(`
+  it("generates discriminated union result types", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -157,7 +156,7 @@ components:
     Error:
       type: object
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("export type UsersImportExitResult =");
@@ -169,7 +168,7 @@ components:
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("export interface UserList");
@@ -178,8 +177,8 @@ components:
     expect(output["types.ts"]).toContain("export interface Tenant");
   });
 
-  it("generates command execution functions", () => {
-    const doc = parseContractString(`
+  it("generates command execution functions", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -197,7 +196,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output["commands.ts"]).toContain("export async function fooUsersList");
@@ -206,7 +205,7 @@ command_sets:
   });
 
   it("the client passes false for a boolean whose default is true as --no-<name>", async () => {
-    const doc = parseContractString(`
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -229,7 +228,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const output = generateTypeScript(normalizeContract(doc));
+    const output = generateTypeScript(await normalizeContract(doc));
     const dir = await mkdtemp(join(tmpdir(), "cli-contracts-client-"));
     try {
       await writeFile(join(dir, "commands.ts"), output["commands.ts"], "utf-8");
@@ -265,7 +264,7 @@ command_sets:
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output["schemas.ts"]).toContain("export const schemas =");
@@ -274,8 +273,8 @@ command_sets:
     expect(output["schemas.ts"]).toContain("usersImportExitCodes");
   });
 
-  it("generates auto-generated header in all files", () => {
-    const doc = parseContractString(`
+  it("generates auto-generated header in all files", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -289,16 +288,20 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
-    for (const [, content] of Object.entries(output)) {
-      expect(content).toContain("Auto-generated by cli-contracts");
+    // The runtimes are copies of src/*-runtime.ts, marked as copies. The files
+    // under bc/ are what `bc generate` emitted and the runtime it imports.
+    for (const [file, content] of Object.entries(output)) {
+      if (file.startsWith("bc/")) continue;
+      expect(content).toContain(file.endsWith("-runtime.ts") ? "Copied by cli-contracts generate" : "Auto-generated by cli-contracts");
     }
+    expect(Object.keys(output)).toEqual(expect.arrayContaining(["bc/cli-program.ts", "bc/bc-runtime/runtime.js"]));
   });
 
-  it("handles variadic arguments", () => {
-    const doc = parseContractString(`
+  it("handles variadic arguments", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -318,14 +321,14 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("files: string[]");
   });
 
-  it("respects emitTypes=false option", () => {
-    const doc = parseContractString(`
+  it("respects emitTypes=false option", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -339,14 +342,14 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx, { emitTypes: false });
 
     expect(output["types.ts"]).toContain("types generation disabled");
   });
 
-  it("generates interface extends for allOf with $ref + object", () => {
-    const doc = parseContractString(`
+  it("generates interface extends for allOf with $ref + object", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -386,7 +389,7 @@ components:
             notes:
               type: string
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
     const types = output["types.ts"];
 
@@ -395,8 +398,8 @@ components:
     expect(types).toContain("notes?: string;");
   });
 
-  it("generates type alias for allOf with only $refs", () => {
-    const doc = parseContractString(`
+  it("generates type alias for allOf with only $refs", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -428,14 +431,60 @@ components:
         - $ref: '#/components/schemas/A'
         - $ref: '#/components/schemas/B'
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("export type Combined = A & B;");
   });
 
-  it("generates intersection type for inline allOf in jsonSchemaToTs", () => {
-    const doc = parseContractString(`
+  it("generates a Record of the additionalProperties schema, and unknown values without one", async () => {
+    const doc = await parseContractString(`
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 0.1.0
+command_sets:
+  foo:
+    commands:
+      run:
+        summary: Run.
+        exits:
+          '0':
+            description: OK.
+components:
+  schemas:
+    Holder:
+      type: object
+      required: [typed, nested, free, open]
+      properties:
+        typed:
+          type: object
+          additionalProperties:
+            type: string
+        nested:
+          type: object
+          additionalProperties:
+            type: object
+            required: [n]
+            properties:
+              n:
+                type: integer
+        free:
+          type: object
+        open:
+          type: object
+          additionalProperties: true
+`);
+    const output = generateTypeScript(await normalizeContract(doc));
+
+    expect(output["types.ts"]).toContain("typed: Record<string, string>;");
+    expect(output["types.ts"]).toContain("nested: Record<string, { n: number }>;");
+    expect(output["types.ts"]).toContain("free: Record<string, unknown>;");
+    expect(output["types.ts"]).toContain("open: Record<string, unknown>;");
+  });
+
+  it("generates intersection type for inline allOf in jsonSchemaToTs", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -470,7 +519,7 @@ components:
         id:
           type: string
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("Base & { extra?: string }");
@@ -491,8 +540,8 @@ components:
         "    <<: *defaults",
         "",
       ].join("\n");
-    const doc = parseContractString(contractYaml, "inline.yaml");
-    const output = generateTypeScript(normalizeContract(doc), { contractYaml });
+    const doc = await parseContractString(contractYaml, "inline.yaml");
+    const output = generateTypeScript(await normalizeContract(doc), { contractYaml });
 
     const literal = /export const CONTRACT_JSON_STR: string = (".*");/.exec(output["contract.ts"]);
     expect(literal).not.toBeNull();
@@ -508,10 +557,10 @@ components:
     });
   });
 
-  it("fails the generation for a contract name that cannot be a TypeScript identifier", () => {
-    const contract = (schemaName: string, commandId: string) =>
-      normalizeContract(
-        parseContractString(`
+  it("fails the generation for a contract name that cannot be a TypeScript identifier", async () => {
+    const contract = async (schemaName: string, commandId: string) =>
+      await normalizeContract(
+        await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -531,20 +580,23 @@ components:
 `),
       );
 
-    expect(() => generateTypeScript(contract("Bad Name", "run"))).toThrow(
+    const badSchemaName = await contract("Bad Name", "run");
+    const badCommandId = await contract("Good", "run now");
+    const goodNames = await contract("Good", "db.run-now_x");
+    expect(() => generateTypeScript(badSchemaName)).toThrow(
       /"Bad Name" is not a TypeScript identifier/,
     );
-    expect(() => generateTypeScript(contract("Good", "run now"))).toThrow(
+    expect(() => generateTypeScript(badCommandId)).toThrow(
       /"run now" is not a TypeScript identifier/,
     );
     // Letters, digits and the separators . _ - keep generating.
-    expect(() => generateTypeScript(contract("Good", "db.run-now_x"))).not.toThrow();
+    expect(() => generateTypeScript(goodNames)).not.toThrow();
   });
 });
 
-describe("generateTypeScript types and command wrappers", () => {
-  const ctx = normalizeContract(
-    parseContractString(`
+describe("generateTypeScript types and command wrappers", async () => {
+  const ctx = await normalizeContract(
+    await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T

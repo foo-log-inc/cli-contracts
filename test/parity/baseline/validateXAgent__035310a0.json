@@ -1,0 +1,21 @@
+{
+  "id": "validateXAgent__035310a0",
+  "fn": "validateXAgent",
+  "sources": [
+    "test/unit/validator-xagent.test.ts:171 validateXAgent standalone > allows passthrough of unknown fields"
+  ],
+  "input": {
+    "args": [
+      {
+        "risk_level": "low",
+        "customField": "allowed"
+      },
+      "/test"
+    ]
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

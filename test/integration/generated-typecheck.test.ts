@@ -3,11 +3,10 @@ import { mkdtemp, rm, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import ts from "typescript";
-import { parseContractFile } from "../../src/parser.js";
-import { resolveRefs } from "../../src/ref-resolver.js";
+import { parseContractFile, resolveRefs } from "../../src/contract-source.js";
 import { normalizeContract } from "../../src/normalizer.js";
 import { runGenerators } from "../../src/generators/index.js";
-import type { GeneratorConfig } from "../../src/types.js";
+import type { GeneratorConfig } from "../../src/generated/contract-types.js";
 
 const FIXTURES = resolve(import.meta.dirname, "../fixtures");
 const REPO_ROOT = resolve(import.meta.dirname, "../..");
@@ -26,12 +25,14 @@ const CONSUMER_COMPILER_OPTIONS: ts.CompilerOptions = {
   noUnusedParameters: true,
   noImplicitReturns: true,
   noFallthroughCasesInSwitch: true,
+  exactOptionalPropertyTypes: true,
+  noUncheckedIndexedAccess: true,
   skipLibCheck: true,
   resolveJsonModule: true,
   isolatedModules: true,
   noEmit: true,
-  // Generated code imports commander and uses node globals; resolve both from
-  // this repo regardless of where the generated files were written.
+  // Generated code uses node globals; resolve them from this repo regardless of
+  // where the generated files were written.
   baseUrl: REPO_ROOT,
   paths: { "*": ["node_modules/*"] },
   typeRoots: [join(REPO_ROOT, "node_modules", "@types")],
@@ -42,7 +43,7 @@ async function generateInto(outputDir: string, fixture: string): Promise<void> {
   const contractPath = resolve(FIXTURES, fixture);
   let doc = await parseContractFile(contractPath);
   doc = resolveRefs(doc, { basePath: FIXTURES });
-  const ctx = normalizeContract(doc);
+  const ctx = await normalizeContract(doc);
   const contractYaml = await readFile(contractPath, "utf-8");
 
   const generators: Record<string, GeneratorConfig> = {
@@ -53,15 +54,7 @@ async function generateInto(outputDir: string, fixture: string): Promise<void> {
     },
   };
 
-  const result = await runGenerators(
-    ctx,
-    generators,
-    undefined,
-    undefined,
-    false,
-    false,
-    contractYaml,
-  );
+  const result = await runGenerators([{ file: fixture, ctx, contractYaml }], generators);
   expect(result.generators[0].status).toBe("success");
 }
 

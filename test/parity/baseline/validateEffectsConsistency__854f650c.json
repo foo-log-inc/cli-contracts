@@ -1,0 +1,47 @@
+{
+  "id": "validateEffectsConsistency__854f650c",
+  "fn": "validateEffectsConsistency",
+  "sources": [
+    "test/unit/validator-effects.test.ts:243 validateEffectsConsistency standalone > detects riskLevel contradiction with option effects"
+  ],
+  "input": {
+    "args": [
+      {
+        "summary": "Test",
+        "exits": {
+          "0": {
+            "description": "OK."
+          }
+        },
+        "options": [
+          {
+            "name": "force",
+            "schema": {
+              "type": "boolean"
+            },
+            "effects": {
+              "risk_level": "high"
+            }
+          }
+        ],
+        "x-agent": {
+          "risk_level": "low"
+        }
+      },
+      "test",
+      "/test/cmd"
+    ]
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "xagent-effects-contradiction",
+      "path": "/test/cmd/x-agent/risk_level",
+      "message": "x-agent.risk_level \"low\" contradicts effects-derived risk_level \"high\"",
+      "severity": "error"
+    }
+  ]
+}

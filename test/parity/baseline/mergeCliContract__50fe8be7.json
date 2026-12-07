@@ -1,0 +1,38 @@
+{
+  "id": "mergeCliContract__50fe8be7",
+  "fn": "mergeCliContract",
+  "sources": [
+    "test/unit/resolver.test.ts:104 mergeCliContract > rejects merge operators without extends"
+  ],
+  "input": {
+    "args": [
+      {
+        "command_sets": {
+          "cli": {
+            "global_options": []
+          }
+        }
+      },
+      {
+        "command_sets": {
+          "cli": {
+            "global_options": {
+              "$append": [
+                {
+                  "name": "verbose"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "throw",
+    "name": "MergeError",
+    "message": "Merge operator used without extends at command_sets.cli.global_options"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

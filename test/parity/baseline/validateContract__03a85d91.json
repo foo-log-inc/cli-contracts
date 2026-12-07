@@ -1,0 +1,57 @@
+{
+  "id": "validateContract__03a85d91",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator-effects.test.ts:125 x-agent deprecation warnings > warns when x-agent.idempotent is used with effects"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "Test",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "x": {
+          "commands": {
+            "generate": {
+              "summary": "Generate files.",
+              "effects": {
+                "writes": [
+                  {
+                    "target": "output files",
+                    "idempotent": true
+                  }
+                ]
+              },
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "x-agent": {
+                "idempotent": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/x/commands/generate/x-agent/idempotent",
+      "message": "x-agent.idempotent is deprecated when effects are declared; use effects.writes[].idempotent / effects.network.idempotent instead",
+      "severity": "warning"
+    }
+  ]
+}

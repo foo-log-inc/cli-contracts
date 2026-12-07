@@ -1,5 +1,124 @@
 # Changelog
 
+## 0.37.0
+
+文書の構造の検査（zod）、意味の検査（src/validator.ts）、`$ref` と `extends` の処理、markdown と利用者のテンプレートの描画を、ssot-contracts の Contract（`contracts/`・`schemas/`・`renderers/`）とその実行に置き換えた。生成する program の引数の解析・方針の導出・`extract`・入力の検査・終了コードの選択を、behavior-contracts の宣言（`src/behaviors/cli-program.ts`）から 5 言語に生成した処理に置き換え、TypeScript の生成 program から commander への依存を除いた。公開の API に移行の必要な変更がある。
+
+### 公開 API の変更（移行が必要）
+
+- zod の schema の export を削除し、dependencies から zod を除いた。削除した export: `CliContractsDocumentSchema`・`CliContractsConfigSchema`・`InfoSchema`・`CommandSetSchema`・`CommandSchema`・`ArgumentSchema`・`OptionSchema`・`ExitSchema`・`OutputContractSchema`・`FileContractSchema`・`StreamsSchema`・`StreamContractSchema`・`ComponentsSchema`・`XAgentSchema`・`HumanReviewSchema`・`RollbackSchema`・`RiskLevelSchema`・`ExecutionModeSchema`・`EffectWriteSchema`・`EffectReadSchema`・`NetworkEffectSchema`・`EffectsSchema`・`MemoryRefSchema`・`MemoryRefSpecSchema`。`cli-contracts/agent` からも `XAgentSchema`・`HumanReviewSchema`・`RollbackSchema`・`AgentAuditResultSchema` を削除した（型 `AgentAuditResult` は変わらない）。
+  - 移行: 値の検査には `parseContractString`・`validateContract` を使うか、パッケージに含まれる `schemas/cli-contract.schema.json` で検査する。型（`CliContractsDocument`・`Command` など）の名前は変わらない。
+- 次の関数は Promise を返す（非同期）: `parseContractString`・`validateContract`・`normalizeContract`・`generateMarkdown`、`cli-contracts/agent` の `validateXAgent`。
+  - 移行: 呼び出しに `await` を付ける。
+- 次の export を削除した。
+  - `resolveContractString`: `parseContractString(content, filePath)` に統合した。文字列の `extends` は `filePath` のディレクトリから読み、ファイルと同じ経路で合成する（これまでは `extends` を持つ文字列は `ParseError` になった）。返すのは合成した文書だけで、`sourcePath`・`basePaths` は返さない。移行: `parseContractString` を使う。合成元のパスが必要な場合は、文書をファイルに置いて `resolveContractFile` を使う。
+  - `mergeCliContract`・`MergeError`: 移行: 合成は文書の `extends` に書き、`resolveContractFile`・`parseContractFile`・`parseContractString` で行う。合成の誤りは `ResolveError`・`ParseError` で報告する（下記の「読み込みと合成」）。
+  - `validateXAgentDeprecation`・`validateEffectsConsistency`・`validateMemoryRef`: 移行: `validateContract` の診断（rule `xagent-deprecated-field`・`xagent-effects-contradiction`・`memory-ref-output-no-side-effects`）を使う。
+  - `collectRefs`・`validateRefs`: 移行: 未解決の `$ref` は `validateContract` の診断（rule `unresolved-ref`）を、展開は `resolveRefs` を使う。
+- `normalizeContract` は、文書の Schema の error の違反を持つ文書を ssot-contracts の誤り（`instance-invalid`）で拒否する。`parseContractFile`・`parseContractString` が返した文書は該当しない。
+  - 移行: 構文解析を経ずに作った値は、`validateContract` で確認してから渡す。
+- `NormalizedContext` に `builtin_options`（生成するプログラムが加える option〔`--introspect`・`--show-prompt`、`extract` の `--all`・`--include-meta`・`--format`〕の正規化した値）が加わる。正規化した option に `spellings`（コマンドラインの綴り。`--<name>` と、既定値が true の boolean は `--no-<name>`）が加わる。`NormalizedContext`・`NormalizedCommandSet`・`NormalizedCommand`・`NormalizedExit` の型は `schemas/cli-reference-view.schema.json` から生成する（名前は変わらない）。
+  - 利用者のテンプレートが受け取るデータにも `builtin_options` と `spellings` が加わる。正規化した文書や option を JSON で出力するテンプレートは、出力が変わる。
+- cli-contracts 自身の契約（パッケージに含む `cli-contract.yaml`）と `docs/cli-reference.md` が宣言する `validate` の出力（`ValidateResult`）と `diff` の出力（`DiffResult`）の項目名を、camelCase（`errorCount`・`warningCount`・`hasBreakingChanges`・`breakingCount`・`nonBreakingCount`）から、実際の出力の snake_case（`error_count`・`warning_count`・`has_breaking_changes`・`breaking_count`・`non_breaking_count`）に修正した。あわせて、実際の出力が常に持つ `DiffResult` の `breaking_count`・`non_breaking_count` と、`Diagnostic`（`ValidateResult` の `errors`・`warnings` の要素）の `severity` を required に加えた。実際の出力は 0.36.3 から変わらない。
+  - 移行: 宣言の camelCase の項目名に従って JSON の出力を読んでいた場合（宣言から型や検証器を生成した場合を含む）は、snake_case の項目名で読む。
+  - TypeScript の型 `ValidateResult`・`DiffResult`・`Diagnostic` は、この Schema から生成する。項目と、その必須・省略可能は 0.36.3 の型と同じである。
+- 文書の型（`CliContractsDocument`・`CommandSet`・`Command`・`Argument`・`Option`・`Exit`・`Components` など）を `schemas/cli-contract.schema.json` から生成する。0.36.3 の型との差は次のとおり。
+  - 埋め込みの JSON Schema の項目（`Argument`・`FileContract`・`GeneratedFile`・`OutputContract`・`StreamContract`・`CommandSet` の `env` の値の `schema`、`StreamContract` の `item_schema`、`Components` の `schemas` の値）の型は、`JsonSchema`（`type`・`properties` などを持つ型）から `Record<string, unknown>` になる。文書の検査は、0.36.3 と同じく、これらの値が object であることだけを確認するため、0.36.3 の型は実際の値（例: `type` が数値の値）を表していなかった。`Option` の `schema` の型は、`Record<string, unknown>` に `type`（文字列か文字列の配列。文書の検査が確認する）と `default` を加えた型になる。export の `JsonSchema` の型は変わらない。
+  - 移行: `type`・`properties` などを読む場合は、値を確認してから `JsonSchema` として扱う。
+  - 未知のキーの索引（`[key: string]: unknown`）は無くなる。拡張のキーを持てる `CommandSet`・`Command`・`Argument`・`Exit` と、command・command set の option の要素は、`x-` で始まるキーの索引（`` [key: `x-${string}`]: unknown ``）を持つ（上記の Schema の `additionalProperties: false` と同じ）。`Command` の `x-agent` と、`XAgent` の非推奨の項目（`sideEffectNote`・`requiresConfirmationWhen`・`dangerousOptions`・`idempotent_note`）は、名前を持つ項目として宣言する。
+- TypeScript の生成 program（`program.ts`）の `createProgram(handlers, version, options)` は、commander の `Command` ではなく、`parse(argv?)`（Promise を返す。`argv` の既定は `process.argv`）だけを持つ `Program` を返す。`ProgramOptions.onUsageError(error, command)` の `error` は `{ code, exitCode, message }`（`code` は commander の誤りの code と同じ値）、`command` は `{ name(), exitCodes }`（`exitCodes` は契約がそのコマンドに宣言する終了コード）になる。
+  - 移行: `parse`・`parseAsync` の呼び出しは `await createProgram(handlers, version, options).parse(process.argv)` にする。commander の `Command` の他のメソッド（`configureOutput`・`exitOverride` など）は使えない。生成先の project は、生成 program のために commander を依存に持つ必要が無い。
+- Go・Rust・Python・PHP の runtime から、引数の解析・方針の導出・`extract`・候補の提示の手書きの型と関数を削除し、宣言から生成した処理（Go の `cli_contracts_runtime/cliprogram`、Rust・Python の `cli_program`、PHP の `CliProgram`）に置き換えた。削除したファイル: Go の `tree.go`・`policy.go`・`extract.go`・`suggest.go`、Rust の `tree.rs`・`policy.rs`・`extract.rs`・`suggest.rs`、Python の `policy.py`・`extract.py`、PHP の `Action`・`Argument`・`ExitNow`・`Extract`・`ExtractSet`・`ExtractSpec`・`Option`・`Policy`・`Suggest`。0.36.x の生成物はこれらの型と関数を参照するため、0.37.0 の runtime と組み合わせて使えない。
+  - 移行: 0.37.0 の cli-contracts で生成し直し、runtime も 0.37.0 にする。
+- Go・Rust・Python・PHP の runtime の引数の誤りの handler（Go の `ProgramOptions.OnUsageError`、Rust の `UsageErrorHandler`〔`ProgramOptions.on_usage_error`〕、Python の `on_usage_error`、PHP の `$onUsageError`）は、3 番目の引数に、program が誤りを書く stderr（`Run`・`run` に渡した writer・stream。渡さない場合はプロセスの標準エラー出力）を受け取る（下記の「修正」の foo-log-inc/cli-contracts#152）。生成する `NewProgram`・`create_program`・`Program::create` の引数の型も同じである。
+  - 移行: handler に 3 番目の引数（Go は `io.Writer`、Rust は `&mut dyn Write`、Python は `IO[str]`、PHP は resource）を加え、出力はその writer・stream に書く。
+
+### 挙動の変更
+
+#### 読み込みと合成
+
+- 読み込み・YAML・合成の誤りの文言は、ssot-contracts の誤りの code を付けた `<code>: <message>`（複数は `; ` で連結）になる。例: 存在しないファイルは `instance-file-missing`、YAML の構文の誤りは `yaml-error`、合成の演算子の誤りは `operator-*`。これまでの `Cannot read file`・`Circular extends detected`・`Invalid YAML: <YAML の文言>` の文言は無くなる（複数の YAML の document を持つファイルの文言 `Invalid YAML: a contract is one YAML document; ...` は変わらない）。例外の区分（`ResolveError`・`ParseError`）は変わらない。
+  - 移行: 誤りを文言で判定している場合は、code で判定する。
+- `extends` が文字列でも文字列の配列でもない文書は、誤り（`extends-format`）になる。これまでは黙って無視した。
+- 合成は、最上位の節の外の object も deep merge し、深い位置の合成の演算子も解決する。
+
+#### 参照（`$ref`）
+
+- `unresolved-ref` の診断の path は、参照の値から、`$ref` の member の JSON Pointer（例 `/components/schemas/A/$ref`）に変わる。message は変わらない。
+- `undefined-slot-reference` の診断の path に、要素の添字が加わる（`…/effects/reads` から `…/effects/reads/<添字>`）。
+- `#` で始まらない `$ref`（ファイルへの参照）も検査し、`resolveRefs` はファイル全体を展開する。文字列でない `$ref` と、JSON Pointer でない fragment も報告する。展開できない参照では、`resolveRefs` が `RefResolutionError`（`Cannot resolve $ref: <code>: <message>`）を投げる。
+- `resolveRefs` は、data keyword（`enum`・`const`・`default`・`examples`）の中の `$ref` を展開せず、`$defs`・`definitions` を除く。`$ref` と兄弟の keyword を合わせられない場合は誤りにする。
+
+#### 診断
+
+- 診断の path の中の名前は、RFC 6901 で escape する（`~` は `~0`、`/` は `~1`）。command set・group・command の名前に `~`・`/` を含む文書だけが影響を受ける。
+- x-agent が文書の Schema の error の違反（rule `xagent-invalid-type`・`xagent-schema-error`）を持つ文書では、他の意味の検査の診断（`slot-reference-without-artifact-slots`・`memory-ref-output-no-side-effects` を含む）を出さない。
+- `$commandSet`・`$name` というキーを持つ command は、誤り（ssot-contracts の `member-conflict`。`validate` の終了コードは 2）になる。これまでは unknown-key の warning だった。
+- option の `schema.type` は、文字列か文字列の配列を受理する。option の `schema.default` と、x-agent の非推奨の項目（`sideEffectNote`・`requiresConfirmationWhen`・`dangerousOptions`・`idempotent_note`）の値 `null` は、値が無いものとして扱う（これまでは `null` の default を値ありとして `option-default-type` を報告し、`null` の非推奨の項目を `xagent-deprecated-field` で報告した）。
+
+#### 公開の Schema（`schemas/cli-contract.schema.json`）
+
+- 未知のキーを報告する object に `additionalProperties: false` を宣言する。cli-contracts は注記（`x-ssot-violation`）により unknown-key の warning として報告するが、yaml-language-server の `$schema` などの標準の検証器は注記を解釈しないため、未知のキーと不正な x-agent を error として表示する。
+  - 移行: 拡張のキーは `x-` で始める。未知のキーは修正する。
+- `components.exits` の未知のキーも unknown-key の warning になる。unknown-key の候補（`Did you mean`）に `x-agent` が加わる。
+- `stream-schema-conflict` は、Schema が stream として宣言するキー（`stdin`・`stdout`・`stderr`）だけを検査する。これまでは `streams` の全てのキーを検査した。
+
+#### 利用者のテンプレート（generator.yaml。詳細は docs/custom-templates.md）
+
+- 描画を ssot-contracts の generate で行う。テンプレートで使える helper は ssot-contracts の標準の helper（`eq`・`ne`・`json`・`pascalCase`・`camelCase`・`snakeCase`・`upper`・`lower`・`join`）で、`log` は使えない。`upper`・`lower`・`snakeCase` に `null` を渡すと空の文字列になる（これまでは例外）。
+- 出力のパスに書けるのは値（`{{name}}`・`{{name.member}}`）だけで、他の Handlebars の式（helper・ブロック）は誤りになる。出力のパスの値は HTML のエスケープをしない（これまでは `&` を `&amp;` にしていた）。
+- 次の場合は誤りになる: 出力のパスの値が無い（これまでは空にして出力先の外の絶対パスに書いた）、出力のパスが出力先の外（`..`・絶対パス）を指す、2 つの entry が同じパスに書く（ssot-contracts の `output-conflict`。これまでは上書き）、`each` が `command_sets`・`commandSets` 以外（これまではファイルを作らなかった）、`each` のある entry の出力のパスが要素の値を持たない（これまでは同じパスに上書き）。
+- テンプレートの改行の CR LF・CR は LF に変換する。
+- `each` は契約の項目名 `command_sets` と、その camelCase の `commandSets` を受理する。README の generator.yaml の例（`each: command_sets`）が実装と一致せず、command set ごとのファイルが作られなかった欠陥（foo-log-inc/cli-contracts#165）を修正した。
+
+#### 生成する program
+
+- TypeScript の生成物は、commander の代わりに、依存の無い runtime `program-runtime.ts`、宣言から生成した処理 `bc/cli-program.ts`、behavior-contracts の runtime（`bc/bc-runtime/`）を生成先に置く。方針の module（`policy.ts`）は `policy-leaf.ts` と `bc/` を使う。`policy-runtime.ts` は生成しない。
+  - 移行: 生成先に残る 0.36.x の `policy-runtime.ts` は使われないため削除する。
+- 全ての言語の生成 program は、契約が option の `schema.enum` に宣言する値の範囲を検査し、範囲外の値を引数の誤り（`error: option '<flags>' argument '<value>' is invalid. Allowed choices are <値の一覧>.`。`onUsageError` の `error.code` は `commander.invalidArgument`）として拒否する。検査は解析の後、handler と `--introspect` の前に行う。これまでは cli-contracts 自身の CLI だけが検査し、生成 program は範囲外の値を handler に渡していた。
+- 副コマンドを持つコマンドを副コマンド無しで実行した場合（`help` に知らない名前を渡した場合を含む）は、全ての言語の生成 program で引数の誤り（`onUsageError` の `error.code` は `commander.help`、`error.message` はそのコマンドの help〔末尾の改行を除く〕、`error.exitCode` は 1）になる。`onUsageError` の無い program の出力（stderr の help、終了コード 1）は変わらない（下記の「修正」の foo-log-inc/cli-contracts#151）。
+- 上記のほかの引数の解析・help・終了コード・`--introspect`・`extract` の出力は、0.36.3 の生成 program と変わらない（言語間の一致の試験の vector のうち、0.36.3 の時点の 262 件は、上記の副コマンドが無い場合の `onUsageError` の 6 件のほかは変更していない）。
+
+#### cli-contracts の CLI の終了コードと出力
+
+- `audit`・`check-reference`・`propose-tests`・`propose-agent-policy` は、入力の契約の検証の失敗を、終了コード 3 と stderr の Error の JSON（code `CONTRACT_INVALID`、`details` に `validate` の結果）で返す。これまでは終了コード 2 と、stdout の検証の結果だった。
+- 契約が終了コード 3 を宣言するコマンド（`generate`・`docs`・`test`・`extract`・`audit`・`check-reference`・`propose-tests`・`propose-agent-policy`・`explain-diff`）は、入力の契約の読み込み・YAML・構造・合成・`$ref` の解決の失敗を、終了コード 3 と stderr の Error の JSON（code `CONTRACT_INVALID`）で返す。これまでは終了コード 1（code `UNEXPECTED`）だった。終了コード 3 を宣言しない `validate`・`resolve`・`diff` は、従来どおり終了コード 1 になる。
+- `suggest`・`explain-diff`・`bundle` の入力の誤り（終了コード 2）は、`--report-format` の指定に関わらず、stderr の Error の JSON（code `INVALID_ARGS`、`bundle` で package.json が無い場合は `INVALID_PROJECT`）で返す。これまでは stdout に `--report-format` の形式（JSON・YAML・text）で出力した。
+  - 移行: 失敗は、終了コードと stderr の Error の JSON の `code` で判定する。
+
+#### 依存と配布物
+
+- 対応する Node.js を 22.5 以上にした（`engines.node` は `>=22.5.0`。依存の ssot-contracts 0.21.1 の要件と同じ。Node.js 20 は 2026-04-30 に保守が終了している）。
+  - 移行: Node.js 22.5 以上で実行する。
+- dependencies に `ssot-contracts` 0.21.1（完全固定）を加えた。ssot-contracts は `behavior-contracts`・`@cfworker/json-schema`・`yaml` に依存する。ssot-contracts の optional の peer の `typescript` は、cli-contracts の実行に要らない。bundle（`dist/cli-contracts.bundle.mjs`）は ssot-contracts とその依存を含み、Node.js だけで動く。
+- dependencies に `behavior-contracts` 0.13.5（完全固定。ssot-contracts 0.21.1 の依存と同じ版）を加えた。意味の検査の生成物（`dist/generated/behaviors/`）が、実行時に `behavior-contracts/runtime` を読み込む。
+- `handlebars` を devDependencies から dependencies に移した（`docs` と利用者のテンプレートが実行時に使う）。
+- パッケージに `contracts`・`renderers`・`docs/custom-templates.md` を含める。
+- パッケージに、TypeScript の生成物に複写する `src/program-runtime.ts`・`src/policy-leaf.ts`・`src/bc` を含め、`src/policy-runtime.ts` を含めない。
+
+#### 性能と大きさ
+
+- 意味の検査を behavior-contracts の生成物で実行するため、3000 command の文書の読み込み（parseContractFile）は、意味の検査を TypeScript で実装していた版の 216 ms から約 480 ms に増える。原因の behavior-contracts の欠陥（式の中の map・reduce が要素ごとに配列を複写し、要素数の 2 乗の時間がかかる。foo-ogawa/behavior-contracts#396）の修正で改善する予定である。
+- bundle（`dist/cli-contracts.bundle.mjs`）は、意味の検査の生成物を含むため約 2.75 MB から約 4.1 MB に増える。
+
+### 修正
+
+- `validateContract` に、構文解析を経ずに文書の Schema の error の違反（`parseContractFile`・`parseContractString` が `Schema validation failed` で報告する構造の失敗。例: summary の無い command、空の `command_sets`、object でない値）を持つ値を渡すと、違反を返さずに `valid: true` を返していた欠陥を修正した。違反を rule `schema-error` の error としてその位置で返し、`valid` は false になる。このような文書の意味の検査は実行しない。CLI の `validate` は構文解析で構造の失敗を報告するため、影響を受けない。
+- 利用者のテンプレートの生成の結果（`generate` の出力するファイルの一覧）の順が、整数を表す出力のパス（例 `10`・`2`）を含む場合に entry の順と異なっていた欠陥を修正した。一覧は entry の順になる。
+- `generate` が、`--file` または設定の `input.files` に 2 本以上の契約を指定しても先頭の 1 本しか生成せず、2 本目以降を知らせずに無視していた欠陥（foo-log-inc/cli-contracts#146）を修正した。全ての契約を検査してから、各 generator を全ての契約に対して実行する。2 本目以降の契約の検査の失敗も終了コード 3 で報告し、何も生成しない。2 本の契約が同じファイルに書く generator は、どのファイルも書かずに失敗する（終了コード 5、`error` は `<契約 A> and <契約 B> write the same file '<パス>'`）。
+  - 移行: builtin の生成器はファイル名が固定のため、2 本の契約を同じ出力先に生成すると衝突する。契約ごとに出力先（`generators` の `output`）を分けた設定を用意して契約ごとに実行するか、`--file`（`-f`）と `--output`（`-o`）で契約と出力先を 1 本ずつ指定して実行する。
+- `test` が、case の `expect.stderr.contains` を確認せず、stderr にその文字列が無い case を成功にしていた欠陥（foo-log-inc/cli-contracts#147）を修正した。stdout の `contains` と同じく、含まない場合は違反（`stderr_format_mismatch`、`stderr does not contain expected string`）として case を失敗にする。
+- `test` が、契約の command の `path` を使わず、case の `command`（command の id）を `.` で区切った語をコマンドラインに渡していた欠陥（foo-log-inc/cli-contracts#148）を修正した。`path: []` の command に名前を付けて実行し、`path` で名前を変えた command を id の綴りで実行していた。生成する program と同じく、契約の `path`（組み込みの `extract` は `extract`）で実行する。契約が宣言しない command の case は、undeclared の option と同じく誤り（`Test case "<id>": command "<command>" is not declared for <command set>`）にする。これまでは id を区切った語で実行した。
+  - 移行: case の `command` は、契約の command の id（command set の `commands` のキー）にする。契約が宣言しない command を実行する case は、その command を契約に宣言する。
+- `test` が、設定の `contract_tests.timeout_ms` を使わず、常に 30000 ミリ秒で case を打ち切っていた欠陥（foo-log-inc/cli-contracts#149）を修正した。`--timeout` を指定しない場合は `contract_tests.timeout_ms`、それも無い場合は 30000 ミリ秒を使う。cli-contracts の契約の `test` の `--timeout` から既定値 `30000` を除き、説明に上記を記載した（help の `(default: "30000")` の表示は無くなる）。
+- `test` が、case の `stdin` をコマンドの標準入力に渡さず、標準入力を読むコマンドの case が timeout まで終わらなかった欠陥（foo-log-inc/cli-contracts#150）を修正した。case の `stdin` を標準入力に書いて閉じる。コマンドが入力を読まずに終わった場合（EPIPE）も、終了コードと出力で case を判定する。`stdin` の無い case の標準入力は従来どおりである。
+- 生成する program（TypeScript・Go・Rust・Python・PHP）が、副コマンドを持つコマンドを副コマンド無しで実行した場合に、`onUsageError` を呼ばずに help を stderr に書いて終了コード 1 で終わっていた欠陥（foo-log-inc/cli-contracts#151）を修正した。契約が引数の誤りに決めた終了コードと出力（`onUsageError` が返す値と書く内容）が、この場合だけ効かなかった。宣言（`src/behaviors/cli-program.ts`）の help の誤りを引数の誤り（`commander.help`）にし、全ての言語の生成物を作り直した。`help` に知らない名前を渡した場合も同じである。
+  - 移行: `onUsageError` を渡す program で、この場合に従来どおり help を表示するには、handler で `error.code === "commander.help"` を判定し、`error.message` と改行を stderr に書いて、終了コード `error.exitCode`（1）を返す。Go は `err.Code`・`err.Message`・`err.ExitCode`、Rust・Python は `code`・`message`・`exit_code`、PHP は `code`・`message`・`exitCode` を使い、handler の 3 番目の引数の stderr に書く。
+- Go の runtime が、`Program.Run(argv, stdout, stderr)` に渡した stderr を `OnUsageError` に渡さず、handler がその writer に書けなかった欠陥（foo-log-inc/cli-contracts#152）を修正した。handler は自分で writer を保持する必要があった。同じ口を持つ Rust・Python・PHP の runtime も同じ欠陥を持っていたため、4 つの runtime とも handler の 3 番目の引数に、その回の stderr を渡す（上記の「公開 API の変更」）。TypeScript の生成 program は stream を受け取らず、program と handler の両方がプロセスの標準エラー出力に書くため、変更しない。
+- `docs` が、`--file` または設定の `input.files` に 2 本以上の契約を指定すると、全ての契約の markdown を同じ出力先（`--output`、既定は `docs/cli-reference.md`）に順に書き、最後の 1 本だけを残していた欠陥（foo-log-inc/cli-contracts#168）を修正した。これまでは終了コード 0 で何も知らせなかった。`generate` と同じく、全ての契約を書き込みの前に検査し、2 本の契約が同じファイルに書く場合は何も書かずに失敗する（終了コード 5、`error` は `<契約 A> and <契約 B> write the same file '<パス>'`）。出力先に書けない場合も、`generate` と同じく終了コード 5 と stdout の結果（`status: failed`）になる（これまでは終了コード 1、code `UNEXPECTED`）。cli-contracts の契約の `docs` に終了コード 5 を宣言した。
+  - 移行: 2 本以上の契約の文書を作る場合は、`docs` を契約ごとに、`--file`（`-f`）と別の `--output`（`-o`）を指定して 1 本ずつ実行する。終了コード 1 で出力先の書き込みの失敗を判定していた場合は、終了コード 5 で判定する。
+- `docs --dry-run` が、契約の宣言（ファイルを書かずに生成する内容を示す）に反して出力のファイルを書いていた欠陥（foo-log-inc/cli-contracts#169）を修正した。`--dry-run` を `generate --dry-run` と同じ経路に渡し、ファイルもフォルダも作らずに、書くはずのファイルを結果の `files` で報告する。
+
 ## 0.36.3
 
 ### 修正

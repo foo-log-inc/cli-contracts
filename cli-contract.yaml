@@ -2,7 +2,7 @@ cli_contracts: 0.1.0
 
 info:
   title: CLI Contracts CLI
-  version: 0.36.3
+  version: 0.37.0
   description: >-
     Contract definition for the cli-contracts command line tool itself.
     This is a self-referential contract: cli-contracts defines its own interface
@@ -413,8 +413,12 @@ command_sets:
       generate:
         summary: Run code generators.
         description: >-
-          Runs one or more generators defined in cli-contracts.config.yaml.
+          Runs one or more generators defined in cli-contracts.config.yaml on
+          every contract file (--file, else input.files of the config). Every
+          contract file is validated before any generator runs.
           If no generator name is given, all enabled generators are run.
+          A generator fails, writing none of its files, when two contract files
+          would write the same file.
         usage:
           - cli-contracts generate
           - cli-contracts generate typescript
@@ -530,10 +534,15 @@ command_sets:
       docs:
         summary: Generate Markdown documentation.
         description: >-
-          Generates Markdown CLI reference documentation from the contract.
+          Generates Markdown CLI reference documentation from every contract
+          file (--file, else input.files of the config) into one output file.
+          Every contract file is validated before anything is written.
           A simplified interface for the markdown generator; does not support
           --clean or generator selection. Use "cli-contracts generate markdown"
           for full control.
+          Fails with exit 5, writing nothing, when two contract files would
+          write the same file; run docs once per contract file with a
+          different --output.
         usage:
           - cli-contracts docs
           - cli-contracts docs --output docs/cli.md
@@ -611,6 +620,15 @@ command_sets:
               schema:
                 $ref: '#/components/schemas/ValidateResult'
 
+          '5':
+            description: >-
+              Generation failed, for example because two contract files would
+              write the same file; nothing was written.
+            stdout:
+              format: yaml
+              schema:
+                $ref: '#/components/schemas/GenerateResult'
+
 
       # ── test ────────────────────────────────────────────
       test:
@@ -657,11 +675,12 @@ command_sets:
 
           - name: timeout
             aliases: [t]
-            description: Timeout per test case in milliseconds.
+            description: >-
+              Timeout per test case in milliseconds. Without it, contract_tests.timeout_ms
+              of the config, else 30000.
             value_name: ms
             schema:
               type: integer
-              default: 30000
 
           - name: bail
             description: Stop on first failure.
@@ -2203,14 +2222,14 @@ components:
 
     ValidateResult:
       type: object
-      required: [valid, errorCount, warningCount, errors, warnings]
+      required: [valid, error_count, warning_count, errors, warnings]
       properties:
         valid:
           type: boolean
-        errorCount:
+        error_count:
           type: integer
           minimum: 0
-        warningCount:
+        warning_count:
           type: integer
           minimum: 0
         errors:
@@ -2224,7 +2243,7 @@ components:
 
     Diagnostic:
       type: object
-      required: [path, message, rule]
+      required: [path, message, rule, severity]
       properties:
         path:
           type: string
@@ -2376,14 +2395,14 @@ components:
 
     DiffResult:
       type: object
-      required: [hasBreakingChanges, changes]
+      required: [has_breaking_changes, breaking_count, non_breaking_count, changes]
       properties:
-        hasBreakingChanges:
+        has_breaking_changes:
           type: boolean
-        breakingCount:
+        breaking_count:
           type: integer
           minimum: 0
-        nonBreakingCount:
+        non_breaking_count:
           type: integer
           minimum: 0
         changes:

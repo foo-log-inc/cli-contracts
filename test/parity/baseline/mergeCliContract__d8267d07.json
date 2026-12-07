@@ -1,0 +1,56 @@
+{
+  "id": "mergeCliContract__d8267d07",
+  "fn": "mergeCliContract",
+  "sources": [
+    "test/unit/resolver.test.ts:18 mergeCliContract > deep merges command_sets maps"
+  ],
+  "input": {
+    "args": [
+      {
+        "command_sets": {
+          "cli": {
+            "commands": {
+              "hello": {
+                "summary": "Hello"
+              }
+            }
+          }
+        }
+      },
+      {
+        "extends": "base.yaml",
+        "command_sets": {
+          "cli": {
+            "commands": {
+              "hello": {
+                "summary": "Hello custom"
+              },
+              "bye": {
+                "summary": "Bye"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "command_sets": {
+        "cli": {
+          "commands": {
+            "hello": {
+              "summary": "Hello custom"
+            },
+            "bye": {
+              "summary": "Bye"
+            }
+          }
+        }
+      }
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

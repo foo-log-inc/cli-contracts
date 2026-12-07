@@ -92,8 +92,8 @@ ${cases}
 $results = new Rt\\JsonObject();
 foreach (['plain', 'usage'] as $variant) {
     $handlers = new Handlers();
-    $stderr = null;
-    $onUsageError = static function (Rt\\UsageError $err, Rt\\Command $command) use (&$stderr): int {
+    // The handler writes to the stderr the program gives it: the one given to run().
+    $onUsageError = static function (Rt\\UsageError $err, Rt\\Command $command, $stderr): int {
         $line = new Rt\\JsonObject(['code' => $err->code, 'exitCode' => $err->exitCode, 'message' => $err->message, 'command' => $command->name]);
         fwrite($stderr, ${phpString(USAGE_PREFIX)} . Rt\\Json::stringify($line) . "\\n");
         return 2;

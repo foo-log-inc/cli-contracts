@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { mkdtemp, rm, readFile, writeFile, access } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, readFile, writeFile, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
@@ -175,6 +175,45 @@ describe("CLI integration", () => {
       expect(md).toContain("### users.list");
       expect(md).toContain("### users.import");
     });
+
+    const contracts = [resolve(FIXTURES, "valid-contract.yaml"), resolve(FIXTURES, "minimal-contract.yaml")];
+
+    it("fails with exit 5, writing nothing, when two contract files would write the same file", async () => {
+      const outputPath = join(tmpDir, "cli-reference.md");
+      const { exitCode, stdout } = await runCli(["docs", "-f", contracts[0]!, "-f", contracts[1]!, "-o", outputPath]);
+
+      expect(exitCode).toBe(5);
+      expect(JSON.parse(stdout)).toEqual({
+        generators: [
+          { name: "markdown", status: "failed", files: [], error: `${contracts[0]} and ${contracts[1]} write the same file '${outputPath}'` },
+        ],
+      });
+      await expect(access(outputPath)).rejects.toThrow();
+    }, 30000);
+
+    it("writes each contract file to its own --output, one run per contract file", async () => {
+      const outputs = [join(tmpDir, "test-cli.md"), join(tmpDir, "minimal.md")];
+      const results = await Promise.all(contracts.map((contract, i) => runCli(["docs", "-f", contract, "-o", outputs[i]!])));
+
+      expect(results.map((r) => r.exitCode)).toEqual([0, 0]);
+      expect(results.map((r) => JSON.parse(r.stdout))).toEqual(
+        outputs.map((output) => ({ generators: [{ name: "markdown", status: "success", files: [output] }] })),
+      );
+      const [testCli, minimal] = await Promise.all(outputs.map((output) => readFile(output, "utf-8")));
+      expect(testCli).toContain("# Test CLI");
+      expect(testCli).not.toContain("# Minimal CLI");
+      expect(minimal).toContain("# Minimal CLI");
+      expect(minimal).not.toContain("# Test CLI");
+    }, 30000);
+
+    it("with --dry-run, reports the file it would write and writes nothing", async () => {
+      const outputPath = join(tmpDir, "out", "cli-reference.md");
+      const { exitCode, stdout } = await runCli(["docs", "--dry-run", "-f", contracts[1]!, "-o", outputPath]);
+
+      expect(exitCode).toBe(0);
+      expect(JSON.parse(stdout)).toEqual({ generators: [{ name: "markdown", status: "success", files: [outputPath] }] });
+      await expect(access(join(tmpDir, "out"))).rejects.toThrow();
+    }, 30000);
   });
 
   // ── diff ───────────────────────────────────────────────
@@ -243,8 +282,8 @@ command_sets:
 
       const [checked, unchecked] = await Promise.all([unresolved(), unresolved("--no-resolve-refs")]);
 
-      expect(checked).toEqual(["./missing.yaml#/X", "#/components/schemas/Missing"]);
-      expect(unchecked).toEqual(["#/components/schemas/Missing"]);
+      expect(checked).toEqual(["/command_sets/t/commands/a/exits/0/stdout/schema/$ref", "/command_sets/t/commands/a/exits/1/stdout/schema/$ref"]);
+      expect(unchecked).toEqual(["/command_sets/t/commands/a/exits/1/stdout/schema/$ref"]);
     }, 30000);
 
     it("extract --no-include-meta leaves out the extraction metadata", async () => {
@@ -264,6 +303,118 @@ command_sets:
       expect(yamlNoMeta.stdout).toMatch(/^cli_contracts: 0\.1\.0\n/);
     }, 30000);
   });
+
+  // ── LLM commands: invalid input contract ───────────────
+  describe("LLM commands with an invalid input contract", () => {
+    it.each(["audit", "check-reference", "propose-tests", "propose-agent-policy"])(
+      "%s ends with the declared exit 3 and an Error JSON on stderr",
+      async (command) => {
+        const result = await runCli([command, "-f", resolve(FIXTURES, "invalid-contract.yaml")]);
+
+        expect(result.exitCode).toBe(3);
+        expect(result.stdout).toBe("");
+        const error = JSON.parse(result.stderr);
+        expect(error.code).toBe("CONTRACT_INVALID");
+        expect(typeof error.message).toBe("string");
+        expect(error.details.valid).toBe(false);
+        expect(error.details.error_count).toBeGreaterThan(0);
+      },
+      30000,
+    );
+  });
+
+  // ── a failure of the input contract, of an argument or of the agents command ─
+  describe("failures the contract declares an exit for", () => {
+    let tmpDir: string;
+
+    beforeEach(async () => {
+      tmpDir = await mkdtemp(join(tmpdir(), "cli-contracts-failure-"));
+    });
+
+    afterEach(async () => {
+      await rm(tmpDir, { recursive: true, force: true });
+    });
+
+    /** The arguments of each command that reads a contract, for the contract at `contract`. */
+    async function contractCommands(contract: string): Promise<Record<string, string[]>> {
+      const config = join(tmpDir, "cli-contracts.config.yaml");
+      await writeFile(
+        config,
+        [
+          "version: 0.1.0",
+          "input:",
+          "  files:",
+          `    - ${contract}`,
+          "generators:",
+          "  markdown:",
+          "    enabled: true",
+          `    output: ${join(tmpDir, "reference.md")}`,
+          "    templates: builtin:markdown",
+          "",
+        ].join("\n"),
+        "utf-8",
+      );
+      return {
+        audit: ["audit", "-f", contract],
+        "check-reference": ["check-reference", "-f", contract],
+        "propose-tests": ["propose-tests", "-f", contract],
+        "propose-agent-policy": ["propose-agent-policy", "-f", contract],
+        "explain-diff": ["explain-diff", contract, contract],
+        generate: ["generate", "-c", config],
+        docs: ["docs", "-f", contract, "-o", join(tmpDir, "docs.md")],
+        extract: ["extract", "--all", "-f", contract],
+        test: ["test", "-c", config],
+      };
+    }
+
+    async function expectContractInvalid(contract: string): Promise<void> {
+      const commands = await contractCommands(contract);
+      const results = await Promise.all(Object.values(commands).map((args) => runCli(args)));
+      Object.keys(commands).forEach((command, i) => {
+        const result = results[i]!;
+        expect([command, result.exitCode, result.stdout]).toEqual([command, 3, ""]);
+        const error = JSON.parse(result.stderr);
+        expect([command, error.code]).toEqual([command, "CONTRACT_INVALID"]);
+        expect(typeof error.message).toBe("string");
+      });
+    }
+
+    it("a contract file that does not exist ends the nine commands that read one with exit 3 and an Error JSON on stderr", async () => {
+      await expectContractInvalid(join(tmpDir, "missing.yaml"));
+    }, 60000);
+
+    it("a contract file that is not YAML ends the nine commands that read one with exit 3 and an Error JSON on stderr", async () => {
+      const broken = join(tmpDir, "broken.yaml");
+      await writeFile(broken, "command_sets: [unclosed\n  - : :\n", "utf-8");
+      await expectContractInvalid(broken);
+    }, 60000);
+
+    it("extract of a contract whose $ref cannot be resolved ends with exit 3 and an Error JSON on stderr", async () => {
+      const result = await runCli(["extract", "--all", "-f", resolve(FIXTURES, "invalid-contract.yaml")]);
+
+      expect([result.exitCode, result.stdout]).toEqual([3, ""]);
+      expect(JSON.parse(result.stderr).code).toBe("CONTRACT_INVALID");
+    }, 30000);
+
+    it("suggest without a source ends with exit 2 and an Error JSON on stderr, whatever --report-format is", async () => {
+      const results = await Promise.all(
+        ["json", "yaml", "text"].map((reportFormat) => runCli(["suggest", "--report-format", reportFormat])),
+      );
+
+      for (const result of results) {
+        expect([result.exitCode, result.stdout]).toEqual([2, ""]);
+        expect(JSON.parse(result.stderr).code).toBe("INVALID_ARGS");
+      }
+    }, 30000);
+
+    it("bundle of a directory without package.json ends with exit 2 and an Error JSON on stderr", async () => {
+      const result = await runCli(["bundle", "-d", tmpDir, "--report-format", "yaml"]);
+
+      expect([result.exitCode, result.stdout]).toEqual([2, ""]);
+      expect(JSON.parse(result.stderr).code).toBe("INVALID_PROJECT");
+    }, 30000);
+  });
+
 
   // ── arguments commander rejects ────────────────────────
   describe("arguments commander rejects", () => {
@@ -312,6 +463,29 @@ command_sets:
       }
       expect(JSON.parse(results[2].stderr).message).toContain("'bogus'");
     }, 30000);
+
+    it("words the violation exactly as the CLI built on commander did, and writes nothing else", async () => {
+      // Recorded from the CLI built from b518b19 (commander's program).
+      const [global, own, twice] = await Promise.all([
+        runCli(["validate"], { format: "xml" as "json" }),
+        runCli(["audit", "--adapter", "x"]),
+        runCli(["audit", "--adapter", "claude", "--adapter", "x"]),
+      ]);
+
+      expect([global.exitCode, global.stdout, global.stderr]).toEqual([
+        2,
+        "",
+        `{\n  "code": "INVALID_ARGS",\n  "message": "error: option '-F, --format <format>' argument 'xml' is invalid. Allowed choices are yaml, json."\n}\n`,
+      ]);
+      expect([own.exitCode, own.stdout, own.stderr]).toEqual([
+        2,
+        "",
+        `{\n  "code": "INVALID_ARGS",\n  "message": "error: option '--adapter <name>' argument 'x' is invalid. Allowed choices are mock, claude, openai, gemini."\n}\n`,
+      ]);
+      // The last value of an option given twice is the one it has.
+      expect(twice.exitCode).toBe(2);
+      expect(JSON.parse(twice.stderr).message).toContain("argument 'x' is invalid");
+    }, 30000);
   });
 
   // ── output larger than a pipe buffer ───────────────────
@@ -346,4 +520,67 @@ command_sets:
       ).toHaveLength(commandCount);
     });
   });
+});
+
+describe("test: how long a case may run", () => {
+  let tmpDir: string;
+
+  beforeEach(async () => {
+    tmpDir = await mkdtemp(join(tmpdir(), "cli-contracts-timeout-"));
+    await writeFile(
+      join(tmpDir, "cli-contract.yaml"),
+      "cli_contracts: 0.1.0\ninfo:\n  title: H\n  version: 0.1.0\ncommand_sets:\n  hang:\n    commands:\n      wait:\n        summary: Never ends.\n        exits:\n          '0':\n            description: OK.\n",
+      "utf-8",
+    );
+    // A CLI that runs for a minute.
+    await writeFile(join(tmpDir, "hang.mjs"), "setTimeout(() => {}, 60000);\n", "utf-8");
+    await mkdir(join(tmpDir, "cases"));
+    await writeFile(join(tmpDir, "cases", "wait.yaml"), "id: wait\ncommandSet: hang\ncommand: wait\nexpect:\n  exitCode: 0\n", "utf-8");
+  });
+
+  afterEach(async () => {
+    await rm(tmpDir, { recursive: true, force: true });
+  });
+
+  /** Writes a config whose contract_tests.timeout_ms is `timeoutMs`, and runs `test` with it and `args`. */
+  async function runTest(timeoutMs: number, args: string[] = []) {
+    const config = join(tmpDir, "cli-contracts.config.yaml");
+    await writeFile(
+      config,
+      [
+        "version: 0.1.0",
+        "input:",
+        "  files:",
+        `    - ${join(tmpDir, "cli-contract.yaml")}`,
+        "execution_profiles:",
+        "  local:",
+        "    command_sets:",
+        "      hang:",
+        `        command: ${process.execPath} ${join(tmpDir, "hang.mjs")}`,
+        "contract_tests:",
+        "  profile: local",
+        `  cases_dir: ${join(tmpDir, "cases")}`,
+        `  timeout_ms: ${timeoutMs}`,
+        "",
+      ].join("\n"),
+      "utf-8",
+    );
+    const result = await runCli(["test", "-c", config, ...args]);
+    return { exitCode: result.exitCode, cases: JSON.parse(result.stdout).cases as { id: string; status: string; durationMs: number }[] };
+  }
+
+  it("ends a case at contract_tests.timeout_ms of the config", async () => {
+    const { exitCode, cases } = await runTest(1000);
+
+    expect([exitCode, cases.map((c) => [c.id, c.status])]).toEqual([6, [["wait", "failed"]]]);
+    expect(cases[0]!.durationMs).toBeGreaterThanOrEqual(1000);
+    expect(cases[0]!.durationMs).toBeLessThan(10000);
+  }, 30000);
+
+  it("ends a case at --timeout, given in place of the config's", async () => {
+    const { exitCode, cases } = await runTest(60000, ["--timeout", "1000"]);
+
+    expect([exitCode, cases.map((c) => [c.id, c.status])]).toEqual([6, [["wait", "failed"]]]);
+    expect(cases[0]!.durationMs).toBeLessThan(10000);
+  }, 30000);
 });

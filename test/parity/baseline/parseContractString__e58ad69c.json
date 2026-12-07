@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__e58ad69c",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/program.test.ts:518 generateTypeScript program.ts > uses safe identifiers for reserved words, and passes the arguments in order"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  tool:\n    commands:\n      compare:\n        summary: Compare.\n        arguments:\n          - name: old\n            required: true\n            schema:\n              type: string\n          - name: new\n            required: false\n            schema:\n              type: string\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "67fd74c66d9a9cde",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

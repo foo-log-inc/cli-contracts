@@ -2,7 +2,7 @@
 
 Contract definition for the cli-contracts command line tool itself. This is a self-referential contract: cli-contracts defines its own interface using the CLI Contracts specification.
 
-**Version:** 0.36.3
+**Version:** 0.37.0
 
 ## Table of Contents
 
@@ -543,18 +543,18 @@ cli-contracts validate --strict
   | Property | Type | Required | Description |
   |---|---|---|---|
   | `valid` | `boolean` | Yes |  |
-  | `errorCount` | `integer (min: 0)` | Yes |  |
-  | `warningCount` | `integer (min: 0)` | Yes |  |
+  | `error_count` | `integer (min: 0)` | Yes |  |
+  | `warning_count` | `integer (min: 0)` | Yes |  |
   | `errors` | `object[]` | Yes |  |
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
   | `errors[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `errors[].severity` | `"error" \| "warning"` | No |  |
+  | `errors[].severity` | `"error" \| "warning"` | Yes |  |
   | `warnings` | `object[]` | Yes |  |
   | `warnings[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `warnings[].message` | `string` | Yes |  |
   | `warnings[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `warnings[].severity` | `"error" \| "warning"` | No |  |
+  | `warnings[].severity` | `"error" \| "warning"` | Yes |  |
 
   <details>
   <summary>JSON Schema</summary>
@@ -564,8 +564,8 @@ cli-contracts validate --strict
     "type": "object",
     "required": [
       "valid",
-      "errorCount",
-      "warningCount",
+      "error_count",
+      "warning_count",
       "errors",
       "warnings"
     ],
@@ -573,11 +573,11 @@ cli-contracts validate --strict
       "valid": {
         "type": "boolean"
       },
-      "errorCount": {
+      "error_count": {
         "type": "integer",
         "minimum": 0
       },
-      "warningCount": {
+      "warning_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -588,7 +588,8 @@ cli-contracts validate --strict
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -619,7 +620,8 @@ cli-contracts validate --strict
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -730,18 +732,18 @@ cli-contracts validate --strict
   | Property | Type | Required | Description |
   |---|---|---|---|
   | `valid` | `boolean` | Yes |  |
-  | `errorCount` | `integer (min: 0)` | Yes |  |
-  | `warningCount` | `integer (min: 0)` | Yes |  |
+  | `error_count` | `integer (min: 0)` | Yes |  |
+  | `warning_count` | `integer (min: 0)` | Yes |  |
   | `errors` | `object[]` | Yes |  |
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
   | `errors[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `errors[].severity` | `"error" \| "warning"` | No |  |
+  | `errors[].severity` | `"error" \| "warning"` | Yes |  |
   | `warnings` | `object[]` | Yes |  |
   | `warnings[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `warnings[].message` | `string` | Yes |  |
   | `warnings[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `warnings[].severity` | `"error" \| "warning"` | No |  |
+  | `warnings[].severity` | `"error" \| "warning"` | Yes |  |
 
   <details>
   <summary>JSON Schema</summary>
@@ -751,8 +753,8 @@ cli-contracts validate --strict
     "type": "object",
     "required": [
       "valid",
-      "errorCount",
-      "warningCount",
+      "error_count",
+      "warning_count",
       "errors",
       "warnings"
     ],
@@ -760,11 +762,11 @@ cli-contracts validate --strict
       "valid": {
         "type": "boolean"
       },
-      "errorCount": {
+      "error_count": {
         "type": "integer",
         "minimum": 0
       },
-      "warningCount": {
+      "warning_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -775,7 +777,8 @@ cli-contracts validate --strict
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -806,7 +809,8 @@ cli-contracts validate --strict
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -996,7 +1000,7 @@ cli-contracts resolve --file overlay.yaml --format json
 
 Run code generators.
 
-Runs one or more generators defined in cli-contracts.config.yaml. If no generator name is given, all enabled generators are run.
+Runs one or more generators defined in cli-contracts.config.yaml on every contract file (--file, else input.files of the config). Every contract file is validated before any generator runs. If no generator name is given, all enabled generators are run. A generator fails, writing none of its files, when two contract files would write the same file.
 
 **Usage:**
 
@@ -1181,18 +1185,18 @@ cli-contracts generate custom-go
   | Property | Type | Required | Description |
   |---|---|---|---|
   | `valid` | `boolean` | Yes |  |
-  | `errorCount` | `integer (min: 0)` | Yes |  |
-  | `warningCount` | `integer (min: 0)` | Yes |  |
+  | `error_count` | `integer (min: 0)` | Yes |  |
+  | `warning_count` | `integer (min: 0)` | Yes |  |
   | `errors` | `object[]` | Yes |  |
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
   | `errors[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `errors[].severity` | `"error" \| "warning"` | No |  |
+  | `errors[].severity` | `"error" \| "warning"` | Yes |  |
   | `warnings` | `object[]` | Yes |  |
   | `warnings[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `warnings[].message` | `string` | Yes |  |
   | `warnings[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `warnings[].severity` | `"error" \| "warning"` | No |  |
+  | `warnings[].severity` | `"error" \| "warning"` | Yes |  |
 
   <details>
   <summary>JSON Schema</summary>
@@ -1202,8 +1206,8 @@ cli-contracts generate custom-go
     "type": "object",
     "required": [
       "valid",
-      "errorCount",
-      "warningCount",
+      "error_count",
+      "warning_count",
       "errors",
       "warnings"
     ],
@@ -1211,11 +1215,11 @@ cli-contracts generate custom-go
       "valid": {
         "type": "boolean"
       },
-      "errorCount": {
+      "error_count": {
         "type": "integer",
         "minimum": 0
       },
-      "warningCount": {
+      "warning_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -1226,7 +1230,8 @@ cli-contracts generate custom-go
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -1257,7 +1262,8 @@ cli-contracts generate custom-go
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -1400,7 +1406,7 @@ x-agent:
 
 Generate Markdown documentation.
 
-Generates Markdown CLI reference documentation from the contract. A simplified interface for the markdown generator; does not support --clean or generator selection. Use "cli-contracts generate markdown" for full control.
+Generates Markdown CLI reference documentation from every contract file (--file, else input.files of the config) into one output file. Every contract file is validated before anything is written. A simplified interface for the markdown generator; does not support --clean or generator selection. Use "cli-contracts generate markdown" for full control. Fails with exit 5, writing nothing, when two contract files would write the same file; run docs once per contract file with a different --output.
 
 **Usage:**
 
@@ -1572,18 +1578,18 @@ cli-contracts docs --dry-run
   | Property | Type | Required | Description |
   |---|---|---|---|
   | `valid` | `boolean` | Yes |  |
-  | `errorCount` | `integer (min: 0)` | Yes |  |
-  | `warningCount` | `integer (min: 0)` | Yes |  |
+  | `error_count` | `integer (min: 0)` | Yes |  |
+  | `warning_count` | `integer (min: 0)` | Yes |  |
   | `errors` | `object[]` | Yes |  |
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
   | `errors[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `errors[].severity` | `"error" \| "warning"` | No |  |
+  | `errors[].severity` | `"error" \| "warning"` | Yes |  |
   | `warnings` | `object[]` | Yes |  |
   | `warnings[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `warnings[].message` | `string` | Yes |  |
   | `warnings[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `warnings[].severity` | `"error" \| "warning"` | No |  |
+  | `warnings[].severity` | `"error" \| "warning"` | Yes |  |
 
   <details>
   <summary>JSON Schema</summary>
@@ -1593,8 +1599,8 @@ cli-contracts docs --dry-run
     "type": "object",
     "required": [
       "valid",
-      "errorCount",
-      "warningCount",
+      "error_count",
+      "warning_count",
       "errors",
       "warnings"
     ],
@@ -1602,11 +1608,11 @@ cli-contracts docs --dry-run
       "valid": {
         "type": "boolean"
       },
-      "errorCount": {
+      "error_count": {
         "type": "integer",
         "minimum": 0
       },
-      "warningCount": {
+      "warning_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -1617,7 +1623,8 @@ cli-contracts docs --dry-run
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -1648,7 +1655,8 @@ cli-contracts docs --dry-run
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -1668,6 +1676,70 @@ cli-contracts docs --dry-run
                 "error",
                 "warning"
               ]
+            }
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  </details>
+
+**Exit 5:** Generation failed, for example because two contract files would write the same file; nothing was written.
+
+- **stdout:** format=`yaml`
+
+  | Property | Type | Required | Description |
+  |---|---|---|---|
+  | `generators` | `object[]` | Yes |  |
+  | `generators[].name` | `string` | Yes | Generator name (e.g. typescript, rust, markdown). |
+  | `generators[].status` | `"success" \| "skipped" \| "failed"` | Yes |  |
+  | `generators[].files` | `string[]` | Yes | List of generated file paths. |
+  | `generators[].error` | `string` | No | Error message if status is failed. |
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "type": "object",
+    "required": [
+      "generators"
+    ],
+    "properties": {
+      "generators": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "status",
+            "files"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Generator name (e.g. typescript, rust, markdown)."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "success",
+                "skipped",
+                "failed"
+              ]
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "List of generated file paths."
+            },
+            "error": {
+              "type": "string",
+              "description": "Error message if status is failed."
             }
           }
         }
@@ -1705,7 +1777,7 @@ cli-contracts test --case users.import.success
 | `--profile` | -p | No |  | Execution profile to use. |
 | `--case` |  | No |  | Run a specific test case by ID. |
 | `--cases-dir` |  | No |  | Directory containing test case YAML files. |
-| `--timeout` | -t | No | `30000` | Timeout per test case in milliseconds. |
+| `--timeout` | -t | No |  | Timeout per test case in milliseconds. Without it, contract_tests.timeout_ms of the config, else 30000. |
 | `--bail` |  | No | `false` | Stop on first failure. |
 
 #### Exit Codes
@@ -1913,18 +1985,18 @@ cli-contracts test --case users.import.success
   | Property | Type | Required | Description |
   |---|---|---|---|
   | `valid` | `boolean` | Yes |  |
-  | `errorCount` | `integer (min: 0)` | Yes |  |
-  | `warningCount` | `integer (min: 0)` | Yes |  |
+  | `error_count` | `integer (min: 0)` | Yes |  |
+  | `warning_count` | `integer (min: 0)` | Yes |  |
   | `errors` | `object[]` | Yes |  |
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
   | `errors[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `errors[].severity` | `"error" \| "warning"` | No |  |
+  | `errors[].severity` | `"error" \| "warning"` | Yes |  |
   | `warnings` | `object[]` | Yes |  |
   | `warnings[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `warnings[].message` | `string` | Yes |  |
   | `warnings[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `warnings[].severity` | `"error" \| "warning"` | No |  |
+  | `warnings[].severity` | `"error" \| "warning"` | Yes |  |
 
   <details>
   <summary>JSON Schema</summary>
@@ -1934,8 +2006,8 @@ cli-contracts test --case users.import.success
     "type": "object",
     "required": [
       "valid",
-      "errorCount",
-      "warningCount",
+      "error_count",
+      "warning_count",
       "errors",
       "warnings"
     ],
@@ -1943,11 +2015,11 @@ cli-contracts test --case users.import.success
       "valid": {
         "type": "boolean"
       },
-      "errorCount": {
+      "error_count": {
         "type": "integer",
         "minimum": 0
       },
-      "warningCount": {
+      "warning_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -1958,7 +2030,8 @@ cli-contracts test --case users.import.success
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -1989,7 +2062,8 @@ cli-contracts test --case users.import.success
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -2183,9 +2257,9 @@ cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
 
   | Property | Type | Required | Description |
   |---|---|---|---|
-  | `hasBreakingChanges` | `boolean` | Yes |  |
-  | `breakingCount` | `integer (min: 0)` | No |  |
-  | `nonBreakingCount` | `integer (min: 0)` | No |  |
+  | `has_breaking_changes` | `boolean` | Yes |  |
+  | `breaking_count` | `integer (min: 0)` | Yes |  |
+  | `non_breaking_count` | `integer (min: 0)` | Yes |  |
   | `changes` | `object[]` | Yes |  |
   | `changes[].type` | `"added" \| "removed" \| "changed"` | Yes |  |
   | `changes[].path` | `string` | Yes | JSON pointer to the changed location. |
@@ -2199,18 +2273,20 @@ cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
   {
     "type": "object",
     "required": [
-      "hasBreakingChanges",
+      "has_breaking_changes",
+      "breaking_count",
+      "non_breaking_count",
       "changes"
     ],
     "properties": {
-      "hasBreakingChanges": {
+      "has_breaking_changes": {
         "type": "boolean"
       },
-      "breakingCount": {
+      "breaking_count": {
         "type": "integer",
         "minimum": 0
       },
-      "nonBreakingCount": {
+      "non_breaking_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -2332,9 +2408,9 @@ cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
 
   | Property | Type | Required | Description |
   |---|---|---|---|
-  | `hasBreakingChanges` | `boolean` | Yes |  |
-  | `breakingCount` | `integer (min: 0)` | No |  |
-  | `nonBreakingCount` | `integer (min: 0)` | No |  |
+  | `has_breaking_changes` | `boolean` | Yes |  |
+  | `breaking_count` | `integer (min: 0)` | Yes |  |
+  | `non_breaking_count` | `integer (min: 0)` | Yes |  |
   | `changes` | `object[]` | Yes |  |
   | `changes[].type` | `"added" \| "removed" \| "changed"` | Yes |  |
   | `changes[].path` | `string` | Yes | JSON pointer to the changed location. |
@@ -2348,18 +2424,20 @@ cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
   {
     "type": "object",
     "required": [
-      "hasBreakingChanges",
+      "has_breaking_changes",
+      "breaking_count",
+      "non_breaking_count",
       "changes"
     ],
     "properties": {
-      "hasBreakingChanges": {
+      "has_breaking_changes": {
         "type": "boolean"
       },
-      "breakingCount": {
+      "breaking_count": {
         "type": "integer",
         "minimum": 0
       },
-      "nonBreakingCount": {
+      "non_breaking_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -3984,18 +4062,18 @@ cli-contracts extract --all
   | Property | Type | Required | Description |
   |---|---|---|---|
   | `valid` | `boolean` | Yes |  |
-  | `errorCount` | `integer (min: 0)` | Yes |  |
-  | `warningCount` | `integer (min: 0)` | Yes |  |
+  | `error_count` | `integer (min: 0)` | Yes |  |
+  | `warning_count` | `integer (min: 0)` | Yes |  |
   | `errors` | `object[]` | Yes |  |
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
   | `errors[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `errors[].severity` | `"error" \| "warning"` | No |  |
+  | `errors[].severity` | `"error" \| "warning"` | Yes |  |
   | `warnings` | `object[]` | Yes |  |
   | `warnings[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `warnings[].message` | `string` | Yes |  |
   | `warnings[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `warnings[].severity` | `"error" \| "warning"` | No |  |
+  | `warnings[].severity` | `"error" \| "warning"` | Yes |  |
 
   <details>
   <summary>JSON Schema</summary>
@@ -4005,8 +4083,8 @@ cli-contracts extract --all
     "type": "object",
     "required": [
       "valid",
-      "errorCount",
-      "warningCount",
+      "error_count",
+      "warning_count",
       "errors",
       "warnings"
     ],
@@ -4014,11 +4092,11 @@ cli-contracts extract --all
       "valid": {
         "type": "boolean"
       },
-      "errorCount": {
+      "error_count": {
         "type": "integer",
         "minimum": 0
       },
-      "warningCount": {
+      "warning_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -4029,7 +4107,8 @@ cli-contracts extract --all
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -4060,7 +4139,8 @@ cli-contracts extract --all
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -7892,18 +7972,18 @@ Type: `object`
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `valid` | `boolean` | Yes |  |
-| `errorCount` | `integer (min: 0)` | Yes |  |
-| `warningCount` | `integer (min: 0)` | Yes |  |
+| `error_count` | `integer (min: 0)` | Yes |  |
+| `warning_count` | `integer (min: 0)` | Yes |  |
 | `errors` | `object[]` | Yes |  |
 | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
 | `errors[].message` | `string` | Yes |  |
 | `errors[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-| `errors[].severity` | `"error" \| "warning"` | No |  |
+| `errors[].severity` | `"error" \| "warning"` | Yes |  |
 | `warnings` | `object[]` | Yes |  |
 | `warnings[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
 | `warnings[].message` | `string` | Yes |  |
 | `warnings[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-| `warnings[].severity` | `"error" \| "warning"` | No |  |
+| `warnings[].severity` | `"error" \| "warning"` | Yes |  |
 
 <details>
 <summary>JSON Schema</summary>
@@ -7913,8 +7993,8 @@ Type: `object`
   "type": "object",
   "required": [
     "valid",
-    "errorCount",
-    "warningCount",
+    "error_count",
+    "warning_count",
     "errors",
     "warnings"
   ],
@@ -7922,11 +8002,11 @@ Type: `object`
     "valid": {
       "type": "boolean"
     },
-    "errorCount": {
+    "error_count": {
       "type": "integer",
       "minimum": 0
     },
-    "warningCount": {
+    "warning_count": {
       "type": "integer",
       "minimum": 0
     },
@@ -7937,7 +8017,8 @@ Type: `object`
         "required": [
           "path",
           "message",
-          "rule"
+          "rule",
+          "severity"
         ],
         "properties": {
           "path": {
@@ -7968,7 +8049,8 @@ Type: `object`
         "required": [
           "path",
           "message",
-          "rule"
+          "rule",
+          "severity"
         ],
         "properties": {
           "path": {
@@ -8007,7 +8089,7 @@ Type: `object`
 | `path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
 | `message` | `string` | Yes |  |
 | `rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-| `severity` | `"error" \| "warning"` | No |  |
+| `severity` | `"error" \| "warning"` | Yes |  |
 
 <details>
 <summary>JSON Schema</summary>
@@ -8018,7 +8100,8 @@ Type: `object`
   "required": [
     "path",
     "message",
-    "rule"
+    "rule",
+    "severity"
   ],
   "properties": {
     "path": {
@@ -8563,9 +8646,9 @@ Type: `object`
 
 | Property | Type | Required | Description |
 |---|---|---|---|
-| `hasBreakingChanges` | `boolean` | Yes |  |
-| `breakingCount` | `integer (min: 0)` | No |  |
-| `nonBreakingCount` | `integer (min: 0)` | No |  |
+| `has_breaking_changes` | `boolean` | Yes |  |
+| `breaking_count` | `integer (min: 0)` | Yes |  |
+| `non_breaking_count` | `integer (min: 0)` | Yes |  |
 | `changes` | `object[]` | Yes |  |
 | `changes[].type` | `"added" \| "removed" \| "changed"` | Yes |  |
 | `changes[].path` | `string` | Yes | JSON pointer to the changed location. |
@@ -8579,18 +8662,20 @@ Type: `object`
 {
   "type": "object",
   "required": [
-    "hasBreakingChanges",
+    "has_breaking_changes",
+    "breaking_count",
+    "non_breaking_count",
     "changes"
   ],
   "properties": {
-    "hasBreakingChanges": {
+    "has_breaking_changes": {
       "type": "boolean"
     },
-    "breakingCount": {
+    "breaking_count": {
       "type": "integer",
       "minimum": 0
     },
-    "nonBreakingCount": {
+    "non_breaking_count": {
       "type": "integer",
       "minimum": 0
     },

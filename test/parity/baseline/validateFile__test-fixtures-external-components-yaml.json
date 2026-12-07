@@ -1,0 +1,17 @@
+{
+  "id": "validateFile__test-fixtures-external-components-yaml",
+  "fn": "validateFile",
+  "sources": [
+    "test/fixtures/external-components.yaml (ファイル)"
+  ],
+  "input": {
+    "file": "test/fixtures/external-components.yaml"
+  },
+  "outcome": {
+    "kind": "throw",
+    "name": "ResolveError",
+    "message": "<ROOT>/test/fixtures/external-components.yaml: Schema validation failed:\n  cli_contracts: Invalid input: expected string, received undefined\n  info: Invalid input: expected object, received undefined\n  command_sets: Invalid input: expected record, received undefined"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

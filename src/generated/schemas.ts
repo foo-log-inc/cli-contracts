@@ -130,8 +130,8 @@ export const schemas = {
     "type": "object",
     "required": [
       "valid",
-      "errorCount",
-      "warningCount",
+      "error_count",
+      "warning_count",
       "errors",
       "warnings"
     ],
@@ -139,11 +139,11 @@ export const schemas = {
       "valid": {
         "type": "boolean"
       },
-      "errorCount": {
+      "error_count": {
         "type": "integer",
         "minimum": 0
       },
-      "warningCount": {
+      "warning_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -154,7 +154,8 @@ export const schemas = {
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -185,7 +186,8 @@ export const schemas = {
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -216,7 +218,8 @@ export const schemas = {
     "required": [
       "path",
       "message",
-      "rule"
+      "rule",
+      "severity"
     ],
     "properties": {
       "path": {
@@ -597,18 +600,20 @@ export const schemas = {
   DiffResult: {
     "type": "object",
     "required": [
-      "hasBreakingChanges",
+      "has_breaking_changes",
+      "breaking_count",
+      "non_breaking_count",
       "changes"
     ],
     "properties": {
-      "hasBreakingChanges": {
+      "has_breaking_changes": {
         "type": "boolean"
       },
-      "breakingCount": {
+      "breaking_count": {
         "type": "integer",
         "minimum": 0
       },
-      "nonBreakingCount": {
+      "non_breaking_count": {
         "type": "integer",
         "minimum": 0
       },
@@ -682,7 +687,7 @@ export const versionSyncExitCodes = [0, 1, 2, 9] as const;
 export const validateExitCodes = [0, 1, 2, 9] as const;
 export const resolveExitCodes = [0, 1, 2] as const;
 export const generateExitCodes = [0, 1, 2, 3, 5] as const;
-export const docsExitCodes = [0, 1, 2, 3] as const;
+export const docsExitCodes = [0, 1, 2, 3, 5] as const;
 export const testExitCodes = [0, 1, 2, 3, 6] as const;
 export const diffExitCodes = [0, 1, 2, 7] as const;
 export const proposeAgentPolicyExitCodes = [0, 1, 2, 3, 10, 11, 12] as const;

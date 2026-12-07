@@ -1,14 +1,8 @@
 import { dirname, resolve, relative } from "node:path";
 import { stringify as yamlStringify } from "yaml";
-import { parseContractFile } from "../parser.js";
-import { resolveRefs } from "../ref-resolver.js";
-import type {
-  CliContractsDocument,
-  CommandSet,
-  Command,
-  Components,
-  JsonSchema,
-} from "../types.js";
+import { parseContractFile, resolveRefs } from "../contract-source.js";
+import type { CliContractsDocument, CommandSet, Command, Components } from "../generated/contract-types.js";
+import type { JsonSchema } from "../json-schema.js";
 import type { OutputFormat } from "../output.js";
 
 export interface ExtractOptions {

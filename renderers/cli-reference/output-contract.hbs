@@ -1,0 +1,13 @@
+- **{{label}}:** format=`{{format}}`{{#if (eq required false)}} *(optional)*{{/if}}
+{{#if (and @root.options.includeSchemas schema)}}
+{{#if (lookup schema "$ref")}}
+  - Schema: [`{{refName (lookup schema "$ref")}}`](#{{anchor (refName (lookup schema "$ref"))}})
+{{else}}
+
+{{#indent "  "}}
+{{> schema-table schema}}
+{{> schema-details schema}}
+{{/indent}}
+{{/if}}
+{{/if}}
+

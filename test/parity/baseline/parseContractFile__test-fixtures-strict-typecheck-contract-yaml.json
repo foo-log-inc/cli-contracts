@@ -1,0 +1,29 @@
+{
+  "id": "parseContractFile__test-fixtures-strict-typecheck-contract-yaml",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/integration/generated-typecheck.test.ts generated TypeScript compiles under a strict consumer tsconfig > compiles strict-typecheck-contract.yaml with zero diagnostics",
+    "test/integration/generated-typecheck.test.ts:150 generated TypeScript compiles under a strict consumer tsconfig > merges allOf branches that re-declare a base property"
+  ],
+  "input": {
+    "file": "test/fixtures/strict-typecheck-contract.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "4aa1c0ee658b0a40",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

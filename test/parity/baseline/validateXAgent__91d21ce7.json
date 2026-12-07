@@ -1,0 +1,29 @@
+{
+  "id": "validateXAgent__91d21ce7",
+  "fn": "validateXAgent",
+  "sources": [
+    "test/unit/validator-xagent.test.ts:197 x-agent DSL binding fields > rejects dsl_task and dsl_workflow together"
+  ],
+  "input": {
+    "args": [
+      {
+        "risk_level": "low",
+        "dsl_task": "audit-task",
+        "dsl_workflow": "audit-workflow"
+      },
+      "/test"
+    ]
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "xagent-schema-error",
+      "path": "/test/x-agent/",
+      "message": "dsl_task and dsl_workflow are mutually exclusive — specify one or the other",
+      "severity": "error"
+    }
+  ]
+}

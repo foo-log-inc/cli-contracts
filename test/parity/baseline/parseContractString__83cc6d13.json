@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__83cc6d13",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/program.test.ts:246 generateTypeScript program.ts > a subcommand's option of the same name as its parent's reaches the subcommand"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  tool:\n    commands:\n      review:\n        summary: Run the review.\n        options:\n          - name: dry-run\n            schema:\n              type: boolean\n              default: false\n        exits:\n          '0':\n            description: OK.\n      review.rebaseline:\n        summary: Rebaseline.\n        options:\n          - name: dry-run\n            schema:\n              type: boolean\n              default: false\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "ce67dad62aa479fe",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

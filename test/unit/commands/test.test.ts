@@ -161,3 +161,158 @@ expect:
     );
   });
 });
+
+// A contract whose commands the CLI under test (cli.mjs) tells apart by its first argument.
+const PROCESS_CONTRACT = `cli_contracts: 0.1.0
+info:
+  title: P
+  version: 0.1.0
+command_sets:
+  proc:
+    commands:
+      fail:
+        summary: Write to stderr and exit 1.
+        exits:
+          '1':
+            description: Failed.
+      serve:
+        summary: The command the program runs without a command name.
+        path: []
+        exits:
+          '0':
+            description: OK.
+      db.migrate:
+        summary: A command whose path is not its id.
+        path: [migrate-db]
+        exits:
+          '0':
+            description: OK.
+      cat:
+        summary: Write what it reads from stdin.
+        exits:
+          '0':
+            description: OK.
+`;
+
+// For `fail`, writes "boom" to stderr and exits 1; for `cat`, writes what it reads from stdin after "stdin:";
+// otherwise writes its arguments as JSON to stdout.
+const PROCESS_CLI = `const argv = process.argv.slice(2);
+if (argv[0] === "fail") {
+  process.stderr.write("boom: the input is invalid\\n");
+  process.exit(1);
+} else if (argv[0] === "cat") {
+  let input = "";
+  process.stdin.setEncoding("utf8");
+  process.stdin.on("data", (chunk) => (input += chunk));
+  process.stdin.on("end", () => process.stdout.write("stdin:" + input));
+} else {
+  process.stdout.write(JSON.stringify(argv));
+}
+`;
+
+describe("runContractTests: the process a case runs", () => {
+  let dir: string;
+
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), "cli-contracts-process-"));
+    await mkdir(join(dir, "cases"));
+    await writeFile(join(dir, "cli-contract.yaml"), PROCESS_CONTRACT, "utf-8");
+    await writeFile(join(dir, "cli.mjs"), PROCESS_CLI, "utf-8");
+  });
+
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  /** Writes the case `id` (its YAML after the id) and runs it. */
+  const runCase = async (id: string, body: string) => {
+    await writeFile(join(dir, "cases", `${id}.yaml`), `id: ${id}\ncommandSet: proc\n${body}`, "utf-8");
+    const result = await runContractTests([join(dir, "cli-contract.yaml")], {
+      casesDir: join(dir, "cases"),
+      caseIds: [id],
+      timeoutMs: 10000,
+      executionProfiles: { local: { command_sets: { proc: { command: `${process.execPath} ${join(dir, "cli.mjs")}` } } } },
+    });
+    return result.cases[0]!;
+  };
+
+  it("fails a case whose stderr does not contain expect.stderr.contains", async () => {
+    const result = await runCase("stderr-missing", `command: fail
+expect:
+  exitCode: 1
+  stderr:
+    contains: not in the output
+`);
+
+    expect(result).toMatchObject({
+      status: "failed",
+      violations: [
+        {
+          type: "stderr_format_mismatch",
+          message: "stderr does not contain expected string",
+          expected: "not in the output",
+          actual: "boom: the input is invalid\n",
+        },
+      ],
+    });
+  }, 30000);
+
+  it("passes a case whose stderr contains expect.stderr.contains", async () => {
+    const result = await runCase("stderr-present", `command: fail
+expect:
+  exitCode: 1
+  stderr:
+    contains: the input is invalid
+`);
+
+    expect(result).toMatchObject({ status: "passed" });
+  }, 30000);
+
+  it("names the command on the command line by the contract's path, not by its id", async () => {
+    const served = await runCase("path-root", `command: serve
+expect:
+  exitCode: 0
+  stdout:
+    contains: '[]'
+`);
+    const migrated = await runCase("path-other", `command: db.migrate
+expect:
+  exitCode: 0
+  stdout:
+    contains: '["migrate-db"]'
+`);
+
+    expect([served.status, migrated.status]).toEqual(["passed", "passed"]);
+  }, 30000);
+
+  it("rejects a case whose command the contract does not declare", async () => {
+    await expect(runCase("undeclared-command", `command: nosuch
+expect:
+  exitCode: 0
+`)).rejects.toThrow('Test case "undeclared-command": command "nosuch" is not declared for proc');
+  }, 30000);
+
+  it("writes the case's stdin to the command", async () => {
+    const result = await runCase("stdin", `command: cat
+stdin: |
+  hello
+  world
+expect:
+  exitCode: 0
+  stdout:
+    contains: "stdin:hello\\nworld\\n"
+`);
+
+    expect(result).toMatchObject({ status: "passed" });
+  }, 30000);
+
+  it("runs a case whose command ends without reading its stdin", async () => {
+    const result = await runCase("stdin-unread", `command: fail
+stdin: "${"x".repeat(4 * 1024 * 1024)}"
+expect:
+  exitCode: 1
+`);
+
+    expect(result).toMatchObject({ status: "passed" });
+  }, 30000);
+});

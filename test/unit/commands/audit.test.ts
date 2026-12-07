@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
 import { runAuditCommand } from "../../../src/commands/audit.js";
+import { ContractValidationError } from "../../../src/commands/validated-contract.js";
 
 const FIXTURES = resolve(import.meta.dirname, "../../fixtures");
 
@@ -28,15 +29,15 @@ describe("audit command", () => {
     expect(result as string).toContain("exit-code");
   });
 
-  it("returns exit code 2 for invalid contract", async () => {
-    const result = await runAuditCommand(
+  it("throws ContractValidationError (exit code 3) for invalid contract", async () => {
+    const error = await runAuditCommand(
       [resolve(FIXTURES, "invalid-contract.yaml")],
       { showPrompt: true },
-    );
+    ).catch((e: unknown) => e);
 
-    expect(typeof result).not.toBe("string");
-    const { exitCode } = result as { result: unknown; exitCode: number };
-    expect(exitCode).toBe(2);
+    expect(error).toBeInstanceOf(ContractValidationError);
+    expect((error as ContractValidationError).exitCode).toBe(3);
+    expect((error as ContractValidationError).validation.valid).toBe(false);
   });
 
   it("accepts --file option override", async () => {

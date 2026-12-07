@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
-import { parseContractFile, parseContractString } from "../../src/parser.js";
-import { validateContract } from "../../src/validator.js";
+import { parseContractFile, parseContractString, validateContract } from "../../src/contract-source.js";
 import { normalizeContract } from "../../src/normalizer.js";
 
 const FIXTURES = resolve(import.meta.dirname, "../fixtures");
@@ -11,7 +10,7 @@ describe("validateContract", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.valid).toBe(true);
     expect(result.error_count).toBe(0);
   });
@@ -20,15 +19,15 @@ describe("validateContract", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "minimal-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.valid).toBe(true);
     expect(result.error_count).toBe(0);
   });
 
-  // ── Structural checks (now caught by Zod at parse time) ─────
+  // ── Structural checks (caught by the Schema at parse time) ─────
 
-  it("rejects missing info.title at parse time", () => {
-    expect(() =>
+  it("rejects missing info.title at parse time", async () => {
+    await expect(
       parseContractString(`
 cli_contracts: 0.1.0
 info:
@@ -43,11 +42,11 @@ command_sets:
           '0':
             description: OK.
 `),
-    ).toThrow(/info\.title/);
+    ).rejects.toThrow(/\/info\/title: /);
   });
 
-  it("rejects missing command summary at parse time", () => {
-    expect(() =>
+  it("rejects missing command summary at parse time", async () => {
+    await expect(
       parseContractString(`
 cli_contracts: 0.1.0
 info:
@@ -61,11 +60,11 @@ command_sets:
           '0':
             description: OK.
 `),
-    ).toThrow(/summary/);
+    ).rejects.toThrow(/summary/);
   });
 
-  it("rejects empty commandSets at parse time", () => {
-    expect(() =>
+  it("rejects empty commandSets at parse time", async () => {
+    await expect(
       parseContractString(`
 cli_contracts: 0.1.0
 info:
@@ -73,7 +72,7 @@ info:
   version: 1.0.0
 command_sets: {}
 `),
-    ).toThrow(/At least one command set/);
+    ).rejects.toThrow(/\/command_sets: .*at least 1 properties/);
   });
 
   // ── Semantic checks (validator) ─────────────────────────────
@@ -82,7 +81,7 @@ command_sets: {}
     const doc = await parseContractFile(
       resolve(FIXTURES, "invalid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const dupPath = result.errors.filter((e) => e.rule === "duplicate-command-path");
     expect(dupPath.length).toBeGreaterThan(0);
   });
@@ -91,7 +90,7 @@ command_sets: {}
     const doc = await parseContractFile(
       resolve(FIXTURES, "invalid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const invalidExit = result.errors.filter(
       (e) => e.rule === "invalid-exit-code",
     );
@@ -102,15 +101,15 @@ command_sets: {}
     const doc = await parseContractFile(
       resolve(FIXTURES, "invalid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const dupOpt = result.errors.filter(
       (e) => e.rule === "duplicate-option-name",
     );
     expect(dupOpt.length).toBeGreaterThan(0);
   });
 
-  it("rejects an option whose flag another option of the same command already uses", () => {
-    const doc = parseContractString(`
+  it("rejects an option whose flag another option of the same command already uses", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -135,7 +134,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
 
     expect(result.errors.filter((e) => e.rule === "conflicting-option-flag")).toEqual([
       expect.objectContaining({
@@ -145,8 +144,8 @@ command_sets:
     ]);
   });
 
-  it("rejects a boolean option's default that is not a boolean, and a value option's default that is", () => {
-    const doc = parseContractString(`
+  it("rejects a boolean option's default that is not a boolean, and a value option's default that is", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -177,7 +176,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
 
     expect(result.errors.filter((e) => e.rule === "option-default-type")).toEqual([
       expect.objectContaining({
@@ -195,7 +194,7 @@ command_sets:
     const doc = await parseContractFile(
       resolve(FIXTURES, "invalid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const dupAlias = result.errors.filter(
       (e) => e.rule === "duplicate-option-alias",
     );
@@ -206,7 +205,7 @@ command_sets:
     const doc = await parseContractFile(
       resolve(FIXTURES, "invalid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const variadicErr = result.errors.filter(
       (e) => e.rule === "variadic-not-last",
     );
@@ -217,15 +216,15 @@ command_sets:
     const doc = await parseContractFile(
       resolve(FIXTURES, "invalid-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const unresolved = result.errors.filter(
       (e) => e.rule === "unresolved-ref",
     );
     expect(unresolved.length).toBeGreaterThan(0);
   });
 
-  it("warns on stream schema conflict", () => {
-    const doc = parseContractString(`
+  it("warns on stream schema conflict", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: Stream Test
@@ -247,15 +246,15 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const streamWarn = result.warnings.filter(
       (w) => w.rule === "stream-schema-conflict",
     );
     expect(streamWarn.length).toBeGreaterThan(0);
   });
 
-  it("accepts a groups entry that matches a real command prefix", () => {
-    const doc = parseContractString(`
+  it("accepts a groups entry that matches a real command prefix", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -272,14 +271,14 @@ command_sets:
       components:
         description: Manage components.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(
       result.warnings.filter((w) => w.rule === "orphan-group"),
     ).toHaveLength(0);
   });
 
-  it("warns on a typo'd (unknown non-x-) key on a command, naming key and path", () => {
-    const doc = parseContractString(`
+  it("warns on a typo'd (unknown non-x-) key on a command, naming key and path", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -294,7 +293,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const unknown = result.warnings.filter((w) => w.rule === "unknown-key");
     expect(unknown).toHaveLength(1);
     expect(unknown[0].severity).toBe("warning");
@@ -304,8 +303,8 @@ command_sets:
     expect(unknown[0].path).toBe("/command_sets/tool/commands/build/descriptio");
   });
 
-  it("warns on an unknown key on a command set", () => {
-    const doc = parseContractString(`
+  it("warns on an unknown key on a command set", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -320,15 +319,15 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const unknown = result.warnings.filter((w) => w.rule === "unknown-key");
     expect(unknown).toHaveLength(1);
     expect(unknown[0].message).toContain("executabl");
     expect(unknown[0].path).toBe("/command_sets/tool/executabl");
   });
 
-  it("does not flag x--prefixed extension keys", () => {
-    const doc = parseContractString(`
+  it("does not flag x--prefixed extension keys", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -347,12 +346,12 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
   });
 
-  it("does not flag any known field on a fully-populated command / command set", () => {
-    const doc = parseContractString(`
+  it("does not flag any known field on a fully-populated command / command set", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -400,12 +399,12 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
   });
 
-  it("treats a valid constraints block as a known field and round-trips it", () => {
-    const doc = parseContractString(`
+  it("treats a valid constraints block as a known field and round-trips it", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -422,12 +421,12 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     // constraints is now a first-class field, not an unknown key.
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
 
     // It is carried through normalization as a real field (not via extensions).
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const cmd = ctx.command_sets[0].commands[0];
     expect(cmd.constraints).toEqual({
       mutuallyExclusive: [["contract", "file"]],
@@ -440,14 +439,14 @@ command_sets:
     const doc = await parseContractFile(
       resolve(import.meta.dirname, "../../cli-contract.yaml"),
     );
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
   });
 
   // ── Unknown-key on arguments / options / exits (#83) ────────
 
-  it("warns on a typo'd (unknown non-x-) key on an argument, naming key and path", () => {
-    const doc = parseContractString(`
+  it("warns on a typo'd (unknown non-x-) key on an argument, naming key and path", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -464,7 +463,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const unknown = result.warnings.filter((w) => w.rule === "unknown-key");
     expect(unknown).toHaveLength(1);
     expect(unknown[0].severity).toBe("warning");
@@ -476,8 +475,8 @@ command_sets:
     );
   });
 
-  it("warns on a typo'd (unknown non-x-) key on an option, naming key and path", () => {
-    const doc = parseContractString(`
+  it("warns on a typo'd (unknown non-x-) key on an option, naming key and path", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -494,7 +493,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const unknown = result.warnings.filter((w) => w.rule === "unknown-key");
     expect(unknown).toHaveLength(1);
     expect(unknown[0].severity).toBe("warning");
@@ -505,8 +504,8 @@ command_sets:
     );
   });
 
-  it("warns on a typo'd (unknown non-x-) key on a command-set global option, naming key and path", () => {
-    const doc = parseContractString(`
+  it("warns on a typo'd (unknown non-x-) key on a command-set global option, naming key and path", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -523,7 +522,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const unknown = result.warnings.filter((w) => w.rule === "unknown-key");
     expect(unknown).toHaveLength(1);
     expect(unknown[0].path).toBe(
@@ -531,8 +530,8 @@ command_sets:
     );
   });
 
-  it("warns on a typo'd (unknown non-x-) key on an exit, naming key and path", () => {
-    const doc = parseContractString(`
+  it("warns on a typo'd (unknown non-x-) key on an exit, naming key and path", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -547,7 +546,7 @@ command_sets:
             description: OK.
             descriptn: Typo of description.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const unknown = result.warnings.filter((w) => w.rule === "unknown-key");
     expect(unknown).toHaveLength(1);
     expect(unknown[0].severity).toBe("warning");
@@ -558,8 +557,8 @@ command_sets:
     );
   });
 
-  it("does not flag x--prefixed extension keys on arguments / options / exits", () => {
-    const doc = parseContractString(`
+  it("does not flag x--prefixed extension keys on arguments / options / exits", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -580,12 +579,12 @@ command_sets:
             description: OK.
             x-exit-ext: allowed
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
   });
 
-  it("does not flag known fields on fully-populated arguments / options / exits", () => {
-    const doc = parseContractString(`
+  it("does not flag known fields on fully-populated arguments / options / exits", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -614,12 +613,12 @@ command_sets:
             stdout:
               format: text
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
   });
 
-  it("does not leak unknown / x- keys from arguments or options into normalized output", () => {
-    const doc = parseContractString(`
+  it("does not leak unknown / x- keys from arguments or options into normalized output", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -644,18 +643,21 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const cmd = ctx.command_sets[0].commands[0];
     expect(cmd.arguments[0]).toEqual({ name: "target" });
-    expect(cmd.options[0]).toEqual({ name: "force" });
-    expect(cmd.all_options).toEqual([{ name: "verbose" }, { name: "force" }]);
-    expect(ctx.command_sets[0].global_options[0]).toEqual({ name: "verbose" });
+    expect(cmd.options[0]).toEqual({ name: "force", spellings: ["--force"] });
+    expect(cmd.all_options).toEqual([
+      { name: "verbose", spellings: ["--verbose"] },
+      { name: "force", spellings: ["--force"] },
+    ]);
+    expect(ctx.command_sets[0].global_options[0]).toEqual({ name: "verbose", spellings: ["--verbose"] });
   });
 
   // ── Constraints reference-integrity (#81) ───────────────────
 
-  it("accepts a constraints block whose names all reference real options/arguments", () => {
-    const doc = parseContractString(`
+  it("accepts a constraints block whose names all reference real options/arguments", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -678,14 +680,14 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(
       result.errors.filter((e) => e.rule === "constraint-unknown-reference"),
     ).toHaveLength(0);
   });
 
-  it("errors when mutuallyExclusive references an unknown name", () => {
-    const doc = parseContractString(`
+  it("errors when mutuallyExclusive references an unknown name", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -703,7 +705,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const errs = result.errors.filter(
       (e) => e.rule === "constraint-unknown-reference",
     );
@@ -715,8 +717,8 @@ command_sets:
     );
   });
 
-  it("errors when requiredOneOf references an unknown name", () => {
-    const doc = parseContractString(`
+  it("errors when requiredOneOf references an unknown name", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -734,7 +736,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const errs = result.errors.filter(
       (e) => e.rule === "constraint-unknown-reference",
     );
@@ -745,8 +747,8 @@ command_sets:
     );
   });
 
-  it("errors when requiredTogether references an unknown name", () => {
-    const doc = parseContractString(`
+  it("errors when requiredTogether references an unknown name", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -764,7 +766,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const errs = result.errors.filter(
       (e) => e.rule === "constraint-unknown-reference",
     );
@@ -775,8 +777,8 @@ command_sets:
     );
   });
 
-  it("errors when a constraint references an unknown argument name", () => {
-    const doc = parseContractString(`
+  it("errors when a constraint references an unknown argument name", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -794,7 +796,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const errs = result.errors.filter(
       (e) => e.rule === "constraint-unknown-reference",
     );
@@ -802,8 +804,8 @@ command_sets:
     expect(errs[0].message).toContain("ghost");
   });
 
-  it("resolves constraint references against option aliases and global options", () => {
-    const doc = parseContractString(`
+  it("resolves constraint references against option aliases and global options", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -824,14 +826,14 @@ command_sets:
           '0':
             description: OK.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     expect(
       result.errors.filter((e) => e.rule === "constraint-unknown-reference"),
     ).toHaveLength(0);
   });
 
-  it("warns when a groups entry references a path with no commands under it", () => {
-    const doc = parseContractString(`
+  it("warns when a groups entry references a path with no commands under it", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -848,9 +850,79 @@ command_sets:
       nonexistent:
         description: Nothing here.
 `);
-    const result = validateContract(doc);
+    const result = await validateContract(doc);
     const orphan = result.warnings.filter((w) => w.rule === "orphan-group");
     expect(orphan).toHaveLength(1);
     expect(orphan[0].message).toContain("nonexistent");
+  });
+
+  it("reports a value that violates the Schema of the document (a command without summary) as invalid, with the violation at its place", async () => {
+    const value = {
+      cli_contracts: "0.1.0",
+      info: { title: "T", version: "1.0.0" },
+      command_sets: {
+        x: { commands: { c: { arguments: [{ name: "f" }, { name: "f" }], exits: { "0": { description: "OK." } } } } },
+      },
+    };
+    const result = await validateContract(value as unknown as Parameters<typeof validateContract>[0]);
+    // The invariants (duplicate-argument-name) are not run on a value that violates the Schema.
+    expect(result).toEqual({
+      valid: false,
+      error_count: 1,
+      warning_count: 0,
+      errors: [{ path: "/command_sets/x/commands/c", message: 'Instance does not have required property "summary".', rule: "schema-error", severity: "error" }],
+      warnings: [],
+    });
+  });
+
+  it("writes the names of command sets, groups and commands that hold / and ~ as tokens of the JSON Pointers (RFC 6901)", async () => {
+    const doc = await parseContractString(`
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 1.0.0
+command_sets:
+  "s/~t":
+    global_options:
+      - name: v
+      - name: v
+    groups:
+      "g/h~":
+        description: Nothing here.
+    commands:
+      "a/b~c":
+        summary: A.
+        arguments:
+          - name: f
+          - name: f
+        options:
+          - name: x
+          - name: x
+        exits:
+          '0':
+            description: OK.
+          '300':
+            description: Out of range.
+  plain:
+    commands:
+      p:
+        summary: P.
+        arguments:
+          - name: f
+          - name: f
+        exits:
+          '0':
+            description: OK.
+`);
+    const result = await validateContract(doc);
+    const places = [...result.errors, ...result.warnings].map((d) => `${d.rule} ${d.path}`).sort();
+    expect(places).toEqual([
+      "duplicate-argument-name /command_sets/plain/commands/p/arguments/1",
+      "duplicate-argument-name /command_sets/s~1~0t/commands/a~1b~0c/arguments/1",
+      "duplicate-option-name /command_sets/s~1~0t/commands/a~1b~0c/options/1",
+      "duplicate-option-name /command_sets/s~1~0t/global_options/1",
+      "invalid-exit-code /command_sets/s~1~0t/commands/a~1b~0c/exits/300",
+      "orphan-group /command_sets/s~1~0t/groups/g~1h~0",
+    ]);
   });
 });

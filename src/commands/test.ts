@@ -5,12 +5,11 @@ import { promisify } from "node:util";
 import { parse as parseYaml } from "yaml";
 import _Ajv from "ajv";
 const Ajv = _Ajv.default ?? _Ajv;
-import { parseContractFile } from "../parser.js";
-import { resolveRefs } from "../ref-resolver.js";
+import { parseContractFile, resolveRefs } from "../contract-source.js";
 import { normalizeContract } from "../normalizer.js";
 import { optionFlags } from "../option-flags.js";
-import { acceptedOptions } from "../program-options.js";
-import type { CliContractsDocument, ExecutionProfile, NormalizedContext } from "../types.js";
+import { programCommand } from "../program-options.js";
+import type { CliContractsDocument, ExecutionProfile, NormalizedContext } from "../generated/contract-types.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -24,17 +23,16 @@ export interface ContractTestCase {
   stdin?: string;
   expect: {
     exitCode: number;
-    stdout?: {
-      matchesSchema?: string;
-      contains?: string;
-      absent?: boolean;
-    };
-    stderr?: {
-      matchesSchema?: string;
-      contains?: string;
-      absent?: boolean;
-    };
+    stdout?: StreamExpectation;
+    stderr?: StreamExpectation;
   };
+}
+
+/** What a case expects of what a stream (stdout or stderr) writes. */
+interface StreamExpectation {
+  matchesSchema?: string;
+  contains?: string;
+  absent?: boolean;
 }
 
 export interface ContractViolation {
@@ -64,6 +62,7 @@ export interface TestOptions {
   profile?: string;
   caseIds?: string[];
   casesDir?: string;
+  /** How long a case may run, in milliseconds; 30000 when not given. */
   timeoutMs?: number;
   bail?: boolean;
   env?: Record<string, string>;
@@ -93,7 +92,7 @@ export async function runContractTests(
   for (const file of contractFiles) {
     const contractPath = resolve(file);
     const doc = resolveRefs(await parseContractFile(contractPath), { basePath: dirname(contractPath) });
-    contracts.push({ doc, ctx: normalizeContract(doc) });
+    contracts.push({ doc, ctx: await normalizeContract(doc) });
   }
 
   const results: TestCaseResult[] = [];
@@ -186,8 +185,13 @@ async function executeTestCase(
   const executable = cmdParts[0];
   const baseArgs = cmdParts.slice(1);
 
-  const cmdPath = testCase.command.split(".").join(" ").split(" ");
-  const allArgs = [...baseArgs, ...cmdPath];
+  const command = contract && programCommand(contract.ctx, testCase.commandSet, testCase.command);
+  if (!command) {
+    throw new Error(
+      `Test case "${testCase.id}": command "${testCase.command}" is not declared for ${testCase.commandSet}`,
+    );
+  }
+  const allArgs = [...baseArgs, ...command.path];
 
   if (testCase.args) {
     for (const val of Object.values(testCase.args)) {
@@ -196,10 +200,8 @@ async function executeTestCase(
   }
 
   if (testCase.options) {
-    const accepted =
-      (contract && acceptedOptions(contract.ctx, testCase.commandSet, testCase.command)) ?? [];
     for (const [key, val] of Object.entries(testCase.options)) {
-      const definition = accepted.find((o) => o.name === key);
+      const definition = command.options.find((o) => o.name === key);
       if (!definition) {
         throw new Error(
           `Test case "${testCase.id}": option "${key}" is not declared for ${testCase.commandSet}.${testCase.command}`,
@@ -220,10 +222,18 @@ async function executeTestCase(
   let exitCode: number;
 
   try {
-    const result = await execFileAsync(executable, allArgs, {
+    const running = execFileAsync(executable, allArgs, {
       timeout: options.timeoutMs ?? 30000,
       env: { ...process.env, ...options.env },
     });
+    if (testCase.stdin !== undefined) {
+      const input = running.child.stdin!;
+      // The command may end without reading all of its input (EPIPE): what the
+      // case checks is how it ended and what it wrote.
+      input.on("error", () => {});
+      input.end(testCase.stdin);
+    }
+    const result = await running;
     stdout = result.stdout;
     stderr = result.stderr;
     exitCode = 0;
@@ -243,61 +253,8 @@ async function executeTestCase(
     });
   }
 
-  if (testCase.expect.stdout) {
-    if (testCase.expect.stdout.absent && stdout.trim().length > 0) {
-      violations.push({
-        type: "stdout_format_mismatch",
-        message: "Expected no stdout, but got output",
-        actual: stdout.slice(0, 200),
-      });
-    }
-    if (testCase.expect.stdout.contains && !stdout.includes(testCase.expect.stdout.contains)) {
-      violations.push({
-        type: "stdout_format_mismatch",
-        message: `stdout does not contain expected string`,
-        expected: testCase.expect.stdout.contains,
-        actual: stdout.slice(0, 200),
-      });
-    }
-    if (testCase.expect.stdout.matchesSchema && doc) {
-      const schemaViolation = validateAgainstSchema(
-        stdout,
-        testCase.expect.stdout.matchesSchema,
-        doc,
-      );
-      if (schemaViolation) {
-        violations.push({
-          type: "stdout_schema_mismatch",
-          message: schemaViolation,
-          actual: stdout.slice(0, 200),
-        });
-      }
-    }
-  }
-
-  if (testCase.expect.stderr) {
-    if (testCase.expect.stderr.absent && stderr.trim().length > 0) {
-      violations.push({
-        type: "stderr_format_mismatch",
-        message: "Expected no stderr, but got output",
-        actual: stderr.slice(0, 200),
-      });
-    }
-    if (testCase.expect.stderr.matchesSchema && doc) {
-      const schemaViolation = validateAgainstSchema(
-        stderr,
-        testCase.expect.stderr.matchesSchema,
-        doc,
-      );
-      if (schemaViolation) {
-        violations.push({
-          type: "stderr_schema_mismatch",
-          message: schemaViolation,
-          actual: stderr.slice(0, 200),
-        });
-      }
-    }
-  }
+  violations.push(...streamViolations("stdout", stdout, testCase.expect.stdout, doc));
+  violations.push(...streamViolations("stderr", stderr, testCase.expect.stderr, doc));
 
   return {
     id: testCase.id,
@@ -305,6 +262,43 @@ async function executeTestCase(
     durationMs: Date.now() - startTime,
     violations: violations.length > 0 ? violations : undefined,
   };
+}
+
+/** How what a stream wrote differs from what the case expects of it (`absent`, `contains`, `matchesSchema`). */
+function streamViolations(
+  stream: "stdout" | "stderr",
+  output: string,
+  expected: StreamExpectation | undefined,
+  doc: CliContractsDocument | undefined,
+): ContractViolation[] {
+  const violations: ContractViolation[] = [];
+  if (!expected) return violations;
+  if (expected.absent && output.trim().length > 0) {
+    violations.push({
+      type: `${stream}_format_mismatch`,
+      message: `Expected no ${stream}, but got output`,
+      actual: output.slice(0, 200),
+    });
+  }
+  if (expected.contains && !output.includes(expected.contains)) {
+    violations.push({
+      type: `${stream}_format_mismatch`,
+      message: `${stream} does not contain expected string`,
+      expected: expected.contains,
+      actual: output.slice(0, 200),
+    });
+  }
+  if (expected.matchesSchema && doc) {
+    const schemaViolation = validateAgainstSchema(output, expected.matchesSchema, doc);
+    if (schemaViolation) {
+      violations.push({
+        type: `${stream}_schema_mismatch`,
+        message: schemaViolation,
+        actual: output.slice(0, 200),
+      });
+    }
+  }
+  return violations;
 }
 
 function validateAgainstSchema(

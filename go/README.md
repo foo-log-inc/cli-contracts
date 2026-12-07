@@ -3,7 +3,7 @@
 The runtime for the Go programs and command wrappers that [cli-contracts](https://github.com/foo-log-inc/cli-contracts) generates from a CLI contract (`templates: builtin:go`). A generated program holds its command tree and handler interface; this module parses an invocation over the tree by the same rules as the TypeScript program generated from the same contract (which uses commander), and writes the same help, errors, `--introspect` policy and `extract` output.
 
 ```bash
-go get github.com/foo-log-inc/cli-contracts/go@v0.36.3
+go get github.com/foo-log-inc/cli-contracts/go@v0.37.0
 ```
 
 Go 1.21 or later. The module uses the standard library only.
@@ -29,7 +29,7 @@ package main
 
 import (
 	"fmt"
-	"os"
+	"io"
 
 	"example.com/tool/internal/cli"
 	rt "github.com/foo-log-inc/cli-contracts/go/cli_contracts_runtime"
@@ -48,8 +48,8 @@ func (handlers) UsersImport(file string, options cli.UsersImportHandlerOptions, 
 func main() {
 	cli.NewProgram(handlers{}, "1.0.0", rt.ProgramOptions{
 		// Optional: for an invocation the program rejects, writes what the contract declares for invalid arguments and returns the exit code.
-		OnUsageError: func(err rt.UsageError, command *rt.Command) int {
-			fmt.Fprintf(os.Stderr, "{\"code\":\"INVALID_ARGS\",\"message\":%s}\n", rt.Quote(err.Message))
+		OnUsageError: func(err rt.UsageError, command *rt.Command, stderr io.Writer) int {
+			fmt.Fprintf(stderr, "{\"code\":\"INVALID_ARGS\",\"message\":%s}\n", rt.Quote(err.Message))
 			return 2
 		},
 	}).Main()

@@ -1,0 +1,67 @@
+{
+  "id": "validateContract__60c4a973",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator.test.ts:112 validateContract > rejects an option whose flag another option of the same command already uses"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "0.1.0"
+      },
+      "command_sets": {
+        "tool": {
+          "commands": {
+            "build": {
+              "summary": "Build.",
+              "options": [
+                {
+                  "name": "cache",
+                  "schema": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                {
+                  "name": "no-cache",
+                  "schema": {
+                    "type": "boolean"
+                  }
+                },
+                {
+                  "name": "no-color",
+                  "schema": {
+                    "type": "boolean"
+                  }
+                }
+              ],
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": false,
+  "error_count": 1,
+  "warning_count": 0,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "conflicting-option-flag",
+      "path": "/command_sets/tool/commands/build/options/1",
+      "message": "Option \"no-cache\" uses --no-cache, which option \"cache\" already uses",
+      "severity": "error"
+    }
+  ]
+}

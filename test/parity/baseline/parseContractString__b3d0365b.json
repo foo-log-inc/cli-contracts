@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__b3d0365b",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/validator-xagent.test.ts:120 x-agent validation > does not warn when sideEffects has idempotent declared"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: Test\n  version: 1.0.0\ncommand_sets:\n  x:\n    commands:\n      side-effect-cmd:\n        summary: Has side effects.\n        exits:\n          '0':\n            description: OK.\n        x-agent:\n          risk_level: medium\n          side_effects:\n            - database_write\n          idempotent: false\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "460f0be58eacb433",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__9c61db94",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/markdown.test.ts:509 generateMarkdown > omits the Constraints section when a command has no constraints"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  x:\n    commands:\n      run:\n        summary: Run.\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "b968c6ea509fd3fb",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

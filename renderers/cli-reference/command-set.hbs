@@ -1,0 +1,29 @@
+## {{executable}}
+
+{{#if summary}}
+{{summary}}
+
+{{/if}}
+{{#if description}}
+{{description}}
+
+{{/if}}
+{{#if global_options}}
+### Global Options
+
+{{> options-table options=global_options}}
+
+{{/if}}
+{{#if (size env)}}
+### Environment Variables
+
+| Variable | Description |
+|---|---|
+{{#each env}}
+| `{{@key}}` | {{description}} |
+{{/each}}
+
+{{/if}}
+{{#each commands}}
+{{> command}}
+{{/each}}

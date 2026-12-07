@@ -5,50 +5,10 @@ const pkg = require("../package.json") as { version: string };
 
 export const VERSION: string = pkg.version;
 
-export type {
-  CliContractsDocument,
-  Info,
-  CommandSet,
-  Command,
-  Argument,
-  Option,
-  FileContract,
-  CsvMetadata,
-  Exit,
-  OutputContract,
-  GeneratedFile,
-  Streams,
-  StreamContract,
-  Framing,
-  Signal,
-  Components,
-  JsonSchema,
-  CliContractsConfig,
-  NormalizedContext,
-  NormalizedCommandSet,
-  NormalizedCommand,
-  NormalizedExit,
-  Diagnostic,
-  ValidateResult,
-  GeneratorOutput,
-  GenerateResult,
-  DiffChange,
-  DiffResult,
-  XAgent,
-  HumanReview,
-  Rollback,
-  MemoryRef,
-  MemoryRefSpec,
-} from "./types.js";
+export type { Diagnostic, GeneratorOutput, GenerateResult, DiffChange, DiffResult, ValidateResult } from "./generated/types.js";
+export type { CliContractsDocument, Info, CommandSet, Command, Argument, Option, FileContract, CsvMetadata, Exit, OutputContract, GeneratedFile, Streams, StreamContract, Framing, Signal, Components, CliContractsConfig, XAgent, HumanReview, Rollback, MemoryRef, MemoryRefSpec, RiskLevel, ExecutionMode, EffectWrite, EffectRead, NetworkEffect, Effects, NormalizedContext, NormalizedCommandSet, NormalizedCommand, NormalizedExit } from "./generated/contract-types.js";
 
-export type {
-  RiskLevel,
-  ExecutionMode,
-  EffectWrite,
-  EffectRead,
-  NetworkEffect,
-  Effects,
-} from "./schema.js";
+export type { JsonSchema } from "./json-schema.js";
 
 export type {
   DerivedPolicy,
@@ -60,51 +20,12 @@ export type {
   OptionInput,
 } from "./policy.js";
 
-export {
-  CliContractsDocumentSchema,
-  CliContractsConfigSchema,
-  InfoSchema,
-  CommandSetSchema,
-  CommandSchema,
-  ArgumentSchema,
-  OptionSchema,
-  ExitSchema,
-  OutputContractSchema,
-  FileContractSchema,
-  StreamsSchema,
-  StreamContractSchema,
-  ComponentsSchema,
-  XAgentSchema,
-  HumanReviewSchema,
-  RollbackSchema,
-  RiskLevelSchema,
-  ExecutionModeSchema,
-  EffectWriteSchema,
-  EffectReadSchema,
-  NetworkEffectSchema,
-  EffectsSchema,
-  MemoryRefSchema,
-  MemoryRefSpecSchema,
-} from "./schema.js";
-
-export { parseContractFile, parseContractString } from "./parser.js";
-export {
-  resolveContractFile,
-  resolveContractString,
-  mergeCliContract,
-  MergeError,
-  ResolveError,
-} from "./resolver/index.js";
-export type { ResolveResult } from "./resolver/index.js";
-export { validateContract } from "./validator.js";
-export {
-  validateXAgentDeprecation,
-  validateEffectsConsistency,
-  validateMemoryRef,
-} from "./validator.js";
-export { resolveRefs, collectRefs, validateRefs } from "./ref-resolver.js";
+export { parseContractFile, parseContractString, resolveContractFile, ResolveError } from "./contract-source.js";
+export type { ResolveResult } from "./contract-source.js";
+export { validateContract } from "./contract-source.js";
+export { resolveRefs } from "./contract-source.js";
 export { normalizeContract } from "./normalizer.js";
-export { generateMarkdown } from "./generators/markdown.js";
+export { generateMarkdown } from "./contract-source.js";
 export { generateTypeScript } from "./generators/typescript.js";
 export { generateGo } from "./generators/go.js";
 export { generateRust } from "./generators/rust.js";

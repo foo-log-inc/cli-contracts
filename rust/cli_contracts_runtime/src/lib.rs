@@ -4,20 +4,17 @@
 //! tree by commander's rules, so the program behaves as the TypeScript program
 //! generated from the same contract.
 
+pub mod cli_program;
 pub mod client;
-pub mod extract;
 pub mod json;
-pub mod policy;
 pub mod program;
-mod suggest;
-pub mod tree;
 
 pub use client::{arg_string, exec, format_number, ExecResult};
-pub use extract::{ExtractSet, ExtractSpec};
 pub use json::{arr, num, obj, quote, stringify, Object, Value};
-pub use policy::introspect;
-pub use program::{Dispatch, Program, ProgramOptions, UsageError, UsageErrorHandler};
-pub use tree::{Action, Arg, Argument, CliOption, Command, Invocation, OptionKind, Outcome};
+pub use program::{
+    introspect, Arg, Command, Dispatch, Invocation, Outcome, Program, ProgramOptions, UsageError,
+    UsageErrorHandler,
+};
 
 /// The version of cli-contracts this runtime belongs to.
-pub const VERSION: &str = "0.36.3";
+pub const VERSION: &str = "0.37.0";

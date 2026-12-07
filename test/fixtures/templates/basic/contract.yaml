@@ -1,0 +1,49 @@
+cli_contracts: 0.1.0
+
+info:
+  title: Basic <Tool> & Co
+  version: 1.2.3
+  description: Fixture for the user template renderer.
+
+command_sets:
+  my-tool:
+    summary: The main tool.
+    global_options:
+      - name: verbose
+        aliases: [v]
+        schema:
+          type: boolean
+          default: false
+    commands:
+      users.list:
+        summary: List all users.
+        options:
+          - name: format
+            schema:
+              type: string
+              default: json
+        exits:
+          '0':
+            description: Success.
+          '2':
+            description: Invalid argument.
+      users.importCsv:
+        summary: Import users from CSV & more.
+        arguments:
+          - name: input
+            index: 0
+            required: true
+            schema:
+              type: string
+        exits:
+          '0':
+            description: Success.
+
+  adminTool:
+    summary: The admin tool.
+    commands:
+      status:
+        summary: Show the status.
+        exits:
+          '0':
+            description: Success.

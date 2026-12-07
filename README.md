@@ -90,7 +90,8 @@ src/generated/
   types.ts       # argument/option interfaces, exit code unions, result types
   commands.ts    # typed CLI execution wrappers
   schemas.ts     # JSON Schema constants and exit code arrays
-  program.ts     # Commander program definition (createProgram + CommandHandlers + ProgramOptions + --introspect)
+  program.ts     # program definition (createProgram + CommandHandlers + ProgramOptions + --introspect)
+  program-runtime.ts  # carries out what the generated parseInvocation behavior returns, copied from cli-contracts (no dependencies)
   policy.ts      # deterministic policy derivation engine (when effects are declared)
 docs/
   cli-reference.md  # human-readable CLI reference documentation
@@ -569,7 +570,7 @@ contract_tests:
 | `--profile <name>` | `-p` | | Execution profile to use |
 | `--case <ids...>` | | | Run specific test case(s) by ID |
 | `--cases-dir <dir>` | | | Test case directory |
-| `--timeout <ms>` | `-t` | `30000` | Timeout per test case |
+| `--timeout <ms>` | `-t` | `contract_tests.timeout_ms` of the config, else `30000` | Timeout per test case |
 | `--bail` | | `false` | Stop on first failure |
 
 ### diff
@@ -707,7 +708,7 @@ Generated code is intended to keep the CLI interface aligned with the contract. 
 
 ### TypeScript (`builtin:typescript`)
 
-Generates typed interfaces, command wrappers, a Commander program definition, and a policy derivation engine from the contract.
+Generates typed interfaces, command wrappers, a program definition that needs no third-party package, and a policy derivation engine from the contract.
 
 ```
 src/generated/
@@ -715,7 +716,8 @@ src/generated/
   types.ts       # argument/option interfaces, exit code unions, result types
   commands.ts    # typed CLI execution wrappers
   schemas.ts     # JSON Schema constants and exit code arrays
-  program.ts     # Commander program definition (createProgram + CommandHandlers + ProgramOptions + --introspect)
+  program.ts     # program definition (createProgram + CommandHandlers + ProgramOptions + --introspect)
+  program-runtime.ts  # carries out what the generated parseInvocation behavior returns, copied from cli-contracts (no dependencies)
   policy.ts      # deterministic policy derivation engine (when effects are declared)
 ```
 
@@ -741,12 +743,12 @@ const program = createProgram({
   },
 }, "1.0.0");
 
-program.parse();
+await program.parse();
 ```
 
 The program passes each option to the handler as given. As with [constraints](#constraints), rejecting an invocation that leaves out a `required` option is the handler's, with the exit the contract declares for it; the handler's option type marks every option as possibly absent.
 
-Arguments commander rejects before any handler runs (an unknown option, an option without its value, a missing argument) end with commander's message and exit 1, unless `createProgram` is given `onUsageError`. It receives commander's error and the command it arose in, writes what the contract declares for invalid arguments, and returns the exit code; commander then writes nothing of its own. Help and version are not errors and keep commander's behavior.
+Arguments the program rejects before any handler runs (an unknown option, an option without its value, a missing argument, a value outside the enum the contract declares for an option, no subcommand of a command that has subcommands) end with the program's message and exit 1, unless `createProgram` is given `onUsageError`. It receives the error (`code`, `exitCode`, `message`) and the command it arose in (`name()` and `exitCodes`, the exit codes the contract declares for the command), writes what the contract declares for invalid arguments, and returns the exit code; the program then writes nothing of its own. A command that has subcommands, invoked without one, is rejected with the code `commander.help` and its help as the message (without a handler, the program writes that help to stderr). Help and version asked for are not errors and keep their own exits. `program.parse()` returns a promise that settles once the handler has run.
 
 ```typescript
 const program = createProgram(handlers, "1.0.0", {
@@ -825,6 +827,8 @@ entrypoints:
     each: command_sets
 ```
 
+`each` names a list of the contract (`command_sets`, or `commandSets` in camelCase; any other value is an error), and the entry writes one file for each element, which the template reads as `commandSet`. The data of a template, the output paths and the helpers are in [docs/custom-templates.md](docs/custom-templates.md).
+
 ## Contract Tests
 
 Contract tests verify that a real CLI implementation conforms to the contract by executing the actual command and checking its outputs.
@@ -887,28 +891,21 @@ import {
   normalizeContract,
   generateMarkdown,
   generateTypeScript,
-  CliContractsDocumentSchema,
 } from "cli-contracts";
 
 const doc = await parseContractFile("cli-contract.yaml");
-const validation = validateContract(doc);
+const validation = await validateContract(doc);
 
 if (validation.valid) {
   const resolved = resolveRefs(doc);
-  const ctx = normalizeContract(resolved);
+  const ctx = await normalizeContract(resolved);
 
-  const markdown = generateMarkdown(ctx);
+  const markdown = await generateMarkdown(ctx);
   const typescript = generateTypeScript(ctx);
 }
 ```
 
-Zod schemas are also exported for programmatic use:
-
-```typescript
-import { CliContractsDocumentSchema } from "cli-contracts";
-
-const result = CliContractsDocumentSchema.safeParse(rawYamlObject);
-```
+The document types (`CliContractsDocument`, `Command`, `Option`, ...) are exported as TypeScript types. To validate a raw object, use `parseContractString` or `validateContract`, or validate against `schemas/cli-contract.schema.json`. `validateContract` reports a violation of the structure of the document (one that `parseContractString` reports as `Schema validation failed`) as an error of the rule `schema-error` at its JSON Pointer, and does not check the semantic rules of such a document.
 
 ## AI Agent Interoperability Reference
 
@@ -1071,7 +1068,7 @@ For backward compatibility, `AgentAuditResult`, `AgentFinding`, `AgentRecommende
 
 ```typescript
 import type { AgentAuditResult, AgentFinding } from "cli-contracts/agent";
-import { XAgentSchema, validateXAgent } from "cli-contracts/agent";
+import { validateXAgent } from "cli-contracts/agent";
 ```
 
 `AgentAuditResult` (canonical: `agent-contracts:components.schemas.agent-audit-result`) is the standard output format for LLM-backed audit commands across the toolchain:
@@ -1278,7 +1275,7 @@ Import/export support may be considered in the future if there is enough demand 
 
 CLI Contracts uses JSON Schema for data contracts embedded in arguments, options, exit outputs, streams, and file definitions.
 
-Currently supports a practical subset of JSON Schema. Full dialect compatibility (targeting draft 2020-12) will be finalized before 1.0. The contract format itself is validated using Zod, and machine-readable JSON Schema files for the contract and config formats are published in the `schemas/` directory:
+Currently supports a practical subset of JSON Schema. Full dialect compatibility (targeting draft 2020-12) will be finalized before 1.0. The contract format itself is validated against JSON Schema, which is the source of truth for the document types. The machine-readable files for the contract and config formats are published in the `schemas/` directory:
 
 - `schemas/cli-contract.schema.json` — schema for `cli-contract.yaml`
 - `schemas/cli-contracts.config.schema.json` — schema for `cli-contracts.config.yaml`

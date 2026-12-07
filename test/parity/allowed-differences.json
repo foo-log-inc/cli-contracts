@@ -1,0 +1,355 @@
+[
+  {
+    "rule": "D-7",
+    "input": "parseContractString__37066b5d",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "xagent-schema-error",
+          "path": "/command_sets/x/commands/broken/x-agent",
+          "message": "Instance matched \"not\" schema.",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "x-agent の dsl_task と dsl_workflow の排他の違反。zod の refine の文言と末尾の / の付いた path から、Schema の not の違反の文言と末尾の / の無い path に変わる（code・severity・error_count は同じ）"
+  },
+  {
+    "rule": "D-7",
+    "input": "validateContract__56620f89",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "xagent-schema-error",
+          "path": "/command_sets/x/commands/broken/x-agent",
+          "message": "Instance matched \"not\" schema.",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "x-agent の dsl_task と dsl_workflow の排他の違反。zod の refine の文言と末尾の / の付いた path から、Schema の not の違反の文言と末尾の / の無い path に変わる（code・severity・error_count は同じ）"
+  },
+  {
+    "rule": "D-7",
+    "input": "validateXAgent__91d21ce7",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "xagent-schema-error",
+          "path": "/command_sets/s/commands/c/x-agent",
+          "message": "Instance matched \"not\" schema.",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "x-agent の dsl_task と dsl_workflow の排他の違反。zod の refine の文言と末尾の / の付いた path から、Schema の not の違反の文言と末尾の / の無い path に変わる（code・severity・error_count は同じ）"
+  },
+  {
+    "rule": "D-3",
+    "input": "mergeCliContract__50fe8be7",
+    "expect": {
+      "name": "ResolveError",
+      "message": "<REDO>/inputs/merge-50fe8be7/child.yaml: operator-without-extends: the merge operator $append needs a parent, but the document has no extends (<REDO>/inputs/merge-50fe8be7/child.yaml#/command_sets/cli/global_options/$append)"
+    },
+    "reason": "extends の無い文書の $append。旧版は合成せずに構造の失敗（global_options が配列でない）にした。新版は合成の誤り operator-without-extends にする。例外の区分（ResolveError）は同じで、構造の失敗の位置を持たない。文言は比べない（D-3）"
+  },
+  {
+    "rule": "D-14",
+    "input": "parseContractString__9025c0ae",
+    "expect": {
+      "name": "ParseError",
+      "message": "<string>: extends-unresolved: the reference \"base.yaml\" names no file (<CWD>/.cli-contracts-input.yaml#/extends)"
+    },
+    "reason": "文字列の入力の extends。旧版は extends を持つ文字列を ParseError で拒否した。新版はファイルと同じ経路で合成し、相対パスは filePath（省略時は作業ディレクトリの <string>）のディレクトリから探す。作業ディレクトリに base.yaml が無いため extends-unresolved の ParseError になる（区分は同じ。文言は比べない。<CWD> は試験の作業ディレクトリの root からの相対のパス）"
+  },
+  {
+    "rule": "D-5",
+    "input": "cliSubprocessValidate__negated-resolve-refs-default",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "unresolved-ref",
+          "path": "/command_sets/t/commands/a/exits/0/stdout/schema/$ref",
+          "message": "Unresolved $ref \"./missing.yaml#/X\"",
+          "severity": "error"
+        },
+        {
+          "code": "unresolved-ref",
+          "path": "/command_sets/t/commands/a/exits/1/stdout/schema/$ref",
+          "message": "Unresolved $ref \"#/components/schemas/Missing\"",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "unresolved-ref の path を、ref の値から $ref の member の JSON Pointer に変える（Relation refs の違反の位置）。code・message・severity と件数は同じ"
+  },
+  {
+    "rule": "D-5",
+    "input": "cliSubprocessValidate__negated-resolve-refs-off",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "unresolved-ref",
+          "path": "/command_sets/t/commands/a/exits/1/stdout/schema/$ref",
+          "message": "Unresolved $ref \"#/components/schemas/Missing\"",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "unresolved-ref の path を、ref の値から $ref の member の JSON Pointer に変える（Relation refs の違反の位置）。code・message・severity と件数は同じ。--no-resolve-refs は Contract cli.document-local（# で始まる参照だけ）で検査する"
+  },
+  {
+    "rule": "D-5",
+    "input": "parseContractFile__test-fixtures-invalid-contract-yaml",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "duplicate-command-path",
+          "path": "/command_sets/bad/commands/dup.path2",
+          "message": "Duplicate command path \"dup path\" (conflicts with \"dup.path\")",
+          "severity": "error"
+        },
+        {
+          "code": "invalid-exit-code",
+          "path": "/command_sets/bad/commands/bad-exit/exits/999",
+          "message": "Invalid exit code \"999\" (must be integer 0-255)",
+          "severity": "error"
+        },
+        {
+          "code": "duplicate-option-name",
+          "path": "/command_sets/bad/commands/bad-opts/options/1",
+          "message": "Duplicate option name \"format\"",
+          "severity": "error"
+        },
+        {
+          "code": "duplicate-option-alias",
+          "path": "/command_sets/bad/commands/bad-opts/options/1",
+          "message": "Duplicate alias \"f\" (already used by \"format\")",
+          "severity": "error"
+        },
+        {
+          "code": "variadic-not-last",
+          "path": "/command_sets/bad/commands/bad-args/arguments/0",
+          "message": "Variadic argument \"files\" must be the last argument",
+          "severity": "error"
+        },
+        {
+          "code": "unresolved-ref",
+          "path": "/command_sets/bad/commands/bad-ref/exits/0/stdout/schema/$ref",
+          "message": "Unresolved $ref \"#/components/schemas/NonExistent\"",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "unresolved-ref の path を、ref の値から $ref の member の JSON Pointer に変える（Relation refs の違反の位置）。code・message・severity と件数は同じ"
+  },
+  {
+    "rule": "D-5",
+    "input": "parseContractString__87834bd9",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "unresolved-ref",
+          "path": "/command_sets/x/commands/hello/exits/0/stdout/schema/$ref",
+          "message": "Unresolved $ref \"#/components/schemas/Missing\"",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "unresolved-ref の path を、ref の値から $ref の member の JSON Pointer に変える（Relation refs の違反の位置）。code・message・severity と件数は同じ"
+  },
+  {
+    "rule": "D-5",
+    "input": "validateContract__8d258f23",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "duplicate-command-path",
+          "path": "/command_sets/bad/commands/dup.path2",
+          "message": "Duplicate command path \"dup path\" (conflicts with \"dup.path\")",
+          "severity": "error"
+        },
+        {
+          "code": "invalid-exit-code",
+          "path": "/command_sets/bad/commands/bad-exit/exits/999",
+          "message": "Invalid exit code \"999\" (must be integer 0-255)",
+          "severity": "error"
+        },
+        {
+          "code": "duplicate-option-name",
+          "path": "/command_sets/bad/commands/bad-opts/options/1",
+          "message": "Duplicate option name \"format\"",
+          "severity": "error"
+        },
+        {
+          "code": "duplicate-option-alias",
+          "path": "/command_sets/bad/commands/bad-opts/options/1",
+          "message": "Duplicate alias \"f\" (already used by \"format\")",
+          "severity": "error"
+        },
+        {
+          "code": "variadic-not-last",
+          "path": "/command_sets/bad/commands/bad-args/arguments/0",
+          "message": "Variadic argument \"files\" must be the last argument",
+          "severity": "error"
+        },
+        {
+          "code": "unresolved-ref",
+          "path": "/command_sets/bad/commands/bad-ref/exits/0/stdout/schema/$ref",
+          "message": "Unresolved $ref \"#/components/schemas/NonExistent\"",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "unresolved-ref の path を、ref の値から $ref の member の JSON Pointer に変える（Relation refs の違反の位置）。code・message・severity と件数は同じ"
+  },
+  {
+    "rule": "D-5",
+    "input": "validateContract__b5092813",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "duplicate-command-path",
+          "path": "/command_sets/bad/commands/dup.path2",
+          "message": "Duplicate command path \"dup path\" (conflicts with \"dup.path\")",
+          "severity": "error"
+        },
+        {
+          "code": "invalid-exit-code",
+          "path": "/command_sets/bad/commands/bad-exit/exits/999",
+          "message": "Invalid exit code \"999\" (must be integer 0-255)",
+          "severity": "error"
+        },
+        {
+          "code": "duplicate-option-name",
+          "path": "/command_sets/bad/commands/bad-opts/options/1",
+          "message": "Duplicate option name \"format\"",
+          "severity": "error"
+        },
+        {
+          "code": "duplicate-option-alias",
+          "path": "/command_sets/bad/commands/bad-opts/options/1",
+          "message": "Duplicate alias \"f\" (already used by \"format\")",
+          "severity": "error"
+        },
+        {
+          "code": "variadic-not-last",
+          "path": "/command_sets/bad/commands/bad-args/arguments/0",
+          "message": "Variadic argument \"files\" must be the last argument",
+          "severity": "error"
+        },
+        {
+          "code": "unresolved-ref",
+          "path": "/command_sets/bad/commands/bad-ref/exits/0/stdout/schema/$ref",
+          "message": "Unresolved $ref \"#/components/schemas/NonExistent\"",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "unresolved-ref の path を、ref の値から $ref の member の JSON Pointer に変える（Relation refs の違反の位置）。code・message・severity と件数は同じ"
+  },
+  {
+    "rule": "D-6",
+    "input": "negctl__undefined-slot-reference-reads",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "undefined-slot-reference",
+          "path": "/command_sets/t/commands/a/effects/reads/0",
+          "message": "Slot reference \"missing\" not found in artifact_slots",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "undefined-slot-reference の path に要素の添字が加わる（…/effects/<reads|writes> から …/effects/<reads|writes>/<i> へ。Relation reads・writes の違反は要素ごとの位置）。code・message・severity と件数は同じ"
+  },
+  {
+    "rule": "D-6",
+    "input": "negctl__undefined-slot-reference-writes",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "undefined-slot-reference",
+          "path": "/command_sets/t/commands/a/effects/writes/0",
+          "message": "Slot reference \"missing\" not found in artifact_slots",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "undefined-slot-reference の path に要素の添字が加わる（…/effects/<reads|writes> から …/effects/<reads|writes>/<i> へ。Relation reads・writes の違反は要素ごとの位置）。code・message・severity と件数は同じ"
+  },
+  {
+    "rule": "D-5",
+    "input": "collectRefs__7b41a38d",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "unresolved-ref",
+          "path": "/command_sets/x/commands/hello/exits/0/stdout/schema/$ref",
+          "message": "Unresolved $ref \"#/components/schemas/Result\"",
+          "severity": "error"
+        },
+        {
+          "code": "unresolved-ref",
+          "path": "/command_sets/x/commands/hello/exits/2/stderr/schema/$ref",
+          "message": "Unresolved $ref \"#/components/schemas/Error\"",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "unresolved-ref の path を、ref の値から $ref の member の JSON Pointer に変える（Relation refs の違反の位置）。code・message・severity と件数は同じ"
+  },
+  {
+    "rule": "D-5",
+    "input": "validateRefs__8eedc5b0",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "unresolved-ref",
+          "path": "/command_sets/x/commands/hello/exits/0/stdout/schema/$ref",
+          "message": "Unresolved $ref \"#/components/schemas/Missing\"",
+          "severity": "error"
+        }
+      ]
+    },
+    "reason": "unresolved-ref の path を、ref の値から $ref の member の JSON Pointer に変える（Relation refs の違反の位置）。code・message・severity と件数は同じ"
+  },
+  {
+    "rule": "D-4",
+    "input": "parseContractString__93dcbab6",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "unresolved-ref",
+          "path": "/command_sets/x/commands/hello/exits/0/stdout/schema/$ref",
+          "message": "Unresolved $ref \"./schemas/external.json\"",
+          "severity": "error"
+        }
+      ],
+      "valid": false,
+      "error_count": 1
+    },
+    "reason": "# の無い $ref（./schemas/external.json。ファイル全体の参照）。旧版は検査しなかった。新版の Relation refs はファイル全体を参照として解決し、ファイルが無いため unresolved-ref を報告する（文書の診断が 1 件増え、valid が false になる）"
+  },
+  {
+    "rule": "D-4",
+    "input": "resolveRefs__a24c955b",
+    "expect": {
+      "diagnostics": [
+        {
+          "code": "unresolved-ref",
+          "path": "/command_sets/x/commands/hello/exits/0/stdout/schema/$ref",
+          "message": "Unresolved $ref \"./schemas/external.json\"",
+          "severity": "error"
+        }
+      ],
+      "valid": false,
+      "error_count": 1,
+      "resolveRefs": {
+        "kind": "throw",
+        "name": "RefResolutionError"
+      }
+    },
+    "reason": "# の無い $ref（./schemas/external.json。ファイル全体の参照）。旧版は検査しなかった。新版の Relation refs はファイル全体を参照として解決し、ファイルが無いため unresolved-ref を報告する（文書の診断が 1 件増え、valid が false になる）。展開（resolveRefs）も同じ参照をファイル全体として読み、ファイルが無いため RefResolutionError で停止する（旧版は # の無い $ref を残して返した）"
+  }
+]

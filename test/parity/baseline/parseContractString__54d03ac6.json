@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__54d03ac6",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/markdown.test.ts:430 generateMarkdown > renders a scalar array in the yaml-like block as a simple list"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  x:\n    commands:\n      run:\n        summary: Run.\n        x-groups:\n          tags: [alpha, beta]\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "f5da50ece988aa73",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

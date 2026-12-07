@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__505a1897",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/program.test.ts:206 generateTypeScript program.ts > nested subcommands under the same parent do not duplicate the parent"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  tool:\n    commands:\n      providers.list:\n        summary: List providers.\n        exits:\n          '0':\n            description: OK.\n      providers.test:\n        summary: Test a provider.\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "d2c30281c9430994",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -1,0 +1,59 @@
+{
+  "id": "resolveRefs__95d7fabe",
+  "fn": "resolveRefs",
+  "sources": [
+    "test/unit/commands/test.test.ts:104 runContractTests > finds a case's command set in any of the contract files"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "Assist",
+          "version": "0.1.0"
+        },
+        "command_sets": {
+          "assist": {
+            "commands": {
+              "review": {
+                "summary": "Review.",
+                "options": [
+                  {
+                    "name": "adapter",
+                    "schema": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "effects": {
+                  "network": true
+                },
+                "exits": {
+                  "0": {
+                    "description": "OK."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "basePath": "/tmp/cli-contracts-runner-SY6kRz"
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "246ad6762c16ff70",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

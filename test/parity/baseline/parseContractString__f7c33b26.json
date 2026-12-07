@@ -1,0 +1,18 @@
+{
+  "id": "parseContractString__f7c33b26",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/parser.test.ts:73 parseContractString > throws on missing info field"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ncommand_sets: {}\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "throw",
+    "name": "ParseError",
+    "message": "<string>: Schema validation failed:\n  info: Invalid input: expected object, received undefined\n  command_sets: At least one command set is required"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

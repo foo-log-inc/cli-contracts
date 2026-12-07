@@ -1,0 +1,22 @@
+id: cli.document-local
+version: 1.0.0
+typeName: CliContractsDocumentLocal
+extends: cli.document@1.0.0
+
+authority: |
+  A cli-contract.yaml document checked without reading other files (`validate --no-resolve-refs`): the Contract
+  cli.document whose Relation refs reports only the `$ref` that name a place in the document (a value that starts
+  with `#`). A binding of contracts/bindings.yaml selects the document with this Contract instead of cli.document.
+
+relations:
+  refs:
+    via: /**/$ref
+    cardinality: many
+    format: pointer
+    when: { value: { pattern: "^#" } }
+    code: unresolved-ref
+    message: 'Unresolved $ref "{value}"'
+
+schema:
+  # The type of the document is the one of cli.document.
+  x-ssot-type: cli.document

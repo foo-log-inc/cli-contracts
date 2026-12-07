@@ -1,0 +1,64 @@
+{
+  "id": "validateXAgent__ca1a46be",
+  "of": "validateXAgent__ca1a46be",
+  "fn": "validateXAgent",
+  "group": "redo",
+  "note": "部分の値を command の位置に置いた",
+  "spec": {
+    "run": "validate",
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "0.1.0"
+      },
+      "command_sets": {
+        "s": {
+          "commands": {
+            "c": {
+              "summary": "C.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "x-agent": "not-an-object"
+            }
+          }
+        }
+      }
+    },
+    "basePath": "baseline/inputs/repo"
+  },
+  "compareSha": false,
+  "pathMap": {
+    "from": "/test",
+    "to": "/command_sets/s/commands/c"
+  },
+  "containment": {
+    "partialDiagnostics": [
+      {
+        "code": "xagent-invalid-type",
+        "path": "/command_sets/s/commands/c/x-agent",
+        "message": "x-agent must be an object",
+        "severity": "error"
+      }
+    ],
+    "notContained": []
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "3ad97aa6eb4bc604",
+    "diagnostics": [
+      {
+        "code": "xagent-invalid-type",
+        "path": "/command_sets/s/commands/c/x-agent",
+        "message": "x-agent must be an object",
+        "severity": "error"
+      }
+    ],
+    "valid": false,
+    "error_count": 1,
+    "warning_count": 0
+  }
+}

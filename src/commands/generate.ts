@@ -1,15 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
-import { parseContractFile } from "../parser.js";
-import { validateContract } from "../validator.js";
-import { resolveRefs } from "../ref-resolver.js";
+import { parseContractFile, resolveRefs, validateContract } from "../contract-source.js";
 import { normalizeContract } from "../normalizer.js";
-import { runGenerators } from "../generators/index.js";
-import type {
-  CliContractsConfig,
-  GenerateResult,
-  ValidateResult,
-} from "../types.js";
+import { runGenerators, type GenerateSource } from "../generators/index.js";
+import type { GenerateResult } from "../generated/types.js";
+import type { CliContractsConfig } from "../generated/contract-types.js";
+import type { ValidateResult } from "../generated/types.js";
 
 export interface GenerateOptions {
   file?: string[];
@@ -20,40 +16,60 @@ export interface GenerateOptions {
   config?: CliContractsConfig;
 }
 
+/** The result of a contract file that is not valid: nothing was generated. */
+export interface ValidationFailed {
+  validationFailed: true;
+  result: ValidateResult;
+}
+
+/**
+ * Runs the generators of the config on every contract file. The contracts are
+ * all validated before any generator runs: the first invalid one is reported,
+ * and nothing is generated.
+ */
 export async function runGenerate(
   contractFiles: string[],
   options: GenerateOptions = {},
-): Promise<GenerateResult | { validationFailed: true; result: ValidateResult }> {
+): Promise<GenerateResult | ValidationFailed> {
   const config = options.config;
   const generatorConfigs = config?.generators ?? {};
 
-  if (Object.keys(generatorConfigs).length === 0) {
+  if (Object.keys(generatorConfigs).length === 0 || contractFiles.length === 0) {
     return { generators: [] };
   }
 
+  const sources = await readSources(contractFiles);
+  if ("validationFailed" in sources) {
+    return sources;
+  }
+
+  return runGenerators(
+    sources,
+    generatorConfigs,
+    options.generators,
+    options.output,
+    options.dryRun,
+    options.clean,
+  );
+}
+
+/**
+ * Reads and validates every contract file, in their order, as the sources the
+ * generators run on. The first invalid contract is returned instead.
+ */
+export async function readSources(contractFiles: readonly string[]): Promise<GenerateSource[] | ValidationFailed> {
+  const sources: GenerateSource[] = [];
   for (const file of contractFiles) {
     const filePath = resolve(file);
     let doc = await parseContractFile(filePath);
-    const validation = validateContract(doc, { basePath: dirname(filePath) });
+    const validation = await validateContract(doc, { basePath: dirname(filePath) });
 
     if (!validation.valid) {
       return { validationFailed: true, result: validation };
     }
 
     doc = resolveRefs(doc, { basePath: dirname(filePath) });
-    const ctx = normalizeContract(doc);
-    const contractYaml = readFileSync(filePath, "utf-8");
-
-    return runGenerators(
-      ctx,
-      generatorConfigs,
-      options.generators,
-      options.output,
-      options.dryRun,
-      options.clean,
-      contractYaml,
-    );
+    sources.push({ file, ctx: await normalizeContract(doc), contractYaml: readFileSync(filePath, "utf-8") });
   }
-
-  return { generators: [] };
+  return sources;
 }

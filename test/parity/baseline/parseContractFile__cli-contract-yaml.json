@@ -1,0 +1,114 @@
+{
+  "id": "parseContractFile__cli-contract-yaml",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/unit/validator.test.ts:439 validateContract > emits no unknown-key warnings for the repository's own contract"
+  ],
+  "input": {
+    "file": "cli-contract.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "103ba691414701d8",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "artifact_slots",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 14,
+  "diagnostic_count": 14,
+  "diagnostics": [
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/cli-contracts/commands/propose-agent-policy/x-agent/sideEffectNote",
+      "message": "x-agent.sideEffectNote is deprecated when effects are declared; use effects.writes[].description instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/cli-contracts/commands/propose-agent-policy/x-agent/idempotent",
+      "message": "x-agent.idempotent is deprecated when effects are declared; use effects.writes[].idempotent / effects.network.idempotent instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/cli-contracts/commands/audit/x-agent/sideEffectNote",
+      "message": "x-agent.sideEffectNote is deprecated when effects are declared; use effects.writes[].description instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/cli-contracts/commands/audit/x-agent/idempotent",
+      "message": "x-agent.idempotent is deprecated when effects are declared; use effects.writes[].idempotent / effects.network.idempotent instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/cli-contracts/commands/propose-tests/x-agent/sideEffectNote",
+      "message": "x-agent.sideEffectNote is deprecated when effects are declared; use effects.writes[].description instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/cli-contracts/commands/propose-tests/x-agent/idempotent",
+      "message": "x-agent.idempotent is deprecated when effects are declared; use effects.writes[].idempotent / effects.network.idempotent instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/cli-contracts/commands/explain-diff/x-agent/sideEffectNote",
+      "message": "x-agent.sideEffectNote is deprecated when effects are declared; use effects.writes[].description instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/cli-contracts/commands/explain-diff/x-agent/idempotent",
+      "message": "x-agent.idempotent is deprecated when effects are declared; use effects.writes[].idempotent / effects.network.idempotent instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/cli-contracts/commands/check-reference/x-agent/sideEffectNote",
+      "message": "x-agent.sideEffectNote is deprecated when effects are declared; use effects.writes[].description instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/cli-contracts/commands/check-reference/x-agent/idempotent",
+      "message": "x-agent.idempotent is deprecated when effects are declared; use effects.writes[].idempotent / effects.network.idempotent instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/cli-contracts/commands/suggest/x-agent/sideEffectNote",
+      "message": "x-agent.sideEffectNote is deprecated when effects are declared; use effects.writes[].description instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/cli-contracts/commands/suggest/x-agent/idempotent",
+      "message": "x-agent.idempotent is deprecated when effects are declared; use effects.writes[].idempotent / effects.network.idempotent instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/cli-contracts/commands/bundle/x-agent/sideEffectNote",
+      "message": "x-agent.sideEffectNote is deprecated when effects are declared; use effects.writes[].description instead",
+      "severity": "warning"
+    },
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/cli-contracts/commands/bundle/x-agent/idempotent",
+      "message": "x-agent.idempotent is deprecated when effects are declared; use effects.writes[].idempotent / effects.network.idempotent instead",
+      "severity": "warning"
+    }
+  ]
+}

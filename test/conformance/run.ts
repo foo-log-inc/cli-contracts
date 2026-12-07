@@ -20,8 +20,7 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { parseContractFile } from "../../src/parser.js";
-import { resolveRefs } from "../../src/ref-resolver.js";
+import { parseContractFile, resolveRefs } from "../../src/contract-source.js";
 import { normalizeContract } from "../../src/normalizer.js";
 import { buildRuntimeSpec } from "../../src/generators/runtime-spec.js";
 import { CASES, CLIENT_CASES, type ClientCase } from "./cases.js";
@@ -53,7 +52,7 @@ async function loadContracts(): Promise<ConformanceContract[]> {
   for (const { contract, argv } of CASES) {
     const path = resolve(HERE, "contracts", contract);
     const doc = resolveRefs(await parseContractFile(path), { basePath: dirname(path) });
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const yaml = readFileSync(path, "utf-8");
     contracts.push({
       file: contract,

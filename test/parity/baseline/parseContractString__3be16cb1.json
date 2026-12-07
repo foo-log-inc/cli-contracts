@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__3be16cb1",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/normalizer.test.ts:20 normalizeContract > derives executable from command set key when not specified"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  foo-bar:\n    commands:\n      hello:\n        summary: Hello.\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "0d52cbf500a5285f",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

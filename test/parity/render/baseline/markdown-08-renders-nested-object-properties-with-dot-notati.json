@@ -1,0 +1,56 @@
+{
+  "id": "markdown-08-renders-nested-object-properties-with-dot-notati",
+  "kind": "markdown",
+  "origin": "test",
+  "sources": [
+    "test/unit/generators/markdown.test.ts :: generateMarkdown > renders nested object properties with dot notation"
+  ],
+  "options": null,
+  "doc": {
+    "cli_contracts": "0.1.0",
+    "info": {
+      "title": "T",
+      "version": "0.1.0"
+    },
+    "command_sets": {
+      "x": {
+        "commands": {
+          "hello": {
+            "summary": "Hello.",
+            "exits": {
+              "0": {
+                "description": "OK.",
+                "stdout": {
+                  "format": "json",
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "meta"
+                    ],
+                    "properties": {
+                      "meta": {
+                        "type": "object",
+                        "required": [
+                          "version"
+                        ],
+                        "properties": {
+                          "version": {
+                            "type": "string",
+                            "description": "API version."
+                          },
+                          "region": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

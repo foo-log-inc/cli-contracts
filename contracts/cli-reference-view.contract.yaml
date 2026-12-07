@@ -1,0 +1,12 @@
+id: cli.reference-view
+version: 1.0.0
+typeName: NormalizedContext
+identity: /info/title
+
+authority: |
+  The input of the renderers and of the generators (src/normalizer.ts): a cli-contract.yaml document with its maps
+  turned into arrays and its derived fields computed. The Schema is schemas/cli-reference-view.schema.json, which is
+  also the source of the generated TypeScript types of the normalized document.
+
+schema:
+  $ref: ../schemas/cli-reference-view.schema.json

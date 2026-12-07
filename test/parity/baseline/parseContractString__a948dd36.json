@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__a948dd36",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/program.test.ts:173 generateTypeScript program.ts > dispatches each contract command to its handler, nested under its groups"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  tool:\n    commands:\n      users.list:\n        summary: List users.\n        exits:\n          '0':\n            description: OK.\n      users.import:\n        summary: Import users.\n        exits:\n          '0':\n            description: OK.\n      logs.filter:\n        summary: Filter logs.\n        exits:\n          '0':\n            description: OK.\n      a.b.c:\n        summary: Deep command.\n        exits:\n          '0':\n            description: OK.\n      doctor:\n        summary: Run diagnostics.\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "7ee84e4b3647df3d",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

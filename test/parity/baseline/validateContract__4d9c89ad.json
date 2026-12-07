@@ -1,0 +1,109 @@
+{
+  "id": "validateContract__4d9c89ad",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator.test.ts:354 validateContract > does not flag any known field on a fully-populated command / command set"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "tool": {
+          "executable": "tool",
+          "summary": "A tool.",
+          "description": "A full tool.",
+          "commands": {
+            "grp.build": {
+              "path": [
+                "grp",
+                "build"
+              ],
+              "summary": "Build.",
+              "description": "Builds things.",
+              "usage": [
+                "tool grp build"
+              ],
+              "arguments": [
+                {
+                  "name": "target"
+                }
+              ],
+              "options": [
+                {
+                  "name": "force"
+                }
+              ],
+              "effects": {
+                "risk_level": "low"
+              },
+              "constraints": {
+                "mutuallyExclusive": [
+                  [
+                    "force",
+                    "target"
+                  ]
+                ],
+                "requiredOneOf": [
+                  "force",
+                  "target"
+                ]
+              },
+              "streams": {
+                "stdout": {
+                  "format": "text"
+                }
+              },
+              "signals": {
+                "SIGINT": {
+                  "description": "Interrupt."
+                }
+              },
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "examples": [
+                {
+                  "command": "tool grp build"
+                }
+              ],
+              "deprecated": {
+                "since": "1.0.0",
+                "message": "none"
+              }
+            }
+          },
+          "groups": {
+            "grp": {
+              "description": "A group."
+            }
+          },
+          "global_options": [
+            {
+              "name": "verbose"
+            }
+          ],
+          "env": {
+            "TOKEN": {
+              "description": "A token."
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -1,0 +1,49 @@
+{
+  "id": "validateContract__7cca912a",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator-xagent.test.ts:45 x-agent validation > warns when critical riskLevel lacks requiresConfirmation"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "Test",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "x": {
+          "commands": {
+            "critical-op": {
+              "summary": "Critical operation.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "x-agent": {
+                "risk_level": "critical"
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "xagent-high-risk-no-confirmation",
+      "path": "/command_sets/x/commands/critical-op/x-agent",
+      "message": "risk_level is \"critical\" but requires_confirmation is not true",
+      "severity": "warning"
+    }
+  ]
+}

@@ -8,19 +8,19 @@ import {
 } from "./cli-model.js";
 
 // The command tree of the program a contract generates, as commander builds
-// it. The program's registrations (cli-model.ts) are replayed on commander, the
-// same calls the generated TypeScript program makes, and the tree commander
-// holds is read back: its commands, options, initial option values and the help
-// it writes. The generators of the other languages emit this tree for their
-// runtime, which parses an invocation by commander's rules.
+// it. The program's registrations (cli-model.ts) are replayed on commander and
+// the tree commander holds is read back: its commands, options, initial option
+// values and the help it writes. runtime-spec.ts turns it into the input of
+// the CliProgram.parseInvocation behavior (src/behaviors/cli-program.ts), which
+// parses an invocation by commander's rules in every language.
 
 export interface TreeOption {
   flags: string;
   short?: string;
   long?: string;
-  /** The name commander keys the option's events by (`--dry-run` → `dry-run`). */
+  /** The name commander keys the option's events by (`--dry-run` is `dry-run`). */
   name: string;
-  /** The key its value is kept under (`dry-run` → `dryRun`; `--no-color` → `color`). */
+  /** The key its value is kept under (`dry-run` is `dryRun`; `--no-color` is `color`). */
   key: string;
   /** `flag`: sets true. `negate`: sets false. `value`: takes the next argument. */
   kind: "flag" | "negate" | "value";
@@ -28,6 +28,8 @@ export interface TreeOption {
   variadic: boolean;
   /** The program's `-V, --version`. */
   version: boolean;
+  /** The values the contract allows the option (its schema's enum); one outside them is an invalid argument. */
+  choices?: string[];
 }
 
 export type TreeAction =
@@ -60,7 +62,6 @@ export interface TreeNode {
 
 // commander reads a `--no-<x>` flag as negating `--<x>`. An option the
 // contract declares under a `no-` name keeps that name: its flag sets it.
-// (The generated TypeScript program declares the same class.)
 class DeclaredNameOption extends Option {
   readonly key: string;
 
@@ -75,7 +76,16 @@ class DeclaredNameOption extends Option {
   }
 }
 
+// The values the contract allows an option, by the commander option that holds
+// them. commander's own `choices` would change the help the tree carries.
+const choicesOf = new WeakMap<Option, string[]>();
+
 function addOption(cmd: Command, reg: OptionRegistration): void {
+  addRegistration(cmd, reg);
+  if (reg.choices !== undefined) choicesOf.set(cmd.options[cmd.options.length - 1]!, reg.choices);
+}
+
+function addRegistration(cmd: Command, reg: OptionRegistration): void {
   if (reg.kind === "declared") {
     const opt = new DeclaredNameOption(reg.flags, reg.description, reg.key);
     if (reg.defaultValue !== undefined) opt.default(reg.defaultValue);
@@ -104,7 +114,7 @@ function prefixKey(segments: string[]): string {
 
 const noop = (): void => {};
 
-/** Replays the program's registrations on commander, as the generated TypeScript program does. */
+/** Replays the program's registrations on commander. */
 function replay(model: ProgramModel, version: string): { program: Command; actions: Map<Command, TreeAction> } {
   const program = new Command();
   program.configureOutput({
@@ -199,6 +209,7 @@ function readOption(cmd: Command, opt: Option): TreeOption {
     kind: opt.required ? "value" : opt.negate ? "negate" : "flag",
     variadic: opt.variadic,
     version,
+    ...(choicesOf.has(opt) ? { choices: choicesOf.get(opt)! } : {}),
   };
 }
 

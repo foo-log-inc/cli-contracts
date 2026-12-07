@@ -1,0 +1,28 @@
+{
+  "id": "validateFile__test-conformance-contracts-acme-yaml",
+  "fn": "validateFile",
+  "sources": [
+    "test/conformance/contracts/acme.yaml (ファイル)"
+  ],
+  "input": {
+    "file": "test/conformance/contracts/acme.yaml"
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "ddb928e5f3e39b13",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "artifact_slots",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

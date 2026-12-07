@@ -1,0 +1,21 @@
+{
+  "id": "undefined-slot-reference-reads",
+  "fn": "validateContract",
+  "input": "inputs/undefined-slot-reference-reads.yaml",
+  "target_code": "undefined-slot-reference",
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": false,
+  "error_count": 1,
+  "warning_count": 0,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "undefined-slot-reference",
+      "path": "/command_sets/t/commands/a/effects/reads",
+      "message": "Slot reference \"missing\" not found in artifact_slots",
+      "severity": "error"
+    }
+  ]
+}

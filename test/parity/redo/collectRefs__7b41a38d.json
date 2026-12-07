@@ -1,0 +1,51 @@
+{
+  "id": "collectRefs__7b41a38d",
+  "of": "collectRefs__7b41a38d",
+  "fn": "collectRefs",
+  "group": "redo",
+  "note": "全ての参照を観測するため、参照先の components を除いた文書にした（全ての参照が未解決の診断として現れる）",
+  "spec": {
+    "run": "parseString",
+    "content": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"Ref Test\",\n    \"version\": \"0.1.0\"\n  },\n  \"command_sets\": {\n    \"x\": {\n      \"commands\": {\n        \"hello\": {\n          \"summary\": \"Hello.\",\n          \"exits\": {\n            \"0\": {\n              \"description\": \"OK.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Result\"\n                }\n              }\n            },\n            \"2\": {\n              \"description\": \"Error.\",\n              \"stderr\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Error\"\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "basePath": "baseline/inputs/repo"
+  },
+  "compareSha": false,
+  "containment": {
+    "partialDiagnostics": [
+      {
+        "code": "unresolved-ref",
+        "path": "#/components/schemas/Result",
+        "message": "Unresolved $ref \"#/components/schemas/Result\"",
+        "severity": "error"
+      },
+      {
+        "code": "unresolved-ref",
+        "path": "#/components/schemas/Error",
+        "message": "Unresolved $ref \"#/components/schemas/Error\"",
+        "severity": "error"
+      }
+    ],
+    "notContained": []
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "0062655004ea2e6a",
+    "diagnostics": [
+      {
+        "code": "unresolved-ref",
+        "path": "#/components/schemas/Result",
+        "message": "Unresolved $ref \"#/components/schemas/Result\"",
+        "severity": "error"
+      },
+      {
+        "code": "unresolved-ref",
+        "path": "#/components/schemas/Error",
+        "message": "Unresolved $ref \"#/components/schemas/Error\"",
+        "severity": "error"
+      }
+    ],
+    "valid": false,
+    "error_count": 2,
+    "warning_count": 0
+  }
+}

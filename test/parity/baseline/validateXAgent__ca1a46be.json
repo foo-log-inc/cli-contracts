@@ -1,0 +1,25 @@
+{
+  "id": "validateXAgent__ca1a46be",
+  "fn": "validateXAgent",
+  "sources": [
+    "test/unit/validator-xagent.test.ts:157 validateXAgent standalone > returns error for non-object x-agent"
+  ],
+  "input": {
+    "args": [
+      "not-an-object",
+      "/test"
+    ]
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "xagent-invalid-type",
+      "path": "/test/x-agent",
+      "message": "x-agent must be an object",
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "parent.yaml",
+  "command_sets": {
+    "cli": {
+      "global_options": {
+        "$replace": [
+          {
+            "name": "verbose"
+          }
+        ]
+      }
+    }
+  }
+}

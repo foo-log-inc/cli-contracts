@@ -1,0 +1,174 @@
+{
+  "id": "validateContract__8d258f23",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/commands/audit.test.ts:31 audit command > returns exit code 2 for invalid contract",
+    "test/unit/commands/propose-tests.test.ts:42 propose-tests command > returns exit code 2 for invalid contract",
+    "test/unit/commands/propose-agent-policy.test.ts:31 propose-agent-policy command > returns exit code 2 for invalid contract"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "Invalid CLI",
+        "version": "0.1.0"
+      },
+      "command_sets": {
+        "bad": {
+          "commands": {
+            "dup.path": {
+              "summary": "First command.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            },
+            "dup.path2": {
+              "path": [
+                "dup",
+                "path"
+              ],
+              "summary": "Duplicate path.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            },
+            "no-semantic": {
+              "summary": "Placeholder command.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            },
+            "bad-exit": {
+              "summary": "Bad exit code.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                },
+                "999": {
+                  "description": "Invalid exit code."
+                }
+              }
+            },
+            "bad-opts": {
+              "summary": "Duplicate options.",
+              "options": [
+                {
+                  "name": "format",
+                  "aliases": [
+                    "f"
+                  ],
+                  "schema": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "name": "format",
+                  "aliases": [
+                    "f"
+                  ],
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            },
+            "bad-args": {
+              "summary": "Variadic not last.",
+              "arguments": [
+                {
+                  "name": "files",
+                  "variadic": true
+                },
+                {
+                  "name": "output",
+                  "required": true,
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            },
+            "bad-ref": {
+              "summary": "Bad ref.",
+              "exits": {
+                "0": {
+                  "description": "OK.",
+                  "stdout": {
+                    "format": "json",
+                    "schema": {
+                      "$ref": "#/components/schemas/NonExistent"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {
+      "basePath": "<REPO>/test/fixtures"
+    }
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": false,
+  "error_count": 6,
+  "warning_count": 0,
+  "diagnostic_count": 6,
+  "diagnostics": [
+    {
+      "code": "duplicate-command-path",
+      "path": "/command_sets/bad/commands/dup.path2",
+      "message": "Duplicate command path \"dup path\" (conflicts with \"dup.path\")",
+      "severity": "error"
+    },
+    {
+      "code": "invalid-exit-code",
+      "path": "/command_sets/bad/commands/bad-exit/exits/999",
+      "message": "Invalid exit code \"999\" (must be integer 0-255)",
+      "severity": "error"
+    },
+    {
+      "code": "duplicate-option-name",
+      "path": "/command_sets/bad/commands/bad-opts/options/1",
+      "message": "Duplicate option name \"format\"",
+      "severity": "error"
+    },
+    {
+      "code": "duplicate-option-alias",
+      "path": "/command_sets/bad/commands/bad-opts/options/1",
+      "message": "Duplicate alias \"f\" (already used by \"format\")",
+      "severity": "error"
+    },
+    {
+      "code": "variadic-not-last",
+      "path": "/command_sets/bad/commands/bad-args/arguments/0",
+      "message": "Variadic argument \"files\" must be the last argument",
+      "severity": "error"
+    },
+    {
+      "code": "unresolved-ref",
+      "path": "#/components/schemas/NonExistent",
+      "message": "Unresolved $ref \"#/components/schemas/NonExistent\"",
+      "severity": "error"
+    }
+  ]
+}

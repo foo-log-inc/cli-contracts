@@ -1,0 +1,20 @@
+{
+  "extends": "parent.yaml",
+  "command_sets": {
+    "cli": {
+      "commands": {
+        "hello": {
+          "summary": "Hello custom"
+        },
+        "bye": {
+          "summary": "Bye",
+          "exits": {
+            "0": {
+              "description": "OK."
+            }
+          }
+        }
+      }
+    }
+  }
+}

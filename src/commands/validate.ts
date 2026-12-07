@@ -1,7 +1,6 @@
 import { resolve, dirname } from "node:path";
-import { parseContractFile } from "../parser.js";
-import { validateContract } from "../validator.js";
-import type { ValidateResult } from "../types.js";
+import { parseContractFile, validateContract } from "../contract-source.js";
+import type { ValidateResult } from "../generated/types.js";
 
 export interface ValidateOptions {
   file?: string[];
@@ -19,7 +18,7 @@ export async function runValidate(
   for (const file of contractFiles) {
     const filePath = resolve(file);
     const doc = await parseContractFile(filePath);
-    const result = validateContract(doc, {
+    const result = await validateContract(doc, {
       basePath: dirname(filePath),
       resolveExternalRefs: options.resolveRefs,
     });

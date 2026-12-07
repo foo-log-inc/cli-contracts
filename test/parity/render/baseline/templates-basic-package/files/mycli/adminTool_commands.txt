@@ -1,0 +1,6 @@
+set: adminTool (adminTool)
+other
+- status -> Status / adminToolStatus / SHOW THE STATUS. / show the status.
+spec: 0.1.0 / Basic &lt;Tool&gt; &amp; Co
+package: mycli
+verbose: on

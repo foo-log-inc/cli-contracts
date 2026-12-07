@@ -1,0 +1,18 @@
+{
+  "id": "parseContractFile__tmp-nonexistent-yaml-e3b0c442",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/unit/parser.test.ts:34 parseContractFile > throws ResolveError for non-existent file"
+  ],
+  "input": {
+    "file": "<tmp>/nonexistent.yaml",
+    "fileExists": false
+  },
+  "outcome": {
+    "kind": "throw",
+    "name": "ResolveError",
+    "message": "<ROOT>/test/fixtures/nonexistent.yaml: Cannot read file: ENOENT: no such file or directory, open '<ROOT>/test/fixtures/nonexistent.yaml'"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -38,10 +38,10 @@ export interface ValidateOptions {
 export type ValidateExitCode = 0 | 1 | 2 | 9;
 
 export type ValidateExitResult =
-  { exitCode: 0; stdout: { valid: boolean; errorCount: number; warningCount: number; errors: { path: string; message: string; rule: string; severity?: "error" | "warning" }[]; warnings: { path: string; message: string; rule: string; severity?: "error" | "warning" }[] } }
+  { exitCode: 0; stdout: { valid: boolean; error_count: number; warning_count: number; errors: { path: string; message: string; rule: string; severity: "error" | "warning" }[]; warnings: { path: string; message: string; rule: string; severity: "error" | "warning" }[] } }
   | { exitCode: 1; stderr: { code: string; message: string; details?: Record<string, unknown> } }
   | { exitCode: 2; stderr: { code: string; message: string; details?: Record<string, unknown> } }
-  | { exitCode: 9; stdout: { valid: boolean; errorCount: number; warningCount: number; errors: { path: string; message: string; rule: string; severity?: "error" | "warning" }[]; warnings: { path: string; message: string; rule: string; severity?: "error" | "warning" }[] }; stderr?: { code: string; message: string; details?: Record<string, unknown> } };
+  | { exitCode: 9; stdout: { valid: boolean; error_count: number; warning_count: number; errors: { path: string; message: string; rule: string; severity: "error" | "warning" }[]; warnings: { path: string; message: string; rule: string; severity: "error" | "warning" }[] }; stderr?: { code: string; message: string; details?: Record<string, unknown> } };
 
 export interface ResolveOptions {
   file?: string;
@@ -71,7 +71,7 @@ export type GenerateExitResult =
   { exitCode: 0; stdout: { generators: { name: string; status: "success" | "skipped" | "failed"; files: string[]; error?: string }[] } }
   | { exitCode: 1; stderr: { code: string; message: string; details?: Record<string, unknown> } }
   | { exitCode: 2; stderr: { code: string; message: string; details?: Record<string, unknown> } }
-  | { exitCode: 3; stdout: { valid: boolean; errorCount: number; warningCount: number; errors: { path: string; message: string; rule: string; severity?: "error" | "warning" }[]; warnings: { path: string; message: string; rule: string; severity?: "error" | "warning" }[] } }
+  | { exitCode: 3; stdout: { valid: boolean; error_count: number; warning_count: number; errors: { path: string; message: string; rule: string; severity: "error" | "warning" }[]; warnings: { path: string; message: string; rule: string; severity: "error" | "warning" }[] } }
   | { exitCode: 5; stdout: { generators: { name: string; status: "success" | "skipped" | "failed"; files: string[]; error?: string }[] }; stderr: { code: string; message: string; details?: Record<string, unknown> } };
 
 export interface DocsOptions {
@@ -80,13 +80,14 @@ export interface DocsOptions {
   dryRun?: boolean;
 }
 
-export type DocsExitCode = 0 | 1 | 2 | 3;
+export type DocsExitCode = 0 | 1 | 2 | 3 | 5;
 
 export type DocsExitResult =
   { exitCode: 0; stdout: { generators: { name: string; status: "success" | "skipped" | "failed"; files: string[]; error?: string }[] } }
   | { exitCode: 1; stderr: { code: string; message: string; details?: Record<string, unknown> } }
   | { exitCode: 2; stderr: { code: string; message: string; details?: Record<string, unknown> } }
-  | { exitCode: 3; stdout: { valid: boolean; errorCount: number; warningCount: number; errors: { path: string; message: string; rule: string; severity?: "error" | "warning" }[]; warnings: { path: string; message: string; rule: string; severity?: "error" | "warning" }[] } };
+  | { exitCode: 3; stdout: { valid: boolean; error_count: number; warning_count: number; errors: { path: string; message: string; rule: string; severity: "error" | "warning" }[]; warnings: { path: string; message: string; rule: string; severity: "error" | "warning" }[] } }
+  | { exitCode: 5; stdout: { generators: { name: string; status: "success" | "skipped" | "failed"; files: string[]; error?: string }[] } };
 
 export interface TestOptions {
   profile?: string;
@@ -102,7 +103,7 @@ export type TestExitResult =
   { exitCode: 0; stdout: { total: number; passed: number; failed: number; skipped: number; durationMs?: number; cases: { id: string; status: "passed" | "failed" | "skipped"; durationMs?: number; violations?: { type: "exit_code_mismatch" | "stdout_schema_mismatch" | "stderr_schema_mismatch" | "stdout_format_mismatch" | "stderr_format_mismatch" | "file_missing" | "file_schema_mismatch"; message: string; expected?: unknown; actual?: unknown }[] }[] } }
   | { exitCode: 1; stderr: { code: string; message: string; details?: Record<string, unknown> } }
   | { exitCode: 2; stderr: { code: string; message: string; details?: Record<string, unknown> } }
-  | { exitCode: 3; stdout: { valid: boolean; errorCount: number; warningCount: number; errors: { path: string; message: string; rule: string; severity?: "error" | "warning" }[]; warnings: { path: string; message: string; rule: string; severity?: "error" | "warning" }[] } }
+  | { exitCode: 3; stdout: { valid: boolean; error_count: number; warning_count: number; errors: { path: string; message: string; rule: string; severity: "error" | "warning" }[]; warnings: { path: string; message: string; rule: string; severity: "error" | "warning" }[] } }
   | { exitCode: 6; stdout: { total: number; passed: number; failed: number; skipped: number; durationMs?: number; cases: { id: string; status: "passed" | "failed" | "skipped"; durationMs?: number; violations?: { type: "exit_code_mismatch" | "stdout_schema_mismatch" | "stderr_schema_mismatch" | "stdout_format_mismatch" | "stderr_format_mismatch" | "file_missing" | "file_schema_mismatch"; message: string; expected?: unknown; actual?: unknown }[] }[] } };
 
 export interface DiffArgs {
@@ -121,10 +122,10 @@ export interface DiffOptions {
 export type DiffExitCode = 0 | 1 | 2 | 7;
 
 export type DiffExitResult =
-  { exitCode: 0; stdout: { hasBreakingChanges: boolean; breakingCount?: number; nonBreakingCount?: number; changes: { type: "added" | "removed" | "changed"; path: string; breaking: boolean; description: string }[] } }
+  { exitCode: 0; stdout: { has_breaking_changes: boolean; breaking_count: number; non_breaking_count: number; changes: { type: "added" | "removed" | "changed"; path: string; breaking: boolean; description: string }[] } }
   | { exitCode: 1; stderr: { code: string; message: string; details?: Record<string, unknown> } }
   | { exitCode: 2; stderr: { code: string; message: string; details?: Record<string, unknown> } }
-  | { exitCode: 7; stdout: { hasBreakingChanges: boolean; breakingCount?: number; nonBreakingCount?: number; changes: { type: "added" | "removed" | "changed"; path: string; breaking: boolean; description: string }[] } };
+  | { exitCode: 7; stdout: { has_breaking_changes: boolean; breaking_count: number; non_breaking_count: number; changes: { type: "added" | "removed" | "changed"; path: string; breaking: boolean; description: string }[] } };
 
 export interface ProposeAgentPolicyArgs {
   contract?: string;
@@ -195,7 +196,7 @@ export type ExtractExitResult =
   { exitCode: 0; stdout: { _meta?: { source: string; type: string; extractedAt: string; specVersion?: string; commands: string[] }; cli_contracts: string; info: Record<string, unknown>; command_sets: Record<string, unknown>; components?: Record<string, unknown> } }
   | { exitCode: 1; stderr: { code: string; message: string; details?: Record<string, unknown> } }
   | { exitCode: 2; stderr: { code: string; message: string; details?: Record<string, unknown> } }
-  | { exitCode: 3; stdout: { valid: boolean; errorCount: number; warningCount: number; errors: { path: string; message: string; rule: string; severity?: "error" | "warning" }[]; warnings: { path: string; message: string; rule: string; severity?: "error" | "warning" }[] } }
+  | { exitCode: 3; stdout: { valid: boolean; error_count: number; warning_count: number; errors: { path: string; message: string; rule: string; severity: "error" | "warning" }[]; warnings: { path: string; message: string; rule: string; severity: "error" | "warning" }[] } }
   | { exitCode: 8; stdout: { _meta?: { source: string; type: string; extractedAt: string; specVersion?: string; commands: string[] }; cli_contracts: string; info: Record<string, unknown>; command_sets: Record<string, unknown>; components?: Record<string, unknown> }; stderr: { code: string; message: string; details?: Record<string, unknown> } };
 
 export interface ProposeTestsArgs {
@@ -359,17 +360,17 @@ export interface VersionSyncFile {
 
 export interface ValidateResult {
   valid: boolean;
-  errorCount: number;
-  warningCount: number;
-  errors: { path: string; message: string; rule: string; severity?: "error" | "warning" }[];
-  warnings: { path: string; message: string; rule: string; severity?: "error" | "warning" }[];
+  error_count: number;
+  warning_count: number;
+  errors: { path: string; message: string; rule: string; severity: "error" | "warning" }[];
+  warnings: { path: string; message: string; rule: string; severity: "error" | "warning" }[];
 }
 
 export interface Diagnostic {
   path: string;
   message: string;
   rule: string;
-  severity?: "error" | "warning";
+  severity: "error" | "warning";
 }
 
 export interface GenerateResult {
@@ -423,9 +424,9 @@ export interface ExtractMeta {
 }
 
 export interface DiffResult {
-  hasBreakingChanges: boolean;
-  breakingCount?: number;
-  nonBreakingCount?: number;
+  has_breaking_changes: boolean;
+  breaking_count: number;
+  non_breaking_count: number;
   changes: { type: "added" | "removed" | "changed"; path: string; breaking: boolean; description: string }[];
 }
 

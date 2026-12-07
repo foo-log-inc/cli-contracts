@@ -1,0 +1,43 @@
+{
+  "id": "parseContractFile__test-fixtures-valid-contract-with-effects-yaml",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/unit/generators/policy.test.ts:10 policy.ts generation > generates policy.ts when contract has effects",
+    "test/integration/generated-standalone.test.ts:30 generated code standalone compilation > generated TypeScript has no runtime imports from cli-contracts",
+    "test/unit/generators/policy.test.ts:28 policy.ts generation > policy.ts contains commandDefinitions",
+    "test/unit/generators/policy.test.ts:39 policy.ts generation > policy.ts includes command effects data",
+    "test/unit/generators/policy.test.ts:50 policy.ts generation > index.ts exports policy when effects exist",
+    "test/unit/generators/program.test.ts:157 generateTypeScript program.ts > the generated files import nothing but each other (no commander)",
+    "test/unit/generators/policy.test.ts:71 --introspect in program.ts > adds --introspect global option when effects exist",
+    "test/unit/generators/policy.test.ts:92 --introspect in program.ts > generates introspect check in command actions",
+    "test/integration/generated-standalone.test.ts:48 generated code standalone compilation > policy files compile without cli-contracts installed",
+    "test/unit/generators/policy.test.ts:104 --introspect in program.ts > imports policy module in program.ts when effects exist",
+    "test/integration/generated-standalone.test.ts:94 generated code standalone compilation > types-only output compiles with exactOptionalPropertyTypes and noUncheckedIndexedAccess",
+    "test/integration/generated-standalone.test.ts:150 generated code standalone compilation > policy-runtime.ts is emitted alongside policy.ts",
+    "test/integration/generated-typecheck.test.ts generated TypeScript compiles under a strict consumer tsconfig > compiles valid-contract-with-effects.yaml with zero diagnostics",
+    "test/unit/validator-effects.test.ts:13 effects validation > validates a contract with effects without errors",
+    "test/unit/validator-effects.test.ts:22 effects validation > parses option-level effects correctly",
+    "test/unit/validator-effects.test.ts:33 effects validation > parses command-level effects correctly",
+    "test/unit/validator-effects.test.ts:43 effects validation > parses env sensitive attribute"
+  ],
+  "input": {
+    "file": "test/fixtures/valid-contract-with-effects.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "0100a01be361b423",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

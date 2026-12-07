@@ -3,9 +3,9 @@
  * Single-file bundle builder for cli-contracts CLI.
  *
  * Produces dist/cli-contracts.bundle.mjs — a self-contained CLI that only
- * requires Node.js 20+ and (optionally) the LLM SDK packages that are kept
+ * requires Node.js 22.5+ and (optionally) the LLM SDK packages that are kept
  * external: @anthropic-ai/claude-agent-sdk, @google/adk, @openai/agents,
- * @google/genai.
+ * @google/genai, agent-contracts-runtime.
  *
  * Usage:
  *   node esbuild.bundle.mjs            # normal bundle
@@ -13,7 +13,8 @@
  */
 
 import { build } from "esbuild";
-import { readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { sep } from "node:path";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const minify = process.argv.includes("--minify");
@@ -24,6 +25,9 @@ const externalSdks = [
   "@google/adk",
   "@openai/agents",
   "@google/genai",
+  // Loaded by `await import()` in src/auditor/auditor.ts only when an audit command runs;
+  // it brings in zod, which the bundle must not contain.
+  "agent-contracts-runtime",
 ];
 
 const resolveRuntimeDynamicImports = {
@@ -36,8 +40,9 @@ const resolveRuntimeDynamicImports = {
  *
  * - src/index.ts: replaces createRequire + package.json read with a constant.
  * - src/cli.ts: strips the source shebang (banner provides it).
- * - src/generators/typescript.ts: inlines policy-runtime.ts content so the
- *   generate command works without the source tree on disk.
+ * - src/generators/typescript.ts: inlines the policy-leaf.ts,
+ *   program-runtime.ts and src/bc/ content so the generate command works without the
+ *   source tree on disk.
  */
 const inlineBuildTimeConstants = {
   name: "inline-build-time-constants",
@@ -59,14 +64,50 @@ const inlineBuildTimeConstants = {
       return { contents, loader: "ts" };
     });
 
-    const policyRuntimeContent = readFileSync("src/policy-runtime.ts", "utf8");
+    // The files runtimeSources() reads (src/generators/typescript.ts): the runtimes and src/bc/.
+    const runtimeSources = Object.fromEntries(
+      ["policy-leaf.ts", "program-runtime.ts"]
+        .concat(
+          readdirSync("src/bc", { recursive: true, encoding: "utf-8" })
+            .filter((path) => statSync(`src/bc/${path}`).isFile())
+            .map((path) => `bc/${path.split(sep).join("/")}`),
+        )
+        .map((path) => [path, readFileSync(`src/${path}`, "utf8")]),
+    );
+    // The files contractSources() reads (src/contract-source.ts): the Contracts, the bindings, the Schemas and the Renderer Contracts with their templates.
+    const contractSources = Object.fromEntries(
+      ["contracts", "schemas", "renderers"].flatMap((dir) =>
+        readdirSync(dir, { recursive: true, encoding: "utf-8" })
+          .map((path) => path.split(sep).join("/"))
+          .filter((path) => statSync(`${dir}/${path}`).isFile())
+          .sort()
+          .map((path) => [`${dir}/${path}`, readFileSync(`${dir}/${path}`, "utf8")]),
+      ),
+    );
+    build.onLoad({ filter: /src[\\/]contract-source\.ts$/ }, async (args) => {
+      let contents = readFileSync(args.path, "utf8");
+
+      const replaced = contents.replace(
+        /\/\/ <contract-sources>[^\n]*\n[\s\S]*?\/\/ <\/contract-sources>/,
+        // A function, so that a `$` in the files is not read as a replacement pattern.
+        () => `function contractSources(): Record<string, string> {\n  return ${JSON.stringify(contractSources)};\n}`,
+      );
+      if (replaced === contents) throw new Error("esbuild.bundle.mjs: contract-sources in contract-source.ts was not found");
+      contents = replaced;
+
+      return { contents, loader: "ts" };
+    });
+
     build.onLoad({ filter: /generators[\\/]typescript\.ts$/ }, async (args) => {
       let contents = readFileSync(args.path, "utf8");
 
-      contents = contents.replace(
-        /const __filename = fileURLToPath\(import\.meta\.url\);\nconst __dirname = dirname\(__filename\);\n\nfunction loadPolicyRuntime\(\): string \{\n\s*const pkgRoot = resolve\(__dirname, "\.\.", "\.\."\);\n\s*const runtimePath = resolve\(pkgRoot, "src", "policy-runtime\.ts"\);\n\s*return readFileSync\(runtimePath, "utf-8"\);\n\}/,
-        `function loadPolicyRuntime(): string {\n  return ${JSON.stringify(policyRuntimeContent)};\n}`,
+      const replaced = contents.replace(
+        /\/\/ <runtime-sources>[^\n]*\n[\s\S]*?\/\/ <\/runtime-sources>/,
+        // A function, so that a `$` in the files is not read as a replacement pattern.
+        () => `function runtimeSources(): Record<string, string> {\n  return ${JSON.stringify(runtimeSources)};\n}`,
       );
+      if (replaced === contents) throw new Error("esbuild.bundle.mjs: runtime-sources in typescript.ts was not found");
+      contents = replaced;
 
       return { contents, loader: "ts" };
     });
@@ -78,7 +119,7 @@ const result = await build({
   bundle: true,
   format: "esm",
   platform: "node",
-  target: "node20",
+  target: "node22",
   outfile: "dist/cli-contracts.bundle.mjs",
   minify,
   sourcemap: true,
@@ -93,6 +134,10 @@ const result = await build({
       "#!/usr/bin/env node",
       "import { createRequire as __banner_createRequire } from 'module';",
       "const require = __banner_createRequire(import.meta.url);",
+      "import { fileURLToPath as __banner_fileURLToPath } from 'url';",
+      "import { dirname as __banner_dirname } from 'path';",
+      "const __filename = __banner_fileURLToPath(import.meta.url);",
+      "const __dirname = __banner_dirname(__filename);",
     ].join("\n"),
   },
 

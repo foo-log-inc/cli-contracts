@@ -1,0 +1,58 @@
+{
+  "id": "validateContract__2feb43ea",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator.test.ts:227 validateContract > warns on stream schema conflict"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "Stream Test",
+        "version": "0.1.0"
+      },
+      "command_sets": {
+        "x": {
+          "commands": {
+            "filter": {
+              "summary": "Filter.",
+              "streams": {
+                "stdin": {
+                  "required": true,
+                  "format": "ndjson",
+                  "framing": {
+                    "type": "line-delimited"
+                  },
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              },
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "stream-schema-conflict",
+      "path": "/command_sets/x/commands/filter/streams/stdin",
+      "message": "Stream \"stdin\" has both \"framing\" and \"schema\"; use \"item_schema\" with framing",
+      "severity": "warning"
+    }
+  ]
+}

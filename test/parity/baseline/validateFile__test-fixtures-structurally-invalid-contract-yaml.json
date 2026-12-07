@@ -1,0 +1,17 @@
+{
+  "id": "validateFile__test-fixtures-structurally-invalid-contract-yaml",
+  "fn": "validateFile",
+  "sources": [
+    "test/fixtures/structurally-invalid-contract.yaml (ファイル)"
+  ],
+  "input": {
+    "file": "test/fixtures/structurally-invalid-contract.yaml"
+  },
+  "outcome": {
+    "kind": "throw",
+    "name": "ResolveError",
+    "message": "<ROOT>/test/fixtures/structurally-invalid-contract.yaml: Schema validation failed:\n  info.title: info.title is required\n  command_sets.broken.commands.missing-summary.summary: Invalid input: expected string, received undefined"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

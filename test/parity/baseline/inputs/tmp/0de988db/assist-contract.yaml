@@ -1,0 +1,18 @@
+cli_contracts: 0.1.0
+info:
+  title: Assist
+  version: 0.1.0
+command_sets:
+  assist:
+    commands:
+      review:
+        summary: Review.
+        options:
+          - name: adapter
+            schema:
+              type: string
+        effects:
+          network: true
+        exits:
+          '0':
+            description: OK.

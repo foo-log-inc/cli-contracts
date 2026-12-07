@@ -23,8 +23,6 @@ generators:
 Implement the handlers and run the program:
 
 ```python
-import sys
-
 import cli_contracts_runtime
 
 from tool import cli
@@ -38,9 +36,9 @@ class Handlers:
         return 0
 
 
-def on_usage_error(err, command):
+def on_usage_error(err, command, stderr):
     # Optional: for an invocation the program rejects, writes what the contract declares for invalid arguments and returns the exit code.
-    sys.stderr.write('{"code":"INVALID_ARGS","message":%s}\n' % cli_contracts_runtime.quote(err.message))
+    stderr.write('{"code":"INVALID_ARGS","message":%s}\n' % cli_contracts_runtime.quote(err.message))
     return 2
 
 

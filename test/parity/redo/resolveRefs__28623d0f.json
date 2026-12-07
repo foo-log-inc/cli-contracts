@@ -1,0 +1,37 @@
+{
+  "id": "resolveRefs__28623d0f",
+  "of": "resolveRefs__28623d0f",
+  "fn": "resolveRefs",
+  "group": "redo",
+  "note": "文書を文字列で渡し、構文解析の診断と、展開（resolveRefs）の結果の sha を観測する。基準の一時のフォルダは、外部の参照を持たない固定のフォルダに置き換えた",
+  "spec": {
+    "run": "parseString",
+    "content": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"Non-identifier names CLI\",\n    \"version\": \"0.1.0\",\n    \"description\": \"Names and values that are not TypeScript identifiers or plain string literals.\"\n  },\n  \"command_sets\": {\n    \"names-cli\": {\n      \"summary\": \"Names that the generated source has to quote or escape.\",\n      \"commands\": {\n        \"my-group\": {\n          \"summary\": \"A group whose name has a hyphen.\",\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Success.\"\n            }\n          }\n        },\n        \"my-group.sub\": {\n          \"summary\": \"A command nested under the hyphenated group.\",\n          \"options\": [\n            {\n              \"name\": \"mode\",\n              \"schema\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"say \\\"hi\\\"; then stop\",\n                  \"C:\\\\temp\"\n                ]\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Success.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Header\"\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"schemas\": {\n      \"Header\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"content-type\"\n        ],\n        \"properties\": {\n          \"content-type\": {\n            \"type\": \"string\"\n          },\n          \"nested\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"x-request-id\": {\n                \"type\": \"string\"\n              }\n            }\n          }\n        }\n      },\n      \"Extended\": {\n        \"allOf\": [\n          {\n            \"$ref\": \"#/components/schemas/Header\"\n          },\n          {\n            \"type\": \"object\",\n            \"properties\": {\n              \"cache-control\": {\n                \"type\": \"string\"\n              }\n            }\n          }\n        ]\n      },\n      \"Quoted\": {\n        \"enum\": [\n          \"say \\\"hi\\\"; then stop\",\n          \"C:\\\\temp\"\n        ]\n      }\n    }\n  }\n}\n",
+    "basePath": "baseline/inputs/repo/test/fixtures"
+  },
+  "runOptions": {
+    "resolveRefs": {
+      "basePath": "baseline/inputs/repo/test/fixtures"
+    }
+  },
+  "compareSha": true,
+  "containment": {
+    "partialOutcome": {
+      "kind": "return",
+      "sha": "73aee8a8deb3829e"
+    },
+    "sameAsPartial": true
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "8800515c1cb1276d",
+    "diagnostics": [],
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 0,
+    "resolveRefs": {
+      "kind": "return",
+      "sha": "73aee8a8deb3829e"
+    }
+  }
+}

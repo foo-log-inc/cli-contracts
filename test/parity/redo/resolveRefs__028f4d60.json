@@ -1,0 +1,37 @@
+{
+  "id": "resolveRefs__028f4d60",
+  "of": "resolveRefs__028f4d60",
+  "fn": "resolveRefs",
+  "group": "redo",
+  "note": "文書を文字列で渡し、構文解析の診断と、展開（resolveRefs）の結果の sha を観測する。基準の一時のフォルダは、外部の参照を持たない固定のフォルダに置き換えた",
+  "spec": {
+    "run": "parseString",
+    "content": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"External Ref CLI\",\n    \"version\": \"1.0.0\",\n    \"description\": \"Contract with external $ref for testing.\"\n  },\n  \"command_sets\": {\n    \"audit\": {\n      \"summary\": \"Audit tool.\",\n      \"commands\": {\n        \"run\": {\n          \"summary\": \"Run audit.\",\n          \"options\": [\n            {\n              \"name\": \"format\",\n              \"schema\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"json\",\n                  \"text\"\n                ],\n                \"default\": \"json\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Success.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"./external-components.yaml#/schemas/AuditResult\"\n                }\n              }\n            },\n            \"2\": {\n              \"description\": \"Invalid argument.\"\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "basePath": "baseline/inputs/repo/test/fixtures"
+  },
+  "runOptions": {
+    "resolveRefs": {
+      "basePath": "baseline/inputs/repo/test/fixtures"
+    }
+  },
+  "compareSha": true,
+  "containment": {
+    "partialOutcome": {
+      "kind": "return",
+      "sha": "2f785542b26fee50"
+    },
+    "sameAsPartial": true
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "06bd2e498db1e471",
+    "diagnostics": [],
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 0,
+    "resolveRefs": {
+      "kind": "return",
+      "sha": "2f785542b26fee50"
+    }
+  }
+}

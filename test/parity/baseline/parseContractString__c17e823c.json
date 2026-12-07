@@ -1,0 +1,18 @@
+{
+  "id": "parseContractString__c17e823c",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/parser.test.ts:63 parseContractString > throws on missing cliContracts field"
+  ],
+  "input": {
+    "content": "\ninfo:\n  title: Bad\n  version: 0.1.0\ncommand_sets: {}\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "throw",
+    "name": "ParseError",
+    "message": "<string>: Schema validation failed:\n  cli_contracts: Invalid input: expected string, received undefined\n  command_sets: At least one command set is required"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

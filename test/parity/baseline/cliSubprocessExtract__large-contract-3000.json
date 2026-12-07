@@ -1,0 +1,27 @@
+{
+  "id": "cliSubprocessExtract__large-contract-3000",
+  "fn": "cliSubprocessExtract",
+  "sources": [
+    "test/integration/cli.test.ts:355 largeContractYaml(3000)"
+  ],
+  "input": {
+    "generator": "test/fixtures/large-contract.ts largeContractYaml(3000)",
+    "contentSha": "85a76926ac03dbfc"
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "71e858fb318982ce",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

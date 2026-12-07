@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__965226db",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/validator.test.ts:657 validateContract > accepts a constraints block whose names all reference real options/arguments"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 1.0.0\ncommand_sets:\n  tool:\n    commands:\n      build:\n        summary: Build.\n        arguments:\n          - name: target\n        options:\n          - name: json\n          - name: yaml\n        constraints:\n          mutuallyExclusive: [[json, yaml]]\n          requiredOneOf: [json, yaml, target]\n          requiredTogether: [[json, target]]\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "bffd45eb9399f6ed",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

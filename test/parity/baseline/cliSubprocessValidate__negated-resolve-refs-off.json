@@ -1,0 +1,34 @@
+{
+  "id": "cliSubprocessValidate__negated-resolve-refs-off",
+  "fn": "cliSubprocessValidate",
+  "sources": [
+    "test/integration/cli.test.ts:217 validate --no-resolve-refs の文字列入力"
+  ],
+  "input": {
+    "content": "cli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  t:\n    commands:\n      a:\n        summary: A.\n        exits:\n          '0':\n            description: OK.\n            stdout:\n              format: json\n              schema:\n                $ref: './missing.yaml#/X'\n          '1':\n            description: Failed.\n            stdout:\n              format: json\n              schema:\n                $ref: '#/components/schemas/Missing'\n",
+    "flags": "--no-resolve-refs"
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "c126089c5eab5e74",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": false,
+  "error_count": 1,
+  "warning_count": 0,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "unresolved-ref",
+      "path": "#/components/schemas/Missing",
+      "message": "Unresolved $ref \"#/components/schemas/Missing\"",
+      "severity": "error"
+    }
+  ]
+}

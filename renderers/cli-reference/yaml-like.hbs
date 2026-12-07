@@ -1,0 +1,23 @@
+{{#if (size value)}}
+{{#if (eq (typeOf value) "array")}}
+{{#each value as |item|}}
+{{#if (or (eq (typeOf item) "array") (eq (typeOf item) "object"))}}
+{{../pad}}-
+{{> yaml-like value=item pad=(concat ../pad "  ")}}
+{{else}}
+{{../pad}}- {{#if (eq (typeOf item) "null")}}null{{else}}{{item}}{{/if}}
+{{/if}}
+{{/each}}
+{{else}}
+{{#each value as |item key|}}
+{{#if (or (eq (typeOf item) "array") (eq (typeOf item) "object"))}}
+{{../pad}}{{key}}:
+{{> yaml-like value=item pad=(concat ../pad "  ")}}
+{{else}}
+{{../pad}}{{key}}: {{#if (eq (typeOf item) "null")}}null{{else}}{{item}}{{/if}}
+{{/if}}
+{{/each}}
+{{/if}}
+{{else}}
+
+{{/if}}

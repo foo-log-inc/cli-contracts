@@ -1,0 +1,46 @@
+{
+  "id": "validateContract__0e8c5a3e",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator.test.ts:330 validateContract > does not flag x--prefixed extension keys"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "tool": {
+          "commands": {
+            "build": {
+              "summary": "Build.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "x-agent": {
+                "risk_level": "low"
+              },
+              "x-custom": {
+                "anything": "goes"
+              }
+            }
+          },
+          "x-set-ext": "allowed"
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

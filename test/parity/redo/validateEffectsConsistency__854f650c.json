@@ -1,0 +1,83 @@
+{
+  "id": "validateEffectsConsistency__854f650c",
+  "of": "validateEffectsConsistency__854f650c",
+  "fn": "validateEffectsConsistency",
+  "group": "redo",
+  "note": "部分の値を command の位置に置いた",
+  "spec": {
+    "run": "validate",
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "0.1.0"
+      },
+      "command_sets": {
+        "s": {
+          "commands": {
+            "c": {
+              "summary": "Test",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "options": [
+                {
+                  "name": "force",
+                  "schema": {
+                    "type": "boolean"
+                  },
+                  "effects": {
+                    "risk_level": "high"
+                  }
+                }
+              ],
+              "x-agent": {
+                "risk_level": "low"
+              }
+            }
+          }
+        }
+      }
+    },
+    "basePath": "baseline/inputs/repo"
+  },
+  "compareSha": false,
+  "pathMap": {
+    "from": "/test/cmd",
+    "to": "/command_sets/s/commands/c"
+  },
+  "containment": {
+    "partialDiagnostics": [
+      {
+        "code": "xagent-effects-contradiction",
+        "path": "/command_sets/s/commands/c/x-agent/risk_level",
+        "message": "x-agent.risk_level \"low\" contradicts effects-derived risk_level \"high\"",
+        "severity": "error"
+      }
+    ],
+    "notContained": []
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "1ea84ce4a2c072ee",
+    "diagnostics": [
+      {
+        "code": "xagent-effects-contradiction",
+        "path": "/command_sets/s/commands/c/x-agent/risk_level",
+        "message": "x-agent.risk_level \"low\" contradicts effects-derived risk_level \"high\"",
+        "severity": "error"
+      },
+      {
+        "code": "xagent-deprecated-field",
+        "path": "/command_sets/s/commands/c/x-agent/risk_level",
+        "message": "x-agent.risk_level is deprecated when effects are declared; use effects.risk_level + max aggregation instead",
+        "severity": "warning"
+      }
+    ],
+    "valid": false,
+    "error_count": 1,
+    "warning_count": 1
+  }
+}

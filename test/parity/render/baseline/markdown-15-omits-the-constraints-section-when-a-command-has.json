@@ -1,0 +1,30 @@
+{
+  "id": "markdown-15-omits-the-constraints-section-when-a-command-has",
+  "kind": "markdown",
+  "origin": "test",
+  "sources": [
+    "test/unit/generators/markdown.test.ts :: generateMarkdown > omits the Constraints section when a command has no constraints"
+  ],
+  "options": null,
+  "doc": {
+    "cli_contracts": "0.1.0",
+    "info": {
+      "title": "T",
+      "version": "0.1.0"
+    },
+    "command_sets": {
+      "x": {
+        "commands": {
+          "run": {
+            "summary": "Run.",
+            "exits": {
+              "0": {
+                "description": "OK."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

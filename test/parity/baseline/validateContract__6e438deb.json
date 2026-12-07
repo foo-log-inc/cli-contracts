@@ -1,0 +1,71 @@
+{
+  "id": "validateContract__6e438deb",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator.test.ts:657 validateContract > accepts a constraints block whose names all reference real options/arguments"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "tool": {
+          "commands": {
+            "build": {
+              "summary": "Build.",
+              "arguments": [
+                {
+                  "name": "target"
+                }
+              ],
+              "options": [
+                {
+                  "name": "json"
+                },
+                {
+                  "name": "yaml"
+                }
+              ],
+              "constraints": {
+                "mutuallyExclusive": [
+                  [
+                    "json",
+                    "yaml"
+                  ]
+                ],
+                "requiredOneOf": [
+                  "json",
+                  "yaml",
+                  "target"
+                ],
+                "requiredTogether": [
+                  [
+                    "json",
+                    "target"
+                  ]
+                ]
+              },
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

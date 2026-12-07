@@ -1,0 +1,39 @@
+{
+  "id": "validateRefs__8eedc5b0",
+  "of": "validateRefs__8eedc5b0",
+  "fn": "validateRefs",
+  "group": "redo",
+  "note": "文書を文字列で渡し、未解決の参照は unresolved-ref の診断として観測する",
+  "spec": {
+    "run": "parseString",
+    "content": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"Bad Refs\",\n    \"version\": \"0.1.0\"\n  },\n  \"command_sets\": {\n    \"x\": {\n      \"commands\": {\n        \"hello\": {\n          \"summary\": \"Hello.\",\n          \"exits\": {\n            \"0\": {\n              \"description\": \"OK.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Missing\"\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "basePath": "baseline/inputs/repo"
+  },
+  "compareSha": false,
+  "containment": {
+    "partialDiagnostics": [
+      {
+        "code": "unresolved-ref",
+        "path": "#/components/schemas/Missing",
+        "message": "Unresolved $ref \"#/components/schemas/Missing\"",
+        "severity": "error"
+      }
+    ],
+    "notContained": []
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "70d51776e7ce4cb2",
+    "diagnostics": [
+      {
+        "code": "unresolved-ref",
+        "path": "#/components/schemas/Missing",
+        "message": "Unresolved $ref \"#/components/schemas/Missing\"",
+        "severity": "error"
+      }
+    ],
+    "valid": false,
+    "error_count": 1,
+    "warning_count": 0
+  }
+}

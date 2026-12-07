@@ -1,0 +1,44 @@
+{
+  "id": "markdown-10-wraps-full-json-schema-in-details-tag",
+  "kind": "markdown",
+  "origin": "test",
+  "sources": [
+    "test/unit/generators/markdown.test.ts :: generateMarkdown > wraps full JSON Schema in <details> tag"
+  ],
+  "options": null,
+  "doc": {
+    "cli_contracts": "0.1.0",
+    "info": {
+      "title": "T",
+      "version": "0.1.0"
+    },
+    "command_sets": {
+      "x": {
+        "commands": {
+          "hello": {
+            "summary": "Hello.",
+            "exits": {
+              "0": {
+                "description": "OK.",
+                "stdout": {
+                  "format": "json",
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "ok"
+                    ],
+                    "properties": {
+                      "ok": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

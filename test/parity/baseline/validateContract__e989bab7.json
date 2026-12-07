@@ -1,0 +1,82 @@
+{
+  "id": "validateContract__e989bab7",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator.test.ts:148 validateContract > rejects a boolean option's default that is not a boolean, and a value option's default that is"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "0.1.0"
+      },
+      "command_sets": {
+        "tool": {
+          "commands": {
+            "build": {
+              "summary": "Build.",
+              "options": [
+                {
+                  "name": "watch",
+                  "schema": {
+                    "type": "boolean",
+                    "default": "yes"
+                  }
+                },
+                {
+                  "name": "target",
+                  "schema": {
+                    "type": "string",
+                    "default": true
+                  }
+                },
+                {
+                  "name": "jobs",
+                  "schema": {
+                    "type": "integer",
+                    "default": 4
+                  }
+                },
+                {
+                  "name": "color",
+                  "schema": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              ],
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": false,
+  "error_count": 2,
+  "warning_count": 0,
+  "diagnostic_count": 2,
+  "diagnostics": [
+    {
+      "code": "option-default-type",
+      "path": "/command_sets/tool/commands/build/options/0/schema/default",
+      "message": "The default of boolean option \"watch\" must be true or false",
+      "severity": "error"
+    },
+    {
+      "code": "option-default-type",
+      "path": "/command_sets/tool/commands/build/options/1/schema/default",
+      "message": "Option \"target\" takes a value; its default must not be true or false",
+      "severity": "error"
+    }
+  ]
+}

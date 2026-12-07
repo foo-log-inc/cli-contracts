@@ -1,0 +1,40 @@
+{
+  "id": "parseContractString__ef0d2840",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/validator.test.ts:148 validateContract > rejects a boolean option's default that is not a boolean, and a value option's default that is"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  tool:\n    commands:\n      build:\n        summary: Build.\n        options:\n          - name: watch\n            schema:\n              type: boolean\n              default: \"yes\"\n          - name: target\n            schema:\n              type: string\n              default: true\n          - name: jobs\n            schema:\n              type: integer\n              default: 4\n          - name: color\n            schema:\n              type: boolean\n              default: false\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "cdfb0541f4c1b925",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": false,
+  "error_count": 2,
+  "warning_count": 0,
+  "diagnostic_count": 2,
+  "diagnostics": [
+    {
+      "code": "option-default-type",
+      "path": "/command_sets/tool/commands/build/options/0/schema/default",
+      "message": "The default of boolean option \"watch\" must be true or false",
+      "severity": "error"
+    },
+    {
+      "code": "option-default-type",
+      "path": "/command_sets/tool/commands/build/options/1/schema/default",
+      "message": "Option \"target\" takes a value; its default must not be true or false",
+      "severity": "error"
+    }
+  ]
+}

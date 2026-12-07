@@ -1,6 +1,5 @@
-import type { NormalizedContext } from "../types.js";
-import { buildRuntimeSpec, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
-import type { TreeNode, TreeOption } from "./commander-tree.js";
+import type { NormalizedContext } from "../generated/contract-types.js";
+import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";
 import { buildTypeModel, type Decl, type Field, type TypeExpr, type TypeModel } from "./type-model.js";
 
@@ -55,18 +54,15 @@ export function phpString(s: string): string {
   return out + '"';
 }
 
-/** A JSON value as a PHP expression of the runtime's values. */
-export function phpValue(v: unknown): string {
+/** A value of the typed inputs of the behaviors (the policy definitions, the extract spec) as a PHP literal: stdClass objects, arrays and plain numbers. */
+function phpPlain(v: unknown): string {
   if (v === null || v === undefined) return "null";
   if (typeof v === "boolean") return String(v);
-  if (typeof v === "number") {
-    const text = JSON.stringify(v);
-    return text === "null" ? "null" : `new Rt\\JsonNumber(${phpString(text)})`;
-  }
+  if (typeof v === "number") return String(v);
   if (typeof v === "string") return phpString(v);
-  if (Array.isArray(v)) return `[${v.map(phpValue).join(", ")}]`;
+  if (Array.isArray(v)) return `[${v.map(phpPlain).join(", ")}]`;
   const entries = Object.entries(v as Record<string, unknown>).filter(([, value]) => value !== undefined);
-  return `new Rt\\JsonObject([${entries.map(([k, value]) => `${phpString(k)} => ${phpValue(value)}`).join(", ")}])`;
+  return `(object) [${entries.map(([k, value]) => `${phpString(k)} => ${phpPlain(value)}`).join(", ")}]`;
 }
 
 function phpStrings(items: string[]): string {
@@ -92,58 +88,6 @@ export function phpHandlerSignature(cmd: SpecCommand): string {
   });
   params.push("array $options", "array $parentOpts");
   return `public function ${phpMethod(cmd.id)}(${params.join(", ")}): ${cmd.llm ? "int|string|array|null" : "?int"}`;
-}
-
-function renderOption(opt: TreeOption): string {
-  const fields = [`flags: ${phpString(opt.flags)}`, `name: ${phpString(opt.name)}`, `key: ${phpString(opt.key)}`];
-  fields.push(`kind: Rt\\Option::${opt.kind === "flag" ? "FLAG" : opt.kind === "negate" ? "NEGATE" : "TAKES_VALUE"}`);
-  if (opt.short !== undefined) fields.push(`short: ${phpString(opt.short)}`);
-  if (opt.long !== undefined) fields.push(`long: ${phpString(opt.long)}`);
-  if (opt.variadic) fields.push("variadic: true");
-  if (opt.version) fields.push("version: true");
-  return `new Rt\\Option(${fields.join(", ")})`;
-}
-
-function renderNode(node: TreeNode, indent: string): string {
-  const i1 = indent + "    ";
-  const fields = [`name: ${phpString(node.name)}`, `help: ${phpString(node.help)}`];
-  if (node.options.length > 0) {
-    fields.push(`options: [\n${node.options.map((o) => `${i1}    ${renderOption(o)},`).join("\n")}\n${i1}]`);
-  }
-  if (node.initialValues.length > 0) {
-    fields.push(`initialValues: [${node.initialValues.map(([k, v]) => `${phpString(k)} => ${phpValue(v)}`).join(", ")}]`);
-  }
-  if (node.arguments.length > 0) {
-    fields.push(
-      `arguments: [${node.arguments
-        .map((a) => `new Rt\\Argument(${phpString(a.name)}, ${a.required}, ${a.variadic})`)
-        .join(", ")}]`,
-    );
-  }
-  if (node.commands.length > 0) {
-    fields.push(`commands: [\n${node.commands.map((c) => `${i1}    ${renderNode(c, i1 + "    ")},`).join("\n")}\n${i1}]`);
-  }
-  if (node.hidden) fields.push("hidden: true");
-  if (node.defaultCommand !== undefined) fields.push(`defaultCommand: ${phpString(node.defaultCommand)}`);
-  if (node.helpCommand !== undefined) fields.push(`helpCommand: ${phpString(node.helpCommand)}`);
-  if (node.helpShort !== undefined) fields.push(`helpShort: ${phpString(node.helpShort)}`);
-  if (node.helpLong !== undefined) fields.push(`helpLong: ${phpString(node.helpLong)}`);
-  if (node.action?.kind === "extract") {
-    fields.push("action: new Rt\\Action(extract: true)");
-  } else if (node.action) {
-    fields.push(
-      `action: new Rt\\Action(commandId: ${phpString(node.action.commandId)}, llm: ${node.action.llm}, introspect: ${node.action.introspect})`,
-    );
-  }
-  if (node.optionSuggestions.length > 0) fields.push(`optionSuggestions: ${phpStrings(node.optionSuggestions)}`);
-  if (node.commandSuggestions.length > 0) fields.push(`commandSuggestions: ${phpStrings(node.commandSuggestions)}`);
-  if (node.digitShortOption) fields.push("digitShortOption: true");
-  return `new Rt\\Command(\n${fields.map((f) => `${i1}${f},`).join("\n")}\n${indent})`;
-}
-
-/** The contract's commands, one per id (a later command of the same id replaces an earlier one, as in TypeScript). */
-function uniqueCommands(spec: RuntimeSpec): SpecCommand[] {
-  return [...new Map(spec.commands.map((cmd) => [cmd.id, cmd])).values()];
 }
 
 function generateHandlers(spec: RuntimeSpec, namespace: string): string {
@@ -180,10 +124,11 @@ function generateProgram(spec: RuntimeSpec, namespace: string): string {
   lines.push("    /**");
   lines.push("     * Creates the program. $version is what --version writes. $onUsageError ends an");
   lines.push("     * invocation the program rejects: it writes what the contract declares for");
-  lines.push("     * invalid arguments and returns the exit code; without it, the program writes");
-  lines.push("     * the error's message and exits 1.");
+  lines.push("     * invalid arguments to the stderr it is given (the one the program writes its");
+  lines.push("     * errors to) and returns the exit code; without it, the program writes the");
+  lines.push("     * error's message and exits 1.");
   lines.push("     *");
-  lines.push("     * @param (\\Closure(Rt\\UsageError, Rt\\Command): int)|null $onUsageError");
+  lines.push("     * @param (\\Closure(Rt\\UsageError, Rt\\Command, resource): int)|null $onUsageError");
   lines.push("     */");
   lines.push("    public static function create(CommandHandlers $handlers, string $version, ?\\Closure $onUsageError = null): Rt\\Program");
   lines.push("    {");
@@ -198,7 +143,8 @@ function generateProgram(spec: RuntimeSpec, namespace: string): string {
   lines.push("            });");
   lines.push("        };");
   lines.push("        return new Rt\\Program(");
-  lines.push("            self::tree(),");
+  lines.push("            self::nodes(),");
+  lines.push("            self::LEVELS,");
   lines.push("            $version,");
   lines.push("            $dispatch,");
   lines.push("            $onUsageError,");
@@ -206,28 +152,22 @@ function generateProgram(spec: RuntimeSpec, namespace: string): string {
   lines.push(`            ${spec.extract ? "self::extractSpec()" : "null"},`);
   lines.push("        );");
   lines.push("    }", "");
-  lines.push("    private static function tree(): Rt\\Command");
+  lines.push("    /** The steps of the parse of the command tree. */");
+  lines.push(`    private const LEVELS = [${spec.levels.join(", ")}];`, "");
+  lines.push("    /**");
+  lines.push("     * The command tree, as commander builds it for the contract.");
+  lines.push("     *");
+  lines.push("     * @return list<\\stdClass>");
+  lines.push("     */");
+  lines.push("    private static function nodes(): array");
   lines.push("    {");
-  lines.push(`        return ${renderNode(spec.tree, "        ")};`);
+  lines.push(`        return ${phpPlain(spec.nodes)};`);
   lines.push("    }");
   if (spec.extract) {
-    const x = spec.extract;
-    lines.push("", "    private static function extractSpec(): Rt\\ExtractSpec");
+    lines.push("", "    private static function extractSpec(): \\stdClass");
     lines.push("    {");
-    lines.push("        return new Rt\\ExtractSpec(");
-    lines.push(`            yamlWithMeta: ${phpString(x.yamlWithMeta)},`);
-    lines.push(`            yamlWithoutMeta: ${phpString(x.yamlWithoutMeta)},`);
-    lines.push(`            jsonWithMeta: ${phpString(x.jsonWithMeta)},`);
-    lines.push(`            jsonWithoutMeta: ${phpString(x.jsonWithoutMeta)},`);
-    lines.push(`            filterHead: ${phpString(x.filter.head)},`);
-    lines.push(`            filterTail: ${phpString(x.filter.tail)},`);
-    lines.push("            sets: [");
-    for (const set of x.filter.sets) {
-      lines.push(
-        `                new Rt\\ExtractSet(${phpString(set.id)}, ${phpString(set.key)}, ${phpStrings(set.before)}, ${phpStrings(set.after)}, [${set.commands.map((c) => `[${phpString(c.id)}, ${phpString(c.text)}]`).join(", ")}]),`,
-      );
-    }
-    lines.push("            ],", "        );", "    }");
+    lines.push(`        return ${phpPlain(spec.extract)};`);
+    lines.push("    }");
   }
   lines.push("}", "");
   return lines.join("\n");
@@ -241,12 +181,12 @@ function generatePolicy(spec: RuntimeSpec, namespace: string): string {
   lines.push("    /**");
   lines.push("     * By command id, the part of each command's contract its policy is derived from.");
   lines.push("     *");
-  lines.push("     * @return array<string, mixed>");
+  lines.push("     * @return array<string, \\stdClass>");
   lines.push("     */");
   lines.push("    public static function commandDefinitions(): array");
   lines.push("    {");
   lines.push("        $definitions = [];");
-  for (const [id, def] of spec.policyDefinitions!) lines.push(`        $definitions[${phpString(id)}] = ${phpValue(def)};`);
+  for (const [id, def] of spec.policyDefinitions!) lines.push(`        $definitions[${phpString(id)}] = ${phpPlain(def)};`);
   lines.push("        return $definitions;");
   lines.push("    }", "");
   lines.push("    /**");
@@ -261,7 +201,7 @@ function generatePolicy(spec: RuntimeSpec, namespace: string): string {
   lines.push("        if (!array_key_exists($commandId, $definitions)) {");
   lines.push("            throw new \\InvalidArgumentException(\"Unknown command: {$commandId}\");");
   lines.push("        }");
-  lines.push("        return Rt\\Policy::introspect($commandId, $definitions[$commandId], $optionValues);");
+  lines.push("        return Rt\\Program::introspect($commandId, $definitions[$commandId], $optionValues);");
   lines.push("    }");
   lines.push("}", "");
   return lines.join("\n");

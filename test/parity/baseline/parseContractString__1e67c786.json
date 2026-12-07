@@ -1,0 +1,28 @@
+{
+  "id": "parseContractString__1e67c786",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/markdown.test.ts:354 generateMarkdown > renders $ref schemas as links to schema section"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  x:\n    commands:\n      hello:\n        summary: Hello.\n        exits:\n          '0':\n            description: OK.\n            stdout:\n              format: json\n              schema:\n                $ref: '#/components/schemas/MyResult'\ncomponents:\n  schemas:\n    MyResult:\n      type: object\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "615ac12d526c4ee5",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

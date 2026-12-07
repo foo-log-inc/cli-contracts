@@ -1,4 +1,5 @@
-import type { Components, JsonSchema, NormalizedCommand, NormalizedContext, Option } from "../types.js";
+import type { Components, NormalizedCommand, NormalizedContext, Option } from "../generated/contract-types.js";
+import type { JsonSchema } from "../json-schema.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";
 
@@ -24,8 +25,8 @@ export type TypeExpr =
   | { kind: "intersection"; members: TypeExpr[] }
   | { kind: "array"; items: TypeExpr }
   | { kind: "object"; fields: Field[] }
-  /** An object of any keys. */
-  | { kind: "map" };
+  /** An object of any keys; `values` is the type of every value when the schema gives one (`additionalProperties`). */
+  | { kind: "map"; values?: TypeExpr };
 
 export interface Field {
   name: string;
@@ -68,6 +69,9 @@ export function schemaType(schema?: JsonSchema): TypeExpr {
             type: schemaType(s),
           })),
         };
+      }
+      if (typeof schema.additionalProperties === "object" && schema.additionalProperties !== null) {
+        return { kind: "map", values: schemaType(schema.additionalProperties) };
       }
       return { kind: "map" };
     default:

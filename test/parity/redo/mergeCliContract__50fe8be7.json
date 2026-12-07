@@ -1,0 +1,21 @@
+{
+  "id": "mergeCliContract__50fe8be7",
+  "of": "mergeCliContract__50fe8be7",
+  "fn": "mergeCliContract",
+  "group": "redo",
+  "note": "演算子を extends 無しで使う入力。ファイルの経路では merge が呼ばれず、構造の検査が先に失敗する（旧版の実測を記録した）",
+  "spec": {
+    "run": "resolveFile",
+    "path": "redo/inputs/merge-50fe8be7/child.yaml"
+  },
+  "compareSha": true,
+  "containment": {
+    "mergeResultIsSubsetOfDocument": false
+  },
+  "expected": {
+    "kind": "throw",
+    "name": "ResolveError",
+    "message": "<REDO>/inputs/merge-50fe8be7/child.yaml: Schema validation failed:\n  command_sets.cli.global_options: Invalid input: expected array, received object",
+    "diagnostics": []
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "parseContractFile__test-fixtures-invalid-contract-yaml",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/unit/validator.test.ts:81 validateContract > detects duplicate command paths",
+    "test/unit/validator.test.ts:90 validateContract > detects invalid exit codes (>255)",
+    "test/unit/validator.test.ts:101 validateContract > detects duplicate option names",
+    "test/unit/validator.test.ts:194 validateContract > detects duplicate option aliases",
+    "test/unit/validator.test.ts:205 validateContract > detects variadic argument not last",
+    "test/unit/validator.test.ts:216 validateContract > detects unresolved $ref",
+    "test/unit/commands/audit.test.ts:31 audit command > returns exit code 2 for invalid contract",
+    "test/unit/commands/propose-tests.test.ts:42 propose-tests command > returns exit code 2 for invalid contract",
+    "test/unit/commands/propose-agent-policy.test.ts:31 propose-agent-policy command > returns exit code 2 for invalid contract"
+  ],
+  "input": {
+    "file": "test/fixtures/invalid-contract.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "ae3af339365a8ae4",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": false,
+  "error_count": 6,
+  "warning_count": 0,
+  "diagnostic_count": 6,
+  "diagnostics": [
+    {
+      "code": "duplicate-command-path",
+      "path": "/command_sets/bad/commands/dup.path2",
+      "message": "Duplicate command path \"dup path\" (conflicts with \"dup.path\")",
+      "severity": "error"
+    },
+    {
+      "code": "invalid-exit-code",
+      "path": "/command_sets/bad/commands/bad-exit/exits/999",
+      "message": "Invalid exit code \"999\" (must be integer 0-255)",
+      "severity": "error"
+    },
+    {
+      "code": "duplicate-option-name",
+      "path": "/command_sets/bad/commands/bad-opts/options/1",
+      "message": "Duplicate option name \"format\"",
+      "severity": "error"
+    },
+    {
+      "code": "duplicate-option-alias",
+      "path": "/command_sets/bad/commands/bad-opts/options/1",
+      "message": "Duplicate alias \"f\" (already used by \"format\")",
+      "severity": "error"
+    },
+    {
+      "code": "variadic-not-last",
+      "path": "/command_sets/bad/commands/bad-args/arguments/0",
+      "message": "Variadic argument \"files\" must be the last argument",
+      "severity": "error"
+    },
+    {
+      "code": "unresolved-ref",
+      "path": "#/components/schemas/NonExistent",
+      "message": "Unresolved $ref \"#/components/schemas/NonExistent\"",
+      "severity": "error"
+    }
+  ]
+}

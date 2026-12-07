@@ -1,0 +1,55 @@
+{
+  "id": "mergeCliContract__6489e43b",
+  "fn": "mergeCliContract",
+  "sources": [
+    "test/unit/resolver.test.ts:59 mergeCliContract > appends to arrays with $append operator"
+  ],
+  "input": {
+    "args": [
+      {
+        "command_sets": {
+          "cli": {
+            "global_options": [
+              {
+                "name": "help"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "extends": "base.yaml",
+        "command_sets": {
+          "cli": {
+            "global_options": {
+              "$append": [
+                {
+                  "name": "verbose"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "command_sets": {
+        "cli": {
+          "global_options": [
+            {
+              "name": "help"
+            },
+            {
+              "name": "verbose"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

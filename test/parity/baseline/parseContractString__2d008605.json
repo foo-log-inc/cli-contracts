@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__2d008605",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/program.test.ts:1031 onUsageError's command > names the command the arguments were rejected at, with the exit codes the contract declares for it"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  tool:\n    commands:\n      docs.build:\n        summary: Build docs.\n        arguments:\n          - name: input\n            required: true\n            schema:\n              type: string\n        exits:\n          '2':\n            description: Invalid arguments.\n          '0':\n            description: OK.\n      docs.lint:\n        summary: Lint docs.\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "6eceb691e15c4aa0",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

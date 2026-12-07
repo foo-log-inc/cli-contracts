@@ -1,49 +1,41 @@
-import { resolve, dirname } from "node:path";
-import { mkdir, writeFile } from "node:fs/promises";
-import { parseContractFile } from "../parser.js";
-import { validateContract } from "../validator.js";
-import { resolveRefs } from "../ref-resolver.js";
-import { normalizeContract } from "../normalizer.js";
-import { generateMarkdown } from "../generators/markdown.js";
-import type { GenerateResult, ValidateResult } from "../types.js";
+import { resolve } from "node:path";
+import { runGenerators } from "../generators/index.js";
+import type { GenerateResult } from "../generated/types.js";
+import { readSources, type ValidationFailed } from "./generate.js";
 
 export interface DocsOptions {
   file?: string[];
   output?: string;
+  dryRun?: boolean;
 }
 
+/**
+ * Runs the markdown generator on every contract file, writing to one file
+ * (`output`, by default docs/cli-reference.md), or, with `dryRun`, only
+ * reporting the file it would write. The contracts are all validated before
+ * anything is written. The generator fails, writing nothing, when two contract
+ * files would write the same file.
+ */
 export async function runDocs(
   contractFiles: string[],
   options: DocsOptions = {},
-): Promise<GenerateResult | { validationFailed: true; result: ValidateResult }> {
-  const outputPath = resolve(options.output ?? "docs/cli-reference.md");
-  const generatedFiles: string[] = [];
-
-  for (const file of contractFiles) {
-    const filePath = resolve(file);
-    let doc = await parseContractFile(filePath);
-    const validation = validateContract(doc, { basePath: dirname(filePath) });
-
-    if (!validation.valid) {
-      return { validationFailed: true, result: validation };
-    }
-
-    doc = resolveRefs(doc, { basePath: dirname(filePath) });
-    const ctx = normalizeContract(doc);
-    const md = generateMarkdown(ctx);
-
-    await mkdir(dirname(outputPath), { recursive: true });
-    await writeFile(outputPath, md, "utf-8");
-    generatedFiles.push(outputPath);
+): Promise<GenerateResult | ValidationFailed> {
+  const sources = await readSources(contractFiles);
+  if ("validationFailed" in sources) {
+    return sources;
   }
 
-  return {
-    generators: [
-      {
-        name: "markdown",
-        status: "success",
-        files: generatedFiles,
+  return runGenerators(
+    sources,
+    {
+      markdown: {
+        enabled: true,
+        output: resolve(options.output ?? "docs/cli-reference.md"),
+        templates: "builtin:markdown",
       },
-    ],
-  };
+    },
+    undefined,
+    undefined,
+    options.dryRun,
+  );
 }

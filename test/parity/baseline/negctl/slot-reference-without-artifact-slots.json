@@ -1,0 +1,21 @@
+{
+  "id": "slot-reference-without-artifact-slots",
+  "fn": "validateContract",
+  "input": "inputs/slot-reference-without-artifact-slots.yaml",
+  "target_code": "slot-reference-without-artifact-slots",
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "slot-reference-without-artifact-slots",
+      "path": "/command_sets/t/commands/a/effects",
+      "message": "Effects use slot references but artifact_slots is not declared on the document",
+      "severity": "warning"
+    }
+  ]
+}

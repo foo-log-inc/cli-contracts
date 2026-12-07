@@ -1,0 +1,50 @@
+{
+  "id": "validateContract__c30ae2af",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator-xagent.test.ts:19 x-agent validation > warns when high riskLevel lacks requiresConfirmation"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "Test",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "x": {
+          "commands": {
+            "danger": {
+              "summary": "Dangerous command.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "x-agent": {
+                "risk_level": "high",
+                "idempotent": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "xagent-high-risk-no-confirmation",
+      "path": "/command_sets/x/commands/danger/x-agent",
+      "message": "risk_level is \"high\" but requires_confirmation is not true",
+      "severity": "warning"
+    }
+  ]
+}

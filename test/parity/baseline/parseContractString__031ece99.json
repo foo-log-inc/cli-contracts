@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__031ece99",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/program.test.ts:631 generateTypeScript program.ts > handler signature types a repeatable option as string[], the array the program collects"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  tool:\n    commands:\n      run:\n        summary: Run.\n        options:\n          - name: target\n            aliases: [t]\n            value_name: id\n            repeatable: true\n            schema:\n              type: array\n              items:\n                type: string\n          - name: name\n            schema:\n              type: string\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "e2302a831cd95fe7",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

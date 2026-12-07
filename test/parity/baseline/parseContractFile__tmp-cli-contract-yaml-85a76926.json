@@ -1,0 +1,27 @@
+{
+  "id": "parseContractFile__tmp-cli-contract-yaml-85a76926",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/integration/generated-standalone.test.ts:176 generated code standalone compilation > generated extract delivers the whole of an output larger than one pipe buffer"
+  ],
+  "input": {
+    "file": "<tmp>/cli-contract.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "71e858fb318982ce",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -1,0 +1,28 @@
+{
+  "id": "parseContractFile__tmp-cli-contract-yaml-2268d677",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/integration/generated-standalone.test.ts:218 generated code standalone compilation > a missing required option ends with the exit and stderr the handler gives it, as the contract declares"
+  ],
+  "input": {
+    "file": "<tmp>/cli-contract.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "0b188a097e89d272",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

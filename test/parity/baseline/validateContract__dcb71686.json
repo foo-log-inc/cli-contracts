@@ -1,0 +1,55 @@
+{
+  "id": "validateContract__dcb71686",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator-xagent.test.ts:209 x-agent DSL binding fields > validates dsl_task and dsl_workflow in full contract"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "Test",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "x": {
+          "commands": {
+            "audit": {
+              "summary": "Audit something.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "x-agent": {
+                "risk_level": "low",
+                "dsl_workflow": "migration-audit"
+              }
+            },
+            "generate": {
+              "summary": "Generate something.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "x-agent": {
+                "risk_level": "low",
+                "dsl_task": "implement-feature"
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

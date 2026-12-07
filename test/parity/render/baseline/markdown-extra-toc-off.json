@@ -1,0 +1,557 @@
+{
+  "id": "markdown-extra-toc-off",
+  "kind": "markdown",
+  "origin": "additional",
+  "sources": [
+    "追加（試験が渡さない option の組）: valid-contract.yaml を resolveRefs したもの"
+  ],
+  "options": {
+    "includeToc": false
+  },
+  "doc": {
+    "cli_contracts": "0.1.0",
+    "info": {
+      "title": "Test CLI",
+      "version": "1.0.0",
+      "description": "Test CLI for unit tests."
+    },
+    "command_sets": {
+      "test-cli": {
+        "summary": "Test CLI tool.",
+        "global_options": [
+          {
+            "name": "verbose",
+            "aliases": [
+              "v"
+            ],
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "commands": {
+          "users.list": {
+            "summary": "List all users.",
+            "options": [
+              {
+                "name": "format",
+                "aliases": [
+                  "f"
+                ],
+                "description": "Output format.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "json",
+                    "table",
+                    "csv"
+                  ],
+                  "default": "json"
+                }
+              },
+              {
+                "name": "limit",
+                "aliases": [
+                  "l"
+                ],
+                "description": "Maximum number of results.",
+                "schema": {
+                  "type": "integer",
+                  "default": 100
+                }
+              }
+            ],
+            "exits": {
+              "0": {
+                "description": "Success.",
+                "stdout": {
+                  "format": "json",
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "users",
+                      "total"
+                    ],
+                    "properties": {
+                      "users": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "name"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "total": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                }
+              },
+              "2": {
+                "description": "Invalid argument.",
+                "stderr": {
+                  "format": "json",
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "code",
+                      "message"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "details": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "users.import": {
+            "summary": "Import users from CSV.",
+            "description": "Reads a UTF-8 CSV file and imports users.",
+            "usage": [
+              "test-cli users import <input> [--dry-run]"
+            ],
+            "arguments": [
+              {
+                "name": "input",
+                "index": 0,
+                "required": true,
+                "description": "Input CSV file.",
+                "schema": {
+                  "type": "string"
+                },
+                "file": {
+                  "mode": "read",
+                  "exists": true,
+                  "media_type": "text/csv",
+                  "encoding": "utf-8",
+                  "csv": {
+                    "header_rows": 1
+                  }
+                }
+              }
+            ],
+            "options": [
+              {
+                "name": "dry-run",
+                "aliases": [
+                  "n"
+                ],
+                "description": "Validate only.",
+                "schema": {
+                  "type": "boolean",
+                  "default": false
+                }
+              }
+            ],
+            "exits": {
+              "0": {
+                "description": "Import succeeded.",
+                "stdout": {
+                  "format": "json",
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "status",
+                      "importedCount"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "success",
+                          "partial"
+                        ]
+                      },
+                      "importedCount": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                }
+              },
+              "2": {
+                "description": "Invalid input.",
+                "stderr": {
+                  "format": "json",
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "code",
+                      "message"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "details": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              },
+              "10": {
+                "description": "Partial failure.",
+                "stdout": {
+                  "required": false,
+                  "format": "json",
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "status",
+                      "importedCount"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "success",
+                          "partial"
+                        ]
+                      },
+                      "importedCount": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                },
+                "stderr": {
+                  "format": "json",
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "code",
+                      "message"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "details": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "x-agent": {
+              "risk_level": "high",
+              "requires_confirmation": true,
+              "idempotent": false,
+              "side_effects": [
+                "database_write"
+              ]
+            }
+          },
+          "logs.filter": {
+            "summary": "Filter log events from stdin.",
+            "streams": {
+              "stdin": {
+                "required": true,
+                "format": "ndjson",
+                "encoding": "utf-8",
+                "framing": {
+                  "type": "line-delimited",
+                  "delimiter": "\\n"
+                },
+                "item_schema": {
+                  "type": "object",
+                  "required": [
+                    "timestamp",
+                    "level",
+                    "message"
+                  ],
+                  "properties": {
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "debug",
+                        "info",
+                        "warn",
+                        "error"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "stdout": {
+                "format": "ndjson",
+                "encoding": "utf-8",
+                "framing": {
+                  "type": "line-delimited",
+                  "delimiter": "\\n"
+                },
+                "item_schema": {
+                  "type": "object",
+                  "required": [
+                    "timestamp",
+                    "level",
+                    "message"
+                  ],
+                  "properties": {
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "debug",
+                        "info",
+                        "warn",
+                        "error"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "flush": {
+                  "policy": "perItem"
+                }
+              }
+            },
+            "signals": {
+              "SIGINT": {
+                "description": "Gracefully stops filtering."
+              },
+              "SIGTERM": {
+                "description": "Immediately terminates."
+              }
+            },
+            "exits": {
+              "0": {
+                "description": "Stream processed successfully."
+              },
+              "130": {
+                "description": "Interrupted by SIGINT."
+              }
+            }
+          }
+        }
+      },
+      "test-admin": {
+        "summary": "Admin CLI.",
+        "commands": {
+          "tenants.create": {
+            "summary": "Create a tenant.",
+            "arguments": [
+              {
+                "name": "name",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            ],
+            "exits": {
+              "0": {
+                "description": "Tenant created.",
+                "stdout": {
+                  "format": "json",
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "2": {
+                "description": "Invalid argument.",
+                "stderr": {
+                  "format": "json",
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "code",
+                      "message"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "details": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "UserList": {
+          "type": "object",
+          "required": [
+            "users",
+            "total"
+          ],
+          "properties": {
+            "users": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "ImportResult": {
+          "type": "object",
+          "required": [
+            "status",
+            "importedCount"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "success",
+                "partial"
+              ]
+            },
+            "importedCount": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "LogEvent": {
+          "type": "object",
+          "required": [
+            "timestamp",
+            "level",
+            "message"
+          ],
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "debug",
+                "info",
+                "warn",
+                "error"
+              ]
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        },
+        "Tenant": {
+          "type": "object",
+          "required": [
+            "id",
+            "name"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "Error": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "details": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

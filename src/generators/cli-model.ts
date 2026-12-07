@@ -1,13 +1,9 @@
-import type {
-  NormalizedCommand,
-  NormalizedContext,
-  Option,
-} from "../types.js";
-import type { Group } from "../schema.js";
+import type { Group, NormalizedCommand, NormalizedContext, NormalizedOption } from "../generated/contract-types.js";
+import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
+import { policyDef } from "../policy-definition.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import {
   BUILTIN_EXTRACT_COMMAND,
-  BUILTIN_EXTRACT_OPTIONS,
   commandIsLlmPowered,
   commandOptions,
   contextHasEffects,
@@ -16,10 +12,8 @@ import {
 } from "../program-options.js";
 
 // The program a contract generates, as the sequence of commander registrations
-// that builds it. Every language's generator renders this one sequence: the
-// TypeScript generator writes it as commander calls, and the other languages'
-// generators replay it on commander to read the resulting command tree
-// (see commander-tree.ts).
+// that builds it. Every language's generator renders the command tree that
+// replaying this sequence on commander gives (see commander-tree.ts).
 
 /** The width every generated program wraps its help at. */
 export const HELP_WIDTH = 80;
@@ -32,6 +26,8 @@ export type OptionRegistration =
       flags: string;
       description?: string;
       defaultValue?: string | boolean | string[];
+      /** The values the contract allows the option. */
+      choices?: string[];
     }
   | {
       /** An option declared under a `no-` name, which keeps that name as its key. */
@@ -40,6 +36,7 @@ export type OptionRegistration =
       description: string;
       key: string;
       defaultValue?: string | boolean | string[];
+      choices?: string[];
     };
 
 export interface ArgumentRegistration {
@@ -104,58 +101,24 @@ export interface ProgramModel {
   /** Global options, in registration order, without the version and help options commander adds. */
   globalOptions: OptionRegistration[];
   steps: ProgramStep[];
-  /** Some registration is a `declared` option. */
-  keepsDeclaredNoName: boolean;
   hasEffects: boolean;
   /** The program has the built-in extract command (the last step). */
   hasExtract: boolean;
 }
 
 /**
- * The part of each command's contract its policy is derived from
- * (CommandPolicyDefinition in policy-runtime.ts), keyed by command id.
+ * The definition of each command's policy (the input of the CliProgram
+ * derivePolicy and introspect behaviors), keyed by command id. An invocation's
+ * options are its command set's global options and the command's own; the
+ * policy derives from every one given.
  */
-export function buildPolicyDefinitions(ctx: NormalizedContext): Array<[string, Record<string, unknown>]> {
-  const definitions: Array<[string, Record<string, unknown>]> = [];
-  for (const cs of ctx.command_sets) {
-    for (const cmd of cs.commands) {
-      const cmdDef: Record<string, unknown> = {};
-
-      if (cmd.effects) {
-        cmdDef.effects = cmd.effects;
-      }
-
-      // An invocation's options are its command set's global options and the
-      // command's own; the policy derives from every one given.
-      const optionDefs: Record<string, unknown>[] = [];
-      for (const opt of cmd.all_options) {
-        const optDef: Record<string, unknown> = {
-          name: opt.name,
-        };
-        if (opt.schema) optDef.schema = opt.schema;
-        if (opt.file) optDef.file = opt.file;
-        if (opt.effects) optDef.effects = opt.effects;
-        if (opt.repeatable) optDef.repeatable = opt.repeatable;
-        optionDefs.push(optDef);
-      }
-      if (optionDefs.length > 0) {
-        cmdDef.options = optionDefs;
-      }
-
-      const envDef: Record<string, unknown> = {};
-      for (const [envName, envVar] of Object.entries(cs.env)) {
-        if (envVar.sensitive) {
-          envDef[envName] = { sensitive: true };
-        }
-      }
-      if (Object.keys(envDef).length > 0) {
-        cmdDef.env = envDef;
-      }
-
-      definitions.push([cmd.id, cmdDef]);
-    }
-  }
-  return definitions;
+export function buildPolicyDefinitions(ctx: NormalizedContext): Array<[string, PolicyDef]> {
+  return ctx.command_sets.flatMap((cs) =>
+    cs.commands.map((cmd): [string, PolicyDef] => [
+      cmd.id,
+      policyDef(cmd.id, { effects: cmd.effects, options: cmd.all_options, env: cs.env }),
+    ]),
+  );
 }
 
 function prefixKey(segments: string[]): string {
@@ -167,7 +130,7 @@ function prefixKey(segments: string[]): string {
  * registers its `--no-<name>` form, so the value false can be given; commander
  * keeps the default of the positive form.
  */
-export function optionRegistrations(opt: Option): OptionRegistration[] {
+export function optionRegistrations(opt: NormalizedOption): OptionRegistration[] {
   const { flags, negated, key, noPrefixed } = optionFlags(opt);
   const description = opt.description ?? "";
   const def = opt.schema?.default;
@@ -182,9 +145,12 @@ export function optionRegistrations(opt: Option): OptionRegistration[] {
         : optionTakesManyValues(opt)
           ? (Array.isArray(def) ? def : [def]).map(String)
           : String(def);
+  // The values the contract allows a value option (its schema's enum).
+  const allowed = opt.schema?.type !== "boolean" ? opt.schema?.enum : undefined;
+  const choices = Array.isArray(allowed) ? { choices: allowed.map(String) } : {};
   const registration: OptionRegistration = noPrefixed
-    ? { kind: "declared", flags, description, key, defaultValue }
-    : { kind: "option", flags, description, defaultValue };
+    ? { kind: "declared", flags, description, key, defaultValue, ...choices }
+    : { kind: "option", flags, description, defaultValue, ...choices };
   return negated === undefined ? [registration] : [registration, { kind: "option", flags: negated }];
 }
 
@@ -264,7 +230,7 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
         name,
         description: cmd.summary,
         arguments: argumentRegistrations(cmd),
-        options: commandOptions(cmd).flatMap(optionRegistrations),
+        options: commandOptions(ctx, cmd).flatMap(optionRegistrations),
         action: { command: cmd, llm: commandIsLlmPowered(cmd), introspect: hasEffects },
       });
     }
@@ -278,21 +244,15 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
       arguments: [
         { name: "commands", required: false, variadic: true, description: "Command IDs to extract. Use dot notation." },
       ],
-      options: BUILTIN_EXTRACT_OPTIONS.flatMap(optionRegistrations),
+      options: ctx.builtin_options.extract.flatMap(optionRegistrations),
     });
   }
-
-  const allRegistrations = [
-    ...globalOptions,
-    ...steps.flatMap((step) => (step.kind === "group" ? [] : step.options)),
-  ];
 
   return {
     executable: primaryCs.executable,
     description: primaryCs.summary ?? ctx.info.description ?? "",
     globalOptions,
     steps,
-    keepsDeclaredNoName: allRegistrations.some((reg) => reg.kind === "declared"),
     hasEffects,
     hasExtract,
   };

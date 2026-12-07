@@ -1,6 +1,6 @@
 {
   "name": "cli-contracts",
-  "version": "0.36.3",
+  "version": "0.37.0",
   "description": "Contract-first specification and toolchain for command line interfaces",
   "type": "module",
   "main": "dist/index.js",
@@ -29,30 +29,40 @@
     "dist/**/*.d.ts",
     "dist/**/*.d.ts.map",
     "schemas",
-    "src/policy-runtime.ts",
+    "contracts",
+    "renderers",
+    "src/bc",
+    "src/policy-leaf.ts",
+    "src/program-runtime.ts",
     "cli-contract.yaml",
     "docs/cli-reference.md",
+    "docs/custom-templates.md",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node scripts/build-bc-runtime.mjs --dist",
     "clean": "rm -rf dist",
     "generate": "node dist/cli.js generate",
     "generate:check": "node dist/cli.js generate --dry-run",
-    "generate:schema": "npx tsx scripts/generate-json-schema.ts",
+    "types:generate": "ssot-contracts types --out src/generated/contract-types.ts",
+    "types:check": "ssot-contracts types --out src/generated/contract-types.ts --check",
     "prebuild": "npm run generate --silent 2>/dev/null || true",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "bundle": "node esbuild.bundle.mjs",
     "bundle:min": "node esbuild.bundle.mjs --minify",
-    "prepublishOnly": "npm run clean && npm run build && npm run bundle:min && npm run generate:schema && npm test",
+    "prepublishOnly": "npm run clean && npm run build && npm run bundle:min && npm test",
     "test:ci": "vitest run",
     "audit:signatures": "npx --yes npm@11.19.1 audit signatures",
     "sync:versions": "node scripts/sync-versions.mjs",
     "sync:versions:check": "node scripts/sync-versions.mjs --check",
-    "conformance": "tsx test/conformance/run.ts check"
+    "conformance": "tsx test/conformance/run.ts check",
+    "bc:generate": "node scripts/bc.mjs generate",
+    "bc:check": "node scripts/bc.mjs check",
+    "bc:runtime": "node scripts/build-bc-runtime.mjs",
+    "bc:runtime:check": "node scripts/build-bc-runtime.mjs --check"
   },
   "keywords": [
     "cli",
@@ -79,9 +89,11 @@
     "url": "https://github.com/foo-log-inc/cli-contracts/issues"
   },
   "dependencies": {
+    "behavior-contracts": "0.13.5",
     "commander": "^14.0.3",
-    "yaml": "^2.9.1",
-    "zod": "^4.6.7"
+    "handlebars": "^4.7.10",
+    "ssot-contracts": "0.21.1",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
@@ -89,12 +101,11 @@
     "agent-contracts-runtime": "^0.36.17",
     "ajv": "^8.17.1",
     "esbuild": "^0.28.2",
-    "handlebars": "^4.7.10",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^4.1.12"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.5.0"
   }
 }

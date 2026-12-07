@@ -1,0 +1,67 @@
+{
+  "id": "resolveRefs__60945548",
+  "fn": "resolveRefs",
+  "sources": [
+    "test/unit/ref-resolver.test.ts:104 resolveRefs > resolves internal $ref pointers"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "Resolve Test",
+          "version": "0.1.0"
+        },
+        "command_sets": {
+          "x": {
+            "commands": {
+              "hello": {
+                "summary": "Hello.",
+                "exits": {
+                  "0": {
+                    "description": "OK.",
+                    "stdout": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/Result"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "Result": {
+              "type": "object",
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "c079589536d95965",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

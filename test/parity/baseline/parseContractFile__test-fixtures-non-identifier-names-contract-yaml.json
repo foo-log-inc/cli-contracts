@@ -1,0 +1,29 @@
+{
+  "id": "parseContractFile__test-fixtures-non-identifier-names-contract-yaml",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/integration/generated-typecheck.test.ts generated TypeScript compiles under a strict consumer tsconfig > compiles non-identifier-names-contract.yaml with zero diagnostics",
+    "test/integration/generated-typecheck.test.ts:133 generated TypeScript compiles under a strict consumer tsconfig > writes contract names and values that are not identifiers as quoted keys and string literals"
+  ],
+  "input": {
+    "file": "test/fixtures/non-identifier-names-contract.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "8800515c1cb1276d",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "resolveContractFile__test-fixtures-circular-a-contract-yaml",
+  "fn": "resolveContractFile",
+  "sources": [
+    "test/unit/resolver.test.ts:170 resolveContractFile > detects circular extends"
+  ],
+  "input": {
+    "file": "test/fixtures/circular-a-contract.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "throw",
+    "name": "ResolveError",
+    "message": "<ROOT>/test/fixtures/circular-b-contract.yaml: Circular extends detected: <ROOT>/test/fixtures/circular-b-contract.yaml"
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -1,9 +1,10 @@
 // The TypeScript conformance programs: the generated program.ts, bundled with
-// commander, run once per invocation.
+// its runtime, run once per invocation.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { build } from "esbuild";
+import { writeGenerated } from "../../helpers/write-generated.js";
 import { generateTypeScript, toCamelCase } from "../../../src/generators/typescript.js";
 import { CLIENT_CASES } from "../cases.js";
 import {
@@ -84,9 +85,7 @@ export async function runTypeScript(contracts: ConformanceContract[], workDir: s
   for (const c of contracts) {
     const dir = join(workDir, c.name);
     mkdirSync(join(dir, "gen"), { recursive: true });
-    for (const [file, content] of Object.entries(generateTypeScript(c.ctx, { contractYaml: c.yaml }))) {
-      writeFileSync(join(dir, "gen", file), content);
-    }
+    writeGenerated(join(dir, "gen"), generateTypeScript(c.ctx, { contractYaml: c.yaml }));
     for (const variant of VARIANTS) {
       const entry = join(dir, `main-${variant}.ts`);
       const script = join(dir, `main-${variant}.cjs`);
@@ -106,9 +105,7 @@ export async function runTypeScriptClient(contracts: ConformanceContract[], work
   const calls: string[] = [];
   for (const c of contracts) {
     mkdirSync(join(dir, c.name), { recursive: true });
-    for (const [file, content] of Object.entries(generateTypeScript(c.ctx, { contractYaml: c.yaml }))) {
-      writeFileSync(join(dir, c.name, file), content);
-    }
+    writeGenerated(join(dir, c.name), generateTypeScript(c.ctx, { contractYaml: c.yaml }));
     imports.push(`import * as ${c.name} from "./${c.name}/commands.js";`);
   }
   for (const k of CLIENT_CASES) {

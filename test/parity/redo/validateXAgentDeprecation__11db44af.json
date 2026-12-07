@@ -1,0 +1,63 @@
+{
+  "id": "validateXAgentDeprecation__11db44af",
+  "of": "validateXAgentDeprecation__11db44af",
+  "fn": "validateXAgentDeprecation",
+  "group": "redo",
+  "note": "x-agent を command の x-agent に置き、旧版が非推奨の診断を出す条件（effects の宣言）として command に effects を加えた",
+  "spec": {
+    "run": "validate",
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "0.1.0"
+      },
+      "command_sets": {
+        "s": {
+          "commands": {
+            "c": {
+              "summary": "C.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "effects": {
+                "description": "Declares effects."
+              },
+              "x-agent": {
+                "recommended_before_use": [
+                  "check first"
+                ],
+                "rollback": {
+                  "supported": true
+                },
+                "human_review": {
+                  "required": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "basePath": "baseline/inputs/repo"
+  },
+  "compareSha": false,
+  "pathMap": {
+    "from": "/test/cmd",
+    "to": "/command_sets/s/commands/c"
+  },
+  "containment": {
+    "partialDiagnostics": [],
+    "notContained": []
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "a2ee747b4adbd5e4",
+    "diagnostics": [],
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 0
+  }
+}

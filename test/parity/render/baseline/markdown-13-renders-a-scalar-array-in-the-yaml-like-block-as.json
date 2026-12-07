@@ -1,0 +1,38 @@
+{
+  "id": "markdown-13-renders-a-scalar-array-in-the-yaml-like-block-as",
+  "kind": "markdown",
+  "origin": "test",
+  "sources": [
+    "test/unit/generators/markdown.test.ts :: generateMarkdown > renders a scalar array in the yaml-like block as a simple list"
+  ],
+  "options": {
+    "includeExtensions": true
+  },
+  "doc": {
+    "cli_contracts": "0.1.0",
+    "info": {
+      "title": "T",
+      "version": "0.1.0"
+    },
+    "command_sets": {
+      "x": {
+        "commands": {
+          "run": {
+            "summary": "Run.",
+            "x-groups": {
+              "tags": [
+                "alpha",
+                "beta"
+              ]
+            },
+            "exits": {
+              "0": {
+                "description": "OK."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

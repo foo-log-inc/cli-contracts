@@ -1,7 +1,8 @@
 import { resolve, dirname } from "node:path";
-import { parseContractFile } from "../parser.js";
-import { resolveRefs } from "../ref-resolver.js";
-import type { CliContractsDocument, DiffResult, DiffChange } from "../types.js";
+import { parseContractFile, resolveRefs } from "../contract-source.js";
+import type { DiffChange, DiffResult } from "../generated/types.js";
+import type { CliContractsDocument } from "../generated/contract-types.js";
+
 
 export interface DiffOptions {
   breakingOnly?: boolean;

@@ -1,0 +1,411 @@
+{
+  "id": "resolveRefs__2d3609c2",
+  "fn": "resolveRefs",
+  "sources": [
+    "test/unit/auditor/context-builder.test.ts:148 buildDiffExplainContext > builds context from diff result",
+    "test/unit/auditor/context-builder.test.ts:161 buildDiffExplainContext > includes diff changes",
+    "test/integration/generated-typecheck.test.ts generated TypeScript compiles under a strict consumer tsconfig > compiles valid-contract.yaml with zero diagnostics",
+    "test/unit/commands/explain-diff.test.ts:8 explain-diff command > returns show-prompt result with diff explanation context",
+    "test/unit/commands/audit.test.ts:8 audit command > returns show-prompt result with prompt context",
+    "test/unit/commands/audit.test.ts:19 audit command > show-prompt includes checks when specified",
+    "test/unit/commands/explain-diff.test.ts:19 explain-diff command > show-prompt context includes diff summary and changes",
+    "test/unit/commands/explain-diff.test.ts:32 explain-diff command > show-prompt context includes diff data",
+    "test/unit/commands/audit.test.ts:42 audit command > accepts --file option override",
+    "test/unit/commands/audit.test.ts:54 audit command > handles single check string",
+    "test/unit/diff.test.ts:8 runDiff > detects no changes between identical files",
+    "test/unit/diff.test.ts:17 runDiff > detects added command sets",
+    "test/unit/commands/propose-tests.test.ts:8 propose-tests command > returns show-prompt result with test proposal context",
+    "test/unit/diff.test.ts:28 runDiff > detects removed command sets",
+    "test/unit/commands/propose-tests.test.ts:18 propose-tests command > show-prompt context includes command details",
+    "test/unit/diff.test.ts:40 runDiff > breakingOnly filters non-breaking changes",
+    "test/unit/commands/propose-tests.test.ts:53 propose-tests command > accepts --file option override",
+    "test/unit/auditor/run-audit-outcome.test.ts:27 an LLM task that does not complete > ends with the adapter error exit when the runtime returns error",
+    "test/unit/auditor/run-audit-outcome.test.ts:27 an LLM task that does not complete > ends with the adapter error exit when the runtime returns escalation",
+    "test/unit/auditor/run-audit-outcome.test.ts:27 an LLM task that does not complete > ends with the adapter error exit when the runtime returns validation_error",
+    "test/unit/auditor/run-audit-outcome.test.ts:39 an LLM task that does not complete > returns the task's data when the runtime returns success",
+    "test/unit/commands/propose-agent-policy.test.ts:20 propose-agent-policy command > show-prompt includes x-agent policy details"
+  ],
+  "input": {
+    "args": [
+      {
+        "cli_contracts": "0.1.0",
+        "info": {
+          "title": "Test CLI",
+          "version": "1.0.0",
+          "description": "Test CLI for unit tests."
+        },
+        "command_sets": {
+          "test-cli": {
+            "summary": "Test CLI tool.",
+            "commands": {
+              "users.list": {
+                "summary": "List all users.",
+                "options": [
+                  {
+                    "name": "format",
+                    "aliases": [
+                      "f"
+                    ],
+                    "description": "Output format.",
+                    "schema": {
+                      "type": "string",
+                      "enum": [
+                        "json",
+                        "table",
+                        "csv"
+                      ],
+                      "default": "json"
+                    }
+                  },
+                  {
+                    "name": "limit",
+                    "aliases": [
+                      "l"
+                    ],
+                    "description": "Maximum number of results.",
+                    "schema": {
+                      "type": "integer",
+                      "default": 100
+                    }
+                  }
+                ],
+                "exits": {
+                  "0": {
+                    "description": "Success.",
+                    "stdout": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/UserList"
+                      }
+                    }
+                  },
+                  "2": {
+                    "description": "Invalid argument.",
+                    "stderr": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/Error"
+                      }
+                    }
+                  }
+                }
+              },
+              "users.import": {
+                "summary": "Import users from CSV.",
+                "description": "Reads a UTF-8 CSV file and imports users.",
+                "usage": [
+                  "test-cli users import <input> [--dry-run]"
+                ],
+                "arguments": [
+                  {
+                    "name": "input",
+                    "index": 0,
+                    "required": true,
+                    "description": "Input CSV file.",
+                    "schema": {
+                      "type": "string"
+                    },
+                    "file": {
+                      "mode": "read",
+                      "exists": true,
+                      "media_type": "text/csv",
+                      "encoding": "utf-8",
+                      "csv": {
+                        "header_rows": 1
+                      }
+                    }
+                  }
+                ],
+                "options": [
+                  {
+                    "name": "dry-run",
+                    "aliases": [
+                      "n"
+                    ],
+                    "description": "Validate only.",
+                    "schema": {
+                      "type": "boolean",
+                      "default": false
+                    }
+                  }
+                ],
+                "exits": {
+                  "0": {
+                    "description": "Import succeeded.",
+                    "stdout": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/ImportResult"
+                      }
+                    }
+                  },
+                  "2": {
+                    "description": "Invalid input.",
+                    "stderr": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/Error"
+                      }
+                    }
+                  },
+                  "10": {
+                    "description": "Partial failure.",
+                    "stdout": {
+                      "required": false,
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/ImportResult"
+                      }
+                    },
+                    "stderr": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/Error"
+                      }
+                    }
+                  }
+                },
+                "x-agent": {
+                  "risk_level": "high",
+                  "requires_confirmation": true,
+                  "idempotent": false,
+                  "side_effects": [
+                    "database_write"
+                  ]
+                }
+              },
+              "logs.filter": {
+                "summary": "Filter log events from stdin.",
+                "streams": {
+                  "stdin": {
+                    "required": true,
+                    "format": "ndjson",
+                    "encoding": "utf-8",
+                    "framing": {
+                      "type": "line-delimited",
+                      "delimiter": "\\n"
+                    },
+                    "item_schema": {
+                      "$ref": "#/components/schemas/LogEvent"
+                    }
+                  },
+                  "stdout": {
+                    "format": "ndjson",
+                    "encoding": "utf-8",
+                    "framing": {
+                      "type": "line-delimited",
+                      "delimiter": "\\n"
+                    },
+                    "item_schema": {
+                      "$ref": "#/components/schemas/LogEvent"
+                    },
+                    "flush": {
+                      "policy": "perItem"
+                    }
+                  }
+                },
+                "signals": {
+                  "SIGINT": {
+                    "description": "Gracefully stops filtering."
+                  },
+                  "SIGTERM": {
+                    "description": "Immediately terminates."
+                  }
+                },
+                "exits": {
+                  "0": {
+                    "description": "Stream processed successfully."
+                  },
+                  "130": {
+                    "description": "Interrupted by SIGINT."
+                  }
+                }
+              }
+            },
+            "global_options": [
+              {
+                "name": "verbose",
+                "aliases": [
+                  "v"
+                ],
+                "schema": {
+                  "type": "boolean",
+                  "default": false
+                }
+              }
+            ]
+          },
+          "test-admin": {
+            "summary": "Admin CLI.",
+            "commands": {
+              "tenants.create": {
+                "summary": "Create a tenant.",
+                "arguments": [
+                  {
+                    "name": "name",
+                    "required": true,
+                    "schema": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "exits": {
+                  "0": {
+                    "description": "Tenant created.",
+                    "stdout": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/Tenant"
+                      }
+                    }
+                  },
+                  "2": {
+                    "description": "Invalid argument.",
+                    "stderr": {
+                      "format": "json",
+                      "schema": {
+                        "$ref": "#/components/schemas/Error"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "UserList": {
+              "type": "object",
+              "required": [
+                "users",
+                "total"
+              ],
+              "properties": {
+                "users": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "ImportResult": {
+              "type": "object",
+              "required": [
+                "status",
+                "importedCount"
+              ],
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "success",
+                    "partial"
+                  ]
+                },
+                "importedCount": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "LogEvent": {
+              "type": "object",
+              "required": [
+                "timestamp",
+                "level",
+                "message"
+              ],
+              "properties": {
+                "timestamp": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "debug",
+                    "info",
+                    "warn",
+                    "error"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            },
+            "Tenant": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            },
+            "Error": {
+              "type": "object",
+              "required": [
+                "code",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "details": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "basePath": "<REPO>/test/fixtures"
+      }
+    ]
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "e92cc16d3a8877cb",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets",
+        "components"
+      ]
+    }
+  },
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

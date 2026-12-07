@@ -1,0 +1,44 @@
+{
+  "id": "validateContract__9eae4cd7",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator.test.ts:257 validateContract > accepts a groups entry that matches a real command prefix"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "T",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "tool": {
+          "commands": {
+            "components.build": {
+              "summary": "Build components.",
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              }
+            }
+          },
+          "groups": {
+            "components": {
+              "description": "Manage components."
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

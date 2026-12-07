@@ -1,0 +1,52 @@
+{
+  "id": "validateContract__0bfe2f5a",
+  "fn": "validateContract",
+  "sources": [
+    "test/unit/validator-effects.test.ts:182 x-agent deprecation warnings > no contradiction error when x-agent.risk_level matches"
+  ],
+  "input": {
+    "doc": {
+      "cli_contracts": "0.1.0",
+      "info": {
+        "title": "Test",
+        "version": "1.0.0"
+      },
+      "command_sets": {
+        "x": {
+          "commands": {
+            "build": {
+              "summary": "Build project.",
+              "effects": {
+                "risk_level": "low"
+              },
+              "exits": {
+                "0": {
+                  "description": "OK."
+                }
+              },
+              "x-agent": {
+                "risk_level": "medium"
+              }
+            }
+          }
+        }
+      }
+    },
+    "options": {}
+  },
+  "outcome": {
+    "kind": "return"
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostic_count": 1,
+  "diagnostics": [
+    {
+      "code": "xagent-deprecated-field",
+      "path": "/command_sets/x/commands/build/x-agent/risk_level",
+      "message": "x-agent.risk_level is deprecated when effects are declared; use effects.risk_level + max aggregation instead",
+      "severity": "warning"
+    }
+  ]
+}

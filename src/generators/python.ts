@@ -1,6 +1,5 @@
-import type { NormalizedContext } from "../types.js";
-import { buildRuntimeSpec, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
-import type { TreeNode, TreeOption } from "./commander-tree.js";
+import type { NormalizedContext } from "../generated/contract-types.js";
+import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";
 import { buildTypeModel, type Field, type TypeExpr, type TypeModel } from "./type-model.js";
 
@@ -45,18 +44,15 @@ export function pythonString(s: string): string {
   return JSON.stringify(s);
 }
 
-/** A JSON value as a Python literal of the runtime's values. */
-export function pythonValue(v: unknown): string {
+/** A value of the typed inputs of the behaviors (the policy definitions, the extract spec) as a Python literal: dicts, lists and plain numbers. */
+function pythonPlain(v: unknown): string {
   if (v === null || v === undefined) return "None";
   if (typeof v === "boolean") return v ? "True" : "False";
-  if (typeof v === "number") {
-    const text = JSON.stringify(v);
-    return text === "null" ? "None" : `rt.Number(${pythonString(text)})`;
-  }
+  if (typeof v === "number") return String(v);
   if (typeof v === "string") return pythonString(v);
-  if (Array.isArray(v)) return `[${v.map(pythonValue).join(", ")}]`;
+  if (Array.isArray(v)) return `[${v.map(pythonPlain).join(", ")}]`;
   const entries = Object.entries(v as Record<string, unknown>).filter(([, value]) => value !== undefined);
-  return `{${entries.map(([k, value]) => `${pythonString(k)}: ${pythonValue(value)}`).join(", ")}}`;
+  return `{${entries.map(([k, value]) => `${pythonString(k)}: ${pythonPlain(value)}`).join(", ")}}`;
 }
 
 function pythonStrings(items: string[]): string {
@@ -84,58 +80,6 @@ export function pythonHandlerSignature(cmd: SpecCommand, optionsPrefix = ""): st
   return `def ${pythonSnake(cmd.id)}(${params.join(", ")}) -> ${returns}`;
 }
 
-function renderOption(opt: TreeOption): string {
-  const fields = [`flags=${pythonString(opt.flags)}`, `name=${pythonString(opt.name)}`, `key=${pythonString(opt.key)}`];
-  fields.push(`kind=rt.${opt.kind === "flag" ? "FLAG" : opt.kind === "negate" ? "NEGATE" : "TAKES_VALUE"}`);
-  if (opt.short !== undefined) fields.push(`short=${pythonString(opt.short)}`);
-  if (opt.long !== undefined) fields.push(`long=${pythonString(opt.long)}`);
-  if (opt.variadic) fields.push("variadic=True");
-  if (opt.version) fields.push("version=True");
-  return `rt.Option(${fields.join(", ")})`;
-}
-
-function renderNode(node: TreeNode, indent: string): string {
-  const i1 = indent + "    ";
-  const fields = [`name=${pythonString(node.name)}`, `help=${pythonString(node.help)}`];
-  if (node.options.length > 0) {
-    fields.push(`options=[\n${node.options.map((o) => `${i1}    ${renderOption(o)},`).join("\n")}\n${i1}]`);
-  }
-  if (node.initialValues.length > 0) {
-    fields.push(`initial_values=[${node.initialValues.map(([k, v]) => `(${pythonString(k)}, ${pythonValue(v)})`).join(", ")}]`);
-  }
-  if (node.arguments.length > 0) {
-    fields.push(
-      `arguments=[${node.arguments
-        .map((a) => `rt.Argument(name=${pythonString(a.name)}, required=${a.required ? "True" : "False"}, variadic=${a.variadic ? "True" : "False"})`)
-        .join(", ")}]`,
-    );
-  }
-  if (node.commands.length > 0) {
-    fields.push(`commands=[\n${node.commands.map((c) => `${i1}    ${renderNode(c, i1 + "    ")},`).join("\n")}\n${i1}]`);
-  }
-  if (node.hidden) fields.push("hidden=True");
-  if (node.defaultCommand !== undefined) fields.push(`default_command=${pythonString(node.defaultCommand)}`);
-  if (node.helpCommand !== undefined) fields.push(`help_command=${pythonString(node.helpCommand)}`);
-  if (node.helpShort !== undefined) fields.push(`help_short=${pythonString(node.helpShort)}`);
-  if (node.helpLong !== undefined) fields.push(`help_long=${pythonString(node.helpLong)}`);
-  if (node.action?.kind === "extract") {
-    fields.push("action=rt.Action(extract=True)");
-  } else if (node.action) {
-    fields.push(
-      `action=rt.Action(command_id=${pythonString(node.action.commandId)}, llm=${node.action.llm ? "True" : "False"}, introspect=${node.action.introspect ? "True" : "False"})`,
-    );
-  }
-  if (node.optionSuggestions.length > 0) fields.push(`option_suggestions=${pythonStrings(node.optionSuggestions)}`);
-  if (node.commandSuggestions.length > 0) fields.push(`command_suggestions=${pythonStrings(node.commandSuggestions)}`);
-  if (node.digitShortOption) fields.push("digit_short_option=True");
-  return `rt.Command(\n${fields.map((f) => `${i1}${f},`).join("\n")}\n${indent})`;
-}
-
-/** The contract's commands, one per id (a later command of the same id replaces an earlier one, as in TypeScript). */
-function uniqueCommands(spec: RuntimeSpec): SpecCommand[] {
-  return [...new Map(spec.commands.map((cmd) => [cmd.id, cmd])).values()];
-}
-
 function dispatchCall(cmd: SpecCommand): string {
   const args = cmd.arguments.map((_, i) => `inv.args[${i}]`);
   args.push("dict(inv.opts)", "inv.globals");
@@ -148,7 +92,7 @@ function generateProgram(spec: RuntimeSpec): string {
     HEADER,
     "from __future__ import annotations",
     "",
-    "from typing import Any, Callable, Dict, List, Optional, Tuple, Union",
+    "from typing import IO, Any, Callable, Dict, List, Optional, Tuple, Union",
     "",
     "from typing import Protocol, TypedDict",
     "",
@@ -176,12 +120,13 @@ function generateProgram(spec: RuntimeSpec): string {
   lines.push("def create_program(");
   lines.push("    handlers: CommandHandlers,");
   lines.push("    version: str,");
-  lines.push("    on_usage_error: Optional[Callable[[rt.UsageError, rt.Command], int]] = None,");
+  lines.push("    on_usage_error: Optional[Callable[[rt.UsageError, rt.Command, IO[str]], int]] = None,");
   lines.push(") -> rt.Program:");
   lines.push('    """Creates the program. ``version`` is what --version writes. ``on_usage_error``');
   lines.push("    ends an invocation the program rejects: it writes what the contract declares");
-  lines.push("    for invalid arguments and returns the exit code; without it, the program");
-  lines.push('    writes the error\'s message and exits 1."""');
+  lines.push("    for invalid arguments to the stderr it is given (the one the program writes");
+  lines.push("    its errors to) and returns the exit code; without it, the program writes the");
+  lines.push('    error\'s message and exits 1."""');
   lines.push("");
   lines.push("    def dispatch(command_id: str, inv: rt.Invocation) -> rt.Outcome:");
   commands.forEach((cmd, i) => {
@@ -191,7 +136,8 @@ function generateProgram(spec: RuntimeSpec): string {
   lines.push('        raise KeyError(command_id)');
   lines.push("");
   lines.push("    return rt.Program(");
-  lines.push("        _tree(),");
+  lines.push("        _nodes(),");
+  lines.push("        _LEVELS,");
   lines.push("        version,");
   lines.push("        dispatch,");
   lines.push("        on_usage_error,");
@@ -199,27 +145,16 @@ function generateProgram(spec: RuntimeSpec): string {
   lines.push(`        ${spec.extract ? "_extract_spec()" : "None"},`);
   lines.push("    )", "", "");
 
-  lines.push("def _tree() -> rt.Command:");
-  lines.push(`    return ${renderNode(spec.tree, "    ")}`);
+  lines.push("# The steps of the parse of the command tree.");
+  lines.push(`_LEVELS: List[int] = ${pythonPlain(spec.levels)}`, "", "");
+  lines.push("def _nodes() -> List[Dict[str, Any]]:");
+  lines.push(`    """The command tree, as commander builds it for the contract."""`);
+  lines.push(`    return ${pythonPlain(spec.nodes)}`);
   lines.push("");
 
   if (spec.extract) {
-    const x = spec.extract;
-    lines.push("", "def _extract_spec() -> rt.ExtractSpec:");
-    lines.push("    return rt.ExtractSpec(");
-    lines.push(`        yaml_with_meta=${pythonString(x.yamlWithMeta)},`);
-    lines.push(`        yaml_without_meta=${pythonString(x.yamlWithoutMeta)},`);
-    lines.push(`        json_with_meta=${pythonString(x.jsonWithMeta)},`);
-    lines.push(`        json_without_meta=${pythonString(x.jsonWithoutMeta)},`);
-    lines.push(`        filter_head=${pythonString(x.filter.head)},`);
-    lines.push(`        filter_tail=${pythonString(x.filter.tail)},`);
-    lines.push("        sets=[");
-    for (const set of x.filter.sets) {
-      lines.push(
-        `            rt.ExtractSet(id=${pythonString(set.id)}, key=${pythonString(set.key)}, before=${pythonStrings(set.before)}, after=${pythonStrings(set.after)}, commands=[${set.commands.map((c) => `(${pythonString(c.id)}, ${pythonString(c.text)})`).join(", ")}]),`,
-      );
-    }
-    lines.push("        ],", "    )", "");
+    lines.push("", "def _extract_spec() -> Dict[str, Any]:");
+    lines.push(`    return ${pythonPlain(spec.extract)}`, "");
   }
   return lines.filter((line, i, all) => !(line === "" && all[i - 1] === "" && all[i - 2] === "")).join("\n");
 }
@@ -228,7 +163,7 @@ function generatePolicy(spec: RuntimeSpec): string {
   const lines = [HEADER, "from __future__ import annotations", "", "from typing import Any, Dict", "", "import cli_contracts_runtime as rt", ""];
   lines.push("# By command id, the part of each command's contract its policy is derived from.");
   lines.push("COMMAND_DEFINITIONS: Dict[str, Any] = {");
-  for (const [id, def] of spec.policyDefinitions!) lines.push(`    ${pythonString(id)}: ${pythonValue(def)},`);
+  for (const [id, def] of spec.policyDefinitions!) lines.push(`    ${pythonString(id)}: ${pythonPlain(def)},`);
   lines.push("}", "", "");
   lines.push("def derive_command_policy(command_id: str, option_values: Dict[str, Any]) -> Dict[str, Any]:");
   lines.push('    """Derives a command\'s policy from its option values, keyed as the program');

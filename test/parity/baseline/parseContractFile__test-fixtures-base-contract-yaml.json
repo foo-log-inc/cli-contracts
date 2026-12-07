@@ -1,0 +1,27 @@
+{
+  "id": "parseContractFile__test-fixtures-base-contract-yaml",
+  "fn": "parseContractFile",
+  "sources": [
+    "test/unit/resolver.test.ts:254 runDiff with extends > diffs resolved contracts"
+  ],
+  "input": {
+    "file": "test/fixtures/base-contract.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "cd0b92b0a22acf17",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

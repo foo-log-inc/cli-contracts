@@ -1,0 +1,27 @@
+{
+  "id": "resolveContractFile__test-fixtures-chain-overlay-contract-yaml",
+  "fn": "resolveContractFile",
+  "sources": [
+    "test/unit/resolver.test.ts:140 resolveContractFile > supports chained extends"
+  ],
+  "input": {
+    "file": "test/fixtures/chain-overlay-contract.yaml",
+    "fileExists": true
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "8a61192f35fbee4c",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

@@ -1,0 +1,48 @@
+{
+  "id": "markdown-06-lists-the-no-name-form-of-a-boolean-option-whose",
+  "kind": "markdown",
+  "origin": "test",
+  "sources": [
+    "test/unit/generators/markdown.test.ts :: generateMarkdown > lists the --no-<name> form of a boolean option whose default is true"
+  ],
+  "options": null,
+  "doc": {
+    "cli_contracts": "0.1.0",
+    "info": {
+      "title": "T",
+      "version": "0.1.0"
+    },
+    "command_sets": {
+      "foo": {
+        "commands": {
+          "build": {
+            "summary": "Build.",
+            "options": [
+              {
+                "name": "manifest",
+                "description": "Write the manifest.",
+                "schema": {
+                  "type": "boolean",
+                  "default": true
+                }
+              },
+              {
+                "name": "dry-run",
+                "description": "Simulate.",
+                "schema": {
+                  "type": "boolean",
+                  "default": false
+                }
+              }
+            ],
+            "exits": {
+              "0": {
+                "description": "OK."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

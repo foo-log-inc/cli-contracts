@@ -1,0 +1,44 @@
+{
+  "id": "markdown-12-renders-array-of-arrays-in-the-yaml-like-block-w",
+  "kind": "markdown",
+  "origin": "test",
+  "sources": [
+    "test/unit/generators/markdown.test.ts :: generateMarkdown > renders array-of-arrays in the yaml-like block without malformed output"
+  ],
+  "options": {
+    "includeExtensions": true
+  },
+  "doc": {
+    "cli_contracts": "0.1.0",
+    "info": {
+      "title": "T",
+      "version": "0.1.0"
+    },
+    "command_sets": {
+      "x": {
+        "commands": {
+          "run": {
+            "summary": "Run.",
+            "x-groups": {
+              "pairs": [
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "c",
+                  "d"
+                ]
+              ]
+            },
+            "exits": {
+              "0": {
+                "description": "OK."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

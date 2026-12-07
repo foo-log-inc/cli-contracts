@@ -4,10 +4,11 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { parseContractFile, parseContractString } from "../../src/parser.js";
+import { parseContractFile, parseContractString } from "../../src/contract-source.js";
 import { normalizeContract } from "../../src/normalizer.js";
 import { generateTypeScript } from "../../src/generators/typescript.js";
 import { build } from "esbuild";
+import { writeGenerated } from "../helpers/write-generated.js";
 import {
   LARGE_CONTRACT_COMMAND_SET,
   largeContractYaml,
@@ -31,7 +32,7 @@ describe("generated code standalone compilation", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     for (const [filename, content] of Object.entries(output)) {
@@ -49,17 +50,18 @@ describe("generated code standalone compilation", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
 
-    const policyFiles = ["policy.ts", "policy-runtime.ts"];
-    for (const filename of policyFiles) {
-      expect(output, `${filename} must be generated`).toHaveProperty(filename);
-      await writeFile(join(srcDir, filename), output[filename], "utf-8");
-    }
+    // The policy derivation is the behaviors under bc/, called through policy-leaf.ts.
+    const policyFiles = Object.fromEntries(
+      Object.entries(output).filter(([path]) => path === "policy.ts" || path === "policy-leaf.ts" || path.startsWith("bc/")),
+    );
+    expect(policyFiles, "policy.ts must be generated").toHaveProperty("policy.ts");
+    writeGenerated(srcDir, policyFiles);
 
     const tsconfig = {
       compilerOptions: {
@@ -95,7 +97,7 @@ describe("generated code standalone compilation", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx, {
       emitTypes: true,
       emitClient: false,
@@ -105,12 +107,10 @@ describe("generated code standalone compilation", () => {
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
-    for (const filename of ["index.ts", "policy.ts", "policy-runtime.ts"]) {
+    for (const filename of ["index.ts", "policy.ts", "policy-leaf.ts"]) {
       expect(output, `${filename} must be generated`).toHaveProperty(filename);
     }
-    for (const [filename, content] of Object.entries(output)) {
-      await writeFile(join(srcDir, filename), content, "utf-8");
-    }
+    writeGenerated(srcDir, output);
 
     const tsconfig = {
       compilerOptions: {
@@ -147,18 +147,20 @@ describe("generated code standalone compilation", () => {
     expect(stderr).toBe("");
   });
 
-  it("policy-runtime.ts is emitted alongside policy.ts", async () => {
+  it("the leaf and the behaviors the policy derivation is made of are emitted alongside policy.ts", async () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output).toHaveProperty("policy.ts");
-    expect(output).toHaveProperty("policy-runtime.ts");
+    expect(output).toHaveProperty("policy-leaf.ts");
+    expect(output).toHaveProperty("bc/cli-program.ts");
+    expect(output).not.toHaveProperty("policy-runtime.ts");
 
     const policyTs = output["policy.ts"];
-    expect(policyTs).toContain('from "./policy-runtime.js"');
+    expect(policyTs).toContain(`from "./policy-leaf.js"`);
     expect(policyTs).not.toContain('from "cli-contracts');
   });
 
@@ -166,11 +168,10 @@ describe("generated code standalone compilation", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output).not.toHaveProperty("policy.ts");
-    expect(output).not.toHaveProperty("policy-runtime.ts");
   });
 
   it("generated extract delivers the whole of an output larger than one pipe buffer", async () => {
@@ -178,14 +179,12 @@ describe("generated code standalone compilation", () => {
     const contractPath = join(tmpDir, "cli-contract.yaml");
     const contractYaml = largeContractYaml(commandCount);
     await writeFile(contractPath, contractYaml, "utf-8");
-    const ctx = normalizeContract(await parseContractFile(contractPath));
+    const ctx = await normalizeContract(await parseContractFile(contractPath));
     const output = generateTypeScript(ctx, { contractYaml });
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
-    for (const [filename, content] of Object.entries(output)) {
-      await writeFile(join(srcDir, filename), content, "utf-8");
-    }
+    writeGenerated(srcDir, output);
     await writeFile(
       join(srcDir, "main.ts"),
       'import { createProgram } from "./program.js";\ncreateProgram({} as never, "1.0.0").parse();\n',
@@ -254,13 +253,11 @@ components:
 `;
     const contractPath = join(tmpDir, "cli-contract.yaml");
     await writeFile(contractPath, contractYaml, "utf-8");
-    const output = generateTypeScript(normalizeContract(await parseContractFile(contractPath)), { contractYaml });
+    const output = generateTypeScript(await normalizeContract(await parseContractFile(contractPath)), { contractYaml });
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
-    for (const [filename, content] of Object.entries(output)) {
-      await writeFile(join(srcDir, filename), content, "utf-8");
-    }
+    writeGenerated(srcDir, output);
     // The handler implements the contract's exit 2 for invalid arguments.
     await writeFile(
       join(srcDir, "main.ts"),
@@ -328,12 +325,10 @@ command_sets:
 `;
     const contractPath = join(tmpDir, "cli-contract.yaml");
     await writeFile(contractPath, contractYaml, "utf-8");
-    const output = generateTypeScript(normalizeContract(await parseContractFile(contractPath)), { contractYaml });
+    const output = generateTypeScript(await normalizeContract(await parseContractFile(contractPath)), { contractYaml });
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
-    for (const [filename, content] of Object.entries(output)) {
-      await writeFile(join(srcDir, filename), content, "utf-8");
-    }
+    writeGenerated(srcDir, output);
     const bin = async (name: string, programOptions: string) => {
       await writeFile(
         join(srcDir, `${name}.ts`),
@@ -385,14 +380,12 @@ command_sets:
 
   it("generated extract leaves out its metadata with --no-include-meta", async () => {
     const contractYaml = await readFile(resolve(FIXTURES, "minimal-contract.yaml"), "utf-8");
-    const ctx = normalizeContract(await parseContractFile(resolve(FIXTURES, "minimal-contract.yaml")));
+    const ctx = await normalizeContract(await parseContractFile(resolve(FIXTURES, "minimal-contract.yaml")));
     const output = generateTypeScript(ctx, { contractYaml });
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
-    for (const [filename, content] of Object.entries(output)) {
-      await writeFile(join(srcDir, filename), content, "utf-8");
-    }
+    writeGenerated(srcDir, output);
     await writeFile(
       join(srcDir, "main.ts"),
       'import { createProgram } from "./program.js";\ncreateProgram({} as never, "1.0.0").parse();\n',
@@ -443,14 +436,12 @@ command_sets:
           '0':
             description: OK.
 `;
-    const ctx = normalizeContract(parseContractString(contractYaml));
+    const ctx = await normalizeContract(await parseContractString(contractYaml));
     const output = generateTypeScript(ctx, { contractYaml });
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
-    for (const [filename, content] of Object.entries(output)) {
-      await writeFile(join(srcDir, filename), content, "utf-8");
-    }
+    writeGenerated(srcDir, output);
     await writeFile(
       join(srcDir, "main.ts"),
       'import { createProgram } from "./program.js";\ncreateProgram({ async deploy() {} }, "1.0.0").parse();\n',

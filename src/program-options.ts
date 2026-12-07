@@ -1,35 +1,33 @@
-import type {
-  NormalizedCommand,
-  NormalizedCommandSet,
-  NormalizedContext,
-  Option,
-} from "./types.js";
+import type { NormalizedCommand, NormalizedCommandSet, NormalizedContext, NormalizedOption, Option } from "./generated/contract-types.js";
 
 // The options a program generated from a contract accepts: the contract's
-// own, and the ones the TypeScript generator adds to them.
+// own, and the ones the TypeScript generator adds to them. The normalizer
+// gives the added ones their spellings (NormalizedContext.builtin_options).
 
-/** Added to the program when the contract declares effects. */
-export const INTROSPECT_OPTION: Option = {
-  name: "introspect",
-  description: "Output derived policy as JSON without executing the command",
-  schema: { type: "boolean" },
-};
-
-/** Added to an LLM-powered command that does not declare it. */
-export const SHOW_PROMPT_OPTION: Option = {
-  name: "show-prompt",
-  description: "Output the constructed prompt without calling the LLM API.",
-  schema: { type: "boolean", default: false },
+/** The options a program adds to the options of its contract, as declared (normalizeContract adds their spellings). */
+export const BUILTIN_OPTIONS: { introspect: Option; show_prompt: Option; extract: Option[] } = {
+  /** Added to the program when the contract declares effects. */
+  introspect: {
+    name: "introspect",
+    description: "Output derived policy as JSON without executing the command",
+    schema: { type: "boolean" },
+  },
+  /** Added to an LLM-powered command that does not declare it. */
+  show_prompt: {
+    name: "show-prompt",
+    description: "Output the constructed prompt without calling the LLM API.",
+    schema: { type: "boolean", default: false },
+  },
+  /** The options of the built-in extract command. */
+  extract: [
+    { name: "all", aliases: ["a"], description: "Extract all commands.", schema: { type: "boolean", default: false } },
+    { name: "include-meta", description: "Include extraction metadata.", schema: { type: "boolean", default: true } },
+    { name: "format", aliases: ["F"], value_name: "format", description: "Output format (yaml or json).", schema: { type: "string", default: "yaml" } },
+  ],
 };
 
 /** The command added to a program whose contract declares no command of that id. */
 export const BUILTIN_EXTRACT_COMMAND = "extract";
-
-export const BUILTIN_EXTRACT_OPTIONS: Option[] = [
-  { name: "all", aliases: ["a"], description: "Extract all commands.", schema: { type: "boolean", default: false } },
-  { name: "include-meta", description: "Include extraction metadata.", schema: { type: "boolean", default: true } },
-  { name: "format", aliases: ["F"], value_name: "format", description: "Output format (yaml or json).", schema: { type: "string", default: "yaml" } },
-];
 
 export function contextHasEffects(ctx: NormalizedContext): boolean {
   return ctx.command_sets.some((cs) =>
@@ -48,34 +46,41 @@ export function hasBuiltinExtract(ctx: NormalizedContext): boolean {
 }
 
 /** The global options of the program generated for a command set. */
-export function programGlobalOptions(ctx: NormalizedContext, cs: NormalizedCommandSet): Option[] {
-  return contextHasEffects(ctx) ? [...cs.global_options, INTROSPECT_OPTION] : cs.global_options;
+export function programGlobalOptions(ctx: NormalizedContext, cs: NormalizedCommandSet): NormalizedOption[] {
+  return contextHasEffects(ctx) ? [...cs.global_options, ctx.builtin_options.introspect] : cs.global_options;
 }
 
 /** A command's options in the generated program. */
-export function commandOptions(cmd: NormalizedCommand): Option[] {
-  const addsShowPrompt =
-    commandIsLlmPowered(cmd) && !cmd.options.some((o) => o.name === SHOW_PROMPT_OPTION.name);
-  return addsShowPrompt ? [...cmd.options, SHOW_PROMPT_OPTION] : cmd.options;
+export function commandOptions(ctx: NormalizedContext, cmd: NormalizedCommand): NormalizedOption[] {
+  const showPrompt = ctx.builtin_options.show_prompt;
+  const addsShowPrompt = commandIsLlmPowered(cmd) && !cmd.options.some((o) => o.name === showPrompt.name);
+  return addsShowPrompt ? [...cmd.options, showPrompt] : cmd.options;
+}
+
+/** A command of the program generated from the contract. */
+export interface ProgramCommand {
+  /** The words that name the command on the command line (the contract's `path` of the command). */
+  path: string[];
+  /** The options the command accepts: its command set's global options and the command's own. */
+  options: NormalizedOption[];
 }
 
 /**
- * The options the program generated from the contract, with the contract
- * embedded as `cli-contracts generate` does, accepts for a command: its
- * command set's global options and the command's own. Undefined when the
- * program has no such command.
+ * A command of the program generated from the contract, with the contract
+ * embedded as `cli-contracts generate` does: a contract command, or the
+ * built-in extract command. Undefined when the program has no such command.
  */
-export function acceptedOptions(
+export function programCommand(
   ctx: NormalizedContext,
   commandSetId: string,
   commandId: string,
-): Option[] | undefined {
+): ProgramCommand | undefined {
   const cs = ctx.command_sets.find((c) => c.id === commandSetId);
   if (!cs) return undefined;
   const cmd = cs.commands.find((c) => c.id === commandId);
-  if (cmd) return [...programGlobalOptions(ctx, cs), ...commandOptions(cmd)];
+  if (cmd) return { path: cmd.path, options: [...programGlobalOptions(ctx, cs), ...commandOptions(ctx, cmd)] };
   if (commandId === BUILTIN_EXTRACT_COMMAND && hasBuiltinExtract(ctx)) {
-    return [...programGlobalOptions(ctx, cs), ...BUILTIN_EXTRACT_OPTIONS];
+    return { path: [BUILTIN_EXTRACT_COMMAND], options: [...programGlobalOptions(ctx, cs), ...ctx.builtin_options.extract] };
   }
   return undefined;
 }

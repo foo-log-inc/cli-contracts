@@ -8,8 +8,3 @@ export function formatOutput(data: unknown, format: OutputFormat): string {
   }
   return JSON.stringify(data, null, 2) + "\n";
 }
-
-export function resolveFormat(raw: unknown): OutputFormat {
-  if (raw === "json") return "json";
-  return "yaml";
-}

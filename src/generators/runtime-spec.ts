@@ -1,9 +1,12 @@
 import { parse as parseYaml } from "yaml";
-import type { NormalizedCommand, NormalizedContext } from "../types.js";
+import type { NormalizedCommand, NormalizedContext } from "../generated/contract-types.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { commandIsLlmPowered, commandOptions } from "../program-options.js";
+import type { Entry, ExtractSet, ExtractSpec, NodeSpec, OptionSpec } from "../bc/cli-program.js";
+import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
+import { EXTRACTED_AT } from "../program-runtime.js";
 import { buildPolicyDefinitions, buildProgramModel } from "./cli-model.js";
-import { buildCommandTree, type TreeNode } from "./commander-tree.js";
+import { buildCommandTree, type TreeNode, type TreeOption } from "./commander-tree.js";
 
 // What the generators of the languages other than TypeScript emit for their
 // runtime: the program's command tree (commander-tree.ts), the contract's
@@ -23,67 +26,131 @@ export interface SpecCommand {
   options: Array<{ name: string; key: string; type: HandlerOptionType }>;
   llm: boolean;
   exitCodes: number[];
+  /** The exits the contract declares, and whether each declares what the command writes to stdout and to stderr. */
+  declaredExits: Array<{ code: number; stdout: boolean; stderr: boolean; stderrFormat: string }>;
 }
 
-/**
- * The output of the built-in extract command, computed from the embedded
- * contract. `EXTRACTED_AT` stands where the time of the invocation goes.
- */
-export interface ExtractSpec {
-  /** `--all`, YAML, with and without `--include-meta`. */
-  yamlWithMeta: string;
-  yamlWithoutMeta: string;
-  /** `--all --format json`, with and without `--include-meta`. */
-  jsonWithMeta: string;
-  jsonWithoutMeta: string;
-  /** Command IDs given: the document filtered to the matching commands, as JSON. */
-  filter: ExtractFilterSpec;
-}
-
-/**
- * `JSON.stringify(filtered, null, 2)` in pieces. The output is
- * `head + commandSets + tail`, where `commandSets` is `{}` when no command
- * matches, else `{\n` + each matching set joined by `,\n` + `\n  }`; a set is
- * `    "<id>": {\n` + its entries joined by `,\n` + `\n    }`, its `commands`
- * entry being `      "commands": {\n` + each matching command joined by
- * `,\n` + `\n      }`.
- */
-export interface ExtractFilterSpec {
-  head: string;
-  tail: string;
-  sets: Array<{
-    id: string;
-    /** The set's JSON key, `    "<id>": `. */
-    key: string;
-    /** The set's entries before and after `commands`, each a full line group without the separator. */
-    before: string[];
-    after: string[];
-    commands: Array<{ id: string; text: string }>;
-  }>;
-}
+// The output of the built-in extract command, computed from the embedded
+// contract, is the input of the CliProgram.extractDocument behavior
+// (`ExtractSpec`, src/behaviors/cli-program.ts). EXTRACTED_AT stands where the
+// time of the invocation goes. The filtered document is `filterHead +
+// commandSets + filterTail`, the JSON.stringify(filtered, null, 2) in pieces:
+// `commandSets` is `{}` when no command matches, else `{\n` + each matching set
+// joined by `,\n` + `\n  }`; a set is `    "<id>": {\n` + its entries joined by
+// `,\n` + `\n    }`, its `commands` entry being `      "commands": {\n` + each
+// matching command joined by `,\n` + `\n      }`.
 
 export interface RuntimeSpec {
   executable: string;
-  tree: TreeNode;
+  /** The command tree, as the nodes the CliProgram.parseInvocation behavior reads (depth first; the program first). */
+  nodes: NodeSpec[];
+  /** One item per step of the parse: three for each level of the tree. */
+  levels: number[];
   commands: SpecCommand[];
   /** Present when the contract declares effects (the program has `--introspect`). */
-  policyDefinitions?: Array<[string, unknown]>;
+  policyDefinitions?: Array<[string, PolicyDef]>;
   /** Present when the program has the built-in extract command. */
   extract?: ExtractSpec;
   /** The contract, as embedded for extract (YAML source and its JSON). */
   contract?: { yaml: string; json: string };
 }
 
-/** Stands for the time of the invocation in the extract output. */
-export const EXTRACTED_AT = "\u0000cli-contracts:extractedAt\u0000";
-/** `EXTRACTED_AT` as it appears inside a JSON string. */
-export const EXTRACTED_AT_JSON = JSON.stringify(EXTRACTED_AT).slice(1, -1);
+// The order commander lists the candidates of "(Did you mean ...?)": it sorts
+// the candidates that remain with `String.prototype.localeCompare`, whose order
+// `Intl.Collator` gives. The candidates of a command are fixed by the contract,
+// so they are sorted here, once; the CliProgram.parseInvocation behavior keeps
+// the order of what it is given and only narrows it down.
+const collator = new Intl.Collator();
 
-function handlerOptionType(opt: import("../types.js").Option): HandlerOptionType {
+/** An option's candidate is compared without its `--`, as commander compares it once the word's `--` is removed. */
+function optionCandidateKey(flag: string): string {
+  return flag.startsWith("--") ? flag.slice(2) : flag;
+}
+
+function sortSuggestions(node: TreeNode): TreeNode {
+  return {
+    ...node,
+    optionSuggestions: [...node.optionSuggestions].sort((a, b) => collator.compare(optionCandidateKey(a), optionCandidateKey(b))),
+    commandSuggestions: [...node.commandSuggestions].sort(collator.compare),
+    commands: node.commands.map(sortSuggestions),
+  };
+}
+
+// The command tree as the input of the CliProgram.parseInvocation behavior: the
+// commands in a list, each with its path (the names from the program down,
+// joined by a space; "" is the program) and the paths of its subcommands.
+
+function entryOf(key: string, value: string | boolean | string[]): Entry {
+  return {
+    key,
+    kind: typeof value === "boolean" ? "bool" : typeof value === "string" ? "string" : "strings",
+    bool: typeof value === "boolean" ? value : false,
+    text: typeof value === "string" ? value : "",
+    strings: Array.isArray(value) ? value : [],
+  };
+}
+
+function optionSpec(opt: TreeOption): OptionSpec {
+  return {
+    flags: opt.flags,
+    short: opt.short ?? "",
+    long: opt.long ?? "",
+    key: opt.key,
+    kind: opt.kind,
+    variadic: opt.variadic,
+    version: opt.version,
+    hasChoices: opt.choices !== undefined,
+    choices: opt.choices ?? [],
+  };
+}
+
+function pathOf(parent: string, name: string): string {
+  return parent === "" ? name : `${parent} ${name}`;
+}
+
+function nodeSpecs(node: TreeNode, path: string): NodeSpec[] {
+  const own: NodeSpec = {
+    path,
+    name: node.name,
+    options: node.options.map(optionSpec),
+    initial: node.initialValues.map(([key, value]) => entryOf(key, value)),
+    arguments: node.arguments,
+    children: node.commands.map((sub) => ({ name: sub.name, path: pathOf(path, sub.name) })),
+    defaultCommand: node.defaultCommand ?? "",
+    helpCommand: node.helpCommand ?? "",
+    helpShort: node.helpShort ?? "",
+    helpLong: node.helpLong ?? "",
+    action: node.action?.kind ?? "",
+    commandId: node.action?.kind === "command" ? node.action.commandId : "",
+    llm: node.action?.kind === "command" ? node.action.llm : false,
+    introspect: node.action?.kind === "command" ? node.action.introspect : false,
+    help: node.help,
+    optionSuggestions: node.optionSuggestions,
+    commandSuggestions: node.commandSuggestions,
+    digitShortOption: node.digitShortOption,
+  };
+  return [own, ...node.commands.flatMap((sub) => nodeSpecs(sub, pathOf(path, sub.name)))];
+}
+
+function height(node: TreeNode): number {
+  return node.commands.reduce((h, sub) => Math.max(h, 1 + height(sub)), 0);
+}
+
+/** The nodes and the steps of the parse (one for each of the `height + 1` levels a command can be reached at). */
+function treeInput(tree: TreeNode): { nodes: NodeSpec[]; levels: number[] } {
+  return { nodes: nodeSpecs(tree, ""), levels: Array.from({ length: height(tree) + 1 }, () => 0) };
+}
+
+/** The contract's commands, one per id (a later command of the same id replaces an earlier one, as in TypeScript). */
+export function uniqueCommands(spec: RuntimeSpec): SpecCommand[] {
+  return [...new Map(spec.commands.map((cmd) => [cmd.id, cmd])).values()];
+}
+
+function handlerOptionType(opt: import("../generated/contract-types.js").Option): HandlerOptionType {
   return opt.schema?.type === "boolean" ? "boolean" : optionTakesManyValues(opt) ? "strings" : "string";
 }
 
-function specCommand(cmd: NormalizedCommand): SpecCommand {
+function specCommand(ctx: NormalizedContext, cmd: NormalizedCommand): SpecCommand {
   return {
     id: cmd.id,
     fullId: cmd.full_id,
@@ -92,13 +159,14 @@ function specCommand(cmd: NormalizedCommand): SpecCommand {
       required: arg.required === true,
       variadic: arg.variadic === true,
     })),
-    options: commandOptions(cmd).map((opt) => ({
+    options: commandOptions(ctx, cmd).map((opt) => ({
       name: opt.name,
       key: optionFlags(opt).key,
       type: handlerOptionType(opt),
     })),
     llm: commandIsLlmPowered(cmd),
     exitCodes: cmd.exits.map((e) => e.exit_code),
+    declaredExits: cmd.exits.map((e) => ({ code: e.exit_code, stdout: e.stdout !== undefined, stderr: e.stderr !== undefined, stderrFormat: e.stderr?.format ?? "" })),
   };
 }
 
@@ -150,7 +218,7 @@ function buildExtract(ctx: NormalizedContext, contractYaml: string): ExtractSpec
   const headEntries: string[] = [];
   if (doc.cli_contracts !== undefined) headEntries.push(entryAt("cli_contracts", doc.cli_contracts, 1));
   if (doc.info !== undefined) headEntries.push(entryAt("info", doc.info, 1));
-  const sets: ExtractFilterSpec["sets"] = [];
+  const sets: ExtractSet[] = [];
   for (const [setId, cs] of Object.entries((doc.command_sets ?? {}) as Record<string, unknown>)) {
     const set = cs as Record<string, unknown>;
     const cmds = set.commands as Record<string, unknown> | undefined;
@@ -180,11 +248,9 @@ function buildExtract(ctx: NormalizedContext, contractYaml: string): ExtractSpec
     yamlWithoutMeta: [...yamlHead, ...yamlBody].join("\n") + "\n",
     jsonWithMeta: JSON.stringify(withMeta, null, 2) + "\n",
     jsonWithoutMeta: JSON.stringify(withoutMeta, null, 2) + "\n",
-    filter: {
-      head: "{\n" + [...headEntries, '  "command_sets": '].join(",\n"),
-      tail: (doc.components ? ",\n" + entryAt("components", doc.components, 1) : "") + "\n}\n",
-      sets,
-    },
+    filterHead: "{\n" + [...headEntries, '  "command_sets": '].join(",\n"),
+    filterTail: (doc.components ? ",\n" + entryAt("components", doc.components, 1) : "") + "\n}\n",
+    sets,
   };
 }
 
@@ -195,10 +261,10 @@ function buildExtract(ctx: NormalizedContext, contractYaml: string): ExtractSpec
  */
 export function buildRuntimeSpec(ctx: NormalizedContext, contractYaml?: string): RuntimeSpec {
   const model = buildProgramModel(ctx, contractYaml !== undefined);
-  const commands = ctx.command_sets.flatMap((cs) => cs.commands.map(specCommand));
+  const commands = ctx.command_sets.flatMap((cs) => cs.commands.map((cmd) => specCommand(ctx, cmd)));
   return {
     executable: model.executable,
-    tree: buildCommandTree(model),
+    ...treeInput(sortSuggestions(buildCommandTree(model))),
     commands,
     ...(model.hasEffects ? { policyDefinitions: buildPolicyDefinitions(ctx) } : {}),
     ...(model.hasExtract && contractYaml !== undefined ? { extract: buildExtract(ctx, contractYaml) } : {}),

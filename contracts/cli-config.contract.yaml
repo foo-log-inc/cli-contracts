@@ -1,0 +1,11 @@
+id: cli.config
+version: 1.0.0
+typeName: CliContractsConfig
+identity: /version
+
+authority: |
+  The structure of a cli-contracts.config.yaml document. The Schema is
+  schemas/cli-contracts.config.schema.json.
+
+schema:
+  $ref: ../schemas/cli-contracts.config.schema.json

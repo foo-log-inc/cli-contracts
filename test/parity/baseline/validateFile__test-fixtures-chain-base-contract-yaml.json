@@ -1,0 +1,26 @@
+{
+  "id": "validateFile__test-fixtures-chain-base-contract-yaml",
+  "fn": "validateFile",
+  "sources": [
+    "test/fixtures/chain-base-contract.yaml (ファイル)"
+  ],
+  "input": {
+    "file": "test/fixtures/chain-base-contract.yaml"
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "7f46a02d29296090",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

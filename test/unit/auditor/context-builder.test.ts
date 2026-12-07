@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
-import { parseContractFile, parseContractString } from "../../../src/parser.js";
-import { resolveRefs } from "../../../src/ref-resolver.js";
+import { parseContractFile, parseContractString, resolveRefs } from "../../../src/contract-source.js";
 import { runDiff } from "../../../src/commands/diff.js";
 import {
   buildPolicyAuditContext,
@@ -19,7 +18,7 @@ describe("buildPolicyAuditContext", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract-with-xagent.yaml"),
     );
-    const context = buildPolicyAuditContext(doc);
+    const context = await buildPolicyAuditContext(doc);
 
     expect(context).toContain("Policy Audit Request");
     expect(context).toContain("X-Agent Test CLI");
@@ -32,7 +31,7 @@ describe("buildPolicyAuditContext", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const context = buildPolicyAuditContext(doc);
+    const context = await buildPolicyAuditContext(doc);
 
     expect(context).toContain("users.list");
     expect(context).toContain("policy missing");
@@ -44,7 +43,7 @@ describe("buildPolicyAuditContext", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract-with-xagent.yaml"),
     );
-    const context = buildPolicyAuditContext(doc);
+    const context = await buildPolicyAuditContext(doc);
 
     expect(context).toContain("Arguments: input");
     expect(context).toContain("--dry-run");
@@ -52,8 +51,8 @@ describe("buildPolicyAuditContext", () => {
 });
 
 describe("option spellings in the contexts", () => {
-  it("list the --no-<name> form of a boolean option whose default is true", () => {
-    const doc = parseContractString(`
+  it("list the --no-<name> form of a boolean option whose default is true", async () => {
+    const doc = await parseContractString(`
 cli_contracts: 0.1.0
 info:
   title: T
@@ -73,8 +72,8 @@ command_sets:
             description: OK.
 `);
 
-    expect(buildPolicyAuditContext(doc)).toContain("- Options: --manifest | --no-manifest");
-    expect(buildTestProposalContext(doc)).toContain("- Options: --manifest | --no-manifest default: true");
+    expect(await buildPolicyAuditContext(doc)).toContain("- Options: --manifest | --no-manifest");
+    expect(await buildTestProposalContext(doc)).toContain("- Options: --manifest | --no-manifest default: true");
   });
 });
 
@@ -116,7 +115,7 @@ describe("buildTestProposalContext", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const context = buildTestProposalContext(doc);
+    const context = await buildTestProposalContext(doc);
 
     expect(context).toContain("Test Case Proposal Request");
     expect(context).toContain("Info");
@@ -127,7 +126,7 @@ describe("buildTestProposalContext", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const context = buildTestProposalContext(doc);
+    const context = await buildTestProposalContext(doc);
 
     expect(context).toContain("users.import");
     expect(context).toContain("Exit codes:");
@@ -137,7 +136,7 @@ describe("buildTestProposalContext", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract-with-xagent.yaml"),
     );
-    const context = buildTestProposalContext(doc);
+    const context = await buildTestProposalContext(doc);
 
     expect(context).toContain("x-agent:");
     expect(context).toContain("risk_level");
@@ -199,7 +198,7 @@ describe("$ref resolution for LLM context", () => {
       resolve(FIXTURES, "contract-with-external-ref.yaml"),
     );
     const resolved = resolveRefs(doc, { basePath: FIXTURES });
-    const context = buildReferenceCheckContext(resolved);
+    const context = await buildReferenceCheckContext(resolved);
 
     expect(context).toContain("severity");
     expect(context).not.toContain("external-components.yaml");
@@ -210,7 +209,7 @@ describe("$ref resolution for LLM context", () => {
       resolve(FIXTURES, "contract-with-external-ref.yaml"),
     );
     const resolved = resolveRefs(doc, { basePath: FIXTURES });
-    const context = buildPolicyAuditContext(resolved);
+    const context = await buildPolicyAuditContext(resolved);
 
     expect(context).toContain("Policy Audit Request");
     expect(context).toContain("External Ref CLI");
@@ -221,7 +220,7 @@ describe("$ref resolution for LLM context", () => {
       resolve(FIXTURES, "contract-with-external-ref.yaml"),
     );
     const resolved = resolveRefs(doc, { basePath: FIXTURES });
-    const context = buildTestProposalContext(resolved);
+    const context = await buildTestProposalContext(resolved);
 
     expect(context).toContain("Test Case Proposal Request");
     expect(context).toContain("run");

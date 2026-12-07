@@ -4,7 +4,7 @@ The runtime for the Rust programs and command wrappers that [cli-contracts](http
 
 ```toml
 [dependencies]
-cli_contracts_runtime = "0.36"
+cli_contracts_runtime = "0.37.0"
 ```
 
 Rust 1.70 or later. The crate has no dependencies.
@@ -43,8 +43,8 @@ impl cli::CommandHandlers for Handlers {
 fn main() {
     let options = rt::ProgramOptions {
         // Optional: for an invocation the program rejects, writes what the contract declares for invalid arguments and returns the exit code.
-        on_usage_error: Some(Box::new(|err: &rt::UsageError, _command: &rt::Command| {
-            eprintln!("{{\"code\":\"INVALID_ARGS\",\"message\":{}}}", rt::quote(&err.message));
+        on_usage_error: Some(Box::new(|err: &rt::UsageError, _command: &rt::Command, stderr: &mut dyn std::io::Write| {
+            let _ = writeln!(stderr, "{{\"code\":\"INVALID_ARGS\",\"message\":{}}}", rt::quote(&err.message));
             2
         })),
     };

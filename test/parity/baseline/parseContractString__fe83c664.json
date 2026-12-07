@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__fe83c664",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/validator.test.ts:587 validateContract > does not flag known fields on fully-populated arguments / options / exits"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 1.0.0\ncommand_sets:\n  tool:\n    commands:\n      build:\n        summary: Build.\n        arguments:\n          - name: target\n            index: 0\n            required: true\n            description: The build target.\n            variadic: false\n        options:\n          - name: force\n            aliases: [f]\n            required: false\n            value_name: FORCE\n            description: Force the build.\n            repeatable: false\n        exits:\n          '0':\n            description: OK.\n            stdout:\n              format: text\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "f343101002be61f9",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

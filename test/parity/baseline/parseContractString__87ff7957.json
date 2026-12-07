@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__87ff7957",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/normalizer.test.ts:114 normalizeContract > sorts exit codes numerically"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  x:\n    commands:\n      multi:\n        summary: Multi exit.\n        exits:\n          '10':\n            description: Partial.\n          '0':\n            description: Success.\n          '2':\n            description: Error.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "37ce1475d9a9b4d1",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

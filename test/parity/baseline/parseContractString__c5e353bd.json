@@ -1,0 +1,27 @@
+{
+  "id": "parseContractString__c5e353bd",
+  "fn": "parseContractString",
+  "sources": [
+    "test/unit/generators/program.test.ts:603 generateTypeScript program.ts > handler signature includes typed options for command with options"
+  ],
+  "input": {
+    "content": "\ncli_contracts: 0.1.0\ninfo:\n  title: T\n  version: 0.1.0\ncommand_sets:\n  tool:\n    commands:\n      build:\n        summary: Build the project.\n        options:\n          - name: watch\n            schema:\n              type: boolean\n          - name: output-dir\n            schema:\n              type: string\n        exits:\n          '0':\n            description: OK.\n",
+    "filePath": null
+  },
+  "outcome": {
+    "kind": "return",
+    "result": {
+      "sha": "dc63b750b9d2c00a",
+      "topKeys": [
+        "cli_contracts",
+        "info",
+        "command_sets"
+      ]
+    }
+  },
+  "valid": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "diagnostic_count": 0,
+  "diagnostics": []
+}

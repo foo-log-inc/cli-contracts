@@ -1,30 +1,34 @@
 import { mkdir, writeFile, rm } from "node:fs/promises";
-import { resolve, dirname } from "node:path";
-import type {
-  NormalizedContext,
-  GeneratorConfig,
-  GeneratorOutput,
-  GenerateResult,
-} from "../types.js";
-import { generateMarkdown } from "./markdown.js";
+import { resolve, dirname, basename } from "node:path";
+import type { GeneratorOutput, GenerateResult } from "../generated/types.js";
+import type { GeneratorConfig, NormalizedContext } from "../generated/contract-types.js";
+import { generateMarkdown, renderCustomTemplates } from "../contract-source.js";
+import { loadCustomEntries } from "../custom-templates.js";
 import { generateTypeScript } from "./typescript.js";
 import { generateGo } from "./go.js";
 import { generateRust } from "./rust.js";
 import { generatePython } from "./python.js";
 import { generatePhp } from "./php.js";
-import {
-  loadGeneratorManifest,
-  renderCustomTemplates,
-} from "./handlebars-engine.js";
 
+/** A contract a generator runs on: the file it was read from, its normalized context, and its text (the language generators embed it). */
+export interface GenerateSource {
+  file: string;
+  ctx: NormalizedContext;
+  contractYaml?: string;
+}
+
+/**
+ * Runs each generator on every contract of `sources`. A generator writes the
+ * files of all the contracts, in the order of `sources`, and fails, writing
+ * none of them, when two contracts would write the same file.
+ */
 export async function runGenerators(
-  ctx: NormalizedContext,
+  sources: readonly GenerateSource[],
   generators: Record<string, GeneratorConfig>,
   filterNames?: string[],
   overrideOutput?: string,
   dryRun = false,
   clean = false,
-  contractYaml?: string,
 ): Promise<GenerateResult> {
   const results: GeneratorOutput[] = [];
 
@@ -43,18 +47,17 @@ export async function runGenerators(
         ? resolve(overrideOutput, name)
         : resolve(config.output);
 
+      const rendered: GeneratedFile[][] = [];
+      for (const source of sources) {
+        rendered.push(await renderGenerator(config, source.ctx, output, source.contractYaml));
+      }
+      assertNoConflict(sources, rendered);
+
       if (clean && !dryRun) {
         await rm(output, { recursive: true, force: true });
       }
 
-      const files = await runSingleGenerator(
-        name,
-        config,
-        ctx,
-        output,
-        dryRun,
-        contractYaml,
-      );
+      const files = await writeFiles(rendered.flat(), dryRun);
       results.push({ name, status: "success", files });
     } catch (err) {
       results.push({
@@ -69,31 +72,59 @@ export async function runGenerators(
   return { generators: results };
 }
 
-async function runSingleGenerator(
-  name: string,
+/** A file a generator writes: its absolute path and its text. */
+type GeneratedFile = readonly [string, string];
+
+/** Throws when the files rendered for two contracts (`rendered[i]` for `sources[i]`) have the same path. */
+function assertNoConflict(sources: readonly GenerateSource[], rendered: readonly GeneratedFile[][]): void {
+  const writers = new Map<string, number>();
+  rendered.forEach((files, index) => {
+    for (const [path] of files) {
+      const writer = writers.get(path);
+      if (writer !== undefined && writer !== index) {
+        throw new Error(`${sources[writer]!.file} and ${sources[index]!.file} write the same file '${path}'`);
+      }
+      writers.set(path, index);
+    }
+  });
+}
+
+/** The files a generator renders for a contract, in the order it writes them. */
+async function renderGenerator(
   config: GeneratorConfig,
   ctx: NormalizedContext,
   outputPath: string,
-  dryRun: boolean,
   contractYaml?: string,
-): Promise<string[]> {
+): Promise<GeneratedFile[]> {
   const templates = config.templates;
   const options = config.options ?? {};
 
   if (templates === "builtin:markdown") {
-    return runMarkdownGenerator(ctx, outputPath, options, dryRun);
+    const md = await generateMarkdown(ctx, {
+      includeExamples: (options.includeExamples as boolean) ?? true,
+      includeSchemas: (options.includeSchemas as boolean) ?? true,
+      includeExtensions: (options.includeExtensions as boolean) ?? true,
+      includeToc: true,
+    });
+    return under(dirname(outputPath), [[basename(outputPath), md]]);
   }
 
   if (templates === "builtin:typescript") {
-    return runTypeScriptGenerator(ctx, outputPath, options, dryRun, contractYaml);
+    return under(outputPath, Object.entries(renderTypeScript(ctx, options, contractYaml)));
   }
 
   const language = LANGUAGE_GENERATORS[templates];
   if (language) {
-    return writeFiles(outputPath, language(ctx, options, contractYaml), dryRun);
+    return under(outputPath, Object.entries(language(ctx, options, contractYaml)));
   }
 
-  return runCustomGenerator(templates, ctx, outputPath, options, dryRun);
+  const rendered = await renderCustomTemplates(ctx, await loadCustomEntries(templates), options);
+  return under(outputPath, rendered.map((file) => [file.path, file.content] as const));
+}
+
+/** The files of `output` (each path relative to `outputPath`, and its text) with their absolute paths. */
+function under(outputPath: string, output: readonly (readonly [string, string])[]): GeneratedFile[] {
+  return output.map(([filename, content]) => [resolve(outputPath, filename), content] as const);
 }
 
 function requiredOption(options: Record<string, unknown>, name: string, templates: string): string {
@@ -117,83 +148,27 @@ const LANGUAGE_GENERATORS: Record<
     generatePhp(ctx, { namespace: requiredOption(options, "namespace", "builtin:php"), contractYaml }),
 };
 
-async function writeFiles(outputPath: string, output: Record<string, string>, dryRun: boolean): Promise<string[]> {
-  const files: string[] = [];
-  for (const [filename, content] of Object.entries(output)) {
-    const filePath = resolve(outputPath, filename);
-    files.push(filePath);
+/** Writes each file of `files` in their order, unless `dryRun`, and returns their paths in that order. */
+async function writeFiles(files: readonly GeneratedFile[], dryRun: boolean): Promise<string[]> {
+  for (const [filePath, content] of files) {
     if (!dryRun) {
       await mkdir(dirname(filePath), { recursive: true });
       await writeFile(filePath, content, "utf-8");
     }
   }
-  return files;
+  return files.map(([filePath]) => filePath);
 }
 
-async function runMarkdownGenerator(
+function renderTypeScript(
   ctx: NormalizedContext,
-  outputPath: string,
   options: Record<string, unknown>,
-  dryRun: boolean,
-): Promise<string[]> {
-  const md = generateMarkdown(ctx, {
-    includeExamples: (options.includeExamples as boolean) ?? true,
-    includeSchemas: (options.includeSchemas as boolean) ?? true,
-    includeExtensions: (options.includeExtensions as boolean) ?? true,
-    includeToc: true,
-  });
-
-  if (!dryRun) {
-    await mkdir(dirname(outputPath), { recursive: true });
-    await writeFile(outputPath, md, "utf-8");
-  }
-
-  return [outputPath];
-}
-
-async function runTypeScriptGenerator(
-  ctx: NormalizedContext,
-  outputPath: string,
-  options: Record<string, unknown>,
-  dryRun: boolean,
   contractYaml?: string,
-): Promise<string[]> {
-  const output = generateTypeScript(ctx, {
+): Record<string, string> {
+  return generateTypeScript(ctx, {
     emitTypes: (options.emitTypes as boolean) ?? true,
     emitClient: (options.emitClient as boolean) ?? true,
     emitValidators: (options.emitValidators as boolean) ?? true,
     emitProgram: (options.emitProgram as boolean) ?? true,
     contractYaml,
   });
-
-  return writeFiles(outputPath, output, dryRun);
-}
-
-async function runCustomGenerator(
-  templateDir: string,
-  ctx: NormalizedContext,
-  outputPath: string,
-  options: Record<string, unknown>,
-  dryRun: boolean,
-): Promise<string[]> {
-  const manifestPath = resolve(templateDir, "generator.yaml");
-  const manifest = await loadGeneratorManifest(manifestPath);
-  const renderResults = await renderCustomTemplates(
-    templateDir,
-    manifest,
-    ctx,
-    outputPath,
-    options,
-  );
-
-  const files: string[] = [];
-  for (const result of renderResults) {
-    files.push(result.outputPath);
-    if (!dryRun) {
-      await mkdir(dirname(result.outputPath), { recursive: true });
-      await writeFile(result.outputPath, result.content, "utf-8");
-    }
-  }
-
-  return files;
 }

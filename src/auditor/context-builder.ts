@@ -1,16 +1,18 @@
 import * as yaml from "yaml";
-import type { CliContractsDocument } from "../types.js";
-import type { DiffResult } from "../types.js";
-import { optionSpellings } from "../option-flags.js";
+import type { CliContractsDocument } from "../generated/contract-types.js";
+import type { DiffResult } from "../generated/types.js";
+import { optionSpellings } from "../contract-source.js";
+import { normalizeOptions } from "../normalizer.js";
 
 /**
  * Builds the user_request string from a CLI contract document.
  * This is the only cli-contracts–specific logic; the rest is
  * delegated to agent-contracts-runtime via runTask().
  */
-export function buildPolicyAuditContext(
+export async function buildPolicyAuditContext(
   doc: CliContractsDocument,
-): string {
+): Promise<string> {
+  const spellings = await optionSpellings(doc);
   const sections: string[] = [];
 
   sections.push("# CLI Contract: Policy Audit Request");
@@ -29,13 +31,13 @@ export function buildPolicyAuditContext(
         lines.push(`- Arguments: ${cmd.arguments.map((a) => a.name).join(", ")}`);
       }
       if (cmd.options && cmd.options.length > 0) {
-        lines.push(`- Options: ${cmd.options.map((o) => optionSpellings(o).join(" | ")).join(", ")}`);
+        lines.push(`- Options: ${spellings.of(setId, cmdId).map((s) => s.join(" | ")).join(", ")}`);
       }
 
       const exitCodes = Object.keys(cmd.exits).join(", ");
       lines.push(`- Exit codes: ${exitCodes}`);
 
-      const xAgent = (cmd as Record<string, unknown>)["x-agent"];
+      const xAgent = (cmd as unknown as Record<string, unknown>)["x-agent"];
       if (xAgent) {
         lines.push(`- Current x-agent policy:\n\`\`\`yaml\n${yaml.stringify(xAgent)}\`\`\``);
       } else {
@@ -67,9 +69,10 @@ export function buildDesignAuditContext(
   return sections.join("\n\n");
 }
 
-export function buildTestProposalContext(
+export async function buildTestProposalContext(
   doc: CliContractsDocument,
-): string {
+): Promise<string> {
+  const spellings = await optionSpellings(doc);
   const sections: string[] = [];
 
   sections.push("# CLI Contract: Test Case Proposal Request");
@@ -94,8 +97,9 @@ export function buildTestProposalContext(
       }
 
       if (cmd.options && cmd.options.length > 0) {
-        const optDetail = cmd.options.map((o) => {
-          const parts = [optionSpellings(o).join(" | ")];
+        const optionSpellingsOf = spellings.of(setId, cmdId);
+        const optDetail = cmd.options.map((o, i) => {
+          const parts = [optionSpellingsOf[i]!.join(" | ")];
           if (o.required) parts.push("(required)");
           if (o.schema?.enum) parts.push(`enum: [${(o.schema.enum as string[]).join(",")}]`);
           if (o.schema?.default !== undefined) parts.push(`default: ${o.schema.default}`);
@@ -114,7 +118,7 @@ export function buildTestProposalContext(
         lines.push(`- Streams: ${Object.keys(cmd.streams).join(", ")}`);
       }
 
-      const xAgent = (cmd as Record<string, unknown>)["x-agent"];
+      const xAgent = (cmd as unknown as Record<string, unknown>)["x-agent"];
       if (xAgent) {
         lines.push(`- x-agent:\n\`\`\`yaml\n${yaml.stringify(xAgent)}\`\`\``);
       }
@@ -144,8 +148,8 @@ export function buildDiffExplainContext(
   sections.push(
     `## Diff Summary\n` +
     `- Has breaking changes: ${diffResult.has_breaking_changes}\n` +
-    `- Breaking count: ${diffResult.breaking_count ?? 0}\n` +
-    `- Non-breaking count: ${diffResult.non_breaking_count ?? 0}`,
+    `- Breaking count: ${diffResult.breaking_count}\n` +
+    `- Non-breaking count: ${diffResult.non_breaking_count}`,
   );
 
   if (diffResult.changes.length > 0) {
@@ -253,9 +257,11 @@ function analyzeCommand(
   };
 }
 
-export function buildReferenceCheckContext(
+export async function buildReferenceCheckContext(
   doc: CliContractsDocument,
-): string {
+): Promise<string> {
+  // The spellings of the reference options, as a document that declares them by name only would give them.
+  const referenceOptions = await normalizeOptions(REFERENCE_OPTIONS.map((name) => ({ name })));
   const sections: string[] = [];
 
   sections.push("# CLI Contract: Reference Conformance Check");
@@ -278,7 +284,7 @@ export function buildReferenceCheckContext(
 
     lines.push(`**Options** (${a.presentOptions.length}/${REFERENCE_OPTIONS.length})`);
     if (a.missingOptions.length > 0) {
-      lines.push(`- MISSING: ${a.missingOptions.map((name) => optionSpellings({ name }).join(" | ")).join(", ")}`);
+      lines.push(`- MISSING: ${a.missingOptions.map((name) => referenceOptions.find((o) => o.name === name)!.spellings.join(" | ")).join(", ")}`);
     } else {
       lines.push("- All standard options present");
     }

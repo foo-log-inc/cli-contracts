@@ -1,0 +1,37 @@
+{
+  "id": "resolveRefs__f134c3ef",
+  "of": "resolveRefs__f134c3ef",
+  "fn": "resolveRefs",
+  "group": "redo",
+  "note": "文書を文字列で渡し、構文解析の診断と、展開（resolveRefs）の結果の sha を観測する。基準の一時のフォルダは、外部の参照を持たない固定のフォルダに置き換えた",
+  "spec": {
+    "run": "parseString",
+    "content": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"Strict Typecheck CLI\",\n    \"version\": \"1.0.0\",\n    \"description\": \"Contract whose generated TypeScript is compiled under a strict consumer tsconfig.\"\n  },\n  \"command_sets\": {\n    \"strict-cli\": {\n      \"executable\": \"strict-cli\",\n      \"summary\": \"Strict typecheck CLI tool.\",\n      \"commands\": {\n        \"check\": {\n          \"summary\": \"Verify local state.\",\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Success.\",\n              \"stdout\": {\n                \"format\": \"text\"\n              }\n            }\n          }\n        },\n        \"render\": {\n          \"path\": [],\n          \"summary\": \"Render one input.\",\n          \"arguments\": [\n            {\n              \"name\": \"input\",\n              \"index\": 0,\n              \"required\": false,\n              \"description\": \"Input file.\",\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            }\n          ],\n          \"options\": [\n            {\n              \"name\": \"output\",\n              \"aliases\": [\n                \"o\"\n              ],\n              \"description\": \"Output path.\",\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Success.\",\n              \"stdout\": {\n                \"format\": \"text\"\n              }\n            }\n          }\n        },\n        \"show\": {\n          \"summary\": \"Show one record.\",\n          \"arguments\": [\n            {\n              \"name\": \"id\",\n              \"index\": 0,\n              \"required\": true,\n              \"description\": \"Record id.\",\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Success.\",\n              \"stdout\": {\n                \"format\": \"text\"\n              }\n            }\n          }\n        },\n        \"propose\": {\n          \"summary\": \"Propose a phased change.\",\n          \"options\": [\n            {\n              \"name\": \"dry-run\",\n              \"aliases\": [\n                \"n\"\n              ],\n              \"description\": \"Do not write anything.\",\n              \"schema\": {\n                \"type\": \"boolean\",\n                \"default\": false\n              }\n            },\n            {\n              \"name\": \"no-cache\",\n              \"description\": \"Do not read or write the cache.\",\n              \"schema\": {\n                \"type\": \"boolean\",\n                \"default\": false\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Success.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Proposal\"\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"schemas\": {\n      \"BaseResult\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"summary\",\n          \"riskLevel\"\n        ],\n        \"properties\": {\n          \"summary\": {\n            \"type\": \"string\",\n            \"description\": \"One-line summary.\"\n          },\n          \"riskLevel\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"low\",\n              \"medium\",\n              \"high\",\n              \"critical\"\n            ],\n            \"description\": \"Risk level.\"\n          },\n          \"notes\": {\n            \"type\": \"string\",\n            \"description\": \"Free-form notes.\"\n          }\n        }\n      },\n      \"Proposal\": {\n        \"type\": \"object\",\n        \"allOf\": [\n          {\n            \"$ref\": \"#/components/schemas/BaseResult\"\n          },\n          {\n            \"type\": \"object\",\n            \"required\": [\n              \"phases\"\n            ],\n            \"properties\": {\n              \"summary\": {\n                \"type\": \"string\",\n                \"description\": \"Overview of the proposed decomposition.\"\n              },\n              \"riskLevel\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"low\",\n                  \"medium\",\n                  \"high\",\n                  \"critical\"\n                ],\n                \"description\": \"Risk level of the original change.\"\n              },\n              \"phases\": {\n                \"type\": \"array\",\n                \"items\": {\n                  \"type\": \"object\",\n                  \"required\": [\n                    \"name\",\n                    \"sql\"\n                  ],\n                  \"properties\": {\n                    \"name\": {\n                      \"type\": \"string\",\n                      \"enum\": [\n                        \"expand\",\n                        \"contract\"\n                      ]\n                    },\n                    \"sql\": {\n                      \"type\": \"string\"\n                    }\n                  }\n                },\n                \"description\": \"Ordered list of phases.\"\n              }\n            }\n          }\n        ]\n      }\n    }\n  }\n}\n",
+    "basePath": "baseline/inputs/repo/test/fixtures"
+  },
+  "runOptions": {
+    "resolveRefs": {
+      "basePath": "baseline/inputs/repo/test/fixtures"
+    }
+  },
+  "compareSha": true,
+  "containment": {
+    "partialOutcome": {
+      "kind": "return",
+      "sha": "6dbfd4ba0913f6ea"
+    },
+    "sameAsPartial": true
+  },
+  "expected": {
+    "kind": "return",
+    "sha": "4aa1c0ee658b0a40",
+    "diagnostics": [],
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 0,
+    "resolveRefs": {
+      "kind": "return",
+      "sha": "6dbfd4ba0913f6ea"
+    }
+  }
+}

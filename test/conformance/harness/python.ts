@@ -72,20 +72,20 @@ def main() -> None:
     results = {}
     for variant in ("plain", "usage"):
         handlers = Handlers()
-        state = {"stderr": io.StringIO()}
 
-        def on_usage_error(err, command):
+        # The handler writes to the stderr the program gives it: the one given to run.
+        def on_usage_error(err, command, stderr):
             line = {"code": err.code, "exitCode": err.exit_code, "message": err.message, "command": command.name}
-            state["stderr"].write(${pythonString(USAGE_PREFIX)} + rt.stringify(line) + "\\n")
+            stderr.write(${pythonString(USAGE_PREFIX)} + rt.stringify(line) + "\\n")
             return 2
 
         program = gen.create_program(handlers, ${pythonString(PROGRAM_VERSION)}, on_usage_error if variant == "usage" else None)
         outcomes = []
         for argv in CASES:
             handlers.stdout = io.StringIO()
-            state["stderr"] = io.StringIO()
-            code = program.run(argv, handlers.stdout, state["stderr"])
-            outcomes.append({"exitCode": code, "stdout": handlers.stdout.getvalue(), "stderr": state["stderr"].getvalue()})
+            stderr = io.StringIO()
+            code = program.run(argv, handlers.stdout, stderr)
+            outcomes.append({"exitCode": code, "stdout": handlers.stdout.getvalue(), "stderr": stderr.getvalue()})
         results[variant] = outcomes
     with open(sys.argv[1], "w", encoding="utf-8") as f:
         f.write(rt.stringify(results))
