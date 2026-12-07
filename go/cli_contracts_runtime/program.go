@@ -20,8 +20,9 @@ import (
 // exits.
 
 // UsageError is an invocation the program rejects: an unknown option or
-// command, an option without its value, a missing or an excess argument. Code
-// is commander's code for the error.
+// command, an option without its value, a missing or an excess argument, no
+// subcommand of a command that has subcommands (code commander.help, the
+// command's help as the message). Code is commander's code for the error.
 type UsageError struct {
 	Code     string
 	Message  string

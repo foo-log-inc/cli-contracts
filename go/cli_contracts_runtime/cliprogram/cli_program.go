@@ -1898,9 +1898,9 @@ func ParseInvocation(ctx context.Context, tree []NodeSpec, levels []int64, versi
 	}
 	var ex_179 Level = Level{Ancestors: []Frame{}, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_175, Operands: []string{}, Path: "", Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: argv, Values: ex_177.Initial}
 	for range levels {
-		var ex_1009 Level
+		var ex_1022 Level
 		if ex_179.Done.Kind != "" {
-			ex_1009 = ex_179
+			ex_1022 = ex_179
 		} else {
 			var ex_181 Scan = Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: ex_179.Unknown, Stop: false, ToUnknown: false, Unknown: []string{}, Values: ex_179.Values, Variadic: ""}
 			for range bcExpr_chars((bcExpr_join(ex_179.Unknown, " ") + " ")) {
@@ -3740,9 +3740,9 @@ func ParseInvocation(ctx context.Context, tree []NodeSpec, levels []int64, versi
 				}
 				return "commander.excessArguments"
 			}(), CommandMessage: ("error: unknown command '" + ex_460 + "'" + ex_664), Globals: ex_667, Message: ex_694, Ops: bcExpr_arrConcat(ex_179.Operands, ex_426.Operands), OptionMessage: ("error: unknown option '" + ex_695 + "'" + ex_900), Processed: ex_901.Items, Rest: ex_426.Unknown}, Node: ex_179.Node, Operands: ex_179.Operands, Path: ex_179.Path, Scan: ex_426, Unknown: ex_179.Unknown, Values: ex_179.Values}
-			var ex_1008 Level
+			var ex_1021 Level
 			if ex_912.Scan.Halt.Kind != "" {
-				ex_1008 = Level{Ancestors: ex_912.Ancestors, Done: func() Invocation {
+				ex_1021 = Level{Ancestors: ex_912.Ancestors, Done: func() Invocation {
 					if ex_912.Scan.Halt.Kind == "version" {
 						return Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "version", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: (version + "\n")}
 					}
@@ -3774,7 +3774,7 @@ func ParseInvocation(ctx context.Context, tree []NodeSpec, levels []int64, versi
 						return ChildSpec{Name: "", Path: ""}
 					}().Path != "")
 				}
-				var ex_1007 Level
+				var ex_1020 Level
 				if ex_920 {
 					var ex_921 string = func() string {
 						if v := bcExpr_atArr(ex_912.Facts.Ops, int64(0)); v != nil {
@@ -3825,7 +3825,7 @@ func ParseInvocation(ctx context.Context, tree []NodeSpec, levels []int64, versi
 							return ex_933
 						}()
 					}
-					ex_1007 = Level{Ancestors: bcExpr_arrConcat(ex_912.Ancestors, []Frame{Frame{Node: ex_912.Node, Values: ex_912.Scan.Values}}), Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_927, Operands: ex_929.Items, Path: ex_926, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: ex_912.Facts.Rest, Values: ex_933.Initial}
+					ex_1020 = Level{Ancestors: bcExpr_arrConcat(ex_912.Ancestors, []Frame{Frame{Node: ex_912.Node, Values: ex_912.Scan.Values}}), Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_927, Operands: ex_929.Items, Path: ex_926, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: ex_912.Facts.Rest, Values: ex_933.Initial}
 				} else {
 					var ex_937 bool = false
 					if ex_912.Node.HelpCommand != "" {
@@ -3835,7 +3835,7 @@ func ParseInvocation(ctx context.Context, tree []NodeSpec, levels []int64, versi
 						}
 						ex_937 = (ex_935 > int64(0))
 					}
-					var ex_1006 Level
+					var ex_1019 Level
 					if ex_937 && (func() string {
 						if v := bcExpr_atArr(ex_912.Facts.Ops, int64(0)); v != nil {
 							return *v
@@ -3848,9 +3848,9 @@ func ParseInvocation(ctx context.Context, tree []NodeSpec, levels []int64, versi
 							}
 							return ""
 						}()
-						var ex_951 Invocation
+						var ex_954 Invocation
 						if ex_938 == "" {
-							ex_951 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_912.Node.Help}
+							ex_954 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_912.Node.Help}
 						} else {
 							var ex_941 []ChildSpec = []ChildSpec{}
 							for _, ex_942 := range ex_912.Node.Children {
@@ -3858,7 +3858,7 @@ func ParseInvocation(ctx context.Context, tree []NodeSpec, levels []int64, versi
 									ex_941 = append(ex_941, ex_942)
 								}
 							}
-							var ex_950 Invocation
+							var ex_953 Invocation
 							if func() ChildSpec {
 								if v := bcExpr_atArr(ex_941, int64(0)); v != nil {
 									return *v
@@ -3886,193 +3886,208 @@ func ParseInvocation(ctx context.Context, tree []NodeSpec, levels []int64, versi
 										return ex_948
 									}()
 								}
-								ex_950 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_948.Help}
+								ex_953 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_948.Help}
 							} else {
-								ex_950 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(1), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: ex_912.Node.Help, Stdout: ""}
+								ex_950, err_951 := bcExpr_subI64(bcExpr_strLen(ex_912.Node.Help), int64(1))
+								if err_951 != nil {
+									return Invocation{}, err_951
+								}
+								var ex_952 string = bcExpr_strSlice(ex_912.Node.Help, int64(0), ex_950)
+								ex_953 = Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "commander.help", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_952, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_952 + "\n"), Stdout: ""}
 							}
-							ex_951 = ex_950
+							ex_954 = ex_953
 						}
-						ex_1006 = Level{Ancestors: ex_912.Ancestors, Done: ex_951, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_912.Node, Operands: []string{}, Path: ex_912.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_912.Values}
+						ex_1019 = Level{Ancestors: ex_912.Ancestors, Done: ex_954, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_912.Node, Operands: []string{}, Path: ex_912.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_912.Values}
 					} else {
-						var ex_1005 Level
+						var ex_1018 Level
 						if ex_912.Node.DefaultCommand != "" {
-							var ex_952 bool = false
-							for _, ex_953 := range ex_912.Facts.Rest {
-								ex_952 = ((((ex_912.Node.HelpShort != "") && (ex_953 == ex_912.Node.HelpShort)) || ((ex_912.Node.HelpLong != "") && (ex_953 == ex_912.Node.HelpLong))) || ex_952)
+							var ex_955 bool = false
+							for _, ex_956 := range ex_912.Facts.Rest {
+								ex_955 = ((((ex_912.Node.HelpShort != "") && (ex_956 == ex_912.Node.HelpShort)) || ((ex_912.Node.HelpLong != "") && (ex_956 == ex_912.Node.HelpLong))) || ex_955)
 							}
-							var ex_968 Level
-							if ex_952 {
-								ex_968 = Level{Ancestors: ex_912.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_912.Node.Help}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_912.Node, Operands: []string{}, Path: ex_912.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_912.Values}
+							var ex_974 Level
+							if ex_955 {
+								ex_974 = Level{Ancestors: ex_912.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_912.Node.Help}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_912.Node, Operands: []string{}, Path: ex_912.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_912.Values}
 							} else {
-								var ex_956 []ChildSpec = []ChildSpec{}
-								for _, ex_957 := range ex_912.Node.Children {
-									if ex_957.Name == ex_912.Node.DefaultCommand {
-										ex_956 = append(ex_956, ex_957)
+								var ex_959 []ChildSpec = []ChildSpec{}
+								for _, ex_960 := range ex_912.Node.Children {
+									if ex_960.Name == ex_912.Node.DefaultCommand {
+										ex_959 = append(ex_959, ex_960)
 									}
 								}
-								var ex_967 Level
+								var ex_973 Level
 								if func() ChildSpec {
-									if v := bcExpr_atArr(ex_956, int64(0)); v != nil {
+									if v := bcExpr_atArr(ex_959, int64(0)); v != nil {
 										return *v
 									}
 									return ChildSpec{Name: "", Path: ""}
 								}().Path != "" {
-									var ex_960 []ChildSpec = []ChildSpec{}
-									for _, ex_961 := range ex_912.Node.Children {
-										if ex_961.Name == ex_912.Node.DefaultCommand {
-											ex_960 = append(ex_960, ex_961)
+									var ex_963 []ChildSpec = []ChildSpec{}
+									for _, ex_964 := range ex_912.Node.Children {
+										if ex_964.Name == ex_912.Node.DefaultCommand {
+											ex_963 = append(ex_963, ex_964)
 										}
 									}
-									var ex_962 string = func() ChildSpec {
-										if v := bcExpr_atArr(ex_960, int64(0)); v != nil {
+									var ex_965 string = func() ChildSpec {
+										if v := bcExpr_atArr(ex_963, int64(0)); v != nil {
 											return *v
 										}
 										return ChildSpec{Name: "", Path: ""}
 									}().Path
-									var ex_963 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
-									for _, ex_964 := range tree {
-										ex_963 = func() NodeSpec {
-											if ex_964.Path == ex_962 {
-												return ex_964
+									var ex_966 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
+									for _, ex_967 := range tree {
+										ex_966 = func() NodeSpec {
+											if ex_967.Path == ex_965 {
+												return ex_967
 											}
-											return ex_963
+											return ex_966
 										}()
 									}
-									var ex_965 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
-									for _, ex_966 := range tree {
-										ex_965 = func() NodeSpec {
-											if ex_966.Path == ex_962 {
-												return ex_966
+									var ex_968 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
+									for _, ex_969 := range tree {
+										ex_968 = func() NodeSpec {
+											if ex_969.Path == ex_965 {
+												return ex_969
 											}
-											return ex_965
+											return ex_968
 										}()
 									}
-									ex_967 = Level{Ancestors: bcExpr_arrConcat(ex_912.Ancestors, []Frame{Frame{Node: ex_912.Node, Values: ex_912.Scan.Values}}), Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_963, Operands: ex_912.Facts.Ops, Path: ex_962, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: ex_912.Facts.Rest, Values: ex_965.Initial}
+									ex_973 = Level{Ancestors: bcExpr_arrConcat(ex_912.Ancestors, []Frame{Frame{Node: ex_912.Node, Values: ex_912.Scan.Values}}), Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_966, Operands: ex_912.Facts.Ops, Path: ex_965, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: ex_912.Facts.Rest, Values: ex_968.Initial}
 								} else {
-									ex_967 = Level{Ancestors: ex_912.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(1), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: ex_912.Node.Help, Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_912.Node, Operands: []string{}, Path: ex_912.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_912.Values}
+									ex_970, err_971 := bcExpr_subI64(bcExpr_strLen(ex_912.Node.Help), int64(1))
+									if err_971 != nil {
+										return Invocation{}, err_971
+									}
+									var ex_972 string = bcExpr_strSlice(ex_912.Node.Help, int64(0), ex_970)
+									ex_973 = Level{Ancestors: ex_912.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "commander.help", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_972, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_972 + "\n"), Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_912.Node, Operands: []string{}, Path: ex_912.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_912.Values}
 								}
-								ex_968 = ex_967
+								ex_974 = ex_973
 							}
-							ex_1005 = ex_968
+							ex_1018 = ex_974
 						} else {
-							ex_969, err_970 := bcExpr_lenArr(ex_912.Node.Children)
-							if err_970 != nil {
-								return Invocation{}, err_970
+							ex_975, err_976 := bcExpr_lenArr(ex_912.Node.Children)
+							if err_976 != nil {
+								return Invocation{}, err_976
 							}
-							var ex_973 bool = false
-							if ex_969 > int64(0) {
-								ex_971, err_972 := bcExpr_lenArr(ex_912.Facts.Args)
-								if err_972 != nil {
-									return Invocation{}, err_972
+							var ex_979 bool = false
+							if ex_975 > int64(0) {
+								ex_977, err_978 := bcExpr_lenArr(ex_912.Facts.Args)
+								if err_978 != nil {
+									return Invocation{}, err_978
 								}
-								ex_973 = (ex_971 == int64(0))
+								ex_979 = (ex_977 == int64(0))
 							}
-							var ex_1004 Level
-							if ex_973 && (ex_912.Node.Action == "") {
-								ex_1004 = Level{Ancestors: ex_912.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(1), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: ex_912.Node.Help, Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_912.Node, Operands: []string{}, Path: ex_912.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_912.Values}
+							var ex_1017 Level
+							if ex_979 && (ex_912.Node.Action == "") {
+								ex_980, err_981 := bcExpr_subI64(bcExpr_strLen(ex_912.Node.Help), int64(1))
+								if err_981 != nil {
+									return Invocation{}, err_981
+								}
+								var ex_982 string = bcExpr_strSlice(ex_912.Node.Help, int64(0), ex_980)
+								ex_1017 = Level{Ancestors: ex_912.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "commander.help", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_982, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_982 + "\n"), Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_912.Node, Operands: []string{}, Path: ex_912.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_912.Values}
 							} else {
-								var ex_974 bool = false
-								for _, ex_975 := range ex_912.Facts.Rest {
-									ex_974 = ((((ex_912.Node.HelpShort != "") && (ex_975 == ex_912.Node.HelpShort)) || ((ex_912.Node.HelpLong != "") && (ex_975 == ex_912.Node.HelpLong))) || ex_974)
+								var ex_983 bool = false
+								for _, ex_984 := range ex_912.Facts.Rest {
+									ex_983 = ((((ex_912.Node.HelpShort != "") && (ex_984 == ex_912.Node.HelpShort)) || ((ex_912.Node.HelpLong != "") && (ex_984 == ex_912.Node.HelpLong))) || ex_983)
 								}
-								var ex_1003 Level
-								if ex_974 {
-									ex_1003 = Level{Ancestors: ex_912.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_912.Node.Help}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_912.Node, Operands: []string{}, Path: ex_912.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_912.Values}
+								var ex_1016 Level
+								if ex_983 {
+									ex_1016 = Level{Ancestors: ex_912.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_912.Node.Help}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_912.Node, Operands: []string{}, Path: ex_912.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_912.Values}
 								} else {
-									var ex_1002 Invocation
+									var ex_1015 Invocation
 									if ex_912.Node.Action != "" {
-										ex_976, err_977 := bcExpr_lenArr(ex_912.Facts.Rest)
-										if err_977 != nil {
-											return Invocation{}, err_977
+										ex_985, err_986 := bcExpr_lenArr(ex_912.Facts.Rest)
+										if err_986 != nil {
+											return Invocation{}, err_986
 										}
-										var ex_988 Invocation
-										if ex_976 > int64(0) {
-											ex_988 = Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_912.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_912.Facts.OptionMessage + "\n"), Stdout: ""}
+										var ex_997 Invocation
+										if ex_985 > int64(0) {
+											ex_997 = Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_912.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_912.Facts.OptionMessage + "\n"), Stdout: ""}
 										} else {
-											var ex_987 Invocation
+											var ex_996 Invocation
 											if ex_912.Facts.Message != "" {
-												ex_987 = Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: ex_912.Facts.Code, ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_912.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_912.Facts.Message + "\n"), Stdout: ""}
+												ex_996 = Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: ex_912.Facts.Code, ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_912.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_912.Facts.Message + "\n"), Stdout: ""}
 											} else {
-												var ex_986 Invocation
+												var ex_995 Invocation
 												if ex_912.Facts.Choice != "" {
-													ex_986 = Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "commander.invalidArgument", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_912.Facts.Choice, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_912.Facts.Choice + "\n"), Stdout: ""}
+													ex_995 = Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "commander.invalidArgument", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_912.Facts.Choice, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_912.Facts.Choice + "\n"), Stdout: ""}
 												} else {
-													var ex_985 Invocation
+													var ex_994 Invocation
 													if ex_912.Node.Action == "extract" {
-														ex_985 = Invocation{Args: ex_912.Facts.Processed, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "", ExitCode: int64(0), Globals: ex_912.Facts.Globals, Kind: "extract", Message: "", Opts: ex_912.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
+														ex_994 = Invocation{Args: ex_912.Facts.Processed, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "", ExitCode: int64(0), Globals: ex_912.Facts.Globals, Kind: "extract", Message: "", Opts: ex_912.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
 													} else {
-														var ex_980 bool = false
+														var ex_989 bool = false
 														if ex_912.Node.Introspect {
-															var ex_978 bool = false
-															for _, ex_979 := range ex_912.Facts.Globals {
-																ex_978 = (((ex_979.Key == "introspect") && func() bool {
-																	if ex_979.Kind == "bool" {
-																		return ex_979.Bool
+															var ex_987 bool = false
+															for _, ex_988 := range ex_912.Facts.Globals {
+																ex_987 = (((ex_988.Key == "introspect") && func() bool {
+																	if ex_988.Kind == "bool" {
+																		return ex_988.Bool
 																	}
 																	return func() bool {
-																		if ex_979.Kind == "string" {
-																			return (ex_979.Text != "")
+																		if ex_988.Kind == "string" {
+																			return (ex_988.Text != "")
 																		}
 																		return true
 																	}()
-																}()) || ex_978)
+																}()) || ex_987)
 															}
-															ex_980 = ex_978
+															ex_989 = ex_987
 														}
-														var ex_984 Invocation
-														if ex_980 {
-															ex_984 = Invocation{Args: ex_912.Facts.Processed, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "", ExitCode: int64(0), Globals: ex_912.Facts.Globals, Kind: "introspect", Message: "", Opts: ex_912.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
+														var ex_993 Invocation
+														if ex_989 {
+															ex_993 = Invocation{Args: ex_912.Facts.Processed, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "", ExitCode: int64(0), Globals: ex_912.Facts.Globals, Kind: "introspect", Message: "", Opts: ex_912.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
 														} else {
-															var ex_983 bool = false
+															var ex_992 bool = false
 															if ex_912.Node.Llm {
-																var ex_981 bool = false
-																for _, ex_982 := range ex_912.Scan.Values {
-																	ex_981 = (((ex_982.Key == "showPrompt") && func() bool {
-																		if ex_982.Kind == "bool" {
-																			return ex_982.Bool
+																var ex_990 bool = false
+																for _, ex_991 := range ex_912.Scan.Values {
+																	ex_990 = (((ex_991.Key == "showPrompt") && func() bool {
+																		if ex_991.Kind == "bool" {
+																			return ex_991.Bool
 																		}
 																		return func() bool {
-																			if ex_982.Kind == "string" {
-																				return (ex_982.Text != "")
+																			if ex_991.Kind == "string" {
+																				return (ex_991.Text != "")
 																			}
 																			return true
 																		}()
-																	}()) || ex_981)
+																	}()) || ex_990)
 																}
-																ex_983 = ex_981
+																ex_992 = ex_990
 															}
-															ex_984 = Invocation{Args: ex_912.Facts.Processed, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "", ExitCode: int64(0), Globals: ex_912.Facts.Globals, Kind: "run", Message: "", Opts: ex_912.Scan.Values, ShowPrompt: ex_983, Stderr: "", Stdout: ""}
+															ex_993 = Invocation{Args: ex_912.Facts.Processed, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "", ExitCode: int64(0), Globals: ex_912.Facts.Globals, Kind: "run", Message: "", Opts: ex_912.Scan.Values, ShowPrompt: ex_992, Stderr: "", Stdout: ""}
 														}
-														ex_985 = ex_984
+														ex_994 = ex_993
 													}
-													ex_986 = ex_985
+													ex_995 = ex_994
 												}
-												ex_987 = ex_986
+												ex_996 = ex_995
 											}
-											ex_988 = ex_987
+											ex_997 = ex_996
 										}
-										ex_1002 = ex_988
+										ex_1015 = ex_997
 									} else {
-										ex_989, err_990 := bcExpr_lenArr(ex_912.Facts.Ops)
-										if err_990 != nil {
-											return Invocation{}, err_990
+										ex_998, err_999 := bcExpr_lenArr(ex_912.Facts.Ops)
+										if err_999 != nil {
+											return Invocation{}, err_999
 										}
-										var ex_1001 Invocation
-										if ex_989 > int64(0) {
-											ex_991, err_992 := bcExpr_lenArr(ex_912.Node.Children)
-											if err_992 != nil {
-												return Invocation{}, err_992
+										var ex_1014 Invocation
+										if ex_998 > int64(0) {
+											ex_1000, err_1001 := bcExpr_lenArr(ex_912.Node.Children)
+											if err_1001 != nil {
+												return Invocation{}, err_1001
 											}
-											var ex_995 Invocation
-											if ex_991 > int64(0) {
-												ex_995 = Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "commander.unknownCommand", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_912.Facts.CommandMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_912.Facts.CommandMessage + "\n"), Stdout: ""}
+											var ex_1004 Invocation
+											if ex_1000 > int64(0) {
+												ex_1004 = Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "commander.unknownCommand", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_912.Facts.CommandMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_912.Facts.CommandMessage + "\n"), Stdout: ""}
 											} else {
-												ex_993, err_994 := bcExpr_lenArr(ex_912.Facts.Rest)
-												if err_994 != nil {
-													return Invocation{}, err_994
+												ex_1002, err_1003 := bcExpr_lenArr(ex_912.Facts.Rest)
+												if err_1003 != nil {
+													return Invocation{}, err_1003
 												}
-												ex_995 = func() Invocation {
-													if ex_993 > int64(0) {
+												ex_1004 = func() Invocation {
+													if ex_1002 > int64(0) {
 														return Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_912.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_912.Facts.OptionMessage + "\n"), Stdout: ""}
 													}
 													return func() Invocation {
@@ -4083,51 +4098,57 @@ func ParseInvocation(ctx context.Context, tree []NodeSpec, levels []int64, versi
 													}()
 												}()
 											}
-											ex_1001 = ex_995
+											ex_1014 = ex_1004
 										} else {
-											ex_996, err_997 := bcExpr_lenArr(ex_912.Facts.Rest)
-											if err_997 != nil {
-												return Invocation{}, err_997
+											ex_1005, err_1006 := bcExpr_lenArr(ex_912.Facts.Rest)
+											if err_1006 != nil {
+												return Invocation{}, err_1006
 											}
-											var ex_1000 Invocation
-											if ex_996 > int64(0) {
-												ex_1000 = Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_912.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_912.Facts.OptionMessage + "\n"), Stdout: ""}
+											var ex_1013 Invocation
+											if ex_1005 > int64(0) {
+												ex_1013 = Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_912.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_912.Facts.OptionMessage + "\n"), Stdout: ""}
 											} else {
-												ex_998, err_999 := bcExpr_lenArr(ex_912.Node.Children)
-												if err_999 != nil {
-													return Invocation{}, err_999
+												ex_1007, err_1008 := bcExpr_lenArr(ex_912.Node.Children)
+												if err_1008 != nil {
+													return Invocation{}, err_1008
 												}
-												ex_1000 = func() Invocation {
-													if ex_998 > int64(0) {
-														return Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(1), Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: ex_912.Node.Help, Stdout: ""}
+												var ex_1012 Invocation
+												if ex_1007 > int64(0) {
+													ex_1009, err_1010 := bcExpr_subI64(bcExpr_strLen(ex_912.Node.Help), int64(1))
+													if err_1010 != nil {
+														return Invocation{}, err_1010
 													}
-													return func() Invocation {
+													var ex_1011 string = bcExpr_strSlice(ex_912.Node.Help, int64(0), ex_1009)
+													ex_1012 = Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: "commander.help", ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_1011, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1011 + "\n"), Stdout: ""}
+												} else {
+													ex_1012 = func() Invocation {
 														if ex_912.Facts.Message != "" {
 															return Invocation{Args: []Argument{}, CommandId: ex_912.Node.CommandId, CommandName: ex_912.Node.Name, ErrorCode: ex_912.Facts.Code, ExitCode: int64(1), Globals: []Entry{}, Kind: "usageError", Message: ex_912.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_912.Facts.Message + "\n"), Stdout: ""}
 														}
 														return Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Globals: []Entry{}, Kind: "none", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}
 													}()
-												}()
+												}
+												ex_1013 = ex_1012
 											}
-											ex_1001 = ex_1000
+											ex_1014 = ex_1013
 										}
-										ex_1002 = ex_1001
+										ex_1015 = ex_1014
 									}
-									ex_1003 = Level{Ancestors: ex_912.Ancestors, Done: ex_1002, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_912.Node, Operands: []string{}, Path: ex_912.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_912.Values}
+									ex_1016 = Level{Ancestors: ex_912.Ancestors, Done: ex_1015, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}}, Node: ex_912.Node, Operands: []string{}, Path: ex_912.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_912.Values}
 								}
-								ex_1004 = ex_1003
+								ex_1017 = ex_1016
 							}
-							ex_1005 = ex_1004
+							ex_1018 = ex_1017
 						}
-						ex_1006 = ex_1005
+						ex_1019 = ex_1018
 					}
-					ex_1007 = ex_1006
+					ex_1020 = ex_1019
 				}
-				ex_1008 = ex_1007
+				ex_1021 = ex_1020
 			}
-			ex_1009 = ex_1008
+			ex_1022 = ex_1021
 		}
-		ex_179 = ex_1009
+		ex_179 = ex_1022
 	}
 	t_n0 = ex_179
 	produced_n0 = true

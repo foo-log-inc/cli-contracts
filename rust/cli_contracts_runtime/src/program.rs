@@ -17,8 +17,9 @@ use crate::cli_program::{Entry, ExtractSpec, NodeSpec, OptionValue, PolicyDef};
 use crate::json::{stringify, Object, Value};
 
 /// An invocation the program rejects: an unknown option or command, an option
-/// without its value, a missing or an excess argument. `code` is commander's
-/// code for the error.
+/// without its value, a missing or an excess argument, no subcommand of a
+/// command that has subcommands (code `commander.help`, the command's help as
+/// the message). `code` is commander's code for the error.
 #[derive(Debug, Clone, PartialEq)]
 pub struct UsageError {
     pub code: String,

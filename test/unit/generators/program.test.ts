@@ -1060,6 +1060,44 @@ describe("onUsageError's command", () => {
     });
   });
 
+  it("a command that has subcommands, invoked without one, reaches onUsageError with commander.help and its help", async () => {
+    await withProgram(contractOf(command("docs.build", "Build docs.") + command("docs.lint", "Lint docs.")), async ({ run }) => {
+      const seen: unknown[] = [];
+      const options = {
+        onUsageError(error: { code: string; exitCode: number; message: string }, command: { name(): string; exitCodes: readonly number[] }) {
+          seen.push([error.code, error.exitCode, error.message.split("\n")[0], error.message.endsWith("\n"), command.name(), command.exitCodes]);
+          return 2;
+        },
+      };
+      const handlers = { docsBuild: async () => {}, docsLint: async () => {} } as unknown as Handlers;
+      const group = await run(handlers, ["docs"], options);
+      const program = await run(handlers, [], options);
+      const helpCommand = await run(handlers, ["help", "nope"], options);
+
+      expect([group, program, helpCommand].map((r) => [r.exitCode, r.stdout, r.stderr])).toEqual([
+        [2, "", ""],
+        [2, "", ""],
+        [2, "", ""],
+      ]);
+      expect(seen).toEqual([
+        ["commander.help", 1, "Usage: tool docs [options] [command]", false, "docs", []],
+        ["commander.help", 1, "Usage: tool [options] [command]", false, "tool", []],
+        ["commander.help", 1, "Usage: tool [options] [command]", false, "tool", []],
+      ]);
+    });
+  });
+
+  it("a command that has subcommands, invoked without one and without onUsageError, writes its help to stderr and exits 1", async () => {
+    await withProgram(contractOf(command("docs.build", "Build docs.") + command("docs.lint", "Lint docs.")), async ({ run }) => {
+      const handlers = { docsBuild: async () => {}, docsLint: async () => {} } as unknown as Handlers;
+      const group = await run(handlers, ["docs"]);
+      const help = await run(handlers, ["docs", "--help"]);
+
+      expect([group.exitCode, group.stdout, group.stderr]).toEqual([1, "", help.stdout]);
+      expect(help.stdout.startsWith("Usage: tool docs [options] [command]\n")).toBe(true);
+    });
+  });
+
   it("help and version keep their own exits and do not reach onUsageError", async () => {
     await withProgram(contractOf(command("hello", "Say hello.")), async ({ run }) => {
       const seen: unknown[] = [];

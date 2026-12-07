@@ -341,6 +341,7 @@ export interface Argument {
  * - `help`, `version`: write `stdout` or `stderr`, and exit with `exitCode`.
  * - `usageError`: the invocation is rejected at the command `commandName` (`commandId` when it is a contract command)
  *   with `errorCode` (commander's code) and `message`; without a handler for it, write `stderr` and exit with `exitCode`.
+ *   A command that has subcommands, invoked without one, is rejected with `commander.help` and its help as the message.
  * - `none`: nothing to run; exit 0.
  */
 export interface Invocation {
@@ -1159,7 +1160,7 @@ export class CliProgram {
         : st.node.defaultCommand !== ""
           ? this._defaulted(tree, st)
           : st.node.children.length > 0 && st.facts.args.length === 0 && st.node.action === ""
-            ? this._finish(st, this._helpError(st.node.help))
+            ? this._finish(st, this._helpError(st.node))
             : this._helpRequested(st.node, st.facts.rest)
               ? this._finish(st, this._help(st.node.help))
               : this._finish(st, this._act(st));
@@ -1171,7 +1172,7 @@ export class CliProgram {
       ? this._finish(st, this._help(st.node.help))
       : this._child(st.node, st.node.defaultCommand).path !== ""
         ? this._descend(tree, st, this._child(st.node, st.node.defaultCommand).path, st.facts.ops, st.facts.rest)
-        : this._finish(st, this._helpError(st.node.help));
+        : this._finish(st, this._helpError(st.node));
   }
 
   /** The help command (`help [command]`): the help of the command it names, else an error. */
@@ -1180,7 +1181,7 @@ export class CliProgram {
       ? this._help(node.help)
       : this._child(node, name).path !== ""
         ? this._help(this._nodeAt(tree, this._child(node, name).path).help)
-        : this._helpError(node.help);
+        : this._helpError(node);
   }
 
   /** One of the arguments is the command's help flag. */
@@ -1237,7 +1238,7 @@ export class CliProgram {
         : st.facts.rest.length > 0
           ? this._usage(st.node, "commander.unknownOption", st.facts.optionMessage)
           : st.node.children.length > 0
-            ? this._helpError(st.node.help)
+            ? this._helpError(st.node)
             : this._ended(st);
   }
 
@@ -1406,9 +1407,13 @@ export class CliProgram {
     return this._text("help", text, "", 0 as Int);
   }
 
-  /** The help of a command shown for an error, written to stderr; exit 1. */
-  private static _helpError(text: string): Invocation {
-    return this._text("help", "", text, 1 as Int);
+  /**
+   * An invocation that names no command to run at a command that has subcommands (or a help command naming none of them):
+   * rejected at the command with commander's code `commander.help`; its message is the command's help (without the newline
+   * it ends with), which the program writes to stderr without a handler for it, and exits 1.
+   */
+  private static _helpError(node: NodeSpec): Invocation {
+    return this._usage(node, "commander.help", node.help.slice(0, node.help.length - 1));
   }
 
   /** An invocation rejected at a command. */

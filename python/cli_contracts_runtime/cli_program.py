@@ -465,7 +465,7 @@ def parse_invocation(tree, levels, version, argv):
     x5 = {"ancestors": [], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x1, "operands": [], "path": "", "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": argv, "values": x3["initial"]}
     for _ in levels:
         if (x5["done"]["kind"] != ""):
-            x663 = x5
+            x672 = x5
         else:
             x7 = {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": x5["unknown"], "stop": False, "toUnknown": False, "unknown": [], "values": x5["values"], "variadic": ""}
             for _ in _bc_list((" ".join(x5["unknown"]) + " ")):
@@ -1303,7 +1303,7 @@ def parse_invocation(tree, levels, version, argv):
                 x569 = {"index": x571, "items": (x569["items"] + [x576])}
             x577 = {"ancestors": x5["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": x241, "choice": x256, "code": ("commander.missingArgument" if (x265["name"] != "") else "commander.excessArguments"), "commandMessage": ("error: unknown command '" + x271 + "'" + x407), "globals": x410, "message": x430, "ops": (x5["operands"] + x240["operands"]), "optionMessage": ("error: unknown option '" + x431 + "'" + x568), "processed": x569["items"], "rest": x240["unknown"]}, "node": x5["node"], "operands": x5["operands"], "path": x5["path"], "scan": x240, "unknown": x5["unknown"], "values": x5["values"]}
             if (x577["scan"]["halt"]["kind"] != ""):
-                x662 = {"ancestors": x577["ancestors"], "done": ({"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "version", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": (version + "\n")} if (x577["scan"]["halt"]["kind"] == "version") else {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": x577["scan"]["halt"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["scan"]["halt"]["message"], "opts": [], "showPrompt": False, "stderr": (x577["scan"]["halt"]["message"] + "\n"), "stdout": ""}), "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
+                x671 = {"ancestors": x577["ancestors"], "done": ({"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "version", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": (version + "\n")} if (x577["scan"]["halt"]["kind"] == "version") else {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": x577["scan"]["halt"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["scan"]["halt"]["message"], "opts": [], "showPrompt": False, "stderr": (x577["scan"]["halt"]["message"] + "\n"), "stdout": ""}), "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
             else:
                 x578 = _bc_len(x577["facts"]["ops"])
                 if (x578 > 0):
@@ -1332,7 +1332,7 @@ def parse_invocation(tree, levels, version, argv):
                     x596 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
                     for x597 in tree:
                         x596 = (x597 if (x597["path"] == x590) else x596)
-                    x661 = {"ancestors": (x577["ancestors"] + [{"node": x577["node"], "values": x577["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x591, "operands": x593["items"], "path": x590, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x577["facts"]["rest"], "values": x596["initial"]}
+                    x670 = {"ancestors": (x577["ancestors"] + [{"node": x577["node"], "values": x577["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x591, "operands": x593["items"], "path": x590, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x577["facts"]["rest"], "values": x596["initial"]}
                 else:
                     if (x577["node"]["helpCommand"] != ""):
                         x598 = _bc_len(x577["facts"]["ops"])
@@ -1342,7 +1342,7 @@ def parse_invocation(tree, levels, version, argv):
                     if (x599 and (("" if _bc_at_arr(x577["facts"]["ops"], 0) is None else _bc_at_arr(x577["facts"]["ops"], 0)) == x577["node"]["helpCommand"])):
                         x600 = ("" if _bc_at_arr(x577["facts"]["ops"], 1) is None else _bc_at_arr(x577["facts"]["ops"], 1))
                         if (x600 == ""):
-                            x613 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x577["node"]["help"]}
+                            x615 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x577["node"]["help"]}
                         else:
                             x603 = []
                             for x604 in x577["node"]["children"]:
@@ -1357,120 +1357,132 @@ def parse_invocation(tree, levels, version, argv):
                                 x610 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
                                 for x611 in tree:
                                     x610 = (x611 if (x611["path"] == x609) else x610)
-                                x612 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x610["help"]}
+                                x614 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x610["help"]}
                             else:
-                                x612 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 1, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": x577["node"]["help"], "stdout": ""}
-                            x613 = x612
-                        x660 = {"ancestors": x577["ancestors"], "done": x613, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
+                                x612 = _bc_i64(_bc_len(x577["node"]["help"]) - 1)
+                                x613 = (x577["node"]["help"])[0:x612]
+                                x614 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "globals": [], "kind": "usageError", "message": x613, "opts": [], "showPrompt": False, "stderr": (x613 + "\n"), "stdout": ""}
+                            x615 = x614
+                        x669 = {"ancestors": x577["ancestors"], "done": x615, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
                     else:
                         if (x577["node"]["defaultCommand"] != ""):
-                            x614 = False
-                            for x615 in x577["facts"]["rest"]:
-                                x614 = ((((x577["node"]["helpShort"] != "") and (x615 == x577["node"]["helpShort"])) or ((x577["node"]["helpLong"] != "") and (x615 == x577["node"]["helpLong"]))) or x614)
-                            if x614:
-                                x630 = {"ancestors": x577["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x577["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
+                            x616 = False
+                            for x617 in x577["facts"]["rest"]:
+                                x616 = ((((x577["node"]["helpShort"] != "") and (x617 == x577["node"]["helpShort"])) or ((x577["node"]["helpLong"] != "") and (x617 == x577["node"]["helpLong"]))) or x616)
+                            if x616:
+                                x634 = {"ancestors": x577["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x577["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
                             else:
-                                x618 = []
-                                for x619 in x577["node"]["children"]:
-                                    if (x619["name"] == x577["node"]["defaultCommand"]):
-                                        x618.append(x619)
-                                if (({"name": "", "path": ""} if _bc_at_arr(x618, 0) is None else _bc_at_arr(x618, 0))["path"] != ""):
-                                    x622 = []
-                                    for x623 in x577["node"]["children"]:
-                                        if (x623["name"] == x577["node"]["defaultCommand"]):
-                                            x622.append(x623)
-                                    x624 = ({"name": "", "path": ""} if _bc_at_arr(x622, 0) is None else _bc_at_arr(x622, 0))["path"]
-                                    x625 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                                    for x626 in tree:
-                                        x625 = (x626 if (x626["path"] == x624) else x625)
+                                x620 = []
+                                for x621 in x577["node"]["children"]:
+                                    if (x621["name"] == x577["node"]["defaultCommand"]):
+                                        x620.append(x621)
+                                if (({"name": "", "path": ""} if _bc_at_arr(x620, 0) is None else _bc_at_arr(x620, 0))["path"] != ""):
+                                    x624 = []
+                                    for x625 in x577["node"]["children"]:
+                                        if (x625["name"] == x577["node"]["defaultCommand"]):
+                                            x624.append(x625)
+                                    x626 = ({"name": "", "path": ""} if _bc_at_arr(x624, 0) is None else _bc_at_arr(x624, 0))["path"]
                                     x627 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
                                     for x628 in tree:
-                                        x627 = (x628 if (x628["path"] == x624) else x627)
-                                    x629 = {"ancestors": (x577["ancestors"] + [{"node": x577["node"], "values": x577["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x625, "operands": x577["facts"]["ops"], "path": x624, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x577["facts"]["rest"], "values": x627["initial"]}
+                                        x627 = (x628 if (x628["path"] == x626) else x627)
+                                    x629 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                                    for x630 in tree:
+                                        x629 = (x630 if (x630["path"] == x626) else x629)
+                                    x633 = {"ancestors": (x577["ancestors"] + [{"node": x577["node"], "values": x577["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x627, "operands": x577["facts"]["ops"], "path": x626, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x577["facts"]["rest"], "values": x629["initial"]}
                                 else:
-                                    x629 = {"ancestors": x577["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 1, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": x577["node"]["help"], "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
-                                x630 = x629
-                            x659 = x630
+                                    x631 = _bc_i64(_bc_len(x577["node"]["help"]) - 1)
+                                    x632 = (x577["node"]["help"])[0:x631]
+                                    x633 = {"ancestors": x577["ancestors"], "done": {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "globals": [], "kind": "usageError", "message": x632, "opts": [], "showPrompt": False, "stderr": (x632 + "\n"), "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
+                                x634 = x633
+                            x668 = x634
                         else:
-                            x631 = _bc_len(x577["node"]["children"])
-                            if (x631 > 0):
-                                x632 = _bc_len(x577["facts"]["args"])
-                                x633 = (x632 == 0)
+                            x635 = _bc_len(x577["node"]["children"])
+                            if (x635 > 0):
+                                x636 = _bc_len(x577["facts"]["args"])
+                                x637 = (x636 == 0)
                             else:
-                                x633 = False
-                            if (x633 and (x577["node"]["action"] == "")):
-                                x658 = {"ancestors": x577["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 1, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": x577["node"]["help"], "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
+                                x637 = False
+                            if (x637 and (x577["node"]["action"] == "")):
+                                x638 = _bc_i64(_bc_len(x577["node"]["help"]) - 1)
+                                x639 = (x577["node"]["help"])[0:x638]
+                                x667 = {"ancestors": x577["ancestors"], "done": {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "globals": [], "kind": "usageError", "message": x639, "opts": [], "showPrompt": False, "stderr": (x639 + "\n"), "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
                             else:
-                                x634 = False
-                                for x635 in x577["facts"]["rest"]:
-                                    x634 = ((((x577["node"]["helpShort"] != "") and (x635 == x577["node"]["helpShort"])) or ((x577["node"]["helpLong"] != "") and (x635 == x577["node"]["helpLong"]))) or x634)
-                                if x634:
-                                    x657 = {"ancestors": x577["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x577["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
+                                x640 = False
+                                for x641 in x577["facts"]["rest"]:
+                                    x640 = ((((x577["node"]["helpShort"] != "") and (x641 == x577["node"]["helpShort"])) or ((x577["node"]["helpLong"] != "") and (x641 == x577["node"]["helpLong"]))) or x640)
+                                if x640:
+                                    x666 = {"ancestors": x577["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x577["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
                                 else:
                                     if (x577["node"]["action"] != ""):
-                                        x636 = _bc_len(x577["facts"]["rest"])
-                                        if (x636 > 0):
-                                            x647 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["optionMessage"] + "\n"), "stdout": ""}
+                                        x642 = _bc_len(x577["facts"]["rest"])
+                                        if (x642 > 0):
+                                            x653 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["optionMessage"] + "\n"), "stdout": ""}
                                         else:
                                             if (x577["facts"]["message"] != ""):
-                                                x646 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": x577["facts"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["message"] + "\n"), "stdout": ""}
+                                                x652 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": x577["facts"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["message"] + "\n"), "stdout": ""}
                                             else:
                                                 if (x577["facts"]["choice"] != ""):
-                                                    x645 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["choice"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["choice"] + "\n"), "stdout": ""}
+                                                    x651 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["choice"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["choice"] + "\n"), "stdout": ""}
                                                 else:
                                                     if (x577["node"]["action"] == "extract"):
-                                                        x644 = {"args": x577["facts"]["processed"], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "", "exitCode": 0, "globals": x577["facts"]["globals"], "kind": "extract", "message": "", "opts": x577["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
+                                                        x650 = {"args": x577["facts"]["processed"], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "", "exitCode": 0, "globals": x577["facts"]["globals"], "kind": "extract", "message": "", "opts": x577["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
                                                     else:
                                                         if x577["node"]["introspect"]:
-                                                            x637 = False
-                                                            for x638 in x577["facts"]["globals"]:
-                                                                x637 = (((x638["key"] == "introspect") and (x638["bool"] if (x638["kind"] == "bool") else ((x638["text"] != "") if (x638["kind"] == "string") else True))) or x637)
-                                                            x639 = x637
+                                                            x643 = False
+                                                            for x644 in x577["facts"]["globals"]:
+                                                                x643 = (((x644["key"] == "introspect") and (x644["bool"] if (x644["kind"] == "bool") else ((x644["text"] != "") if (x644["kind"] == "string") else True))) or x643)
+                                                            x645 = x643
                                                         else:
-                                                            x639 = False
-                                                        if x639:
-                                                            x643 = {"args": x577["facts"]["processed"], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "", "exitCode": 0, "globals": x577["facts"]["globals"], "kind": "introspect", "message": "", "opts": x577["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
+                                                            x645 = False
+                                                        if x645:
+                                                            x649 = {"args": x577["facts"]["processed"], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "", "exitCode": 0, "globals": x577["facts"]["globals"], "kind": "introspect", "message": "", "opts": x577["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
                                                         else:
                                                             if x577["node"]["llm"]:
-                                                                x640 = False
-                                                                for x641 in x577["scan"]["values"]:
-                                                                    x640 = (((x641["key"] == "showPrompt") and (x641["bool"] if (x641["kind"] == "bool") else ((x641["text"] != "") if (x641["kind"] == "string") else True))) or x640)
-                                                                x642 = x640
+                                                                x646 = False
+                                                                for x647 in x577["scan"]["values"]:
+                                                                    x646 = (((x647["key"] == "showPrompt") and (x647["bool"] if (x647["kind"] == "bool") else ((x647["text"] != "") if (x647["kind"] == "string") else True))) or x646)
+                                                                x648 = x646
                                                             else:
-                                                                x642 = False
-                                                            x643 = {"args": x577["facts"]["processed"], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "", "exitCode": 0, "globals": x577["facts"]["globals"], "kind": "run", "message": "", "opts": x577["scan"]["values"], "showPrompt": x642, "stderr": "", "stdout": ""}
-                                                        x644 = x643
-                                                    x645 = x644
-                                                x646 = x645
-                                            x647 = x646
-                                        x656 = x647
+                                                                x648 = False
+                                                            x649 = {"args": x577["facts"]["processed"], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "", "exitCode": 0, "globals": x577["facts"]["globals"], "kind": "run", "message": "", "opts": x577["scan"]["values"], "showPrompt": x648, "stderr": "", "stdout": ""}
+                                                        x650 = x649
+                                                    x651 = x650
+                                                x652 = x651
+                                            x653 = x652
+                                        x665 = x653
                                     else:
-                                        x648 = _bc_len(x577["facts"]["ops"])
-                                        if (x648 > 0):
-                                            x649 = _bc_len(x577["node"]["children"])
-                                            if (x649 > 0):
-                                                x651 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.unknownCommand", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["commandMessage"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["commandMessage"] + "\n"), "stdout": ""}
+                                        x654 = _bc_len(x577["facts"]["ops"])
+                                        if (x654 > 0):
+                                            x655 = _bc_len(x577["node"]["children"])
+                                            if (x655 > 0):
+                                                x657 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.unknownCommand", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["commandMessage"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["commandMessage"] + "\n"), "stdout": ""}
                                             else:
-                                                x650 = _bc_len(x577["facts"]["rest"])
-                                                x651 = ({"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["optionMessage"] + "\n"), "stdout": ""} if (x650 > 0) else ({"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": x577["facts"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["message"] + "\n"), "stdout": ""} if (x577["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}))
-                                            x655 = x651
+                                                x656 = _bc_len(x577["facts"]["rest"])
+                                                x657 = ({"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["optionMessage"] + "\n"), "stdout": ""} if (x656 > 0) else ({"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": x577["facts"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["message"] + "\n"), "stdout": ""} if (x577["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}))
+                                            x664 = x657
                                         else:
-                                            x652 = _bc_len(x577["facts"]["rest"])
-                                            if (x652 > 0):
-                                                x654 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["optionMessage"] + "\n"), "stdout": ""}
+                                            x658 = _bc_len(x577["facts"]["rest"])
+                                            if (x658 > 0):
+                                                x663 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["optionMessage"] + "\n"), "stdout": ""}
                                             else:
-                                                x653 = _bc_len(x577["node"]["children"])
-                                                x654 = ({"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 1, "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": x577["node"]["help"], "stdout": ""} if (x653 > 0) else ({"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": x577["facts"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["message"] + "\n"), "stdout": ""} if (x577["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}))
-                                            x655 = x654
-                                        x656 = x655
-                                    x657 = {"ancestors": x577["ancestors"], "done": x656, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
-                                x658 = x657
-                            x659 = x658
-                        x660 = x659
-                    x661 = x660
-                x662 = x661
-            x663 = x662
-        x5 = x663
+                                                x659 = _bc_len(x577["node"]["children"])
+                                                if (x659 > 0):
+                                                    x660 = _bc_i64(_bc_len(x577["node"]["help"]) - 1)
+                                                    x661 = (x577["node"]["help"])[0:x660]
+                                                    x662 = {"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "globals": [], "kind": "usageError", "message": x661, "opts": [], "showPrompt": False, "stderr": (x661 + "\n"), "stdout": ""}
+                                                else:
+                                                    x662 = ({"args": [], "commandId": x577["node"]["commandId"], "commandName": x577["node"]["name"], "errorCode": x577["facts"]["code"], "exitCode": 1, "globals": [], "kind": "usageError", "message": x577["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x577["facts"]["message"] + "\n"), "stdout": ""} if (x577["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""})
+                                                x663 = x662
+                                            x664 = x663
+                                        x665 = x664
+                                    x666 = {"ancestors": x577["ancestors"], "done": x665, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": []}, "node": x577["node"], "operands": [], "path": x577["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x577["values"]}
+                                x667 = x666
+                            x668 = x667
+                        x669 = x668
+                    x670 = x669
+                x671 = x670
+            x672 = x671
+        x5 = x672
     t_n0 = x5
     produced_n0 = True
     return t_n0["done"]

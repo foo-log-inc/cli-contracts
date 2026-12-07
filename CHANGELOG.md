@@ -74,7 +74,8 @@
 - TypeScript の生成物は、commander の代わりに、依存の無い runtime `program-runtime.ts`、宣言から生成した処理 `bc/cli-program.ts`、behavior-contracts の runtime（`bc/bc-runtime/`）を生成先に置く。方針の module（`policy.ts`）は `policy-leaf.ts` と `bc/` を使う。`policy-runtime.ts` は生成しない。
   - 移行: 生成先に残る 0.36.x の `policy-runtime.ts` は使われないため削除する。
 - 全ての言語の生成 program は、契約が option の `schema.enum` に宣言する値の範囲を検査し、範囲外の値を引数の誤り（`error: option '<flags>' argument '<value>' is invalid. Allowed choices are <値の一覧>.`。`onUsageError` の `error.code` は `commander.invalidArgument`）として拒否する。検査は解析の後、handler と `--introspect` の前に行う。これまでは cli-contracts 自身の CLI だけが検査し、生成 program は範囲外の値を handler に渡していた。
-- 上記のほかの引数の解析・help・終了コード・`--introspect`・`extract` の出力は、0.36.3 の生成 program と変わらない（言語間の一致の試験の vector のうち、0.36.3 の時点の 262 件は変更していない）。
+- 副コマンドを持つコマンドを副コマンド無しで実行した場合（`help` に知らない名前を渡した場合を含む）は、全ての言語の生成 program で引数の誤り（`onUsageError` の `error.code` は `commander.help`、`error.message` はそのコマンドの help〔末尾の改行を除く〕、`error.exitCode` は 1）になる。`onUsageError` の無い program の出力（stderr の help、終了コード 1）は変わらない（下記の「修正」の foo-log-inc/cli-contracts#151）。
+- 上記のほかの引数の解析・help・終了コード・`--introspect`・`extract` の出力は、0.36.3 の生成 program と変わらない（言語間の一致の試験の vector のうち、0.36.3 の時点の 262 件は、上記の副コマンドが無い場合の `onUsageError` の 6 件のほかは変更していない）。
 
 #### cli-contracts の CLI の終了コードと出力
 
@@ -107,6 +108,7 @@
 - `test` が、契約の command の `path` を使わず、case の `command`（command の id）を `.` で区切った語をコマンドラインに渡していた欠陥（foo-log-inc/cli-contracts#148）を修正した。`path: []` の command に名前を付けて実行し、`path` で名前を変えた command を id の綴りで実行していた。生成する program と同じく、契約の `path`（組み込みの `extract` は `extract`）で実行する。契約が宣言しない command の case は、undeclared の option と同じく誤り（`Test case "<id>": command "<command>" is not declared for <command set>`）にする。これまでは id を区切った語で実行した。
 - `test` が、設定の `contract_tests.timeout_ms` を使わず、常に 30000 ミリ秒で case を打ち切っていた欠陥（foo-log-inc/cli-contracts#149）を修正した。`--timeout` を指定しない場合は `contract_tests.timeout_ms`、それも無い場合は 30000 ミリ秒を使う。cli-contracts の契約の `test` の `--timeout` から既定値 `30000` を除き、説明に上記を記載した（help の `(default: "30000")` の表示は無くなる）。
 - `test` が、case の `stdin` をコマンドの標準入力に渡さず、標準入力を読むコマンドの case が timeout まで終わらなかった欠陥（foo-log-inc/cli-contracts#150）を修正した。case の `stdin` を標準入力に書いて閉じる。コマンドが入力を読まずに終わった場合（EPIPE）も、終了コードと出力で case を判定する。`stdin` の無い case の標準入力は従来どおりである。
+- 生成する program（TypeScript・Go・Rust・Python・PHP）が、副コマンドを持つコマンドを副コマンド無しで実行した場合に、`onUsageError` を呼ばずに help を stderr に書いて終了コード 1 で終わっていた欠陥（foo-log-inc/cli-contracts#151）を修正した。契約が引数の誤りに決めた終了コードと出力（`onUsageError` が返す値と書く内容）が、この場合だけ効かなかった。宣言（`src/behaviors/cli-program.ts`）の help の誤りを引数の誤り（`commander.help`）にし、全ての言語の生成物を作り直した。`help` に知らない名前を渡した場合も同じである。
 
 ## 0.36.3
 

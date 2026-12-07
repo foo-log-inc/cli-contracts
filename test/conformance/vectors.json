@@ -1537,9 +1537,9 @@
     "contract": "acme.yaml",
     "variant": "usage",
     "argv": [],
-    "exitCode": 1,
+    "exitCode": 2,
     "stdout": "",
-    "stderr": "Usage: acme [options] [command]\n\nManage users, configuration and deployments of the Acme service.\n\nOptions:\n  -V, --version                    output the version number\n  -v, --verbose                    Print diagnostic output. (default: false)\n  --profile <name>                 Configuration profile to use. (default:\n                                   \"default\")\n  --log-file <path>                Write a log to this file.\n  --introspect                     Output derived policy as JSON without\n                                   executing the command\n  -h, --help                       display help for command\n\nCommands:\n  users                            Show a summary of all users.\n  config                           Read and write configuration values.\n  db\n  ask [options] <question>         Ask the assistant a question about the\n                                   configuration.\n  extract [options] [commands...]  Extract contract specification for this CLI\n                                   tool.\n  help [command]                   display help for command\n"
+    "stderr": "USAGE {\"code\":\"commander.help\",\"exitCode\":1,\"message\":\"Usage: acme [options] [command]\\n\\nManage users, configuration and deployments of the Acme service.\\n\\nOptions:\\n  -V, --version                    output the version number\\n  -v, --verbose                    Print diagnostic output. (default: false)\\n  --profile <name>                 Configuration profile to use. (default:\\n                                   \\\"default\\\")\\n  --log-file <path>                Write a log to this file.\\n  --introspect                     Output derived policy as JSON without\\n                                   executing the command\\n  -h, --help                       display help for command\\n\\nCommands:\\n  users                            Show a summary of all users.\\n  config                           Read and write configuration values.\\n  db\\n  ask [options] <question>         Ask the assistant a question about the\\n                                   configuration.\\n  extract [options] [commands...]  Extract contract specification for this CLI\\n                                   tool.\\n  help [command]                   display help for command\",\"command\":\"acme\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -1654,9 +1654,9 @@
       "help",
       "nope"
     ],
-    "exitCode": 1,
+    "exitCode": 2,
     "stdout": "",
-    "stderr": "Usage: acme [options] [command]\n\nManage users, configuration and deployments of the Acme service.\n\nOptions:\n  -V, --version                    output the version number\n  -v, --verbose                    Print diagnostic output. (default: false)\n  --profile <name>                 Configuration profile to use. (default:\n                                   \"default\")\n  --log-file <path>                Write a log to this file.\n  --introspect                     Output derived policy as JSON without\n                                   executing the command\n  -h, --help                       display help for command\n\nCommands:\n  users                            Show a summary of all users.\n  config                           Read and write configuration values.\n  db\n  ask [options] <question>         Ask the assistant a question about the\n                                   configuration.\n  extract [options] [commands...]  Extract contract specification for this CLI\n                                   tool.\n  help [command]                   display help for command\n"
+    "stderr": "USAGE {\"code\":\"commander.help\",\"exitCode\":1,\"message\":\"Usage: acme [options] [command]\\n\\nManage users, configuration and deployments of the Acme service.\\n\\nOptions:\\n  -V, --version                    output the version number\\n  -v, --verbose                    Print diagnostic output. (default: false)\\n  --profile <name>                 Configuration profile to use. (default:\\n                                   \\\"default\\\")\\n  --log-file <path>                Write a log to this file.\\n  --introspect                     Output derived policy as JSON without\\n                                   executing the command\\n  -h, --help                       display help for command\\n\\nCommands:\\n  users                            Show a summary of all users.\\n  config                           Read and write configuration values.\\n  db\\n  ask [options] <question>         Ask the assistant a question about the\\n                                   configuration.\\n  extract [options] [commands...]  Extract contract specification for this CLI\\n                                   tool.\\n  help [command]                   display help for command\",\"command\":\"acme\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -1711,9 +1711,9 @@
     "argv": [
       "config"
     ],
-    "exitCode": 1,
+    "exitCode": 2,
     "stdout": "",
-    "stderr": "Usage: acme config [options] [command]\n\nRead and write configuration values.\n\nOptions:\n  -h, --help            display help for command\n\nCommands:\n  get <key> [fallback]  Print a configuration value.\n  set <key> <value>     Set a configuration value.\n  help [command]        display help for command\n"
+    "stderr": "USAGE {\"code\":\"commander.help\",\"exitCode\":1,\"message\":\"Usage: acme config [options] [command]\\n\\nRead and write configuration values.\\n\\nOptions:\\n  -h, --help            display help for command\\n\\nCommands:\\n  get <key> [fallback]  Print a configuration value.\\n  set <key> <value>     Set a configuration value.\\n  help [command]        display help for command\",\"command\":\"config\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -1732,9 +1732,9 @@
     "argv": [
       "db"
     ],
-    "exitCode": 1,
+    "exitCode": 2,
     "stdout": "",
-    "stderr": "Usage: acme db [options] [command]\n\nOptions:\n  -h, --help      display help for command\n\nCommands:\n  migrate         Schema migrations.\n  help [command]  display help for command\n"
+    "stderr": "USAGE {\"code\":\"commander.help\",\"exitCode\":1,\"message\":\"Usage: acme db [options] [command]\\n\\nOptions:\\n  -h, --help      display help for command\\n\\nCommands:\\n  migrate         Schema migrations.\\n  help [command]  display help for command\",\"command\":\"db\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -1743,9 +1743,9 @@
       "db",
       "migrate"
     ],
-    "exitCode": 1,
+    "exitCode": 2,
     "stdout": "",
-    "stderr": "Usage: acme db migrate [options] [command]\n\nSchema migrations.\n\nOptions:\n  -h, --help      display help for command\n\nCommands:\n  up [options]    Apply pending migrations.\n  help [command]  display help for command\n"
+    "stderr": "USAGE {\"code\":\"commander.help\",\"exitCode\":1,\"message\":\"Usage: acme db migrate [options] [command]\\n\\nSchema migrations.\\n\\nOptions:\\n  -h, --help      display help for command\\n\\nCommands:\\n  up [options]    Apply pending migrations.\\n  help [command]  display help for command\",\"command\":\"migrate\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2453,9 +2453,9 @@
     "argv": [
       "-v"
     ],
-    "exitCode": 1,
+    "exitCode": 2,
     "stdout": "",
-    "stderr": "Usage: acme [options] [command]\n\nManage users, configuration and deployments of the Acme service.\n\nOptions:\n  -V, --version                    output the version number\n  -v, --verbose                    Print diagnostic output. (default: false)\n  --profile <name>                 Configuration profile to use. (default:\n                                   \"default\")\n  --log-file <path>                Write a log to this file.\n  --introspect                     Output derived policy as JSON without\n                                   executing the command\n  -h, --help                       display help for command\n\nCommands:\n  users                            Show a summary of all users.\n  config                           Read and write configuration values.\n  db\n  ask [options] <question>         Ask the assistant a question about the\n                                   configuration.\n  extract [options] [commands...]  Extract contract specification for this CLI\n                                   tool.\n  help [command]                   display help for command\n"
+    "stderr": "USAGE {\"code\":\"commander.help\",\"exitCode\":1,\"message\":\"Usage: acme [options] [command]\\n\\nManage users, configuration and deployments of the Acme service.\\n\\nOptions:\\n  -V, --version                    output the version number\\n  -v, --verbose                    Print diagnostic output. (default: false)\\n  --profile <name>                 Configuration profile to use. (default:\\n                                   \\\"default\\\")\\n  --log-file <path>                Write a log to this file.\\n  --introspect                     Output derived policy as JSON without\\n                                   executing the command\\n  -h, --help                       display help for command\\n\\nCommands:\\n  users                            Show a summary of all users.\\n  config                           Read and write configuration values.\\n  db\\n  ask [options] <question>         Ask the assistant a question about the\\n                                   configuration.\\n  extract [options] [commands...]  Extract contract specification for this CLI\\n                                   tool.\\n  help [command]                   display help for command\",\"command\":\"acme\"}\n"
   },
   {
     "contract": "acme.yaml",
