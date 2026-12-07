@@ -534,10 +534,15 @@ command_sets:
       docs:
         summary: Generate Markdown documentation.
         description: >-
-          Generates Markdown CLI reference documentation from the contract.
+          Generates Markdown CLI reference documentation from every contract
+          file (--file, else input.files of the config) into one output file.
+          Every contract file is validated before anything is written.
           A simplified interface for the markdown generator; does not support
           --clean or generator selection. Use "cli-contracts generate markdown"
           for full control.
+          Fails with exit 5, writing nothing, when two contract files would
+          write the same file; run docs once per contract file with a
+          different --output.
         usage:
           - cli-contracts docs
           - cli-contracts docs --output docs/cli.md
@@ -614,6 +619,15 @@ command_sets:
               format: yaml
               schema:
                 $ref: '#/components/schemas/ValidateResult'
+
+          '5':
+            description: >-
+              Generation failed, for example because two contract files would
+              write the same file; nothing was written.
+            stdout:
+              format: yaml
+              schema:
+                $ref: '#/components/schemas/GenerateResult'
 
 
       # ── test ────────────────────────────────────────────

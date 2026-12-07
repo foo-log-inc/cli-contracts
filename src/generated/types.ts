@@ -80,13 +80,14 @@ export interface DocsOptions {
   dryRun?: boolean;
 }
 
-export type DocsExitCode = 0 | 1 | 2 | 3;
+export type DocsExitCode = 0 | 1 | 2 | 3 | 5;
 
 export type DocsExitResult =
   { exitCode: 0; stdout: { generators: { name: string; status: "success" | "skipped" | "failed"; files: string[]; error?: string }[] } }
   | { exitCode: 1; stderr: { code: string; message: string; details?: Record<string, unknown> } }
   | { exitCode: 2; stderr: { code: string; message: string; details?: Record<string, unknown> } }
-  | { exitCode: 3; stdout: { valid: boolean; error_count: number; warning_count: number; errors: { path: string; message: string; rule: string; severity: "error" | "warning" }[]; warnings: { path: string; message: string; rule: string; severity: "error" | "warning" }[] } };
+  | { exitCode: 3; stdout: { valid: boolean; error_count: number; warning_count: number; errors: { path: string; message: string; rule: string; severity: "error" | "warning" }[]; warnings: { path: string; message: string; rule: string; severity: "error" | "warning" }[] } }
+  | { exitCode: 5; stdout: { generators: { name: string; status: "success" | "skipped" | "failed"; files: string[]; error?: string }[] } };
 
 export interface TestOptions {
   profile?: string;

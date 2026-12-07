@@ -1406,7 +1406,7 @@ x-agent:
 
 Generate Markdown documentation.
 
-Generates Markdown CLI reference documentation from the contract. A simplified interface for the markdown generator; does not support --clean or generator selection. Use "cli-contracts generate markdown" for full control.
+Generates Markdown CLI reference documentation from every contract file (--file, else input.files of the config) into one output file. Every contract file is validated before anything is written. A simplified interface for the markdown generator; does not support --clean or generator selection. Use "cli-contracts generate markdown" for full control. Fails with exit 5, writing nothing, when two contract files would write the same file; run docs once per contract file with a different --output.
 
 **Usage:**
 
@@ -1676,6 +1676,70 @@ cli-contracts docs --dry-run
                 "error",
                 "warning"
               ]
+            }
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  </details>
+
+**Exit 5:** Generation failed, for example because two contract files would write the same file; nothing was written.
+
+- **stdout:** format=`yaml`
+
+  | Property | Type | Required | Description |
+  |---|---|---|---|
+  | `generators` | `object[]` | Yes |  |
+  | `generators[].name` | `string` | Yes | Generator name (e.g. typescript, rust, markdown). |
+  | `generators[].status` | `"success" \| "skipped" \| "failed"` | Yes |  |
+  | `generators[].files` | `string[]` | Yes | List of generated file paths. |
+  | `generators[].error` | `string` | No | Error message if status is failed. |
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "type": "object",
+    "required": [
+      "generators"
+    ],
+    "properties": {
+      "generators": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "status",
+            "files"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Generator name (e.g. typescript, rust, markdown)."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "success",
+                "skipped",
+                "failed"
+              ]
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "List of generated file paths."
+            },
+            "error": {
+              "type": "string",
+              "description": "Error message if status is failed."
             }
           }
         }

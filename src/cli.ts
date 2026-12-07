@@ -233,7 +233,8 @@ const handlers: CommandHandlers = {
         return;
       }
 
-      finish("docs", parentOpts, { exitCode: 0 }, (fmt) => formatOutput(result, fmt));
+      const hasFailed = result.generators.some((g) => g.status === "failed");
+      finish("docs", parentOpts, { exitCode: hasFailed ? 5 : 0 }, (fmt) => formatOutput(result, fmt));
     } catch (err) {
       failed("docs", parentOpts, err);
     }

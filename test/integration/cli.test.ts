@@ -175,6 +175,36 @@ describe("CLI integration", () => {
       expect(md).toContain("### users.list");
       expect(md).toContain("### users.import");
     });
+
+    const contracts = [resolve(FIXTURES, "valid-contract.yaml"), resolve(FIXTURES, "minimal-contract.yaml")];
+
+    it("fails with exit 5, writing nothing, when two contract files would write the same file", async () => {
+      const outputPath = join(tmpDir, "cli-reference.md");
+      const { exitCode, stdout } = await runCli(["docs", "-f", contracts[0]!, "-f", contracts[1]!, "-o", outputPath]);
+
+      expect(exitCode).toBe(5);
+      expect(JSON.parse(stdout)).toEqual({
+        generators: [
+          { name: "markdown", status: "failed", files: [], error: `${contracts[0]} and ${contracts[1]} write the same file '${outputPath}'` },
+        ],
+      });
+      await expect(access(outputPath)).rejects.toThrow();
+    }, 30000);
+
+    it("writes each contract file to its own --output, one run per contract file", async () => {
+      const outputs = [join(tmpDir, "test-cli.md"), join(tmpDir, "minimal.md")];
+      const results = await Promise.all(contracts.map((contract, i) => runCli(["docs", "-f", contract, "-o", outputs[i]!])));
+
+      expect(results.map((r) => r.exitCode)).toEqual([0, 0]);
+      expect(results.map((r) => JSON.parse(r.stdout))).toEqual(
+        outputs.map((output) => ({ generators: [{ name: "markdown", status: "success", files: [output] }] })),
+      );
+      const [testCli, minimal] = await Promise.all(outputs.map((output) => readFile(output, "utf-8")));
+      expect(testCli).toContain("# Test CLI");
+      expect(testCli).not.toContain("# Minimal CLI");
+      expect(minimal).toContain("# Minimal CLI");
+      expect(minimal).not.toContain("# Test CLI");
+    }, 30000);
   });
 
   // ── diff ───────────────────────────────────────────────

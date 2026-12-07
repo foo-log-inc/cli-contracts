@@ -1,48 +1,33 @@
-import { resolve, dirname } from "node:path";
-import { mkdir, writeFile } from "node:fs/promises";
-import { parseContractFile, resolveRefs, validateContract } from "../contract-source.js";
-import { normalizeContract } from "../normalizer.js";
-import { generateMarkdown } from "../contract-source.js";
+import { resolve } from "node:path";
+import { runGenerators } from "../generators/index.js";
 import type { GenerateResult } from "../generated/types.js";
-import type { ValidateResult } from "../generated/types.js";
+import { readSources, type ValidationFailed } from "./generate.js";
 
 export interface DocsOptions {
   file?: string[];
   output?: string;
 }
 
+/**
+ * Runs the markdown generator on every contract file, writing to one file
+ * (`output`, by default docs/cli-reference.md). The contracts are all validated
+ * before anything is written. The generator fails, writing nothing, when two
+ * contract files would write the same file.
+ */
 export async function runDocs(
   contractFiles: string[],
   options: DocsOptions = {},
-): Promise<GenerateResult | { validationFailed: true; result: ValidateResult }> {
-  const outputPath = resolve(options.output ?? "docs/cli-reference.md");
-  const generatedFiles: string[] = [];
-
-  for (const file of contractFiles) {
-    const filePath = resolve(file);
-    let doc = await parseContractFile(filePath);
-    const validation = await validateContract(doc, { basePath: dirname(filePath) });
-
-    if (!validation.valid) {
-      return { validationFailed: true, result: validation };
-    }
-
-    doc = resolveRefs(doc, { basePath: dirname(filePath) });
-    const ctx = await normalizeContract(doc);
-    const md = await generateMarkdown(ctx);
-
-    await mkdir(dirname(outputPath), { recursive: true });
-    await writeFile(outputPath, md, "utf-8");
-    generatedFiles.push(outputPath);
+): Promise<GenerateResult | ValidationFailed> {
+  const sources = await readSources(contractFiles);
+  if ("validationFailed" in sources) {
+    return sources;
   }
 
-  return {
-    generators: [
-      {
-        name: "markdown",
-        status: "success",
-        files: generatedFiles,
-      },
-    ],
-  };
+  return runGenerators(sources, {
+    markdown: {
+      enabled: true,
+      output: resolve(options.output ?? "docs/cli-reference.md"),
+      templates: "builtin:markdown",
+    },
+  });
 }
