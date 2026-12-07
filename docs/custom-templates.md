@@ -44,8 +44,6 @@ The entry writes one file for each element, so its `output` has to hold a value 
 
 The template reads the normalized contract (`spec_version`, `info`, `command_sets`, `components`), the generator's `options` as `options`, and for an entry with `each` the element as its variable. The shape of the normalized contract is the Schema `schemas/cli-reference-view.schema.json`.
 
-An entry without `each` has two more members in its data, `entry` (the value of `info`) and, when its `output` holds no `{{ }}` value, `outputFile`. They carry what the output path needs from the rendering of ssot-contracts.
-
 Values written with `{{ }}` are escaped like HTML (`&`, `<`, `>`, `"`, `'`, `` ` `` and `=`); `{{{ }}}` writes the value as it is. Line breaks of a template are written as LF.
 
 ## The output path

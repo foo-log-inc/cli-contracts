@@ -349,10 +349,6 @@ export async function generateMarkdown(ctx: NormalizedContext, options: Markdown
 /** The directory of the memory source that holds the Renderer Contract and the template of the entry `index`. */
 const customDirectory = (index: number): string => `custom/${index}`;
 
-/** Names of the data of an entry that renders once (it has no list of its own to iterate). */
-const ONCE_ELEMENT = "entry";
-const ONCE_OUTPUT = "outputFile";
-
 /**
  * Renders the entries of the templates of a user (src/custom-templates.ts) with the Renderer Contracts that this function builds for them: one
  * Renderer Contract and one binding of `generate` for each entry, with the template as the resource. The data of a template are the normalized
@@ -360,8 +356,7 @@ const ONCE_OUTPUT = "outputFile";
  *
  * The helpers of a template are the standard helpers of ssot-contracts only, as they were (eq, ne, json, pascalCase, camelCase, snakeCase, upper,
  * lower and join). The Renderer Contracts declare `text/html` as the media type, as the value of `{{ }}` is escaped like HTML in the templates of a user.
- * An entry without `each` renders once: ssot-contracts takes the data and the placeholders of the output path only for a binding with `forEach`, so the entry
- * selects `/info` as `entry`, and gives a path without a placeholder as the value `outputFile`.
+ * An entry without `each` renders once: its binding takes the one Instance (`forEach: instance`), and its output path is the path of the entry.
  */
 export async function renderCustomTemplates(
   ctx: NormalizedContext,
@@ -388,19 +383,7 @@ export async function renderCustomTemplates(
     (contract) =>
       entries.map((entry, index): GenerateBinding => {
         const renderer = `${customDirectory(index)}/renderer.yaml`;
-        if (entry.each !== undefined) {
-          return { renderer, input: { contract, forEach: entry.each, values: { options } }, output: entry.output };
-        }
-        const hasPlaceholder = /\{[^{}]*\}/.test(entry.output);
-        return {
-          renderer,
-          input: {
-            contract,
-            forEach: { select: "/info", as: ONCE_ELEMENT },
-            values: hasPlaceholder ? { options } : { options, [ONCE_OUTPUT]: entry.output },
-          },
-          output: hasPlaceholder ? entry.output : `{${ONCE_OUTPUT}}`,
-        };
+        return { renderer, input: { contract, forEach: entry.each ?? "instance", values: { options } }, output: entry.output };
       }),
     {},
   );
