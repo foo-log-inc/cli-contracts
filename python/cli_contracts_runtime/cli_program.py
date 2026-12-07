@@ -38,11 +38,109 @@ def _bc_at_arr(a, i):
 
 
 # The builtins the entries call, bound once — an entry parameter keeps its authored name without shadowing them.
+_bc_isinstance = isinstance
 _bc_len = len
+_bc_dict = dict
 _bc_list = list
 
 
 def check_files(inv, present):
+    in1 = inv
+    if _bc_isinstance(inv, _bc_dict):
+        in1 = {}
+        if ("args" in inv):
+            in2 = inv["args"]
+            in3 = in2
+            if _bc_isinstance(in2, _bc_list):
+                in3 = []
+                for in4 in in2:
+                    in5 = in4
+                    if _bc_isinstance(in4, _bc_dict):
+                        in5 = {}
+                        if ("kind" in in4):
+                            in5["kind"] = in4["kind"]
+                        if ("value" in in4):
+                            in5["value"] = in4["value"]
+                        if ("values" in in4):
+                            in5["values"] = in4["values"]
+                    in3.append(in5)
+            in1["args"] = in3
+        if ("commandId" in inv):
+            in1["commandId"] = inv["commandId"]
+        if ("commandName" in inv):
+            in1["commandName"] = inv["commandName"]
+        if ("errorCode" in inv):
+            in1["errorCode"] = inv["errorCode"]
+        if ("exitCode" in inv):
+            in1["exitCode"] = inv["exitCode"]
+        if ("files" in inv):
+            in6 = inv["files"]
+            in7 = in6
+            if _bc_isinstance(in6, _bc_list):
+                in7 = []
+                for in8 in in6:
+                    in9 = in8
+                    if _bc_isinstance(in8, _bc_dict):
+                        in9 = {}
+                        if ("message" in in8):
+                            in9["message"] = in8["message"]
+                        if ("path" in in8):
+                            in9["path"] = in8["path"]
+                    in7.append(in9)
+            in1["files"] = in7
+        if ("globals" in inv):
+            in10 = inv["globals"]
+            in11 = in10
+            if _bc_isinstance(in10, _bc_list):
+                in11 = []
+                for in12 in in10:
+                    in13 = in12
+                    if _bc_isinstance(in12, _bc_dict):
+                        in13 = {}
+                        if ("bool" in in12):
+                            in13["bool"] = in12["bool"]
+                        if ("key" in in12):
+                            in13["key"] = in12["key"]
+                        if ("kind" in in12):
+                            in13["kind"] = in12["kind"]
+                        if ("strings" in in12):
+                            in13["strings"] = in12["strings"]
+                        if ("text" in in12):
+                            in13["text"] = in12["text"]
+                    in11.append(in13)
+            in1["globals"] = in11
+        if ("kind" in inv):
+            in1["kind"] = inv["kind"]
+        if ("message" in inv):
+            in1["message"] = inv["message"]
+        if ("opts" in inv):
+            in14 = inv["opts"]
+            in15 = in14
+            if _bc_isinstance(in14, _bc_list):
+                in15 = []
+                for in16 in in14:
+                    in17 = in16
+                    if _bc_isinstance(in16, _bc_dict):
+                        in17 = {}
+                        if ("bool" in in16):
+                            in17["bool"] = in16["bool"]
+                        if ("key" in in16):
+                            in17["key"] = in16["key"]
+                        if ("kind" in in16):
+                            in17["kind"] = in16["kind"]
+                        if ("strings" in in16):
+                            in17["strings"] = in16["strings"]
+                        if ("text" in in16):
+                            in17["text"] = in16["text"]
+                    in15.append(in17)
+            in1["opts"] = in15
+        if ("showPrompt" in inv):
+            in1["showPrompt"] = inv["showPrompt"]
+        if ("stderr" in inv):
+            in1["stderr"] = inv["stderr"]
+        if ("stdout" in inv):
+            in1["stdout"] = inv["stdout"]
+    inv = in1
     t_n0 = None
     produced_n0 = False
     # expr 'n0'
@@ -56,6 +154,75 @@ def check_files(inv, present):
 
 
 def extract_document(spec, ids, opts):
+    in1 = spec
+    if _bc_isinstance(spec, _bc_dict):
+        in1 = {}
+        if ("filterHead" in spec):
+            in1["filterHead"] = spec["filterHead"]
+        if ("filterTail" in spec):
+            in1["filterTail"] = spec["filterTail"]
+        if ("jsonWithMeta" in spec):
+            in1["jsonWithMeta"] = spec["jsonWithMeta"]
+        if ("jsonWithoutMeta" in spec):
+            in1["jsonWithoutMeta"] = spec["jsonWithoutMeta"]
+        if ("sets" in spec):
+            in2 = spec["sets"]
+            in3 = in2
+            if _bc_isinstance(in2, _bc_list):
+                in3 = []
+                for in4 in in2:
+                    in5 = in4
+                    if _bc_isinstance(in4, _bc_dict):
+                        in5 = {}
+                        if ("after" in in4):
+                            in5["after"] = in4["after"]
+                        if ("before" in in4):
+                            in5["before"] = in4["before"]
+                        if ("commands" in in4):
+                            in6 = in4["commands"]
+                            in7 = in6
+                            if _bc_isinstance(in6, _bc_list):
+                                in7 = []
+                                for in8 in in6:
+                                    in9 = in8
+                                    if _bc_isinstance(in8, _bc_dict):
+                                        in9 = {}
+                                        if ("id" in in8):
+                                            in9["id"] = in8["id"]
+                                        if ("text" in in8):
+                                            in9["text"] = in8["text"]
+                                    in7.append(in9)
+                            in5["commands"] = in7
+                        if ("id" in in4):
+                            in5["id"] = in4["id"]
+                        if ("key" in in4):
+                            in5["key"] = in4["key"]
+                    in3.append(in5)
+            in1["sets"] = in3
+        if ("yamlWithMeta" in spec):
+            in1["yamlWithMeta"] = spec["yamlWithMeta"]
+        if ("yamlWithoutMeta" in spec):
+            in1["yamlWithoutMeta"] = spec["yamlWithoutMeta"]
+    spec = in1
+    in10 = opts
+    if _bc_isinstance(opts, _bc_list):
+        in10 = []
+        for in11 in opts:
+            in12 = in11
+            if _bc_isinstance(in11, _bc_dict):
+                in12 = {}
+                if ("bool" in in11):
+                    in12["bool"] = in11["bool"]
+                if ("key" in in11):
+                    in12["key"] = in11["key"]
+                if ("kind" in in11):
+                    in12["kind"] = in11["kind"]
+                if ("strings" in in11):
+                    in12["strings"] = in11["strings"]
+                if ("text" in in11):
+                    in12["text"] = in11["text"]
+            in10.append(in12)
+    opts = in10
     t_n0 = None
     produced_n0 = False
     # map 'n0' (pure expression)
@@ -126,6 +293,410 @@ def extract_document(spec, ids, opts):
 
 
 def derive_policy(def_, values):
+    in1 = def_
+    if _bc_isinstance(def_, _bc_dict):
+        in1 = {}
+        if ("effects" in def_):
+            in2 = def_["effects"]
+            in3 = in2
+            if _bc_isinstance(in2, _bc_dict):
+                in3 = {}
+                if ("confirmation" in in2):
+                    in3["confirmation"] = in2["confirmation"]
+                if ("executionMode" in in2):
+                    in3["executionMode"] = in2["executionMode"]
+                else:
+                    in3["executionMode"] = None
+                if ("network" in in2):
+                    in3["network"] = in2["network"]
+                if ("networkEffects" in in2):
+                    in4 = in2["networkEffects"]
+                    in5 = in4
+                    if _bc_isinstance(in4, _bc_list):
+                        in5 = []
+                        for in6 in in4:
+                            in7 = in6
+                            if _bc_isinstance(in6, _bc_dict):
+                                in7 = {}
+                                if ("description" in in6):
+                                    in7["description"] = in6["description"]
+                                else:
+                                    in7["description"] = None
+                                if ("domains" in in6):
+                                    in7["domains"] = in6["domains"]
+                                else:
+                                    in7["domains"] = None
+                                if ("idempotencyKey" in in6):
+                                    in7["idempotencyKey"] = in6["idempotencyKey"]
+                                else:
+                                    in7["idempotencyKey"] = None
+                                if ("idempotent" in in6):
+                                    in7["idempotent"] = in6["idempotent"]
+                                else:
+                                    in7["idempotent"] = None
+                                if ("idempotentNote" in in6):
+                                    in7["idempotentNote"] = in6["idempotentNote"]
+                                else:
+                                    in7["idempotentNote"] = None
+                                if ("source" in in6):
+                                    in7["source"] = in6["source"]
+                            in5.append(in7)
+                    in3["networkEffects"] = in5
+                if ("reads" in in2):
+                    in8 = in2["reads"]
+                    in9 = in8
+                    if _bc_isinstance(in8, _bc_list):
+                        in9 = []
+                        for in10 in in8:
+                            in11 = in10
+                            if _bc_isinstance(in10, _bc_dict):
+                                in11 = {}
+                                if ("description" in in10):
+                                    in11["description"] = in10["description"]
+                                else:
+                                    in11["description"] = None
+                                if ("kind" in in10):
+                                    in11["kind"] = in10["kind"]
+                                if ("option" in in10):
+                                    in11["option"] = in10["option"]
+                                else:
+                                    in11["option"] = None
+                                if ("path" in in10):
+                                    in11["path"] = in10["path"]
+                                else:
+                                    in11["path"] = None
+                                if ("source" in in10):
+                                    in11["source"] = in10["source"]
+                                if ("target" in in10):
+                                    in11["target"] = in10["target"]
+                                else:
+                                    in11["target"] = None
+                            in9.append(in11)
+                    in3["reads"] = in9
+                if ("riskLevel" in in2):
+                    in3["riskLevel"] = in2["riskLevel"]
+                if ("riskRank" in in2):
+                    in3["riskRank"] = in2["riskRank"]
+                if ("writes" in in2):
+                    in12 = in2["writes"]
+                    in13 = in12
+                    if _bc_isinstance(in12, _bc_list):
+                        in13 = []
+                        for in14 in in12:
+                            in15 = in14
+                            if _bc_isinstance(in14, _bc_dict):
+                                in15 = {}
+                                if ("description" in in14):
+                                    in15["description"] = in14["description"]
+                                else:
+                                    in15["description"] = None
+                                if ("destructive" in in14):
+                                    in15["destructive"] = in14["destructive"]
+                                else:
+                                    in15["destructive"] = None
+                                if ("idempotencyKey" in in14):
+                                    in15["idempotencyKey"] = in14["idempotencyKey"]
+                                else:
+                                    in15["idempotencyKey"] = None
+                                if ("idempotent" in in14):
+                                    in15["idempotent"] = in14["idempotent"]
+                                else:
+                                    in15["idempotent"] = None
+                                if ("idempotentNote" in in14):
+                                    in15["idempotentNote"] = in14["idempotentNote"]
+                                else:
+                                    in15["idempotentNote"] = None
+                                if ("kind" in in14):
+                                    in15["kind"] = in14["kind"]
+                                if ("mode" in in14):
+                                    in15["mode"] = in14["mode"]
+                                else:
+                                    in15["mode"] = None
+                                if ("option" in in14):
+                                    in15["option"] = in14["option"]
+                                else:
+                                    in15["option"] = None
+                                if ("overwrite" in in14):
+                                    in15["overwrite"] = in14["overwrite"]
+                                else:
+                                    in15["overwrite"] = None
+                                if ("path" in in14):
+                                    in15["path"] = in14["path"]
+                                else:
+                                    in15["path"] = None
+                                if ("source" in in14):
+                                    in15["source"] = in14["source"]
+                                if ("target" in in14):
+                                    in15["target"] = in14["target"]
+                                else:
+                                    in15["target"] = None
+                            in13.append(in15)
+                    in3["writes"] = in13
+            in1["effects"] = in3
+        if ("options" in def_):
+            in16 = def_["options"]
+            in17 = in16
+            if _bc_isinstance(in16, _bc_list):
+                in17 = []
+                for in18 in in16:
+                    in19 = in18
+                    if _bc_isinstance(in18, _bc_dict):
+                        in19 = {}
+                        if ("effects" in in18):
+                            in20 = in18["effects"]
+                            in21 = in20
+                            if _bc_isinstance(in20, _bc_dict):
+                                in21 = {}
+                                if ("confirmation" in in20):
+                                    in21["confirmation"] = in20["confirmation"]
+                                if ("executionMode" in in20):
+                                    in21["executionMode"] = in20["executionMode"]
+                                else:
+                                    in21["executionMode"] = None
+                                if ("network" in in20):
+                                    in21["network"] = in20["network"]
+                                if ("networkEffects" in in20):
+                                    in22 = in20["networkEffects"]
+                                    in23 = in22
+                                    if _bc_isinstance(in22, _bc_list):
+                                        in23 = []
+                                        for in24 in in22:
+                                            in25 = in24
+                                            if _bc_isinstance(in24, _bc_dict):
+                                                in25 = {}
+                                                if ("description" in in24):
+                                                    in25["description"] = in24["description"]
+                                                else:
+                                                    in25["description"] = None
+                                                if ("domains" in in24):
+                                                    in25["domains"] = in24["domains"]
+                                                else:
+                                                    in25["domains"] = None
+                                                if ("idempotencyKey" in in24):
+                                                    in25["idempotencyKey"] = in24["idempotencyKey"]
+                                                else:
+                                                    in25["idempotencyKey"] = None
+                                                if ("idempotent" in in24):
+                                                    in25["idempotent"] = in24["idempotent"]
+                                                else:
+                                                    in25["idempotent"] = None
+                                                if ("idempotentNote" in in24):
+                                                    in25["idempotentNote"] = in24["idempotentNote"]
+                                                else:
+                                                    in25["idempotentNote"] = None
+                                                if ("source" in in24):
+                                                    in25["source"] = in24["source"]
+                                            in23.append(in25)
+                                    in21["networkEffects"] = in23
+                                if ("reads" in in20):
+                                    in26 = in20["reads"]
+                                    in27 = in26
+                                    if _bc_isinstance(in26, _bc_list):
+                                        in27 = []
+                                        for in28 in in26:
+                                            in29 = in28
+                                            if _bc_isinstance(in28, _bc_dict):
+                                                in29 = {}
+                                                if ("description" in in28):
+                                                    in29["description"] = in28["description"]
+                                                else:
+                                                    in29["description"] = None
+                                                if ("kind" in in28):
+                                                    in29["kind"] = in28["kind"]
+                                                if ("option" in in28):
+                                                    in29["option"] = in28["option"]
+                                                else:
+                                                    in29["option"] = None
+                                                if ("path" in in28):
+                                                    in29["path"] = in28["path"]
+                                                else:
+                                                    in29["path"] = None
+                                                if ("source" in in28):
+                                                    in29["source"] = in28["source"]
+                                                if ("target" in in28):
+                                                    in29["target"] = in28["target"]
+                                                else:
+                                                    in29["target"] = None
+                                            in27.append(in29)
+                                    in21["reads"] = in27
+                                if ("riskLevel" in in20):
+                                    in21["riskLevel"] = in20["riskLevel"]
+                                if ("riskRank" in in20):
+                                    in21["riskRank"] = in20["riskRank"]
+                                if ("writes" in in20):
+                                    in30 = in20["writes"]
+                                    in31 = in30
+                                    if _bc_isinstance(in30, _bc_list):
+                                        in31 = []
+                                        for in32 in in30:
+                                            in33 = in32
+                                            if _bc_isinstance(in32, _bc_dict):
+                                                in33 = {}
+                                                if ("description" in in32):
+                                                    in33["description"] = in32["description"]
+                                                else:
+                                                    in33["description"] = None
+                                                if ("destructive" in in32):
+                                                    in33["destructive"] = in32["destructive"]
+                                                else:
+                                                    in33["destructive"] = None
+                                                if ("idempotencyKey" in in32):
+                                                    in33["idempotencyKey"] = in32["idempotencyKey"]
+                                                else:
+                                                    in33["idempotencyKey"] = None
+                                                if ("idempotent" in in32):
+                                                    in33["idempotent"] = in32["idempotent"]
+                                                else:
+                                                    in33["idempotent"] = None
+                                                if ("idempotentNote" in in32):
+                                                    in33["idempotentNote"] = in32["idempotentNote"]
+                                                else:
+                                                    in33["idempotentNote"] = None
+                                                if ("kind" in in32):
+                                                    in33["kind"] = in32["kind"]
+                                                if ("mode" in in32):
+                                                    in33["mode"] = in32["mode"]
+                                                else:
+                                                    in33["mode"] = None
+                                                if ("option" in in32):
+                                                    in33["option"] = in32["option"]
+                                                else:
+                                                    in33["option"] = None
+                                                if ("overwrite" in in32):
+                                                    in33["overwrite"] = in32["overwrite"]
+                                                else:
+                                                    in33["overwrite"] = None
+                                                if ("path" in in32):
+                                                    in33["path"] = in32["path"]
+                                                else:
+                                                    in33["path"] = None
+                                                if ("source" in in32):
+                                                    in33["source"] = in32["source"]
+                                                if ("target" in in32):
+                                                    in33["target"] = in32["target"]
+                                                else:
+                                                    in33["target"] = None
+                                            in31.append(in33)
+                                    in21["writes"] = in31
+                            in19["effects"] = in21
+                        if ("fileReads" in in18):
+                            in34 = in18["fileReads"]
+                            in35 = in34
+                            if _bc_isinstance(in34, _bc_list):
+                                in35 = []
+                                for in36 in in34:
+                                    in37 = in36
+                                    if _bc_isinstance(in36, _bc_dict):
+                                        in37 = {}
+                                        if ("description" in in36):
+                                            in37["description"] = in36["description"]
+                                        else:
+                                            in37["description"] = None
+                                        if ("kind" in in36):
+                                            in37["kind"] = in36["kind"]
+                                        if ("option" in in36):
+                                            in37["option"] = in36["option"]
+                                        else:
+                                            in37["option"] = None
+                                        if ("path" in in36):
+                                            in37["path"] = in36["path"]
+                                        else:
+                                            in37["path"] = None
+                                        if ("source" in in36):
+                                            in37["source"] = in36["source"]
+                                        if ("target" in in36):
+                                            in37["target"] = in36["target"]
+                                        else:
+                                            in37["target"] = None
+                                    in35.append(in37)
+                            in19["fileReads"] = in35
+                        if ("fileWrites" in in18):
+                            in38 = in18["fileWrites"]
+                            in39 = in38
+                            if _bc_isinstance(in38, _bc_list):
+                                in39 = []
+                                for in40 in in38:
+                                    in41 = in40
+                                    if _bc_isinstance(in40, _bc_dict):
+                                        in41 = {}
+                                        if ("description" in in40):
+                                            in41["description"] = in40["description"]
+                                        else:
+                                            in41["description"] = None
+                                        if ("destructive" in in40):
+                                            in41["destructive"] = in40["destructive"]
+                                        else:
+                                            in41["destructive"] = None
+                                        if ("idempotencyKey" in in40):
+                                            in41["idempotencyKey"] = in40["idempotencyKey"]
+                                        else:
+                                            in41["idempotencyKey"] = None
+                                        if ("idempotent" in in40):
+                                            in41["idempotent"] = in40["idempotent"]
+                                        else:
+                                            in41["idempotent"] = None
+                                        if ("idempotentNote" in in40):
+                                            in41["idempotentNote"] = in40["idempotentNote"]
+                                        else:
+                                            in41["idempotentNote"] = None
+                                        if ("kind" in in40):
+                                            in41["kind"] = in40["kind"]
+                                        if ("mode" in in40):
+                                            in41["mode"] = in40["mode"]
+                                        else:
+                                            in41["mode"] = None
+                                        if ("option" in in40):
+                                            in41["option"] = in40["option"]
+                                        else:
+                                            in41["option"] = None
+                                        if ("overwrite" in in40):
+                                            in41["overwrite"] = in40["overwrite"]
+                                        else:
+                                            in41["overwrite"] = None
+                                        if ("path" in in40):
+                                            in41["path"] = in40["path"]
+                                        else:
+                                            in41["path"] = None
+                                        if ("source" in in40):
+                                            in41["source"] = in40["source"]
+                                        if ("target" in in40):
+                                            in41["target"] = in40["target"]
+                                        else:
+                                            in41["target"] = None
+                                    in39.append(in41)
+                            in19["fileWrites"] = in39
+                        if ("isBoolean" in in18):
+                            in19["isBoolean"] = in18["isBoolean"]
+                        if ("key" in in18):
+                            in19["key"] = in18["key"]
+                        if ("name" in in18):
+                            in19["name"] = in18["name"]
+                        if ("repeatable" in in18):
+                            in19["repeatable"] = in18["repeatable"]
+                    in17.append(in19)
+            in1["options"] = in17
+        if ("secrets" in def_):
+            in1["secrets"] = def_["secrets"]
+    def_ = in1
+    in42 = values
+    if _bc_isinstance(values, _bc_dict):
+        in42 = {}
+        for in43, in44 in values.items():
+            in45 = in44
+            if _bc_isinstance(in44, _bc_dict):
+                in45 = {}
+                if ("bool" in in44):
+                    in45["bool"] = in44["bool"]
+                if ("kind" in in44):
+                    in45["kind"] = in44["kind"]
+                if ("string" in in44):
+                    in45["string"] = in44["string"]
+                else:
+                    in45["string"] = None
+                if ("strings" in in44):
+                    in45["strings"] = in44["strings"]
+            in42[in43] = in45
+    values = in42
     t_n0 = None
     produced_n0 = False
     t_n1 = None
@@ -246,6 +817,410 @@ def derive_policy(def_, values):
 
 
 def introspect(commandId, def_, values):
+    in1 = def_
+    if _bc_isinstance(def_, _bc_dict):
+        in1 = {}
+        if ("effects" in def_):
+            in2 = def_["effects"]
+            in3 = in2
+            if _bc_isinstance(in2, _bc_dict):
+                in3 = {}
+                if ("confirmation" in in2):
+                    in3["confirmation"] = in2["confirmation"]
+                if ("executionMode" in in2):
+                    in3["executionMode"] = in2["executionMode"]
+                else:
+                    in3["executionMode"] = None
+                if ("network" in in2):
+                    in3["network"] = in2["network"]
+                if ("networkEffects" in in2):
+                    in4 = in2["networkEffects"]
+                    in5 = in4
+                    if _bc_isinstance(in4, _bc_list):
+                        in5 = []
+                        for in6 in in4:
+                            in7 = in6
+                            if _bc_isinstance(in6, _bc_dict):
+                                in7 = {}
+                                if ("description" in in6):
+                                    in7["description"] = in6["description"]
+                                else:
+                                    in7["description"] = None
+                                if ("domains" in in6):
+                                    in7["domains"] = in6["domains"]
+                                else:
+                                    in7["domains"] = None
+                                if ("idempotencyKey" in in6):
+                                    in7["idempotencyKey"] = in6["idempotencyKey"]
+                                else:
+                                    in7["idempotencyKey"] = None
+                                if ("idempotent" in in6):
+                                    in7["idempotent"] = in6["idempotent"]
+                                else:
+                                    in7["idempotent"] = None
+                                if ("idempotentNote" in in6):
+                                    in7["idempotentNote"] = in6["idempotentNote"]
+                                else:
+                                    in7["idempotentNote"] = None
+                                if ("source" in in6):
+                                    in7["source"] = in6["source"]
+                            in5.append(in7)
+                    in3["networkEffects"] = in5
+                if ("reads" in in2):
+                    in8 = in2["reads"]
+                    in9 = in8
+                    if _bc_isinstance(in8, _bc_list):
+                        in9 = []
+                        for in10 in in8:
+                            in11 = in10
+                            if _bc_isinstance(in10, _bc_dict):
+                                in11 = {}
+                                if ("description" in in10):
+                                    in11["description"] = in10["description"]
+                                else:
+                                    in11["description"] = None
+                                if ("kind" in in10):
+                                    in11["kind"] = in10["kind"]
+                                if ("option" in in10):
+                                    in11["option"] = in10["option"]
+                                else:
+                                    in11["option"] = None
+                                if ("path" in in10):
+                                    in11["path"] = in10["path"]
+                                else:
+                                    in11["path"] = None
+                                if ("source" in in10):
+                                    in11["source"] = in10["source"]
+                                if ("target" in in10):
+                                    in11["target"] = in10["target"]
+                                else:
+                                    in11["target"] = None
+                            in9.append(in11)
+                    in3["reads"] = in9
+                if ("riskLevel" in in2):
+                    in3["riskLevel"] = in2["riskLevel"]
+                if ("riskRank" in in2):
+                    in3["riskRank"] = in2["riskRank"]
+                if ("writes" in in2):
+                    in12 = in2["writes"]
+                    in13 = in12
+                    if _bc_isinstance(in12, _bc_list):
+                        in13 = []
+                        for in14 in in12:
+                            in15 = in14
+                            if _bc_isinstance(in14, _bc_dict):
+                                in15 = {}
+                                if ("description" in in14):
+                                    in15["description"] = in14["description"]
+                                else:
+                                    in15["description"] = None
+                                if ("destructive" in in14):
+                                    in15["destructive"] = in14["destructive"]
+                                else:
+                                    in15["destructive"] = None
+                                if ("idempotencyKey" in in14):
+                                    in15["idempotencyKey"] = in14["idempotencyKey"]
+                                else:
+                                    in15["idempotencyKey"] = None
+                                if ("idempotent" in in14):
+                                    in15["idempotent"] = in14["idempotent"]
+                                else:
+                                    in15["idempotent"] = None
+                                if ("idempotentNote" in in14):
+                                    in15["idempotentNote"] = in14["idempotentNote"]
+                                else:
+                                    in15["idempotentNote"] = None
+                                if ("kind" in in14):
+                                    in15["kind"] = in14["kind"]
+                                if ("mode" in in14):
+                                    in15["mode"] = in14["mode"]
+                                else:
+                                    in15["mode"] = None
+                                if ("option" in in14):
+                                    in15["option"] = in14["option"]
+                                else:
+                                    in15["option"] = None
+                                if ("overwrite" in in14):
+                                    in15["overwrite"] = in14["overwrite"]
+                                else:
+                                    in15["overwrite"] = None
+                                if ("path" in in14):
+                                    in15["path"] = in14["path"]
+                                else:
+                                    in15["path"] = None
+                                if ("source" in in14):
+                                    in15["source"] = in14["source"]
+                                if ("target" in in14):
+                                    in15["target"] = in14["target"]
+                                else:
+                                    in15["target"] = None
+                            in13.append(in15)
+                    in3["writes"] = in13
+            in1["effects"] = in3
+        if ("options" in def_):
+            in16 = def_["options"]
+            in17 = in16
+            if _bc_isinstance(in16, _bc_list):
+                in17 = []
+                for in18 in in16:
+                    in19 = in18
+                    if _bc_isinstance(in18, _bc_dict):
+                        in19 = {}
+                        if ("effects" in in18):
+                            in20 = in18["effects"]
+                            in21 = in20
+                            if _bc_isinstance(in20, _bc_dict):
+                                in21 = {}
+                                if ("confirmation" in in20):
+                                    in21["confirmation"] = in20["confirmation"]
+                                if ("executionMode" in in20):
+                                    in21["executionMode"] = in20["executionMode"]
+                                else:
+                                    in21["executionMode"] = None
+                                if ("network" in in20):
+                                    in21["network"] = in20["network"]
+                                if ("networkEffects" in in20):
+                                    in22 = in20["networkEffects"]
+                                    in23 = in22
+                                    if _bc_isinstance(in22, _bc_list):
+                                        in23 = []
+                                        for in24 in in22:
+                                            in25 = in24
+                                            if _bc_isinstance(in24, _bc_dict):
+                                                in25 = {}
+                                                if ("description" in in24):
+                                                    in25["description"] = in24["description"]
+                                                else:
+                                                    in25["description"] = None
+                                                if ("domains" in in24):
+                                                    in25["domains"] = in24["domains"]
+                                                else:
+                                                    in25["domains"] = None
+                                                if ("idempotencyKey" in in24):
+                                                    in25["idempotencyKey"] = in24["idempotencyKey"]
+                                                else:
+                                                    in25["idempotencyKey"] = None
+                                                if ("idempotent" in in24):
+                                                    in25["idempotent"] = in24["idempotent"]
+                                                else:
+                                                    in25["idempotent"] = None
+                                                if ("idempotentNote" in in24):
+                                                    in25["idempotentNote"] = in24["idempotentNote"]
+                                                else:
+                                                    in25["idempotentNote"] = None
+                                                if ("source" in in24):
+                                                    in25["source"] = in24["source"]
+                                            in23.append(in25)
+                                    in21["networkEffects"] = in23
+                                if ("reads" in in20):
+                                    in26 = in20["reads"]
+                                    in27 = in26
+                                    if _bc_isinstance(in26, _bc_list):
+                                        in27 = []
+                                        for in28 in in26:
+                                            in29 = in28
+                                            if _bc_isinstance(in28, _bc_dict):
+                                                in29 = {}
+                                                if ("description" in in28):
+                                                    in29["description"] = in28["description"]
+                                                else:
+                                                    in29["description"] = None
+                                                if ("kind" in in28):
+                                                    in29["kind"] = in28["kind"]
+                                                if ("option" in in28):
+                                                    in29["option"] = in28["option"]
+                                                else:
+                                                    in29["option"] = None
+                                                if ("path" in in28):
+                                                    in29["path"] = in28["path"]
+                                                else:
+                                                    in29["path"] = None
+                                                if ("source" in in28):
+                                                    in29["source"] = in28["source"]
+                                                if ("target" in in28):
+                                                    in29["target"] = in28["target"]
+                                                else:
+                                                    in29["target"] = None
+                                            in27.append(in29)
+                                    in21["reads"] = in27
+                                if ("riskLevel" in in20):
+                                    in21["riskLevel"] = in20["riskLevel"]
+                                if ("riskRank" in in20):
+                                    in21["riskRank"] = in20["riskRank"]
+                                if ("writes" in in20):
+                                    in30 = in20["writes"]
+                                    in31 = in30
+                                    if _bc_isinstance(in30, _bc_list):
+                                        in31 = []
+                                        for in32 in in30:
+                                            in33 = in32
+                                            if _bc_isinstance(in32, _bc_dict):
+                                                in33 = {}
+                                                if ("description" in in32):
+                                                    in33["description"] = in32["description"]
+                                                else:
+                                                    in33["description"] = None
+                                                if ("destructive" in in32):
+                                                    in33["destructive"] = in32["destructive"]
+                                                else:
+                                                    in33["destructive"] = None
+                                                if ("idempotencyKey" in in32):
+                                                    in33["idempotencyKey"] = in32["idempotencyKey"]
+                                                else:
+                                                    in33["idempotencyKey"] = None
+                                                if ("idempotent" in in32):
+                                                    in33["idempotent"] = in32["idempotent"]
+                                                else:
+                                                    in33["idempotent"] = None
+                                                if ("idempotentNote" in in32):
+                                                    in33["idempotentNote"] = in32["idempotentNote"]
+                                                else:
+                                                    in33["idempotentNote"] = None
+                                                if ("kind" in in32):
+                                                    in33["kind"] = in32["kind"]
+                                                if ("mode" in in32):
+                                                    in33["mode"] = in32["mode"]
+                                                else:
+                                                    in33["mode"] = None
+                                                if ("option" in in32):
+                                                    in33["option"] = in32["option"]
+                                                else:
+                                                    in33["option"] = None
+                                                if ("overwrite" in in32):
+                                                    in33["overwrite"] = in32["overwrite"]
+                                                else:
+                                                    in33["overwrite"] = None
+                                                if ("path" in in32):
+                                                    in33["path"] = in32["path"]
+                                                else:
+                                                    in33["path"] = None
+                                                if ("source" in in32):
+                                                    in33["source"] = in32["source"]
+                                                if ("target" in in32):
+                                                    in33["target"] = in32["target"]
+                                                else:
+                                                    in33["target"] = None
+                                            in31.append(in33)
+                                    in21["writes"] = in31
+                            in19["effects"] = in21
+                        if ("fileReads" in in18):
+                            in34 = in18["fileReads"]
+                            in35 = in34
+                            if _bc_isinstance(in34, _bc_list):
+                                in35 = []
+                                for in36 in in34:
+                                    in37 = in36
+                                    if _bc_isinstance(in36, _bc_dict):
+                                        in37 = {}
+                                        if ("description" in in36):
+                                            in37["description"] = in36["description"]
+                                        else:
+                                            in37["description"] = None
+                                        if ("kind" in in36):
+                                            in37["kind"] = in36["kind"]
+                                        if ("option" in in36):
+                                            in37["option"] = in36["option"]
+                                        else:
+                                            in37["option"] = None
+                                        if ("path" in in36):
+                                            in37["path"] = in36["path"]
+                                        else:
+                                            in37["path"] = None
+                                        if ("source" in in36):
+                                            in37["source"] = in36["source"]
+                                        if ("target" in in36):
+                                            in37["target"] = in36["target"]
+                                        else:
+                                            in37["target"] = None
+                                    in35.append(in37)
+                            in19["fileReads"] = in35
+                        if ("fileWrites" in in18):
+                            in38 = in18["fileWrites"]
+                            in39 = in38
+                            if _bc_isinstance(in38, _bc_list):
+                                in39 = []
+                                for in40 in in38:
+                                    in41 = in40
+                                    if _bc_isinstance(in40, _bc_dict):
+                                        in41 = {}
+                                        if ("description" in in40):
+                                            in41["description"] = in40["description"]
+                                        else:
+                                            in41["description"] = None
+                                        if ("destructive" in in40):
+                                            in41["destructive"] = in40["destructive"]
+                                        else:
+                                            in41["destructive"] = None
+                                        if ("idempotencyKey" in in40):
+                                            in41["idempotencyKey"] = in40["idempotencyKey"]
+                                        else:
+                                            in41["idempotencyKey"] = None
+                                        if ("idempotent" in in40):
+                                            in41["idempotent"] = in40["idempotent"]
+                                        else:
+                                            in41["idempotent"] = None
+                                        if ("idempotentNote" in in40):
+                                            in41["idempotentNote"] = in40["idempotentNote"]
+                                        else:
+                                            in41["idempotentNote"] = None
+                                        if ("kind" in in40):
+                                            in41["kind"] = in40["kind"]
+                                        if ("mode" in in40):
+                                            in41["mode"] = in40["mode"]
+                                        else:
+                                            in41["mode"] = None
+                                        if ("option" in in40):
+                                            in41["option"] = in40["option"]
+                                        else:
+                                            in41["option"] = None
+                                        if ("overwrite" in in40):
+                                            in41["overwrite"] = in40["overwrite"]
+                                        else:
+                                            in41["overwrite"] = None
+                                        if ("path" in in40):
+                                            in41["path"] = in40["path"]
+                                        else:
+                                            in41["path"] = None
+                                        if ("source" in in40):
+                                            in41["source"] = in40["source"]
+                                        if ("target" in in40):
+                                            in41["target"] = in40["target"]
+                                        else:
+                                            in41["target"] = None
+                                    in39.append(in41)
+                            in19["fileWrites"] = in39
+                        if ("isBoolean" in in18):
+                            in19["isBoolean"] = in18["isBoolean"]
+                        if ("key" in in18):
+                            in19["key"] = in18["key"]
+                        if ("name" in in18):
+                            in19["name"] = in18["name"]
+                        if ("repeatable" in in18):
+                            in19["repeatable"] = in18["repeatable"]
+                    in17.append(in19)
+            in1["options"] = in17
+        if ("secrets" in def_):
+            in1["secrets"] = def_["secrets"]
+    def_ = in1
+    in42 = values
+    if _bc_isinstance(values, _bc_dict):
+        in42 = {}
+        for in43, in44 in values.items():
+            in45 = in44
+            if _bc_isinstance(in44, _bc_dict):
+                in45 = {}
+                if ("bool" in in44):
+                    in45["bool"] = in44["bool"]
+                if ("kind" in in44):
+                    in45["kind"] = in44["kind"]
+                if ("string" in in44):
+                    in45["string"] = in44["string"]
+                else:
+                    in45["string"] = None
+                if ("strings" in in44):
+                    in45["strings"] = in44["strings"]
+            in42[in43] = in45
+    values = in42
     t_n0 = None
     produced_n0 = False
     t_n1 = None
@@ -412,6 +1387,33 @@ def introspect(commandId, def_, values):
 
 
 def resolve_exit(exits, formatOption, outcome):
+    in1 = exits
+    if _bc_isinstance(exits, _bc_list):
+        in1 = []
+        for in2 in exits:
+            in3 = in2
+            if _bc_isinstance(in2, _bc_dict):
+                in3 = {}
+                if ("code" in in2):
+                    in3["code"] = in2["code"]
+                if ("stderr" in in2):
+                    in3["stderr"] = in2["stderr"]
+                if ("stderrFormat" in in2):
+                    in3["stderrFormat"] = in2["stderrFormat"]
+                if ("stdout" in in2):
+                    in3["stdout"] = in2["stdout"]
+            in1.append(in3)
+    exits = in1
+    in4 = outcome
+    if _bc_isinstance(outcome, _bc_dict):
+        in4 = {}
+        if ("errorCode" in outcome):
+            in4["errorCode"] = outcome["errorCode"]
+        if ("exitCode" in outcome):
+            in4["exitCode"] = outcome["exitCode"]
+        if ("message" in outcome):
+            in4["message"] = outcome["message"]
+    outcome = in4
     t_n0 = None
     produced_n0 = False
     t_n1 = None
@@ -466,6 +1468,275 @@ def resolve_exit(exits, formatOption, outcome):
 
 
 def parse_invocation(tree, levels, version, argv):
+    in1 = tree
+    if _bc_isinstance(tree, _bc_list):
+        in1 = []
+        for in2 in tree:
+            in3 = in2
+            if _bc_isinstance(in2, _bc_dict):
+                in3 = {}
+                if ("action" in in2):
+                    in3["action"] = in2["action"]
+                if ("arguments" in in2):
+                    in4 = in2["arguments"]
+                    in5 = in4
+                    if _bc_isinstance(in4, _bc_list):
+                        in5 = []
+                        for in6 in in4:
+                            in7 = in6
+                            if _bc_isinstance(in6, _bc_dict):
+                                in7 = {}
+                                if ("choices" in in6):
+                                    in7["choices"] = in6["choices"]
+                                if ("hasChoices" in in6):
+                                    in7["hasChoices"] = in6["hasChoices"]
+                                if ("mustExist" in in6):
+                                    in7["mustExist"] = in6["mustExist"]
+                                if ("name" in in6):
+                                    in7["name"] = in6["name"]
+                                if ("patterns" in in6):
+                                    in8 = in6["patterns"]
+                                    in9 = in8
+                                    if _bc_isinstance(in8, _bc_list):
+                                        in9 = []
+                                        for in10 in in8:
+                                            in11 = in10
+                                            if _bc_isinstance(in10, _bc_dict):
+                                                in11 = {}
+                                                if ("accept" in in10):
+                                                    in11["accept"] = in10["accept"]
+                                                if ("first" in in10):
+                                                    in11["first"] = in10["first"]
+                                                if ("firstEmpty" in in10):
+                                                    in11["firstEmpty"] = in10["firstEmpty"]
+                                                if ("later" in in10):
+                                                    in11["later"] = in10["later"]
+                                                if ("laterAtEnd" in in10):
+                                                    in11["laterAtEnd"] = in10["laterAtEnd"]
+                                                if ("source" in in10):
+                                                    in11["source"] = in10["source"]
+                                                if ("states" in in10):
+                                                    in12 = in10["states"]
+                                                    in13 = in12
+                                                    if _bc_isinstance(in12, _bc_list):
+                                                        in13 = []
+                                                        for in14 in in12:
+                                                            in15 = in14
+                                                            if _bc_isinstance(in14, _bc_dict):
+                                                                in15 = {}
+                                                                if ("negate" in in14):
+                                                                    in15["negate"] = in14["negate"]
+                                                                if ("next" in in14):
+                                                                    in15["next"] = in14["next"]
+                                                                if ("nextAtEnd" in in14):
+                                                                    in15["nextAtEnd"] = in14["nextAtEnd"]
+                                                                if ("ranges" in in14):
+                                                                    in16 = in14["ranges"]
+                                                                    in17 = in16
+                                                                    if _bc_isinstance(in16, _bc_list):
+                                                                        in17 = []
+                                                                        for in18 in in16:
+                                                                            in19 = in18
+                                                                            if _bc_isinstance(in18, _bc_dict):
+                                                                                in19 = {}
+                                                                                if ("hi" in in18):
+                                                                                    in19["hi"] = in18["hi"]
+                                                                                if ("lo" in in18):
+                                                                                    in19["lo"] = in18["lo"]
+                                                                            in17.append(in19)
+                                                                    in15["ranges"] = in17
+                                                            in13.append(in15)
+                                                    in11["states"] = in13
+                                            in9.append(in11)
+                                    in7["patterns"] = in9
+                                if ("required" in in6):
+                                    in7["required"] = in6["required"]
+                                if ("variadic" in in6):
+                                    in7["variadic"] = in6["variadic"]
+                            in5.append(in7)
+                    in3["arguments"] = in5
+                if ("children" in in2):
+                    in20 = in2["children"]
+                    in21 = in20
+                    if _bc_isinstance(in20, _bc_list):
+                        in21 = []
+                        for in22 in in20:
+                            in23 = in22
+                            if _bc_isinstance(in22, _bc_dict):
+                                in23 = {}
+                                if ("name" in in22):
+                                    in23["name"] = in22["name"]
+                                if ("path" in in22):
+                                    in23["path"] = in22["path"]
+                            in21.append(in23)
+                    in3["children"] = in21
+                if ("commandId" in in2):
+                    in3["commandId"] = in2["commandId"]
+                if ("commandSuggestions" in in2):
+                    in3["commandSuggestions"] = in2["commandSuggestions"]
+                if ("constraints" in in2):
+                    in24 = in2["constraints"]
+                    in25 = in24
+                    if _bc_isinstance(in24, _bc_list):
+                        in25 = []
+                        for in26 in in24:
+                            in27 = in26
+                            if _bc_isinstance(in26, _bc_dict):
+                                in27 = {}
+                                if ("kind" in in26):
+                                    in27["kind"] = in26["kind"]
+                                if ("members" in in26):
+                                    in28 = in26["members"]
+                                    in29 = in28
+                                    if _bc_isinstance(in28, _bc_list):
+                                        in29 = []
+                                        for in30 in in28:
+                                            in31 = in30
+                                            if _bc_isinstance(in30, _bc_dict):
+                                                in31 = {}
+                                                if ("argument" in in30):
+                                                    in31["argument"] = in30["argument"]
+                                                if ("flags" in in30):
+                                                    in31["flags"] = in30["flags"]
+                                                if ("key" in in30):
+                                                    in31["key"] = in30["key"]
+                                                if ("name" in in30):
+                                                    in31["name"] = in30["name"]
+                                            in29.append(in31)
+                                    in27["members"] = in29
+                            in25.append(in27)
+                    in3["constraints"] = in25
+                if ("defaultCommand" in in2):
+                    in3["defaultCommand"] = in2["defaultCommand"]
+                if ("digitShortOption" in in2):
+                    in3["digitShortOption"] = in2["digitShortOption"]
+                if ("help" in in2):
+                    in3["help"] = in2["help"]
+                if ("helpCommand" in in2):
+                    in3["helpCommand"] = in2["helpCommand"]
+                if ("helpLong" in in2):
+                    in3["helpLong"] = in2["helpLong"]
+                if ("helpShort" in in2):
+                    in3["helpShort"] = in2["helpShort"]
+                if ("initial" in in2):
+                    in32 = in2["initial"]
+                    in33 = in32
+                    if _bc_isinstance(in32, _bc_list):
+                        in33 = []
+                        for in34 in in32:
+                            in35 = in34
+                            if _bc_isinstance(in34, _bc_dict):
+                                in35 = {}
+                                if ("bool" in in34):
+                                    in35["bool"] = in34["bool"]
+                                if ("key" in in34):
+                                    in35["key"] = in34["key"]
+                                if ("kind" in in34):
+                                    in35["kind"] = in34["kind"]
+                                if ("strings" in in34):
+                                    in35["strings"] = in34["strings"]
+                                if ("text" in in34):
+                                    in35["text"] = in34["text"]
+                            in33.append(in35)
+                    in3["initial"] = in33
+                if ("introspect" in in2):
+                    in3["introspect"] = in2["introspect"]
+                if ("llm" in in2):
+                    in3["llm"] = in2["llm"]
+                if ("name" in in2):
+                    in3["name"] = in2["name"]
+                if ("optionSuggestions" in in2):
+                    in3["optionSuggestions"] = in2["optionSuggestions"]
+                if ("options" in in2):
+                    in36 = in2["options"]
+                    in37 = in36
+                    if _bc_isinstance(in36, _bc_list):
+                        in37 = []
+                        for in38 in in36:
+                            in39 = in38
+                            if _bc_isinstance(in38, _bc_dict):
+                                in39 = {}
+                                if ("choices" in in38):
+                                    in39["choices"] = in38["choices"]
+                                if ("flags" in in38):
+                                    in39["flags"] = in38["flags"]
+                                if ("hasChoices" in in38):
+                                    in39["hasChoices"] = in38["hasChoices"]
+                                if ("key" in in38):
+                                    in39["key"] = in38["key"]
+                                if ("kind" in in38):
+                                    in39["kind"] = in38["kind"]
+                                if ("long" in in38):
+                                    in39["long"] = in38["long"]
+                                if ("mustExist" in in38):
+                                    in39["mustExist"] = in38["mustExist"]
+                                if ("patterns" in in38):
+                                    in40 = in38["patterns"]
+                                    in41 = in40
+                                    if _bc_isinstance(in40, _bc_list):
+                                        in41 = []
+                                        for in42 in in40:
+                                            in43 = in42
+                                            if _bc_isinstance(in42, _bc_dict):
+                                                in43 = {}
+                                                if ("accept" in in42):
+                                                    in43["accept"] = in42["accept"]
+                                                if ("first" in in42):
+                                                    in43["first"] = in42["first"]
+                                                if ("firstEmpty" in in42):
+                                                    in43["firstEmpty"] = in42["firstEmpty"]
+                                                if ("later" in in42):
+                                                    in43["later"] = in42["later"]
+                                                if ("laterAtEnd" in in42):
+                                                    in43["laterAtEnd"] = in42["laterAtEnd"]
+                                                if ("source" in in42):
+                                                    in43["source"] = in42["source"]
+                                                if ("states" in in42):
+                                                    in44 = in42["states"]
+                                                    in45 = in44
+                                                    if _bc_isinstance(in44, _bc_list):
+                                                        in45 = []
+                                                        for in46 in in44:
+                                                            in47 = in46
+                                                            if _bc_isinstance(in46, _bc_dict):
+                                                                in47 = {}
+                                                                if ("negate" in in46):
+                                                                    in47["negate"] = in46["negate"]
+                                                                if ("next" in in46):
+                                                                    in47["next"] = in46["next"]
+                                                                if ("nextAtEnd" in in46):
+                                                                    in47["nextAtEnd"] = in46["nextAtEnd"]
+                                                                if ("ranges" in in46):
+                                                                    in48 = in46["ranges"]
+                                                                    in49 = in48
+                                                                    if _bc_isinstance(in48, _bc_list):
+                                                                        in49 = []
+                                                                        for in50 in in48:
+                                                                            in51 = in50
+                                                                            if _bc_isinstance(in50, _bc_dict):
+                                                                                in51 = {}
+                                                                                if ("hi" in in50):
+                                                                                    in51["hi"] = in50["hi"]
+                                                                                if ("lo" in in50):
+                                                                                    in51["lo"] = in50["lo"]
+                                                                            in49.append(in51)
+                                                                    in47["ranges"] = in49
+                                                            in45.append(in47)
+                                                    in43["states"] = in45
+                                            in41.append(in43)
+                                    in39["patterns"] = in41
+                                if ("short" in in38):
+                                    in39["short"] = in38["short"]
+                                if ("variadic" in in38):
+                                    in39["variadic"] = in38["variadic"]
+                                if ("version" in in38):
+                                    in39["version"] = in38["version"]
+                            in37.append(in39)
+                    in3["options"] = in37
+                if ("path" in in2):
+                    in3["path"] = in2["path"]
+            in1.append(in3)
+    tree = in1
     t_n0 = None
     produced_n0 = False
     # expr 'n0'

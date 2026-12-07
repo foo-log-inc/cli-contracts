@@ -518,6 +518,64 @@ function foldCore(init, over, step) {
     acc = step(acc, e);
   return acc;
 }
+function single(node) {
+  if (!isPlainObject(node))
+    return null;
+  const keys2 = Object.keys(node);
+  return keys2.length === 1 ? [keys2[0], node[keys2[0]]] : null;
+}
+function isFoldAccRef(node, acc) {
+  const o = single(node);
+  return o !== null && o[0] === "ref" && Array.isArray(o[1]) && o[1].length === 1 && o[1][0] === acc;
+}
+function foldStepAppendKind(step, acc, as) {
+  if (acc === as)
+    return null;
+  const isAcc = (node) => isFoldAccRef(node, acc);
+  const mentions = (node) => {
+    if (node === null || typeof node !== "object")
+      return false;
+    if (Array.isArray(node))
+      return node.some(mentions);
+    const o = single(node);
+    if (o !== null && (o[0] === "ref" || o[0] === "refOpt"))
+      return Array.isArray(o[1]) && o[1][0] === acc;
+    return Object.values(node).some(mentions);
+  };
+  const kind = (node) => {
+    if (isAcc(node))
+      return "id";
+    const o = single(node);
+    if (o === null)
+      return null;
+    const [op, arg] = o;
+    if (op === "cond" && Array.isArray(arg) && arg.length === 3) {
+      const t = kind(arg[1]);
+      const e = kind(arg[2]);
+      if (t === null || e === null)
+        return null;
+      return t === "append" || e === "append" ? "append" : "id";
+    }
+    if (op === "arrConcat" && Array.isArray(arg) && arg.length >= 2 && isAcc(arg[0]) && !arg.slice(1).some(mentions))
+      return "append";
+    return null;
+  };
+  return kind(step);
+}
+function foldAppendCore(init, over, step) {
+  const xs = over === null ? [] : requireArray(over, "fold over");
+  const acc = Array.isArray(init) ? [...init] : init;
+  for (const e of xs)
+    step(acc, e);
+  return acc;
+}
+function arrAppendCore(acc, parts) {
+  const a = requireArray(acc, "arrConcat");
+  const ps = parts.map((p) => requireArray(p, "arrConcat"));
+  for (const p of ps)
+    for (const x of p)
+      a.push(x);
+}
 function requireBoolCore(v, ctx) {
   return requireBool(v, ctx);
 }
@@ -758,6 +816,8 @@ function evaluate(node, scope = {}) {
       const f = foldArgs(arg);
       const init = evaluate(f.init, scope);
       const over = evaluate(f.over, scope);
+      if (foldStepAppendKind(f.step, f.acc, f.as) === "append")
+        return foldAppendCore(init, over, (acc, e) => evalAppendStep(f.step, f.acc, { ...scope, [f.acc]: acc, [f.as]: e }));
       return foldCore(init, over, (acc, e) => evaluate(f.step, { ...scope, [f.acc]: acc, [f.as]: e }));
     }
     case "let": {
@@ -768,6 +828,17 @@ function evaluate(node, scope = {}) {
     default:
       fail("UNKNOWN_OP", `unknown operator: ${op}\uFF08fail-closed\uFF09`);
   }
+}
+function evalAppendStep(node, acc, scope) {
+  const [op, arg] = Object.entries(node)[0];
+  if (op === "ref")
+    return;
+  if (op === "cond") {
+    const [c, t, e] = arg;
+    evalAppendStep(requireBool(evaluate(c, scope), "cond") ? t : e, acc, scope);
+    return;
+  }
+  arrAppendCore(scope[acc], arg.slice(1).map((x) => evaluate(x, scope)));
 }
 var FOLD_KEYS = ["over", "init", "acc", "as", "step", "type"];
 function foldArgs(arg) {
@@ -1388,6 +1459,12 @@ function nodeWirePassthrough(n) {
 function mapTransformExpr(m) {
   return m.component === void 0 ? m.transform : void 0;
 }
+function nodeConstructsValue(n) {
+  return "expr" in n || "map" in n && mapTransformExpr(n.map) !== void 0;
+}
+function nodeStoresOpaqueAsIs(n) {
+  return portableTypeHasValue(n.outType) && (nodeWirePassthrough(n) || nodeConstructsValue(n));
+}
 function wirePassthroughOutTypeOk(outType) {
   return portableTypeHasValue(outType);
 }
@@ -1526,7 +1603,7 @@ function descend(t, field) {
     return t.obj[field];
   if ("opt" in t) {
     const inner = descend(t.opt, field);
-    return inner === void 0 ? void 0 : { opt: inner };
+    return inner === void 0 || typeof inner === "object" && "opt" in inner ? inner : { opt: inner };
   }
   return void 0;
 }
@@ -1733,8 +1810,7 @@ function checkNodeOutTypeIn(body, idToIndex, opId, v) {
   const t = node.outType;
   if (t === void 0)
     return v;
-  const constructed = "expr" in node || "map" in node && mapTransformExpr(node.map) !== void 0;
-  return conformResultToOutType(opId, v, t, "map" in node, nodeWirePassthrough(node) || constructed);
+  return conformResultToOutType(opId, v, t, "map" in node, nodeStoresOpaqueAsIs(node));
 }
 function conformResultToOutType(nodeId, value, outType, isMapNode, opaque = false) {
   return assertConformsToOutType(nodeId, value, isMapNode ? { arr: outType } : outType, "result", opaque);
@@ -1845,7 +1921,7 @@ function materializeAbsentOpt(v, t) {
   const o = v;
   if ("map" in t)
     return Object.fromEntries(Object.entries(o).map(([k, mv]) => [k, materializeAbsentOpt(mv, t.map)]));
-  const entries = Object.entries(o).map(([k, mv]) => [k, Object.hasOwn(t.obj, k) ? materializeAbsentOpt(mv, t.obj[k]) : mv]);
+  const entries = Object.entries(o).filter(([k]) => Object.hasOwn(t.obj, k)).map(([k, mv]) => [k, materializeAbsentOpt(mv, t.obj[k])]);
   for (const [k, ft] of Object.entries(t.obj))
     if (!Object.hasOwn(o, k) && typeof ft === "object" && "opt" in ft)
       entries.push([k, null]);
@@ -2328,8 +2404,7 @@ function assertPortableBodyNode(n, path) {
   const outType = node.outType;
   if (nodeWirePassthrough(node) && !wirePassthroughOutTypeOk(outType))
     throw new PortabilityError(`${path}.outType`, `Portability Guard: an output-passthrough node (wirePassthrough:true) must declare an outType that CARRIES an opaque wire value ('value') somewhere, got ${JSON.stringify(node.outType)} (fail-closed) at ${path}.outType`);
-  const constructsValue = "expr" in node || "map" in node && mapTransformExpr(node.map) !== void 0;
-  if (!constructsValue && portableTypeHasValue(outType) && !nodeWirePassthrough(node))
+  if (!nodeConstructsValue(node) && portableTypeHasValue(outType) && !nodeWirePassthrough(node))
     throw new PortabilityError(`${path}.outType`, `Portability Guard: an output type carrying the opaque wire value (${JSON.stringify(node.outType)}) must declare wirePassthrough:true \u2014 the flag is what tells a reader the result has opaque positions stored AS-IS (strict-typing-and-debox.md \xA7D4b; the compile path derives it from the same type in setNodeOutType) (fail-closed) at ${path}.outType`);
 }
 function requireStringComponent(v, path) {
@@ -2717,6 +2792,7 @@ __export(primitives_exports, {
   add: () => add,
   and: () => and,
   arr: () => arr,
+  arrAppend: () => arrAppend,
   arrConcat: () => arrConcat,
   at: () => at,
   chars: () => chars,
@@ -2728,6 +2804,7 @@ __export(primitives_exports, {
   flat: () => flat,
   floatLit: () => floatLit,
   fold: () => fold,
+  foldAppend: () => foldAppend,
   ge: () => ge,
   get: () => get,
   getOpt: () => getOpt,
@@ -2915,6 +2992,12 @@ function getOpt(e, key) {
 function fold(init, over, step) {
   return foldCore(init, over, step);
 }
+function foldAppend(init, over, step) {
+  return foldAppendCore(init, over, step);
+}
+function arrAppend(acc, parts) {
+  arrAppendCore(acc, parts);
+}
 async function mapWithConcurrency(items, concurrency, worker) {
   const out = new Array(items.length);
   const limit = Math.max(1, Math.floor(concurrency));
@@ -2980,6 +3063,7 @@ export {
   isValueOperator,
   loadCompiledIR,
   mapWithConcurrency,
+  materializeAbsentOpt,
   operatorSignature,
   portableTypeNotation,
   pyFloatRepr,

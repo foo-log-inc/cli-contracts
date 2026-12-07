@@ -113,6 +113,28 @@ export declare function getCore(e: Value, key: string, optional: boolean): Value
  * 評価済みの値で渡す）。step の Failure はそのまま伝播する。
  */
 export declare function foldCore(init: Value, over: Value, step: (acc: Value, e: Value) => Value): Value;
+/** `node` が累積値そのものの参照 `{ref:[acc]}` か（{@link foldStepAppendKind} の "id"）。 */
+export declare function isFoldAccRef(node: unknown, acc: string): boolean;
+/**
+ * foldStepAppendKind — fold の step が累積値の配列をどう更新するかの分類（interpreter・生成物・native の lowering の 1 つの判定）。
+ *   - "id": 累積値をそのまま返す（`{ref:[acc]}`）。
+ *   - "append": どの経路も、累積値をそのまま返すか、累積値を読まない被演算子を後ろに連結する（第 1 被演算子が累積値の `arrConcat`。`cond` の枝の中も可）。
+ *   - null: それ以外（acc と as が同じ名前の場合を含む）。
+ * "append" の step は、毎回の連結で累積値を複写する代わりに、自分だけが持つ配列へ後ろから足して同じ結果を得られる（`xs.map`・`xs.filter`・
+ * `[...acc, x]` の reduce を要素数に比例する時間で実行する）。参照の判定は保守的（同じ名前の内側の束縛も累積値の参照と見なす）。
+ */
+export declare function foldStepAppendKind(step: unknown, acc: string, as: string): "id" | "append" | null;
+/**
+ * foldAppendCore — step が "append"（{@link foldStepAppendKind}）の fold。累積値は init の複写（自分だけが持つ配列）で、step は
+ * {@link arrAppendCore} でそれに後ろから足す。結果・Failure（over の検査・連結の被演算子の検査）は {@link foldCore} と
+ * `arrConcat` の step の組み合わせと同じ。init が配列でなければそのまま持ち、最初の連結が arrConcat と同じ TYPE_MISMATCH になる。
+ */
+export declare function foldAppendCore(init: Value, over: Value, step: (acc: Value, e: Value) => void): Value;
+/**
+ * arrAppendCore — `arrConcat:[acc, ...parts]` の結果を、累積値の配列 `acc` に後ろから足して作る（`acc` は fold が持つ配列）。
+ * 被演算子の検査の順は {@link arrConcatCore} と同じ（acc、parts の順に配列であること）で、検査が全て通ってから足す。
+ */
+export declare function arrAppendCore(acc: Value, parts: Value[]): void;
 /** bool ゲート（短絡系の native 制御フローが使う）。 */
 export declare function requireBoolCore(v: Value, ctx: string): boolean;
 /** obj 構築（キー順・__proto__ は値評価前に FORBIDDEN_KEY）。entries は [key, 遅延評価 thunk]。 */

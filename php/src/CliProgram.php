@@ -41,6 +41,143 @@ namespace {
 
         public static function checkFiles(mixed $inv, mixed $present): mixed
         {
+            $in1 = $inv;
+            if (($inv instanceof \stdClass)) {
+                $in1 = new \stdClass();
+                if (\property_exists($inv, "args")) {
+                    $in2 = $inv->args;
+                    $in3 = $in2;
+                    if ((\is_array($in2) && \array_is_list($in2))) {
+                        $in3 = [];
+                        foreach ($in2 as $in4) {
+                            $in5 = $in4;
+                            if (($in4 instanceof \stdClass)) {
+                                $in5 = new \stdClass();
+                                if (\property_exists($in4, "kind")) {
+                                    $in5->kind = $in4->kind;
+                                }
+                                if (\property_exists($in4, "value")) {
+                                    $in5->value = $in4->value;
+                                }
+                                if (\property_exists($in4, "values")) {
+                                    $in5->values = $in4->values;
+                                }
+                            }
+                            $in3[] = $in5;
+                        }
+                    }
+                    $in1->args = $in3;
+                }
+                if (\property_exists($inv, "commandId")) {
+                    $in1->commandId = $inv->commandId;
+                }
+                if (\property_exists($inv, "commandName")) {
+                    $in1->commandName = $inv->commandName;
+                }
+                if (\property_exists($inv, "errorCode")) {
+                    $in1->errorCode = $inv->errorCode;
+                }
+                if (\property_exists($inv, "exitCode")) {
+                    $in1->exitCode = $inv->exitCode;
+                }
+                if (\property_exists($inv, "files")) {
+                    $in6 = $inv->files;
+                    $in7 = $in6;
+                    if ((\is_array($in6) && \array_is_list($in6))) {
+                        $in7 = [];
+                        foreach ($in6 as $in8) {
+                            $in9 = $in8;
+                            if (($in8 instanceof \stdClass)) {
+                                $in9 = new \stdClass();
+                                if (\property_exists($in8, "message")) {
+                                    $in9->message = $in8->message;
+                                }
+                                if (\property_exists($in8, "path")) {
+                                    $in9->path = $in8->path;
+                                }
+                            }
+                            $in7[] = $in9;
+                        }
+                    }
+                    $in1->files = $in7;
+                }
+                if (\property_exists($inv, "globals")) {
+                    $in10 = $inv->globals;
+                    $in11 = $in10;
+                    if ((\is_array($in10) && \array_is_list($in10))) {
+                        $in11 = [];
+                        foreach ($in10 as $in12) {
+                            $in13 = $in12;
+                            if (($in12 instanceof \stdClass)) {
+                                $in13 = new \stdClass();
+                                if (\property_exists($in12, "bool")) {
+                                    $in13->bool = $in12->bool;
+                                }
+                                if (\property_exists($in12, "key")) {
+                                    $in13->key = $in12->key;
+                                }
+                                if (\property_exists($in12, "kind")) {
+                                    $in13->kind = $in12->kind;
+                                }
+                                if (\property_exists($in12, "strings")) {
+                                    $in13->strings = $in12->strings;
+                                }
+                                if (\property_exists($in12, "text")) {
+                                    $in13->text = $in12->text;
+                                }
+                            }
+                            $in11[] = $in13;
+                        }
+                    }
+                    $in1->globals = $in11;
+                }
+                if (\property_exists($inv, "kind")) {
+                    $in1->kind = $inv->kind;
+                }
+                if (\property_exists($inv, "message")) {
+                    $in1->message = $inv->message;
+                }
+                if (\property_exists($inv, "opts")) {
+                    $in14 = $inv->opts;
+                    $in15 = $in14;
+                    if ((\is_array($in14) && \array_is_list($in14))) {
+                        $in15 = [];
+                        foreach ($in14 as $in16) {
+                            $in17 = $in16;
+                            if (($in16 instanceof \stdClass)) {
+                                $in17 = new \stdClass();
+                                if (\property_exists($in16, "bool")) {
+                                    $in17->bool = $in16->bool;
+                                }
+                                if (\property_exists($in16, "key")) {
+                                    $in17->key = $in16->key;
+                                }
+                                if (\property_exists($in16, "kind")) {
+                                    $in17->kind = $in16->kind;
+                                }
+                                if (\property_exists($in16, "strings")) {
+                                    $in17->strings = $in16->strings;
+                                }
+                                if (\property_exists($in16, "text")) {
+                                    $in17->text = $in16->text;
+                                }
+                            }
+                            $in15[] = $in17;
+                        }
+                    }
+                    $in1->opts = $in15;
+                }
+                if (\property_exists($inv, "showPrompt")) {
+                    $in1->showPrompt = $inv->showPrompt;
+                }
+                if (\property_exists($inv, "stderr")) {
+                    $in1->stderr = $inv->stderr;
+                }
+                if (\property_exists($inv, "stdout")) {
+                    $in1->stdout = $inv->stdout;
+                }
+            }
+            $inv = $in1;
             $t_n0 = null;
             $produced_n0 = false;
             // expr 'n0'
@@ -56,6 +193,104 @@ namespace {
 
         public static function extractDocument(mixed $spec, mixed $ids, mixed $opts): mixed
         {
+            $in1 = $spec;
+            if (($spec instanceof \stdClass)) {
+                $in1 = new \stdClass();
+                if (\property_exists($spec, "filterHead")) {
+                    $in1->filterHead = $spec->filterHead;
+                }
+                if (\property_exists($spec, "filterTail")) {
+                    $in1->filterTail = $spec->filterTail;
+                }
+                if (\property_exists($spec, "jsonWithMeta")) {
+                    $in1->jsonWithMeta = $spec->jsonWithMeta;
+                }
+                if (\property_exists($spec, "jsonWithoutMeta")) {
+                    $in1->jsonWithoutMeta = $spec->jsonWithoutMeta;
+                }
+                if (\property_exists($spec, "sets")) {
+                    $in2 = $spec->sets;
+                    $in3 = $in2;
+                    if ((\is_array($in2) && \array_is_list($in2))) {
+                        $in3 = [];
+                        foreach ($in2 as $in4) {
+                            $in5 = $in4;
+                            if (($in4 instanceof \stdClass)) {
+                                $in5 = new \stdClass();
+                                if (\property_exists($in4, "after")) {
+                                    $in5->after = $in4->after;
+                                }
+                                if (\property_exists($in4, "before")) {
+                                    $in5->before = $in4->before;
+                                }
+                                if (\property_exists($in4, "commands")) {
+                                    $in6 = $in4->commands;
+                                    $in7 = $in6;
+                                    if ((\is_array($in6) && \array_is_list($in6))) {
+                                        $in7 = [];
+                                        foreach ($in6 as $in8) {
+                                            $in9 = $in8;
+                                            if (($in8 instanceof \stdClass)) {
+                                                $in9 = new \stdClass();
+                                                if (\property_exists($in8, "id")) {
+                                                    $in9->id = $in8->id;
+                                                }
+                                                if (\property_exists($in8, "text")) {
+                                                    $in9->text = $in8->text;
+                                                }
+                                            }
+                                            $in7[] = $in9;
+                                        }
+                                    }
+                                    $in5->commands = $in7;
+                                }
+                                if (\property_exists($in4, "id")) {
+                                    $in5->id = $in4->id;
+                                }
+                                if (\property_exists($in4, "key")) {
+                                    $in5->key = $in4->key;
+                                }
+                            }
+                            $in3[] = $in5;
+                        }
+                    }
+                    $in1->sets = $in3;
+                }
+                if (\property_exists($spec, "yamlWithMeta")) {
+                    $in1->yamlWithMeta = $spec->yamlWithMeta;
+                }
+                if (\property_exists($spec, "yamlWithoutMeta")) {
+                    $in1->yamlWithoutMeta = $spec->yamlWithoutMeta;
+                }
+            }
+            $spec = $in1;
+            $in10 = $opts;
+            if ((\is_array($opts) && \array_is_list($opts))) {
+                $in10 = [];
+                foreach ($opts as $in11) {
+                    $in12 = $in11;
+                    if (($in11 instanceof \stdClass)) {
+                        $in12 = new \stdClass();
+                        if (\property_exists($in11, "bool")) {
+                            $in12->bool = $in11->bool;
+                        }
+                        if (\property_exists($in11, "key")) {
+                            $in12->key = $in11->key;
+                        }
+                        if (\property_exists($in11, "kind")) {
+                            $in12->kind = $in11->kind;
+                        }
+                        if (\property_exists($in11, "strings")) {
+                            $in12->strings = $in11->strings;
+                        }
+                        if (\property_exists($in11, "text")) {
+                            $in12->text = $in11->text;
+                        }
+                    }
+                    $in10[] = $in12;
+                }
+            }
+            $opts = $in10;
             $t_n0 = null;
             $produced_n0 = false;
             // map 'n0' (pure expression)
@@ -145,6 +380,539 @@ namespace {
 
         public static function derivePolicy(mixed $def, mixed $values): mixed
         {
+            $in1 = $def;
+            if (($def instanceof \stdClass)) {
+                $in1 = new \stdClass();
+                if (\property_exists($def, "effects")) {
+                    $in2 = $def->effects;
+                    $in3 = $in2;
+                    if (($in2 instanceof \stdClass)) {
+                        $in3 = new \stdClass();
+                        if (\property_exists($in2, "confirmation")) {
+                            $in3->confirmation = $in2->confirmation;
+                        }
+                        if (\property_exists($in2, "executionMode")) {
+                            $in3->executionMode = $in2->executionMode;
+                        } else {
+                            $in3->executionMode = null;
+                        }
+                        if (\property_exists($in2, "network")) {
+                            $in3->network = $in2->network;
+                        }
+                        if (\property_exists($in2, "networkEffects")) {
+                            $in4 = $in2->networkEffects;
+                            $in5 = $in4;
+                            if ((\is_array($in4) && \array_is_list($in4))) {
+                                $in5 = [];
+                                foreach ($in4 as $in6) {
+                                    $in7 = $in6;
+                                    if (($in6 instanceof \stdClass)) {
+                                        $in7 = new \stdClass();
+                                        if (\property_exists($in6, "description")) {
+                                            $in7->description = $in6->description;
+                                        } else {
+                                            $in7->description = null;
+                                        }
+                                        if (\property_exists($in6, "domains")) {
+                                            $in7->domains = $in6->domains;
+                                        } else {
+                                            $in7->domains = null;
+                                        }
+                                        if (\property_exists($in6, "idempotencyKey")) {
+                                            $in7->idempotencyKey = $in6->idempotencyKey;
+                                        } else {
+                                            $in7->idempotencyKey = null;
+                                        }
+                                        if (\property_exists($in6, "idempotent")) {
+                                            $in7->idempotent = $in6->idempotent;
+                                        } else {
+                                            $in7->idempotent = null;
+                                        }
+                                        if (\property_exists($in6, "idempotentNote")) {
+                                            $in7->idempotentNote = $in6->idempotentNote;
+                                        } else {
+                                            $in7->idempotentNote = null;
+                                        }
+                                        if (\property_exists($in6, "source")) {
+                                            $in7->source = $in6->source;
+                                        }
+                                    }
+                                    $in5[] = $in7;
+                                }
+                            }
+                            $in3->networkEffects = $in5;
+                        }
+                        if (\property_exists($in2, "reads")) {
+                            $in8 = $in2->reads;
+                            $in9 = $in8;
+                            if ((\is_array($in8) && \array_is_list($in8))) {
+                                $in9 = [];
+                                foreach ($in8 as $in10) {
+                                    $in11 = $in10;
+                                    if (($in10 instanceof \stdClass)) {
+                                        $in11 = new \stdClass();
+                                        if (\property_exists($in10, "description")) {
+                                            $in11->description = $in10->description;
+                                        } else {
+                                            $in11->description = null;
+                                        }
+                                        if (\property_exists($in10, "kind")) {
+                                            $in11->kind = $in10->kind;
+                                        }
+                                        if (\property_exists($in10, "option")) {
+                                            $in11->option = $in10->option;
+                                        } else {
+                                            $in11->option = null;
+                                        }
+                                        if (\property_exists($in10, "path")) {
+                                            $in11->path = $in10->path;
+                                        } else {
+                                            $in11->path = null;
+                                        }
+                                        if (\property_exists($in10, "source")) {
+                                            $in11->source = $in10->source;
+                                        }
+                                        if (\property_exists($in10, "target")) {
+                                            $in11->target = $in10->target;
+                                        } else {
+                                            $in11->target = null;
+                                        }
+                                    }
+                                    $in9[] = $in11;
+                                }
+                            }
+                            $in3->reads = $in9;
+                        }
+                        if (\property_exists($in2, "riskLevel")) {
+                            $in3->riskLevel = $in2->riskLevel;
+                        }
+                        if (\property_exists($in2, "riskRank")) {
+                            $in3->riskRank = $in2->riskRank;
+                        }
+                        if (\property_exists($in2, "writes")) {
+                            $in12 = $in2->writes;
+                            $in13 = $in12;
+                            if ((\is_array($in12) && \array_is_list($in12))) {
+                                $in13 = [];
+                                foreach ($in12 as $in14) {
+                                    $in15 = $in14;
+                                    if (($in14 instanceof \stdClass)) {
+                                        $in15 = new \stdClass();
+                                        if (\property_exists($in14, "description")) {
+                                            $in15->description = $in14->description;
+                                        } else {
+                                            $in15->description = null;
+                                        }
+                                        if (\property_exists($in14, "destructive")) {
+                                            $in15->destructive = $in14->destructive;
+                                        } else {
+                                            $in15->destructive = null;
+                                        }
+                                        if (\property_exists($in14, "idempotencyKey")) {
+                                            $in15->idempotencyKey = $in14->idempotencyKey;
+                                        } else {
+                                            $in15->idempotencyKey = null;
+                                        }
+                                        if (\property_exists($in14, "idempotent")) {
+                                            $in15->idempotent = $in14->idempotent;
+                                        } else {
+                                            $in15->idempotent = null;
+                                        }
+                                        if (\property_exists($in14, "idempotentNote")) {
+                                            $in15->idempotentNote = $in14->idempotentNote;
+                                        } else {
+                                            $in15->idempotentNote = null;
+                                        }
+                                        if (\property_exists($in14, "kind")) {
+                                            $in15->kind = $in14->kind;
+                                        }
+                                        if (\property_exists($in14, "mode")) {
+                                            $in15->mode = $in14->mode;
+                                        } else {
+                                            $in15->mode = null;
+                                        }
+                                        if (\property_exists($in14, "option")) {
+                                            $in15->option = $in14->option;
+                                        } else {
+                                            $in15->option = null;
+                                        }
+                                        if (\property_exists($in14, "overwrite")) {
+                                            $in15->overwrite = $in14->overwrite;
+                                        } else {
+                                            $in15->overwrite = null;
+                                        }
+                                        if (\property_exists($in14, "path")) {
+                                            $in15->path = $in14->path;
+                                        } else {
+                                            $in15->path = null;
+                                        }
+                                        if (\property_exists($in14, "source")) {
+                                            $in15->source = $in14->source;
+                                        }
+                                        if (\property_exists($in14, "target")) {
+                                            $in15->target = $in14->target;
+                                        } else {
+                                            $in15->target = null;
+                                        }
+                                    }
+                                    $in13[] = $in15;
+                                }
+                            }
+                            $in3->writes = $in13;
+                        }
+                    }
+                    $in1->effects = $in3;
+                }
+                if (\property_exists($def, "options")) {
+                    $in16 = $def->options;
+                    $in17 = $in16;
+                    if ((\is_array($in16) && \array_is_list($in16))) {
+                        $in17 = [];
+                        foreach ($in16 as $in18) {
+                            $in19 = $in18;
+                            if (($in18 instanceof \stdClass)) {
+                                $in19 = new \stdClass();
+                                if (\property_exists($in18, "effects")) {
+                                    $in20 = $in18->effects;
+                                    $in21 = $in20;
+                                    if (($in20 instanceof \stdClass)) {
+                                        $in21 = new \stdClass();
+                                        if (\property_exists($in20, "confirmation")) {
+                                            $in21->confirmation = $in20->confirmation;
+                                        }
+                                        if (\property_exists($in20, "executionMode")) {
+                                            $in21->executionMode = $in20->executionMode;
+                                        } else {
+                                            $in21->executionMode = null;
+                                        }
+                                        if (\property_exists($in20, "network")) {
+                                            $in21->network = $in20->network;
+                                        }
+                                        if (\property_exists($in20, "networkEffects")) {
+                                            $in22 = $in20->networkEffects;
+                                            $in23 = $in22;
+                                            if ((\is_array($in22) && \array_is_list($in22))) {
+                                                $in23 = [];
+                                                foreach ($in22 as $in24) {
+                                                    $in25 = $in24;
+                                                    if (($in24 instanceof \stdClass)) {
+                                                        $in25 = new \stdClass();
+                                                        if (\property_exists($in24, "description")) {
+                                                            $in25->description = $in24->description;
+                                                        } else {
+                                                            $in25->description = null;
+                                                        }
+                                                        if (\property_exists($in24, "domains")) {
+                                                            $in25->domains = $in24->domains;
+                                                        } else {
+                                                            $in25->domains = null;
+                                                        }
+                                                        if (\property_exists($in24, "idempotencyKey")) {
+                                                            $in25->idempotencyKey = $in24->idempotencyKey;
+                                                        } else {
+                                                            $in25->idempotencyKey = null;
+                                                        }
+                                                        if (\property_exists($in24, "idempotent")) {
+                                                            $in25->idempotent = $in24->idempotent;
+                                                        } else {
+                                                            $in25->idempotent = null;
+                                                        }
+                                                        if (\property_exists($in24, "idempotentNote")) {
+                                                            $in25->idempotentNote = $in24->idempotentNote;
+                                                        } else {
+                                                            $in25->idempotentNote = null;
+                                                        }
+                                                        if (\property_exists($in24, "source")) {
+                                                            $in25->source = $in24->source;
+                                                        }
+                                                    }
+                                                    $in23[] = $in25;
+                                                }
+                                            }
+                                            $in21->networkEffects = $in23;
+                                        }
+                                        if (\property_exists($in20, "reads")) {
+                                            $in26 = $in20->reads;
+                                            $in27 = $in26;
+                                            if ((\is_array($in26) && \array_is_list($in26))) {
+                                                $in27 = [];
+                                                foreach ($in26 as $in28) {
+                                                    $in29 = $in28;
+                                                    if (($in28 instanceof \stdClass)) {
+                                                        $in29 = new \stdClass();
+                                                        if (\property_exists($in28, "description")) {
+                                                            $in29->description = $in28->description;
+                                                        } else {
+                                                            $in29->description = null;
+                                                        }
+                                                        if (\property_exists($in28, "kind")) {
+                                                            $in29->kind = $in28->kind;
+                                                        }
+                                                        if (\property_exists($in28, "option")) {
+                                                            $in29->option = $in28->option;
+                                                        } else {
+                                                            $in29->option = null;
+                                                        }
+                                                        if (\property_exists($in28, "path")) {
+                                                            $in29->path = $in28->path;
+                                                        } else {
+                                                            $in29->path = null;
+                                                        }
+                                                        if (\property_exists($in28, "source")) {
+                                                            $in29->source = $in28->source;
+                                                        }
+                                                        if (\property_exists($in28, "target")) {
+                                                            $in29->target = $in28->target;
+                                                        } else {
+                                                            $in29->target = null;
+                                                        }
+                                                    }
+                                                    $in27[] = $in29;
+                                                }
+                                            }
+                                            $in21->reads = $in27;
+                                        }
+                                        if (\property_exists($in20, "riskLevel")) {
+                                            $in21->riskLevel = $in20->riskLevel;
+                                        }
+                                        if (\property_exists($in20, "riskRank")) {
+                                            $in21->riskRank = $in20->riskRank;
+                                        }
+                                        if (\property_exists($in20, "writes")) {
+                                            $in30 = $in20->writes;
+                                            $in31 = $in30;
+                                            if ((\is_array($in30) && \array_is_list($in30))) {
+                                                $in31 = [];
+                                                foreach ($in30 as $in32) {
+                                                    $in33 = $in32;
+                                                    if (($in32 instanceof \stdClass)) {
+                                                        $in33 = new \stdClass();
+                                                        if (\property_exists($in32, "description")) {
+                                                            $in33->description = $in32->description;
+                                                        } else {
+                                                            $in33->description = null;
+                                                        }
+                                                        if (\property_exists($in32, "destructive")) {
+                                                            $in33->destructive = $in32->destructive;
+                                                        } else {
+                                                            $in33->destructive = null;
+                                                        }
+                                                        if (\property_exists($in32, "idempotencyKey")) {
+                                                            $in33->idempotencyKey = $in32->idempotencyKey;
+                                                        } else {
+                                                            $in33->idempotencyKey = null;
+                                                        }
+                                                        if (\property_exists($in32, "idempotent")) {
+                                                            $in33->idempotent = $in32->idempotent;
+                                                        } else {
+                                                            $in33->idempotent = null;
+                                                        }
+                                                        if (\property_exists($in32, "idempotentNote")) {
+                                                            $in33->idempotentNote = $in32->idempotentNote;
+                                                        } else {
+                                                            $in33->idempotentNote = null;
+                                                        }
+                                                        if (\property_exists($in32, "kind")) {
+                                                            $in33->kind = $in32->kind;
+                                                        }
+                                                        if (\property_exists($in32, "mode")) {
+                                                            $in33->mode = $in32->mode;
+                                                        } else {
+                                                            $in33->mode = null;
+                                                        }
+                                                        if (\property_exists($in32, "option")) {
+                                                            $in33->option = $in32->option;
+                                                        } else {
+                                                            $in33->option = null;
+                                                        }
+                                                        if (\property_exists($in32, "overwrite")) {
+                                                            $in33->overwrite = $in32->overwrite;
+                                                        } else {
+                                                            $in33->overwrite = null;
+                                                        }
+                                                        if (\property_exists($in32, "path")) {
+                                                            $in33->path = $in32->path;
+                                                        } else {
+                                                            $in33->path = null;
+                                                        }
+                                                        if (\property_exists($in32, "source")) {
+                                                            $in33->source = $in32->source;
+                                                        }
+                                                        if (\property_exists($in32, "target")) {
+                                                            $in33->target = $in32->target;
+                                                        } else {
+                                                            $in33->target = null;
+                                                        }
+                                                    }
+                                                    $in31[] = $in33;
+                                                }
+                                            }
+                                            $in21->writes = $in31;
+                                        }
+                                    }
+                                    $in19->effects = $in21;
+                                }
+                                if (\property_exists($in18, "fileReads")) {
+                                    $in34 = $in18->fileReads;
+                                    $in35 = $in34;
+                                    if ((\is_array($in34) && \array_is_list($in34))) {
+                                        $in35 = [];
+                                        foreach ($in34 as $in36) {
+                                            $in37 = $in36;
+                                            if (($in36 instanceof \stdClass)) {
+                                                $in37 = new \stdClass();
+                                                if (\property_exists($in36, "description")) {
+                                                    $in37->description = $in36->description;
+                                                } else {
+                                                    $in37->description = null;
+                                                }
+                                                if (\property_exists($in36, "kind")) {
+                                                    $in37->kind = $in36->kind;
+                                                }
+                                                if (\property_exists($in36, "option")) {
+                                                    $in37->option = $in36->option;
+                                                } else {
+                                                    $in37->option = null;
+                                                }
+                                                if (\property_exists($in36, "path")) {
+                                                    $in37->path = $in36->path;
+                                                } else {
+                                                    $in37->path = null;
+                                                }
+                                                if (\property_exists($in36, "source")) {
+                                                    $in37->source = $in36->source;
+                                                }
+                                                if (\property_exists($in36, "target")) {
+                                                    $in37->target = $in36->target;
+                                                } else {
+                                                    $in37->target = null;
+                                                }
+                                            }
+                                            $in35[] = $in37;
+                                        }
+                                    }
+                                    $in19->fileReads = $in35;
+                                }
+                                if (\property_exists($in18, "fileWrites")) {
+                                    $in38 = $in18->fileWrites;
+                                    $in39 = $in38;
+                                    if ((\is_array($in38) && \array_is_list($in38))) {
+                                        $in39 = [];
+                                        foreach ($in38 as $in40) {
+                                            $in41 = $in40;
+                                            if (($in40 instanceof \stdClass)) {
+                                                $in41 = new \stdClass();
+                                                if (\property_exists($in40, "description")) {
+                                                    $in41->description = $in40->description;
+                                                } else {
+                                                    $in41->description = null;
+                                                }
+                                                if (\property_exists($in40, "destructive")) {
+                                                    $in41->destructive = $in40->destructive;
+                                                } else {
+                                                    $in41->destructive = null;
+                                                }
+                                                if (\property_exists($in40, "idempotencyKey")) {
+                                                    $in41->idempotencyKey = $in40->idempotencyKey;
+                                                } else {
+                                                    $in41->idempotencyKey = null;
+                                                }
+                                                if (\property_exists($in40, "idempotent")) {
+                                                    $in41->idempotent = $in40->idempotent;
+                                                } else {
+                                                    $in41->idempotent = null;
+                                                }
+                                                if (\property_exists($in40, "idempotentNote")) {
+                                                    $in41->idempotentNote = $in40->idempotentNote;
+                                                } else {
+                                                    $in41->idempotentNote = null;
+                                                }
+                                                if (\property_exists($in40, "kind")) {
+                                                    $in41->kind = $in40->kind;
+                                                }
+                                                if (\property_exists($in40, "mode")) {
+                                                    $in41->mode = $in40->mode;
+                                                } else {
+                                                    $in41->mode = null;
+                                                }
+                                                if (\property_exists($in40, "option")) {
+                                                    $in41->option = $in40->option;
+                                                } else {
+                                                    $in41->option = null;
+                                                }
+                                                if (\property_exists($in40, "overwrite")) {
+                                                    $in41->overwrite = $in40->overwrite;
+                                                } else {
+                                                    $in41->overwrite = null;
+                                                }
+                                                if (\property_exists($in40, "path")) {
+                                                    $in41->path = $in40->path;
+                                                } else {
+                                                    $in41->path = null;
+                                                }
+                                                if (\property_exists($in40, "source")) {
+                                                    $in41->source = $in40->source;
+                                                }
+                                                if (\property_exists($in40, "target")) {
+                                                    $in41->target = $in40->target;
+                                                } else {
+                                                    $in41->target = null;
+                                                }
+                                            }
+                                            $in39[] = $in41;
+                                        }
+                                    }
+                                    $in19->fileWrites = $in39;
+                                }
+                                if (\property_exists($in18, "isBoolean")) {
+                                    $in19->isBoolean = $in18->isBoolean;
+                                }
+                                if (\property_exists($in18, "key")) {
+                                    $in19->key = $in18->key;
+                                }
+                                if (\property_exists($in18, "name")) {
+                                    $in19->name = $in18->name;
+                                }
+                                if (\property_exists($in18, "repeatable")) {
+                                    $in19->repeatable = $in18->repeatable;
+                                }
+                            }
+                            $in17[] = $in19;
+                        }
+                    }
+                    $in1->options = $in17;
+                }
+                if (\property_exists($def, "secrets")) {
+                    $in1->secrets = $def->secrets;
+                }
+            }
+            $def = $in1;
+            $in42 = $values;
+            if (($values instanceof \stdClass)) {
+                $in42 = new \stdClass();
+                foreach (\get_object_vars($values) as $in43 => $in44) {
+                    $in45 = $in44;
+                    if (($in44 instanceof \stdClass)) {
+                        $in45 = new \stdClass();
+                        if (\property_exists($in44, "bool")) {
+                            $in45->bool = $in44->bool;
+                        }
+                        if (\property_exists($in44, "kind")) {
+                            $in45->kind = $in44->kind;
+                        }
+                        if (\property_exists($in44, "string")) {
+                            $in45->string = $in44->string;
+                        } else {
+                            $in45->string = null;
+                        }
+                        if (\property_exists($in44, "strings")) {
+                            $in45->strings = $in44->strings;
+                        }
+                    }
+                    $in42->{$in43} = $in45;
+                }
+            }
+            $values = $in42;
             $t_n0 = null;
             $produced_n0 = false;
             $t_n1 = null;
@@ -292,6 +1060,539 @@ namespace {
 
         public static function introspect(mixed $commandId, mixed $def, mixed $values): mixed
         {
+            $in1 = $def;
+            if (($def instanceof \stdClass)) {
+                $in1 = new \stdClass();
+                if (\property_exists($def, "effects")) {
+                    $in2 = $def->effects;
+                    $in3 = $in2;
+                    if (($in2 instanceof \stdClass)) {
+                        $in3 = new \stdClass();
+                        if (\property_exists($in2, "confirmation")) {
+                            $in3->confirmation = $in2->confirmation;
+                        }
+                        if (\property_exists($in2, "executionMode")) {
+                            $in3->executionMode = $in2->executionMode;
+                        } else {
+                            $in3->executionMode = null;
+                        }
+                        if (\property_exists($in2, "network")) {
+                            $in3->network = $in2->network;
+                        }
+                        if (\property_exists($in2, "networkEffects")) {
+                            $in4 = $in2->networkEffects;
+                            $in5 = $in4;
+                            if ((\is_array($in4) && \array_is_list($in4))) {
+                                $in5 = [];
+                                foreach ($in4 as $in6) {
+                                    $in7 = $in6;
+                                    if (($in6 instanceof \stdClass)) {
+                                        $in7 = new \stdClass();
+                                        if (\property_exists($in6, "description")) {
+                                            $in7->description = $in6->description;
+                                        } else {
+                                            $in7->description = null;
+                                        }
+                                        if (\property_exists($in6, "domains")) {
+                                            $in7->domains = $in6->domains;
+                                        } else {
+                                            $in7->domains = null;
+                                        }
+                                        if (\property_exists($in6, "idempotencyKey")) {
+                                            $in7->idempotencyKey = $in6->idempotencyKey;
+                                        } else {
+                                            $in7->idempotencyKey = null;
+                                        }
+                                        if (\property_exists($in6, "idempotent")) {
+                                            $in7->idempotent = $in6->idempotent;
+                                        } else {
+                                            $in7->idempotent = null;
+                                        }
+                                        if (\property_exists($in6, "idempotentNote")) {
+                                            $in7->idempotentNote = $in6->idempotentNote;
+                                        } else {
+                                            $in7->idempotentNote = null;
+                                        }
+                                        if (\property_exists($in6, "source")) {
+                                            $in7->source = $in6->source;
+                                        }
+                                    }
+                                    $in5[] = $in7;
+                                }
+                            }
+                            $in3->networkEffects = $in5;
+                        }
+                        if (\property_exists($in2, "reads")) {
+                            $in8 = $in2->reads;
+                            $in9 = $in8;
+                            if ((\is_array($in8) && \array_is_list($in8))) {
+                                $in9 = [];
+                                foreach ($in8 as $in10) {
+                                    $in11 = $in10;
+                                    if (($in10 instanceof \stdClass)) {
+                                        $in11 = new \stdClass();
+                                        if (\property_exists($in10, "description")) {
+                                            $in11->description = $in10->description;
+                                        } else {
+                                            $in11->description = null;
+                                        }
+                                        if (\property_exists($in10, "kind")) {
+                                            $in11->kind = $in10->kind;
+                                        }
+                                        if (\property_exists($in10, "option")) {
+                                            $in11->option = $in10->option;
+                                        } else {
+                                            $in11->option = null;
+                                        }
+                                        if (\property_exists($in10, "path")) {
+                                            $in11->path = $in10->path;
+                                        } else {
+                                            $in11->path = null;
+                                        }
+                                        if (\property_exists($in10, "source")) {
+                                            $in11->source = $in10->source;
+                                        }
+                                        if (\property_exists($in10, "target")) {
+                                            $in11->target = $in10->target;
+                                        } else {
+                                            $in11->target = null;
+                                        }
+                                    }
+                                    $in9[] = $in11;
+                                }
+                            }
+                            $in3->reads = $in9;
+                        }
+                        if (\property_exists($in2, "riskLevel")) {
+                            $in3->riskLevel = $in2->riskLevel;
+                        }
+                        if (\property_exists($in2, "riskRank")) {
+                            $in3->riskRank = $in2->riskRank;
+                        }
+                        if (\property_exists($in2, "writes")) {
+                            $in12 = $in2->writes;
+                            $in13 = $in12;
+                            if ((\is_array($in12) && \array_is_list($in12))) {
+                                $in13 = [];
+                                foreach ($in12 as $in14) {
+                                    $in15 = $in14;
+                                    if (($in14 instanceof \stdClass)) {
+                                        $in15 = new \stdClass();
+                                        if (\property_exists($in14, "description")) {
+                                            $in15->description = $in14->description;
+                                        } else {
+                                            $in15->description = null;
+                                        }
+                                        if (\property_exists($in14, "destructive")) {
+                                            $in15->destructive = $in14->destructive;
+                                        } else {
+                                            $in15->destructive = null;
+                                        }
+                                        if (\property_exists($in14, "idempotencyKey")) {
+                                            $in15->idempotencyKey = $in14->idempotencyKey;
+                                        } else {
+                                            $in15->idempotencyKey = null;
+                                        }
+                                        if (\property_exists($in14, "idempotent")) {
+                                            $in15->idempotent = $in14->idempotent;
+                                        } else {
+                                            $in15->idempotent = null;
+                                        }
+                                        if (\property_exists($in14, "idempotentNote")) {
+                                            $in15->idempotentNote = $in14->idempotentNote;
+                                        } else {
+                                            $in15->idempotentNote = null;
+                                        }
+                                        if (\property_exists($in14, "kind")) {
+                                            $in15->kind = $in14->kind;
+                                        }
+                                        if (\property_exists($in14, "mode")) {
+                                            $in15->mode = $in14->mode;
+                                        } else {
+                                            $in15->mode = null;
+                                        }
+                                        if (\property_exists($in14, "option")) {
+                                            $in15->option = $in14->option;
+                                        } else {
+                                            $in15->option = null;
+                                        }
+                                        if (\property_exists($in14, "overwrite")) {
+                                            $in15->overwrite = $in14->overwrite;
+                                        } else {
+                                            $in15->overwrite = null;
+                                        }
+                                        if (\property_exists($in14, "path")) {
+                                            $in15->path = $in14->path;
+                                        } else {
+                                            $in15->path = null;
+                                        }
+                                        if (\property_exists($in14, "source")) {
+                                            $in15->source = $in14->source;
+                                        }
+                                        if (\property_exists($in14, "target")) {
+                                            $in15->target = $in14->target;
+                                        } else {
+                                            $in15->target = null;
+                                        }
+                                    }
+                                    $in13[] = $in15;
+                                }
+                            }
+                            $in3->writes = $in13;
+                        }
+                    }
+                    $in1->effects = $in3;
+                }
+                if (\property_exists($def, "options")) {
+                    $in16 = $def->options;
+                    $in17 = $in16;
+                    if ((\is_array($in16) && \array_is_list($in16))) {
+                        $in17 = [];
+                        foreach ($in16 as $in18) {
+                            $in19 = $in18;
+                            if (($in18 instanceof \stdClass)) {
+                                $in19 = new \stdClass();
+                                if (\property_exists($in18, "effects")) {
+                                    $in20 = $in18->effects;
+                                    $in21 = $in20;
+                                    if (($in20 instanceof \stdClass)) {
+                                        $in21 = new \stdClass();
+                                        if (\property_exists($in20, "confirmation")) {
+                                            $in21->confirmation = $in20->confirmation;
+                                        }
+                                        if (\property_exists($in20, "executionMode")) {
+                                            $in21->executionMode = $in20->executionMode;
+                                        } else {
+                                            $in21->executionMode = null;
+                                        }
+                                        if (\property_exists($in20, "network")) {
+                                            $in21->network = $in20->network;
+                                        }
+                                        if (\property_exists($in20, "networkEffects")) {
+                                            $in22 = $in20->networkEffects;
+                                            $in23 = $in22;
+                                            if ((\is_array($in22) && \array_is_list($in22))) {
+                                                $in23 = [];
+                                                foreach ($in22 as $in24) {
+                                                    $in25 = $in24;
+                                                    if (($in24 instanceof \stdClass)) {
+                                                        $in25 = new \stdClass();
+                                                        if (\property_exists($in24, "description")) {
+                                                            $in25->description = $in24->description;
+                                                        } else {
+                                                            $in25->description = null;
+                                                        }
+                                                        if (\property_exists($in24, "domains")) {
+                                                            $in25->domains = $in24->domains;
+                                                        } else {
+                                                            $in25->domains = null;
+                                                        }
+                                                        if (\property_exists($in24, "idempotencyKey")) {
+                                                            $in25->idempotencyKey = $in24->idempotencyKey;
+                                                        } else {
+                                                            $in25->idempotencyKey = null;
+                                                        }
+                                                        if (\property_exists($in24, "idempotent")) {
+                                                            $in25->idempotent = $in24->idempotent;
+                                                        } else {
+                                                            $in25->idempotent = null;
+                                                        }
+                                                        if (\property_exists($in24, "idempotentNote")) {
+                                                            $in25->idempotentNote = $in24->idempotentNote;
+                                                        } else {
+                                                            $in25->idempotentNote = null;
+                                                        }
+                                                        if (\property_exists($in24, "source")) {
+                                                            $in25->source = $in24->source;
+                                                        }
+                                                    }
+                                                    $in23[] = $in25;
+                                                }
+                                            }
+                                            $in21->networkEffects = $in23;
+                                        }
+                                        if (\property_exists($in20, "reads")) {
+                                            $in26 = $in20->reads;
+                                            $in27 = $in26;
+                                            if ((\is_array($in26) && \array_is_list($in26))) {
+                                                $in27 = [];
+                                                foreach ($in26 as $in28) {
+                                                    $in29 = $in28;
+                                                    if (($in28 instanceof \stdClass)) {
+                                                        $in29 = new \stdClass();
+                                                        if (\property_exists($in28, "description")) {
+                                                            $in29->description = $in28->description;
+                                                        } else {
+                                                            $in29->description = null;
+                                                        }
+                                                        if (\property_exists($in28, "kind")) {
+                                                            $in29->kind = $in28->kind;
+                                                        }
+                                                        if (\property_exists($in28, "option")) {
+                                                            $in29->option = $in28->option;
+                                                        } else {
+                                                            $in29->option = null;
+                                                        }
+                                                        if (\property_exists($in28, "path")) {
+                                                            $in29->path = $in28->path;
+                                                        } else {
+                                                            $in29->path = null;
+                                                        }
+                                                        if (\property_exists($in28, "source")) {
+                                                            $in29->source = $in28->source;
+                                                        }
+                                                        if (\property_exists($in28, "target")) {
+                                                            $in29->target = $in28->target;
+                                                        } else {
+                                                            $in29->target = null;
+                                                        }
+                                                    }
+                                                    $in27[] = $in29;
+                                                }
+                                            }
+                                            $in21->reads = $in27;
+                                        }
+                                        if (\property_exists($in20, "riskLevel")) {
+                                            $in21->riskLevel = $in20->riskLevel;
+                                        }
+                                        if (\property_exists($in20, "riskRank")) {
+                                            $in21->riskRank = $in20->riskRank;
+                                        }
+                                        if (\property_exists($in20, "writes")) {
+                                            $in30 = $in20->writes;
+                                            $in31 = $in30;
+                                            if ((\is_array($in30) && \array_is_list($in30))) {
+                                                $in31 = [];
+                                                foreach ($in30 as $in32) {
+                                                    $in33 = $in32;
+                                                    if (($in32 instanceof \stdClass)) {
+                                                        $in33 = new \stdClass();
+                                                        if (\property_exists($in32, "description")) {
+                                                            $in33->description = $in32->description;
+                                                        } else {
+                                                            $in33->description = null;
+                                                        }
+                                                        if (\property_exists($in32, "destructive")) {
+                                                            $in33->destructive = $in32->destructive;
+                                                        } else {
+                                                            $in33->destructive = null;
+                                                        }
+                                                        if (\property_exists($in32, "idempotencyKey")) {
+                                                            $in33->idempotencyKey = $in32->idempotencyKey;
+                                                        } else {
+                                                            $in33->idempotencyKey = null;
+                                                        }
+                                                        if (\property_exists($in32, "idempotent")) {
+                                                            $in33->idempotent = $in32->idempotent;
+                                                        } else {
+                                                            $in33->idempotent = null;
+                                                        }
+                                                        if (\property_exists($in32, "idempotentNote")) {
+                                                            $in33->idempotentNote = $in32->idempotentNote;
+                                                        } else {
+                                                            $in33->idempotentNote = null;
+                                                        }
+                                                        if (\property_exists($in32, "kind")) {
+                                                            $in33->kind = $in32->kind;
+                                                        }
+                                                        if (\property_exists($in32, "mode")) {
+                                                            $in33->mode = $in32->mode;
+                                                        } else {
+                                                            $in33->mode = null;
+                                                        }
+                                                        if (\property_exists($in32, "option")) {
+                                                            $in33->option = $in32->option;
+                                                        } else {
+                                                            $in33->option = null;
+                                                        }
+                                                        if (\property_exists($in32, "overwrite")) {
+                                                            $in33->overwrite = $in32->overwrite;
+                                                        } else {
+                                                            $in33->overwrite = null;
+                                                        }
+                                                        if (\property_exists($in32, "path")) {
+                                                            $in33->path = $in32->path;
+                                                        } else {
+                                                            $in33->path = null;
+                                                        }
+                                                        if (\property_exists($in32, "source")) {
+                                                            $in33->source = $in32->source;
+                                                        }
+                                                        if (\property_exists($in32, "target")) {
+                                                            $in33->target = $in32->target;
+                                                        } else {
+                                                            $in33->target = null;
+                                                        }
+                                                    }
+                                                    $in31[] = $in33;
+                                                }
+                                            }
+                                            $in21->writes = $in31;
+                                        }
+                                    }
+                                    $in19->effects = $in21;
+                                }
+                                if (\property_exists($in18, "fileReads")) {
+                                    $in34 = $in18->fileReads;
+                                    $in35 = $in34;
+                                    if ((\is_array($in34) && \array_is_list($in34))) {
+                                        $in35 = [];
+                                        foreach ($in34 as $in36) {
+                                            $in37 = $in36;
+                                            if (($in36 instanceof \stdClass)) {
+                                                $in37 = new \stdClass();
+                                                if (\property_exists($in36, "description")) {
+                                                    $in37->description = $in36->description;
+                                                } else {
+                                                    $in37->description = null;
+                                                }
+                                                if (\property_exists($in36, "kind")) {
+                                                    $in37->kind = $in36->kind;
+                                                }
+                                                if (\property_exists($in36, "option")) {
+                                                    $in37->option = $in36->option;
+                                                } else {
+                                                    $in37->option = null;
+                                                }
+                                                if (\property_exists($in36, "path")) {
+                                                    $in37->path = $in36->path;
+                                                } else {
+                                                    $in37->path = null;
+                                                }
+                                                if (\property_exists($in36, "source")) {
+                                                    $in37->source = $in36->source;
+                                                }
+                                                if (\property_exists($in36, "target")) {
+                                                    $in37->target = $in36->target;
+                                                } else {
+                                                    $in37->target = null;
+                                                }
+                                            }
+                                            $in35[] = $in37;
+                                        }
+                                    }
+                                    $in19->fileReads = $in35;
+                                }
+                                if (\property_exists($in18, "fileWrites")) {
+                                    $in38 = $in18->fileWrites;
+                                    $in39 = $in38;
+                                    if ((\is_array($in38) && \array_is_list($in38))) {
+                                        $in39 = [];
+                                        foreach ($in38 as $in40) {
+                                            $in41 = $in40;
+                                            if (($in40 instanceof \stdClass)) {
+                                                $in41 = new \stdClass();
+                                                if (\property_exists($in40, "description")) {
+                                                    $in41->description = $in40->description;
+                                                } else {
+                                                    $in41->description = null;
+                                                }
+                                                if (\property_exists($in40, "destructive")) {
+                                                    $in41->destructive = $in40->destructive;
+                                                } else {
+                                                    $in41->destructive = null;
+                                                }
+                                                if (\property_exists($in40, "idempotencyKey")) {
+                                                    $in41->idempotencyKey = $in40->idempotencyKey;
+                                                } else {
+                                                    $in41->idempotencyKey = null;
+                                                }
+                                                if (\property_exists($in40, "idempotent")) {
+                                                    $in41->idempotent = $in40->idempotent;
+                                                } else {
+                                                    $in41->idempotent = null;
+                                                }
+                                                if (\property_exists($in40, "idempotentNote")) {
+                                                    $in41->idempotentNote = $in40->idempotentNote;
+                                                } else {
+                                                    $in41->idempotentNote = null;
+                                                }
+                                                if (\property_exists($in40, "kind")) {
+                                                    $in41->kind = $in40->kind;
+                                                }
+                                                if (\property_exists($in40, "mode")) {
+                                                    $in41->mode = $in40->mode;
+                                                } else {
+                                                    $in41->mode = null;
+                                                }
+                                                if (\property_exists($in40, "option")) {
+                                                    $in41->option = $in40->option;
+                                                } else {
+                                                    $in41->option = null;
+                                                }
+                                                if (\property_exists($in40, "overwrite")) {
+                                                    $in41->overwrite = $in40->overwrite;
+                                                } else {
+                                                    $in41->overwrite = null;
+                                                }
+                                                if (\property_exists($in40, "path")) {
+                                                    $in41->path = $in40->path;
+                                                } else {
+                                                    $in41->path = null;
+                                                }
+                                                if (\property_exists($in40, "source")) {
+                                                    $in41->source = $in40->source;
+                                                }
+                                                if (\property_exists($in40, "target")) {
+                                                    $in41->target = $in40->target;
+                                                } else {
+                                                    $in41->target = null;
+                                                }
+                                            }
+                                            $in39[] = $in41;
+                                        }
+                                    }
+                                    $in19->fileWrites = $in39;
+                                }
+                                if (\property_exists($in18, "isBoolean")) {
+                                    $in19->isBoolean = $in18->isBoolean;
+                                }
+                                if (\property_exists($in18, "key")) {
+                                    $in19->key = $in18->key;
+                                }
+                                if (\property_exists($in18, "name")) {
+                                    $in19->name = $in18->name;
+                                }
+                                if (\property_exists($in18, "repeatable")) {
+                                    $in19->repeatable = $in18->repeatable;
+                                }
+                            }
+                            $in17[] = $in19;
+                        }
+                    }
+                    $in1->options = $in17;
+                }
+                if (\property_exists($def, "secrets")) {
+                    $in1->secrets = $def->secrets;
+                }
+            }
+            $def = $in1;
+            $in42 = $values;
+            if (($values instanceof \stdClass)) {
+                $in42 = new \stdClass();
+                foreach (\get_object_vars($values) as $in43 => $in44) {
+                    $in45 = $in44;
+                    if (($in44 instanceof \stdClass)) {
+                        $in45 = new \stdClass();
+                        if (\property_exists($in44, "bool")) {
+                            $in45->bool = $in44->bool;
+                        }
+                        if (\property_exists($in44, "kind")) {
+                            $in45->kind = $in44->kind;
+                        }
+                        if (\property_exists($in44, "string")) {
+                            $in45->string = $in44->string;
+                        } else {
+                            $in45->string = null;
+                        }
+                        if (\property_exists($in44, "strings")) {
+                            $in45->strings = $in44->strings;
+                        }
+                    }
+                    $in42->{$in43} = $in45;
+                }
+            }
+            $values = $in42;
             $t_n0 = null;
             $produced_n0 = false;
             $t_n1 = null;
@@ -496,6 +1797,44 @@ namespace {
 
         public static function resolveExit(mixed $exits, mixed $formatOption, mixed $outcome): mixed
         {
+            $in1 = $exits;
+            if ((\is_array($exits) && \array_is_list($exits))) {
+                $in1 = [];
+                foreach ($exits as $in2) {
+                    $in3 = $in2;
+                    if (($in2 instanceof \stdClass)) {
+                        $in3 = new \stdClass();
+                        if (\property_exists($in2, "code")) {
+                            $in3->code = $in2->code;
+                        }
+                        if (\property_exists($in2, "stderr")) {
+                            $in3->stderr = $in2->stderr;
+                        }
+                        if (\property_exists($in2, "stderrFormat")) {
+                            $in3->stderrFormat = $in2->stderrFormat;
+                        }
+                        if (\property_exists($in2, "stdout")) {
+                            $in3->stdout = $in2->stdout;
+                        }
+                    }
+                    $in1[] = $in3;
+                }
+            }
+            $exits = $in1;
+            $in4 = $outcome;
+            if (($outcome instanceof \stdClass)) {
+                $in4 = new \stdClass();
+                if (\property_exists($outcome, "errorCode")) {
+                    $in4->errorCode = $outcome->errorCode;
+                }
+                if (\property_exists($outcome, "exitCode")) {
+                    $in4->exitCode = $outcome->exitCode;
+                }
+                if (\property_exists($outcome, "message")) {
+                    $in4->message = $outcome->message;
+                }
+            }
+            $outcome = $in4;
             $t_n0 = null;
             $produced_n0 = false;
             $t_n1 = null;
@@ -560,6 +1899,390 @@ namespace {
 
         public static function parseInvocation(mixed $tree, mixed $levels, mixed $version, mixed $argv): mixed
         {
+            $in1 = $tree;
+            if ((\is_array($tree) && \array_is_list($tree))) {
+                $in1 = [];
+                foreach ($tree as $in2) {
+                    $in3 = $in2;
+                    if (($in2 instanceof \stdClass)) {
+                        $in3 = new \stdClass();
+                        if (\property_exists($in2, "action")) {
+                            $in3->action = $in2->action;
+                        }
+                        if (\property_exists($in2, "arguments")) {
+                            $in4 = $in2->arguments;
+                            $in5 = $in4;
+                            if ((\is_array($in4) && \array_is_list($in4))) {
+                                $in5 = [];
+                                foreach ($in4 as $in6) {
+                                    $in7 = $in6;
+                                    if (($in6 instanceof \stdClass)) {
+                                        $in7 = new \stdClass();
+                                        if (\property_exists($in6, "choices")) {
+                                            $in7->choices = $in6->choices;
+                                        }
+                                        if (\property_exists($in6, "hasChoices")) {
+                                            $in7->hasChoices = $in6->hasChoices;
+                                        }
+                                        if (\property_exists($in6, "mustExist")) {
+                                            $in7->mustExist = $in6->mustExist;
+                                        }
+                                        if (\property_exists($in6, "name")) {
+                                            $in7->name = $in6->name;
+                                        }
+                                        if (\property_exists($in6, "patterns")) {
+                                            $in8 = $in6->patterns;
+                                            $in9 = $in8;
+                                            if ((\is_array($in8) && \array_is_list($in8))) {
+                                                $in9 = [];
+                                                foreach ($in8 as $in10) {
+                                                    $in11 = $in10;
+                                                    if (($in10 instanceof \stdClass)) {
+                                                        $in11 = new \stdClass();
+                                                        if (\property_exists($in10, "accept")) {
+                                                            $in11->accept = $in10->accept;
+                                                        }
+                                                        if (\property_exists($in10, "first")) {
+                                                            $in11->first = $in10->first;
+                                                        }
+                                                        if (\property_exists($in10, "firstEmpty")) {
+                                                            $in11->firstEmpty = $in10->firstEmpty;
+                                                        }
+                                                        if (\property_exists($in10, "later")) {
+                                                            $in11->later = $in10->later;
+                                                        }
+                                                        if (\property_exists($in10, "laterAtEnd")) {
+                                                            $in11->laterAtEnd = $in10->laterAtEnd;
+                                                        }
+                                                        if (\property_exists($in10, "source")) {
+                                                            $in11->source = $in10->source;
+                                                        }
+                                                        if (\property_exists($in10, "states")) {
+                                                            $in12 = $in10->states;
+                                                            $in13 = $in12;
+                                                            if ((\is_array($in12) && \array_is_list($in12))) {
+                                                                $in13 = [];
+                                                                foreach ($in12 as $in14) {
+                                                                    $in15 = $in14;
+                                                                    if (($in14 instanceof \stdClass)) {
+                                                                        $in15 = new \stdClass();
+                                                                        if (\property_exists($in14, "negate")) {
+                                                                            $in15->negate = $in14->negate;
+                                                                        }
+                                                                        if (\property_exists($in14, "next")) {
+                                                                            $in15->next = $in14->next;
+                                                                        }
+                                                                        if (\property_exists($in14, "nextAtEnd")) {
+                                                                            $in15->nextAtEnd = $in14->nextAtEnd;
+                                                                        }
+                                                                        if (\property_exists($in14, "ranges")) {
+                                                                            $in16 = $in14->ranges;
+                                                                            $in17 = $in16;
+                                                                            if ((\is_array($in16) && \array_is_list($in16))) {
+                                                                                $in17 = [];
+                                                                                foreach ($in16 as $in18) {
+                                                                                    $in19 = $in18;
+                                                                                    if (($in18 instanceof \stdClass)) {
+                                                                                        $in19 = new \stdClass();
+                                                                                        if (\property_exists($in18, "hi")) {
+                                                                                            $in19->hi = $in18->hi;
+                                                                                        }
+                                                                                        if (\property_exists($in18, "lo")) {
+                                                                                            $in19->lo = $in18->lo;
+                                                                                        }
+                                                                                    }
+                                                                                    $in17[] = $in19;
+                                                                                }
+                                                                            }
+                                                                            $in15->ranges = $in17;
+                                                                        }
+                                                                    }
+                                                                    $in13[] = $in15;
+                                                                }
+                                                            }
+                                                            $in11->states = $in13;
+                                                        }
+                                                    }
+                                                    $in9[] = $in11;
+                                                }
+                                            }
+                                            $in7->patterns = $in9;
+                                        }
+                                        if (\property_exists($in6, "required")) {
+                                            $in7->required = $in6->required;
+                                        }
+                                        if (\property_exists($in6, "variadic")) {
+                                            $in7->variadic = $in6->variadic;
+                                        }
+                                    }
+                                    $in5[] = $in7;
+                                }
+                            }
+                            $in3->arguments = $in5;
+                        }
+                        if (\property_exists($in2, "children")) {
+                            $in20 = $in2->children;
+                            $in21 = $in20;
+                            if ((\is_array($in20) && \array_is_list($in20))) {
+                                $in21 = [];
+                                foreach ($in20 as $in22) {
+                                    $in23 = $in22;
+                                    if (($in22 instanceof \stdClass)) {
+                                        $in23 = new \stdClass();
+                                        if (\property_exists($in22, "name")) {
+                                            $in23->name = $in22->name;
+                                        }
+                                        if (\property_exists($in22, "path")) {
+                                            $in23->path = $in22->path;
+                                        }
+                                    }
+                                    $in21[] = $in23;
+                                }
+                            }
+                            $in3->children = $in21;
+                        }
+                        if (\property_exists($in2, "commandId")) {
+                            $in3->commandId = $in2->commandId;
+                        }
+                        if (\property_exists($in2, "commandSuggestions")) {
+                            $in3->commandSuggestions = $in2->commandSuggestions;
+                        }
+                        if (\property_exists($in2, "constraints")) {
+                            $in24 = $in2->constraints;
+                            $in25 = $in24;
+                            if ((\is_array($in24) && \array_is_list($in24))) {
+                                $in25 = [];
+                                foreach ($in24 as $in26) {
+                                    $in27 = $in26;
+                                    if (($in26 instanceof \stdClass)) {
+                                        $in27 = new \stdClass();
+                                        if (\property_exists($in26, "kind")) {
+                                            $in27->kind = $in26->kind;
+                                        }
+                                        if (\property_exists($in26, "members")) {
+                                            $in28 = $in26->members;
+                                            $in29 = $in28;
+                                            if ((\is_array($in28) && \array_is_list($in28))) {
+                                                $in29 = [];
+                                                foreach ($in28 as $in30) {
+                                                    $in31 = $in30;
+                                                    if (($in30 instanceof \stdClass)) {
+                                                        $in31 = new \stdClass();
+                                                        if (\property_exists($in30, "argument")) {
+                                                            $in31->argument = $in30->argument;
+                                                        }
+                                                        if (\property_exists($in30, "flags")) {
+                                                            $in31->flags = $in30->flags;
+                                                        }
+                                                        if (\property_exists($in30, "key")) {
+                                                            $in31->key = $in30->key;
+                                                        }
+                                                        if (\property_exists($in30, "name")) {
+                                                            $in31->name = $in30->name;
+                                                        }
+                                                    }
+                                                    $in29[] = $in31;
+                                                }
+                                            }
+                                            $in27->members = $in29;
+                                        }
+                                    }
+                                    $in25[] = $in27;
+                                }
+                            }
+                            $in3->constraints = $in25;
+                        }
+                        if (\property_exists($in2, "defaultCommand")) {
+                            $in3->defaultCommand = $in2->defaultCommand;
+                        }
+                        if (\property_exists($in2, "digitShortOption")) {
+                            $in3->digitShortOption = $in2->digitShortOption;
+                        }
+                        if (\property_exists($in2, "help")) {
+                            $in3->help = $in2->help;
+                        }
+                        if (\property_exists($in2, "helpCommand")) {
+                            $in3->helpCommand = $in2->helpCommand;
+                        }
+                        if (\property_exists($in2, "helpLong")) {
+                            $in3->helpLong = $in2->helpLong;
+                        }
+                        if (\property_exists($in2, "helpShort")) {
+                            $in3->helpShort = $in2->helpShort;
+                        }
+                        if (\property_exists($in2, "initial")) {
+                            $in32 = $in2->initial;
+                            $in33 = $in32;
+                            if ((\is_array($in32) && \array_is_list($in32))) {
+                                $in33 = [];
+                                foreach ($in32 as $in34) {
+                                    $in35 = $in34;
+                                    if (($in34 instanceof \stdClass)) {
+                                        $in35 = new \stdClass();
+                                        if (\property_exists($in34, "bool")) {
+                                            $in35->bool = $in34->bool;
+                                        }
+                                        if (\property_exists($in34, "key")) {
+                                            $in35->key = $in34->key;
+                                        }
+                                        if (\property_exists($in34, "kind")) {
+                                            $in35->kind = $in34->kind;
+                                        }
+                                        if (\property_exists($in34, "strings")) {
+                                            $in35->strings = $in34->strings;
+                                        }
+                                        if (\property_exists($in34, "text")) {
+                                            $in35->text = $in34->text;
+                                        }
+                                    }
+                                    $in33[] = $in35;
+                                }
+                            }
+                            $in3->initial = $in33;
+                        }
+                        if (\property_exists($in2, "introspect")) {
+                            $in3->introspect = $in2->introspect;
+                        }
+                        if (\property_exists($in2, "llm")) {
+                            $in3->llm = $in2->llm;
+                        }
+                        if (\property_exists($in2, "name")) {
+                            $in3->name = $in2->name;
+                        }
+                        if (\property_exists($in2, "optionSuggestions")) {
+                            $in3->optionSuggestions = $in2->optionSuggestions;
+                        }
+                        if (\property_exists($in2, "options")) {
+                            $in36 = $in2->options;
+                            $in37 = $in36;
+                            if ((\is_array($in36) && \array_is_list($in36))) {
+                                $in37 = [];
+                                foreach ($in36 as $in38) {
+                                    $in39 = $in38;
+                                    if (($in38 instanceof \stdClass)) {
+                                        $in39 = new \stdClass();
+                                        if (\property_exists($in38, "choices")) {
+                                            $in39->choices = $in38->choices;
+                                        }
+                                        if (\property_exists($in38, "flags")) {
+                                            $in39->flags = $in38->flags;
+                                        }
+                                        if (\property_exists($in38, "hasChoices")) {
+                                            $in39->hasChoices = $in38->hasChoices;
+                                        }
+                                        if (\property_exists($in38, "key")) {
+                                            $in39->key = $in38->key;
+                                        }
+                                        if (\property_exists($in38, "kind")) {
+                                            $in39->kind = $in38->kind;
+                                        }
+                                        if (\property_exists($in38, "long")) {
+                                            $in39->long = $in38->long;
+                                        }
+                                        if (\property_exists($in38, "mustExist")) {
+                                            $in39->mustExist = $in38->mustExist;
+                                        }
+                                        if (\property_exists($in38, "patterns")) {
+                                            $in40 = $in38->patterns;
+                                            $in41 = $in40;
+                                            if ((\is_array($in40) && \array_is_list($in40))) {
+                                                $in41 = [];
+                                                foreach ($in40 as $in42) {
+                                                    $in43 = $in42;
+                                                    if (($in42 instanceof \stdClass)) {
+                                                        $in43 = new \stdClass();
+                                                        if (\property_exists($in42, "accept")) {
+                                                            $in43->accept = $in42->accept;
+                                                        }
+                                                        if (\property_exists($in42, "first")) {
+                                                            $in43->first = $in42->first;
+                                                        }
+                                                        if (\property_exists($in42, "firstEmpty")) {
+                                                            $in43->firstEmpty = $in42->firstEmpty;
+                                                        }
+                                                        if (\property_exists($in42, "later")) {
+                                                            $in43->later = $in42->later;
+                                                        }
+                                                        if (\property_exists($in42, "laterAtEnd")) {
+                                                            $in43->laterAtEnd = $in42->laterAtEnd;
+                                                        }
+                                                        if (\property_exists($in42, "source")) {
+                                                            $in43->source = $in42->source;
+                                                        }
+                                                        if (\property_exists($in42, "states")) {
+                                                            $in44 = $in42->states;
+                                                            $in45 = $in44;
+                                                            if ((\is_array($in44) && \array_is_list($in44))) {
+                                                                $in45 = [];
+                                                                foreach ($in44 as $in46) {
+                                                                    $in47 = $in46;
+                                                                    if (($in46 instanceof \stdClass)) {
+                                                                        $in47 = new \stdClass();
+                                                                        if (\property_exists($in46, "negate")) {
+                                                                            $in47->negate = $in46->negate;
+                                                                        }
+                                                                        if (\property_exists($in46, "next")) {
+                                                                            $in47->next = $in46->next;
+                                                                        }
+                                                                        if (\property_exists($in46, "nextAtEnd")) {
+                                                                            $in47->nextAtEnd = $in46->nextAtEnd;
+                                                                        }
+                                                                        if (\property_exists($in46, "ranges")) {
+                                                                            $in48 = $in46->ranges;
+                                                                            $in49 = $in48;
+                                                                            if ((\is_array($in48) && \array_is_list($in48))) {
+                                                                                $in49 = [];
+                                                                                foreach ($in48 as $in50) {
+                                                                                    $in51 = $in50;
+                                                                                    if (($in50 instanceof \stdClass)) {
+                                                                                        $in51 = new \stdClass();
+                                                                                        if (\property_exists($in50, "hi")) {
+                                                                                            $in51->hi = $in50->hi;
+                                                                                        }
+                                                                                        if (\property_exists($in50, "lo")) {
+                                                                                            $in51->lo = $in50->lo;
+                                                                                        }
+                                                                                    }
+                                                                                    $in49[] = $in51;
+                                                                                }
+                                                                            }
+                                                                            $in47->ranges = $in49;
+                                                                        }
+                                                                    }
+                                                                    $in45[] = $in47;
+                                                                }
+                                                            }
+                                                            $in43->states = $in45;
+                                                        }
+                                                    }
+                                                    $in41[] = $in43;
+                                                }
+                                            }
+                                            $in39->patterns = $in41;
+                                        }
+                                        if (\property_exists($in38, "short")) {
+                                            $in39->short = $in38->short;
+                                        }
+                                        if (\property_exists($in38, "variadic")) {
+                                            $in39->variadic = $in38->variadic;
+                                        }
+                                        if (\property_exists($in38, "version")) {
+                                            $in39->version = $in38->version;
+                                        }
+                                    }
+                                    $in37[] = $in39;
+                                }
+                            }
+                            $in3->options = $in37;
+                        }
+                        if (\property_exists($in2, "path")) {
+                            $in3->path = $in2->path;
+                        }
+                    }
+                    $in1[] = $in3;
+                }
+            }
+            $tree = $in1;
             $t_n0 = null;
             $produced_n0 = false;
             // expr 'n0'
