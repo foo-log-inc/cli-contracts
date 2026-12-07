@@ -45,7 +45,7 @@ export async function renderTemplates(run: TemplatesRun): Promise<TemplatesObser
   doc = resolveRefs(doc, { basePath: join(run.contractFile, "..") });
   const out = await mkdtemp(join(tmpdir(), "cli-contracts-render-"));
   const result = await runGenerators(
-    await normalizeContract(doc),
+    [{ file: run.contractFile, ctx: await normalizeContract(doc) }],
     { basic: { enabled: true, output: out, templates: run.templateDir, options: run.options } },
     undefined,
     undefined,

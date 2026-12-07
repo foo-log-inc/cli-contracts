@@ -1000,7 +1000,7 @@ cli-contracts resolve --file overlay.yaml --format json
 
 Run code generators.
 
-Runs one or more generators defined in cli-contracts.config.yaml. If no generator name is given, all enabled generators are run.
+Runs one or more generators defined in cli-contracts.config.yaml on every contract file (--file, else input.files of the config). Every contract file is validated before any generator runs. If no generator name is given, all enabled generators are run. A generator fails, writing none of its files, when two contract files would write the same file.
 
 **Usage:**
 

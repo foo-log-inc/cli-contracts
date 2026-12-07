@@ -54,15 +54,7 @@ async function generateInto(outputDir: string, fixture: string): Promise<void> {
     },
   };
 
-  const result = await runGenerators(
-    ctx,
-    generators,
-    undefined,
-    undefined,
-    false,
-    false,
-    contractYaml,
-  );
+  const result = await runGenerators([{ file: fixture, ctx, contractYaml }], generators);
   expect(result.generators[0].status).toBe("success");
 }
 

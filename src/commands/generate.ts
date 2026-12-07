@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { parseContractFile, resolveRefs, validateContract } from "../contract-source.js";
 import { normalizeContract } from "../normalizer.js";
-import { runGenerators } from "../generators/index.js";
+import { runGenerators, type GenerateSource } from "../generators/index.js";
 import type { GenerateResult } from "../generated/types.js";
 import type { CliContractsConfig } from "../generated/contract-types.js";
 import type { ValidateResult } from "../generated/types.js";
@@ -16,6 +16,11 @@ export interface GenerateOptions {
   config?: CliContractsConfig;
 }
 
+/**
+ * Runs the generators of the config on every contract file. The contracts are
+ * all validated before any generator runs: the first invalid one is reported,
+ * and nothing is generated.
+ */
 export async function runGenerate(
   contractFiles: string[],
   options: GenerateOptions = {},
@@ -23,10 +28,11 @@ export async function runGenerate(
   const config = options.config;
   const generatorConfigs = config?.generators ?? {};
 
-  if (Object.keys(generatorConfigs).length === 0) {
+  if (Object.keys(generatorConfigs).length === 0 || contractFiles.length === 0) {
     return { generators: [] };
   }
 
+  const sources: GenerateSource[] = [];
   for (const file of contractFiles) {
     const filePath = resolve(file);
     let doc = await parseContractFile(filePath);
@@ -37,19 +43,15 @@ export async function runGenerate(
     }
 
     doc = resolveRefs(doc, { basePath: dirname(filePath) });
-    const ctx = await normalizeContract(doc);
-    const contractYaml = readFileSync(filePath, "utf-8");
-
-    return runGenerators(
-      ctx,
-      generatorConfigs,
-      options.generators,
-      options.output,
-      options.dryRun,
-      options.clean,
-      contractYaml,
-    );
+    sources.push({ file, ctx: await normalizeContract(doc), contractYaml: readFileSync(filePath, "utf-8") });
   }
 
-  return { generators: [] };
+  return runGenerators(
+    sources,
+    generatorConfigs,
+    options.generators,
+    options.output,
+    options.dryRun,
+    options.clean,
+  );
 }

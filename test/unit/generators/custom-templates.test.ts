@@ -32,7 +32,7 @@ function templateDirectory(manifest: string, templates: Record<string, string>):
 async function run(dir: string, options: Record<string, unknown> = { packageName: "cli" }) {
   const ctx = await normalizeContract(await parseContractFile(CONTRACT));
   const out = mkdtempSync(join(tmpdir(), "cli-contracts-templates-out-"));
-  const result = await runGenerators(ctx, { custom: { enabled: true, output: out, templates: dir, options } });
+  const result = await runGenerators([{ file: CONTRACT, ctx }], { custom: { enabled: true, output: out, templates: dir, options } });
   const generator = result.generators[0]!;
   const files = generator.files.map((file) => relative(out, file));
   return { generator, files, read: (file: string) => readFileSync(join(out, file), "utf-8") };
