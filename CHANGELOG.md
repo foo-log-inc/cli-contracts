@@ -2,7 +2,7 @@
 
 ## 0.37.0
 
-文書の構造の検査（zod）、意味の検査（src/validator.ts）、`$ref` と `extends` の処理、markdown と利用者のテンプレートの描画を、ssot-contracts の Contract（`contracts/`・`schemas/`・`renderers/`）とその実行に置き換えた。公開の API に移行の必要な変更がある。
+文書の構造の検査（zod）、意味の検査（src/validator.ts）、`$ref` と `extends` の処理、markdown と利用者のテンプレートの描画を、ssot-contracts の Contract（`contracts/`・`schemas/`・`renderers/`）とその実行に置き換えた。生成する program の引数の解析・方針の導出・`extract`・入力の検査・終了コードの選択を、behavior-contracts の宣言（`src/behaviors/cli-program.ts`）から 5 言語に生成した処理に置き換え、TypeScript の生成 program から commander への依存を除いた。公開の API に移行の必要な変更がある。
 
 ### 公開 API の変更（移行が必要）
 
@@ -19,6 +19,13 @@
   - 移行: 構文解析を経ずに作った値は、`validateContract` で確認してから渡す。
 - `NormalizedContext` に `builtin_options`（生成するプログラムが加える option〔`--introspect`・`--show-prompt`、`extract` の `--all`・`--include-meta`・`--format`〕の正規化した値）が加わる。正規化した option に `spellings`（コマンドラインの綴り。`--<name>` と、既定値が true の boolean は `--no-<name>`）が加わる。`NormalizedContext`・`NormalizedCommandSet`・`NormalizedCommand`・`NormalizedExit` の型は `schemas/cli-reference-view.schema.json` から生成する（名前は変わらない）。
   - 利用者のテンプレートが受け取るデータにも `builtin_options` と `spellings` が加わる。正規化した文書や option を JSON で出力するテンプレートは、出力が変わる。
+- cli-contracts 自身の契約（パッケージに含む `cli-contract.yaml`）と `docs/cli-reference.md` が宣言する `validate` の出力（`ValidateResult`）と `diff` の出力（`DiffResult`）の項目名を、camelCase（`errorCount`・`warningCount`・`hasBreakingChanges`・`breakingCount`・`nonBreakingCount`）から、実際の出力の snake_case（`error_count`・`warning_count`・`has_breaking_changes`・`breaking_count`・`non_breaking_count`）に修正した。実際の出力は 0.36.3 から変わらない。
+  - 移行: 宣言の camelCase の項目名に従って JSON の出力を読んでいた場合（宣言から型や検証器を生成した場合を含む）は、snake_case の項目名で読む。
+  - TypeScript の型 `ValidateResult`・`DiffResult`・`Diagnostic` は、この Schema から生成する。Schema の required に無い `DiffResult` の `breaking_count`・`non_breaking_count` と、`Diagnostic`（`ValidateResult` の `errors`・`warnings` の要素）の `severity` は、省略可能（`?`）の型になる。実際の出力は、常にこれらの項目を持つ。
+- TypeScript の生成 program（`program.ts`）の `createProgram(handlers, version, options)` は、commander の `Command` ではなく、`parse(argv?)`（Promise を返す。`argv` の既定は `process.argv`）だけを持つ `Program` を返す。`ProgramOptions.onUsageError(error, command)` の `error` は `{ code, exitCode, message }`（`code` は commander の誤りの code と同じ値）、`command` は `{ name(), exitCodes }`（`exitCodes` は契約がそのコマンドに宣言する終了コード）になる。
+  - 移行: `parse`・`parseAsync` の呼び出しは `await createProgram(handlers, version, options).parse(process.argv)` にする。commander の `Command` の他のメソッド（`configureOutput`・`exitOverride` など）は使えない。生成先の project は、生成 program のために commander を依存に持つ必要が無い。
+- Go・Rust・Python・PHP の runtime から、引数の解析・方針の導出・`extract`・候補の提示の手書きの型と関数を削除し、宣言から生成した処理（Go の `cli_contracts_runtime/cliprogram`、Rust・Python の `cli_program`、PHP の `CliProgram`）に置き換えた。削除したファイル: Go の `tree.go`・`policy.go`・`extract.go`・`suggest.go`、Rust の `tree.rs`・`policy.rs`・`extract.rs`・`suggest.rs`、Python の `policy.py`・`extract.py`、PHP の `Action`・`Argument`・`ExitNow`・`Extract`・`ExtractSet`・`ExtractSpec`・`Option`・`Policy`・`Suggest`。0.36.x の生成物はこれらの型と関数を参照するため、0.37.0 の runtime と組み合わせて使えない。
+  - 移行: 0.37.0 の cli-contracts で生成し直し、runtime も 0.37.0 にする。
 
 ### 挙動の変更
 
@@ -58,10 +65,28 @@
 - テンプレートの改行の CR LF・CR は LF に変換する。
 - `each` は契約の項目名 `command_sets` と、その camelCase の `commandSets` を受理する。README の generator.yaml の例（`each: command_sets`）が実装と一致せず、command set ごとのファイルが作られなかった欠陥（foo-log-inc/cli-contracts#165）を修正した。
 
+#### 生成する program
+
+- TypeScript の生成物は、commander の代わりに、依存の無い runtime `program-runtime.ts`、宣言から生成した処理 `bc/cli-program.ts`、behavior-contracts の runtime（`bc/bc-runtime/`）を生成先に置く。方針の module（`policy.ts`）は `policy-leaf.ts` と `bc/` を使う。`policy-runtime.ts` は生成しない。
+  - 移行: 生成先に残る 0.36.x の `policy-runtime.ts` は使われないため削除する。
+- 全ての言語の生成 program は、契約が option の `schema.enum` に宣言する値の範囲を検査し、範囲外の値を引数の誤り（`error: option '<flags>' argument '<value>' is invalid. Allowed choices are <値の一覧>.`。`onUsageError` の `error.code` は `commander.invalidArgument`）として拒否する。検査は解析の後、handler と `--introspect` の前に行う。これまでは cli-contracts 自身の CLI だけが検査し、生成 program は範囲外の値を handler に渡していた。
+- 上記のほかの引数の解析・help・終了コード・`--introspect`・`extract` の出力は、0.36.3 の生成 program と変わらない（言語間の一致の試験の vector のうち、0.36.3 の時点の 262 件は変更していない）。
+
+#### cli-contracts の CLI の終了コードと出力
+
+- `audit`・`check-reference`・`propose-tests`・`propose-agent-policy` は、入力の契約の検証の失敗を、終了コード 3 と stderr の Error の JSON（code `CONTRACT_INVALID`、`details` に `validate` の結果）で返す。これまでは終了コード 2 と、stdout の検証の結果だった。
+- 契約が終了コード 3 を宣言するコマンド（`generate`・`docs`・`test`・`extract`・`audit`・`check-reference`・`propose-tests`・`propose-agent-policy`・`explain-diff`）は、入力の契約の読み込み・YAML・構造・合成・`$ref` の解決の失敗を、終了コード 3 と stderr の Error の JSON（code `CONTRACT_INVALID`）で返す。これまでは終了コード 1（code `UNEXPECTED`）だった。終了コード 3 を宣言しない `validate`・`resolve`・`diff` は、従来どおり終了コード 1 になる。
+- `suggest`・`explain-diff`・`bundle` の入力の誤り（終了コード 2）は、`--report-format` の指定に関わらず、stderr の Error の JSON（code `INVALID_ARGS`、`bundle` で package.json が無い場合は `INVALID_PROJECT`）で返す。これまでは stdout に `--report-format` の形式（JSON・YAML・text）で出力した。
+  - 移行: 失敗は、終了コードと stderr の Error の JSON の `code` で判定する。
+
 #### 依存と配布物
 
+- 対応する Node.js を 22.5 以上にした（`engines.node` は `>=22.5.0`。依存の ssot-contracts 0.21.1 の要件と同じ。Node.js 20 は 2026-04-30 に保守が終了している）。
+  - 移行: Node.js 22.5 以上で実行する。
+- dependencies に `ssot-contracts` 0.21.1（完全固定）を加えた。ssot-contracts は `behavior-contracts`・`@cfworker/json-schema`・`yaml` に依存する。ssot-contracts の optional の peer の `typescript` は、cli-contracts の実行に要らない。bundle（`dist/cli-contracts.bundle.mjs`）は ssot-contracts とその依存を含み、Node.js だけで動く。
 - `handlebars` を devDependencies から dependencies に移した（`docs` と利用者のテンプレートが実行時に使う）。
 - パッケージに `contracts`・`renderers`・`docs/custom-templates.md` を含める。
+- パッケージに、TypeScript の生成物に複写する `src/program-runtime.ts`・`src/policy-leaf.ts`・`src/bc` を含め、`src/policy-runtime.ts` を含めない。
 
 #### 性能と大きさ
 
