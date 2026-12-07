@@ -549,12 +549,12 @@ cli-contracts validate --strict
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
   | `errors[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `errors[].severity` | `"error" \| "warning"` | No |  |
+  | `errors[].severity` | `"error" \| "warning"` | Yes |  |
   | `warnings` | `object[]` | Yes |  |
   | `warnings[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `warnings[].message` | `string` | Yes |  |
   | `warnings[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `warnings[].severity` | `"error" \| "warning"` | No |  |
+  | `warnings[].severity` | `"error" \| "warning"` | Yes |  |
 
   <details>
   <summary>JSON Schema</summary>
@@ -588,7 +588,8 @@ cli-contracts validate --strict
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -619,7 +620,8 @@ cli-contracts validate --strict
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -736,12 +738,12 @@ cli-contracts validate --strict
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
   | `errors[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `errors[].severity` | `"error" \| "warning"` | No |  |
+  | `errors[].severity` | `"error" \| "warning"` | Yes |  |
   | `warnings` | `object[]` | Yes |  |
   | `warnings[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `warnings[].message` | `string` | Yes |  |
   | `warnings[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `warnings[].severity` | `"error" \| "warning"` | No |  |
+  | `warnings[].severity` | `"error" \| "warning"` | Yes |  |
 
   <details>
   <summary>JSON Schema</summary>
@@ -775,7 +777,8 @@ cli-contracts validate --strict
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -806,7 +809,8 @@ cli-contracts validate --strict
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -1187,12 +1191,12 @@ cli-contracts generate custom-go
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
   | `errors[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `errors[].severity` | `"error" \| "warning"` | No |  |
+  | `errors[].severity` | `"error" \| "warning"` | Yes |  |
   | `warnings` | `object[]` | Yes |  |
   | `warnings[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `warnings[].message` | `string` | Yes |  |
   | `warnings[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `warnings[].severity` | `"error" \| "warning"` | No |  |
+  | `warnings[].severity` | `"error" \| "warning"` | Yes |  |
 
   <details>
   <summary>JSON Schema</summary>
@@ -1226,7 +1230,8 @@ cli-contracts generate custom-go
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -1257,7 +1262,8 @@ cli-contracts generate custom-go
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -1578,12 +1584,12 @@ cli-contracts docs --dry-run
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
   | `errors[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `errors[].severity` | `"error" \| "warning"` | No |  |
+  | `errors[].severity` | `"error" \| "warning"` | Yes |  |
   | `warnings` | `object[]` | Yes |  |
   | `warnings[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `warnings[].message` | `string` | Yes |  |
   | `warnings[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `warnings[].severity` | `"error" \| "warning"` | No |  |
+  | `warnings[].severity` | `"error" \| "warning"` | Yes |  |
 
   <details>
   <summary>JSON Schema</summary>
@@ -1617,7 +1623,8 @@ cli-contracts docs --dry-run
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -1648,7 +1655,8 @@ cli-contracts docs --dry-run
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -1919,12 +1927,12 @@ cli-contracts test --case users.import.success
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
   | `errors[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `errors[].severity` | `"error" \| "warning"` | No |  |
+  | `errors[].severity` | `"error" \| "warning"` | Yes |  |
   | `warnings` | `object[]` | Yes |  |
   | `warnings[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `warnings[].message` | `string` | Yes |  |
   | `warnings[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `warnings[].severity` | `"error" \| "warning"` | No |  |
+  | `warnings[].severity` | `"error" \| "warning"` | Yes |  |
 
   <details>
   <summary>JSON Schema</summary>
@@ -1958,7 +1966,8 @@ cli-contracts test --case users.import.success
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -1989,7 +1998,8 @@ cli-contracts test --case users.import.success
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -2184,8 +2194,8 @@ cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
   | Property | Type | Required | Description |
   |---|---|---|---|
   | `has_breaking_changes` | `boolean` | Yes |  |
-  | `breaking_count` | `integer (min: 0)` | No |  |
-  | `non_breaking_count` | `integer (min: 0)` | No |  |
+  | `breaking_count` | `integer (min: 0)` | Yes |  |
+  | `non_breaking_count` | `integer (min: 0)` | Yes |  |
   | `changes` | `object[]` | Yes |  |
   | `changes[].type` | `"added" \| "removed" \| "changed"` | Yes |  |
   | `changes[].path` | `string` | Yes | JSON pointer to the changed location. |
@@ -2200,6 +2210,8 @@ cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
     "type": "object",
     "required": [
       "has_breaking_changes",
+      "breaking_count",
+      "non_breaking_count",
       "changes"
     ],
     "properties": {
@@ -2333,8 +2345,8 @@ cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
   | Property | Type | Required | Description |
   |---|---|---|---|
   | `has_breaking_changes` | `boolean` | Yes |  |
-  | `breaking_count` | `integer (min: 0)` | No |  |
-  | `non_breaking_count` | `integer (min: 0)` | No |  |
+  | `breaking_count` | `integer (min: 0)` | Yes |  |
+  | `non_breaking_count` | `integer (min: 0)` | Yes |  |
   | `changes` | `object[]` | Yes |  |
   | `changes[].type` | `"added" \| "removed" \| "changed"` | Yes |  |
   | `changes[].path` | `string` | Yes | JSON pointer to the changed location. |
@@ -2349,6 +2361,8 @@ cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
     "type": "object",
     "required": [
       "has_breaking_changes",
+      "breaking_count",
+      "non_breaking_count",
       "changes"
     ],
     "properties": {
@@ -3990,12 +4004,12 @@ cli-contracts extract --all
   | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `errors[].message` | `string` | Yes |  |
   | `errors[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `errors[].severity` | `"error" \| "warning"` | No |  |
+  | `errors[].severity` | `"error" \| "warning"` | Yes |  |
   | `warnings` | `object[]` | Yes |  |
   | `warnings[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
   | `warnings[].message` | `string` | Yes |  |
   | `warnings[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-  | `warnings[].severity` | `"error" \| "warning"` | No |  |
+  | `warnings[].severity` | `"error" \| "warning"` | Yes |  |
 
   <details>
   <summary>JSON Schema</summary>
@@ -4029,7 +4043,8 @@ cli-contracts extract --all
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -4060,7 +4075,8 @@ cli-contracts extract --all
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -7898,12 +7914,12 @@ Type: `object`
 | `errors[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
 | `errors[].message` | `string` | Yes |  |
 | `errors[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-| `errors[].severity` | `"error" \| "warning"` | No |  |
+| `errors[].severity` | `"error" \| "warning"` | Yes |  |
 | `warnings` | `object[]` | Yes |  |
 | `warnings[].path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
 | `warnings[].message` | `string` | Yes |  |
 | `warnings[].rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-| `warnings[].severity` | `"error" \| "warning"` | No |  |
+| `warnings[].severity` | `"error" \| "warning"` | Yes |  |
 
 <details>
 <summary>JSON Schema</summary>
@@ -7937,7 +7953,8 @@ Type: `object`
         "required": [
           "path",
           "message",
-          "rule"
+          "rule",
+          "severity"
         ],
         "properties": {
           "path": {
@@ -7968,7 +7985,8 @@ Type: `object`
         "required": [
           "path",
           "message",
-          "rule"
+          "rule",
+          "severity"
         ],
         "properties": {
           "path": {
@@ -8007,7 +8025,7 @@ Type: `object`
 | `path` | `string` | Yes | JSON pointer to the problematic location (e.g. /commandSets/foo/commands/init). |
 | `message` | `string` | Yes |  |
 | `rule` | `string` | Yes | Validation rule ID (e.g. duplicate-command-id, invalid-exit-code). |
-| `severity` | `"error" \| "warning"` | No |  |
+| `severity` | `"error" \| "warning"` | Yes |  |
 
 <details>
 <summary>JSON Schema</summary>
@@ -8018,7 +8036,8 @@ Type: `object`
   "required": [
     "path",
     "message",
-    "rule"
+    "rule",
+    "severity"
   ],
   "properties": {
     "path": {
@@ -8564,8 +8583,8 @@ Type: `object`
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `has_breaking_changes` | `boolean` | Yes |  |
-| `breaking_count` | `integer (min: 0)` | No |  |
-| `non_breaking_count` | `integer (min: 0)` | No |  |
+| `breaking_count` | `integer (min: 0)` | Yes |  |
+| `non_breaking_count` | `integer (min: 0)` | Yes |  |
 | `changes` | `object[]` | Yes |  |
 | `changes[].type` | `"added" \| "removed" \| "changed"` | Yes |  |
 | `changes[].path` | `string` | Yes | JSON pointer to the changed location. |
@@ -8580,6 +8599,8 @@ Type: `object`
   "type": "object",
   "required": [
     "has_breaking_changes",
+    "breaking_count",
+    "non_breaking_count",
     "changes"
   ],
   "properties": {

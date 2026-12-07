@@ -148,8 +148,8 @@ export function buildDiffExplainContext(
   sections.push(
     `## Diff Summary\n` +
     `- Has breaking changes: ${diffResult.has_breaking_changes}\n` +
-    `- Breaking count: ${diffResult.breaking_count ?? 0}\n` +
-    `- Non-breaking count: ${diffResult.non_breaking_count ?? 0}`,
+    `- Breaking count: ${diffResult.breaking_count}\n` +
+    `- Non-breaking count: ${diffResult.non_breaking_count}`,
   );
 
   if (diffResult.changes.length > 0) {

@@ -154,7 +154,8 @@ export const schemas = {
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -185,7 +186,8 @@ export const schemas = {
           "required": [
             "path",
             "message",
-            "rule"
+            "rule",
+            "severity"
           ],
           "properties": {
             "path": {
@@ -216,7 +218,8 @@ export const schemas = {
     "required": [
       "path",
       "message",
-      "rule"
+      "rule",
+      "severity"
     ],
     "properties": {
       "path": {
@@ -598,6 +601,8 @@ export const schemas = {
     "type": "object",
     "required": [
       "has_breaking_changes",
+      "breaking_count",
+      "non_breaking_count",
       "changes"
     ],
     "properties": {

@@ -2224,7 +2224,7 @@ components:
 
     Diagnostic:
       type: object
-      required: [path, message, rule]
+      required: [path, message, rule, severity]
       properties:
         path:
           type: string
@@ -2376,7 +2376,7 @@ components:
 
     DiffResult:
       type: object
-      required: [has_breaking_changes, changes]
+      required: [has_breaking_changes, breaking_count, non_breaking_count, changes]
       properties:
         has_breaking_changes:
           type: boolean
