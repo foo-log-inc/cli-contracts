@@ -4,7 +4,7 @@ import { resolve, join } from "node:path";
 import { parseContractFile } from "../../src/contract-source.js";
 import { resolveRefs } from "../../src/ref-resolver.js";
 import { normalizeContract } from "../../src/normalizer.js";
-import { structureViolations } from "../../src/contract-source.js";
+import { contractViolations } from "../../src/contract-source.js";
 
 const FIXTURES = resolve(import.meta.dirname, "../fixtures");
 const RENDER_BASELINE = resolve(import.meta.dirname, "../parity/render/baseline");
@@ -29,7 +29,7 @@ describe("Contract cli.reference-view", () => {
     for (const { name, doc } of docs) {
       const ctx = normalizeContract(doc as never);
       // The normalizer leaves the keys of the values a document does not give as `undefined`; a Contract checks a JSON value.
-      expect(await structureViolations("cli.reference-view", JSON.parse(JSON.stringify(ctx))), name).toEqual([]);
+      expect(await contractViolations("cli.reference-view", JSON.parse(JSON.stringify(ctx))), name).toEqual([]);
     }
   });
 
@@ -38,7 +38,7 @@ describe("Contract cli.reference-view", () => {
     delete ctx.command_sets[0].global_options[0].spellings;
     delete ctx.command_sets[0].commands[0].id;
     ctx.command_sets[0].commands[0].exits[0].exit_code = "0";
-    const paths = [...new Set((await structureViolations("cli.reference-view", ctx)).map((v) => v.path))].sort();
+    const paths = [...new Set((await contractViolations("cli.reference-view", ctx)).map((v) => v.path))].sort();
     expect(paths).toEqual([
       "/command_sets/0/commands/0",
       "/command_sets/0/commands/0/exits/0/exit_code",

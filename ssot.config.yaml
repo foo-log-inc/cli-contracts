@@ -1,4 +1,6 @@
-# The configuration of the ssot-contracts command line (`npm run types:generate`, `npm run types:check`).
+# The configuration of the ssot-contracts command line (`npm run types:generate`, `npm run types:check`, and
+# `npx ssot-contracts compile-behaviors --out src/generated/behaviors`, which generates the Behaviors of contracts/ that
+# src/contract-source.ts runs; a check with Behaviors that do not match the Contracts fails with behaviors-stale).
 # The structure of the documents is checked through src/contract-source.ts, which gives ssot-contracts the files of
 # contracts/ and schemas/ as a memory source, so no binding is declared here.
 contracts:

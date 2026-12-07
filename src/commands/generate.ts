@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
-import { parseContractFile } from "../contract-source.js";
-import { validateContract } from "../validator.js";
+import { parseContractFile, validateContract } from "../contract-source.js";
 import { resolveRefs } from "../ref-resolver.js";
 import { normalizeContract } from "../normalizer.js";
 import { runGenerators } from "../generators/index.js";

@@ -11,8 +11,8 @@ import {
   parseContractString,
   resolveContractFile,
   ResolveError,
+  validateContract,
 } from "../../src/contract-source.js";
-import { validateContract } from "../../src/validator.js";
 import { runDiff } from "../../src/commands/diff.js";
 
 const FIXTURES = resolve(import.meta.dirname, "../fixtures");

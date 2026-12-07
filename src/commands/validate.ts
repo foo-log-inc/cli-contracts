@@ -1,6 +1,5 @@
 import { resolve, dirname } from "node:path";
-import { parseContractFile } from "../contract-source.js";
-import { validateContract } from "../validator.js";
+import { parseContractFile, validateContract } from "../contract-source.js";
 import type { ValidateResult } from "../generated/types.js";
 
 export interface ValidateOptions {

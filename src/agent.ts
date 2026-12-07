@@ -11,7 +11,7 @@
 
 export type { XAgent, HumanReview, Rollback } from "./generated/contract-types.js";
 
-export { validateXAgent } from "./validator.js";
+export { validateXAgent } from "./contract-source.js";
 
 export type AgentAuditResult = {
   summary: string;

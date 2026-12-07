@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
-import { parseContractFile, parseContractString } from "../../src/contract-source.js";
-import { validateContract } from "../../src/validator.js";
+import { parseContractFile, parseContractString, validateContract } from "../../src/contract-source.js";
 import { normalizeContract } from "../../src/normalizer.js";
 
 const FIXTURES = resolve(import.meta.dirname, "../fixtures");

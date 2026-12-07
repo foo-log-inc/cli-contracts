@@ -317,7 +317,23 @@
           "type": "string"
         },
         "schema": {
-          "$ref": "#/$defs/JsonSchema"
+          "$ref": "#/$defs/JsonSchema",
+          "properties": {
+            "type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "default": {}
+          }
         },
         "file": {
           "$ref": "#/$defs/FileContract"
@@ -747,6 +763,18 @@
           "x-ssot-violation": {
             "code": "xagent-schema-error"
           }
+        },
+        "sideEffectNote": {
+          "description": "Deprecated: use effects.writes[].description."
+        },
+        "requiresConfirmationWhen": {
+          "description": "Deprecated: use option-level effects."
+        },
+        "dangerousOptions": {
+          "description": "Deprecated: use option-level effects.risk_level."
+        },
+        "idempotent_note": {
+          "description": "Deprecated: use effects.writes[].idempotent_note or effects.network.idempotent_note."
         }
       },
       "not": {

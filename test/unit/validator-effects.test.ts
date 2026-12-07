@@ -1,11 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
-import { parseContractFile, parseContractString } from "../../src/contract-source.js";
-import { validateContract } from "../../src/validator.js";
-import {
-  validateXAgentDeprecation,
-  validateEffectsConsistency,
-} from "../../src/validator.js";
+import { parseContractFile, parseContractString, validateContract } from "../../src/contract-source.js";
+import type { CliContractsDocument } from "../../src/generated/contract-types.js";
 
 const FIXTURES = resolve(import.meta.dirname, "../fixtures");
 
@@ -206,59 +202,139 @@ command_sets:
   });
 });
 
-describe("validateXAgentDeprecation standalone", () => {
-  it("flags all known deprecated fields", () => {
-    const xAgent = {
-      risk_level: "low",
-      side_effects: ["file_write"],
-      sideEffectNote: "only with --fix",
-      requires_confirmation: false,
-      requiresConfirmationWhen: "always",
-      dangerousOptions: ["force"],
-      safe_dry_run_option: "--dry-run",
-      requires_network: true,
-      requires_secrets: ["API_KEY"],
-      reads: ["config"],
-      writes: ["output"],
-      idempotent: true,
-      idempotent_note: "same input same output",
-    };
-    const diags = validateXAgentDeprecation(xAgent, "/test/cmd");
-    expect(diags).toHaveLength(13);
-    expect(diags.every((d) => d.rule === "xagent-deprecated-field")).toBe(true);
+/** A document whose one command (at /command_sets/s/commands/c) has the members of `command`, besides a summary and an exit. */
+function documentWith(command: Record<string, unknown>): CliContractsDocument {
+  return {
+    cli_contracts: "1.0",
+    info: { title: "t", version: "1.0.0" },
+    command_sets: { s: { commands: { c: { summary: "Test", exits: { "0": { description: "OK." } }, ...command } } } },
+  } as CliContractsDocument;
+}
+
+const COMMAND = "/command_sets/s/commands/c";
+
+describe("xagent-deprecated-field", () => {
+  const deprecated = [
+    "risk_level",
+    "side_effects",
+    "sideEffectNote",
+    "requires_confirmation",
+    "requiresConfirmationWhen",
+    "dangerousOptions",
+    "safe_dry_run_option",
+    "requires_network",
+    "requires_secrets",
+    "reads",
+    "writes",
+    "idempotent",
+    "idempotent_note",
+  ];
+  const xAgent = {
+    risk_level: "low",
+    side_effects: ["file_write"],
+    sideEffectNote: "only with --fix",
+    requires_confirmation: false,
+    requiresConfirmationWhen: "always",
+    dangerousOptions: ["force"],
+    safe_dry_run_option: "--dry-run",
+    requires_network: true,
+    requires_secrets: ["API_KEY"],
+    reads: ["config"],
+    writes: ["output"],
+    idempotent: true,
+    idempotent_note: "same input same output",
+  };
+
+  it("flags each of the 13 deprecated fields at its position when the command declares effects", async () => {
+    const result = await validateContract(documentWith({ effects: { risk_level: "low" }, "x-agent": xAgent }));
+    const diags = result.warnings.filter((d) => d.rule === "xagent-deprecated-field");
+    expect(diags.map((d) => d.path).sort()).toEqual(deprecated.map((f) => `${COMMAND}/x-agent/${f}`).sort());
+    expect(diags.find((d) => d.path.endsWith("/sideEffectNote"))?.message).toBe(
+      "x-agent.sideEffectNote is deprecated when effects are declared; use effects.writes[].description instead",
+    );
+    expect(result.errors).toEqual([]);
   });
 
-  it("returns empty for non-deprecated fields only", () => {
-    const xAgent = {
-      recommended_before_use: ["check first"],
-      rollback: { supported: true },
-      human_review: { required: false },
-    };
-    const diags = validateXAgentDeprecation(xAgent, "/test/cmd");
-    expect(diags).toHaveLength(0);
+  it("flags them when only an option declares effects", async () => {
+    const result = await validateContract(documentWith({ options: [{ name: "f", effects: { risk_level: "low" } }], "x-agent": xAgent }));
+    expect(result.warnings.filter((d) => d.rule === "xagent-deprecated-field")).toHaveLength(13);
+  });
+
+  it("does not flag them when no effects are declared", async () => {
+    const result = await validateContract(documentWith({ "x-agent": xAgent }));
+    expect(result.warnings.filter((d) => d.rule === "xagent-deprecated-field")).toEqual([]);
+  });
+
+  it("does not flag the fields that are not deprecated", async () => {
+    const result = await validateContract(
+      documentWith({
+        effects: { risk_level: "low" },
+        "x-agent": { recommended_before_use: ["check first"], rollback: { supported: true }, human_review: { required: false } },
+      }),
+    );
+    expect(result.warnings.filter((d) => d.rule === "xagent-deprecated-field")).toEqual([]);
   });
 });
 
-describe("validateEffectsConsistency standalone", () => {
-  it("detects riskLevel contradiction with option effects", () => {
-    const cmd = {
-      summary: "Test",
-      exits: { "0": { description: "OK." } },
-      options: [
-        {
-          name: "force",
-          schema: { type: "boolean" } as Record<string, unknown>,
-          effects: { risk_level: "high" as const },
-        },
-      ],
-      "x-agent": { risk_level: "low" },
-    };
-    const diags = validateEffectsConsistency(
-      cmd as never,
-      "test",
-      "/test/cmd",
+describe("xagent-effects-contradiction", () => {
+  it("detects an x-agent risk level below the risk level of the effects of an option", async () => {
+    const result = await validateContract(
+      documentWith({
+        options: [{ name: "force", schema: { type: "boolean" }, effects: { risk_level: "high" } }],
+        "x-agent": { risk_level: "low" },
+      }),
     );
-    expect(diags).toHaveLength(1);
-    expect(diags[0].rule).toBe("xagent-effects-contradiction");
+    expect(result.errors.filter((d) => d.rule === "xagent-effects-contradiction")).toEqual([
+      {
+        path: `${COMMAND}/x-agent/risk_level`,
+        message: 'x-agent.risk_level "low" contradicts effects-derived risk_level "high"',
+        rule: "xagent-effects-contradiction",
+        severity: "error",
+      },
+    ]);
+  });
+});
+
+// The Schema of the document reports an x-agent that is not an object; the invariants (the check of the deprecated fields among them)
+// do not run on a document that has an error of its Schema, so none of them reads the members of such a value.
+describe("an x-agent that is not an object on a command with effects", () => {
+  for (const [name, value] of [
+    ["a string", "text"],
+    ["a number", 1],
+    ["an array", ["risk_level"]],
+  ] as const) {
+    for (const [where, effects] of [
+      ["the command", { effects: { risk_level: "low" } }],
+      ["an option", { options: [{ name: "f", effects: { risk_level: "low" } }] }],
+    ] as const) {
+      it(`reports xagent-invalid-type only, without throwing (${name}, effects on ${where})`, async () => {
+        const result = await validateContract(documentWith({ ...effects, "x-agent": value }));
+        expect([...result.errors, ...result.warnings]).toEqual([
+          { path: `${COMMAND}/x-agent`, message: "x-agent must be an object", rule: "xagent-invalid-type", severity: "error" },
+        ]);
+      });
+    }
+  }
+
+  it("reports xagent-invalid-type only for a parsed text, without throwing", async () => {
+    const doc = await parseContractString(`
+cli_contracts: "1.0"
+info:
+  title: T
+  version: "1.0.0"
+command_sets:
+  s:
+    commands:
+      c:
+        summary: Test
+        effects:
+          risk_level: low
+        x-agent: text
+        exits:
+          "0":
+            description: OK.
+`);
+    const result = await validateContract(doc);
+    expect([...result.errors, ...result.warnings].map((d) => [d.rule, d.path])).toEqual([["xagent-invalid-type", `${COMMAND}/x-agent`]]);
   });
 });

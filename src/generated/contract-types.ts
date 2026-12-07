@@ -350,7 +350,10 @@ export interface Option {
   required?: boolean;
   value_name?: string;
   description?: string;
-  schema?: JsonSchema;
+  schema?: JsonSchema & {
+    type?: string | string[];
+    default?: unknown;
+  };
   file?: FileContract;
   effects?: Effects;
   repeatable?: boolean;
@@ -422,4 +425,8 @@ export interface XAgent {
   rollback?: Rollback;
   dsl_task?: string;
   dsl_workflow?: string;
+  sideEffectNote?: unknown;
+  requiresConfirmationWhen?: unknown;
+  dangerousOptions?: unknown;
+  idempotent_note?: unknown;
 }
