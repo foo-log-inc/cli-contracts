@@ -92,7 +92,7 @@ export async function runContractTests(
   for (const file of contractFiles) {
     const contractPath = resolve(file);
     const doc = resolveRefs(await parseContractFile(contractPath), { basePath: dirname(contractPath) });
-    contracts.push({ doc, ctx: normalizeContract(doc) });
+    contracts.push({ doc, ctx: await normalizeContract(doc) });
   }
 
   const results: TestCaseResult[] = [];

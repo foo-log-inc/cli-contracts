@@ -426,7 +426,7 @@ command_sets:
     expect(result.warnings.filter((w) => w.rule === "unknown-key")).toHaveLength(0);
 
     // It is carried through normalization as a real field (not via extensions).
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const cmd = ctx.command_sets[0].commands[0];
     expect(cmd.constraints).toEqual({
       mutuallyExclusive: [["contract", "file"]],
@@ -643,7 +643,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const cmd = ctx.command_sets[0].commands[0];
     expect(cmd.arguments[0]).toEqual({ name: "target" });
     expect(cmd.options[0]).toEqual({ name: "force", spellings: ["--force"] });

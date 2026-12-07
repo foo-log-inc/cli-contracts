@@ -150,7 +150,7 @@ function handlerOptionType(opt: import("../generated/contract-types.js").Option)
   return opt.schema?.type === "boolean" ? "boolean" : optionTakesManyValues(opt) ? "strings" : "string";
 }
 
-function specCommand(cmd: NormalizedCommand): SpecCommand {
+function specCommand(ctx: NormalizedContext, cmd: NormalizedCommand): SpecCommand {
   return {
     id: cmd.id,
     fullId: cmd.full_id,
@@ -159,7 +159,7 @@ function specCommand(cmd: NormalizedCommand): SpecCommand {
       required: arg.required === true,
       variadic: arg.variadic === true,
     })),
-    options: commandOptions(cmd).map((opt) => ({
+    options: commandOptions(ctx, cmd).map((opt) => ({
       name: opt.name,
       key: optionFlags(opt).key,
       type: handlerOptionType(opt),
@@ -261,7 +261,7 @@ function buildExtract(ctx: NormalizedContext, contractYaml: string): ExtractSpec
  */
 export function buildRuntimeSpec(ctx: NormalizedContext, contractYaml?: string): RuntimeSpec {
   const model = buildProgramModel(ctx, contractYaml !== undefined);
-  const commands = ctx.command_sets.flatMap((cs) => cs.commands.map(specCommand));
+  const commands = ctx.command_sets.flatMap((cs) => cs.commands.map((cmd) => specCommand(ctx, cmd)));
   return {
     executable: model.executable,
     ...treeInput(sortSuggestions(buildCommandTree(model))),

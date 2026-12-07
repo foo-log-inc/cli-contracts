@@ -11,7 +11,7 @@ describe("generateMarkdown", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("# Test CLI");
@@ -27,7 +27,7 @@ describe("generateMarkdown", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx, { includeToc: true });
 
     expect(md).toContain("## Table of Contents");
@@ -39,7 +39,7 @@ describe("generateMarkdown", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("#### Arguments");
@@ -51,7 +51,7 @@ describe("generateMarkdown", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("#### Options");
@@ -63,7 +63,7 @@ describe("generateMarkdown", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("#### Exit Codes");
@@ -76,7 +76,7 @@ describe("generateMarkdown", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("### Global Options");
@@ -87,7 +87,7 @@ describe("generateMarkdown", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("#### Streams");
@@ -99,7 +99,7 @@ describe("generateMarkdown", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("#### Signals");
@@ -111,7 +111,7 @@ describe("generateMarkdown", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx, { includeExtensions: true });
 
     expect(md).toContain("#### Extensions");
@@ -122,7 +122,7 @@ describe("generateMarkdown", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx, { includeSchemas: true });
 
     expect(md).toContain("## Schemas");
@@ -135,7 +135,7 @@ describe("generateMarkdown", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("test-cli users import <input> [--dry-run]");
@@ -165,7 +165,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("foo bar <input> [--output]");
@@ -197,7 +197,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const md = await generateMarkdown(normalizeContract(doc));
+    const md = await generateMarkdown(await normalizeContract(doc));
 
     expect(md).toContain("foo build [--manifest | --no-manifest] [--dry-run]");
     expect(md).toContain("| `--manifest`, `--no-manifest` |  | No | `true` | Write the manifest. |");
@@ -233,7 +233,7 @@ command_sets:
                     minimum: 0
                     description: Number of items.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("| Property | Type | Required | Description |");
@@ -271,7 +271,7 @@ command_sets:
                       region:
                         type: string
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("| `meta` | `object` | Yes |");
@@ -311,7 +311,7 @@ command_sets:
                           type: string
                           description: Display name.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("| `items` | `object[]` | Yes |");
@@ -342,7 +342,7 @@ command_sets:
                   ok:
                     type: boolean
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("<details>");
@@ -374,7 +374,7 @@ components:
     MyResult:
       type: object
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("[`MyResult`](#myresult)");
@@ -384,7 +384,7 @@ components:
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx, { includeSchemas: true });
 
     expect(md).toContain("### UserList");
@@ -412,7 +412,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx, { includeExtensions: true });
 
     // The malformed form that the old yamlLike produced must NOT appear:
@@ -444,7 +444,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx, { includeExtensions: true });
 
     const block = md.slice(md.indexOf("#### Extensions"));
@@ -494,7 +494,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain("#### Constraints");
@@ -521,7 +521,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).not.toContain("#### Constraints");
@@ -543,7 +543,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).not.toContain("#### Constraints");
@@ -573,7 +573,7 @@ command_sets:
                     type: string
                     enum: [active, inactive]
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     expect(md).toContain('"active"');
@@ -582,7 +582,7 @@ command_sets:
 
   it("renders a normalized contract that holds a key without a value (undefined)", async () => {
     const doc = await parseContractFile(resolve(FIXTURES, "valid-contract.yaml"));
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown({ ...ctx, info: { ...ctx.info, description: undefined } });
     expect(md).toContain("# Test CLI");
   });

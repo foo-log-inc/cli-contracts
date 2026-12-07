@@ -52,7 +52,7 @@ async function loadContracts(): Promise<ConformanceContract[]> {
   for (const { contract, argv } of CASES) {
     const path = resolve(HERE, "contracts", contract);
     const doc = resolveRefs(await parseContractFile(path), { basePath: dirname(path) });
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const yaml = readFileSync(path, "utf-8");
     contracts.push({
       file: contract,

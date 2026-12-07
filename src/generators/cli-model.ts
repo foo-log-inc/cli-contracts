@@ -1,10 +1,9 @@
-import type { Group, NormalizedCommand, NormalizedContext, Option } from "../generated/contract-types.js";
+import type { Group, NormalizedCommand, NormalizedContext, NormalizedOption } from "../generated/contract-types.js";
 import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { policyDef } from "../policy-definition.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import {
   BUILTIN_EXTRACT_COMMAND,
-  BUILTIN_EXTRACT_OPTIONS,
   commandIsLlmPowered,
   commandOptions,
   contextHasEffects,
@@ -131,7 +130,7 @@ function prefixKey(segments: string[]): string {
  * registers its `--no-<name>` form, so the value false can be given; commander
  * keeps the default of the positive form.
  */
-export function optionRegistrations(opt: Option): OptionRegistration[] {
+export function optionRegistrations(opt: NormalizedOption): OptionRegistration[] {
   const { flags, negated, key, noPrefixed } = optionFlags(opt);
   const description = opt.description ?? "";
   const def = opt.schema?.default;
@@ -231,7 +230,7 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
         name,
         description: cmd.summary,
         arguments: argumentRegistrations(cmd),
-        options: commandOptions(cmd).flatMap(optionRegistrations),
+        options: commandOptions(ctx, cmd).flatMap(optionRegistrations),
         action: { command: cmd, llm: commandIsLlmPowered(cmd), introspect: hasEffects },
       });
     }
@@ -245,7 +244,7 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
       arguments: [
         { name: "commands", required: false, variadic: true, description: "Command IDs to extract. Use dot notation." },
       ],
-      options: BUILTIN_EXTRACT_OPTIONS.flatMap(optionRegistrations),
+      options: ctx.builtin_options.extract.flatMap(optionRegistrations),
     });
   }
 

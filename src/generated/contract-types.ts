@@ -25,6 +25,12 @@ export interface ArtifactSlot {
   direction: SlotDirection;
 }
 
+export interface BuiltinOptions {
+  introspect: NormalizedOption;
+  show_prompt: NormalizedOption;
+  extract: NormalizedOption[];
+}
+
 export interface CliContractsConfig {
   version: string;
   input?: InputConfig;
@@ -339,6 +345,7 @@ export interface NormalizedContext {
   info: Info;
   command_sets: NormalizedCommandSet[];
   components: Components;
+  builtin_options: BuiltinOptions;
 }
 
 export interface NormalizedExit {

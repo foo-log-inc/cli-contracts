@@ -35,8 +35,8 @@ export interface TemplatesObserved {
 }
 
 /** 文書（解決済み）と option から、markdown を描画する。 */
-export function renderMarkdown(doc: unknown, options: MarkdownOptions | null): Promise<string> {
-  return generateMarkdown(normalizeContract(doc as never), options ?? undefined);
+export async function renderMarkdown(doc: unknown, options: MarkdownOptions | null): Promise<string> {
+  return generateMarkdown(await normalizeContract(doc as never), options ?? undefined);
 }
 
 /** 利用者のテンプレートを、一時の出力先に描画し、作られたファイルの相対のパスと内容を返す。 */
@@ -45,7 +45,7 @@ export async function renderTemplates(run: TemplatesRun): Promise<TemplatesObser
   doc = resolveRefs(doc, { basePath: join(run.contractFile, "..") });
   const out = await mkdtemp(join(tmpdir(), "cli-contracts-render-"));
   const result = await runGenerators(
-    normalizeContract(doc),
+    await normalizeContract(doc),
     { basic: { enabled: true, output: out, templates: run.templateDir, options: run.options } },
     undefined,
     undefined,

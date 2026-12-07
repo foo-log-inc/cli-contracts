@@ -541,7 +541,7 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
   lines.push("export interface CommandHandlers {");
   for (const cs of ctx.command_sets) {
     for (const cmd of cs.commands) {
-      const sig = buildHandlerSignature(cmd);
+      const sig = buildHandlerSignature(ctx, cmd);
       lines.push(`  ${propertyName(toCamelCase(cmd.id))}: ${sig};`);
     }
   }
@@ -632,7 +632,7 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
   return lines.join("\n");
 }
 
-function buildHandlerSignature(cmd: NormalizedCommand): string {
+function buildHandlerSignature(ctx: NormalizedContext, cmd: NormalizedCommand): string {
   const params: string[] = [];
 
   // commander rejects an invocation that leaves out a required argument before
@@ -645,7 +645,7 @@ function buildHandlerSignature(cmd: NormalizedCommand): string {
   // The program passes each option as given. Rejecting an invocation that
   // leaves out a required one, with the exit the contract declares for it, is
   // the handler's, so a required option is typed as possibly absent too.
-  const optFields = commandOptions(cmd).map((o) => {
+  const optFields = commandOptions(ctx, cmd).map((o) => {
     const type = o.schema?.type === "boolean" ? "boolean" : optionTakesManyValues(o) ? "string[]" : "string";
     return `${propertyName(optionFlags(o).key)}?: ${type}`;
   });

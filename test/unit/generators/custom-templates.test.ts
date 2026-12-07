@@ -30,7 +30,7 @@ function templateDirectory(manifest: string, templates: Record<string, string>):
 
 /** Runs the custom generator of `dir`; the paths of the files it wrote are relative to the output directory. */
 async function run(dir: string, options: Record<string, unknown> = { packageName: "cli" }) {
-  const ctx = normalizeContract(await parseContractFile(CONTRACT));
+  const ctx = await normalizeContract(await parseContractFile(CONTRACT));
   const out = mkdtempSync(join(tmpdir(), "cli-contracts-templates-out-"));
   const result = await runGenerators(ctx, { custom: { enabled: true, output: out, templates: dir, options } });
   const generator = result.generators[0]!;

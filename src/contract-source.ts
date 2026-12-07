@@ -3,8 +3,8 @@
  * memory) composed with the documents its `extends` names, checks a value against a Contract of contracts/ (the structure and the
  * semantic rules of a document, the structure of a configuration) and reports the violations of the Contract: a violation for which
  * the Contract declares a code (a rule of its Schema, an invariant) is a diagnostic of that rule, any other one a failure of the
- * structure. It also renders the markdown reference with the Renderer Contract of renderers/, and the templates of a user with
- * Renderer Contracts that it builds for them.
+ * structure. It also renders the markdown reference with the Renderer Contract of renderers/, the templates of a user with
+ * Renderer Contracts that it builds for them, and the output of an operation of a Contract (the spellings of the options).
  *
  * The Contracts, the Schemas they refer to, the bindings, the Renderer Contracts and their templates are the files of
  * contracts/, schemas/ and renderers/. They are given to ssot-contracts as files of the memory (a mount of the source of the disk
@@ -29,7 +29,7 @@ import {
   resolveSchemaRefs,
   validate,
 } from "ssot-contracts";
-import type { Config, SpecSource } from "ssot-contracts";
+import type { Config, RuntimeOptions, SpecSource } from "ssot-contracts";
 import type { CliContractsConfig, CliContractsDocument } from "./generated/contract-types.js";
 import type { MarkdownGeneratorOptions, NormalizedContext } from "./generated/contract-types.js";
 import type { Diagnostic, ValidateResult } from "./generated/types.js";
@@ -37,7 +37,7 @@ import { compiledBehaviors } from "./generated/behaviors/index.js";
 import type { CustomEntry } from "./custom-templates.js";
 import { cliHelpers } from "./render-helpers.js";
 
-/** The path of the normalized contract in the memory source of the rendering (renderView). */
+/** The path of the Instance in the memory source of a rendering (renderInstance). */
 const INSTANCE_FILE = "instance.json";
 
 /**
@@ -403,8 +403,8 @@ export function knownKeys(name: string): Set<string> {
 
 const REFERENCE_VIEW = "cli.reference-view";
 const REFERENCE_RENDERER = "renderers/cli-reference.renderer.yaml";
-/** The ID of the one Instance of the rendering, which the output path of the markdown reference takes its name from. */
-const REFERENCE_ID = "cli-reference";
+/** The ID of the one Instance of a rendering (renderInstance), which the output path of the markdown reference takes its name from. */
+const INSTANCE_ID = "cli-reference";
 
 /** A binding of `generate` (docs/render.md of ssot-contracts). */
 type GenerateBinding = NonNullable<Config["generate"]>[number];
@@ -416,31 +416,26 @@ export interface RenderedFile {
 }
 
 /**
- * Runs `generate` of ssot-contracts for the normalized contract `ctx`, which is the one Instance of the Contract cli.reference-view
- * (the Instance whose bindings `generate` selects). `files` are the files of the Renderer Contracts and their templates besides those of
- * renderers/, `helpers` the helpers that the templates call besides the standard helpers. Returns the written files in the order of `generate`.
+ * Runs `generate` of ssot-contracts for `value`, which is the one Instance of the Contract `contract` (an id such as `cli.reference-view`;
+ * the Instance whose bindings `generate` selects). The bindings of the Instance are those of the Contract in contracts/bindings.yaml
+ * without their `compose`, as `value` is rendered as it is given. `files` are the files of the Renderer Contracts and their templates
+ * besides those of renderers/, `runtime` the helpers that the templates call besides the standard helpers and the Behaviors that an
+ * `operation` runs. Returns the written files in the order of `generate`.
  */
-async function renderView(
-  ctx: NormalizedContext,
+async function renderInstance(
+  contract: string,
+  value: unknown,
   files: Record<string, unknown>,
   generateBindings: (contract: string) => GenerateBinding[],
-  helpers: Record<string, (...args: any[]) => unknown>,
+  runtime: RuntimeOptions,
 ): Promise<RenderedFile[]> {
-  const { files: sources, bindings: all } = staticParts();
-  const view = all.filter((b) => b.contract.startsWith(`${REFERENCE_VIEW}@`));
-  const contract = view[0]?.contract;
-  if (contract === undefined) throw new Error(`contracts/bindings.yaml has no binding of the Contract "${REFERENCE_VIEW}"`);
-
+  const instances = bindingsOf(contract).map(({ compose: _, ...b }) => ({ ...b, id: INSTANCE_ID, files: [INSTANCE_FILE] }));
   const source = memorySource({
-    config: {
-      contracts: ["contracts"],
-      instances: view.map((b) => ({ ...b, id: REFERENCE_ID, files: [INSTANCE_FILE] })),
-      generate: generateBindings(contract),
-    },
-    // The normalized contract keeps a key whose value is absent in the document as `undefined`, which is not a JSON value.
-    files: { ...sources, ...files, [INSTANCE_FILE]: JSON.parse(JSON.stringify(ctx)) },
+    config: { contracts: ["contracts"], instances, generate: generateBindings(instances[0]!.contract) },
+    // A value built in memory (the normalized contract) keeps a key whose value is absent as `undefined`, which is not a JSON value.
+    files: { ...staticParts().files, ...files, [INSTANCE_FILE]: JSON.parse(JSON.stringify(value)) },
   });
-  const report = await generate(source, {}, { helpers });
+  const report = await generate(source, {}, runtime);
   const written = source.files();
   return report.files.map((file) => ({ path: file.path, content: written[file.path] as string }));
 }
@@ -452,7 +447,8 @@ async function renderView(
  */
 export async function generateMarkdown(ctx: NormalizedContext, options: MarkdownGeneratorOptions = {}): Promise<string> {
   const { includeExamples = true, includeSchemas = true, includeExtensions = true, includeToc = true } = options;
-  const [rendered] = await renderView(
+  const [rendered] = await renderInstance(
+    REFERENCE_VIEW,
     ctx,
     {},
     (contract) => [
@@ -466,7 +462,7 @@ export async function generateMarkdown(ctx: NormalizedContext, options: Markdown
         output: "{id}.md",
       },
     ],
-    cliHelpers,
+    { helpers: cliHelpers },
   );
   return (rendered as RenderedFile).content;
 }
@@ -502,7 +498,8 @@ export async function renderCustomTemplates(
     };
     files[`${customDirectory(index)}/template.hbs`] = entry.template;
   }
-  return renderView(
+  return renderInstance(
+    REFERENCE_VIEW,
     ctx,
     files,
     (contract) =>
@@ -512,4 +509,46 @@ export async function renderCustomTemplates(
       }),
     {},
   );
+}
+
+const OPTION_LISTS_RENDERER = "renderers/option-lists.renderer.yaml";
+
+/** A name of a JSON Pointer as a token of the pointer (RFC 6901: `~` as `~0`, `/` as `~1`). */
+function pointerToken(name: string): string {
+  return name.replace(/~/g, "~0").replace(/\//g, "~1");
+}
+
+/**
+ * The spellings of the options of a document on the command line, by list of options: `of(commandSet)` for the global options of the
+ * command set, `of(commandSet, command)` for the options of the command. Each holds one array of spellings per option, in the order of
+ * the list (empty for a list that the document does not have).
+ */
+export interface OptionSpellings {
+  of(commandSet: string, command?: string): string[][];
+}
+
+/**
+ * The spellings of the options of the document `doc` (an Instance of cli.document-local, whose references to other files are not read):
+ * the output of the operation optionLists of the Contract cli.document, which declares the rule of the spellings for its invariants too,
+ * rendered as JSON by the Renderer Contract renderers/option-lists.renderer.yaml with `generate` of ssot-contracts. `doc` satisfies the
+ * Schema of the document (a document that does not is `instance-invalid`, an error of ssot-contracts).
+ */
+export async function optionSpellings(doc: CliContractsDocument): Promise<OptionSpellings> {
+  const [rendered] = await renderInstance(
+    LOCAL_DOCUMENT_CONTRACT,
+    doc,
+    {},
+    (contract) => [{ renderer: OPTION_LISTS_RENDERER, input: { contract, forEach: "instance", operation: "optionLists" }, output: "option-lists.json" }],
+    { behaviors: compiledBehaviors },
+  );
+  const lists = JSON.parse((rendered as RenderedFile).content) as { base: string; options: { spellings: string[] }[] }[];
+  const byList = new Map(lists.map((list) => [list.base, list.options.map((o) => o.spellings)]));
+  return {
+    of: (commandSet, command) =>
+      byList.get(
+        command === undefined
+          ? `/command_sets/${pointerToken(commandSet)}/global_options`
+          : `/command_sets/${pointerToken(commandSet)}/commands/${pointerToken(command)}/options`,
+      ) ?? [],
+  };
 }

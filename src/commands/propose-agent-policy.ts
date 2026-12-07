@@ -22,7 +22,7 @@ export async function runProposeAgentPolicy(
 ): Promise<string | { result: unknown; exitCode: number }> {
   const filePath = resolve(options.file ?? contractFiles[0]);
   const resolved = await loadValidatedContract(filePath);
-  const userRequest = buildPolicyAuditContext(resolved);
+  const userRequest = await buildPolicyAuditContext(resolved);
 
   if (options.showPrompt) {
     return userRequest;

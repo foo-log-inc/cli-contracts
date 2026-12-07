@@ -42,7 +42,7 @@ The entry writes one file for each element, so its `output` has to hold a value 
 
 ## The data of a template
 
-The template reads the normalized contract (`spec_version`, `info`, `command_sets`, `components`), the generator's `options` as `options`, and for an entry with `each` the element as its variable. The shape of the normalized contract is the Schema `schemas/cli-reference-view.schema.json`.
+The template reads the normalized contract (`spec_version`, `info`, `command_sets`, `components`, `builtin_options`), the generator's `options` as `options`, and for an entry with `each` the element as its variable. The shape of the normalized contract is the Schema `schemas/cli-reference-view.schema.json`.
 
 Values written with `{{ }}` are escaped like HTML (`&`, `<`, `>`, `"`, `'`, `` ` `` and `=`); `{{{ }}}` writes the value as it is. Line breaks of a template are written as LF.
 

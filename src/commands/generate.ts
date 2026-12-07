@@ -37,7 +37,7 @@ export async function runGenerate(
     }
 
     doc = resolveRefs(doc, { basePath: dirname(filePath) });
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const contractYaml = readFileSync(filePath, "utf-8");
 
     return runGenerators(

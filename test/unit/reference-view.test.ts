@@ -26,14 +26,14 @@ describe("Contract cli.reference-view", () => {
     const docs = await documents();
     expect(docs.length).toBeGreaterThan(20);
     for (const { name, doc } of docs) {
-      const ctx = normalizeContract(doc as never);
+      const ctx = await normalizeContract(doc as never);
       // The normalizer leaves the keys of the values a document does not give as `undefined`; a Contract checks a JSON value.
       expect(await contractViolations("cli.reference-view", JSON.parse(JSON.stringify(ctx))), name).toEqual([]);
     }
   });
 
   it("reports an option without its spellings, a command without its id and an exit code that is not an integer", async () => {
-    const ctx = JSON.parse(JSON.stringify(normalizeContract(resolveRefs(await parseContractFile(join(FIXTURES, "valid-contract.yaml"))) as never)));
+    const ctx = JSON.parse(JSON.stringify(await normalizeContract(resolveRefs(await parseContractFile(join(FIXTURES, "valid-contract.yaml"))) as never)));
     delete ctx.command_sets[0].global_options[0].spellings;
     delete ctx.command_sets[0].commands[0].id;
     ctx.command_sets[0].commands[0].exits[0].exit_code = "0";

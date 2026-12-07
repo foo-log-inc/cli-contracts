@@ -898,9 +898,9 @@ const validation = await validateContract(doc);
 
 if (validation.valid) {
   const resolved = resolveRefs(doc);
-  const ctx = normalizeContract(resolved);
+  const ctx = await normalizeContract(resolved);
 
-  const markdown = generateMarkdown(ctx);
+  const markdown = await generateMarkdown(ctx);
   const typescript = generateTypeScript(ctx);
 }
 ```

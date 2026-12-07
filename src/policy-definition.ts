@@ -7,7 +7,7 @@ import type {
   ReadEntry as ReadEffect,
   WriteEntry as WriteEffect,
 } from "./policy-leaf.js";
-import { optionFlags } from "./option-flags.js";
+import { camelCase } from "./option-flags.js";
 
 // The input of the policy derivation (the CliProgram.derivePolicy and
 // introspect behaviors, src/behaviors/cli-program.ts): the part of a command's
@@ -87,7 +87,7 @@ export function effectsDef(effects: Effects | undefined, source: string): Effect
  * key commander keeps the value under, unless the caller keys its values by
  * another name.
  */
-export function optionDef(opt: Option, key: string = optionFlags(opt).key, name: string = opt.name): OptionDef {
+export function optionDef(opt: Option, key: string = camelCase(opt.name), name: string = opt.name): OptionDef {
   const source = `option:${name}`;
   const mode = opt.file?.mode;
   return {

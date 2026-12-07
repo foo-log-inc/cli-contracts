@@ -28,7 +28,7 @@ export async function runDocs(
     }
 
     doc = resolveRefs(doc, { basePath: dirname(filePath) });
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const md = await generateMarkdown(ctx);
 
     await mkdir(dirname(outputPath), { recursive: true });

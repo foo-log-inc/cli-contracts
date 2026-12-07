@@ -36,7 +36,7 @@ ${body}${OK_EXIT}`;
 }
 
 async function programOf(contract: string): Promise<string> {
-  return generateTypeScript(normalizeContract(await parseContractString(contract)))["program.ts"];
+  return generateTypeScript(await normalizeContract(await parseContractString(contract)))["program.ts"];
 }
 
 type Handlers = Record<string, (...params: never[]) => Promise<unknown>>;
@@ -61,7 +61,7 @@ interface LoadedProgram {
 }
 
 async function loadProgram(contract: string): Promise<LoadedProgram> {
-  const output = generateTypeScript(normalizeContract(await parseContractString(contract)), { contractYaml: contract });
+  const output = generateTypeScript(await normalizeContract(await parseContractString(contract)), { contractYaml: contract });
   const dir = await mkdtemp(join(tmpdir(), "cli-contracts-program-"));
   writeGenerated(dir, output);
   const bundle = join(dir, "program.mjs");
@@ -111,7 +111,7 @@ describe("generateTypeScript program.ts", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx, { emitProgram: true });
 
     expect(output).toHaveProperty("program.ts");
@@ -122,7 +122,7 @@ describe("generateTypeScript program.ts", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx, { emitProgram: false });
 
     expect(output).not.toHaveProperty("program.ts");
@@ -133,7 +133,7 @@ describe("generateTypeScript program.ts", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
 
     expect(output["program.ts"]).toContain("export interface CommandHandlers");
@@ -144,7 +144,7 @@ describe("generateTypeScript program.ts", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx, { emitProgram: true });
 
     expect(output["index.ts"]).toContain('export { createProgram }');
@@ -155,7 +155,7 @@ describe("generateTypeScript program.ts", () => {
 
   it("the generated files import nothing but each other (no commander)", async () => {
     const yaml = await (await import("node:fs/promises")).readFile(resolve(FIXTURES, "valid-contract-with-effects.yaml"), "utf-8");
-    const output = generateTypeScript(normalizeContract(await parseContractFile(resolve(FIXTURES, "valid-contract-with-effects.yaml"))), {
+    const output = generateTypeScript(await normalizeContract(await parseContractFile(resolve(FIXTURES, "valid-contract-with-effects.yaml"))), {
       contractYaml: yaml,
     });
 
@@ -468,7 +468,7 @@ describe("generateTypeScript program.ts", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
     const program = output["program.ts"];
 
@@ -482,7 +482,7 @@ describe("generateTypeScript program.ts", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
     const program = output["program.ts"];
 
@@ -495,7 +495,7 @@ describe("generateTypeScript program.ts", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
     const program = output["program.ts"];
 
@@ -507,7 +507,7 @@ describe("generateTypeScript program.ts", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
     const program = output["program.ts"];
 
@@ -718,7 +718,7 @@ describe("generateTypeScript program.ts", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "minimal-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const output = generateTypeScript(ctx);
     const program = output["program.ts"];
 

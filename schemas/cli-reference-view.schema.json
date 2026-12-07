@@ -21,13 +21,43 @@
         },
         "components": {
           "$ref": "./cli-contract.schema.json#/$defs/Components"
+        },
+        "builtin_options": {
+          "$ref": "#/$defs/BuiltinOptions"
         }
       },
       "required": [
         "spec_version",
         "info",
         "command_sets",
-        "components"
+        "components",
+        "builtin_options"
+      ]
+    },
+    "BuiltinOptions": {
+      "description": "The options that a program generated from the document adds to the options of the document (src/program-options.ts), with their spellings.",
+      "type": "object",
+      "properties": {
+        "introspect": {
+          "description": "Added to the global options of the program when the document declares effects.",
+          "$ref": "#/$defs/NormalizedOption"
+        },
+        "show_prompt": {
+          "description": "Added to a command that calls an LLM (it takes --adapter) and does not declare it.",
+          "$ref": "#/$defs/NormalizedOption"
+        },
+        "extract": {
+          "description": "The options of the extract command that the program adds when the document declares no command of that name.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NormalizedOption"
+          }
+        }
+      },
+      "required": [
+        "introspect",
+        "show_prompt",
+        "extract"
       ]
     },
     "NormalizedCommandSet": {
@@ -209,7 +239,7 @@
       ]
     },
     "NormalizedOption": {
-      "description": "An option of the document, with the spellings it is given on the command line (`--<name>`, and `--no-<name>` for a boolean whose default is true).",
+      "description": "An option of the document, with the spellings it is given on the command line (the output of the operation optionLists of the Contract cli.document).",
       "allOf": [
         {
           "$ref": "./cli-contract.schema.json#/$defs/Option"

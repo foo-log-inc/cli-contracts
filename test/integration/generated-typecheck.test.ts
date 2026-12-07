@@ -43,7 +43,7 @@ async function generateInto(outputDir: string, fixture: string): Promise<void> {
   const contractPath = resolve(FIXTURES, fixture);
   let doc = await parseContractFile(contractPath);
   doc = resolveRefs(doc, { basePath: FIXTURES });
-  const ctx = normalizeContract(doc);
+  const ctx = await normalizeContract(doc);
   const contractYaml = await readFile(contractPath, "utf-8");
 
   const generators: Record<string, GeneratorConfig> = {

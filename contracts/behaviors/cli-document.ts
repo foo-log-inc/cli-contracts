@@ -25,21 +25,36 @@ export class CliContractsDocument {
 
   /**
    * Each list of options: the global options of each command set, then the options of each of its commands that has options. `base` is
-   * the JSON Pointer of the list. The spellings of an option are the long flags it is given with: `--<name>`, and `--no-<name>` for a
-   * boolean whose default is true.
+   * the JSON Pointer of the list. The spellings of an option are the long flags it is given with on the command line: `--<name>`, and
+   * `--no-<name>` for a boolean whose default is true. This operation is the one place of that rule: the invariants of the options read
+   * it, and the generators read its output (src/contract-source.ts optionSpellings) as the spellings of the normalized options.
    */
   @behavior static optionLists(self: Self): {
     base: string;
     options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean }[];
   }[] {
     const sets = this.commandSets(self);
+    // The lists of a command set: its global options (`global`), then each command that has options (`command`).
     const nested: {
       base: string;
       options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean }[];
-    }[][] = sets.map((cs) => [
-      {
-        base: cs.base + "/global_options",
-        options: (self.command_sets[cs.set]?.global_options ?? []).map((o) => ({
+    }[][] = sets.map((cs) =>
+      [
+        { global: true, command: "" },
+        ...cs.ids
+          .filter((c) => ((self.command_sets[cs.set]?.commands ?? {})[c]?.options ?? []).length > 0)
+          .map((c) => ({ global: false, command: c })),
+      ].map((l) => ({
+        base: l.global
+          ? cs.base + "/global_options"
+          : cs.base +
+            "/commands/" +
+            (/[~\/]/.test(l.command) ? [...l.command].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : l.command) +
+            "/options",
+        options: (l.global
+          ? self.command_sets[cs.set]?.global_options ?? []
+          : (self.command_sets[cs.set]?.commands ?? {})[l.command]?.options ?? []
+        ).map((o) => ({
           name: o.name,
           aliases: o.aliases ?? [],
           spellings:
@@ -50,24 +65,8 @@ export class CliContractsDocument {
           hasDefault: o.schema !== null && Wire.typeOf(o.schema.default) !== "null",
           defaultIsBoolean: o.schema !== null && Wire.asBool(o.schema.default) !== null,
         })),
-      },
-      ...cs.ids
-        .filter((c) => ((self.command_sets[cs.set]?.commands ?? {})[c]?.options ?? []).length > 0)
-        .map((c) => ({
-          base: cs.base + "/commands/" + (/[~\/]/.test(c) ? [...c].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") : c) + "/options",
-          options: ((self.command_sets[cs.set]?.commands ?? {})[c]?.options ?? []).map((o) => ({
-            name: o.name,
-            aliases: o.aliases ?? [],
-            spellings:
-              o.schema !== null && Wire.asString(o.schema.type) === "boolean" && Wire.asBool(o.schema.default) === true
-                ? ["--" + o.name, "--no-" + o.name]
-                : ["--" + o.name],
-            isBoolean: o.schema !== null && Wire.asString(o.schema.type) === "boolean",
-            hasDefault: o.schema !== null && Wire.typeOf(o.schema.default) !== "null",
-            defaultIsBoolean: o.schema !== null && Wire.asBool(o.schema.default) !== null,
-          })),
-        })),
-    ]);
+      })),
+    );
     const lists: {
       base: string;
       options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean }[];

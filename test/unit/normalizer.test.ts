@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
 import { parseContractFile, parseContractString } from "../../src/contract-source.js";
-import { normalizeContract } from "../../src/normalizer.js";
+import { normalizeContract, normalizeOptions } from "../../src/normalizer.js";
 
 const FIXTURES = resolve(import.meta.dirname, "../fixtures");
 
@@ -10,7 +10,7 @@ describe("normalizeContract", () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
 
     expect(ctx.spec_version).toBe("0.1.0");
     expect(ctx.info.title).toBe("Test CLI");
@@ -32,7 +32,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     expect(ctx.command_sets[0].executable).toBe("foo-bar");
   });
 
@@ -52,7 +52,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     expect(ctx.command_sets[0].executable).toBe("my-tool");
   });
 
@@ -71,7 +71,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const cmd = ctx.command_sets[0].commands[0];
     expect(cmd.path).toEqual(["users", "import"]);
     expect(cmd.invocation).toBe("foo users import");
@@ -93,7 +93,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const cmd = ctx.command_sets[0].commands[0];
     expect(cmd.id).toBe("legacy.user-import");
     expect(cmd.path).toEqual(["users", "import"]);
@@ -104,7 +104,7 @@ command_sets:
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const cmd = ctx.command_sets[0].commands.find(
       (c) => c.id === "users.list",
     );
@@ -130,7 +130,7 @@ command_sets:
           '2':
             description: Error.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const exits = ctx.command_sets[0].commands[0].exits;
     expect(exits.map((e) => e.exit_code)).toEqual([0, 2, 10]);
   });
@@ -139,7 +139,7 @@ command_sets:
     const doc = await parseContractFile(
       resolve(FIXTURES, "valid-contract.yaml"),
     );
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const cmd = ctx.command_sets[0].commands[0];
     expect(cmd.all_options.length).toBeGreaterThan(cmd.options.length);
     expect(cmd.all_options.some((o) => o.name === "verbose")).toBe(true);
@@ -171,11 +171,62 @@ command_sets:
           '0':
             description: OK.
 `);
-    const set = normalizeContract(doc).command_sets[0];
+    const set = (await normalizeContract(doc)).command_sets[0];
     const cmd = set.commands[0];
     expect(set.global_options[0].spellings).toEqual(["--verbose"]);
     expect(cmd.options.map((o) => o.spellings)).toEqual([["--color", "--no-color"], ["--quiet"]]);
     expect(cmd.all_options.map((o) => o.spellings)).toEqual([["--verbose"], ["--color", "--no-color"], ["--quiet"]]);
+  });
+
+  it("gives the options that a generated program adds their spellings", async () => {
+    const doc = await parseContractString(`
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 1.0.0
+command_sets:
+  tool:
+    commands:
+      run:
+        summary: Run.
+        exits:
+          '0':
+            description: OK.
+`);
+    const { builtin_options } = await normalizeContract(doc);
+    expect(builtin_options.introspect).toMatchObject({ name: "introspect", spellings: ["--introspect"] });
+    expect(builtin_options.show_prompt).toMatchObject({ name: "show-prompt", spellings: ["--show-prompt"] });
+    expect(builtin_options.extract.map((o) => [o.name, o.spellings])).toEqual([
+      ["all", ["--all"]],
+      ["include-meta", ["--include-meta", "--no-include-meta"]],
+      ["format", ["--format"]],
+    ]);
+  });
+
+  it("gives the spellings to the options of a command set and a command whose names hold / and ~", async () => {
+    const doc = await parseContractString(
+      JSON.stringify({
+        cli_contracts: "0.1.0",
+        info: { title: "E", version: "1.0.0" },
+        command_sets: {
+          "s/~t": {
+            global_options: [{ name: "g", schema: { type: "boolean", default: true } }],
+            commands: { "a/b~c": { summary: "A.", options: [{ name: "x", schema: { type: "boolean", default: true } }, { name: "y" }], exits: { "0": { description: "OK." } } } },
+          },
+        },
+      }),
+    );
+    const [set] = (await normalizeContract(doc)).command_sets;
+    expect(set!.global_options.map((o) => o.spellings)).toEqual([["--g", "--no-g"]]);
+    expect(set!.commands[0]!.options.map((o) => o.spellings)).toEqual([["--x", "--no-x"], ["--y"]]);
+  });
+
+  it("gives options that no document declares the spellings of the same options of a document", async () => {
+    const options = await normalizeOptions([
+      { name: "dry-run", schema: { type: "boolean", default: true } },
+      { name: "out", schema: { type: "string", default: "x" } },
+    ]);
+    expect(options.map((o) => o.spellings)).toEqual([["--dry-run", "--no-dry-run"], ["--out"]]);
   });
 
   it("extracts x- extension properties", async () => {
@@ -195,7 +246,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
     const cmd = ctx.command_sets[0].commands[0];
     expect(cmd.extensions["x-agent"]).toEqual({ risk_level: "high" });
   });

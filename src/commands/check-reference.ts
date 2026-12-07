@@ -37,7 +37,7 @@ export async function runCheckReference(
   if (scope === "contract" || scope === "all") {
     prompts.push({
       scope: "contract",
-      userRequest: buildReferenceCheckContext(resolved),
+      userRequest: await buildReferenceCheckContext(resolved),
       taskId: "check-reference-conformance",
     });
   }

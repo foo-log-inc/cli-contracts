@@ -22,7 +22,7 @@ export async function runProposeTests(
 ): Promise<string | { result: unknown; exitCode: number }> {
   const filePath = resolve(options.file ?? contractFiles[0]);
   const resolved = await loadValidatedContract(filePath);
-  const userRequest = buildTestProposalContext(resolved);
+  const userRequest = await buildTestProposalContext(resolved);
 
   if (options.showPrompt) {
     return userRequest;

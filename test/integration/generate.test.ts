@@ -25,7 +25,7 @@ describe("generate integration", () => {
       resolve(FIXTURES, "valid-contract.yaml"),
     );
     doc = resolveRefs(doc);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
 
     const outputPath = join(tmpDir, "cli-reference.md");
     const generators: Record<string, GeneratorConfig> = {
@@ -51,7 +51,7 @@ describe("generate integration", () => {
       resolve(FIXTURES, "valid-contract.yaml"),
     );
     doc = resolveRefs(doc);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
 
     const outputDir = join(tmpDir, "ts-output");
     const generators: Record<string, GeneratorConfig> = {
@@ -89,7 +89,7 @@ describe("generate integration", () => {
       resolve(FIXTURES, "valid-contract.yaml"),
     );
     doc = resolveRefs(doc);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
 
     const outputDir = join(tmpDir, "ts-no-program");
     const generators: Record<string, GeneratorConfig> = {
@@ -117,7 +117,7 @@ describe("generate integration", () => {
       resolve(FIXTURES, "valid-contract.yaml"),
     );
     doc = resolveRefs(doc);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
 
     const generators: Record<string, GeneratorConfig> = {
       markdown: {
@@ -136,7 +136,7 @@ describe("generate integration", () => {
       resolve(FIXTURES, "valid-contract.yaml"),
     );
     doc = resolveRefs(doc);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
 
     const generators: Record<string, GeneratorConfig> = {
       markdown: {
@@ -161,7 +161,7 @@ describe("generate integration", () => {
       resolve(FIXTURES, "valid-contract.yaml"),
     );
     doc = resolveRefs(doc);
-    const ctx = normalizeContract(doc);
+    const ctx = await normalizeContract(doc);
 
     const outputPath = join(tmpDir, "dry-run-output.md");
     const generators: Record<string, GeneratorConfig> = {
@@ -190,7 +190,7 @@ describe("generate integration", () => {
     ["builtin:python", {}, ["__init__.py", "program.py", "types.py", "commands.py", "schemas.py"]],
     ["builtin:php", { namespace: "App\\Cli" }, ["CommandHandlers.php", "Program.php", "Types.php", "Commands.php", "Schemas.php"]],
   ])("%s generates its program, types, command wrappers and schemas", async (templates, options, expected) => {
-    const ctx = normalizeContract(resolveRefs(await parseContractFile(resolve(FIXTURES, "valid-contract.yaml"))));
+    const ctx = await normalizeContract(resolveRefs(await parseContractFile(resolve(FIXTURES, "valid-contract.yaml"))));
     const outputDir = join(tmpDir, "out");
     const result = await runGenerators(ctx, { cli: { enabled: true, output: outputDir, templates, options } });
     expect(result.generators[0]).toMatchObject({ status: "success" });
@@ -201,7 +201,7 @@ describe("generate integration", () => {
     ["builtin:go", "package"],
     ["builtin:php", "namespace"],
   ])("%s fails without options.%s", async (templates, option) => {
-    const ctx = normalizeContract(resolveRefs(await parseContractFile(resolve(FIXTURES, "valid-contract.yaml"))));
+    const ctx = await normalizeContract(resolveRefs(await parseContractFile(resolve(FIXTURES, "valid-contract.yaml"))));
     const result = await runGenerators(ctx, { cli: { enabled: true, output: join(tmpDir, "out"), templates } });
     expect(result.generators[0]).toMatchObject({ status: "failed", error: `${templates} needs options.${option}` });
   });
