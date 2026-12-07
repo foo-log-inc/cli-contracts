@@ -20,8 +20,7 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { parseContractFile } from "../../src/contract-source.js";
-import { resolveRefs } from "../../src/ref-resolver.js";
+import { parseContractFile, resolveRefs } from "../../src/contract-source.js";
 import { normalizeContract } from "../../src/normalizer.js";
 import { buildRuntimeSpec } from "../../src/generators/runtime-spec.js";
 import { CASES, CLIENT_CASES, type ClientCase } from "./cases.js";

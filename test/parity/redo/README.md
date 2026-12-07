@@ -19,7 +19,7 @@
 
 - validateContract は構文解析を経ない入口である。構造に違反する x-agent（文字列）も、この入口で旧版と同じ診断（xagent-invalid-type）になる。
 - 部分の関数を呼ぶ試験は、単位 U2-1・U2-2・U2-4 で削除する関数の代わりに、この表の入口を使い続ける。
-- resolveRefs の段階は、test/parity/entry.ts が現在の ref-resolver の resolveRefs を渡している。U2-2 で入口の 1 関数に置き換える時は、entry.ts の対応だけを書き換える。
+- resolveRefs の段階は、test/parity/entry.ts が入口（src/contract-source.ts）の resolveRefs を渡している（ssot-contracts の resolveSchemaRefs を文書に適用する 1 関数）。
 
 ## 部分の関数の診断が文書の診断に含まれることの記録
 

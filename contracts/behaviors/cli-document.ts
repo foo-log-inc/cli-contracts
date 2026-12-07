@@ -5,7 +5,8 @@
  *
  * Each invariant reports one item for each place that breaks its rule, at the JSON Pointer of that place. A name in a JSON Pointer is
  * escaped as a token (RFC 6901: `~` as `~0`, `/` as `~1`). The commands of a command set are taken in the code point order of their
- * names (the order of `Object.keys` in behavior-contracts).
+ * names (the order of `Object.keys` in behavior-contracts), except by duplicateCommandPath, whose report depends on the order: it takes
+ * them in the order the document writes them, from the Instances of the Contract cli.command (the inverse Relation commands).
  *
  * behavior-contracts inlines an operation where it is called, and builds the result of a `map` or a `reduce` inside an expression by
  * copying the array at each element. So the invariants go over the commands with `filter` and `some`, which copy nothing for an element
@@ -84,37 +85,44 @@ export class CliContractsDocument {
       : { valid: false, reason: "", items: items };
   }
 
-  @behavior static duplicateCommandPath(self: Self): VerdictWithItems {
+  @behavior static duplicateCommandPath(self: Self, commands: CliCommandElement[]): VerdictWithItems {
     const sets = this.commandSets(self);
     // The spelling of a command is its path joined with spaces, else its name with the dots replaced by spaces. Replacing the dots is
     // one-to-one on the names without a space, so only a command with a path or with a space in its name can share its spelling with
-    // another command: the commands whose spelling is one of theirs are compared, in order. A command spelled like a command before it
-    // is reported; the other one is the first with that spelling.
+    // another command: the commands whose spelling is one of theirs are compared, in the order the document writes them (the order of
+    // the Instances of cli.command, `commands`). A command spelled like a command before it is reported; the other one is the first
+    // with that spelling.
     const nested: VerdictItem[][] = sets.map((cs) =>
       [
-        cs.ids
-          .filter((c) => (self.command_sets[cs.set]?.commands ?? {})[c]?.path !== null || c.indexOf(" ") >= 0)
+        commands
+          .filter(
+            (c) =>
+              c.$commandSet === cs.set &&
+              ((self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path !== null || c.$name.indexOf(" ") >= 0),
+          )
           .map((c) =>
-            (self.command_sets[cs.set]?.commands ?? {})[c]?.path === null
-              ? [...c].map((ch) => (ch === "." ? " " : ch)).join("")
-              : ((self.command_sets[cs.set]?.commands ?? {})[c]?.path ?? []).join(" "),
+            (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path === null
+              ? [...c.$name].map((ch) => (ch === "." ? " " : ch)).join("")
+              : ((self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path ?? []).join(" "),
           ),
       ].reduce(
         (_none: VerdictItem[], special) =>
-          cs.ids
-            .filter((c) =>
-              special.includes(
-                (self.command_sets[cs.set]?.commands ?? {})[c]?.path === null
-                  ? [...c].map((ch) => (ch === "." ? " " : ch)).join("")
-                  : ((self.command_sets[cs.set]?.commands ?? {})[c]?.path ?? []).join(" "),
-              ),
+          commands
+            .filter(
+              (c) =>
+                c.$commandSet === cs.set &&
+                special.includes(
+                  (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path === null
+                    ? [...c.$name].map((ch) => (ch === "." ? " " : ch)).join("")
+                    : ((self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path ?? []).join(" "),
+                ),
             )
             .map((c) => ({
-              id: c,
+              id: c.$name,
               spelled:
-                (self.command_sets[cs.set]?.commands ?? {})[c]?.path === null
-                  ? [...c].map((ch) => (ch === "." ? " " : ch)).join("")
-                  : ((self.command_sets[cs.set]?.commands ?? {})[c]?.path ?? []).join(" "),
+                (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path === null
+                  ? [...c.$name].map((ch) => (ch === "." ? " " : ch)).join("")
+                  : ((self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path ?? []).join(" "),
             }))
             .reduce(
               (acc: { seen: { spelled: string; id: string }[]; items: VerdictItem[] }, v) =>

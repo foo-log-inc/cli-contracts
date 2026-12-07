@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
-import { parseContractFile } from "../../src/contract-source.js";
-import { resolveRefs } from "../../src/ref-resolver.js";
+import { parseContractFile, resolveRefs } from "../../src/contract-source.js";
 import { normalizeContract } from "../../src/normalizer.js";
 import { contractViolations } from "../../src/contract-source.js";
 

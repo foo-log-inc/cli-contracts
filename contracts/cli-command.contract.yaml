@@ -1,0 +1,43 @@
+id: cli.command
+version: 1.0.0
+typeName: CliCommandElement
+
+authority: |
+  A command of a command set of a cli-contract.yaml document (an Instance of a binding that selects
+  /command_sets/*/commands/*, in the order the document writes the commands). The binding adds the name of the
+  command set and the name of the command as the members $commandSet and $name, which the Schema declares (a name
+  that starts with `$` is not a member that a command is written with). The Schema states no rule of a command
+  besides them, as the Schema of the document checks the commands and a violation must not be reported twice.
+  The Relations reads and writes
+  report each slot reference of the effects that artifact_slots does not declare; they apply when the first
+  element of the list is a string (a list of slot names) and the document declares artifact_slots. The Relation
+  document gives the command to the document (the inverse Relation commands of cli.document).
+
+schema:
+  # The members that the binding adds: the name of the command set and the name of the command. No document holds them.
+  type: object
+  required: [$commandSet, $name]
+  properties:
+    $commandSet: { type: string }
+    $name: { type: string }
+
+relations:
+  document: { target: cli.document, from: document, via: /info/title, cardinality: one, severity: none }
+  reads:
+    target: cli.slot
+    via: /effects/reads/*
+    cardinality: many
+    when:
+      instance: { required: [effects], properties: { effects: { required: [reads], properties: { reads: { type: array, minItems: 1, prefixItems: [{ type: string }] } } } } }
+      document: { required: [artifact_slots] }
+    code: undefined-slot-reference
+    message: 'Slot reference "{value}" not found in artifact_slots'
+  writes:
+    target: cli.slot
+    via: /effects/writes/*
+    cardinality: many
+    when:
+      instance: { required: [effects], properties: { effects: { required: [writes], properties: { writes: { type: array, minItems: 1, prefixItems: [{ type: string }] } } } } }
+      document: { required: [artifact_slots] }
+    code: undefined-slot-reference
+    message: 'Slot reference "{value}" not found in artifact_slots'

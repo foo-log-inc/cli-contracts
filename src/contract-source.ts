@@ -7,9 +7,11 @@
  * Renderer Contracts that it builds for them.
  *
  * The Contracts, the Schemas they refer to, the bindings, the Renderer Contracts and their templates are the files of
- * contracts/, schemas/ and renderers/. They are given to ssot-contracts as files of the memory (a memory source, or a mount
- * of the source of the disk that reads a document), so neither the check nor the rendering needs the working directory or a
- * configuration file. The Behaviors of the Contracts run from the module that `ssot-contracts compile-behaviors` generates from
+ * contracts/, schemas/ and renderers/. They are given to ssot-contracts as files of the memory (a mount of the source of the disk
+ * that reads a document or checks a value, or a memory source for the rendering), so neither the check nor the rendering needs a
+ * configuration file. A document given as a text or a value is read at the place of a file of the disk (a mount of one file), so
+ * the relative paths that it names (`extends`, `$ref`) are read from the directory of that file, like those of a file of the disk.
+ * The Behaviors of the Contracts run from the module that `ssot-contracts compile-behaviors` generates from
  * them (src/generated/behaviors/), so a check needs neither typescript nor the generator of behavior-contracts.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -24,9 +26,10 @@ import {
   parseYaml,
   resolveInstance,
   ResolveError as SsotResolveError,
+  resolveSchemaRefs,
   validate,
 } from "ssot-contracts";
-import type { Config } from "ssot-contracts";
+import type { Config, SpecSource } from "ssot-contracts";
 import type { CliContractsConfig, CliContractsDocument } from "./generated/contract-types.js";
 import type { MarkdownGeneratorOptions, NormalizedContext } from "./generated/contract-types.js";
 import type { Diagnostic, ValidateResult } from "./generated/types.js";
@@ -35,7 +38,7 @@ import type { CustomEntry } from "./custom-templates.js";
 import { cliHelpers } from "./render-helpers.js";
 import { validateDocumentRules } from "./validator.js";
 
-/** The path of the checked value in the memory source. */
+/** The path of the normalized contract in the memory source of the rendering (renderView). */
 const INSTANCE_FILE = "instance.json";
 
 /**
@@ -94,25 +97,49 @@ function bindingsOf(contract: string): Config["instances"] {
   return selected;
 }
 
+/** The directory of the source (relative to its root) that holds contracts/, schemas/ and renderers/. */
+const MOUNT = ".cli-contracts";
 /**
- * The violations of the Contract `contract` (an id such as `cli.document`) by `value`: of its Schema and of its invariants. Empty when
- * `value` satisfies it. The invariants are not run on a value that has a violation of the Schema with the severity error.
+ * The name of the file, in the directory that a text or a value is read in, at which it is read (a text of parseContractString, a value that is checked
+ * or expanded). No file of the disk is read at that path, so the files of the directory that the input names (by `extends` or `$ref`) are read from the disk.
  */
-export async function contractViolations(contract: string, value: unknown): Promise<ContractViolation[]> {
-  const selected = bindingsOf(contract);
+const INPUT_FILE = ".cli-contracts-input.yaml";
+
+/**
+ * The source of the disk whose root is the root of the file system of the file `file` (an absolute path), with the files of contracts/, schemas/
+ * and renderers/ at the mount MOUNT and the bindings `instances` selecting `file`. `content` (a text, or the value of one document), when given, is read
+ * at the place of `file` instead of the disk: the relative paths that it names are read from the directory of `file`, like those of a file of the disk.
+ * Returns the source and the path of `file` relative to the root.
+ */
+function sourceAt(file: string, instances: Config["instances"], content?: unknown): { source: SpecSource; path: string } {
+  const root = parsePath(file).root;
+  const path = relative(root, file).split(sep).join("/");
+  const source = directorySource(root, {
+    config: { contracts: [`${MOUNT}/contracts`], instances: instances.map((b) => ({ ...b, paths: [path] })) },
+    mounts: { [MOUNT]: { files: staticParts().files }, ...(content === undefined ? {} : { [path]: { file: content } }) },
+  });
+  return { source, path };
+}
+
+/** The kinds of the violations of ssot-contracts that a check reports: of the Schema and of the invariants, and of the Relations (`relations`). */
+const CHECKED_KINDS = new Set(["schema", "invariant"]);
+const CHECKED_KINDS_WITH_RELATIONS = new Set([...CHECKED_KINDS, "relation"]);
+
+/**
+ * The violations by `value` of the Contracts that the bindings `instances` bind, `value` read as the file `file` (an absolute path). The kinds
+ * are those of `kinds`. The invariants are not run on a value that has a violation of the Schema with the severity error.
+ */
+async function violationsOf(instances: Config["instances"], value: unknown, file: string, kinds: ReadonlySet<string>): Promise<ContractViolation[]> {
   // An Instance of ssot-contracts is an object; any other value is a violation of the type that every Schema declares.
   if (!isRecord(value)) return [{ path: "", message: `Expected an object, received ${value === null ? "null" : Array.isArray(value) ? "array" : typeof value}`, severity: "error" }];
 
-  const source = memorySource({
-    // The value is checked as it is given: a document is composed when it is read (readDocument), not when it is checked.
-    config: { contracts: ["contracts"], instances: selected.map(({ compose: _, ...b }) => ({ ...b, files: [INSTANCE_FILE] })) },
-    files: { ...staticParts().files, [INSTANCE_FILE]: value },
-  });
+  // The value is checked as it is given: a document is composed when it is read (readDocument), not when it is checked.
+  const { source } = sourceAt(file, instances.map(({ compose: _, ...b }) => b), value);
   try {
     const report = await validate(source, {}, { behaviors: compiledBehaviors });
-    // The ID of the one Instance is not checked against anything: only the Schema decides what is a structural failure.
+    // The IDs of the Instances are not checked against anything: only the Schema decides what is a structural failure.
     return report.violations
-      .filter((v) => v.kind === "schema" || v.kind === "invariant")
+      .filter((v) => kinds.has(v.kind))
       .map((v) => ({ path: v.path ?? "", message: v.reason, ...(v.code === undefined ? {} : { code: v.code }), severity: v.severity }));
   } catch (error) {
     // A value outside the JSON data model (a number that is not finite) is a failure of the value; any other error is of the contracts.
@@ -121,6 +148,15 @@ export async function contractViolations(contract: string, value: unknown): Prom
     }
     throw error;
   }
+}
+
+/**
+ * The violations of the Contract `contract` (an id such as `cli.document`) by `value`: of its Schema and of its invariants. Empty when
+ * `value` satisfies it. The invariants are not run on a value that has a violation of the Schema with the severity error. The Relations
+ * of a document are checked by validateContract, which reads the document in its directory with its commands and slots.
+ */
+export async function contractViolations(contract: string, value: unknown): Promise<ContractViolation[]> {
+  return violationsOf(bindingsOf(contract), value, resolve(INPUT_FILE), CHECKED_KINDS);
 }
 
 /** The text of a structural failure made of `violations`. */
@@ -186,12 +222,17 @@ export interface ResolveResult {
 }
 
 const DOCUMENT_CONTRACT = "cli.document";
-/** The directory of the source (relative to its root) that holds contracts/, schemas/ and renderers/ when a document is read. */
-const MOUNT = ".cli-contracts";
-/** The path (relative to the root) at which the text of parseContractString is read. */
-const TEXT_FILE = `${MOUNT}/input/cli-contract.yaml`;
+/** The Contract of a document whose references to other files are not checked (`validate --no-resolve-refs`). */
+const LOCAL_DOCUMENT_CONTRACT = "cli.document-local";
+/** The Contracts of the parts of a document that the Relations of the document refer to: its commands and its artifact slots. */
+const ELEMENT_CONTRACTS = ["cli.command", "cli.slot"] as const;
 /** The errors of ssot-contracts that say the document is not an object: a failure of the type that the Schema of the document declares. */
 const NOT_AN_OBJECT = new Set(["instance-not-object", "no-instance"]);
+
+/** The errors of an error of ssot-contracts, each as its code, its message and its place. */
+function errorReasons(error: SsotResolveError): { path: string; message: string; code: string }[] {
+  return error.errors.map((e) => ({ path: "", message: `${e.message}${e.path === undefined ? "" : ` (${e.path})`}`, code: e.code }));
+}
 
 /** What went wrong in reading a document: the text, and the error of ssot-contracts. */
 interface ReadFailure {
@@ -200,24 +241,18 @@ interface ReadFailure {
 }
 
 /**
- * The document at `instance` (a path relative to the root `root` of the disk) composed with the documents its `extends` names
- * (ssot-contracts `resolveInstance` with the `compose` of the binding of cli.document), and checked against the Schema of the
- * document. `text` places a text at `instance` (below the mount, which holds the files of contracts/, schemas/ and renderers/).
- * Returns the document and the paths of the documents it was composed from (relative to the root), or the failure.
+ * The document of the file `file` (an absolute path) composed with the documents its `extends` names (ssot-contracts `resolveInstance` with
+ * the `compose` of the binding of cli.document), and checked against the Schema of the document. `text`, when given, is read at the place of
+ * `file` instead of the disk. Returns the document and the paths of the documents it was composed from (relative to the root), or the failure.
  */
-async function readDocument(root: string, instance: string, text?: string): Promise<{ document: CliContractsDocument; bases: string[] } | ReadFailure> {
-  const mounted: Record<string, unknown> = { ...staticParts().files };
-  if (text !== undefined) mounted[instance.slice(MOUNT.length + 1)] = text;
-  const source = directorySource(root, {
-    config: { contracts: [`${MOUNT}/contracts`], instances: bindingsOf(DOCUMENT_CONTRACT).map((b) => ({ ...b, paths: [instance] })) },
-    mounts: { [MOUNT]: { files: mounted } },
-  });
+async function readDocument(file: string, text?: string): Promise<{ document: CliContractsDocument; bases: string[] } | ReadFailure> {
+  const { source, path } = sourceAt(file, bindingsOf(DOCUMENT_CONTRACT), text);
   let resolved: ReturnType<typeof resolveInstance>;
   try {
-    resolved = resolveInstance(source, { instance });
+    resolved = resolveInstance(source, { instance: path });
   } catch (error) {
     if (!(error instanceof SsotResolveError)) throw error;
-    const reasons = error.errors.map((e) => ({ path: "", message: `${e.message}${e.path === undefined ? "" : ` (${e.path})`}`, code: e.code }));
+    const reasons = errorReasons(error);
     return {
       message: reasons.every((r) => NOT_AN_OBJECT.has(r.code)) ? failureText(reasons) : reasons.map((r) => `${r.code}: ${r.message}`).join("; "),
       cause: error,
@@ -236,9 +271,9 @@ async function readDocument(root: string, instance: string, text?: string): Prom
 /** A contract file composed with the documents its `extends` names, checked against the Schema of the document. Throws `ResolveError`. */
 export async function resolveContractFile(filePath: string): Promise<ResolveResult> {
   const sourcePath = resolve(filePath);
-  const root = parsePath(sourcePath).root;
-  const result = await readDocument(root, relative(root, sourcePath).split(sep).join("/"));
+  const result = await readDocument(sourcePath);
   if ("message" in result) throw new ResolveError(result.message, sourcePath, result.cause);
+  const root = parsePath(sourcePath).root;
   return { document: result.document, sourcePath, basePaths: result.bases.map((base) => resolve(root, base)) };
 }
 
@@ -248,12 +283,12 @@ export async function parseContractFile(filePath: string): Promise<CliContractsD
 }
 
 /**
- * The document of the text of a contract, read as the file `TEXT_FILE` of the memory: composed with the documents its `extends`
- * names like a file (a relative path is read from the directory of `TEXT_FILE`, an absolute path from the disk) and checked
- * against the Schema of the document. `filePath` names the text in the errors. Throws `ParseError`.
+ * The document of the text of a contract, read in the directory of the file `filePath` (relative to the working directory): composed with the
+ * documents its `extends` names like a file of that directory (a relative path is read from the directory of `filePath`; the file `filePath`
+ * itself is read from the disk) and checked against the Schema of the document. `filePath` names the text in the errors. Throws `ParseError`.
  */
 export async function parseContractString(content: string, filePath = "<string>"): Promise<CliContractsDocument> {
-  const result = await readDocument(parsePath(resolve(filePath)).root, TEXT_FILE, content);
+  const result = await readDocument(resolve(dirname(resolve(filePath)), INPUT_FILE), content);
   if ("message" in result) throw new ParseError(result.message, filePath, result.cause);
   return result.document;
 }
@@ -283,15 +318,23 @@ export async function parseConfigString(content: string, filePath = "<string>"):
 }
 
 /**
- * The diagnostics of the document `doc`: the violations with a code of the Contract cli.document (the rules that its Schema declares
- * and its invariants), and the rules that the Contract does not check yet (validator.ts). The invariants are not run on a document that
- * has a violation of the Schema with the severity error.
+ * The diagnostics of the document `doc`, read as a file of the directory `options.basePath` (the working directory when it is not given): the
+ * violations with a code of the Contract cli.document (the rules that its Schema declares, its invariants, and its Relations: a `$ref` whose
+ * target has no value, a slot reference of the effects of a command that artifact_slots does not declare), and the rules that the Contract does
+ * not check yet (validator.ts). With `resolveExternalRefs: false`, the Contract cli.document-local checks only the `$ref` in the document. The
+ * invariants are not run on a document that has a violation of the Schema with the severity error.
  */
 export async function validateContract(
   doc: CliContractsDocument,
   options: { basePath?: string; resolveExternalRefs?: boolean } = {},
 ): Promise<ValidateResult> {
-  const diagnostics: Diagnostic[] = [...(await contractDiagnostics(DOCUMENT_CONTRACT, doc)), ...validateDocumentRules(doc, options)];
+  const documentContract = options.resolveExternalRefs === false ? LOCAL_DOCUMENT_CONTRACT : DOCUMENT_CONTRACT;
+  const instances = [documentContract, ...ELEMENT_CONTRACTS].flatMap(bindingsOf);
+  const violations = await violationsOf(instances, doc, resolve(options.basePath ?? ".", INPUT_FILE), CHECKED_KINDS_WITH_RELATIONS);
+  const diagnostics: Diagnostic[] = [
+    ...violations.filter((v): v is ContractViolation & { code: string } => v.code !== undefined).map(diagnosticOf),
+    ...validateDocumentRules(doc),
+  ];
   const errors = diagnostics.filter((d) => d.severity === "error");
   const warnings = diagnostics.filter((d) => d.severity === "warning");
   return {
@@ -301,6 +344,33 @@ export async function validateContract(
     errors,
     warnings,
   };
+}
+
+/** A `$ref` of a document could not be expanded: its target cannot be read or has no value, it is cyclic, or it cannot be merged with its sibling keywords. */
+export class RefResolutionError extends Error {
+  constructor(
+    message: string,
+    public readonly cause?: Error,
+  ) {
+    super(message);
+    this.name = "RefResolutionError";
+  }
+}
+
+/**
+ * The document `doc` with every `$ref` replaced by the value it refers to (ssot-contracts `resolveSchemaRefs`): a JSON Pointer in the document, or
+ * a YAML or JSON file relative to the directory `options.basePath` (the working directory when it is not given), whose own `$ref` are read from
+ * its directory. The `$ref` inside `enum`, `const`, `default` and `examples` are data and stay as they are, and `$defs` and `definitions` are
+ * dropped. Throws `RefResolutionError`.
+ */
+export function resolveRefs(doc: CliContractsDocument, options: { basePath?: string } = {}): CliContractsDocument {
+  const { source, path } = sourceAt(resolve(options.basePath ?? ".", INPUT_FILE), [], doc);
+  try {
+    return resolveSchemaRefs(doc, { source, file: path }) as unknown as CliContractsDocument;
+  } catch (error) {
+    if (!(error instanceof SsotResolveError)) throw error;
+    throw new RefResolutionError(`Cannot resolve $ref: ${errorReasons(error).map((r) => `${r.code}: ${r.message}`).join("; ")}`, error);
+  }
 }
 
 /** The place of the x-agent of the one command of the document that validateXAgent builds. */

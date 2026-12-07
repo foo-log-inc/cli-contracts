@@ -4,8 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
-import { parseContractFile, parseContractString } from "../../../src/contract-source.js";
-import { resolveRefs } from "../../../src/ref-resolver.js";
+import { parseContractFile, parseContractString, resolveRefs } from "../../../src/contract-source.js";
 import { normalizeContract } from "../../../src/normalizer.js";
 import { generateTypeScript } from "../../../src/generators/typescript.js";
 

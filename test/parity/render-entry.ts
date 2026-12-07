@@ -8,8 +8,7 @@ import { join, relative } from "node:path";
 import { normalizeContract } from "../../src/normalizer.js";
 import { generateMarkdown } from "../../src/contract-source.js";
 import { runGenerators } from "../../src/generators/index.js";
-import { parseContractFile } from "../../src/contract-source.js";
-import { resolveRefs } from "../../src/ref-resolver.js";
+import { parseContractFile, resolveRefs } from "../../src/contract-source.js";
 
 export interface MarkdownOptions {
   includeExamples?: boolean;

@@ -1,6 +1,5 @@
 import { dirname } from "node:path";
-import { parseContractFile, ParseError, ResolveError, validateContract } from "../contract-source.js";
-import { resolveRefs, RefResolutionError } from "../ref-resolver.js";
+import { parseContractFile, ParseError, RefResolutionError, ResolveError, resolveRefs, validateContract } from "../contract-source.js";
 import type { ValidateResult } from "../generated/types.js";
 
 /** Exit code the contract declares for "Contract validation/parse failed." (LLM commands). */

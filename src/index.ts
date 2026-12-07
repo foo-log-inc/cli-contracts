@@ -24,7 +24,7 @@ export { parseContractFile, parseContractString, resolveContractFile, ResolveErr
 export type { ResolveResult } from "./contract-source.js";
 export { validateContract } from "./contract-source.js";
 export { validateMemoryRef } from "./validator.js";
-export { resolveRefs, collectRefs, validateRefs } from "./ref-resolver.js";
+export { resolveRefs } from "./contract-source.js";
 export { normalizeContract } from "./normalizer.js";
 export { generateMarkdown } from "./contract-source.js";
 export { generateTypeScript } from "./generators/typescript.js";

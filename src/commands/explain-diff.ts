@@ -1,7 +1,6 @@
 import { resolve, dirname } from "node:path";
 import { writeFile } from "node:fs/promises";
-import { parseContractFile } from "../contract-source.js";
-import { resolveRefs } from "../ref-resolver.js";
+import { parseContractFile, resolveRefs } from "../contract-source.js";
 import { runDiff } from "./diff.js";
 import { buildDiffExplainContext } from "../auditor/context-builder.js";
 import { runAudit } from "../auditor/auditor.js";

@@ -193,10 +193,38 @@ command_sets:
     expect(Object.keys(doc.command_sets["base-cli"].commands)).toEqual(["hello", "goodbye", "extra"]);
   });
 
-  it("reads a relative path from the directory of the text in the memory, not from the disk (extends-unresolved)", async () => {
-    const error = await rejection(parseContractString("extends: base-contract.yaml\ncli_contracts: 0.1.0\n", BASE));
+  const overlay = (base: string): string => `extends: ${base}
+cli_contracts: 0.1.0
+info:
+  title: Inline Overlay
+  version: 3.0.0
+command_sets:
+  base-cli:
+    commands:
+      extra:
+        summary: Extra command.
+        exits:
+          '0':
+            description: Success.
+`;
+
+  it("reads a relative path from the directory of filePath, like a file of that directory", async () => {
+    const doc = await parseContractString(overlay("base-contract.yaml"), resolve(FIXTURES, "inline-overlay.yaml"));
+    expect(doc.info.title).toBe("Inline Overlay");
+    expect(Object.keys(doc.command_sets["base-cli"].commands)).toEqual(["hello", "goodbye", "extra"]);
+  });
+
+  it("reads the file filePath itself from the disk when the text extends it", async () => {
+    const doc = await parseContractString(overlay("base-contract.yaml"), BASE);
+    expect(Object.keys(doc.command_sets["base-cli"].commands)).toEqual(["hello", "goodbye", "extra"]);
+  });
+
+  it("reports a relative path that the directory of filePath does not hold (extends-unresolved)", async () => {
+    const error = await rejection(parseContractString(overlay("missing.yaml"), BASE));
     expect(error).toBeInstanceOf(ParseError);
-    expect(error.message).toMatch(/^.*base-contract\.yaml: extends-unresolved: /);
+    expect(error.message).toMatch(/^.*base-contract\.yaml: extends-unresolved: the reference "missing\.yaml" names no file/);
+    // Without filePath, the directory is the working directory, which does not hold base-contract.yaml.
+    await expect(parseContractString(overlay("base-contract.yaml"))).rejects.toThrow(/^<string>: extends-unresolved: /);
   });
 });
 

@@ -92,7 +92,10 @@ describe("診断の一致（置き換えの前後）", () => {
 });
 
 describe("負の対照（期待値を 1 件書き換えた比較が失敗する）", () => {
-  const withDiagnostics = items.find((i) => i.group === "baseline" && i.expected.diagnostics.length >= 2)!;
+  // 対照は基準そのものの期待値と比べるため、差を許す項目の無い項目を選ぶ。
+  const withDiagnostics = items.find(
+    (i) => i.group === "baseline" && i.expected.diagnostics.length >= 2 && !allowed.some((a) => a.input === i.id),
+  )!;
   const throwing = items.find((i) => i.group === "baseline" && i.expected.kind === "throw" && i.expected.message?.includes("Schema validation failed"))!;
   const redoSha = items.find((i) => i.group === "redo" && i.compareSha && i.expected.kind === "return")!;
 

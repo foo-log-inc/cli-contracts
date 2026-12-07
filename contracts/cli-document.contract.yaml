@@ -7,10 +7,24 @@ authority: |
   The structure of a cli-contract.yaml document and its semantic rules. The Schema is schemas/cli-contract.schema.json,
   which is also the source of the generated TypeScript types. The invariants are the semantic rules; their sources are
   the methods of contracts/behaviors/cli-document.ts. Each reports a violation for each place that breaks it, with the code
-  of the rule as the code of the violation.
+  of the rule as the code of the violation. The Relation refs reports each `$ref` of the document whose target (a JSON
+  Pointer in the document, or a file relative to the directory of the document) has no value. The Contract
+  cli.document-local checks the references in the document only.
 
 schema:
   $ref: ../schemas/cli-contract.schema.json
+
+relations:
+  refs:
+    via: /**/$ref
+    cardinality: many
+    format: pointer
+    code: unresolved-ref
+    message: 'Unresolved $ref "{value}"'
+
+inverseRelations:
+  # The commands of the document (the Instances of cli.command) in the order the document writes them.
+  commands: { source: cli.command, relation: document }
 
 behaviors:
   commandSets:
@@ -30,7 +44,7 @@ behaviors:
   duplicateCommandPath:
     kind: invariant
     code: duplicate-command-path
-    description: The commands of a command set have different paths.
+    description: The commands of a command set have different paths. A command is compared with the commands the document writes before it (the inverse Relation commands).
     sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.duplicateCommandPath
   orphanGroup:
     kind: invariant

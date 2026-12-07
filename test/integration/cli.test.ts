@@ -243,8 +243,8 @@ command_sets:
 
       const [checked, unchecked] = await Promise.all([unresolved(), unresolved("--no-resolve-refs")]);
 
-      expect(checked).toEqual(["./missing.yaml#/X", "#/components/schemas/Missing"]);
-      expect(unchecked).toEqual(["#/components/schemas/Missing"]);
+      expect(checked).toEqual(["/command_sets/t/commands/a/exits/0/stdout/schema/$ref", "/command_sets/t/commands/a/exits/1/stdout/schema/$ref"]);
+      expect(unchecked).toEqual(["/command_sets/t/commands/a/exits/1/stdout/schema/$ref"]);
     }, 30000);
 
     it("extract --no-include-meta leaves out the extraction metadata", async () => {
