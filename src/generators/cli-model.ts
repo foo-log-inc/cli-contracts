@@ -29,7 +29,7 @@ export interface ValueRules {
   mustExist?: boolean;
   /** Its schema's type is `integer`: a value is an integer in decimal (`-?[0-9]+`). */
   integer?: boolean;
-  /** Its schema's type is `number`: a value is a number in decimal (`-?[0-9]+(\.[0-9]+)?`). */
+  /** Its schema's type is `number`: a value is a number as JSON writes one (`-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?`). */
   number?: boolean;
   /**
    * For an integer or a number, the lowest and the highest value its schema

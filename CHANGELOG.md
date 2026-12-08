@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.37.4（未公開）
+
+### 修正
+
+- 生成する program（TypeScript・Go・Rust・Python・PHP）は、schema の `type` が `number` の引数・オプションの値を、JSON の number の文法（符号・小数・指数。`-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?`）で読む。指数の表記（`1e2`・`1E2`・`1e+2`・`5e-1`）を数値として受理し、`minimum`・`maximum`・`exclusiveMinimum`・`exclusiveMaximum` と桁数・指数によらず正確に比較する（`1.0000000000000000000001e2` は `maximum: 100` を超える）。handler には従来どおり与えられた文字列（例 `"1e2"`）を渡す。0.37.3 は指数の表記を `Expected a number.` で拒否していた（0.37.2 以前は検査せずに handler に渡していた）。TypeScript の program は生成し直すと、Go・Rust・Python・PHP の program は runtime をこの版にすると反映される（生成するコマンドの木は変わらない）。整数部の先頭の 0（`0099.5`）は従来どおり受理し、先頭の `+`・`.5`・`5.`・空白・`0x`・`Infinity` は従来どおり拒否する。`integer` の値の形式（10 進の整数 `-?[0-9]+`）は変更していない（foo-log-inc/cli-contracts#187（生成 program の number の型の検査が、指数の表記〔1e2 など〕の有効な数値を拒否する））。
+
 ## 0.37.3（2026-12-08）
 
 ### 修正

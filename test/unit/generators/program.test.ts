@@ -1830,14 +1830,69 @@ describe("the number values the contract declares (#181)", () => {
     });
   });
 
-  it("reads a number only in decimal (-?[0-9]+(.[0-9]+)?), without an exponent, a sign + or spaces", async () => {
+  it("reads a number as JSON writes one (-?[0-9]+(.[0-9]+)?([eE][+-]?[0-9]+)?), without a sign + or spaces", async () => {
     await withProgram(contract, async ({ run }) => {
       const { calls, handlers } = recorder();
-      for (const value of ["", " 1", "1 ", "+1", "1e2", "1E2", ".5", "-.5", "5.", "1.2.3", "0x10", "Infinity", "NaN", "1,5", "--1"]) {
+      for (const value of [
+        ...["", " 1", "1 ", "+1", ".5", "-.5", "5.", "1.2.3", "0x10", "Infinity", "NaN", "1,5", "--1"],
+        ...["1e", "1E+", "1e-", "e2", "-e2", "1e2.5", "1ee2", "1e2e3", "1e 2", ".5e1", "1.e1", "+1e2", "1e++2", "1x2"],
+      ]) {
         const result = await run(handlers, ["run", `--ratio=${value}`]);
         expect([value, result.exitCode, result.stderr]).toEqual([value, ...invalid("option '--ratio <number>' argument", "Expected a number.")]);
       }
       expect(calls).toEqual([]);
+    });
+  });
+
+  it("lets a number with an exponent within the range through as given, and compares it with its bounds exactly (#187)", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const within = ["1e2", "1E2", "1e+2", "1.00E+02", "5e-1", "100000e-3", "0.0001e6", "0e999999999999999999999", "-0E5"];
+      for (const value of within) {
+        expect([value, (await run(handlers, ["run", "--ratio", value])).exitCode]).toEqual([value, undefined]);
+      }
+      expect(calls.map((c) => c[1])).toEqual(within.map((ratio) => ({ ratio })));
+
+      const above = await run(handlers, ["run", "--ratio", "1.0000000000000000000001e2"]);
+      const below = await run(handlers, ["run", "--ratio", "-1e-30"]);
+      const huge = await run(handlers, ["run", "--ratio", "1e999999999999999999999"]);
+      expect([above.exitCode, above.stderr]).toEqual(invalid("option '--ratio <number>' argument", "Expected at most 100."));
+      expect([below.exitCode, below.stderr]).toEqual(invalid("option '--ratio <number>' argument", "Expected at least 0."));
+      expect([huge.exitCode, huge.stderr]).toEqual(invalid("option '--ratio <number>' argument", "Expected at most 100."));
+
+      const tiny = await run(handlers, ["run", "1e-999999999999999999999"]);
+      const smallBelow = await run(handlers, ["run", "9.999e-8"]);
+      const largeAbove = await run(handlers, ["run", "1.0000000000000000000001E21"]);
+      expect([tiny.exitCode, tiny.stderr]).toEqual(invalid("argument 'share'", "Expected at least 0.0000001."));
+      expect([smallBelow.exitCode, smallBelow.stderr]).toEqual(invalid("argument 'share'", "Expected at least 0.0000001."));
+      expect([largeAbove.exitCode, largeAbove.stderr]).toEqual(invalid("argument 'share'", "Expected at most 1000000000000000000000."));
+
+      const scaleLow = await run(handlers, ["run", "--scale", "0e0"]);
+      const scaleHigh = await run(handlers, ["run", "--scale", "15e-1"]);
+      const weight = await run(handlers, ["run", "--weight", "5e-1", "--weight", "5.1E-1"]);
+      expect([scaleLow.exitCode, scaleLow.stderr]).toEqual(invalid("option '--scale <x>' argument", "Expected more than 0."));
+      expect([scaleHigh.exitCode, scaleHigh.stderr]).toEqual(invalid("option '--scale <x>' argument", "Expected less than 1.5."));
+      expect([weight.exitCode, weight.stderr]).toEqual(invalid("option '--weight <w...>' argument", "Expected at most 0.5."));
+
+      // An integer is still read in decimal only.
+      const count = await run(handlers, ["run", "--count", "1e2"]);
+      expect([count.exitCode, count.stderr]).toEqual(invalid("option '--count <number>' argument", "Expected an integer."));
+
+      const before = calls.length;
+      for (const argv of [
+        ["run", "1e-7"],
+        ["run", "1E21"],
+        ["run", "10e20"],
+        ["run", "--scale", "1.4999e0", "--weight", "-5E-1", "--weight", "0.25e0"],
+      ]) {
+        expect([argv, (await run(handlers, argv)).exitCode]).toEqual([argv, undefined]);
+      }
+      expect(calls.slice(before)).toEqual([
+        ["1e-7", {}],
+        ["1E21", {}],
+        ["10e20", {}],
+        [undefined, { scale: "1.4999e0", weight: ["-5E-1", "0.25e0"] }],
+      ]);
     });
   });
 

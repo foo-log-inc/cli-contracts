@@ -101,17 +101,18 @@ interface ValueCheck {
 }
 
 /**
- * The magnitude of a number in decimal: its integer digits without leading
- * zeros ("0" when none), its fraction digits without trailing zeros, and
+ * The magnitude of a number: its significant digits, without leading and
+ * trailing zeros ("" for zero), the position of its point before the first of
+ * them (the number is 0.<significand> times 10 to the power of `order`), and
  * whether the number is below zero.
  */
 interface Magnitude {
-  digits: string;
-  fraction: string;
+  significand: string;
+  order: Int;
   negative: boolean;
 }
 
-/** The digits of a fraction read so far: those kept, and the zeros read after them (kept once a digit other than zero follows). */
+/** The digits read so far: those kept, and the zeros read after them (kept once a digit other than zero follows). */
 interface Trimmed {
   kept: string;
   zeros: string;
@@ -803,74 +804,119 @@ export class CliProgram {
   }
 
   /**
-   * The message of the values of an integer or a number: one that is not in
-   * decimal (an integer `-?[0-9]+`, a number `-?[0-9]+(\.[0-9]+)?`), then one
+   * The message of the values of an integer or a number: one that is not an
+   * integer in decimal (`-?[0-9]+`) or a number as JSON writes one
+   * (`-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?`), then one
    * below the minimum, at or below the exclusive minimum, above the maximum, at
    * or above the exclusive maximum; "" when every value is in range, or the
    * check is not of an integer or a number. The bounds are numbers in decimal;
-   * the values are compared exactly, whatever their number of digits.
+   * the values are compared exactly, whatever their number of digits and their
+   * exponent.
    */
   private static _numericMessage(c: ValueCheck): string {
     return !c.integer && !c.number
       ? ""
       : c.given.some((v) => !this._decimal(v.startsWith("-") ? v.slice(1) : v, c.integer))
         ? "error: " + c.label + " is invalid. " + (c.integer ? "Expected an integer." : "Expected a number.")
-        : c.minimum !== "" && c.given.some((v) => this._compareDecimals(v, c.minimum) < 0)
+        : c.minimum !== "" && c.given.some((v) => this._compareNumbers(v, c.minimum) < 0)
           ? "error: " + c.label + " is invalid. Expected at least " + c.minimum + "."
-          : c.exclusiveMinimum !== "" && c.given.some((v) => this._compareDecimals(v, c.exclusiveMinimum) <= 0)
+          : c.exclusiveMinimum !== "" && c.given.some((v) => this._compareNumbers(v, c.exclusiveMinimum) <= 0)
             ? "error: " + c.label + " is invalid. Expected more than " + c.exclusiveMinimum + "."
-            : c.maximum !== "" && c.given.some((v) => this._compareDecimals(v, c.maximum) > 0)
+            : c.maximum !== "" && c.given.some((v) => this._compareNumbers(v, c.maximum) > 0)
               ? "error: " + c.label + " is invalid. Expected at most " + c.maximum + "."
-              : c.exclusiveMaximum !== "" && c.given.some((v) => this._compareDecimals(v, c.exclusiveMaximum) >= 0)
+              : c.exclusiveMaximum !== "" && c.given.some((v) => this._compareNumbers(v, c.exclusiveMaximum) >= 0)
                 ? "error: " + c.label + " is invalid. Expected less than " + c.exclusiveMaximum + "."
                 : "";
   }
 
-  /** The text without its sign is an integer in decimal (`[0-9]+`), or, unless `integer`, a number in decimal (`[0-9]+(\.[0-9]+)?`). */
+  /**
+   * The text without its sign is an integer in decimal (`[0-9]+`), or, unless
+   * `integer`, a number as JSON writes one: digits with an optional fraction
+   * (`[0-9]+(\.[0-9]+)?`; the integer digits may begin with zeros, as an
+   * integer's) and an optional exponent (`[eE][+-]?[0-9]+`).
+   */
   private static _decimal(s: string, integer: boolean): boolean {
-    return integer || s.indexOf(".") < 0
+    const at: Int = this._exponentAt(s);
+    return integer
+      ? this._digits(s, 1 as Int)
+      : at < 0
+        ? this._fixed(s)
+        : this._fixed(s.slice(0, at)) && this._exponent(s.slice(at + 1));
+  }
+
+  /** `[0-9]+(\.[0-9]+)?`. */
+  private static _fixed(s: string): boolean {
+    return s.indexOf(".") < 0
       ? this._digits(s, 1 as Int)
       : this._digits(s.slice(0, s.indexOf(".")), 1 as Int) && this._digits(s.slice(s.indexOf(".") + 1), 1 as Int);
   }
 
-  /** The order of two numbers in decimal (`-?[0-9]+(\.[0-9]+)?`): -1 when `a` is less than `b`, 0 when equal, 1 when greater. */
-  private static _compareDecimals(a: string, b: string): Int {
+  /** The position of the first `e` of a number's text, else of its first `E`; -1 when it has neither. */
+  private static _exponentAt(s: string): Int {
+    return (s.indexOf("e") >= 0 ? s.indexOf("e") : s.indexOf("E")) as Int;
+  }
+
+  /** The order of two numbers (`-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?`): -1 when `a` is less than `b`, 0 when equal, 1 when greater. */
+  private static _compareNumbers(a: string, b: string): Int {
     const x: Magnitude = this._magnitude(a);
     const y: Magnitude = this._magnitude(b);
     const byMagnitude: Int =
-      x.digits.length !== y.digits.length
-        ? x.digits.length < y.digits.length
-          ? (-1 as Int)
-          : (1 as Int)
-        : x.digits < y.digits
-          ? (-1 as Int)
-          : x.digits > y.digits
-            ? (1 as Int)
-            : x.fraction < y.fraction
-              ? (-1 as Int)
-              : x.fraction > y.fraction
-                ? (1 as Int)
-                : (0 as Int);
+      x.significand === "" || y.significand === ""
+        ? x.significand === y.significand
+          ? (0 as Int)
+          : x.significand === ""
+            ? (-1 as Int)
+            : (1 as Int)
+        : x.order !== y.order
+          ? x.order < y.order
+            ? (-1 as Int)
+            : (1 as Int)
+          : x.significand < y.significand
+            ? (-1 as Int)
+            : x.significand > y.significand
+              ? (1 as Int)
+              : (0 as Int);
     return x.negative !== y.negative ? (x.negative ? (-1 as Int) : (1 as Int)) : x.negative ? ((0 - byMagnitude) as Int) : byMagnitude;
   }
 
   /**
-   * A number in decimal as its magnitude: its integer digits without leading
-   * zeros, its fraction digits without trailing zeros (so that two fractions
-   * compare as texts), and whether it is below zero (`-0` and `-0.0` are zero).
+   * A number (`-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?`) as its magnitude: its
+   * digits without leading and trailing zeros (so that two numbers of the same
+   * order compare as texts), the order its integer digits and its exponent give,
+   * and whether it is below zero (`-0`, `-0.0` and `-0e5` are zero).
    */
   private static _magnitude(v: string): Magnitude {
     const body: string = v.startsWith("-") ? v.slice(1) : v;
-    const dot: Int = body.indexOf(".") as Int;
-    const digits: string = [...(dot < 0 ? body : body.slice(0, dot))].reduce<string>(
-      (acc, ch) => (acc === "" && ch === "0" ? "" : acc + ch),
-      "",
-    );
-    const fraction: string = [...(dot < 0 ? "" : body.slice(dot + 1))].reduce<Trimmed>(
+    const at: Int = this._exponentAt(body);
+    const mantissa: string = at < 0 ? body : body.slice(0, at);
+    const dot: Int = mantissa.indexOf(".") as Int;
+    const whole: string = dot < 0 ? mantissa : mantissa.slice(0, dot);
+    const all: string = dot < 0 ? mantissa : whole + mantissa.slice(dot + 1);
+    const significant: string = [...all].reduce<string>((acc, ch) => (acc === "" && ch === "0" ? "" : acc + ch), "");
+    const significand: string = [...significant].reduce<Trimmed>(
       (acc, ch) => (ch === "0" ? { kept: acc.kept, zeros: acc.zeros + ch } : { kept: acc.kept + acc.zeros + ch, zeros: "" }),
       { kept: "", zeros: "" },
     ).kept;
-    return { digits: digits === "" ? "0" : digits, fraction, negative: v.startsWith("-") && (digits !== "" || fraction !== "") };
+    const order: Int = (whole.length - (all.length - significant.length) + this._exponentValue(at < 0 ? "0" : body.slice(at + 1))) as Int;
+    return { significand, order, negative: v.startsWith("-") && significand !== "" };
+  }
+
+  /**
+   * An exponent (`[+-]?[0-9]+`) as an integer. One of 10 digits or more (its
+   * leading zeros aside) is read as 1000000000 with its sign: such a number is
+   * above or below every bound and every number of fewer digits than that, as
+   * a value given on a command line is, so the order of the two is kept.
+   */
+  private static _exponentValue(x: string): Int {
+    const digits: string = [...(x.startsWith("+") || x.startsWith("-") ? x.slice(1) : x)].reduce<string>(
+      (acc, ch) => (acc === "" && ch === "0" ? "" : acc + ch),
+      "",
+    );
+    const value: Int =
+      digits.length > 9
+        ? (1000000000 as Int)
+        : [...digits].reduce<Int>((n, ch) => (n * 10 + "0123456789".indexOf(ch)) as Int, 0 as Int);
+    return (x.startsWith("-") ? 0 - value : value) as Int;
   }
 
   /**

@@ -1763,7 +1763,7 @@ def parse_invocation(tree, levels, version, argv):
     x5 = {"ancestors": [], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x1, "operands": [], "path": "", "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": argv, "values": x3["initial"]}
     for _ in levels:
         if (x5["done"]["kind"] != ""):
-            x1000 = x5
+            x1200 = x5
         else:
             x7 = {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": x5["unknown"], "stop": False, "toUnknown": False, "unknown": [], "values": x5["values"], "variadic": ""}
             for _ in _bc_list((" ".join(x5["unknown"]) + " ")):
@@ -2524,7 +2524,7 @@ def parse_invocation(tree, levels, version, argv):
                 x442 = {"checks": x453, "index": x454}
             for x456 in (x426 + x438 + x442["checks"]):
                 if (x455 != ""):
-                    x631 = x455
+                    x831 = x455
                 else:
                     if x456["hasChoices"]:
                         x457 = False
@@ -2534,7 +2534,7 @@ def parse_invocation(tree, levels, version, argv):
                     else:
                         x459 = False
                     if x459:
-                        x630 = ("error: " + x456["label"] + " is invalid. Allowed choices are " + ", ".join(x456["choices"]) + ".")
+                        x830 = ("error: " + x456["label"] + " is invalid. Allowed choices are " + ", ".join(x456["choices"]) + ".")
                     else:
                         x460 = ""
                         for x461 in x456["patterns"]:
@@ -2594,847 +2594,1177 @@ def parse_invocation(tree, levels, version, argv):
                             x460 = (("error: " + x456["label"] + " is invalid. It must match the pattern '" + x461["source"] + "'.") if x489 else x460)
                         x490 = x460
                         if (x490 != ""):
-                            x629 = x490
+                            x829 = x490
                         else:
                             if ((not x456["integer"]) and (not x456["number"])):
-                                x628 = ""
+                                x828 = ""
                             else:
                                 x491 = False
                                 for x492 in x456["given"]:
                                     x493 = ((x492)[1:] if x492.startswith("-") else x492)
-                                    if (x456["integer"] or (x493.find(".") < 0)):
+                                    x494 = (x493.find("e") if (x493.find("e") >= 0) else x493.find("E"))
+                                    if x456["integer"]:
                                         if (_bc_len(x493) >= 1):
-                                            x494 = True
-                                            for x495 in _bc_list(x493):
-                                                x494 = (x494 and ("0123456789".find(x495) >= 0))
-                                            x496 = x494
+                                            x495 = True
+                                            for x496 in _bc_list(x493):
+                                                x495 = (x495 and ("0123456789".find(x496) >= 0))
+                                            x497 = x495
                                         else:
-                                            x496 = False
-                                        x507 = x496
+                                            x497 = False
+                                        x539 = x497
                                     else:
-                                        x497 = (x493)[0:x493.find(".")]
-                                        if (_bc_len(x497) >= 1):
-                                            x498 = True
-                                            for x499 in _bc_list(x497):
-                                                x498 = (x498 and ("0123456789".find(x499) >= 0))
-                                            x500 = x498
-                                        else:
-                                            x500 = False
-                                        if x500:
-                                            x501 = _bc_i64(x493.find(".") + 1)
-                                            x502 = (x493)[x501:]
-                                            if (_bc_len(x502) >= 1):
-                                                x503 = True
-                                                for x504 in _bc_list(x502):
-                                                    x503 = (x503 and ("0123456789".find(x504) >= 0))
-                                                x505 = x503
+                                        if (x494 < 0):
+                                            if (x493.find(".") < 0):
+                                                if (_bc_len(x493) >= 1):
+                                                    x498 = True
+                                                    for x499 in _bc_list(x493):
+                                                        x498 = (x498 and ("0123456789".find(x499) >= 0))
+                                                    x500 = x498
+                                                else:
+                                                    x500 = False
+                                                x511 = x500
                                             else:
-                                                x505 = False
-                                            x506 = x505
+                                                x501 = (x493)[0:x493.find(".")]
+                                                if (_bc_len(x501) >= 1):
+                                                    x502 = True
+                                                    for x503 in _bc_list(x501):
+                                                        x502 = (x502 and ("0123456789".find(x503) >= 0))
+                                                    x504 = x502
+                                                else:
+                                                    x504 = False
+                                                if x504:
+                                                    x505 = _bc_i64(x493.find(".") + 1)
+                                                    x506 = (x493)[x505:]
+                                                    if (_bc_len(x506) >= 1):
+                                                        x507 = True
+                                                        for x508 in _bc_list(x506):
+                                                            x507 = (x507 and ("0123456789".find(x508) >= 0))
+                                                        x509 = x507
+                                                    else:
+                                                        x509 = False
+                                                    x510 = x509
+                                                else:
+                                                    x510 = False
+                                                x511 = x510
+                                            x538 = x511
                                         else:
-                                            x506 = False
-                                        x507 = x506
-                                    x491 = ((not x507) or x491)
+                                            x512 = (x493)[0:x494]
+                                            if (x512.find(".") < 0):
+                                                if (_bc_len(x512) >= 1):
+                                                    x513 = True
+                                                    for x514 in _bc_list(x512):
+                                                        x513 = (x513 and ("0123456789".find(x514) >= 0))
+                                                    x515 = x513
+                                                else:
+                                                    x515 = False
+                                                x526 = x515
+                                            else:
+                                                x516 = (x512)[0:x512.find(".")]
+                                                if (_bc_len(x516) >= 1):
+                                                    x517 = True
+                                                    for x518 in _bc_list(x516):
+                                                        x517 = (x517 and ("0123456789".find(x518) >= 0))
+                                                    x519 = x517
+                                                else:
+                                                    x519 = False
+                                                if x519:
+                                                    x520 = _bc_i64(x512.find(".") + 1)
+                                                    x521 = (x512)[x520:]
+                                                    if (_bc_len(x521) >= 1):
+                                                        x522 = True
+                                                        for x523 in _bc_list(x521):
+                                                            x522 = (x522 and ("0123456789".find(x523) >= 0))
+                                                        x524 = x522
+                                                    else:
+                                                        x524 = False
+                                                    x525 = x524
+                                                else:
+                                                    x525 = False
+                                                x526 = x525
+                                            if x526:
+                                                x527 = _bc_i64(x494 + 1)
+                                                x528 = (x493)[x527:]
+                                                if (x528.startswith("+") or x528.startswith("-")):
+                                                    x529 = (x528)[1:]
+                                                    if (_bc_len(x529) >= 1):
+                                                        x530 = True
+                                                        for x531 in _bc_list(x529):
+                                                            x530 = (x530 and ("0123456789".find(x531) >= 0))
+                                                        x532 = x530
+                                                    else:
+                                                        x532 = False
+                                                    x536 = x532
+                                                else:
+                                                    if (_bc_len(x528) >= 1):
+                                                        x533 = True
+                                                        for x534 in _bc_list(x528):
+                                                            x533 = (x533 and ("0123456789".find(x534) >= 0))
+                                                        x535 = x533
+                                                    else:
+                                                        x535 = False
+                                                    x536 = x535
+                                                x537 = x536
+                                            else:
+                                                x537 = False
+                                            x538 = x537
+                                        x539 = x538
+                                    x491 = ((not x539) or x491)
                                 if x491:
-                                    x627 = ("error: " + x456["label"] + " is invalid. " + ("Expected an integer." if x456["integer"] else "Expected a number."))
+                                    x827 = ("error: " + x456["label"] + " is invalid. " + ("Expected an integer." if x456["integer"] else "Expected a number."))
                                 else:
                                     if (x456["minimum"] != ""):
-                                        x508 = False
-                                        for x509 in x456["given"]:
-                                            x510 = ((x509)[1:] if x509.startswith("-") else x509)
-                                            x511 = x510.find(".")
-                                            x512 = ""
-                                            for x513 in _bc_list((x510 if (x511 < 0) else (x510)[0:x511])):
-                                                x512 = ("" if ((x512 == "") and (x513 == "0")) else (x512 + x513))
-                                            x514 = x512
-                                            x517 = {"kept": "", "zeros": ""}
-                                            if (x511 < 0):
-                                                x516 = ""
+                                        x540 = False
+                                        for x541 in x456["given"]:
+                                            x542 = ((x541)[1:] if x541.startswith("-") else x541)
+                                            x543 = (x542.find("e") if (x542.find("e") >= 0) else x542.find("E"))
+                                            x544 = (x542 if (x543 < 0) else (x542)[0:x543])
+                                            x545 = x544.find(".")
+                                            x546 = (x544 if (x545 < 0) else (x544)[0:x545])
+                                            if (x545 < 0):
+                                                x548 = x544
                                             else:
-                                                x515 = _bc_i64(x511 + 1)
-                                                x516 = (x510)[x515:]
-                                            for x518 in _bc_list(x516):
-                                                x517 = ({"kept": x517["kept"], "zeros": (x517["zeros"] + x518)} if (x518 == "0") else {"kept": (x517["kept"] + x517["zeros"] + x518), "zeros": ""})
-                                            x519 = x517["kept"]
-                                            x520 = {"digits": ("0" if (x514 == "") else x514), "fraction": x519, "negative": (x509.startswith("-") and ((x514 != "") or (x519 != "")))}
-                                            x521 = ((x456["minimum"])[1:] if x456["minimum"].startswith("-") else x456["minimum"])
-                                            x522 = x521.find(".")
-                                            x523 = ""
-                                            for x524 in _bc_list((x521 if (x522 < 0) else (x521)[0:x522])):
-                                                x523 = ("" if ((x523 == "") and (x524 == "0")) else (x523 + x524))
-                                            x525 = x523
-                                            x528 = {"kept": "", "zeros": ""}
-                                            if (x522 < 0):
-                                                x527 = ""
+                                                x547 = _bc_i64(x545 + 1)
+                                                x548 = (x546 + (x544)[x547:])
+                                            x549 = x548
+                                            x550 = ""
+                                            for x551 in _bc_list(x549):
+                                                x550 = ("" if ((x550 == "") and (x551 == "0")) else (x550 + x551))
+                                            x552 = x550
+                                            x553 = {"kept": "", "zeros": ""}
+                                            for x554 in _bc_list(x552):
+                                                x553 = ({"kept": x553["kept"], "zeros": (x553["zeros"] + x554)} if (x554 == "0") else {"kept": (x553["kept"] + x553["zeros"] + x554), "zeros": ""})
+                                            x555 = x553["kept"]
+                                            x556 = _bc_i64(_bc_len(x549) - _bc_len(x552))
+                                            x557 = _bc_i64(_bc_len(x546) - x556)
+                                            if (x543 < 0):
+                                                x559 = "0"
                                             else:
-                                                x526 = _bc_i64(x522 + 1)
-                                                x527 = (x521)[x526:]
-                                            for x529 in _bc_list(x527):
-                                                x528 = ({"kept": x528["kept"], "zeros": (x528["zeros"] + x529)} if (x529 == "0") else {"kept": (x528["kept"] + x528["zeros"] + x529), "zeros": ""})
-                                            x530 = x528["kept"]
-                                            x531 = {"digits": ("0" if (x525 == "") else x525), "fraction": x530, "negative": (x456["minimum"].startswith("-") and ((x525 != "") or (x530 != "")))}
-                                            x532 = ((-1 if (_bc_len(x520["digits"]) < _bc_len(x531["digits"])) else 1) if (_bc_len(x520["digits"]) != _bc_len(x531["digits"])) else (-1 if (x520["digits"] < x531["digits"]) else (1 if (x520["digits"] > x531["digits"]) else (-1 if (x520["fraction"] < x531["fraction"]) else (1 if (x520["fraction"] > x531["fraction"]) else 0)))))
-                                            if (x520["negative"] != x531["negative"]):
-                                                x535 = (-1 if x520["negative"] else 1)
+                                                x558 = _bc_i64(x543 + 1)
+                                                x559 = (x542)[x558:]
+                                            x560 = x559
+                                            x561 = ""
+                                            for x562 in _bc_list(((x560)[1:] if (x560.startswith("+") or x560.startswith("-")) else x560)):
+                                                x561 = ("" if ((x561 == "") and (x562 == "0")) else (x561 + x562))
+                                            x563 = x561
+                                            if (_bc_len(x563) > 9):
+                                                x568 = 1000000000
                                             else:
-                                                if x520["negative"]:
-                                                    x533 = _bc_i64(0 - x532)
-                                                    x534 = x533
+                                                x564 = 0
+                                                for x565 in _bc_list(x563):
+                                                    x566 = _bc_i64(x564 * 10)
+                                                    x567 = _bc_i64(x566 + "0123456789".find(x565))
+                                                    x564 = x567
+                                                x568 = x564
+                                            x569 = x568
+                                            if x560.startswith("-"):
+                                                x570 = _bc_i64(0 - x569)
+                                                x571 = x570
+                                            else:
+                                                x571 = x569
+                                            x572 = _bc_i64(x557 + x571)
+                                            x573 = {"negative": (x541.startswith("-") and (x555 != "")), "order": x572, "significand": x555}
+                                            x574 = ((x456["minimum"])[1:] if x456["minimum"].startswith("-") else x456["minimum"])
+                                            x575 = (x574.find("e") if (x574.find("e") >= 0) else x574.find("E"))
+                                            x576 = (x574 if (x575 < 0) else (x574)[0:x575])
+                                            x577 = x576.find(".")
+                                            x578 = (x576 if (x577 < 0) else (x576)[0:x577])
+                                            if (x577 < 0):
+                                                x580 = x576
+                                            else:
+                                                x579 = _bc_i64(x577 + 1)
+                                                x580 = (x578 + (x576)[x579:])
+                                            x581 = x580
+                                            x582 = ""
+                                            for x583 in _bc_list(x581):
+                                                x582 = ("" if ((x582 == "") and (x583 == "0")) else (x582 + x583))
+                                            x584 = x582
+                                            x585 = {"kept": "", "zeros": ""}
+                                            for x586 in _bc_list(x584):
+                                                x585 = ({"kept": x585["kept"], "zeros": (x585["zeros"] + x586)} if (x586 == "0") else {"kept": (x585["kept"] + x585["zeros"] + x586), "zeros": ""})
+                                            x587 = x585["kept"]
+                                            x588 = _bc_i64(_bc_len(x581) - _bc_len(x584))
+                                            x589 = _bc_i64(_bc_len(x578) - x588)
+                                            if (x575 < 0):
+                                                x591 = "0"
+                                            else:
+                                                x590 = _bc_i64(x575 + 1)
+                                                x591 = (x574)[x590:]
+                                            x592 = x591
+                                            x593 = ""
+                                            for x594 in _bc_list(((x592)[1:] if (x592.startswith("+") or x592.startswith("-")) else x592)):
+                                                x593 = ("" if ((x593 == "") and (x594 == "0")) else (x593 + x594))
+                                            x595 = x593
+                                            if (_bc_len(x595) > 9):
+                                                x600 = 1000000000
+                                            else:
+                                                x596 = 0
+                                                for x597 in _bc_list(x595):
+                                                    x598 = _bc_i64(x596 * 10)
+                                                    x599 = _bc_i64(x598 + "0123456789".find(x597))
+                                                    x596 = x599
+                                                x600 = x596
+                                            x601 = x600
+                                            if x592.startswith("-"):
+                                                x602 = _bc_i64(0 - x601)
+                                                x603 = x602
+                                            else:
+                                                x603 = x601
+                                            x604 = _bc_i64(x589 + x603)
+                                            x605 = {"negative": (x456["minimum"].startswith("-") and (x587 != "")), "order": x604, "significand": x587}
+                                            x606 = ((0 if (x573["significand"] == x605["significand"]) else (-1 if (x573["significand"] == "") else 1)) if ((x573["significand"] == "") or (x605["significand"] == "")) else ((-1 if (x573["order"] < x605["order"]) else 1) if (x573["order"] != x605["order"]) else (-1 if (x573["significand"] < x605["significand"]) else (1 if (x573["significand"] > x605["significand"]) else 0))))
+                                            if (x573["negative"] != x605["negative"]):
+                                                x609 = (-1 if x573["negative"] else 1)
+                                            else:
+                                                if x573["negative"]:
+                                                    x607 = _bc_i64(0 - x606)
+                                                    x608 = x607
                                                 else:
-                                                    x534 = x532
-                                                x535 = x534
-                                            x508 = ((x535 < 0) or x508)
-                                        x536 = x508
+                                                    x608 = x606
+                                                x609 = x608
+                                            x540 = ((x609 < 0) or x540)
+                                        x610 = x540
                                     else:
-                                        x536 = False
-                                    if x536:
-                                        x626 = ("error: " + x456["label"] + " is invalid. Expected at least " + x456["minimum"] + ".")
+                                        x610 = False
+                                    if x610:
+                                        x826 = ("error: " + x456["label"] + " is invalid. Expected at least " + x456["minimum"] + ".")
                                     else:
                                         if (x456["exclusiveMinimum"] != ""):
-                                            x537 = False
-                                            for x538 in x456["given"]:
-                                                x539 = ((x538)[1:] if x538.startswith("-") else x538)
-                                                x540 = x539.find(".")
-                                                x541 = ""
-                                                for x542 in _bc_list((x539 if (x540 < 0) else (x539)[0:x540])):
-                                                    x541 = ("" if ((x541 == "") and (x542 == "0")) else (x541 + x542))
-                                                x543 = x541
-                                                x546 = {"kept": "", "zeros": ""}
-                                                if (x540 < 0):
-                                                    x545 = ""
+                                            x611 = False
+                                            for x612 in x456["given"]:
+                                                x613 = ((x612)[1:] if x612.startswith("-") else x612)
+                                                x614 = (x613.find("e") if (x613.find("e") >= 0) else x613.find("E"))
+                                                x615 = (x613 if (x614 < 0) else (x613)[0:x614])
+                                                x616 = x615.find(".")
+                                                x617 = (x615 if (x616 < 0) else (x615)[0:x616])
+                                                if (x616 < 0):
+                                                    x619 = x615
                                                 else:
-                                                    x544 = _bc_i64(x540 + 1)
-                                                    x545 = (x539)[x544:]
-                                                for x547 in _bc_list(x545):
-                                                    x546 = ({"kept": x546["kept"], "zeros": (x546["zeros"] + x547)} if (x547 == "0") else {"kept": (x546["kept"] + x546["zeros"] + x547), "zeros": ""})
-                                                x548 = x546["kept"]
-                                                x549 = {"digits": ("0" if (x543 == "") else x543), "fraction": x548, "negative": (x538.startswith("-") and ((x543 != "") or (x548 != "")))}
-                                                x550 = ((x456["exclusiveMinimum"])[1:] if x456["exclusiveMinimum"].startswith("-") else x456["exclusiveMinimum"])
-                                                x551 = x550.find(".")
-                                                x552 = ""
-                                                for x553 in _bc_list((x550 if (x551 < 0) else (x550)[0:x551])):
-                                                    x552 = ("" if ((x552 == "") and (x553 == "0")) else (x552 + x553))
-                                                x554 = x552
-                                                x557 = {"kept": "", "zeros": ""}
-                                                if (x551 < 0):
-                                                    x556 = ""
+                                                    x618 = _bc_i64(x616 + 1)
+                                                    x619 = (x617 + (x615)[x618:])
+                                                x620 = x619
+                                                x621 = ""
+                                                for x622 in _bc_list(x620):
+                                                    x621 = ("" if ((x621 == "") and (x622 == "0")) else (x621 + x622))
+                                                x623 = x621
+                                                x624 = {"kept": "", "zeros": ""}
+                                                for x625 in _bc_list(x623):
+                                                    x624 = ({"kept": x624["kept"], "zeros": (x624["zeros"] + x625)} if (x625 == "0") else {"kept": (x624["kept"] + x624["zeros"] + x625), "zeros": ""})
+                                                x626 = x624["kept"]
+                                                x627 = _bc_i64(_bc_len(x620) - _bc_len(x623))
+                                                x628 = _bc_i64(_bc_len(x617) - x627)
+                                                if (x614 < 0):
+                                                    x630 = "0"
                                                 else:
-                                                    x555 = _bc_i64(x551 + 1)
-                                                    x556 = (x550)[x555:]
-                                                for x558 in _bc_list(x556):
-                                                    x557 = ({"kept": x557["kept"], "zeros": (x557["zeros"] + x558)} if (x558 == "0") else {"kept": (x557["kept"] + x557["zeros"] + x558), "zeros": ""})
-                                                x559 = x557["kept"]
-                                                x560 = {"digits": ("0" if (x554 == "") else x554), "fraction": x559, "negative": (x456["exclusiveMinimum"].startswith("-") and ((x554 != "") or (x559 != "")))}
-                                                x561 = ((-1 if (_bc_len(x549["digits"]) < _bc_len(x560["digits"])) else 1) if (_bc_len(x549["digits"]) != _bc_len(x560["digits"])) else (-1 if (x549["digits"] < x560["digits"]) else (1 if (x549["digits"] > x560["digits"]) else (-1 if (x549["fraction"] < x560["fraction"]) else (1 if (x549["fraction"] > x560["fraction"]) else 0)))))
-                                                if (x549["negative"] != x560["negative"]):
-                                                    x564 = (-1 if x549["negative"] else 1)
+                                                    x629 = _bc_i64(x614 + 1)
+                                                    x630 = (x613)[x629:]
+                                                x631 = x630
+                                                x632 = ""
+                                                for x633 in _bc_list(((x631)[1:] if (x631.startswith("+") or x631.startswith("-")) else x631)):
+                                                    x632 = ("" if ((x632 == "") and (x633 == "0")) else (x632 + x633))
+                                                x634 = x632
+                                                if (_bc_len(x634) > 9):
+                                                    x639 = 1000000000
                                                 else:
-                                                    if x549["negative"]:
-                                                        x562 = _bc_i64(0 - x561)
-                                                        x563 = x562
+                                                    x635 = 0
+                                                    for x636 in _bc_list(x634):
+                                                        x637 = _bc_i64(x635 * 10)
+                                                        x638 = _bc_i64(x637 + "0123456789".find(x636))
+                                                        x635 = x638
+                                                    x639 = x635
+                                                x640 = x639
+                                                if x631.startswith("-"):
+                                                    x641 = _bc_i64(0 - x640)
+                                                    x642 = x641
+                                                else:
+                                                    x642 = x640
+                                                x643 = _bc_i64(x628 + x642)
+                                                x644 = {"negative": (x612.startswith("-") and (x626 != "")), "order": x643, "significand": x626}
+                                                x645 = ((x456["exclusiveMinimum"])[1:] if x456["exclusiveMinimum"].startswith("-") else x456["exclusiveMinimum"])
+                                                x646 = (x645.find("e") if (x645.find("e") >= 0) else x645.find("E"))
+                                                x647 = (x645 if (x646 < 0) else (x645)[0:x646])
+                                                x648 = x647.find(".")
+                                                x649 = (x647 if (x648 < 0) else (x647)[0:x648])
+                                                if (x648 < 0):
+                                                    x651 = x647
+                                                else:
+                                                    x650 = _bc_i64(x648 + 1)
+                                                    x651 = (x649 + (x647)[x650:])
+                                                x652 = x651
+                                                x653 = ""
+                                                for x654 in _bc_list(x652):
+                                                    x653 = ("" if ((x653 == "") and (x654 == "0")) else (x653 + x654))
+                                                x655 = x653
+                                                x656 = {"kept": "", "zeros": ""}
+                                                for x657 in _bc_list(x655):
+                                                    x656 = ({"kept": x656["kept"], "zeros": (x656["zeros"] + x657)} if (x657 == "0") else {"kept": (x656["kept"] + x656["zeros"] + x657), "zeros": ""})
+                                                x658 = x656["kept"]
+                                                x659 = _bc_i64(_bc_len(x652) - _bc_len(x655))
+                                                x660 = _bc_i64(_bc_len(x649) - x659)
+                                                if (x646 < 0):
+                                                    x662 = "0"
+                                                else:
+                                                    x661 = _bc_i64(x646 + 1)
+                                                    x662 = (x645)[x661:]
+                                                x663 = x662
+                                                x664 = ""
+                                                for x665 in _bc_list(((x663)[1:] if (x663.startswith("+") or x663.startswith("-")) else x663)):
+                                                    x664 = ("" if ((x664 == "") and (x665 == "0")) else (x664 + x665))
+                                                x666 = x664
+                                                if (_bc_len(x666) > 9):
+                                                    x671 = 1000000000
+                                                else:
+                                                    x667 = 0
+                                                    for x668 in _bc_list(x666):
+                                                        x669 = _bc_i64(x667 * 10)
+                                                        x670 = _bc_i64(x669 + "0123456789".find(x668))
+                                                        x667 = x670
+                                                    x671 = x667
+                                                x672 = x671
+                                                if x663.startswith("-"):
+                                                    x673 = _bc_i64(0 - x672)
+                                                    x674 = x673
+                                                else:
+                                                    x674 = x672
+                                                x675 = _bc_i64(x660 + x674)
+                                                x676 = {"negative": (x456["exclusiveMinimum"].startswith("-") and (x658 != "")), "order": x675, "significand": x658}
+                                                x677 = ((0 if (x644["significand"] == x676["significand"]) else (-1 if (x644["significand"] == "") else 1)) if ((x644["significand"] == "") or (x676["significand"] == "")) else ((-1 if (x644["order"] < x676["order"]) else 1) if (x644["order"] != x676["order"]) else (-1 if (x644["significand"] < x676["significand"]) else (1 if (x644["significand"] > x676["significand"]) else 0))))
+                                                if (x644["negative"] != x676["negative"]):
+                                                    x680 = (-1 if x644["negative"] else 1)
+                                                else:
+                                                    if x644["negative"]:
+                                                        x678 = _bc_i64(0 - x677)
+                                                        x679 = x678
                                                     else:
-                                                        x563 = x561
-                                                    x564 = x563
-                                                x537 = ((x564 <= 0) or x537)
-                                            x565 = x537
+                                                        x679 = x677
+                                                    x680 = x679
+                                                x611 = ((x680 <= 0) or x611)
+                                            x681 = x611
                                         else:
-                                            x565 = False
-                                        if x565:
-                                            x625 = ("error: " + x456["label"] + " is invalid. Expected more than " + x456["exclusiveMinimum"] + ".")
+                                            x681 = False
+                                        if x681:
+                                            x825 = ("error: " + x456["label"] + " is invalid. Expected more than " + x456["exclusiveMinimum"] + ".")
                                         else:
                                             if (x456["maximum"] != ""):
-                                                x566 = False
-                                                for x567 in x456["given"]:
-                                                    x568 = ((x567)[1:] if x567.startswith("-") else x567)
-                                                    x569 = x568.find(".")
-                                                    x570 = ""
-                                                    for x571 in _bc_list((x568 if (x569 < 0) else (x568)[0:x569])):
-                                                        x570 = ("" if ((x570 == "") and (x571 == "0")) else (x570 + x571))
-                                                    x572 = x570
-                                                    x575 = {"kept": "", "zeros": ""}
-                                                    if (x569 < 0):
-                                                        x574 = ""
+                                                x682 = False
+                                                for x683 in x456["given"]:
+                                                    x684 = ((x683)[1:] if x683.startswith("-") else x683)
+                                                    x685 = (x684.find("e") if (x684.find("e") >= 0) else x684.find("E"))
+                                                    x686 = (x684 if (x685 < 0) else (x684)[0:x685])
+                                                    x687 = x686.find(".")
+                                                    x688 = (x686 if (x687 < 0) else (x686)[0:x687])
+                                                    if (x687 < 0):
+                                                        x690 = x686
                                                     else:
-                                                        x573 = _bc_i64(x569 + 1)
-                                                        x574 = (x568)[x573:]
-                                                    for x576 in _bc_list(x574):
-                                                        x575 = ({"kept": x575["kept"], "zeros": (x575["zeros"] + x576)} if (x576 == "0") else {"kept": (x575["kept"] + x575["zeros"] + x576), "zeros": ""})
-                                                    x577 = x575["kept"]
-                                                    x578 = {"digits": ("0" if (x572 == "") else x572), "fraction": x577, "negative": (x567.startswith("-") and ((x572 != "") or (x577 != "")))}
-                                                    x579 = ((x456["maximum"])[1:] if x456["maximum"].startswith("-") else x456["maximum"])
-                                                    x580 = x579.find(".")
-                                                    x581 = ""
-                                                    for x582 in _bc_list((x579 if (x580 < 0) else (x579)[0:x580])):
-                                                        x581 = ("" if ((x581 == "") and (x582 == "0")) else (x581 + x582))
-                                                    x583 = x581
-                                                    x586 = {"kept": "", "zeros": ""}
-                                                    if (x580 < 0):
-                                                        x585 = ""
+                                                        x689 = _bc_i64(x687 + 1)
+                                                        x690 = (x688 + (x686)[x689:])
+                                                    x691 = x690
+                                                    x692 = ""
+                                                    for x693 in _bc_list(x691):
+                                                        x692 = ("" if ((x692 == "") and (x693 == "0")) else (x692 + x693))
+                                                    x694 = x692
+                                                    x695 = {"kept": "", "zeros": ""}
+                                                    for x696 in _bc_list(x694):
+                                                        x695 = ({"kept": x695["kept"], "zeros": (x695["zeros"] + x696)} if (x696 == "0") else {"kept": (x695["kept"] + x695["zeros"] + x696), "zeros": ""})
+                                                    x697 = x695["kept"]
+                                                    x698 = _bc_i64(_bc_len(x691) - _bc_len(x694))
+                                                    x699 = _bc_i64(_bc_len(x688) - x698)
+                                                    if (x685 < 0):
+                                                        x701 = "0"
                                                     else:
-                                                        x584 = _bc_i64(x580 + 1)
-                                                        x585 = (x579)[x584:]
-                                                    for x587 in _bc_list(x585):
-                                                        x586 = ({"kept": x586["kept"], "zeros": (x586["zeros"] + x587)} if (x587 == "0") else {"kept": (x586["kept"] + x586["zeros"] + x587), "zeros": ""})
-                                                    x588 = x586["kept"]
-                                                    x589 = {"digits": ("0" if (x583 == "") else x583), "fraction": x588, "negative": (x456["maximum"].startswith("-") and ((x583 != "") or (x588 != "")))}
-                                                    x590 = ((-1 if (_bc_len(x578["digits"]) < _bc_len(x589["digits"])) else 1) if (_bc_len(x578["digits"]) != _bc_len(x589["digits"])) else (-1 if (x578["digits"] < x589["digits"]) else (1 if (x578["digits"] > x589["digits"]) else (-1 if (x578["fraction"] < x589["fraction"]) else (1 if (x578["fraction"] > x589["fraction"]) else 0)))))
-                                                    if (x578["negative"] != x589["negative"]):
-                                                        x593 = (-1 if x578["negative"] else 1)
+                                                        x700 = _bc_i64(x685 + 1)
+                                                        x701 = (x684)[x700:]
+                                                    x702 = x701
+                                                    x703 = ""
+                                                    for x704 in _bc_list(((x702)[1:] if (x702.startswith("+") or x702.startswith("-")) else x702)):
+                                                        x703 = ("" if ((x703 == "") and (x704 == "0")) else (x703 + x704))
+                                                    x705 = x703
+                                                    if (_bc_len(x705) > 9):
+                                                        x710 = 1000000000
                                                     else:
-                                                        if x578["negative"]:
-                                                            x591 = _bc_i64(0 - x590)
-                                                            x592 = x591
+                                                        x706 = 0
+                                                        for x707 in _bc_list(x705):
+                                                            x708 = _bc_i64(x706 * 10)
+                                                            x709 = _bc_i64(x708 + "0123456789".find(x707))
+                                                            x706 = x709
+                                                        x710 = x706
+                                                    x711 = x710
+                                                    if x702.startswith("-"):
+                                                        x712 = _bc_i64(0 - x711)
+                                                        x713 = x712
+                                                    else:
+                                                        x713 = x711
+                                                    x714 = _bc_i64(x699 + x713)
+                                                    x715 = {"negative": (x683.startswith("-") and (x697 != "")), "order": x714, "significand": x697}
+                                                    x716 = ((x456["maximum"])[1:] if x456["maximum"].startswith("-") else x456["maximum"])
+                                                    x717 = (x716.find("e") if (x716.find("e") >= 0) else x716.find("E"))
+                                                    x718 = (x716 if (x717 < 0) else (x716)[0:x717])
+                                                    x719 = x718.find(".")
+                                                    x720 = (x718 if (x719 < 0) else (x718)[0:x719])
+                                                    if (x719 < 0):
+                                                        x722 = x718
+                                                    else:
+                                                        x721 = _bc_i64(x719 + 1)
+                                                        x722 = (x720 + (x718)[x721:])
+                                                    x723 = x722
+                                                    x724 = ""
+                                                    for x725 in _bc_list(x723):
+                                                        x724 = ("" if ((x724 == "") and (x725 == "0")) else (x724 + x725))
+                                                    x726 = x724
+                                                    x727 = {"kept": "", "zeros": ""}
+                                                    for x728 in _bc_list(x726):
+                                                        x727 = ({"kept": x727["kept"], "zeros": (x727["zeros"] + x728)} if (x728 == "0") else {"kept": (x727["kept"] + x727["zeros"] + x728), "zeros": ""})
+                                                    x729 = x727["kept"]
+                                                    x730 = _bc_i64(_bc_len(x723) - _bc_len(x726))
+                                                    x731 = _bc_i64(_bc_len(x720) - x730)
+                                                    if (x717 < 0):
+                                                        x733 = "0"
+                                                    else:
+                                                        x732 = _bc_i64(x717 + 1)
+                                                        x733 = (x716)[x732:]
+                                                    x734 = x733
+                                                    x735 = ""
+                                                    for x736 in _bc_list(((x734)[1:] if (x734.startswith("+") or x734.startswith("-")) else x734)):
+                                                        x735 = ("" if ((x735 == "") and (x736 == "0")) else (x735 + x736))
+                                                    x737 = x735
+                                                    if (_bc_len(x737) > 9):
+                                                        x742 = 1000000000
+                                                    else:
+                                                        x738 = 0
+                                                        for x739 in _bc_list(x737):
+                                                            x740 = _bc_i64(x738 * 10)
+                                                            x741 = _bc_i64(x740 + "0123456789".find(x739))
+                                                            x738 = x741
+                                                        x742 = x738
+                                                    x743 = x742
+                                                    if x734.startswith("-"):
+                                                        x744 = _bc_i64(0 - x743)
+                                                        x745 = x744
+                                                    else:
+                                                        x745 = x743
+                                                    x746 = _bc_i64(x731 + x745)
+                                                    x747 = {"negative": (x456["maximum"].startswith("-") and (x729 != "")), "order": x746, "significand": x729}
+                                                    x748 = ((0 if (x715["significand"] == x747["significand"]) else (-1 if (x715["significand"] == "") else 1)) if ((x715["significand"] == "") or (x747["significand"] == "")) else ((-1 if (x715["order"] < x747["order"]) else 1) if (x715["order"] != x747["order"]) else (-1 if (x715["significand"] < x747["significand"]) else (1 if (x715["significand"] > x747["significand"]) else 0))))
+                                                    if (x715["negative"] != x747["negative"]):
+                                                        x751 = (-1 if x715["negative"] else 1)
+                                                    else:
+                                                        if x715["negative"]:
+                                                            x749 = _bc_i64(0 - x748)
+                                                            x750 = x749
                                                         else:
-                                                            x592 = x590
-                                                        x593 = x592
-                                                    x566 = ((x593 > 0) or x566)
-                                                x594 = x566
+                                                            x750 = x748
+                                                        x751 = x750
+                                                    x682 = ((x751 > 0) or x682)
+                                                x752 = x682
                                             else:
-                                                x594 = False
-                                            if x594:
-                                                x624 = ("error: " + x456["label"] + " is invalid. Expected at most " + x456["maximum"] + ".")
+                                                x752 = False
+                                            if x752:
+                                                x824 = ("error: " + x456["label"] + " is invalid. Expected at most " + x456["maximum"] + ".")
                                             else:
                                                 if (x456["exclusiveMaximum"] != ""):
-                                                    x595 = False
-                                                    for x596 in x456["given"]:
-                                                        x597 = ((x596)[1:] if x596.startswith("-") else x596)
-                                                        x598 = x597.find(".")
-                                                        x599 = ""
-                                                        for x600 in _bc_list((x597 if (x598 < 0) else (x597)[0:x598])):
-                                                            x599 = ("" if ((x599 == "") and (x600 == "0")) else (x599 + x600))
-                                                        x601 = x599
-                                                        x604 = {"kept": "", "zeros": ""}
-                                                        if (x598 < 0):
-                                                            x603 = ""
+                                                    x753 = False
+                                                    for x754 in x456["given"]:
+                                                        x755 = ((x754)[1:] if x754.startswith("-") else x754)
+                                                        x756 = (x755.find("e") if (x755.find("e") >= 0) else x755.find("E"))
+                                                        x757 = (x755 if (x756 < 0) else (x755)[0:x756])
+                                                        x758 = x757.find(".")
+                                                        x759 = (x757 if (x758 < 0) else (x757)[0:x758])
+                                                        if (x758 < 0):
+                                                            x761 = x757
                                                         else:
-                                                            x602 = _bc_i64(x598 + 1)
-                                                            x603 = (x597)[x602:]
-                                                        for x605 in _bc_list(x603):
-                                                            x604 = ({"kept": x604["kept"], "zeros": (x604["zeros"] + x605)} if (x605 == "0") else {"kept": (x604["kept"] + x604["zeros"] + x605), "zeros": ""})
-                                                        x606 = x604["kept"]
-                                                        x607 = {"digits": ("0" if (x601 == "") else x601), "fraction": x606, "negative": (x596.startswith("-") and ((x601 != "") or (x606 != "")))}
-                                                        x608 = ((x456["exclusiveMaximum"])[1:] if x456["exclusiveMaximum"].startswith("-") else x456["exclusiveMaximum"])
-                                                        x609 = x608.find(".")
-                                                        x610 = ""
-                                                        for x611 in _bc_list((x608 if (x609 < 0) else (x608)[0:x609])):
-                                                            x610 = ("" if ((x610 == "") and (x611 == "0")) else (x610 + x611))
-                                                        x612 = x610
-                                                        x615 = {"kept": "", "zeros": ""}
-                                                        if (x609 < 0):
-                                                            x614 = ""
+                                                            x760 = _bc_i64(x758 + 1)
+                                                            x761 = (x759 + (x757)[x760:])
+                                                        x762 = x761
+                                                        x763 = ""
+                                                        for x764 in _bc_list(x762):
+                                                            x763 = ("" if ((x763 == "") and (x764 == "0")) else (x763 + x764))
+                                                        x765 = x763
+                                                        x766 = {"kept": "", "zeros": ""}
+                                                        for x767 in _bc_list(x765):
+                                                            x766 = ({"kept": x766["kept"], "zeros": (x766["zeros"] + x767)} if (x767 == "0") else {"kept": (x766["kept"] + x766["zeros"] + x767), "zeros": ""})
+                                                        x768 = x766["kept"]
+                                                        x769 = _bc_i64(_bc_len(x762) - _bc_len(x765))
+                                                        x770 = _bc_i64(_bc_len(x759) - x769)
+                                                        if (x756 < 0):
+                                                            x772 = "0"
                                                         else:
-                                                            x613 = _bc_i64(x609 + 1)
-                                                            x614 = (x608)[x613:]
-                                                        for x616 in _bc_list(x614):
-                                                            x615 = ({"kept": x615["kept"], "zeros": (x615["zeros"] + x616)} if (x616 == "0") else {"kept": (x615["kept"] + x615["zeros"] + x616), "zeros": ""})
-                                                        x617 = x615["kept"]
-                                                        x618 = {"digits": ("0" if (x612 == "") else x612), "fraction": x617, "negative": (x456["exclusiveMaximum"].startswith("-") and ((x612 != "") or (x617 != "")))}
-                                                        x619 = ((-1 if (_bc_len(x607["digits"]) < _bc_len(x618["digits"])) else 1) if (_bc_len(x607["digits"]) != _bc_len(x618["digits"])) else (-1 if (x607["digits"] < x618["digits"]) else (1 if (x607["digits"] > x618["digits"]) else (-1 if (x607["fraction"] < x618["fraction"]) else (1 if (x607["fraction"] > x618["fraction"]) else 0)))))
-                                                        if (x607["negative"] != x618["negative"]):
-                                                            x622 = (-1 if x607["negative"] else 1)
+                                                            x771 = _bc_i64(x756 + 1)
+                                                            x772 = (x755)[x771:]
+                                                        x773 = x772
+                                                        x774 = ""
+                                                        for x775 in _bc_list(((x773)[1:] if (x773.startswith("+") or x773.startswith("-")) else x773)):
+                                                            x774 = ("" if ((x774 == "") and (x775 == "0")) else (x774 + x775))
+                                                        x776 = x774
+                                                        if (_bc_len(x776) > 9):
+                                                            x781 = 1000000000
                                                         else:
-                                                            if x607["negative"]:
-                                                                x620 = _bc_i64(0 - x619)
-                                                                x621 = x620
+                                                            x777 = 0
+                                                            for x778 in _bc_list(x776):
+                                                                x779 = _bc_i64(x777 * 10)
+                                                                x780 = _bc_i64(x779 + "0123456789".find(x778))
+                                                                x777 = x780
+                                                            x781 = x777
+                                                        x782 = x781
+                                                        if x773.startswith("-"):
+                                                            x783 = _bc_i64(0 - x782)
+                                                            x784 = x783
+                                                        else:
+                                                            x784 = x782
+                                                        x785 = _bc_i64(x770 + x784)
+                                                        x786 = {"negative": (x754.startswith("-") and (x768 != "")), "order": x785, "significand": x768}
+                                                        x787 = ((x456["exclusiveMaximum"])[1:] if x456["exclusiveMaximum"].startswith("-") else x456["exclusiveMaximum"])
+                                                        x788 = (x787.find("e") if (x787.find("e") >= 0) else x787.find("E"))
+                                                        x789 = (x787 if (x788 < 0) else (x787)[0:x788])
+                                                        x790 = x789.find(".")
+                                                        x791 = (x789 if (x790 < 0) else (x789)[0:x790])
+                                                        if (x790 < 0):
+                                                            x793 = x789
+                                                        else:
+                                                            x792 = _bc_i64(x790 + 1)
+                                                            x793 = (x791 + (x789)[x792:])
+                                                        x794 = x793
+                                                        x795 = ""
+                                                        for x796 in _bc_list(x794):
+                                                            x795 = ("" if ((x795 == "") and (x796 == "0")) else (x795 + x796))
+                                                        x797 = x795
+                                                        x798 = {"kept": "", "zeros": ""}
+                                                        for x799 in _bc_list(x797):
+                                                            x798 = ({"kept": x798["kept"], "zeros": (x798["zeros"] + x799)} if (x799 == "0") else {"kept": (x798["kept"] + x798["zeros"] + x799), "zeros": ""})
+                                                        x800 = x798["kept"]
+                                                        x801 = _bc_i64(_bc_len(x794) - _bc_len(x797))
+                                                        x802 = _bc_i64(_bc_len(x791) - x801)
+                                                        if (x788 < 0):
+                                                            x804 = "0"
+                                                        else:
+                                                            x803 = _bc_i64(x788 + 1)
+                                                            x804 = (x787)[x803:]
+                                                        x805 = x804
+                                                        x806 = ""
+                                                        for x807 in _bc_list(((x805)[1:] if (x805.startswith("+") or x805.startswith("-")) else x805)):
+                                                            x806 = ("" if ((x806 == "") and (x807 == "0")) else (x806 + x807))
+                                                        x808 = x806
+                                                        if (_bc_len(x808) > 9):
+                                                            x813 = 1000000000
+                                                        else:
+                                                            x809 = 0
+                                                            for x810 in _bc_list(x808):
+                                                                x811 = _bc_i64(x809 * 10)
+                                                                x812 = _bc_i64(x811 + "0123456789".find(x810))
+                                                                x809 = x812
+                                                            x813 = x809
+                                                        x814 = x813
+                                                        if x805.startswith("-"):
+                                                            x815 = _bc_i64(0 - x814)
+                                                            x816 = x815
+                                                        else:
+                                                            x816 = x814
+                                                        x817 = _bc_i64(x802 + x816)
+                                                        x818 = {"negative": (x456["exclusiveMaximum"].startswith("-") and (x800 != "")), "order": x817, "significand": x800}
+                                                        x819 = ((0 if (x786["significand"] == x818["significand"]) else (-1 if (x786["significand"] == "") else 1)) if ((x786["significand"] == "") or (x818["significand"] == "")) else ((-1 if (x786["order"] < x818["order"]) else 1) if (x786["order"] != x818["order"]) else (-1 if (x786["significand"] < x818["significand"]) else (1 if (x786["significand"] > x818["significand"]) else 0))))
+                                                        if (x786["negative"] != x818["negative"]):
+                                                            x822 = (-1 if x786["negative"] else 1)
+                                                        else:
+                                                            if x786["negative"]:
+                                                                x820 = _bc_i64(0 - x819)
+                                                                x821 = x820
                                                             else:
-                                                                x621 = x619
-                                                            x622 = x621
-                                                        x595 = ((x622 >= 0) or x595)
-                                                    x623 = x595
+                                                                x821 = x819
+                                                            x822 = x821
+                                                        x753 = ((x822 >= 0) or x753)
+                                                    x823 = x753
                                                 else:
-                                                    x623 = False
-                                                x624 = (("error: " + x456["label"] + " is invalid. Expected less than " + x456["exclusiveMaximum"] + ".") if x623 else "")
-                                            x625 = x624
-                                        x626 = x625
-                                    x627 = x626
-                                x628 = x627
-                            x629 = x628
-                        x630 = x629
-                    x631 = x630
-                x455 = x631
-            x634 = ""
-            x632 = []
-            for x633 in x5["ancestors"]:
-                x632 = ([x633] + x632)
-            for x635 in ([{"given": x240["given"], "node": x5["node"], "values": x240["values"]}] + x632):
-                if (x634 != ""):
-                    x641 = x634
+                                                    x823 = False
+                                                x824 = (("error: " + x456["label"] + " is invalid. Expected less than " + x456["exclusiveMaximum"] + ".") if x823 else "")
+                                            x825 = x824
+                                        x826 = x825
+                                    x827 = x826
+                                x828 = x827
+                            x829 = x828
+                        x830 = x829
+                    x831 = x830
+                x455 = x831
+            x834 = ""
+            x832 = []
+            for x833 in x5["ancestors"]:
+                x832 = ([x833] + x832)
+            for x835 in ([{"given": x240["given"], "node": x5["node"], "values": x240["values"]}] + x832):
+                if (x834 != ""):
+                    x841 = x834
                 else:
-                    x636 = ""
-                    for x637 in x635["node"]["options"]:
-                        if ((x636 != "") or (not x637["mandatory"])):
-                            x640 = True
+                    x836 = ""
+                    for x837 in x835["node"]["options"]:
+                        if ((x836 != "") or (not x837["mandatory"])):
+                            x840 = True
                         else:
-                            x638 = False
-                            for x639 in x635["values"]:
-                                x638 = ((x639["key"] == x637["key"]) or x638)
-                            x640 = x638
-                        x636 = (x636 if x640 else ("error: required option '" + x637["flags"] + "' not specified"))
-                    x641 = x636
-                x634 = x641
-            x642 = {"index": 0, "name": ""}
-            for x643 in x5["node"]["arguments"]:
-                x644 = _bc_i64(x642["index"] + 1)
-                if (x642["name"] != ""):
-                    x647 = x642["name"]
+                            x838 = False
+                            for x839 in x835["values"]:
+                                x838 = ((x839["key"] == x837["key"]) or x838)
+                            x840 = x838
+                        x836 = (x836 if x840 else ("error: required option '" + x837["flags"] + "' not specified"))
+                    x841 = x836
+                x834 = x841
+            x842 = {"index": 0, "name": ""}
+            for x843 in x5["node"]["arguments"]:
+                x844 = _bc_i64(x842["index"] + 1)
+                if (x842["name"] != ""):
+                    x847 = x842["name"]
                 else:
-                    if x643["required"]:
-                        x645 = _bc_len(x241)
-                        x646 = (x642["index"] >= x645)
+                    if x843["required"]:
+                        x845 = _bc_len(x241)
+                        x846 = (x842["index"] >= x845)
                     else:
-                        x646 = False
-                    x647 = (x643["name"] if x646 else "")
-                x642 = {"index": x644, "name": x647}
-            x648 = x642["name"]
-            if (x648 != ""):
-                x658 = ("error: missing required argument '" + x648 + "'")
+                        x846 = False
+                    x847 = (x843["name"] if x846 else "")
+                x842 = {"index": x844, "name": x847}
+            x848 = x842["name"]
+            if (x848 != ""):
+                x858 = ("error: missing required argument '" + x848 + "'")
             else:
-                x649 = False
-                for x650 in x5["node"]["arguments"]:
-                    x649 = (x650["variadic"] or x649)
-                if (not x649):
-                    x651 = _bc_len(x241)
-                    x652 = _bc_len(x5["node"]["arguments"])
-                    x653 = (x651 > x652)
+                x849 = False
+                for x850 in x5["node"]["arguments"]:
+                    x849 = (x850["variadic"] or x849)
+                if (not x849):
+                    x851 = _bc_len(x241)
+                    x852 = _bc_len(x5["node"]["arguments"])
+                    x853 = (x851 > x852)
                 else:
-                    x653 = False
-                if x653:
-                    x654 = _bc_len(x5["node"]["arguments"])
-                    x655 = _bc_len(x5["node"]["arguments"])
-                    x656 = _bc_len(x241)
-                    x657 = ("error: too many arguments" + ((" for '" + x5["node"]["name"] + "'") if (x5["path"] != "") else "") + ". Expected " + str(x654) + (" argument" if (x655 == 1) else " arguments") + " but got " + str(x656) + ".")
+                    x853 = False
+                if x853:
+                    x854 = _bc_len(x5["node"]["arguments"])
+                    x855 = _bc_len(x5["node"]["arguments"])
+                    x856 = _bc_len(x241)
+                    x857 = ("error: too many arguments" + ((" for '" + x5["node"]["name"] + "'") if (x5["path"] != "") else "") + ". Expected " + str(x854) + (" argument" if (x855 == 1) else " arguments") + " but got " + str(x856) + ".")
                 else:
-                    x657 = ""
-                x658 = x657
-            x659 = ("" if _bc_at_arr(x240["unknown"], 0) is None else _bc_at_arr(x240["unknown"], 0))
-            x660 = ((x659)[0:x659.find("=")] if (x659.find("=") >= 0) else x659)
-            if (((_bc_len(x660) > 2) and (_bc_len(x660) < _bc_len(x659))) and x660.startswith("--")):
-                x663 = ""
-                x661 = []
-                for x662 in x5["ancestors"]:
-                    x661 = ([x662["node"]] + x661)
-                for x664 in ([x5["node"]] + x661):
-                    if (x663 != ""):
-                        x671 = x663
+                    x857 = ""
+                x858 = x857
+            x859 = ("" if _bc_at_arr(x240["unknown"], 0) is None else _bc_at_arr(x240["unknown"], 0))
+            x860 = ((x859)[0:x859.find("=")] if (x859.find("=") >= 0) else x859)
+            if (((_bc_len(x860) > 2) and (_bc_len(x860) < _bc_len(x859))) and x860.startswith("--")):
+                x863 = ""
+                x861 = []
+                for x862 in x5["ancestors"]:
+                    x861 = ([x862["node"]] + x861)
+                for x864 in ([x5["node"]] + x861):
+                    if (x863 != ""):
+                        x871 = x863
                     else:
-                        if (x664["helpLong"] == x660):
-                            x670 = ((x664["helpShort"] + ", " + x660) if (x664["helpShort"] != "") else x660)
+                        if (x864["helpLong"] == x860):
+                            x870 = ((x864["helpShort"] + ", " + x860) if (x864["helpShort"] != "") else x860)
                         else:
-                            x665 = {"choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": False, "integer": False, "key": "", "kind": "", "long": "", "mandatory": False, "maximum": "", "minimum": "", "mustExist": False, "number": False, "patterns": [], "short": "", "variadic": False, "version": False}
-                            for x666 in x664["options"]:
-                                x665 = (x666 if ((x665["flags"] == "") and ((x666["short"] == x660) or (x666["long"] == x660))) else x665)
-                            if (x665["kind"] != "value"):
-                                x667 = {"choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": False, "integer": False, "key": "", "kind": "", "long": "", "mandatory": False, "maximum": "", "minimum": "", "mustExist": False, "number": False, "patterns": [], "short": "", "variadic": False, "version": False}
-                                for x668 in x664["options"]:
-                                    x667 = (x668 if ((x667["flags"] == "") and ((x668["short"] == x660) or (x668["long"] == x660))) else x667)
-                                x669 = x667["flags"]
+                            x865 = {"choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": False, "integer": False, "key": "", "kind": "", "long": "", "mandatory": False, "maximum": "", "minimum": "", "mustExist": False, "number": False, "patterns": [], "short": "", "variadic": False, "version": False}
+                            for x866 in x864["options"]:
+                                x865 = (x866 if ((x865["flags"] == "") and ((x866["short"] == x860) or (x866["long"] == x860))) else x865)
+                            if (x865["kind"] != "value"):
+                                x867 = {"choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": False, "integer": False, "key": "", "kind": "", "long": "", "mandatory": False, "maximum": "", "minimum": "", "mustExist": False, "number": False, "patterns": [], "short": "", "variadic": False, "version": False}
+                                for x868 in x864["options"]:
+                                    x867 = (x868 if ((x867["flags"] == "") and ((x868["short"] == x860) or (x868["long"] == x860))) else x867)
+                                x869 = x867["flags"]
                             else:
-                                x669 = ""
-                            x670 = x669
-                        x671 = x670
-                    x663 = x671
-                x672 = x663
+                                x869 = ""
+                            x870 = x869
+                        x871 = x870
+                    x863 = x871
+                x872 = x863
             else:
-                x672 = ""
-            x673 = x672
-            if (x673 != ""):
-                x819 = ("error: option '" + x673 + "' does not take a value")
+                x872 = ""
+            x873 = x872
+            if (x873 != ""):
+                x1019 = ("error: option '" + x873 + "' does not take a value")
             else:
-                if x660.startswith("--"):
-                    x674 = (x660)[2:]
-                    if (_bc_len(x674) > 0):
-                        x675 = (x674)[0:1]
-                        x676 = (("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".find(x675) >= 0) or (False and (x675 == "-")))
+                if x860.startswith("--"):
+                    x874 = (x860)[2:]
+                    if (_bc_len(x874) > 0):
+                        x875 = (x874)[0:1]
+                        x876 = (("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".find(x875) >= 0) or (False and (x875 == "-")))
                     else:
-                        x676 = False
-                    if x676:
-                        x677 = True
-                        for x678 in _bc_list(x674):
-                            x677 = (x677 and (("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".find(x678) >= 0) or (True and (x678 == "-"))))
-                        x679 = x677
+                        x876 = False
+                    if x876:
+                        x877 = True
+                        for x878 in _bc_list(x874):
+                            x877 = (x877 and (("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".find(x878) >= 0) or (True and (x878 == "-"))))
+                        x879 = x877
                     else:
-                        x679 = False
-                    x680 = x679
+                        x879 = False
+                    x880 = x879
                 else:
-                    x680 = False
-                if x680:
-                    x681 = x660.startswith("--")
-                    x682 = _bc_list(((x660)[2:] if x660.startswith("--") else x660))
-                    x811 = []
-                    x801 = {"distance": 3, "similar": []}
-                    x749 = []
-                    x747 = []
-                    for x748 in x5["node"]["optionSuggestions"]:
-                        x747.append(((x748)[2:] if x681 else x748))
-                    for x750 in x747:
-                        x751 = False
-                        for x752 in x749:
-                            x751 = ((x752["name"] == x750) or x751)
-                        if x751:
+                    x880 = False
+                if x880:
+                    x881 = x860.startswith("--")
+                    x882 = _bc_list(((x860)[2:] if x860.startswith("--") else x860))
+                    x1011 = []
+                    x1001 = {"distance": 3, "similar": []}
+                    x949 = []
+                    x947 = []
+                    for x948 in x5["node"]["optionSuggestions"]:
+                        x947.append(((x948)[2:] if x881 else x948))
+                    for x950 in x947:
+                        x951 = False
+                        for x952 in x949:
+                            x951 = ((x952["name"] == x950) or x951)
+                        if x951:
                             pass
                         else:
-                            x753 = _bc_list(x750)
-                            x754 = _bc_len(x682)
-                            x755 = _bc_len(x753)
-                            x756 = _bc_i64(x754 - x755)
-                            if (x756 > 3):
-                                x760 = True
+                            x953 = _bc_list(x950)
+                            x954 = _bc_len(x882)
+                            x955 = _bc_len(x953)
+                            x956 = _bc_i64(x954 - x955)
+                            if (x956 > 3):
+                                x960 = True
                             else:
-                                x757 = _bc_len(x753)
-                                x758 = _bc_len(x682)
-                                x759 = _bc_i64(x757 - x758)
-                                x760 = (x759 > 3)
-                            if x760:
-                                x761 = _bc_len(x682)
-                                x762 = x761
-                                x763 = _bc_len(x753)
-                                x764 = x763
-                                x799 = (x762 if (x762 > x764) else x764)
+                                x957 = _bc_len(x953)
+                                x958 = _bc_len(x882)
+                                x959 = _bc_i64(x957 - x958)
+                                x960 = (x959 > 3)
+                            if x960:
+                                x961 = _bc_len(x882)
+                                x962 = x961
+                                x963 = _bc_len(x953)
+                                x964 = x963
+                                x999 = (x962 if (x962 > x964) else x964)
                             else:
-                                x765 = [0]
-                                for _ in x682:
-                                    x767 = _bc_len(x765)
-                                    x765 = (x765 + [x767])
-                                x768 = {"prev": x765, "prev2": [], "read": 0}
-                                for x769 in x753:
-                                    x770 = _bc_i64(x768["read"] + 1)
-                                    x771 = [x770]
-                                    for x772 in x682:
-                                        x773 = _bc_len(x771)
-                                        x774 = _bc_i64((0 if _bc_at_arr(x768["prev"], x773) is None else _bc_at_arr(x768["prev"], x773)) + 1)
-                                        x775 = x774
-                                        x776 = _bc_len(x771)
-                                        x777 = _bc_i64(x776 - 1)
-                                        x778 = _bc_i64((0 if _bc_at_arr(x771, x777) is None else _bc_at_arr(x771, x777)) + 1)
-                                        x779 = x778
-                                        x780 = (x775 if (x775 < x779) else x779)
-                                        x781 = _bc_len(x771)
-                                        x782 = _bc_i64(x781 - 1)
-                                        x783 = _bc_i64((0 if _bc_at_arr(x768["prev"], x782) is None else _bc_at_arr(x768["prev"], x782)) + (0 if (x772 == x769) else 1))
-                                        x784 = x783
-                                        x785 = _bc_len(x771)
-                                        if ((x785 > 1) and (x768["read"] > 0)):
-                                            x786 = _bc_i64(x768["read"] - 1)
-                                            x787 = (x772 == ("" if _bc_at_arr(x753, x786) is None else _bc_at_arr(x753, x786)))
+                                x965 = [0]
+                                for _ in x882:
+                                    x967 = _bc_len(x965)
+                                    x965 = (x965 + [x967])
+                                x968 = {"prev": x965, "prev2": [], "read": 0}
+                                for x969 in x953:
+                                    x970 = _bc_i64(x968["read"] + 1)
+                                    x971 = [x970]
+                                    for x972 in x882:
+                                        x973 = _bc_len(x971)
+                                        x974 = _bc_i64((0 if _bc_at_arr(x968["prev"], x973) is None else _bc_at_arr(x968["prev"], x973)) + 1)
+                                        x975 = x974
+                                        x976 = _bc_len(x971)
+                                        x977 = _bc_i64(x976 - 1)
+                                        x978 = _bc_i64((0 if _bc_at_arr(x971, x977) is None else _bc_at_arr(x971, x977)) + 1)
+                                        x979 = x978
+                                        x980 = (x975 if (x975 < x979) else x979)
+                                        x981 = _bc_len(x971)
+                                        x982 = _bc_i64(x981 - 1)
+                                        x983 = _bc_i64((0 if _bc_at_arr(x968["prev"], x982) is None else _bc_at_arr(x968["prev"], x982)) + (0 if (x972 == x969) else 1))
+                                        x984 = x983
+                                        x985 = _bc_len(x971)
+                                        if ((x985 > 1) and (x968["read"] > 0)):
+                                            x986 = _bc_i64(x968["read"] - 1)
+                                            x987 = (x972 == ("" if _bc_at_arr(x953, x986) is None else _bc_at_arr(x953, x986)))
                                         else:
-                                            x787 = False
-                                        if x787:
-                                            x788 = _bc_len(x771)
-                                            x789 = _bc_i64(x788 - 2)
-                                            x790 = (("" if _bc_at_arr(x682, x789) is None else _bc_at_arr(x682, x789)) == x769)
+                                            x987 = False
+                                        if x987:
+                                            x988 = _bc_len(x971)
+                                            x989 = _bc_i64(x988 - 2)
+                                            x990 = (("" if _bc_at_arr(x882, x989) is None else _bc_at_arr(x882, x989)) == x969)
                                         else:
-                                            x790 = False
-                                        if x790:
-                                            x791 = _bc_len(x771)
-                                            x792 = _bc_i64(x791 - 2)
-                                            x793 = _bc_i64((0 if _bc_at_arr(x768["prev2"], x792) is None else _bc_at_arr(x768["prev2"], x792)) + 1)
-                                            x794 = x793
+                                            x990 = False
+                                        if x990:
+                                            x991 = _bc_len(x971)
+                                            x992 = _bc_i64(x991 - 2)
+                                            x993 = _bc_i64((0 if _bc_at_arr(x968["prev2"], x992) is None else _bc_at_arr(x968["prev2"], x992)) + 1)
+                                            x994 = x993
                                         else:
-                                            x794 = 1000000
-                                        x795 = x794
-                                        x796 = (x784 if (x784 < x795) else x795)
-                                        x771 = (x771 + [(x780 if (x780 < x796) else x796)])
-                                    x797 = _bc_i64(x768["read"] + 1)
-                                    x768 = {"prev": x771, "prev2": x768["prev"], "read": x797}
-                                x798 = _bc_len(x682)
-                                x799 = (0 if _bc_at_arr(x768["prev"], x798) is None else _bc_at_arr(x768["prev"], x798))
-                            x800 = _bc_len(_bc_list(x750))
-                            x749.append({"distance": x799, "length": x800, "name": x750})
-                    for x802 in x749:
-                        if (x802["length"] > 1):
-                            x803 = _bc_len(x682)
-                            x804 = x803
-                            x805 = _bc_i64((x804 if (x804 > x802["length"]) else x802["length"]) - x802["distance"])
-                            x806 = _bc_i64(5 * x805)
-                            x807 = _bc_len(x682)
-                            x808 = x807
-                            x809 = _bc_i64(2 * (x808 if (x808 > x802["length"]) else x802["length"]))
-                            x810 = (x806 > x809)
+                                            x994 = 1000000
+                                        x995 = x994
+                                        x996 = (x984 if (x984 < x995) else x995)
+                                        x971 = (x971 + [(x980 if (x980 < x996) else x996)])
+                                    x997 = _bc_i64(x968["read"] + 1)
+                                    x968 = {"prev": x971, "prev2": x968["prev"], "read": x997}
+                                x998 = _bc_len(x882)
+                                x999 = (0 if _bc_at_arr(x968["prev"], x998) is None else _bc_at_arr(x968["prev"], x998))
+                            x1000 = _bc_len(_bc_list(x950))
+                            x949.append({"distance": x999, "length": x1000, "name": x950})
+                    for x1002 in x949:
+                        if (x1002["length"] > 1):
+                            x1003 = _bc_len(x882)
+                            x1004 = x1003
+                            x1005 = _bc_i64((x1004 if (x1004 > x1002["length"]) else x1002["length"]) - x1002["distance"])
+                            x1006 = _bc_i64(5 * x1005)
+                            x1007 = _bc_len(x882)
+                            x1008 = x1007
+                            x1009 = _bc_i64(2 * (x1008 if (x1008 > x1002["length"]) else x1002["length"]))
+                            x1010 = (x1006 > x1009)
                         else:
-                            x810 = False
-                        x801 = (({"distance": x802["distance"], "similar": [x802["name"]]} if (x802["distance"] < x801["distance"]) else ({"distance": x801["distance"], "similar": (x801["similar"] + [x802["name"]])} if (x802["distance"] == x801["distance"]) else x801)) if x810 else x801)
-                    for x812 in x801["similar"]:
-                        x811.append((("--" + x812) if x681 else x812))
-                    x813 = x811
-                    x814 = _bc_len(x813)
-                    if (x814 > 1):
-                        x816 = ("\n(Did you mean one of " + ", ".join(x813) + "?)")
+                            x1010 = False
+                        x1001 = (({"distance": x1002["distance"], "similar": [x1002["name"]]} if (x1002["distance"] < x1001["distance"]) else ({"distance": x1001["distance"], "similar": (x1001["similar"] + [x1002["name"]])} if (x1002["distance"] == x1001["distance"]) else x1001)) if x1010 else x1001)
+                    for x1012 in x1001["similar"]:
+                        x1011.append((("--" + x1012) if x881 else x1012))
+                    x1013 = x1011
+                    x1014 = _bc_len(x1013)
+                    if (x1014 > 1):
+                        x1016 = ("\n(Did you mean one of " + ", ".join(x1013) + "?)")
                     else:
-                        x815 = _bc_len(x813)
-                        x816 = (("\n(Did you mean " + ("" if _bc_at_arr(x813, 0) is None else _bc_at_arr(x813, 0)) + "?)") if (x815 == 1) else "")
-                    x817 = x816
+                        x1015 = _bc_len(x1013)
+                        x1016 = (("\n(Did you mean " + ("" if _bc_at_arr(x1013, 0) is None else _bc_at_arr(x1013, 0)) + "?)") if (x1015 == 1) else "")
+                    x1017 = x1016
                 else:
-                    x817 = ""
-                x818 = x817
-                x819 = (("error: unknown " + "option" + " '" + x660 + "'" + x818) if (x818 != "") else ("error: unknown " + "option"))
-            x820 = []
-            for x821 in x5["ancestors"]:
-                x820.extend(x821["given"])
-            x822 = (x820 + x240["given"])
-            x823 = {"code": "", "message": ""}
-            for x824 in x5["node"]["constraints"]:
-                if (x823["message"] != ""):
-                    x870 = x823
+                    x1017 = ""
+                x1018 = x1017
+                x1019 = (("error: unknown " + "option" + " '" + x860 + "'" + x1018) if (x1018 != "") else ("error: unknown " + "option"))
+            x1020 = []
+            for x1021 in x5["ancestors"]:
+                x1020.extend(x1021["given"])
+            x1022 = (x1020 + x240["given"])
+            x1023 = {"code": "", "message": ""}
+            for x1024 in x5["node"]["constraints"]:
+                if (x1023["message"] != ""):
+                    x1070 = x1023
                 else:
-                    x825 = []
-                    for x826 in x824["members"]:
-                        if (x826["argument"] < 0):
-                            x835 = _bc_includes(x822, x826["key"])
+                    x1025 = []
+                    for x1026 in x1024["members"]:
+                        if (x1026["argument"] < 0):
+                            x1035 = _bc_includes(x1022, x1026["key"])
                         else:
-                            x828 = _bc_at_arr(x250, x826["argument"])
-                            if x828 is not None:
-                                x827 = x828["kind"]
+                            x1028 = _bc_at_arr(x250, x1026["argument"])
+                            if x1028 is not None:
+                                x1027 = x1028["kind"]
                             else:
-                                x827 = None
-                            if (("none" if x827 is None else x827) == "string"):
-                                x832 = _bc_at_arr(x250, x826["argument"])
-                                if x832 is not None:
-                                    x831 = x832["value"]
+                                x1027 = None
+                            if (("none" if x1027 is None else x1027) == "string"):
+                                x1032 = _bc_at_arr(x250, x1026["argument"])
+                                if x1032 is not None:
+                                    x1031 = x1032["value"]
                                 else:
-                                    x831 = None
-                                x833 = [("" if x831 is None else x831)]
+                                    x1031 = None
+                                x1033 = [("" if x1031 is None else x1031)]
                             else:
-                                x830 = _bc_at_arr(x250, x826["argument"])
-                                if x830 is not None:
-                                    x829 = x830["values"]
+                                x1030 = _bc_at_arr(x250, x1026["argument"])
+                                if x1030 is not None:
+                                    x1029 = x1030["values"]
                                 else:
-                                    x829 = None
-                                x833 = ([] if x829 is None else x829)
-                            x834 = _bc_len(x833)
-                            x835 = (x834 > 0)
-                        if x835:
-                            x825.append(x826)
-                    x836 = x825
-                    x837 = []
-                    for x838 in x824["members"]:
-                        if (x838["argument"] < 0):
-                            x847 = _bc_includes(x822, x838["key"])
+                                    x1029 = None
+                                x1033 = ([] if x1029 is None else x1029)
+                            x1034 = _bc_len(x1033)
+                            x1035 = (x1034 > 0)
+                        if x1035:
+                            x1025.append(x1026)
+                    x1036 = x1025
+                    x1037 = []
+                    for x1038 in x1024["members"]:
+                        if (x1038["argument"] < 0):
+                            x1047 = _bc_includes(x1022, x1038["key"])
                         else:
-                            x840 = _bc_at_arr(x250, x838["argument"])
-                            if x840 is not None:
-                                x839 = x840["kind"]
+                            x1040 = _bc_at_arr(x250, x1038["argument"])
+                            if x1040 is not None:
+                                x1039 = x1040["kind"]
                             else:
-                                x839 = None
-                            if (("none" if x839 is None else x839) == "string"):
-                                x844 = _bc_at_arr(x250, x838["argument"])
-                                if x844 is not None:
-                                    x843 = x844["value"]
+                                x1039 = None
+                            if (("none" if x1039 is None else x1039) == "string"):
+                                x1044 = _bc_at_arr(x250, x1038["argument"])
+                                if x1044 is not None:
+                                    x1043 = x1044["value"]
                                 else:
-                                    x843 = None
-                                x845 = [("" if x843 is None else x843)]
+                                    x1043 = None
+                                x1045 = [("" if x1043 is None else x1043)]
                             else:
-                                x842 = _bc_at_arr(x250, x838["argument"])
-                                if x842 is not None:
-                                    x841 = x842["values"]
+                                x1042 = _bc_at_arr(x250, x1038["argument"])
+                                if x1042 is not None:
+                                    x1041 = x1042["values"]
                                 else:
-                                    x841 = None
-                                x845 = ([] if x841 is None else x841)
-                            x846 = _bc_len(x845)
-                            x847 = (x846 > 0)
-                        if (not x847):
-                            x837.append(x838)
-                    x848 = x837
-                    if (x824["kind"] == "mutuallyExclusive"):
-                        x849 = _bc_len(x836)
-                        x850 = (x849 > 1)
+                                    x1041 = None
+                                x1045 = ([] if x1041 is None else x1041)
+                            x1046 = _bc_len(x1045)
+                            x1047 = (x1046 > 0)
+                        if (not x1047):
+                            x1037.append(x1038)
+                    x1048 = x1037
+                    if (x1024["kind"] == "mutuallyExclusive"):
+                        x1049 = _bc_len(x1036)
+                        x1050 = (x1049 > 1)
                     else:
-                        x850 = False
-                    if x850:
-                        x851 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x836, 0) is None else _bc_at_arr(x836, 0))
-                        x852 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x836, 1) is None else _bc_at_arr(x836, 1))
-                        x869 = {"code": "commander.conflictingOption", "message": ("error: " + (("option '" + x851["flags"] + "'") if (x851["argument"] < 0) else ("argument '" + x851["name"] + "'")) + " cannot be used with " + (("option '" + x852["flags"] + "'") if (x852["argument"] < 0) else ("argument '" + x852["name"] + "'")))}
+                        x1050 = False
+                    if x1050:
+                        x1051 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x1036, 0) is None else _bc_at_arr(x1036, 0))
+                        x1052 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x1036, 1) is None else _bc_at_arr(x1036, 1))
+                        x1069 = {"code": "commander.conflictingOption", "message": ("error: " + (("option '" + x1051["flags"] + "'") if (x1051["argument"] < 0) else ("argument '" + x1051["name"] + "'")) + " cannot be used with " + (("option '" + x1052["flags"] + "'") if (x1052["argument"] < 0) else ("argument '" + x1052["name"] + "'")))}
                     else:
-                        if (x824["kind"] == "requiredOneOf"):
-                            x853 = _bc_len(x836)
-                            x854 = (x853 == 0)
+                        if (x1024["kind"] == "requiredOneOf"):
+                            x1053 = _bc_len(x1036)
+                            x1054 = (x1053 == 0)
                         else:
-                            x854 = False
-                        if x854:
-                            x855 = {"index": 0, "text": ""}
-                            for x856 in x824["members"]:
-                                x857 = _bc_i64(x855["index"] + 1)
-                                if (x855["index"] == 0):
-                                    x860 = (("option '" + x856["flags"] + "'") if (x856["argument"] < 0) else ("argument '" + x856["name"] + "'"))
+                            x1054 = False
+                        if x1054:
+                            x1055 = {"index": 0, "text": ""}
+                            for x1056 in x1024["members"]:
+                                x1057 = _bc_i64(x1055["index"] + 1)
+                                if (x1055["index"] == 0):
+                                    x1060 = (("option '" + x1056["flags"] + "'") if (x1056["argument"] < 0) else ("argument '" + x1056["name"] + "'"))
                                 else:
-                                    x858 = _bc_len(x824["members"])
-                                    x859 = _bc_i64(x858 - 1)
-                                    x860 = (x855["text"] + (" or " if (x855["index"] == x859) else ", ") + (("option '" + x856["flags"] + "'") if (x856["argument"] < 0) else ("argument '" + x856["name"] + "'")))
-                                x855 = {"index": x857, "text": x860}
-                            x868 = {"code": "commander.missingMandatoryOptionValue", "message": ("error: " + x855["text"] + " is required")}
+                                    x1058 = _bc_len(x1024["members"])
+                                    x1059 = _bc_i64(x1058 - 1)
+                                    x1060 = (x1055["text"] + (" or " if (x1055["index"] == x1059) else ", ") + (("option '" + x1056["flags"] + "'") if (x1056["argument"] < 0) else ("argument '" + x1056["name"] + "'")))
+                                x1055 = {"index": x1057, "text": x1060}
+                            x1068 = {"code": "commander.missingMandatoryOptionValue", "message": ("error: " + x1055["text"] + " is required")}
                         else:
-                            if (x824["kind"] == "requiredTogether"):
-                                x861 = _bc_len(x836)
-                                x862 = (x861 > 0)
+                            if (x1024["kind"] == "requiredTogether"):
+                                x1061 = _bc_len(x1036)
+                                x1062 = (x1061 > 0)
                             else:
-                                x862 = False
-                            if x862:
-                                x863 = _bc_len(x848)
-                                x864 = (x863 > 0)
+                                x1062 = False
+                            if x1062:
+                                x1063 = _bc_len(x1048)
+                                x1064 = (x1063 > 0)
                             else:
-                                x864 = False
-                            if x864:
-                                x865 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x836, 0) is None else _bc_at_arr(x836, 0))
-                                x866 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x848, 0) is None else _bc_at_arr(x848, 0))
-                                x867 = {"code": "commander.missingMandatoryOptionValue", "message": ("error: " + (("option '" + x865["flags"] + "'") if (x865["argument"] < 0) else ("argument '" + x865["name"] + "'")) + " cannot be used without " + (("option '" + x866["flags"] + "'") if (x866["argument"] < 0) else ("argument '" + x866["name"] + "'")))}
+                                x1064 = False
+                            if x1064:
+                                x1065 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x1036, 0) is None else _bc_at_arr(x1036, 0))
+                                x1066 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x1048, 0) is None else _bc_at_arr(x1048, 0))
+                                x1067 = {"code": "commander.missingMandatoryOptionValue", "message": ("error: " + (("option '" + x1065["flags"] + "'") if (x1065["argument"] < 0) else ("argument '" + x1065["name"] + "'")) + " cannot be used without " + (("option '" + x1066["flags"] + "'") if (x1066["argument"] < 0) else ("argument '" + x1066["name"] + "'")))}
                             else:
-                                x867 = {"code": "", "message": ""}
-                            x868 = x867
-                        x869 = x868
-                    x870 = x869
-                x823 = x870
-            x871 = {"ancestors": x5["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": x241, "choice": x265, "code": ("commander.missingArgument" if (x270["name"] != "") else "commander.excessArguments"), "commandMessage": (("error: unknown " + "command" + " '" + x276 + "'" + x419) if (x419 != "") else ("error: unknown " + "command")), "globals": x422, "invalid": x455, "mandatory": x634, "message": x658, "ops": (x5["operands"] + x240["operands"]), "optionMessage": x819, "processed": x250, "rest": x240["unknown"], "violation": x823}, "node": x5["node"], "operands": x5["operands"], "path": x5["path"], "scan": x240, "unknown": x5["unknown"], "values": x5["values"]}
-            if (x871["scan"]["halt"]["kind"] != ""):
-                x999 = {"ancestors": x871["ancestors"], "done": ({"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "version", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": (version + "\n")} if (x871["scan"]["halt"]["kind"] == "version") else {"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": x871["scan"]["halt"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x871["scan"]["halt"]["message"], "opts": [], "showPrompt": False, "stderr": (x871["scan"]["halt"]["message"] + "\n"), "stdout": ""}), "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x871["node"], "operands": [], "path": x871["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x871["values"]}
+                                x1067 = {"code": "", "message": ""}
+                            x1068 = x1067
+                        x1069 = x1068
+                    x1070 = x1069
+                x1023 = x1070
+            x1071 = {"ancestors": x5["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": x241, "choice": x265, "code": ("commander.missingArgument" if (x270["name"] != "") else "commander.excessArguments"), "commandMessage": (("error: unknown " + "command" + " '" + x276 + "'" + x419) if (x419 != "") else ("error: unknown " + "command")), "globals": x422, "invalid": x455, "mandatory": x834, "message": x858, "ops": (x5["operands"] + x240["operands"]), "optionMessage": x1019, "processed": x250, "rest": x240["unknown"], "violation": x1023}, "node": x5["node"], "operands": x5["operands"], "path": x5["path"], "scan": x240, "unknown": x5["unknown"], "values": x5["values"]}
+            if (x1071["scan"]["halt"]["kind"] != ""):
+                x1199 = {"ancestors": x1071["ancestors"], "done": ({"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "version", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": (version + "\n")} if (x1071["scan"]["halt"]["kind"] == "version") else {"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": x1071["scan"]["halt"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1071["scan"]["halt"]["message"], "opts": [], "showPrompt": False, "stderr": (x1071["scan"]["halt"]["message"] + "\n"), "stdout": ""}), "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x1071["node"], "operands": [], "path": x1071["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x1071["values"]}
             else:
-                x872 = _bc_len(x871["facts"]["ops"])
-                if (x872 > 0):
-                    x873 = ("" if _bc_at_arr(x871["facts"]["ops"], 0) is None else _bc_at_arr(x871["facts"]["ops"], 0))
-                    x876 = []
-                    for x877 in x871["node"]["children"]:
-                        if (x877["name"] == x873):
-                            x876.append(x877)
-                    x878 = (({"name": "", "path": ""} if _bc_at_arr(x876, 0) is None else _bc_at_arr(x876, 0))["path"] != "")
+                x1072 = _bc_len(x1071["facts"]["ops"])
+                if (x1072 > 0):
+                    x1073 = ("" if _bc_at_arr(x1071["facts"]["ops"], 0) is None else _bc_at_arr(x1071["facts"]["ops"], 0))
+                    x1076 = []
+                    for x1077 in x1071["node"]["children"]:
+                        if (x1077["name"] == x1073):
+                            x1076.append(x1077)
+                    x1078 = (({"name": "", "path": ""} if _bc_at_arr(x1076, 0) is None else _bc_at_arr(x1076, 0))["path"] != "")
                 else:
-                    x878 = False
-                if x878:
-                    x879 = ("" if _bc_at_arr(x871["facts"]["ops"], 0) is None else _bc_at_arr(x871["facts"]["ops"], 0))
-                    x882 = []
-                    for x883 in x871["node"]["children"]:
-                        if (x883["name"] == x879):
-                            x882.append(x883)
-                    x884 = ({"name": "", "path": ""} if _bc_at_arr(x882, 0) is None else _bc_at_arr(x882, 0))["path"]
-                    x885 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                    for x886 in tree:
-                        x885 = (x886 if (x886["path"] == x884) else x885)
-                    x887 = {"items": [], "seen": 0}
-                    for x888 in x871["facts"]["ops"]:
-                        x889 = _bc_i64(x887["seen"] + 1)
-                        x887 = {"items": ((x887["items"] + [x888]) if (x887["seen"] >= 1) else x887["items"]), "seen": x889}
-                    x890 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                    for x891 in tree:
-                        x890 = (x891 if (x891["path"] == x884) else x890)
-                    x998 = {"ancestors": (x871["ancestors"] + [{"given": x871["scan"]["given"], "node": x871["node"], "values": x871["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x885, "operands": x887["items"], "path": x884, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x871["facts"]["rest"], "values": x890["initial"]}
+                    x1078 = False
+                if x1078:
+                    x1079 = ("" if _bc_at_arr(x1071["facts"]["ops"], 0) is None else _bc_at_arr(x1071["facts"]["ops"], 0))
+                    x1082 = []
+                    for x1083 in x1071["node"]["children"]:
+                        if (x1083["name"] == x1079):
+                            x1082.append(x1083)
+                    x1084 = ({"name": "", "path": ""} if _bc_at_arr(x1082, 0) is None else _bc_at_arr(x1082, 0))["path"]
+                    x1085 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                    for x1086 in tree:
+                        x1085 = (x1086 if (x1086["path"] == x1084) else x1085)
+                    x1087 = {"items": [], "seen": 0}
+                    for x1088 in x1071["facts"]["ops"]:
+                        x1089 = _bc_i64(x1087["seen"] + 1)
+                        x1087 = {"items": ((x1087["items"] + [x1088]) if (x1087["seen"] >= 1) else x1087["items"]), "seen": x1089}
+                    x1090 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                    for x1091 in tree:
+                        x1090 = (x1091 if (x1091["path"] == x1084) else x1090)
+                    x1198 = {"ancestors": (x1071["ancestors"] + [{"given": x1071["scan"]["given"], "node": x1071["node"], "values": x1071["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x1085, "operands": x1087["items"], "path": x1084, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x1071["facts"]["rest"], "values": x1090["initial"]}
                 else:
-                    if (x871["node"]["helpCommand"] != ""):
-                        x892 = _bc_len(x871["facts"]["ops"])
-                        x893 = (x892 > 0)
+                    if (x1071["node"]["helpCommand"] != ""):
+                        x1092 = _bc_len(x1071["facts"]["ops"])
+                        x1093 = (x1092 > 0)
                     else:
-                        x893 = False
-                    if (x893 and (("" if _bc_at_arr(x871["facts"]["ops"], 0) is None else _bc_at_arr(x871["facts"]["ops"], 0)) == x871["node"]["helpCommand"])):
-                        x894 = ("" if _bc_at_arr(x871["facts"]["ops"], 1) is None else _bc_at_arr(x871["facts"]["ops"], 1))
-                        if (x894 == ""):
-                            x909 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x871["node"]["help"]}
+                        x1093 = False
+                    if (x1093 and (("" if _bc_at_arr(x1071["facts"]["ops"], 0) is None else _bc_at_arr(x1071["facts"]["ops"], 0)) == x1071["node"]["helpCommand"])):
+                        x1094 = ("" if _bc_at_arr(x1071["facts"]["ops"], 1) is None else _bc_at_arr(x1071["facts"]["ops"], 1))
+                        if (x1094 == ""):
+                            x1109 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x1071["node"]["help"]}
                         else:
-                            x897 = []
-                            for x898 in x871["node"]["children"]:
-                                if (x898["name"] == x894):
-                                    x897.append(x898)
-                            if (({"name": "", "path": ""} if _bc_at_arr(x897, 0) is None else _bc_at_arr(x897, 0))["path"] != ""):
-                                x901 = []
-                                for x902 in x871["node"]["children"]:
-                                    if (x902["name"] == x894):
-                                        x901.append(x902)
-                                x903 = ({"name": "", "path": ""} if _bc_at_arr(x901, 0) is None else _bc_at_arr(x901, 0))["path"]
-                                x904 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                                for x905 in tree:
-                                    x904 = (x905 if (x905["path"] == x903) else x904)
-                                x908 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x904["help"]}
+                            x1097 = []
+                            for x1098 in x1071["node"]["children"]:
+                                if (x1098["name"] == x1094):
+                                    x1097.append(x1098)
+                            if (({"name": "", "path": ""} if _bc_at_arr(x1097, 0) is None else _bc_at_arr(x1097, 0))["path"] != ""):
+                                x1101 = []
+                                for x1102 in x1071["node"]["children"]:
+                                    if (x1102["name"] == x1094):
+                                        x1101.append(x1102)
+                                x1103 = ({"name": "", "path": ""} if _bc_at_arr(x1101, 0) is None else _bc_at_arr(x1101, 0))["path"]
+                                x1104 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                                for x1105 in tree:
+                                    x1104 = (x1105 if (x1105["path"] == x1103) else x1104)
+                                x1108 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x1104["help"]}
                             else:
-                                x906 = _bc_i64(_bc_len(x871["node"]["help"]) - 1)
-                                x907 = (x871["node"]["help"])[0:x906]
-                                x908 = {"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x907, "opts": [], "showPrompt": False, "stderr": (x907 + "\n"), "stdout": ""}
-                            x909 = x908
-                        x997 = {"ancestors": x871["ancestors"], "done": x909, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x871["node"], "operands": [], "path": x871["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x871["values"]}
+                                x1106 = _bc_i64(_bc_len(x1071["node"]["help"]) - 1)
+                                x1107 = (x1071["node"]["help"])[0:x1106]
+                                x1108 = {"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1107, "opts": [], "showPrompt": False, "stderr": (x1107 + "\n"), "stdout": ""}
+                            x1109 = x1108
+                        x1197 = {"ancestors": x1071["ancestors"], "done": x1109, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x1071["node"], "operands": [], "path": x1071["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x1071["values"]}
                     else:
-                        if (x871["node"]["defaultCommand"] != ""):
-                            x910 = False
-                            for x911 in x871["facts"]["rest"]:
-                                x910 = ((((x871["node"]["helpShort"] != "") and (x911 == x871["node"]["helpShort"])) or ((x871["node"]["helpLong"] != "") and (x911 == x871["node"]["helpLong"]))) or x910)
-                            if x910:
-                                x928 = {"ancestors": x871["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x871["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x871["node"], "operands": [], "path": x871["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x871["values"]}
+                        if (x1071["node"]["defaultCommand"] != ""):
+                            x1110 = False
+                            for x1111 in x1071["facts"]["rest"]:
+                                x1110 = ((((x1071["node"]["helpShort"] != "") and (x1111 == x1071["node"]["helpShort"])) or ((x1071["node"]["helpLong"] != "") and (x1111 == x1071["node"]["helpLong"]))) or x1110)
+                            if x1110:
+                                x1128 = {"ancestors": x1071["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x1071["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x1071["node"], "operands": [], "path": x1071["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x1071["values"]}
                             else:
-                                x914 = []
-                                for x915 in x871["node"]["children"]:
-                                    if (x915["name"] == x871["node"]["defaultCommand"]):
-                                        x914.append(x915)
-                                if (({"name": "", "path": ""} if _bc_at_arr(x914, 0) is None else _bc_at_arr(x914, 0))["path"] != ""):
-                                    x918 = []
-                                    for x919 in x871["node"]["children"]:
-                                        if (x919["name"] == x871["node"]["defaultCommand"]):
-                                            x918.append(x919)
-                                    x920 = ({"name": "", "path": ""} if _bc_at_arr(x918, 0) is None else _bc_at_arr(x918, 0))["path"]
-                                    x921 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                                    for x922 in tree:
-                                        x921 = (x922 if (x922["path"] == x920) else x921)
-                                    x923 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                                    for x924 in tree:
-                                        x923 = (x924 if (x924["path"] == x920) else x923)
-                                    x927 = {"ancestors": (x871["ancestors"] + [{"given": x871["scan"]["given"], "node": x871["node"], "values": x871["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x921, "operands": x871["facts"]["ops"], "path": x920, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x871["facts"]["rest"], "values": x923["initial"]}
+                                x1114 = []
+                                for x1115 in x1071["node"]["children"]:
+                                    if (x1115["name"] == x1071["node"]["defaultCommand"]):
+                                        x1114.append(x1115)
+                                if (({"name": "", "path": ""} if _bc_at_arr(x1114, 0) is None else _bc_at_arr(x1114, 0))["path"] != ""):
+                                    x1118 = []
+                                    for x1119 in x1071["node"]["children"]:
+                                        if (x1119["name"] == x1071["node"]["defaultCommand"]):
+                                            x1118.append(x1119)
+                                    x1120 = ({"name": "", "path": ""} if _bc_at_arr(x1118, 0) is None else _bc_at_arr(x1118, 0))["path"]
+                                    x1121 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                                    for x1122 in tree:
+                                        x1121 = (x1122 if (x1122["path"] == x1120) else x1121)
+                                    x1123 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                                    for x1124 in tree:
+                                        x1123 = (x1124 if (x1124["path"] == x1120) else x1123)
+                                    x1127 = {"ancestors": (x1071["ancestors"] + [{"given": x1071["scan"]["given"], "node": x1071["node"], "values": x1071["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x1121, "operands": x1071["facts"]["ops"], "path": x1120, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x1071["facts"]["rest"], "values": x1123["initial"]}
                                 else:
-                                    x925 = _bc_i64(_bc_len(x871["node"]["help"]) - 1)
-                                    x926 = (x871["node"]["help"])[0:x925]
-                                    x927 = {"ancestors": x871["ancestors"], "done": {"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x926, "opts": [], "showPrompt": False, "stderr": (x926 + "\n"), "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x871["node"], "operands": [], "path": x871["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x871["values"]}
-                                x928 = x927
-                            x996 = x928
+                                    x1125 = _bc_i64(_bc_len(x1071["node"]["help"]) - 1)
+                                    x1126 = (x1071["node"]["help"])[0:x1125]
+                                    x1127 = {"ancestors": x1071["ancestors"], "done": {"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1126, "opts": [], "showPrompt": False, "stderr": (x1126 + "\n"), "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x1071["node"], "operands": [], "path": x1071["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x1071["values"]}
+                                x1128 = x1127
+                            x1196 = x1128
                         else:
-                            x929 = _bc_len(x871["node"]["children"])
-                            if (x929 > 0):
-                                x930 = _bc_len(x871["facts"]["args"])
-                                x931 = (x930 == 0)
+                            x1129 = _bc_len(x1071["node"]["children"])
+                            if (x1129 > 0):
+                                x1130 = _bc_len(x1071["facts"]["args"])
+                                x1131 = (x1130 == 0)
                             else:
-                                x931 = False
-                            if (x931 and (x871["node"]["action"] == "")):
-                                x932 = _bc_i64(_bc_len(x871["node"]["help"]) - 1)
-                                x933 = (x871["node"]["help"])[0:x932]
-                                x995 = {"ancestors": x871["ancestors"], "done": {"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x933, "opts": [], "showPrompt": False, "stderr": (x933 + "\n"), "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x871["node"], "operands": [], "path": x871["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x871["values"]}
+                                x1131 = False
+                            if (x1131 and (x1071["node"]["action"] == "")):
+                                x1132 = _bc_i64(_bc_len(x1071["node"]["help"]) - 1)
+                                x1133 = (x1071["node"]["help"])[0:x1132]
+                                x1195 = {"ancestors": x1071["ancestors"], "done": {"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1133, "opts": [], "showPrompt": False, "stderr": (x1133 + "\n"), "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x1071["node"], "operands": [], "path": x1071["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x1071["values"]}
                             else:
-                                x934 = False
-                                for x935 in x871["facts"]["rest"]:
-                                    x934 = ((((x871["node"]["helpShort"] != "") and (x935 == x871["node"]["helpShort"])) or ((x871["node"]["helpLong"] != "") and (x935 == x871["node"]["helpLong"]))) or x934)
-                                if x934:
-                                    x994 = {"ancestors": x871["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x871["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x871["node"], "operands": [], "path": x871["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x871["values"]}
+                                x1134 = False
+                                for x1135 in x1071["facts"]["rest"]:
+                                    x1134 = ((((x1071["node"]["helpShort"] != "") and (x1135 == x1071["node"]["helpShort"])) or ((x1071["node"]["helpLong"] != "") and (x1135 == x1071["node"]["helpLong"]))) or x1134)
+                                if x1134:
+                                    x1194 = {"ancestors": x1071["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x1071["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x1071["node"], "operands": [], "path": x1071["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x1071["values"]}
                                 else:
-                                    if (x871["node"]["action"] != ""):
-                                        x936 = _bc_len(x871["facts"]["rest"])
-                                        if (x936 > 0):
-                                            x981 = {"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x871["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x871["facts"]["optionMessage"] + "\n"), "stdout": ""}
+                                    if (x1071["node"]["action"] != ""):
+                                        x1136 = _bc_len(x1071["facts"]["rest"])
+                                        if (x1136 > 0):
+                                            x1181 = {"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1071["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x1071["facts"]["optionMessage"] + "\n"), "stdout": ""}
                                         else:
-                                            if (x871["facts"]["message"] != ""):
-                                                x980 = {"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": x871["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x871["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x871["facts"]["message"] + "\n"), "stdout": ""}
+                                            if (x1071["facts"]["message"] != ""):
+                                                x1180 = {"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": x1071["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1071["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x1071["facts"]["message"] + "\n"), "stdout": ""}
                                             else:
-                                                if (x871["facts"]["choice"] != ""):
-                                                    x979 = {"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x871["facts"]["choice"], "opts": [], "showPrompt": False, "stderr": (x871["facts"]["choice"] + "\n"), "stdout": ""}
+                                                if (x1071["facts"]["choice"] != ""):
+                                                    x1179 = {"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1071["facts"]["choice"], "opts": [], "showPrompt": False, "stderr": (x1071["facts"]["choice"] + "\n"), "stdout": ""}
                                                 else:
-                                                    if (x871["facts"]["invalid"] != ""):
-                                                        x978 = {"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x871["facts"]["invalid"], "opts": [], "showPrompt": False, "stderr": (x871["facts"]["invalid"] + "\n"), "stdout": ""}
+                                                    if (x1071["facts"]["invalid"] != ""):
+                                                        x1178 = {"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1071["facts"]["invalid"], "opts": [], "showPrompt": False, "stderr": (x1071["facts"]["invalid"] + "\n"), "stdout": ""}
                                                     else:
-                                                        if (x871["facts"]["mandatory"] != ""):
-                                                            x977 = {"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": "commander.missingMandatoryOptionValue", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x871["facts"]["mandatory"], "opts": [], "showPrompt": False, "stderr": (x871["facts"]["mandatory"] + "\n"), "stdout": ""}
+                                                        if (x1071["facts"]["mandatory"] != ""):
+                                                            x1177 = {"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": "commander.missingMandatoryOptionValue", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1071["facts"]["mandatory"], "opts": [], "showPrompt": False, "stderr": (x1071["facts"]["mandatory"] + "\n"), "stdout": ""}
                                                         else:
-                                                            if (x871["facts"]["violation"]["message"] != ""):
-                                                                x976 = {"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": x871["facts"]["violation"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x871["facts"]["violation"]["message"], "opts": [], "showPrompt": False, "stderr": (x871["facts"]["violation"]["message"] + "\n"), "stdout": ""}
+                                                            if (x1071["facts"]["violation"]["message"] != ""):
+                                                                x1176 = {"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": x1071["facts"]["violation"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1071["facts"]["violation"]["message"], "opts": [], "showPrompt": False, "stderr": (x1071["facts"]["violation"]["message"] + "\n"), "stdout": ""}
                                                             else:
-                                                                if (x871["node"]["action"] == "extract"):
-                                                                    x975 = {"args": x871["facts"]["processed"], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": "", "exitCode": 0, "files": [], "globals": x871["facts"]["globals"], "kind": "extract", "message": "", "opts": x871["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
+                                                                if (x1071["node"]["action"] == "extract"):
+                                                                    x1175 = {"args": x1071["facts"]["processed"], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": "", "exitCode": 0, "files": [], "globals": x1071["facts"]["globals"], "kind": "extract", "message": "", "opts": x1071["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
                                                                 else:
-                                                                    if x871["node"]["introspect"]:
-                                                                        x937 = False
-                                                                        for x938 in x871["facts"]["globals"]:
-                                                                            x937 = (((x938["key"] == "introspect") and (x938["bool"] if (x938["kind"] == "bool") else ((x938["text"] != "") if (x938["kind"] == "string") else True))) or x937)
-                                                                        x939 = x937
+                                                                    if x1071["node"]["introspect"]:
+                                                                        x1137 = False
+                                                                        for x1138 in x1071["facts"]["globals"]:
+                                                                            x1137 = (((x1138["key"] == "introspect") and (x1138["bool"] if (x1138["kind"] == "bool") else ((x1138["text"] != "") if (x1138["kind"] == "string") else True))) or x1137)
+                                                                        x1139 = x1137
                                                                     else:
-                                                                        x939 = False
-                                                                    if x939:
-                                                                        x974 = {"args": x871["facts"]["processed"], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": "", "exitCode": 0, "files": [], "globals": x871["facts"]["globals"], "kind": "introspect", "message": "", "opts": x871["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
+                                                                        x1139 = False
+                                                                    if x1139:
+                                                                        x1174 = {"args": x1071["facts"]["processed"], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": "", "exitCode": 0, "files": [], "globals": x1071["facts"]["globals"], "kind": "introspect", "message": "", "opts": x1071["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
                                                                     else:
-                                                                        x940 = []
-                                                                        for x941 in x871["ancestors"]:
-                                                                            x944 = []
-                                                                            x942 = []
-                                                                            for x943 in x941["node"]["options"]:
-                                                                                if (x943["mustExist"] and _bc_includes(x941["given"], x943["key"])):
-                                                                                    x942.append(x943)
-                                                                            for x945 in x942:
-                                                                                x948 = []
-                                                                                x946 = []
-                                                                                for x947 in x941["values"]:
-                                                                                    x946 = (([("true" if x947["bool"] else "false")] if (x947["kind"] == "bool") else ([x947["text"]] if (x947["kind"] == "string") else x947["strings"])) if (x947["key"] == x945["key"]) else x946)
-                                                                                for x949 in x946:
-                                                                                    x948.append({"message": ("error: option '" + x945["flags"] + "' argument is invalid. It must name a file that exists."), "path": x949})
-                                                                                x944.extend(x948)
-                                                                            x940.extend(x944)
-                                                                        x952 = []
-                                                                        x950 = []
-                                                                        for x951 in x871["node"]["options"]:
-                                                                            if (x951["mustExist"] and _bc_includes(x871["scan"]["given"], x951["key"])):
-                                                                                x950.append(x951)
-                                                                        for x953 in x950:
-                                                                            x956 = []
-                                                                            x954 = []
-                                                                            for x955 in x871["scan"]["values"]:
-                                                                                x954 = (([("true" if x955["bool"] else "false")] if (x955["kind"] == "bool") else ([x955["text"]] if (x955["kind"] == "string") else x955["strings"])) if (x955["key"] == x953["key"]) else x954)
-                                                                            for x957 in x954:
-                                                                                x956.append({"message": ("error: option '" + x953["flags"] + "' argument is invalid. It must name a file that exists."), "path": x957})
-                                                                            x952.extend(x956)
-                                                                        x958 = {"files": [], "index": 0}
-                                                                        for x959 in x871["node"]["arguments"]:
-                                                                            if x959["mustExist"]:
-                                                                                x967 = []
-                                                                                x961 = _bc_at_arr(x871["facts"]["processed"], x958["index"])
-                                                                                if x961 is not None:
-                                                                                    x960 = x961["kind"]
+                                                                        x1140 = []
+                                                                        for x1141 in x1071["ancestors"]:
+                                                                            x1144 = []
+                                                                            x1142 = []
+                                                                            for x1143 in x1141["node"]["options"]:
+                                                                                if (x1143["mustExist"] and _bc_includes(x1141["given"], x1143["key"])):
+                                                                                    x1142.append(x1143)
+                                                                            for x1145 in x1142:
+                                                                                x1148 = []
+                                                                                x1146 = []
+                                                                                for x1147 in x1141["values"]:
+                                                                                    x1146 = (([("true" if x1147["bool"] else "false")] if (x1147["kind"] == "bool") else ([x1147["text"]] if (x1147["kind"] == "string") else x1147["strings"])) if (x1147["key"] == x1145["key"]) else x1146)
+                                                                                for x1149 in x1146:
+                                                                                    x1148.append({"message": ("error: option '" + x1145["flags"] + "' argument is invalid. It must name a file that exists."), "path": x1149})
+                                                                                x1144.extend(x1148)
+                                                                            x1140.extend(x1144)
+                                                                        x1152 = []
+                                                                        x1150 = []
+                                                                        for x1151 in x1071["node"]["options"]:
+                                                                            if (x1151["mustExist"] and _bc_includes(x1071["scan"]["given"], x1151["key"])):
+                                                                                x1150.append(x1151)
+                                                                        for x1153 in x1150:
+                                                                            x1156 = []
+                                                                            x1154 = []
+                                                                            for x1155 in x1071["scan"]["values"]:
+                                                                                x1154 = (([("true" if x1155["bool"] else "false")] if (x1155["kind"] == "bool") else ([x1155["text"]] if (x1155["kind"] == "string") else x1155["strings"])) if (x1155["key"] == x1153["key"]) else x1154)
+                                                                            for x1157 in x1154:
+                                                                                x1156.append({"message": ("error: option '" + x1153["flags"] + "' argument is invalid. It must name a file that exists."), "path": x1157})
+                                                                            x1152.extend(x1156)
+                                                                        x1158 = {"files": [], "index": 0}
+                                                                        for x1159 in x1071["node"]["arguments"]:
+                                                                            if x1159["mustExist"]:
+                                                                                x1167 = []
+                                                                                x1161 = _bc_at_arr(x1071["facts"]["processed"], x1158["index"])
+                                                                                if x1161 is not None:
+                                                                                    x1160 = x1161["kind"]
                                                                                 else:
-                                                                                    x960 = None
-                                                                                if (("none" if x960 is None else x960) == "string"):
-                                                                                    x965 = _bc_at_arr(x871["facts"]["processed"], x958["index"])
-                                                                                    if x965 is not None:
-                                                                                        x964 = x965["value"]
+                                                                                    x1160 = None
+                                                                                if (("none" if x1160 is None else x1160) == "string"):
+                                                                                    x1165 = _bc_at_arr(x1071["facts"]["processed"], x1158["index"])
+                                                                                    if x1165 is not None:
+                                                                                        x1164 = x1165["value"]
                                                                                     else:
-                                                                                        x964 = None
-                                                                                    x966 = [("" if x964 is None else x964)]
+                                                                                        x1164 = None
+                                                                                    x1166 = [("" if x1164 is None else x1164)]
                                                                                 else:
-                                                                                    x963 = _bc_at_arr(x871["facts"]["processed"], x958["index"])
-                                                                                    if x963 is not None:
-                                                                                        x962 = x963["values"]
+                                                                                    x1163 = _bc_at_arr(x1071["facts"]["processed"], x1158["index"])
+                                                                                    if x1163 is not None:
+                                                                                        x1162 = x1163["values"]
                                                                                     else:
-                                                                                        x962 = None
-                                                                                    x966 = ([] if x962 is None else x962)
-                                                                                for x968 in x966:
-                                                                                    x967.append({"message": ("error: argument '" + x959["name"] + "' is invalid. It must name a file that exists."), "path": x968})
-                                                                                x969 = (x958["files"] + x967)
+                                                                                        x1162 = None
+                                                                                    x1166 = ([] if x1162 is None else x1162)
+                                                                                for x1168 in x1166:
+                                                                                    x1167.append({"message": ("error: argument '" + x1159["name"] + "' is invalid. It must name a file that exists."), "path": x1168})
+                                                                                x1169 = (x1158["files"] + x1167)
                                                                             else:
-                                                                                x969 = x958["files"]
-                                                                            x970 = _bc_i64(x958["index"] + 1)
-                                                                            x958 = {"files": x969, "index": x970}
-                                                                        if x871["node"]["llm"]:
-                                                                            x971 = False
-                                                                            for x972 in x871["scan"]["values"]:
-                                                                                x971 = (((x972["key"] == "showPrompt") and (x972["bool"] if (x972["kind"] == "bool") else ((x972["text"] != "") if (x972["kind"] == "string") else True))) or x971)
-                                                                            x973 = x971
+                                                                                x1169 = x1158["files"]
+                                                                            x1170 = _bc_i64(x1158["index"] + 1)
+                                                                            x1158 = {"files": x1169, "index": x1170}
+                                                                        if x1071["node"]["llm"]:
+                                                                            x1171 = False
+                                                                            for x1172 in x1071["scan"]["values"]:
+                                                                                x1171 = (((x1172["key"] == "showPrompt") and (x1172["bool"] if (x1172["kind"] == "bool") else ((x1172["text"] != "") if (x1172["kind"] == "string") else True))) or x1171)
+                                                                            x1173 = x1171
                                                                         else:
-                                                                            x973 = False
-                                                                        x974 = {"args": x871["facts"]["processed"], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": "", "exitCode": 0, "files": (x940 + x952 + x958["files"]), "globals": x871["facts"]["globals"], "kind": "run", "message": "", "opts": x871["scan"]["values"], "showPrompt": x973, "stderr": "", "stdout": ""}
-                                                                    x975 = x974
-                                                                x976 = x975
-                                                            x977 = x976
-                                                        x978 = x977
-                                                    x979 = x978
-                                                x980 = x979
-                                            x981 = x980
-                                        x993 = x981
+                                                                            x1173 = False
+                                                                        x1174 = {"args": x1071["facts"]["processed"], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": "", "exitCode": 0, "files": (x1140 + x1152 + x1158["files"]), "globals": x1071["facts"]["globals"], "kind": "run", "message": "", "opts": x1071["scan"]["values"], "showPrompt": x1173, "stderr": "", "stdout": ""}
+                                                                    x1175 = x1174
+                                                                x1176 = x1175
+                                                            x1177 = x1176
+                                                        x1178 = x1177
+                                                    x1179 = x1178
+                                                x1180 = x1179
+                                            x1181 = x1180
+                                        x1193 = x1181
                                     else:
-                                        x982 = _bc_len(x871["facts"]["ops"])
-                                        if (x982 > 0):
-                                            x983 = _bc_len(x871["node"]["children"])
-                                            if (x983 > 0):
-                                                x985 = {"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": "commander.unknownCommand", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x871["facts"]["commandMessage"], "opts": [], "showPrompt": False, "stderr": (x871["facts"]["commandMessage"] + "\n"), "stdout": ""}
+                                        x1182 = _bc_len(x1071["facts"]["ops"])
+                                        if (x1182 > 0):
+                                            x1183 = _bc_len(x1071["node"]["children"])
+                                            if (x1183 > 0):
+                                                x1185 = {"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": "commander.unknownCommand", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1071["facts"]["commandMessage"], "opts": [], "showPrompt": False, "stderr": (x1071["facts"]["commandMessage"] + "\n"), "stdout": ""}
                                             else:
-                                                x984 = _bc_len(x871["facts"]["rest"])
-                                                x985 = ({"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x871["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x871["facts"]["optionMessage"] + "\n"), "stdout": ""} if (x984 > 0) else ({"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": x871["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x871["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x871["facts"]["message"] + "\n"), "stdout": ""} if (x871["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}))
-                                            x992 = x985
+                                                x1184 = _bc_len(x1071["facts"]["rest"])
+                                                x1185 = ({"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1071["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x1071["facts"]["optionMessage"] + "\n"), "stdout": ""} if (x1184 > 0) else ({"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": x1071["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1071["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x1071["facts"]["message"] + "\n"), "stdout": ""} if (x1071["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}))
+                                            x1192 = x1185
                                         else:
-                                            x986 = _bc_len(x871["facts"]["rest"])
-                                            if (x986 > 0):
-                                                x991 = {"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x871["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x871["facts"]["optionMessage"] + "\n"), "stdout": ""}
+                                            x1186 = _bc_len(x1071["facts"]["rest"])
+                                            if (x1186 > 0):
+                                                x1191 = {"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1071["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x1071["facts"]["optionMessage"] + "\n"), "stdout": ""}
                                             else:
-                                                x987 = _bc_len(x871["node"]["children"])
-                                                if (x987 > 0):
-                                                    x988 = _bc_i64(_bc_len(x871["node"]["help"]) - 1)
-                                                    x989 = (x871["node"]["help"])[0:x988]
-                                                    x990 = {"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x989, "opts": [], "showPrompt": False, "stderr": (x989 + "\n"), "stdout": ""}
+                                                x1187 = _bc_len(x1071["node"]["children"])
+                                                if (x1187 > 0):
+                                                    x1188 = _bc_i64(_bc_len(x1071["node"]["help"]) - 1)
+                                                    x1189 = (x1071["node"]["help"])[0:x1188]
+                                                    x1190 = {"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1189, "opts": [], "showPrompt": False, "stderr": (x1189 + "\n"), "stdout": ""}
                                                 else:
-                                                    x990 = ({"args": [], "commandId": x871["node"]["commandId"], "commandName": x871["node"]["name"], "errorCode": x871["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x871["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x871["facts"]["message"] + "\n"), "stdout": ""} if (x871["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""})
-                                                x991 = x990
-                                            x992 = x991
-                                        x993 = x992
-                                    x994 = {"ancestors": x871["ancestors"], "done": x993, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x871["node"], "operands": [], "path": x871["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x871["values"]}
-                                x995 = x994
-                            x996 = x995
-                        x997 = x996
-                    x998 = x997
-                x999 = x998
-            x1000 = x999
-        x5 = x1000
+                                                    x1190 = ({"args": [], "commandId": x1071["node"]["commandId"], "commandName": x1071["node"]["name"], "errorCode": x1071["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x1071["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x1071["facts"]["message"] + "\n"), "stdout": ""} if (x1071["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""})
+                                                x1191 = x1190
+                                            x1192 = x1191
+                                        x1193 = x1192
+                                    x1194 = {"ancestors": x1071["ancestors"], "done": x1193, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x1071["node"], "operands": [], "path": x1071["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x1071["values"]}
+                                x1195 = x1194
+                            x1196 = x1195
+                        x1197 = x1196
+                    x1198 = x1197
+                x1199 = x1198
+            x1200 = x1199
+        x5 = x1200
     t_n0 = x5
     produced_n0 = True
     return t_n0["done"]
