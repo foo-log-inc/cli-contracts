@@ -1921,21 +1921,49 @@ export class CliProgram {
   }
 
   /**
-   * The message of an unknown option. Its name is written only when it is a
-   * long option in the form of a name (`--` and `_named`, what comes before
-   * `=` of `--name=value`) and a known option is suggested for it ("Did you
-   * mean …"). Otherwise (a short option such as `-k` of `-kvalue`, a word not in
-   * the form of a name such as a private key in PEM, or one no known option is
-   * near) the argument is not written: it may hold a value, which may be
-   * anything (a secret included).
+   * The message of an unknown option. `--name=value` whose `--name` is an
+   * option that takes no value (`_noValueFlags`) is named by that option's
+   * flags as one that takes no value. Otherwise its name is written only when
+   * it is a long option in the form of a name (`--` and `_named`, what comes
+   * before `=` of `--name=value`) and a known option is suggested for it ("Did
+   * you mean …"). Otherwise (a short option such as `-k` of `-kvalue`, a word
+   * not in the form of a name such as a private key in PEM, or one no known
+   * option is near) the argument is not written: it may hold a value, which may
+   * be anything (a secret included). The value after `=` is never written.
    */
-  private static _unknownOption(node: NodeSpec, arg: string): string {
+  private static _unknownOption(st: Level, arg: string): string {
     const flag: string = arg.indexOf("=") >= 0 ? arg.slice(0, arg.indexOf("=")) : arg;
-    return this._unknownWord(
-      "option",
-      flag,
-      flag.startsWith("--") && this._named(flag.slice(2)) ? this._suggest(flag, node.optionSuggestions) : "",
+    const noValue: string = flag.length > 2 && flag.length < arg.length && flag.startsWith("--") ? this._noValueFlags(st, flag) : "";
+    return noValue !== ""
+      ? "error: option '" + noValue + "' does not take a value"
+      : this._unknownWord(
+          "option",
+          flag,
+          flag.startsWith("--") && this._named(flag.slice(2)) ? this._suggest(flag, st.node.optionSuggestions) : "",
+        );
+  }
+
+  /**
+   * The flags of the option a long flag names that takes no value (a flag, a
+   * negated flag, the version option, the help option), of the command or else
+   * of its ancestors from the nearest up; "" when none does.
+   */
+  private static _noValueFlags(st: Level, flag: string): string {
+    return [st.node, ...st.ancestors.reduce<NodeSpec[]>((acc, f) => [f.node, ...acc], [])].reduce<string>(
+      (found, n) => (found !== "" ? found : this._noValueFlagsOf(n, flag)),
+      "",
     );
+  }
+
+  /** The flags of the command's option a long flag names when it takes no value, its help option included; "" when none does. */
+  private static _noValueFlagsOf(node: NodeSpec, flag: string): string {
+    return node.helpLong === flag
+      ? node.helpShort !== ""
+        ? node.helpShort + ", " + flag
+        : flag
+      : this._find(node, flag).kind !== "value"
+        ? this._find(node, flag).flags
+        : "";
   }
 
   /** The message of an unknown command or option (`what`): the word, with the known names suggested for it, only when there are some. */
@@ -2074,7 +2102,7 @@ export class CliProgram {
       invalid: this._checkValues(this._valueChecks(st, processed)),
       mandatory: this._mandatory(st),
       violation: this._violated(st.node, this._givenKeys(st), processed),
-      optionMessage: this._unknownOption(st.node, st.scan.unknown[0] ?? ""),
+      optionMessage: this._unknownOption(st, st.scan.unknown[0] ?? ""),
       commandMessage: this._unknownCommand(st.node, args[0] ?? ""),
       globals: this._globals(st),
       processed: processed,

@@ -6,6 +6,7 @@
 
 - 生成する program（TypeScript・Go・Rust・Python・PHP）は、schema の `type` が `number` の引数・オプションの値が 10 進の数値（`-?[0-9]+(\.[0-9]+)?`）でない場合と、`minimum` 未満・`maximum` 超の場合を、handler を呼ぶ前に code `commander.invalidArgument` で拒否する。指数（`1e2`）・先頭の `+`・空白・`0x`・`.5`・`5.`・`Infinity`・空文字は数値として読まない。文言は値を書かず、境界を書く（`Expected a number.`・`Expected at least 0.`・`Expected at most 100.`）。値は桁数によらず正確に比較し、契約が指数で書いた境界（`1e-7`）は 10 進で書く（`Expected at least 0.0000001.`）。複数の値を取るオプションと可変長の引数は、schema の `items` の宣言を値ごとに検査する。これまでは `integer` だけを検査し、`number` の数値でない値・範囲の外の値を handler に渡していた（foo-log-inc/cli-contracts#181（生成 program が number の型の option・argument の値〔数値の形式・minimum・maximum〕を検査しない））。
 - 生成する program は、`number`・`integer` の schema の `exclusiveMinimum` 以下・`exclusiveMaximum` 以上の値を同じく拒否する（`Expected more than 0.`・`Expected less than 1.5.`）。これまでは `integer` の `exclusiveMinimum`・`exclusiveMaximum` も検査していなかった（同上）。
+- 生成する program は、値を取らないオプション（boolean のオプション、その `--no-` の形、`--help`、`--version`。コマンドと祖先のコマンドのオプション）に `=` で値を付けた実行（例 `--strict=true`）を、値を取らないオプションとして、そのオプションの flags で報告する（`error: option '-s, --strict' does not take a value`。code は従来どおり `commander.unknownOption`、値は書かない）。これまでは存在するオプションを未知のオプションと報告し、同じ名前を候補に示していた（`error: unknown option '--strict'` と `(Did you mean --strict?)`）（foo-log-inc/cli-contracts#182（boolean の option に値を付けると、存在する option を未知と報告し同じ名前を候補に示す））。
 
 ### 移行が必要な変更
 

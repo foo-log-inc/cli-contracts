@@ -2073,9 +2073,9 @@ func ParseInvocation(ctx context.Context, tree []NodeSpec, levels []int64, versi
 	}
 	var ex_183 Level = Level{Ancestors: []Frame{}, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_179, Operands: []string{}, Path: "", Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: argv, Values: ex_181.Initial}
 	for range levels {
-		var ex_1397 Level
+		var ex_1411 Level
 		if ex_183.Done.Kind != "" {
-			ex_1397 = ex_183
+			ex_1411 = ex_183
 		} else {
 			var ex_185 Scan = Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: ex_183.Unknown, Stop: false, ToUnknown: false, Unknown: []string{}, Values: ex_183.Values, Variadic: ""}
 			for range bcExpr_chars((bcExpr_join(ex_183.Unknown, " ") + " ")) {
@@ -4608,629 +4608,696 @@ func ParseInvocation(ctx context.Context, tree []NodeSpec, levels []int64, versi
 				}
 				return ex_959
 			}()
-			var ex_967 bool = false
-			if bcExpr_startsWith(ex_960, "--") {
-				var ex_961 string = bcExpr_strSliceFrom(ex_960, int64(2))
-				var ex_963 bool = false
-				if bcExpr_strLen(ex_961) > int64(0) {
-					var ex_962 string = bcExpr_strSlice(ex_961, int64(0), int64(1))
-					ex_963 = ((bcExpr_indexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", ex_962) >= int64(0)) || (false && (ex_962 == "-")))
+			var ex_972 string
+			if ((bcExpr_strLen(ex_960) > int64(2)) && (bcExpr_strLen(ex_960) < bcExpr_strLen(ex_959))) && bcExpr_startsWith(ex_960, "--") {
+				var ex_963 string = ""
+				var ex_961 []NodeSpec = []NodeSpec{}
+				for _, ex_962 := range ex_183.Ancestors {
+					ex_961 = bcExpr_arrConcat([]NodeSpec{ex_962.Node}, ex_961)
 				}
-				var ex_966 bool = false
-				if ex_963 {
-					var ex_964 bool = true
-					for _, ex_965 := range bcExpr_chars(ex_961) {
-						ex_964 = (ex_964 && ((bcExpr_indexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", ex_965) >= int64(0)) || (true && (ex_965 == "-"))))
-					}
-					ex_966 = ex_964
-				}
-				ex_967 = ex_966
-			}
-			var ex_1172 string
-			if ex_967 {
-				var ex_968 bool = bcExpr_startsWith(ex_960, "--")
-				var ex_969 []string = bcExpr_chars(func() string {
-					if bcExpr_startsWith(ex_960, "--") {
-						return bcExpr_strSliceFrom(ex_960, int64(2))
-					}
-					return ex_960
-				}())
-				var ex_1164 []string = []string{}
-				var ex_1149 Best = Best{Distance: int64(3), Similar: []string{}}
-				var ex_1069 []Scored = []Scored{}
-				var ex_1067 []string = []string{}
-				for _, ex_1068 := range ex_183.Node.OptionSuggestions {
-					ex_1067 = append(ex_1067, func() string {
-						if ex_968 {
-							return bcExpr_strSliceFrom(ex_1068, int64(2))
-						}
-						return ex_1068
-					}())
-				}
-				for _, ex_1070 := range ex_1067 {
-					var ex_1071 bool = false
-					for _, ex_1072 := range ex_1069 {
-						ex_1071 = ((ex_1072.Name == ex_1070) || ex_1071)
-					}
-					if ex_1071 {
+				for _, ex_964 := range bcExpr_arrConcat([]NodeSpec{ex_183.Node}, ex_961) {
+					var ex_971 string
+					if ex_963 != "" {
+						ex_971 = ex_963
 					} else {
-						var ex_1073 []string = bcExpr_chars(ex_1070)
-						ex_1074, err_1075 := bcExpr_lenArr(ex_969)
-						if err_1075 != nil {
-							return Invocation{}, err_1075
-						}
-						ex_1076, err_1077 := bcExpr_lenArr(ex_1073)
-						if err_1077 != nil {
-							return Invocation{}, err_1077
-						}
-						ex_1078, err_1079 := bcExpr_subI64(ex_1074, ex_1076)
-						if err_1079 != nil {
-							return Invocation{}, err_1079
-						}
-						var ex_1086 bool = true
-						if !(ex_1078 > int64(3)) {
-							ex_1080, err_1081 := bcExpr_lenArr(ex_1073)
-							if err_1081 != nil {
-								return Invocation{}, err_1081
+						var ex_970 string
+						if ex_964.HelpLong == ex_960 {
+							ex_970 = func() string {
+								if ex_964.HelpShort != "" {
+									return (ex_964.HelpShort + ", " + ex_960)
+								}
+								return ex_960
+							}()
+						} else {
+							var ex_965 OptionSpec = OptionSpec{Choices: []string{}, ExclusiveMaximum: "", ExclusiveMinimum: "", Flags: "", HasChoices: false, Integer: false, Key: "", Kind: "", Long: "", Mandatory: false, Maximum: "", Minimum: "", MustExist: false, Number: false, Patterns: []PatternSpec{}, Short: "", Variadic: false, Version: false}
+							for _, ex_966 := range ex_964.Options {
+								ex_965 = func() OptionSpec {
+									if (ex_965.Flags == "") && ((ex_966.Short == ex_960) || (ex_966.Long == ex_960)) {
+										return ex_966
+									}
+									return ex_965
+								}()
 							}
-							ex_1082, err_1083 := bcExpr_lenArr(ex_969)
-							if err_1083 != nil {
-								return Invocation{}, err_1083
+							var ex_969 string
+							if ex_965.Kind != "value" {
+								var ex_967 OptionSpec = OptionSpec{Choices: []string{}, ExclusiveMaximum: "", ExclusiveMinimum: "", Flags: "", HasChoices: false, Integer: false, Key: "", Kind: "", Long: "", Mandatory: false, Maximum: "", Minimum: "", MustExist: false, Number: false, Patterns: []PatternSpec{}, Short: "", Variadic: false, Version: false}
+								for _, ex_968 := range ex_964.Options {
+									ex_967 = func() OptionSpec {
+										if (ex_967.Flags == "") && ((ex_968.Short == ex_960) || (ex_968.Long == ex_960)) {
+											return ex_968
+										}
+										return ex_967
+									}()
+								}
+								ex_969 = ex_967.Flags
+							} else {
+								ex_969 = ""
 							}
-							ex_1084, err_1085 := bcExpr_subI64(ex_1080, ex_1082)
-							if err_1085 != nil {
-								return Invocation{}, err_1085
-							}
-							ex_1086 = (ex_1084 > int64(3))
+							ex_970 = ex_969
 						}
-						var ex_1146 int64
-						if ex_1086 {
-							ex_1087, err_1088 := bcExpr_lenArr(ex_969)
+						ex_971 = ex_970
+					}
+					ex_963 = ex_971
+				}
+				ex_972 = ex_963
+			} else {
+				ex_972 = ""
+			}
+			var ex_973 string = ex_972
+			var ex_1187 string
+			if ex_973 != "" {
+				ex_1187 = ("error: option '" + ex_973 + "' does not take a value")
+			} else {
+				var ex_980 bool = false
+				if bcExpr_startsWith(ex_960, "--") {
+					var ex_974 string = bcExpr_strSliceFrom(ex_960, int64(2))
+					var ex_976 bool = false
+					if bcExpr_strLen(ex_974) > int64(0) {
+						var ex_975 string = bcExpr_strSlice(ex_974, int64(0), int64(1))
+						ex_976 = ((bcExpr_indexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", ex_975) >= int64(0)) || (false && (ex_975 == "-")))
+					}
+					var ex_979 bool = false
+					if ex_976 {
+						var ex_977 bool = true
+						for _, ex_978 := range bcExpr_chars(ex_974) {
+							ex_977 = (ex_977 && ((bcExpr_indexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", ex_978) >= int64(0)) || (true && (ex_978 == "-"))))
+						}
+						ex_979 = ex_977
+					}
+					ex_980 = ex_979
+				}
+				var ex_1185 string
+				if ex_980 {
+					var ex_981 bool = bcExpr_startsWith(ex_960, "--")
+					var ex_982 []string = bcExpr_chars(func() string {
+						if bcExpr_startsWith(ex_960, "--") {
+							return bcExpr_strSliceFrom(ex_960, int64(2))
+						}
+						return ex_960
+					}())
+					var ex_1177 []string = []string{}
+					var ex_1162 Best = Best{Distance: int64(3), Similar: []string{}}
+					var ex_1082 []Scored = []Scored{}
+					var ex_1080 []string = []string{}
+					for _, ex_1081 := range ex_183.Node.OptionSuggestions {
+						ex_1080 = append(ex_1080, func() string {
+							if ex_981 {
+								return bcExpr_strSliceFrom(ex_1081, int64(2))
+							}
+							return ex_1081
+						}())
+					}
+					for _, ex_1083 := range ex_1080 {
+						var ex_1084 bool = false
+						for _, ex_1085 := range ex_1082 {
+							ex_1084 = ((ex_1085.Name == ex_1083) || ex_1084)
+						}
+						if ex_1084 {
+						} else {
+							var ex_1086 []string = bcExpr_chars(ex_1083)
+							ex_1087, err_1088 := bcExpr_lenArr(ex_982)
 							if err_1088 != nil {
 								return Invocation{}, err_1088
 							}
-							var ex_1089 int64 = ex_1087
-							ex_1090, err_1091 := bcExpr_lenArr(ex_1073)
-							if err_1091 != nil {
-								return Invocation{}, err_1091
+							ex_1089, err_1090 := bcExpr_lenArr(ex_1086)
+							if err_1090 != nil {
+								return Invocation{}, err_1090
 							}
-							var ex_1092 int64 = ex_1090
-							ex_1146 = func() int64 {
-								if ex_1089 > ex_1092 {
-									return ex_1089
+							ex_1091, err_1092 := bcExpr_subI64(ex_1087, ex_1089)
+							if err_1092 != nil {
+								return Invocation{}, err_1092
+							}
+							var ex_1099 bool = true
+							if !(ex_1091 > int64(3)) {
+								ex_1093, err_1094 := bcExpr_lenArr(ex_1086)
+								if err_1094 != nil {
+									return Invocation{}, err_1094
 								}
-								return ex_1092
-							}()
-						} else {
-							var ex_1093 []int64 = []int64{int64(0)}
-							for range ex_969 {
-								ex_1095, err_1096 := bcExpr_lenArr(ex_1093)
+								ex_1095, err_1096 := bcExpr_lenArr(ex_982)
 								if err_1096 != nil {
 									return Invocation{}, err_1096
 								}
-								ex_1093 = bcExpr_arrConcat(ex_1093, []int64{ex_1095})
-							}
-							var ex_1097 Rows = Rows{Prev: ex_1093, Prev2: []int64{}, Read: int64(0)}
-							for _, ex_1098 := range ex_1073 {
-								ex_1099, err_1100 := bcExpr_addI64(ex_1097.Read, int64(1))
-								if err_1100 != nil {
-									return Invocation{}, err_1100
+								ex_1097, err_1098 := bcExpr_subI64(ex_1093, ex_1095)
+								if err_1098 != nil {
+									return Invocation{}, err_1098
 								}
-								var ex_1101 []int64 = []int64{ex_1099}
-								for _, ex_1102 := range ex_969 {
-									ex_1103, err_1104 := bcExpr_lenArr(ex_1101)
-									if err_1104 != nil {
-										return Invocation{}, err_1104
+								ex_1099 = (ex_1097 > int64(3))
+							}
+							var ex_1159 int64
+							if ex_1099 {
+								ex_1100, err_1101 := bcExpr_lenArr(ex_982)
+								if err_1101 != nil {
+									return Invocation{}, err_1101
+								}
+								var ex_1102 int64 = ex_1100
+								ex_1103, err_1104 := bcExpr_lenArr(ex_1086)
+								if err_1104 != nil {
+									return Invocation{}, err_1104
+								}
+								var ex_1105 int64 = ex_1103
+								ex_1159 = func() int64 {
+									if ex_1102 > ex_1105 {
+										return ex_1102
 									}
-									ex_1105, err_1106 := bcExpr_addI64(func() int64 {
-										if v := bcExpr_atArr(ex_1097.Prev, ex_1103); v != nil {
-											return *v
-										}
-										return int64(0)
-									}(), int64(1))
-									if err_1106 != nil {
-										return Invocation{}, err_1106
-									}
-									var ex_1107 int64 = ex_1105
-									ex_1108, err_1109 := bcExpr_lenArr(ex_1101)
+									return ex_1105
+								}()
+							} else {
+								var ex_1106 []int64 = []int64{int64(0)}
+								for range ex_982 {
+									ex_1108, err_1109 := bcExpr_lenArr(ex_1106)
 									if err_1109 != nil {
 										return Invocation{}, err_1109
 									}
-									ex_1110, err_1111 := bcExpr_subI64(ex_1108, int64(1))
-									if err_1111 != nil {
-										return Invocation{}, err_1111
-									}
-									ex_1112, err_1113 := bcExpr_addI64(func() int64 {
-										if v := bcExpr_atArr(ex_1101, ex_1110); v != nil {
-											return *v
-										}
-										return int64(0)
-									}(), int64(1))
+									ex_1106 = bcExpr_arrConcat(ex_1106, []int64{ex_1108})
+								}
+								var ex_1110 Rows = Rows{Prev: ex_1106, Prev2: []int64{}, Read: int64(0)}
+								for _, ex_1111 := range ex_1086 {
+									ex_1112, err_1113 := bcExpr_addI64(ex_1110.Read, int64(1))
 									if err_1113 != nil {
 										return Invocation{}, err_1113
 									}
-									var ex_1114 int64 = ex_1112
-									var ex_1115 int64 = func() int64 {
-										if ex_1107 < ex_1114 {
-											return ex_1107
+									var ex_1114 []int64 = []int64{ex_1112}
+									for _, ex_1115 := range ex_982 {
+										ex_1116, err_1117 := bcExpr_lenArr(ex_1114)
+										if err_1117 != nil {
+											return Invocation{}, err_1117
 										}
-										return ex_1114
-									}()
-									ex_1116, err_1117 := bcExpr_lenArr(ex_1101)
-									if err_1117 != nil {
-										return Invocation{}, err_1117
-									}
-									ex_1118, err_1119 := bcExpr_subI64(ex_1116, int64(1))
-									if err_1119 != nil {
-										return Invocation{}, err_1119
-									}
-									ex_1120, err_1121 := bcExpr_addI64(func() int64 {
-										if v := bcExpr_atArr(ex_1097.Prev, ex_1118); v != nil {
-											return *v
-										}
-										return int64(0)
-									}(), func() int64 {
-										if ex_1102 == ex_1098 {
-											return int64(0)
-										}
-										return int64(1)
-									}())
-									if err_1121 != nil {
-										return Invocation{}, err_1121
-									}
-									var ex_1122 int64 = ex_1120
-									ex_1123, err_1124 := bcExpr_lenArr(ex_1101)
-									if err_1124 != nil {
-										return Invocation{}, err_1124
-									}
-									var ex_1127 bool = false
-									if (ex_1123 > int64(1)) && (ex_1097.Read > int64(0)) {
-										ex_1125, err_1126 := bcExpr_subI64(ex_1097.Read, int64(1))
-										if err_1126 != nil {
-											return Invocation{}, err_1126
-										}
-										ex_1127 = (ex_1102 == func() string {
-											if v := bcExpr_atArr(ex_1073, ex_1125); v != nil {
-												return *v
-											}
-											return ""
-										}())
-									}
-									var ex_1132 bool = false
-									if ex_1127 {
-										ex_1128, err_1129 := bcExpr_lenArr(ex_1101)
-										if err_1129 != nil {
-											return Invocation{}, err_1129
-										}
-										ex_1130, err_1131 := bcExpr_subI64(ex_1128, int64(2))
-										if err_1131 != nil {
-											return Invocation{}, err_1131
-										}
-										ex_1132 = (func() string {
-											if v := bcExpr_atArr(ex_969, ex_1130); v != nil {
-												return *v
-											}
-											return ""
-										}() == ex_1098)
-									}
-									var ex_1139 int64
-									if ex_1132 {
-										ex_1133, err_1134 := bcExpr_lenArr(ex_1101)
-										if err_1134 != nil {
-											return Invocation{}, err_1134
-										}
-										ex_1135, err_1136 := bcExpr_subI64(ex_1133, int64(2))
-										if err_1136 != nil {
-											return Invocation{}, err_1136
-										}
-										ex_1137, err_1138 := bcExpr_addI64(func() int64 {
-											if v := bcExpr_atArr(ex_1097.Prev2, ex_1135); v != nil {
+										ex_1118, err_1119 := bcExpr_addI64(func() int64 {
+											if v := bcExpr_atArr(ex_1110.Prev, ex_1116); v != nil {
 												return *v
 											}
 											return int64(0)
 										}(), int64(1))
-										if err_1138 != nil {
-											return Invocation{}, err_1138
+										if err_1119 != nil {
+											return Invocation{}, err_1119
 										}
-										ex_1139 = ex_1137
-									} else {
-										ex_1139 = int64(1000000)
+										var ex_1120 int64 = ex_1118
+										ex_1121, err_1122 := bcExpr_lenArr(ex_1114)
+										if err_1122 != nil {
+											return Invocation{}, err_1122
+										}
+										ex_1123, err_1124 := bcExpr_subI64(ex_1121, int64(1))
+										if err_1124 != nil {
+											return Invocation{}, err_1124
+										}
+										ex_1125, err_1126 := bcExpr_addI64(func() int64 {
+											if v := bcExpr_atArr(ex_1114, ex_1123); v != nil {
+												return *v
+											}
+											return int64(0)
+										}(), int64(1))
+										if err_1126 != nil {
+											return Invocation{}, err_1126
+										}
+										var ex_1127 int64 = ex_1125
+										var ex_1128 int64 = func() int64 {
+											if ex_1120 < ex_1127 {
+												return ex_1120
+											}
+											return ex_1127
+										}()
+										ex_1129, err_1130 := bcExpr_lenArr(ex_1114)
+										if err_1130 != nil {
+											return Invocation{}, err_1130
+										}
+										ex_1131, err_1132 := bcExpr_subI64(ex_1129, int64(1))
+										if err_1132 != nil {
+											return Invocation{}, err_1132
+										}
+										ex_1133, err_1134 := bcExpr_addI64(func() int64 {
+											if v := bcExpr_atArr(ex_1110.Prev, ex_1131); v != nil {
+												return *v
+											}
+											return int64(0)
+										}(), func() int64 {
+											if ex_1115 == ex_1111 {
+												return int64(0)
+											}
+											return int64(1)
+										}())
+										if err_1134 != nil {
+											return Invocation{}, err_1134
+										}
+										var ex_1135 int64 = ex_1133
+										ex_1136, err_1137 := bcExpr_lenArr(ex_1114)
+										if err_1137 != nil {
+											return Invocation{}, err_1137
+										}
+										var ex_1140 bool = false
+										if (ex_1136 > int64(1)) && (ex_1110.Read > int64(0)) {
+											ex_1138, err_1139 := bcExpr_subI64(ex_1110.Read, int64(1))
+											if err_1139 != nil {
+												return Invocation{}, err_1139
+											}
+											ex_1140 = (ex_1115 == func() string {
+												if v := bcExpr_atArr(ex_1086, ex_1138); v != nil {
+													return *v
+												}
+												return ""
+											}())
+										}
+										var ex_1145 bool = false
+										if ex_1140 {
+											ex_1141, err_1142 := bcExpr_lenArr(ex_1114)
+											if err_1142 != nil {
+												return Invocation{}, err_1142
+											}
+											ex_1143, err_1144 := bcExpr_subI64(ex_1141, int64(2))
+											if err_1144 != nil {
+												return Invocation{}, err_1144
+											}
+											ex_1145 = (func() string {
+												if v := bcExpr_atArr(ex_982, ex_1143); v != nil {
+													return *v
+												}
+												return ""
+											}() == ex_1111)
+										}
+										var ex_1152 int64
+										if ex_1145 {
+											ex_1146, err_1147 := bcExpr_lenArr(ex_1114)
+											if err_1147 != nil {
+												return Invocation{}, err_1147
+											}
+											ex_1148, err_1149 := bcExpr_subI64(ex_1146, int64(2))
+											if err_1149 != nil {
+												return Invocation{}, err_1149
+											}
+											ex_1150, err_1151 := bcExpr_addI64(func() int64 {
+												if v := bcExpr_atArr(ex_1110.Prev2, ex_1148); v != nil {
+													return *v
+												}
+												return int64(0)
+											}(), int64(1))
+											if err_1151 != nil {
+												return Invocation{}, err_1151
+											}
+											ex_1152 = ex_1150
+										} else {
+											ex_1152 = int64(1000000)
+										}
+										var ex_1153 int64 = ex_1152
+										var ex_1154 int64 = func() int64 {
+											if ex_1135 < ex_1153 {
+												return ex_1135
+											}
+											return ex_1153
+										}()
+										ex_1114 = bcExpr_arrConcat(ex_1114, []int64{func() int64 {
+											if ex_1128 < ex_1154 {
+												return ex_1128
+											}
+											return ex_1154
+										}()})
 									}
-									var ex_1140 int64 = ex_1139
-									var ex_1141 int64 = func() int64 {
-										if ex_1122 < ex_1140 {
-											return ex_1122
-										}
-										return ex_1140
-									}()
-									ex_1101 = bcExpr_arrConcat(ex_1101, []int64{func() int64 {
-										if ex_1115 < ex_1141 {
-											return ex_1115
-										}
-										return ex_1141
-									}()})
+									ex_1155, err_1156 := bcExpr_addI64(ex_1110.Read, int64(1))
+									if err_1156 != nil {
+										return Invocation{}, err_1156
+									}
+									ex_1110 = Rows{Prev: ex_1114, Prev2: ex_1110.Prev, Read: ex_1155}
 								}
-								ex_1142, err_1143 := bcExpr_addI64(ex_1097.Read, int64(1))
-								if err_1143 != nil {
-									return Invocation{}, err_1143
+								ex_1157, err_1158 := bcExpr_lenArr(ex_982)
+								if err_1158 != nil {
+									return Invocation{}, err_1158
 								}
-								ex_1097 = Rows{Prev: ex_1101, Prev2: ex_1097.Prev, Read: ex_1142}
+								ex_1159 = func() int64 {
+									if v := bcExpr_atArr(ex_1110.Prev, ex_1157); v != nil {
+										return *v
+									}
+									return int64(0)
+								}()
 							}
-							ex_1144, err_1145 := bcExpr_lenArr(ex_969)
-							if err_1145 != nil {
-								return Invocation{}, err_1145
+							ex_1160, err_1161 := bcExpr_lenArr(bcExpr_chars(ex_1083))
+							if err_1161 != nil {
+								return Invocation{}, err_1161
 							}
-							ex_1146 = func() int64 {
-								if v := bcExpr_atArr(ex_1097.Prev, ex_1144); v != nil {
-									return *v
-								}
-								return int64(0)
-							}()
+							ex_1082 = append(ex_1082, Scored{Distance: ex_1159, Length: ex_1160, Name: ex_1083})
 						}
-						ex_1147, err_1148 := bcExpr_lenArr(bcExpr_chars(ex_1070))
-						if err_1148 != nil {
-							return Invocation{}, err_1148
-						}
-						ex_1069 = append(ex_1069, Scored{Distance: ex_1146, Length: ex_1147, Name: ex_1070})
 					}
-				}
-				for _, ex_1150 := range ex_1069 {
-					var ex_1163 bool = false
-					if ex_1150.Length > int64(1) {
-						ex_1151, err_1152 := bcExpr_lenArr(ex_969)
-						if err_1152 != nil {
-							return Invocation{}, err_1152
-						}
-						var ex_1153 int64 = ex_1151
-						ex_1154, err_1155 := bcExpr_subI64(func() int64 {
-							if ex_1153 > ex_1150.Length {
-								return ex_1153
+					for _, ex_1163 := range ex_1082 {
+						var ex_1176 bool = false
+						if ex_1163.Length > int64(1) {
+							ex_1164, err_1165 := bcExpr_lenArr(ex_982)
+							if err_1165 != nil {
+								return Invocation{}, err_1165
 							}
-							return ex_1150.Length
-						}(), ex_1150.Distance)
-						if err_1155 != nil {
-							return Invocation{}, err_1155
-						}
-						ex_1156, err_1157 := bcExpr_mulI64(int64(5), ex_1154)
-						if err_1157 != nil {
-							return Invocation{}, err_1157
-						}
-						ex_1158, err_1159 := bcExpr_lenArr(ex_969)
-						if err_1159 != nil {
-							return Invocation{}, err_1159
-						}
-						var ex_1160 int64 = ex_1158
-						ex_1161, err_1162 := bcExpr_mulI64(int64(2), func() int64 {
-							if ex_1160 > ex_1150.Length {
-								return ex_1160
-							}
-							return ex_1150.Length
-						}())
-						if err_1162 != nil {
-							return Invocation{}, err_1162
-						}
-						ex_1163 = (ex_1156 > ex_1161)
-					}
-					ex_1149 = func() Best {
-						if ex_1163 {
-							return func() Best {
-								if ex_1150.Distance < ex_1149.Distance {
-									return Best{Distance: ex_1150.Distance, Similar: []string{ex_1150.Name}}
+							var ex_1166 int64 = ex_1164
+							ex_1167, err_1168 := bcExpr_subI64(func() int64 {
+								if ex_1166 > ex_1163.Length {
+									return ex_1166
 								}
+								return ex_1163.Length
+							}(), ex_1163.Distance)
+							if err_1168 != nil {
+								return Invocation{}, err_1168
+							}
+							ex_1169, err_1170 := bcExpr_mulI64(int64(5), ex_1167)
+							if err_1170 != nil {
+								return Invocation{}, err_1170
+							}
+							ex_1171, err_1172 := bcExpr_lenArr(ex_982)
+							if err_1172 != nil {
+								return Invocation{}, err_1172
+							}
+							var ex_1173 int64 = ex_1171
+							ex_1174, err_1175 := bcExpr_mulI64(int64(2), func() int64 {
+								if ex_1173 > ex_1163.Length {
+									return ex_1173
+								}
+								return ex_1163.Length
+							}())
+							if err_1175 != nil {
+								return Invocation{}, err_1175
+							}
+							ex_1176 = (ex_1169 > ex_1174)
+						}
+						ex_1162 = func() Best {
+							if ex_1176 {
 								return func() Best {
-									if ex_1150.Distance == ex_1149.Distance {
-										return Best{Distance: ex_1149.Distance, Similar: bcExpr_arrConcat(ex_1149.Similar, []string{ex_1150.Name})}
+									if ex_1163.Distance < ex_1162.Distance {
+										return Best{Distance: ex_1163.Distance, Similar: []string{ex_1163.Name}}
 									}
-									return ex_1149
+									return func() Best {
+										if ex_1163.Distance == ex_1162.Distance {
+											return Best{Distance: ex_1162.Distance, Similar: bcExpr_arrConcat(ex_1162.Similar, []string{ex_1163.Name})}
+										}
+										return ex_1162
+									}()
 								}()
-							}()
-						}
-						return ex_1149
-					}()
-				}
-				for _, ex_1165 := range ex_1149.Similar {
-					ex_1164 = append(ex_1164, func() string {
-						if ex_968 {
-							return ("--" + ex_1165)
-						}
-						return ex_1165
-					}())
-				}
-				var ex_1166 []string = ex_1164
-				ex_1167, err_1168 := bcExpr_lenArr(ex_1166)
-				if err_1168 != nil {
-					return Invocation{}, err_1168
-				}
-				var ex_1171 string
-				if ex_1167 > int64(1) {
-					ex_1171 = ("\n(Did you mean one of " + bcExpr_join(ex_1166, ", ") + "?)")
-				} else {
-					ex_1169, err_1170 := bcExpr_lenArr(ex_1166)
-					if err_1170 != nil {
-						return Invocation{}, err_1170
-					}
-					ex_1171 = func() string {
-						if ex_1169 == int64(1) {
-							return ("\n(Did you mean " + func() string {
-								if v := bcExpr_atArr(ex_1166, int64(0)); v != nil {
-									return *v
-								}
-								return ""
-							}() + "?)")
-						}
-						return ""
-					}()
-				}
-				ex_1172 = ex_1171
-			} else {
-				ex_1172 = ""
-			}
-			var ex_1173 string = ex_1172
-			var ex_1174 []string = []string{}
-			for _, ex_1175 := range ex_183.Ancestors {
-				ex_1174 = append(ex_1174, ex_1175.Given...)
-			}
-			var ex_1176 []string = bcExpr_arrConcat(ex_1174, ex_430.Given)
-			var ex_1177 Violation = Violation{Code: "", Message: ""}
-			for _, ex_1178 := range ex_183.Node.Constraints {
-				var ex_1245 Violation
-				if ex_1177.Message != "" {
-					ex_1245 = ex_1177
-				} else {
-					var ex_1179 []ConstraintMember = []ConstraintMember{}
-					for _, ex_1180 := range ex_1178.Members {
-						var ex_1196 bool
-						if ex_1180.Argument < int64(0) {
-							ex_1196 = bcExpr_includes(ex_1176, ex_1180.Key)
-						} else {
-							var ex_1182 *string
-							if ex_1183 := bcExpr_atArr(ex_443, ex_1180.Argument); ex_1183 != nil {
-								ex_1184 := (*ex_1183).Kind
-								ex_1182 = &ex_1184
-							} else {
-								ex_1182 = nil
 							}
-							var ex_1193 []string
+							return ex_1162
+						}()
+					}
+					for _, ex_1178 := range ex_1162.Similar {
+						ex_1177 = append(ex_1177, func() string {
+							if ex_981 {
+								return ("--" + ex_1178)
+							}
+							return ex_1178
+						}())
+					}
+					var ex_1179 []string = ex_1177
+					ex_1180, err_1181 := bcExpr_lenArr(ex_1179)
+					if err_1181 != nil {
+						return Invocation{}, err_1181
+					}
+					var ex_1184 string
+					if ex_1180 > int64(1) {
+						ex_1184 = ("\n(Did you mean one of " + bcExpr_join(ex_1179, ", ") + "?)")
+					} else {
+						ex_1182, err_1183 := bcExpr_lenArr(ex_1179)
+						if err_1183 != nil {
+							return Invocation{}, err_1183
+						}
+						ex_1184 = func() string {
+							if ex_1182 == int64(1) {
+								return ("\n(Did you mean " + func() string {
+									if v := bcExpr_atArr(ex_1179, int64(0)); v != nil {
+										return *v
+									}
+									return ""
+								}() + "?)")
+							}
+							return ""
+						}()
+					}
+					ex_1185 = ex_1184
+				} else {
+					ex_1185 = ""
+				}
+				var ex_1186 string = ex_1185
+				ex_1187 = func() string {
+					if ex_1186 != "" {
+						return ("error: unknown " + "option" + " '" + ex_960 + "'" + ex_1186)
+					}
+					return ("error: unknown " + "option")
+				}()
+			}
+			var ex_1188 []string = []string{}
+			for _, ex_1189 := range ex_183.Ancestors {
+				ex_1188 = append(ex_1188, ex_1189.Given...)
+			}
+			var ex_1190 []string = bcExpr_arrConcat(ex_1188, ex_430.Given)
+			var ex_1191 Violation = Violation{Code: "", Message: ""}
+			for _, ex_1192 := range ex_183.Node.Constraints {
+				var ex_1259 Violation
+				if ex_1191.Message != "" {
+					ex_1259 = ex_1191
+				} else {
+					var ex_1193 []ConstraintMember = []ConstraintMember{}
+					for _, ex_1194 := range ex_1192.Members {
+						var ex_1210 bool
+						if ex_1194.Argument < int64(0) {
+							ex_1210 = bcExpr_includes(ex_1190, ex_1194.Key)
+						} else {
+							var ex_1196 *string
+							if ex_1197 := bcExpr_atArr(ex_443, ex_1194.Argument); ex_1197 != nil {
+								ex_1198 := (*ex_1197).Kind
+								ex_1196 = &ex_1198
+							} else {
+								ex_1196 = nil
+							}
+							var ex_1207 []string
 							if func() string {
-								if v := ex_1182; v != nil {
+								if v := ex_1196; v != nil {
 									return *v
 								}
 								return "none"
 							}() == "string" {
-								var ex_1190 *string
-								if ex_1191 := bcExpr_atArr(ex_443, ex_1180.Argument); ex_1191 != nil {
-									ex_1192 := (*ex_1191).Value
-									ex_1190 = &ex_1192
+								var ex_1204 *string
+								if ex_1205 := bcExpr_atArr(ex_443, ex_1194.Argument); ex_1205 != nil {
+									ex_1206 := (*ex_1205).Value
+									ex_1204 = &ex_1206
 								} else {
-									ex_1190 = nil
+									ex_1204 = nil
 								}
-								ex_1193 = []string{func() string {
-									if v := ex_1190; v != nil {
+								ex_1207 = []string{func() string {
+									if v := ex_1204; v != nil {
 										return *v
 									}
 									return ""
 								}()}
 							} else {
-								var ex_1186 *[]string
-								if ex_1187 := bcExpr_atArr(ex_443, ex_1180.Argument); ex_1187 != nil {
-									ex_1188 := (*ex_1187).Values
-									ex_1186 = &ex_1188
+								var ex_1200 *[]string
+								if ex_1201 := bcExpr_atArr(ex_443, ex_1194.Argument); ex_1201 != nil {
+									ex_1202 := (*ex_1201).Values
+									ex_1200 = &ex_1202
 								} else {
-									ex_1186 = nil
+									ex_1200 = nil
 								}
-								ex_1193 = func() []string {
-									if v := ex_1186; v != nil {
+								ex_1207 = func() []string {
+									if v := ex_1200; v != nil {
 										return *v
 									}
 									return []string{}
 								}()
 							}
-							ex_1194, err_1195 := bcExpr_lenArr(ex_1193)
-							if err_1195 != nil {
-								return Invocation{}, err_1195
+							ex_1208, err_1209 := bcExpr_lenArr(ex_1207)
+							if err_1209 != nil {
+								return Invocation{}, err_1209
 							}
-							ex_1196 = (ex_1194 > int64(0))
+							ex_1210 = (ex_1208 > int64(0))
 						}
-						if ex_1196 {
-							ex_1179 = append(ex_1179, ex_1180)
+						if ex_1210 {
+							ex_1193 = append(ex_1193, ex_1194)
 						}
 					}
-					var ex_1197 []ConstraintMember = ex_1179
-					var ex_1198 []ConstraintMember = []ConstraintMember{}
-					for _, ex_1199 := range ex_1178.Members {
-						var ex_1215 bool
-						if ex_1199.Argument < int64(0) {
-							ex_1215 = bcExpr_includes(ex_1176, ex_1199.Key)
+					var ex_1211 []ConstraintMember = ex_1193
+					var ex_1212 []ConstraintMember = []ConstraintMember{}
+					for _, ex_1213 := range ex_1192.Members {
+						var ex_1229 bool
+						if ex_1213.Argument < int64(0) {
+							ex_1229 = bcExpr_includes(ex_1190, ex_1213.Key)
 						} else {
-							var ex_1201 *string
-							if ex_1202 := bcExpr_atArr(ex_443, ex_1199.Argument); ex_1202 != nil {
-								ex_1203 := (*ex_1202).Kind
-								ex_1201 = &ex_1203
+							var ex_1215 *string
+							if ex_1216 := bcExpr_atArr(ex_443, ex_1213.Argument); ex_1216 != nil {
+								ex_1217 := (*ex_1216).Kind
+								ex_1215 = &ex_1217
 							} else {
-								ex_1201 = nil
+								ex_1215 = nil
 							}
-							var ex_1212 []string
+							var ex_1226 []string
 							if func() string {
-								if v := ex_1201; v != nil {
+								if v := ex_1215; v != nil {
 									return *v
 								}
 								return "none"
 							}() == "string" {
-								var ex_1209 *string
-								if ex_1210 := bcExpr_atArr(ex_443, ex_1199.Argument); ex_1210 != nil {
-									ex_1211 := (*ex_1210).Value
-									ex_1209 = &ex_1211
+								var ex_1223 *string
+								if ex_1224 := bcExpr_atArr(ex_443, ex_1213.Argument); ex_1224 != nil {
+									ex_1225 := (*ex_1224).Value
+									ex_1223 = &ex_1225
 								} else {
-									ex_1209 = nil
+									ex_1223 = nil
 								}
-								ex_1212 = []string{func() string {
-									if v := ex_1209; v != nil {
+								ex_1226 = []string{func() string {
+									if v := ex_1223; v != nil {
 										return *v
 									}
 									return ""
 								}()}
 							} else {
-								var ex_1205 *[]string
-								if ex_1206 := bcExpr_atArr(ex_443, ex_1199.Argument); ex_1206 != nil {
-									ex_1207 := (*ex_1206).Values
-									ex_1205 = &ex_1207
+								var ex_1219 *[]string
+								if ex_1220 := bcExpr_atArr(ex_443, ex_1213.Argument); ex_1220 != nil {
+									ex_1221 := (*ex_1220).Values
+									ex_1219 = &ex_1221
 								} else {
-									ex_1205 = nil
+									ex_1219 = nil
 								}
-								ex_1212 = func() []string {
-									if v := ex_1205; v != nil {
+								ex_1226 = func() []string {
+									if v := ex_1219; v != nil {
 										return *v
 									}
 									return []string{}
 								}()
 							}
-							ex_1213, err_1214 := bcExpr_lenArr(ex_1212)
-							if err_1214 != nil {
-								return Invocation{}, err_1214
+							ex_1227, err_1228 := bcExpr_lenArr(ex_1226)
+							if err_1228 != nil {
+								return Invocation{}, err_1228
 							}
-							ex_1215 = (ex_1213 > int64(0))
+							ex_1229 = (ex_1227 > int64(0))
 						}
-						if !ex_1215 {
-							ex_1198 = append(ex_1198, ex_1199)
+						if !ex_1229 {
+							ex_1212 = append(ex_1212, ex_1213)
 						}
 					}
-					var ex_1216 []ConstraintMember = ex_1198
-					var ex_1219 bool = false
-					if ex_1178.Kind == "mutuallyExclusive" {
-						ex_1217, err_1218 := bcExpr_lenArr(ex_1197)
-						if err_1218 != nil {
-							return Invocation{}, err_1218
+					var ex_1230 []ConstraintMember = ex_1212
+					var ex_1233 bool = false
+					if ex_1192.Kind == "mutuallyExclusive" {
+						ex_1231, err_1232 := bcExpr_lenArr(ex_1211)
+						if err_1232 != nil {
+							return Invocation{}, err_1232
 						}
-						ex_1219 = (ex_1217 > int64(1))
+						ex_1233 = (ex_1231 > int64(1))
 					}
-					var ex_1244 Violation
-					if ex_1219 {
-						var ex_1220 ConstraintMember = func() ConstraintMember {
-							if v := bcExpr_atArr(ex_1197, int64(0)); v != nil {
+					var ex_1258 Violation
+					if ex_1233 {
+						var ex_1234 ConstraintMember = func() ConstraintMember {
+							if v := bcExpr_atArr(ex_1211, int64(0)); v != nil {
 								return *v
 							}
 							return ConstraintMember{Argument: int64(-1), Flags: "", Key: "", Name: ""}
 						}()
-						var ex_1221 ConstraintMember = func() ConstraintMember {
-							if v := bcExpr_atArr(ex_1197, int64(1)); v != nil {
+						var ex_1235 ConstraintMember = func() ConstraintMember {
+							if v := bcExpr_atArr(ex_1211, int64(1)); v != nil {
 								return *v
 							}
 							return ConstraintMember{Argument: int64(-1), Flags: "", Key: "", Name: ""}
 						}()
-						ex_1244 = Violation{Code: "commander.conflictingOption", Message: ("error: " + func() string {
-							if ex_1220.Argument < int64(0) {
-								return ("option '" + ex_1220.Flags + "'")
+						ex_1258 = Violation{Code: "commander.conflictingOption", Message: ("error: " + func() string {
+							if ex_1234.Argument < int64(0) {
+								return ("option '" + ex_1234.Flags + "'")
 							}
-							return ("argument '" + ex_1220.Name + "'")
+							return ("argument '" + ex_1234.Name + "'")
 						}() + " cannot be used with " + func() string {
-							if ex_1221.Argument < int64(0) {
-								return ("option '" + ex_1221.Flags + "'")
+							if ex_1235.Argument < int64(0) {
+								return ("option '" + ex_1235.Flags + "'")
 							}
-							return ("argument '" + ex_1221.Name + "'")
+							return ("argument '" + ex_1235.Name + "'")
 						}())}
 					} else {
-						var ex_1224 bool = false
-						if ex_1178.Kind == "requiredOneOf" {
-							ex_1222, err_1223 := bcExpr_lenArr(ex_1197)
-							if err_1223 != nil {
-								return Invocation{}, err_1223
+						var ex_1238 bool = false
+						if ex_1192.Kind == "requiredOneOf" {
+							ex_1236, err_1237 := bcExpr_lenArr(ex_1211)
+							if err_1237 != nil {
+								return Invocation{}, err_1237
 							}
-							ex_1224 = (ex_1222 == int64(0))
+							ex_1238 = (ex_1236 == int64(0))
 						}
-						var ex_1243 Violation
-						if ex_1224 {
-							var ex_1225 Indexed = Indexed{Index: int64(0), Text: ""}
-							for _, ex_1226 := range ex_1178.Members {
-								ex_1227, err_1228 := bcExpr_addI64(ex_1225.Index, int64(1))
-								if err_1228 != nil {
-									return Invocation{}, err_1228
+						var ex_1257 Violation
+						if ex_1238 {
+							var ex_1239 Indexed = Indexed{Index: int64(0), Text: ""}
+							for _, ex_1240 := range ex_1192.Members {
+								ex_1241, err_1242 := bcExpr_addI64(ex_1239.Index, int64(1))
+								if err_1242 != nil {
+									return Invocation{}, err_1242
 								}
-								var ex_1233 string
-								if ex_1225.Index == int64(0) {
-									ex_1233 = func() string {
-										if ex_1226.Argument < int64(0) {
-											return ("option '" + ex_1226.Flags + "'")
+								var ex_1247 string
+								if ex_1239.Index == int64(0) {
+									ex_1247 = func() string {
+										if ex_1240.Argument < int64(0) {
+											return ("option '" + ex_1240.Flags + "'")
 										}
-										return ("argument '" + ex_1226.Name + "'")
+										return ("argument '" + ex_1240.Name + "'")
 									}()
 								} else {
-									ex_1229, err_1230 := bcExpr_lenArr(ex_1178.Members)
-									if err_1230 != nil {
-										return Invocation{}, err_1230
+									ex_1243, err_1244 := bcExpr_lenArr(ex_1192.Members)
+									if err_1244 != nil {
+										return Invocation{}, err_1244
 									}
-									ex_1231, err_1232 := bcExpr_subI64(ex_1229, int64(1))
-									if err_1232 != nil {
-										return Invocation{}, err_1232
+									ex_1245, err_1246 := bcExpr_subI64(ex_1243, int64(1))
+									if err_1246 != nil {
+										return Invocation{}, err_1246
 									}
-									ex_1233 = (ex_1225.Text + func() string {
-										if ex_1225.Index == ex_1231 {
+									ex_1247 = (ex_1239.Text + func() string {
+										if ex_1239.Index == ex_1245 {
 											return " or "
 										}
 										return ", "
 									}() + func() string {
-										if ex_1226.Argument < int64(0) {
-											return ("option '" + ex_1226.Flags + "'")
+										if ex_1240.Argument < int64(0) {
+											return ("option '" + ex_1240.Flags + "'")
 										}
-										return ("argument '" + ex_1226.Name + "'")
+										return ("argument '" + ex_1240.Name + "'")
 									}())
 								}
-								ex_1225 = Indexed{Index: ex_1227, Text: ex_1233}
+								ex_1239 = Indexed{Index: ex_1241, Text: ex_1247}
 							}
-							ex_1243 = Violation{Code: "commander.missingMandatoryOptionValue", Message: ("error: " + ex_1225.Text + " is required")}
+							ex_1257 = Violation{Code: "commander.missingMandatoryOptionValue", Message: ("error: " + ex_1239.Text + " is required")}
 						} else {
-							var ex_1236 bool = false
-							if ex_1178.Kind == "requiredTogether" {
-								ex_1234, err_1235 := bcExpr_lenArr(ex_1197)
-								if err_1235 != nil {
-									return Invocation{}, err_1235
+							var ex_1250 bool = false
+							if ex_1192.Kind == "requiredTogether" {
+								ex_1248, err_1249 := bcExpr_lenArr(ex_1211)
+								if err_1249 != nil {
+									return Invocation{}, err_1249
 								}
-								ex_1236 = (ex_1234 > int64(0))
+								ex_1250 = (ex_1248 > int64(0))
 							}
-							var ex_1239 bool = false
-							if ex_1236 {
-								ex_1237, err_1238 := bcExpr_lenArr(ex_1216)
-								if err_1238 != nil {
-									return Invocation{}, err_1238
+							var ex_1253 bool = false
+							if ex_1250 {
+								ex_1251, err_1252 := bcExpr_lenArr(ex_1230)
+								if err_1252 != nil {
+									return Invocation{}, err_1252
 								}
-								ex_1239 = (ex_1237 > int64(0))
+								ex_1253 = (ex_1251 > int64(0))
 							}
-							var ex_1242 Violation
-							if ex_1239 {
-								var ex_1240 ConstraintMember = func() ConstraintMember {
-									if v := bcExpr_atArr(ex_1197, int64(0)); v != nil {
+							var ex_1256 Violation
+							if ex_1253 {
+								var ex_1254 ConstraintMember = func() ConstraintMember {
+									if v := bcExpr_atArr(ex_1211, int64(0)); v != nil {
 										return *v
 									}
 									return ConstraintMember{Argument: int64(-1), Flags: "", Key: "", Name: ""}
 								}()
-								var ex_1241 ConstraintMember = func() ConstraintMember {
-									if v := bcExpr_atArr(ex_1216, int64(0)); v != nil {
+								var ex_1255 ConstraintMember = func() ConstraintMember {
+									if v := bcExpr_atArr(ex_1230, int64(0)); v != nil {
 										return *v
 									}
 									return ConstraintMember{Argument: int64(-1), Flags: "", Key: "", Name: ""}
 								}()
-								ex_1242 = Violation{Code: "commander.missingMandatoryOptionValue", Message: ("error: " + func() string {
-									if ex_1240.Argument < int64(0) {
-										return ("option '" + ex_1240.Flags + "'")
+								ex_1256 = Violation{Code: "commander.missingMandatoryOptionValue", Message: ("error: " + func() string {
+									if ex_1254.Argument < int64(0) {
+										return ("option '" + ex_1254.Flags + "'")
 									}
-									return ("argument '" + ex_1240.Name + "'")
+									return ("argument '" + ex_1254.Name + "'")
 								}() + " cannot be used without " + func() string {
-									if ex_1241.Argument < int64(0) {
-										return ("option '" + ex_1241.Flags + "'")
+									if ex_1255.Argument < int64(0) {
+										return ("option '" + ex_1255.Flags + "'")
 									}
-									return ("argument '" + ex_1241.Name + "'")
+									return ("argument '" + ex_1255.Name + "'")
 								}())}
 							} else {
-								ex_1242 = Violation{Code: "", Message: ""}
+								ex_1256 = Violation{Code: "", Message: ""}
 							}
-							ex_1243 = ex_1242
+							ex_1257 = ex_1256
 						}
-						ex_1244 = ex_1243
+						ex_1258 = ex_1257
 					}
-					ex_1245 = ex_1244
+					ex_1259 = ex_1258
 				}
-				ex_1177 = ex_1245
+				ex_1191 = ex_1259
 			}
-			var ex_1246 Level = Level{Ancestors: ex_183.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: ex_431, Choice: ex_458, Code: func() string {
+			var ex_1260 Level = Level{Ancestors: ex_183.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: ex_431, Choice: ex_458, Code: func() string {
 				if ex_463.Name != "" {
 					return "commander.missingArgument"
 				}
@@ -5240,579 +5307,574 @@ func ParseInvocation(ctx context.Context, tree []NodeSpec, levels []int64, versi
 					return ("error: unknown " + "command" + " '" + ex_471 + "'" + ex_682)
 				}
 				return ("error: unknown " + "command")
-			}(), Globals: ex_685, Invalid: ex_728, Mandatory: ex_927, Message: ex_958, Ops: bcExpr_arrConcat(ex_183.Operands, ex_430.Operands), OptionMessage: func() string {
-				if ex_1173 != "" {
-					return ("error: unknown " + "option" + " '" + ex_960 + "'" + ex_1173)
-				}
-				return ("error: unknown " + "option")
-			}(), Processed: ex_443, Rest: ex_430.Unknown, Violation: ex_1177}, Node: ex_183.Node, Operands: ex_183.Operands, Path: ex_183.Path, Scan: ex_430, Unknown: ex_183.Unknown, Values: ex_183.Values}
-			var ex_1396 Level
-			if ex_1246.Scan.Halt.Kind != "" {
-				ex_1396 = Level{Ancestors: ex_1246.Ancestors, Done: func() Invocation {
-					if ex_1246.Scan.Halt.Kind == "version" {
+			}(), Globals: ex_685, Invalid: ex_728, Mandatory: ex_927, Message: ex_958, Ops: bcExpr_arrConcat(ex_183.Operands, ex_430.Operands), OptionMessage: ex_1187, Processed: ex_443, Rest: ex_430.Unknown, Violation: ex_1191}, Node: ex_183.Node, Operands: ex_183.Operands, Path: ex_183.Path, Scan: ex_430, Unknown: ex_183.Unknown, Values: ex_183.Values}
+			var ex_1410 Level
+			if ex_1260.Scan.Halt.Kind != "" {
+				ex_1410 = Level{Ancestors: ex_1260.Ancestors, Done: func() Invocation {
+					if ex_1260.Scan.Halt.Kind == "version" {
 						return Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "version", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: (version + "\n")}
 					}
-					return Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: ex_1246.Scan.Halt.Code, ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1246.Scan.Halt.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1246.Scan.Halt.Message + "\n"), Stdout: ""}
-				}(), Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1246.Node, Operands: []string{}, Path: ex_1246.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_1246.Values}
+					return Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: ex_1260.Scan.Halt.Code, ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1260.Scan.Halt.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1260.Scan.Halt.Message + "\n"), Stdout: ""}
+				}(), Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1260.Node, Operands: []string{}, Path: ex_1260.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_1260.Values}
 			} else {
-				ex_1247, err_1248 := bcExpr_lenArr(ex_1246.Facts.Ops)
-				if err_1248 != nil {
-					return Invocation{}, err_1248
+				ex_1261, err_1262 := bcExpr_lenArr(ex_1260.Facts.Ops)
+				if err_1262 != nil {
+					return Invocation{}, err_1262
 				}
-				var ex_1254 bool = false
-				if ex_1247 > int64(0) {
-					var ex_1249 string = func() string {
-						if v := bcExpr_atArr(ex_1246.Facts.Ops, int64(0)); v != nil {
+				var ex_1268 bool = false
+				if ex_1261 > int64(0) {
+					var ex_1263 string = func() string {
+						if v := bcExpr_atArr(ex_1260.Facts.Ops, int64(0)); v != nil {
 							return *v
 						}
 						return ""
 					}()
-					var ex_1252 []ChildSpec = []ChildSpec{}
-					for _, ex_1253 := range ex_1246.Node.Children {
-						if ex_1253.Name == ex_1249 {
-							ex_1252 = append(ex_1252, ex_1253)
+					var ex_1266 []ChildSpec = []ChildSpec{}
+					for _, ex_1267 := range ex_1260.Node.Children {
+						if ex_1267.Name == ex_1263 {
+							ex_1266 = append(ex_1266, ex_1267)
 						}
 					}
-					ex_1254 = (func() ChildSpec {
-						if v := bcExpr_atArr(ex_1252, int64(0)); v != nil {
+					ex_1268 = (func() ChildSpec {
+						if v := bcExpr_atArr(ex_1266, int64(0)); v != nil {
 							return *v
 						}
 						return ChildSpec{Name: "", Path: ""}
 					}().Path != "")
 				}
-				var ex_1395 Level
-				if ex_1254 {
-					var ex_1255 string = func() string {
-						if v := bcExpr_atArr(ex_1246.Facts.Ops, int64(0)); v != nil {
+				var ex_1409 Level
+				if ex_1268 {
+					var ex_1269 string = func() string {
+						if v := bcExpr_atArr(ex_1260.Facts.Ops, int64(0)); v != nil {
 							return *v
 						}
 						return ""
 					}()
-					var ex_1258 []ChildSpec = []ChildSpec{}
-					for _, ex_1259 := range ex_1246.Node.Children {
-						if ex_1259.Name == ex_1255 {
-							ex_1258 = append(ex_1258, ex_1259)
+					var ex_1272 []ChildSpec = []ChildSpec{}
+					for _, ex_1273 := range ex_1260.Node.Children {
+						if ex_1273.Name == ex_1269 {
+							ex_1272 = append(ex_1272, ex_1273)
 						}
 					}
-					var ex_1260 string = func() ChildSpec {
-						if v := bcExpr_atArr(ex_1258, int64(0)); v != nil {
+					var ex_1274 string = func() ChildSpec {
+						if v := bcExpr_atArr(ex_1272, int64(0)); v != nil {
 							return *v
 						}
 						return ChildSpec{Name: "", Path: ""}
 					}().Path
-					var ex_1261 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, Constraints: []ConstraintSpec{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
-					for _, ex_1262 := range tree {
-						ex_1261 = func() NodeSpec {
-							if ex_1262.Path == ex_1260 {
-								return ex_1262
+					var ex_1275 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, Constraints: []ConstraintSpec{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
+					for _, ex_1276 := range tree {
+						ex_1275 = func() NodeSpec {
+							if ex_1276.Path == ex_1274 {
+								return ex_1276
 							}
-							return ex_1261
+							return ex_1275
 						}()
 					}
-					var ex_1263 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
-					for _, ex_1264 := range ex_1246.Facts.Ops {
-						ex_1265, err_1266 := bcExpr_addI64(ex_1263.Seen, int64(1))
-						if err_1266 != nil {
-							return Invocation{}, err_1266
+					var ex_1277 Dropped = Dropped{Items: []string{}, Seen: int64(0)}
+					for _, ex_1278 := range ex_1260.Facts.Ops {
+						ex_1279, err_1280 := bcExpr_addI64(ex_1277.Seen, int64(1))
+						if err_1280 != nil {
+							return Invocation{}, err_1280
 						}
-						ex_1263 = Dropped{Items: func() []string {
-							if ex_1263.Seen >= int64(1) {
-								return bcExpr_arrConcat(ex_1263.Items, []string{ex_1264})
+						ex_1277 = Dropped{Items: func() []string {
+							if ex_1277.Seen >= int64(1) {
+								return bcExpr_arrConcat(ex_1277.Items, []string{ex_1278})
 							}
-							return ex_1263.Items
-						}(), Seen: ex_1265}
+							return ex_1277.Items
+						}(), Seen: ex_1279}
 					}
-					var ex_1267 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, Constraints: []ConstraintSpec{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
-					for _, ex_1268 := range tree {
-						ex_1267 = func() NodeSpec {
-							if ex_1268.Path == ex_1260 {
-								return ex_1268
+					var ex_1281 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, Constraints: []ConstraintSpec{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
+					for _, ex_1282 := range tree {
+						ex_1281 = func() NodeSpec {
+							if ex_1282.Path == ex_1274 {
+								return ex_1282
 							}
-							return ex_1267
+							return ex_1281
 						}()
 					}
-					ex_1395 = Level{Ancestors: bcExpr_arrConcat(ex_1246.Ancestors, []Frame{Frame{Given: ex_1246.Scan.Given, Node: ex_1246.Node, Values: ex_1246.Scan.Values}}), Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1261, Operands: ex_1263.Items, Path: ex_1260, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: ex_1246.Facts.Rest, Values: ex_1267.Initial}
+					ex_1409 = Level{Ancestors: bcExpr_arrConcat(ex_1260.Ancestors, []Frame{Frame{Given: ex_1260.Scan.Given, Node: ex_1260.Node, Values: ex_1260.Scan.Values}}), Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1275, Operands: ex_1277.Items, Path: ex_1274, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: ex_1260.Facts.Rest, Values: ex_1281.Initial}
 				} else {
-					var ex_1271 bool = false
-					if ex_1246.Node.HelpCommand != "" {
-						ex_1269, err_1270 := bcExpr_lenArr(ex_1246.Facts.Ops)
-						if err_1270 != nil {
-							return Invocation{}, err_1270
+					var ex_1285 bool = false
+					if ex_1260.Node.HelpCommand != "" {
+						ex_1283, err_1284 := bcExpr_lenArr(ex_1260.Facts.Ops)
+						if err_1284 != nil {
+							return Invocation{}, err_1284
 						}
-						ex_1271 = (ex_1269 > int64(0))
+						ex_1285 = (ex_1283 > int64(0))
 					}
-					var ex_1394 Level
-					if ex_1271 && (func() string {
-						if v := bcExpr_atArr(ex_1246.Facts.Ops, int64(0)); v != nil {
+					var ex_1408 Level
+					if ex_1285 && (func() string {
+						if v := bcExpr_atArr(ex_1260.Facts.Ops, int64(0)); v != nil {
 							return *v
 						}
 						return ""
-					}() == ex_1246.Node.HelpCommand) {
-						var ex_1272 string = func() string {
-							if v := bcExpr_atArr(ex_1246.Facts.Ops, int64(1)); v != nil {
+					}() == ex_1260.Node.HelpCommand) {
+						var ex_1286 string = func() string {
+							if v := bcExpr_atArr(ex_1260.Facts.Ops, int64(1)); v != nil {
 								return *v
 							}
 							return ""
 						}()
-						var ex_1288 Invocation
-						if ex_1272 == "" {
-							ex_1288 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_1246.Node.Help}
+						var ex_1302 Invocation
+						if ex_1286 == "" {
+							ex_1302 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_1260.Node.Help}
 						} else {
-							var ex_1275 []ChildSpec = []ChildSpec{}
-							for _, ex_1276 := range ex_1246.Node.Children {
-								if ex_1276.Name == ex_1272 {
-									ex_1275 = append(ex_1275, ex_1276)
+							var ex_1289 []ChildSpec = []ChildSpec{}
+							for _, ex_1290 := range ex_1260.Node.Children {
+								if ex_1290.Name == ex_1286 {
+									ex_1289 = append(ex_1289, ex_1290)
 								}
 							}
-							var ex_1287 Invocation
+							var ex_1301 Invocation
 							if func() ChildSpec {
-								if v := bcExpr_atArr(ex_1275, int64(0)); v != nil {
+								if v := bcExpr_atArr(ex_1289, int64(0)); v != nil {
 									return *v
 								}
 								return ChildSpec{Name: "", Path: ""}
 							}().Path != "" {
-								var ex_1279 []ChildSpec = []ChildSpec{}
-								for _, ex_1280 := range ex_1246.Node.Children {
-									if ex_1280.Name == ex_1272 {
-										ex_1279 = append(ex_1279, ex_1280)
-									}
-								}
-								var ex_1281 string = func() ChildSpec {
-									if v := bcExpr_atArr(ex_1279, int64(0)); v != nil {
-										return *v
-									}
-									return ChildSpec{Name: "", Path: ""}
-								}().Path
-								var ex_1282 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, Constraints: []ConstraintSpec{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
-								for _, ex_1283 := range tree {
-									ex_1282 = func() NodeSpec {
-										if ex_1283.Path == ex_1281 {
-											return ex_1283
-										}
-										return ex_1282
-									}()
-								}
-								ex_1287 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_1282.Help}
-							} else {
-								ex_1284, err_1285 := bcExpr_subI64(bcExpr_strLen(ex_1246.Node.Help), int64(1))
-								if err_1285 != nil {
-									return Invocation{}, err_1285
-								}
-								var ex_1286 string = bcExpr_strSlice(ex_1246.Node.Help, int64(0), ex_1284)
-								ex_1287 = Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: "commander.help", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1286, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1286 + "\n"), Stdout: ""}
-							}
-							ex_1288 = ex_1287
-						}
-						ex_1394 = Level{Ancestors: ex_1246.Ancestors, Done: ex_1288, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1246.Node, Operands: []string{}, Path: ex_1246.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_1246.Values}
-					} else {
-						var ex_1393 Level
-						if ex_1246.Node.DefaultCommand != "" {
-							var ex_1289 bool = false
-							for _, ex_1290 := range ex_1246.Facts.Rest {
-								ex_1289 = ((((ex_1246.Node.HelpShort != "") && (ex_1290 == ex_1246.Node.HelpShort)) || ((ex_1246.Node.HelpLong != "") && (ex_1290 == ex_1246.Node.HelpLong))) || ex_1289)
-							}
-							var ex_1308 Level
-							if ex_1289 {
-								ex_1308 = Level{Ancestors: ex_1246.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_1246.Node.Help}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1246.Node, Operands: []string{}, Path: ex_1246.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_1246.Values}
-							} else {
 								var ex_1293 []ChildSpec = []ChildSpec{}
-								for _, ex_1294 := range ex_1246.Node.Children {
-									if ex_1294.Name == ex_1246.Node.DefaultCommand {
+								for _, ex_1294 := range ex_1260.Node.Children {
+									if ex_1294.Name == ex_1286 {
 										ex_1293 = append(ex_1293, ex_1294)
 									}
 								}
-								var ex_1307 Level
-								if func() ChildSpec {
+								var ex_1295 string = func() ChildSpec {
 									if v := bcExpr_atArr(ex_1293, int64(0)); v != nil {
 										return *v
 									}
 									return ChildSpec{Name: "", Path: ""}
+								}().Path
+								var ex_1296 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, Constraints: []ConstraintSpec{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
+								for _, ex_1297 := range tree {
+									ex_1296 = func() NodeSpec {
+										if ex_1297.Path == ex_1295 {
+											return ex_1297
+										}
+										return ex_1296
+									}()
+								}
+								ex_1301 = Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_1296.Help}
+							} else {
+								ex_1298, err_1299 := bcExpr_subI64(bcExpr_strLen(ex_1260.Node.Help), int64(1))
+								if err_1299 != nil {
+									return Invocation{}, err_1299
+								}
+								var ex_1300 string = bcExpr_strSlice(ex_1260.Node.Help, int64(0), ex_1298)
+								ex_1301 = Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: "commander.help", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1300, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1300 + "\n"), Stdout: ""}
+							}
+							ex_1302 = ex_1301
+						}
+						ex_1408 = Level{Ancestors: ex_1260.Ancestors, Done: ex_1302, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1260.Node, Operands: []string{}, Path: ex_1260.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_1260.Values}
+					} else {
+						var ex_1407 Level
+						if ex_1260.Node.DefaultCommand != "" {
+							var ex_1303 bool = false
+							for _, ex_1304 := range ex_1260.Facts.Rest {
+								ex_1303 = ((((ex_1260.Node.HelpShort != "") && (ex_1304 == ex_1260.Node.HelpShort)) || ((ex_1260.Node.HelpLong != "") && (ex_1304 == ex_1260.Node.HelpLong))) || ex_1303)
+							}
+							var ex_1322 Level
+							if ex_1303 {
+								ex_1322 = Level{Ancestors: ex_1260.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_1260.Node.Help}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1260.Node, Operands: []string{}, Path: ex_1260.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_1260.Values}
+							} else {
+								var ex_1307 []ChildSpec = []ChildSpec{}
+								for _, ex_1308 := range ex_1260.Node.Children {
+									if ex_1308.Name == ex_1260.Node.DefaultCommand {
+										ex_1307 = append(ex_1307, ex_1308)
+									}
+								}
+								var ex_1321 Level
+								if func() ChildSpec {
+									if v := bcExpr_atArr(ex_1307, int64(0)); v != nil {
+										return *v
+									}
+									return ChildSpec{Name: "", Path: ""}
 								}().Path != "" {
-									var ex_1297 []ChildSpec = []ChildSpec{}
-									for _, ex_1298 := range ex_1246.Node.Children {
-										if ex_1298.Name == ex_1246.Node.DefaultCommand {
-											ex_1297 = append(ex_1297, ex_1298)
+									var ex_1311 []ChildSpec = []ChildSpec{}
+									for _, ex_1312 := range ex_1260.Node.Children {
+										if ex_1312.Name == ex_1260.Node.DefaultCommand {
+											ex_1311 = append(ex_1311, ex_1312)
 										}
 									}
-									var ex_1299 string = func() ChildSpec {
-										if v := bcExpr_atArr(ex_1297, int64(0)); v != nil {
+									var ex_1313 string = func() ChildSpec {
+										if v := bcExpr_atArr(ex_1311, int64(0)); v != nil {
 											return *v
 										}
 										return ChildSpec{Name: "", Path: ""}
 									}().Path
-									var ex_1300 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, Constraints: []ConstraintSpec{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
-									for _, ex_1301 := range tree {
-										ex_1300 = func() NodeSpec {
-											if ex_1301.Path == ex_1299 {
-												return ex_1301
+									var ex_1314 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, Constraints: []ConstraintSpec{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
+									for _, ex_1315 := range tree {
+										ex_1314 = func() NodeSpec {
+											if ex_1315.Path == ex_1313 {
+												return ex_1315
 											}
-											return ex_1300
+											return ex_1314
 										}()
 									}
-									var ex_1302 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, Constraints: []ConstraintSpec{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
-									for _, ex_1303 := range tree {
-										ex_1302 = func() NodeSpec {
-											if ex_1303.Path == ex_1299 {
-												return ex_1303
+									var ex_1316 NodeSpec = NodeSpec{Action: "", Arguments: []ArgumentSpec{}, Children: []ChildSpec{}, CommandId: "", CommandSuggestions: []string{}, Constraints: []ConstraintSpec{}, DefaultCommand: "", DigitShortOption: false, Help: "", HelpCommand: "", HelpLong: "", HelpShort: "", Initial: []Entry{}, Introspect: false, Llm: false, Name: "", OptionSuggestions: []string{}, Options: []OptionSpec{}, Path: ""}
+									for _, ex_1317 := range tree {
+										ex_1316 = func() NodeSpec {
+											if ex_1317.Path == ex_1313 {
+												return ex_1317
 											}
-											return ex_1302
+											return ex_1316
 										}()
 									}
-									ex_1307 = Level{Ancestors: bcExpr_arrConcat(ex_1246.Ancestors, []Frame{Frame{Given: ex_1246.Scan.Given, Node: ex_1246.Node, Values: ex_1246.Scan.Values}}), Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1300, Operands: ex_1246.Facts.Ops, Path: ex_1299, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: ex_1246.Facts.Rest, Values: ex_1302.Initial}
+									ex_1321 = Level{Ancestors: bcExpr_arrConcat(ex_1260.Ancestors, []Frame{Frame{Given: ex_1260.Scan.Given, Node: ex_1260.Node, Values: ex_1260.Scan.Values}}), Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1314, Operands: ex_1260.Facts.Ops, Path: ex_1313, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: ex_1260.Facts.Rest, Values: ex_1316.Initial}
 								} else {
-									ex_1304, err_1305 := bcExpr_subI64(bcExpr_strLen(ex_1246.Node.Help), int64(1))
-									if err_1305 != nil {
-										return Invocation{}, err_1305
+									ex_1318, err_1319 := bcExpr_subI64(bcExpr_strLen(ex_1260.Node.Help), int64(1))
+									if err_1319 != nil {
+										return Invocation{}, err_1319
 									}
-									var ex_1306 string = bcExpr_strSlice(ex_1246.Node.Help, int64(0), ex_1304)
-									ex_1307 = Level{Ancestors: ex_1246.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: "commander.help", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1306, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1306 + "\n"), Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1246.Node, Operands: []string{}, Path: ex_1246.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_1246.Values}
+									var ex_1320 string = bcExpr_strSlice(ex_1260.Node.Help, int64(0), ex_1318)
+									ex_1321 = Level{Ancestors: ex_1260.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: "commander.help", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1320, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1320 + "\n"), Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1260.Node, Operands: []string{}, Path: ex_1260.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_1260.Values}
 								}
-								ex_1308 = ex_1307
+								ex_1322 = ex_1321
 							}
-							ex_1393 = ex_1308
+							ex_1407 = ex_1322
 						} else {
-							ex_1309, err_1310 := bcExpr_lenArr(ex_1246.Node.Children)
-							if err_1310 != nil {
-								return Invocation{}, err_1310
+							ex_1323, err_1324 := bcExpr_lenArr(ex_1260.Node.Children)
+							if err_1324 != nil {
+								return Invocation{}, err_1324
 							}
-							var ex_1313 bool = false
-							if ex_1309 > int64(0) {
-								ex_1311, err_1312 := bcExpr_lenArr(ex_1246.Facts.Args)
-								if err_1312 != nil {
-									return Invocation{}, err_1312
+							var ex_1327 bool = false
+							if ex_1323 > int64(0) {
+								ex_1325, err_1326 := bcExpr_lenArr(ex_1260.Facts.Args)
+								if err_1326 != nil {
+									return Invocation{}, err_1326
 								}
-								ex_1313 = (ex_1311 == int64(0))
+								ex_1327 = (ex_1325 == int64(0))
 							}
-							var ex_1392 Level
-							if ex_1313 && (ex_1246.Node.Action == "") {
-								ex_1314, err_1315 := bcExpr_subI64(bcExpr_strLen(ex_1246.Node.Help), int64(1))
-								if err_1315 != nil {
-									return Invocation{}, err_1315
+							var ex_1406 Level
+							if ex_1327 && (ex_1260.Node.Action == "") {
+								ex_1328, err_1329 := bcExpr_subI64(bcExpr_strLen(ex_1260.Node.Help), int64(1))
+								if err_1329 != nil {
+									return Invocation{}, err_1329
 								}
-								var ex_1316 string = bcExpr_strSlice(ex_1246.Node.Help, int64(0), ex_1314)
-								ex_1392 = Level{Ancestors: ex_1246.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: "commander.help", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1316, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1316 + "\n"), Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1246.Node, Operands: []string{}, Path: ex_1246.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_1246.Values}
+								var ex_1330 string = bcExpr_strSlice(ex_1260.Node.Help, int64(0), ex_1328)
+								ex_1406 = Level{Ancestors: ex_1260.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: "commander.help", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1330, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1330 + "\n"), Stdout: ""}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1260.Node, Operands: []string{}, Path: ex_1260.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_1260.Values}
 							} else {
-								var ex_1317 bool = false
-								for _, ex_1318 := range ex_1246.Facts.Rest {
-									ex_1317 = ((((ex_1246.Node.HelpShort != "") && (ex_1318 == ex_1246.Node.HelpShort)) || ((ex_1246.Node.HelpLong != "") && (ex_1318 == ex_1246.Node.HelpLong))) || ex_1317)
+								var ex_1331 bool = false
+								for _, ex_1332 := range ex_1260.Facts.Rest {
+									ex_1331 = ((((ex_1260.Node.HelpShort != "") && (ex_1332 == ex_1260.Node.HelpShort)) || ((ex_1260.Node.HelpLong != "") && (ex_1332 == ex_1260.Node.HelpLong))) || ex_1331)
 								}
-								var ex_1391 Level
-								if ex_1317 {
-									ex_1391 = Level{Ancestors: ex_1246.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_1246.Node.Help}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1246.Node, Operands: []string{}, Path: ex_1246.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_1246.Values}
+								var ex_1405 Level
+								if ex_1331 {
+									ex_1405 = Level{Ancestors: ex_1260.Ancestors, Done: Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "help", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ex_1260.Node.Help}, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1260.Node, Operands: []string{}, Path: ex_1260.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_1260.Values}
 								} else {
-									var ex_1390 Invocation
-									if ex_1246.Node.Action != "" {
-										ex_1319, err_1320 := bcExpr_lenArr(ex_1246.Facts.Rest)
-										if err_1320 != nil {
-											return Invocation{}, err_1320
+									var ex_1404 Invocation
+									if ex_1260.Node.Action != "" {
+										ex_1333, err_1334 := bcExpr_lenArr(ex_1260.Facts.Rest)
+										if err_1334 != nil {
+											return Invocation{}, err_1334
 										}
-										var ex_1372 Invocation
-										if ex_1319 > int64(0) {
-											ex_1372 = Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1246.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1246.Facts.OptionMessage + "\n"), Stdout: ""}
+										var ex_1386 Invocation
+										if ex_1333 > int64(0) {
+											ex_1386 = Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1260.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1260.Facts.OptionMessage + "\n"), Stdout: ""}
 										} else {
-											var ex_1371 Invocation
-											if ex_1246.Facts.Message != "" {
-												ex_1371 = Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: ex_1246.Facts.Code, ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1246.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1246.Facts.Message + "\n"), Stdout: ""}
+											var ex_1385 Invocation
+											if ex_1260.Facts.Message != "" {
+												ex_1385 = Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: ex_1260.Facts.Code, ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1260.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1260.Facts.Message + "\n"), Stdout: ""}
 											} else {
-												var ex_1370 Invocation
-												if ex_1246.Facts.Choice != "" {
-													ex_1370 = Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: "commander.invalidArgument", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1246.Facts.Choice, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1246.Facts.Choice + "\n"), Stdout: ""}
+												var ex_1384 Invocation
+												if ex_1260.Facts.Choice != "" {
+													ex_1384 = Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: "commander.invalidArgument", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1260.Facts.Choice, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1260.Facts.Choice + "\n"), Stdout: ""}
 												} else {
-													var ex_1369 Invocation
-													if ex_1246.Facts.Invalid != "" {
-														ex_1369 = Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: "commander.invalidArgument", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1246.Facts.Invalid, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1246.Facts.Invalid + "\n"), Stdout: ""}
+													var ex_1383 Invocation
+													if ex_1260.Facts.Invalid != "" {
+														ex_1383 = Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: "commander.invalidArgument", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1260.Facts.Invalid, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1260.Facts.Invalid + "\n"), Stdout: ""}
 													} else {
-														var ex_1368 Invocation
-														if ex_1246.Facts.Mandatory != "" {
-															ex_1368 = Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: "commander.missingMandatoryOptionValue", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1246.Facts.Mandatory, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1246.Facts.Mandatory + "\n"), Stdout: ""}
+														var ex_1382 Invocation
+														if ex_1260.Facts.Mandatory != "" {
+															ex_1382 = Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: "commander.missingMandatoryOptionValue", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1260.Facts.Mandatory, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1260.Facts.Mandatory + "\n"), Stdout: ""}
 														} else {
-															var ex_1367 Invocation
-															if ex_1246.Facts.Violation.Message != "" {
-																ex_1367 = Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: ex_1246.Facts.Violation.Code, ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1246.Facts.Violation.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1246.Facts.Violation.Message + "\n"), Stdout: ""}
+															var ex_1381 Invocation
+															if ex_1260.Facts.Violation.Message != "" {
+																ex_1381 = Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: ex_1260.Facts.Violation.Code, ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1260.Facts.Violation.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1260.Facts.Violation.Message + "\n"), Stdout: ""}
 															} else {
-																var ex_1366 Invocation
-																if ex_1246.Node.Action == "extract" {
-																	ex_1366 = Invocation{Args: ex_1246.Facts.Processed, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: ex_1246.Facts.Globals, Kind: "extract", Message: "", Opts: ex_1246.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
+																var ex_1380 Invocation
+																if ex_1260.Node.Action == "extract" {
+																	ex_1380 = Invocation{Args: ex_1260.Facts.Processed, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: ex_1260.Facts.Globals, Kind: "extract", Message: "", Opts: ex_1260.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
 																} else {
-																	var ex_1323 bool = false
-																	if ex_1246.Node.Introspect {
-																		var ex_1321 bool = false
-																		for _, ex_1322 := range ex_1246.Facts.Globals {
-																			ex_1321 = (((ex_1322.Key == "introspect") && func() bool {
-																				if ex_1322.Kind == "bool" {
-																					return ex_1322.Bool
+																	var ex_1337 bool = false
+																	if ex_1260.Node.Introspect {
+																		var ex_1335 bool = false
+																		for _, ex_1336 := range ex_1260.Facts.Globals {
+																			ex_1335 = (((ex_1336.Key == "introspect") && func() bool {
+																				if ex_1336.Kind == "bool" {
+																					return ex_1336.Bool
 																				}
 																				return func() bool {
-																					if ex_1322.Kind == "string" {
-																						return (ex_1322.Text != "")
+																					if ex_1336.Kind == "string" {
+																						return (ex_1336.Text != "")
 																					}
 																					return true
 																				}()
-																			}()) || ex_1321)
+																			}()) || ex_1335)
 																		}
-																		ex_1323 = ex_1321
+																		ex_1337 = ex_1335
 																	}
-																	var ex_1365 Invocation
-																	if ex_1323 {
-																		ex_1365 = Invocation{Args: ex_1246.Facts.Processed, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: ex_1246.Facts.Globals, Kind: "introspect", Message: "", Opts: ex_1246.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
+																	var ex_1379 Invocation
+																	if ex_1337 {
+																		ex_1379 = Invocation{Args: ex_1260.Facts.Processed, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: ex_1260.Facts.Globals, Kind: "introspect", Message: "", Opts: ex_1260.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
 																	} else {
-																		var ex_1324 []FileCheck = []FileCheck{}
-																		for _, ex_1325 := range ex_1246.Ancestors {
-																			var ex_1328 []FileCheck = []FileCheck{}
-																			var ex_1326 []OptionSpec = []OptionSpec{}
-																			for _, ex_1327 := range ex_1325.Node.Options {
-																				if ex_1327.MustExist && bcExpr_includes(ex_1325.Given, ex_1327.Key) {
-																					ex_1326 = append(ex_1326, ex_1327)
+																		var ex_1338 []FileCheck = []FileCheck{}
+																		for _, ex_1339 := range ex_1260.Ancestors {
+																			var ex_1342 []FileCheck = []FileCheck{}
+																			var ex_1340 []OptionSpec = []OptionSpec{}
+																			for _, ex_1341 := range ex_1339.Node.Options {
+																				if ex_1341.MustExist && bcExpr_includes(ex_1339.Given, ex_1341.Key) {
+																					ex_1340 = append(ex_1340, ex_1341)
 																				}
 																			}
-																			for _, ex_1329 := range ex_1326 {
-																				var ex_1332 []FileCheck = []FileCheck{}
-																				var ex_1330 []string = []string{}
-																				for _, ex_1331 := range ex_1325.Values {
-																					ex_1330 = func() []string {
-																						if ex_1331.Key == ex_1329.Key {
+																			for _, ex_1343 := range ex_1340 {
+																				var ex_1346 []FileCheck = []FileCheck{}
+																				var ex_1344 []string = []string{}
+																				for _, ex_1345 := range ex_1339.Values {
+																					ex_1344 = func() []string {
+																						if ex_1345.Key == ex_1343.Key {
 																							return func() []string {
-																								if ex_1331.Kind == "bool" {
+																								if ex_1345.Kind == "bool" {
 																									return []string{func() string {
-																										if ex_1331.Bool {
+																										if ex_1345.Bool {
 																											return "true"
 																										}
 																										return "false"
 																									}()}
 																								}
 																								return func() []string {
-																									if ex_1331.Kind == "string" {
-																										return []string{ex_1331.Text}
+																									if ex_1345.Kind == "string" {
+																										return []string{ex_1345.Text}
 																									}
-																									return ex_1331.Strings
+																									return ex_1345.Strings
 																								}()
 																							}()
 																						}
-																						return ex_1330
+																						return ex_1344
 																					}()
 																				}
-																				for _, ex_1333 := range ex_1330 {
-																					ex_1332 = append(ex_1332, FileCheck{Message: ("error: option '" + ex_1329.Flags + "' argument is invalid. It must name a file that exists."), Path: ex_1333})
+																				for _, ex_1347 := range ex_1344 {
+																					ex_1346 = append(ex_1346, FileCheck{Message: ("error: option '" + ex_1343.Flags + "' argument is invalid. It must name a file that exists."), Path: ex_1347})
 																				}
-																				ex_1328 = append(ex_1328, ex_1332...)
+																				ex_1342 = append(ex_1342, ex_1346...)
 																			}
-																			ex_1324 = append(ex_1324, ex_1328...)
+																			ex_1338 = append(ex_1338, ex_1342...)
 																		}
-																		var ex_1336 []FileCheck = []FileCheck{}
-																		var ex_1334 []OptionSpec = []OptionSpec{}
-																		for _, ex_1335 := range ex_1246.Node.Options {
-																			if ex_1335.MustExist && bcExpr_includes(ex_1246.Scan.Given, ex_1335.Key) {
-																				ex_1334 = append(ex_1334, ex_1335)
+																		var ex_1350 []FileCheck = []FileCheck{}
+																		var ex_1348 []OptionSpec = []OptionSpec{}
+																		for _, ex_1349 := range ex_1260.Node.Options {
+																			if ex_1349.MustExist && bcExpr_includes(ex_1260.Scan.Given, ex_1349.Key) {
+																				ex_1348 = append(ex_1348, ex_1349)
 																			}
 																		}
-																		for _, ex_1337 := range ex_1334 {
-																			var ex_1340 []FileCheck = []FileCheck{}
-																			var ex_1338 []string = []string{}
-																			for _, ex_1339 := range ex_1246.Scan.Values {
-																				ex_1338 = func() []string {
-																					if ex_1339.Key == ex_1337.Key {
+																		for _, ex_1351 := range ex_1348 {
+																			var ex_1354 []FileCheck = []FileCheck{}
+																			var ex_1352 []string = []string{}
+																			for _, ex_1353 := range ex_1260.Scan.Values {
+																				ex_1352 = func() []string {
+																					if ex_1353.Key == ex_1351.Key {
 																						return func() []string {
-																							if ex_1339.Kind == "bool" {
+																							if ex_1353.Kind == "bool" {
 																								return []string{func() string {
-																									if ex_1339.Bool {
+																									if ex_1353.Bool {
 																										return "true"
 																									}
 																									return "false"
 																								}()}
 																							}
 																							return func() []string {
-																								if ex_1339.Kind == "string" {
-																									return []string{ex_1339.Text}
+																								if ex_1353.Kind == "string" {
+																									return []string{ex_1353.Text}
 																								}
-																								return ex_1339.Strings
+																								return ex_1353.Strings
 																							}()
 																						}()
 																					}
-																					return ex_1338
+																					return ex_1352
 																				}()
 																			}
-																			for _, ex_1341 := range ex_1338 {
-																				ex_1340 = append(ex_1340, FileCheck{Message: ("error: option '" + ex_1337.Flags + "' argument is invalid. It must name a file that exists."), Path: ex_1341})
+																			for _, ex_1355 := range ex_1352 {
+																				ex_1354 = append(ex_1354, FileCheck{Message: ("error: option '" + ex_1351.Flags + "' argument is invalid. It must name a file that exists."), Path: ex_1355})
 																			}
-																			ex_1336 = append(ex_1336, ex_1340...)
+																			ex_1350 = append(ex_1350, ex_1354...)
 																		}
-																		var ex_1342 ArgumentFiles = ArgumentFiles{Files: []FileCheck{}, Index: int64(0)}
-																		for _, ex_1343 := range ex_1246.Node.Arguments {
-																			var ex_1359 []FileCheck
-																			if ex_1343.MustExist {
-																				var ex_1357 []FileCheck = []FileCheck{}
-																				var ex_1345 *string
-																				if ex_1346 := bcExpr_atArr(ex_1246.Facts.Processed, ex_1342.Index); ex_1346 != nil {
-																					ex_1347 := (*ex_1346).Kind
-																					ex_1345 = &ex_1347
+																		var ex_1356 ArgumentFiles = ArgumentFiles{Files: []FileCheck{}, Index: int64(0)}
+																		for _, ex_1357 := range ex_1260.Node.Arguments {
+																			var ex_1373 []FileCheck
+																			if ex_1357.MustExist {
+																				var ex_1371 []FileCheck = []FileCheck{}
+																				var ex_1359 *string
+																				if ex_1360 := bcExpr_atArr(ex_1260.Facts.Processed, ex_1356.Index); ex_1360 != nil {
+																					ex_1361 := (*ex_1360).Kind
+																					ex_1359 = &ex_1361
 																				} else {
-																					ex_1345 = nil
+																					ex_1359 = nil
 																				}
-																				var ex_1356 []string
+																				var ex_1370 []string
 																				if func() string {
-																					if v := ex_1345; v != nil {
+																					if v := ex_1359; v != nil {
 																						return *v
 																					}
 																					return "none"
 																				}() == "string" {
-																					var ex_1353 *string
-																					if ex_1354 := bcExpr_atArr(ex_1246.Facts.Processed, ex_1342.Index); ex_1354 != nil {
-																						ex_1355 := (*ex_1354).Value
-																						ex_1353 = &ex_1355
+																					var ex_1367 *string
+																					if ex_1368 := bcExpr_atArr(ex_1260.Facts.Processed, ex_1356.Index); ex_1368 != nil {
+																						ex_1369 := (*ex_1368).Value
+																						ex_1367 = &ex_1369
 																					} else {
-																						ex_1353 = nil
+																						ex_1367 = nil
 																					}
-																					ex_1356 = []string{func() string {
-																						if v := ex_1353; v != nil {
+																					ex_1370 = []string{func() string {
+																						if v := ex_1367; v != nil {
 																							return *v
 																						}
 																						return ""
 																					}()}
 																				} else {
-																					var ex_1349 *[]string
-																					if ex_1350 := bcExpr_atArr(ex_1246.Facts.Processed, ex_1342.Index); ex_1350 != nil {
-																						ex_1351 := (*ex_1350).Values
-																						ex_1349 = &ex_1351
+																					var ex_1363 *[]string
+																					if ex_1364 := bcExpr_atArr(ex_1260.Facts.Processed, ex_1356.Index); ex_1364 != nil {
+																						ex_1365 := (*ex_1364).Values
+																						ex_1363 = &ex_1365
 																					} else {
-																						ex_1349 = nil
+																						ex_1363 = nil
 																					}
-																					ex_1356 = func() []string {
-																						if v := ex_1349; v != nil {
+																					ex_1370 = func() []string {
+																						if v := ex_1363; v != nil {
 																							return *v
 																						}
 																						return []string{}
 																					}()
 																				}
-																				for _, ex_1358 := range ex_1356 {
-																					ex_1357 = append(ex_1357, FileCheck{Message: ("error: argument '" + ex_1343.Name + "' is invalid. It must name a file that exists."), Path: ex_1358})
+																				for _, ex_1372 := range ex_1370 {
+																					ex_1371 = append(ex_1371, FileCheck{Message: ("error: argument '" + ex_1357.Name + "' is invalid. It must name a file that exists."), Path: ex_1372})
 																				}
-																				ex_1359 = bcExpr_arrConcat(ex_1342.Files, ex_1357)
+																				ex_1373 = bcExpr_arrConcat(ex_1356.Files, ex_1371)
 																			} else {
-																				ex_1359 = ex_1342.Files
+																				ex_1373 = ex_1356.Files
 																			}
-																			ex_1360, err_1361 := bcExpr_addI64(ex_1342.Index, int64(1))
-																			if err_1361 != nil {
-																				return Invocation{}, err_1361
+																			ex_1374, err_1375 := bcExpr_addI64(ex_1356.Index, int64(1))
+																			if err_1375 != nil {
+																				return Invocation{}, err_1375
 																			}
-																			ex_1342 = ArgumentFiles{Files: ex_1359, Index: ex_1360}
+																			ex_1356 = ArgumentFiles{Files: ex_1373, Index: ex_1374}
 																		}
-																		var ex_1364 bool = false
-																		if ex_1246.Node.Llm {
-																			var ex_1362 bool = false
-																			for _, ex_1363 := range ex_1246.Scan.Values {
-																				ex_1362 = (((ex_1363.Key == "showPrompt") && func() bool {
-																					if ex_1363.Kind == "bool" {
-																						return ex_1363.Bool
+																		var ex_1378 bool = false
+																		if ex_1260.Node.Llm {
+																			var ex_1376 bool = false
+																			for _, ex_1377 := range ex_1260.Scan.Values {
+																				ex_1376 = (((ex_1377.Key == "showPrompt") && func() bool {
+																					if ex_1377.Kind == "bool" {
+																						return ex_1377.Bool
 																					}
 																					return func() bool {
-																						if ex_1363.Kind == "string" {
-																							return (ex_1363.Text != "")
+																						if ex_1377.Kind == "string" {
+																							return (ex_1377.Text != "")
 																						}
 																						return true
 																					}()
-																				}()) || ex_1362)
+																				}()) || ex_1376)
 																			}
-																			ex_1364 = ex_1362
+																			ex_1378 = ex_1376
 																		}
-																		ex_1365 = Invocation{Args: ex_1246.Facts.Processed, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: "", ExitCode: int64(0), Files: bcExpr_arrConcat(ex_1324, ex_1336, ex_1342.Files), Globals: ex_1246.Facts.Globals, Kind: "run", Message: "", Opts: ex_1246.Scan.Values, ShowPrompt: ex_1364, Stderr: "", Stdout: ""}
+																		ex_1379 = Invocation{Args: ex_1260.Facts.Processed, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: "", ExitCode: int64(0), Files: bcExpr_arrConcat(ex_1338, ex_1350, ex_1356.Files), Globals: ex_1260.Facts.Globals, Kind: "run", Message: "", Opts: ex_1260.Scan.Values, ShowPrompt: ex_1378, Stderr: "", Stdout: ""}
 																	}
-																	ex_1366 = ex_1365
+																	ex_1380 = ex_1379
 																}
-																ex_1367 = ex_1366
+																ex_1381 = ex_1380
 															}
-															ex_1368 = ex_1367
+															ex_1382 = ex_1381
 														}
-														ex_1369 = ex_1368
+														ex_1383 = ex_1382
 													}
-													ex_1370 = ex_1369
+													ex_1384 = ex_1383
 												}
-												ex_1371 = ex_1370
+												ex_1385 = ex_1384
 											}
-											ex_1372 = ex_1371
+											ex_1386 = ex_1385
 										}
-										ex_1390 = ex_1372
+										ex_1404 = ex_1386
 									} else {
-										ex_1373, err_1374 := bcExpr_lenArr(ex_1246.Facts.Ops)
-										if err_1374 != nil {
-											return Invocation{}, err_1374
+										ex_1387, err_1388 := bcExpr_lenArr(ex_1260.Facts.Ops)
+										if err_1388 != nil {
+											return Invocation{}, err_1388
 										}
-										var ex_1389 Invocation
-										if ex_1373 > int64(0) {
-											ex_1375, err_1376 := bcExpr_lenArr(ex_1246.Node.Children)
-											if err_1376 != nil {
-												return Invocation{}, err_1376
+										var ex_1403 Invocation
+										if ex_1387 > int64(0) {
+											ex_1389, err_1390 := bcExpr_lenArr(ex_1260.Node.Children)
+											if err_1390 != nil {
+												return Invocation{}, err_1390
 											}
-											var ex_1379 Invocation
-											if ex_1375 > int64(0) {
-												ex_1379 = Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: "commander.unknownCommand", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1246.Facts.CommandMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1246.Facts.CommandMessage + "\n"), Stdout: ""}
+											var ex_1393 Invocation
+											if ex_1389 > int64(0) {
+												ex_1393 = Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: "commander.unknownCommand", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1260.Facts.CommandMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1260.Facts.CommandMessage + "\n"), Stdout: ""}
 											} else {
-												ex_1377, err_1378 := bcExpr_lenArr(ex_1246.Facts.Rest)
-												if err_1378 != nil {
-													return Invocation{}, err_1378
+												ex_1391, err_1392 := bcExpr_lenArr(ex_1260.Facts.Rest)
+												if err_1392 != nil {
+													return Invocation{}, err_1392
 												}
-												ex_1379 = func() Invocation {
-													if ex_1377 > int64(0) {
-														return Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1246.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1246.Facts.OptionMessage + "\n"), Stdout: ""}
+												ex_1393 = func() Invocation {
+													if ex_1391 > int64(0) {
+														return Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1260.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1260.Facts.OptionMessage + "\n"), Stdout: ""}
 													}
 													return func() Invocation {
-														if ex_1246.Facts.Message != "" {
-															return Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: ex_1246.Facts.Code, ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1246.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1246.Facts.Message + "\n"), Stdout: ""}
+														if ex_1260.Facts.Message != "" {
+															return Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: ex_1260.Facts.Code, ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1260.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1260.Facts.Message + "\n"), Stdout: ""}
 														}
 														return Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "none", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}
 													}()
 												}()
 											}
-											ex_1389 = ex_1379
+											ex_1403 = ex_1393
 										} else {
-											ex_1380, err_1381 := bcExpr_lenArr(ex_1246.Facts.Rest)
-											if err_1381 != nil {
-												return Invocation{}, err_1381
+											ex_1394, err_1395 := bcExpr_lenArr(ex_1260.Facts.Rest)
+											if err_1395 != nil {
+												return Invocation{}, err_1395
 											}
-											var ex_1388 Invocation
-											if ex_1380 > int64(0) {
-												ex_1388 = Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1246.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1246.Facts.OptionMessage + "\n"), Stdout: ""}
+											var ex_1402 Invocation
+											if ex_1394 > int64(0) {
+												ex_1402 = Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: "commander.unknownOption", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1260.Facts.OptionMessage, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1260.Facts.OptionMessage + "\n"), Stdout: ""}
 											} else {
-												ex_1382, err_1383 := bcExpr_lenArr(ex_1246.Node.Children)
-												if err_1383 != nil {
-													return Invocation{}, err_1383
+												ex_1396, err_1397 := bcExpr_lenArr(ex_1260.Node.Children)
+												if err_1397 != nil {
+													return Invocation{}, err_1397
 												}
-												var ex_1387 Invocation
-												if ex_1382 > int64(0) {
-													ex_1384, err_1385 := bcExpr_subI64(bcExpr_strLen(ex_1246.Node.Help), int64(1))
-													if err_1385 != nil {
-														return Invocation{}, err_1385
+												var ex_1401 Invocation
+												if ex_1396 > int64(0) {
+													ex_1398, err_1399 := bcExpr_subI64(bcExpr_strLen(ex_1260.Node.Help), int64(1))
+													if err_1399 != nil {
+														return Invocation{}, err_1399
 													}
-													var ex_1386 string = bcExpr_strSlice(ex_1246.Node.Help, int64(0), ex_1384)
-													ex_1387 = Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: "commander.help", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1386, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1386 + "\n"), Stdout: ""}
+													var ex_1400 string = bcExpr_strSlice(ex_1260.Node.Help, int64(0), ex_1398)
+													ex_1401 = Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: "commander.help", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1400, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1400 + "\n"), Stdout: ""}
 												} else {
-													ex_1387 = func() Invocation {
-														if ex_1246.Facts.Message != "" {
-															return Invocation{Args: []Argument{}, CommandId: ex_1246.Node.CommandId, CommandName: ex_1246.Node.Name, ErrorCode: ex_1246.Facts.Code, ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1246.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1246.Facts.Message + "\n"), Stdout: ""}
+													ex_1401 = func() Invocation {
+														if ex_1260.Facts.Message != "" {
+															return Invocation{Args: []Argument{}, CommandId: ex_1260.Node.CommandId, CommandName: ex_1260.Node.Name, ErrorCode: ex_1260.Facts.Code, ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1260.Facts.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1260.Facts.Message + "\n"), Stdout: ""}
 														}
 														return Invocation{Args: []Argument{}, CommandId: "", CommandName: "", ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: []Entry{}, Kind: "none", Message: "", Opts: []Entry{}, ShowPrompt: false, Stderr: "", Stdout: ""}
 													}()
 												}
-												ex_1388 = ex_1387
+												ex_1402 = ex_1401
 											}
-											ex_1389 = ex_1388
+											ex_1403 = ex_1402
 										}
-										ex_1390 = ex_1389
+										ex_1404 = ex_1403
 									}
-									ex_1391 = Level{Ancestors: ex_1246.Ancestors, Done: ex_1390, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1246.Node, Operands: []string{}, Path: ex_1246.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_1246.Values}
+									ex_1405 = Level{Ancestors: ex_1260.Ancestors, Done: ex_1404, Facts: Facts{Args: []string{}, Choice: "", Code: "", CommandMessage: "", Globals: []Entry{}, Invalid: "", Mandatory: "", Message: "", Ops: []string{}, OptionMessage: "", Processed: []Argument{}, Rest: []string{}, Violation: Violation{Code: "", Message: ""}}, Node: ex_1260.Node, Operands: []string{}, Path: ex_1260.Path, Scan: Scan{Given: []string{}, Halt: Halt{Code: "", Kind: "", Message: ""}, Operands: []string{}, Queue: []string{}, Stop: false, ToUnknown: false, Unknown: []string{}, Values: []Entry{}, Variadic: ""}, Unknown: []string{}, Values: ex_1260.Values}
 								}
-								ex_1392 = ex_1391
+								ex_1406 = ex_1405
 							}
-							ex_1393 = ex_1392
+							ex_1407 = ex_1406
 						}
-						ex_1394 = ex_1393
+						ex_1408 = ex_1407
 					}
-					ex_1395 = ex_1394
+					ex_1409 = ex_1408
 				}
-				ex_1396 = ex_1395
+				ex_1410 = ex_1409
 			}
-			ex_1397 = ex_1396
+			ex_1411 = ex_1410
 		}
-		ex_183 = ex_1397
+		ex_183 = ex_1411
 	}
 	t_n0 = ex_183
 	produced_n0 = true

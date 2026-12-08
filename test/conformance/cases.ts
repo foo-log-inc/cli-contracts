@@ -141,6 +141,18 @@ export const CASES: ContractCases[] = [
       ["ask", "why?", "--adapter", "gemini", "--show-prompt"],
       ["ask", "why?", "--adapter", "gemini", "--introspect"],
       ["ask", "why?", "--adapter"],
+      // an option that takes no value given one after =: named as an option that takes no value, without the value
+      ["users", "import", "a.csv", "--all=true"],
+      ["users", "import", "a.csv", "--dry-run=yes"],
+      ["users", "import", "a.csv", "--no-color=SECRETVALUE"],
+      ["users", "import", "a.csv", "--color=false"],
+      ["users", "import", "a.csv", "--no-cache=1"],
+      ["users", "import", "a.csv", "--verbose=1"],
+      ["--verbose=1", "users", "import", "a.csv"],
+      ["users", "import", "a.csv", "--help=1"],
+      ["--version=1"],
+      ["extract", "--all=true"],
+      ["users", "import", "a.csv", "--al=1"],
     ],
   },
   {

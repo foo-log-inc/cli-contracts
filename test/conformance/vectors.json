@@ -1535,6 +1535,144 @@
   },
   {
     "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--all=true"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--all' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--dry-run=yes"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-n, --dry-run' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--no-color=SECRETVALUE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--no-color' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--color=false"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--color' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--no-cache=1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--no-cache' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--verbose=1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-v, --verbose' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "--verbose=1",
+      "users",
+      "import",
+      "a.csv"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-v, --verbose' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--help=1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-h, --help' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "--version=1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-V, --version' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "extract",
+      "--all=true"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-a, --all' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--al=1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option '--al'\n(Did you mean --all?)\n"
+  },
+  {
+    "contract": "acme.yaml",
     "variant": "usage",
     "argv": [],
     "exitCode": 2,
@@ -3066,6 +3204,144 @@
     "exitCode": 2,
     "stdout": "",
     "stderr": "USAGE {\"code\":\"commander.optionMissingArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument missing\",\"command\":\"ask\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--all=true"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '--all' does not take a value\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--dry-run=yes"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-n, --dry-run' does not take a value\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--no-color=SECRETVALUE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '--no-color' does not take a value\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--color=false"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '--color' does not take a value\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--no-cache=1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '--no-cache' does not take a value\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--verbose=1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-v, --verbose' does not take a value\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "--verbose=1",
+      "users",
+      "import",
+      "a.csv"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-v, --verbose' does not take a value\",\"command\":\"acme\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--help=1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-h, --help' does not take a value\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "--version=1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-V, --version' does not take a value\",\"command\":\"acme\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "extract",
+      "--all=true"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-a, --all' does not take a value\",\"command\":\"extract\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--al=1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--al'\\n(Did you mean --all?)\",\"command\":\"import\"}\n"
   },
   {
     "contract": "fmt.yaml",

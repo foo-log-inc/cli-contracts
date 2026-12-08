@@ -1918,6 +1918,101 @@ describe("the number values the contract declares (#181)", () => {
   });
 });
 
+describe("an option that takes no value given one after = (#182)", () => {
+  const contract = contractOf(
+    command(
+      "validate",
+      "Validate.",
+      `        options:
+          - name: strict
+            aliases: [s]
+            schema:
+              type: boolean
+          - name: color
+            schema:
+              type: boolean
+              default: true
+          - name: level
+            value_name: n
+            schema:
+              type: string
+`,
+    ),
+    `    global_options:
+      - name: verbose
+        schema:
+          type: boolean
+`,
+  );
+
+  const recorder = (): { calls: unknown[][]; handlers: Handlers } => {
+    const calls: unknown[][] = [];
+    return { calls, handlers: { validate: async (...params: unknown[]) => void calls.push(params.slice(0, 1)) } as unknown as Handlers };
+  };
+
+  const takesNoValue = (flags: string): [number, string] => [1, `error: option '${flags}' does not take a value\n`];
+
+  it("names the option, which exists, as one that takes no value, without the value", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const strict = await run(handlers, ["validate", "--strict=true"]);
+      const color = await run(handlers, ["validate", "--color=false"]);
+      const negated = await run(handlers, ["validate", "--no-color=SECRETVALUE"]);
+
+      expect([strict.exitCode, strict.stderr]).toEqual(takesNoValue("-s, --strict"));
+      expect([color.exitCode, color.stderr]).toEqual(takesNoValue("--color"));
+      expect([negated.exitCode, negated.stderr]).toEqual(takesNoValue("--no-color"));
+      expect(strict.stderr + color.stderr + negated.stderr).not.toContain("Did you mean");
+      expect(negated.stderr).not.toContain("SECRETVALUE");
+      expect(calls).toEqual([]);
+    });
+  });
+
+  it("finds the option among those of the command's ancestors, the help option and the version option", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const global = await run(handlers, ["validate", "--verbose=1"]);
+      const beforeCommand = await run(handlers, ["--verbose=1", "validate"]);
+      const help = await run(handlers, ["validate", "--help=1"]);
+      const version = await run(handlers, ["--version=1"]);
+
+      expect([global.exitCode, global.stderr]).toEqual(takesNoValue("--verbose"));
+      expect([beforeCommand.exitCode, beforeCommand.stderr]).toEqual(takesNoValue("--verbose"));
+      expect([help.exitCode, help.stderr]).toEqual(takesNoValue("-h, --help"));
+      expect([version.exitCode, version.stderr]).toEqual(takesNoValue("-V, --version"));
+      expect(help.stdout + version.stdout).toBe("");
+      expect(calls).toEqual([]);
+    });
+  });
+
+  it("leaves an unknown option near a known one, and an option that takes a value, as they were", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const near = await run(handlers, ["validate", "--strct=true"]);
+      const value = await run(handlers, ["validate", "--level=3", "--strict"]);
+
+      expect([near.exitCode, near.stderr]).toEqual([1, "error: unknown option '--strct'\n(Did you mean --strict?)\n"]);
+      expect(value.exitCode).toBeUndefined();
+      expect(calls).toEqual([[{ color: true, level: "3", strict: true }]]);
+    });
+  });
+
+  it("hands the error to onUsageError as commander.unknownOption", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const seen: unknown[] = [];
+      const result = await run(recorder().handlers, ["validate", "--strict=true"], {
+        onUsageError(error) {
+          seen.push(error);
+          return 2;
+        },
+      });
+
+      expect(seen).toEqual([{ code: "commander.unknownOption", exitCode: 1, message: "error: option '-s, --strict' does not take a value" }]);
+      expect([result.exitCode, result.stderr]).toEqual([2, ""]);
+    });
+  });
+});
+
 describe("the second parameter of a handler (#178)", () => {
   const contract = contractOf(
     command(
