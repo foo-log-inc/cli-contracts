@@ -98,3 +98,50 @@ command_sets:
             description: Matched.
           '2':
             description: Invalid arguments.
+      run:
+        summary: Run with a ratio.
+        arguments:
+          - name: share
+            schema:
+              type: number
+              minimum: 1e-7
+              maximum: 1e21
+        options:
+          - name: ratio
+            value_name: number
+            schema:
+              type: number
+              minimum: 0
+              maximum: 100
+          - name: count
+            value_name: number
+            schema:
+              type: integer
+              minimum: 0
+              maximum: 100
+          - name: scale
+            value_name: x
+            schema:
+              type: number
+              exclusiveMinimum: 0
+              exclusiveMaximum: 1.5
+          - name: slots
+            value_name: n
+            schema:
+              type: integer
+              exclusiveMinimum: 0
+              exclusiveMaximum: 10
+          - name: weight
+            value_name: w
+            repeatable: true
+            schema:
+              type: array
+              items:
+                type: number
+                minimum: -0.5
+                maximum: 0.5
+        exits:
+          '0':
+            description: Ran.
+          '2':
+            description: Invalid arguments.

@@ -29,9 +29,18 @@ export interface ValueRules {
   mustExist?: boolean;
   /** Its schema's type is `integer`: a value is an integer in decimal (`-?[0-9]+`). */
   integer?: boolean;
-  /** For an integer, the lowest and the highest value its schema allows (`minimum`, `maximum`), as integers in decimal. */
+  /** Its schema's type is `number`: a value is a number in decimal (`-?[0-9]+(\.[0-9]+)?`). */
+  number?: boolean;
+  /**
+   * For an integer or a number, the lowest and the highest value its schema
+   * allows (`minimum`, `maximum`; for an integer, the integers on the inner side
+   * of them), and the values it allows only above and below
+   * (`exclusiveMinimum`, `exclusiveMaximum`), in decimal.
+   */
   minimum?: string;
   maximum?: string;
+  exclusiveMinimum?: string;
+  exclusiveMaximum?: string;
   /** An option the invocation must give (the contract's `required`, commander's mandatory option); one with a default always has a value. */
   mandatory?: boolean;
 }
@@ -186,9 +195,9 @@ export function optionRegistrations(opt: NormalizedOption): OptionRegistration[]
 
 /**
  * What the program checks of each value of an option or an argument: its
- * schema's enum and pattern, and for an integer its minimum and maximum (those
- * of the schema's items first, for one that takes many values), and its file
- * contract's `exists`.
+ * schema's enum and pattern, and for an integer or a number its minimum,
+ * maximum, exclusiveMinimum and exclusiveMaximum (those of the schema's items
+ * first, for one that takes many values), and its file contract's `exists`.
  */
 function valueRules(decl: Pick<Argument, "schema" | "file">, many: boolean): ValueRules {
   const declaredItems = decl.schema?.items;
@@ -197,13 +206,24 @@ function valueRules(decl: Pick<Argument, "schema" | "file">, many: boolean): Val
   const pattern = items?.pattern ?? decl.schema?.pattern;
   const value = items ?? decl.schema;
   const integer = value?.type === "integer";
+  const number = value?.type === "number";
+  // An integer's minimum and maximum are the integers on their inner side; any other bound is the number declared.
+  const bound = (b: unknown, round?: (n: number) => number): string | undefined =>
+    typeof b !== "number" || !(integer || number) ? undefined : integer && round ? integerBound(b, round) : decimalBound(b);
+  const minimum = bound(value?.minimum, Math.ceil);
+  const maximum = bound(value?.maximum, Math.floor);
+  const exclusiveMinimum = bound(value?.exclusiveMinimum);
+  const exclusiveMaximum = bound(value?.exclusiveMaximum);
   return {
     ...(Array.isArray(allowed) ? { choices: allowed.map(String) } : {}),
     ...(typeof pattern === "string" ? { pattern } : {}),
     ...(decl.file?.exists === true ? { mustExist: true } : {}),
     ...(integer ? { integer: true } : {}),
-    ...(integer && typeof value.minimum === "number" ? { minimum: integerBound(value.minimum, Math.ceil) } : {}),
-    ...(integer && typeof value.maximum === "number" ? { maximum: integerBound(value.maximum, Math.floor) } : {}),
+    ...(number ? { number: true } : {}),
+    ...(minimum !== undefined ? { minimum } : {}),
+    ...(maximum !== undefined ? { maximum } : {}),
+    ...(exclusiveMinimum !== undefined ? { exclusiveMinimum } : {}),
+    ...(exclusiveMaximum !== undefined ? { exclusiveMaximum } : {}),
   };
 }
 
@@ -214,6 +234,29 @@ function valueRules(decl: Pick<Argument, "schema" | "file">, many: boolean): Val
 function integerBound(bound: number, round: (n: number) => number): string {
   if (!Number.isFinite(bound)) throw new Error(`The bound ${bound} of an integer's schema is not a finite number`);
   return BigInt(round(bound)).toString();
+}
+
+/**
+ * A bound of a schema as the number it is, in decimal without an exponent
+ * (`1e-7` is `0.0000001`, `1e21` is `1000000000000000000000`): the digits of
+ * the shortest form of the number (`String`), its point moved by its exponent.
+ */
+function decimalBound(bound: number): string {
+  if (!Number.isFinite(bound)) throw new Error(`The bound ${bound} of a schema is not a finite number`);
+  const [mantissa = "", exponent] = String(bound).split("e");
+  if (exponent === undefined) return mantissa;
+  const sign = mantissa.startsWith("-") ? "-" : "";
+  const [whole = "", fraction = ""] = mantissa.slice(sign.length).split(".");
+  const digits = whole + fraction;
+  const point = whole.length + Number(exponent);
+  return (
+    sign +
+    (point <= 0
+      ? "0." + "0".repeat(-point) + digits
+      : point >= digits.length
+        ? digits + "0".repeat(point - digits.length)
+        : digits.slice(0, point) + "." + digits.slice(point))
+  );
 }
 
 function argumentRegistrations(cmd: NormalizedCommand): ArgumentRegistration[] {

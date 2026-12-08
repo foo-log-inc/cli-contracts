@@ -24,10 +24,13 @@ export interface TreeValueRules {
   pattern?: string;
   /** A value the invocation gives names a file that must exist. */
   mustExist: boolean;
-  /** A value is an integer in decimal, from `minimum` to `maximum` (each when the schema declares it). */
+  /** A value is an integer in decimal (`integer`) or a number in decimal (`number`), from `minimum` to `maximum`, above `exclusiveMinimum` and below `exclusiveMaximum` (each when the schema declares it). */
   integer: boolean;
+  number: boolean;
   minimum?: string;
   maximum?: string;
+  exclusiveMinimum?: string;
+  exclusiveMaximum?: string;
 }
 
 export interface TreeOption extends TreeValueRules {
@@ -114,8 +117,11 @@ function readRules(holder: Option | Argument): TreeValueRules {
     ...(rules.pattern !== undefined ? { pattern: rules.pattern } : {}),
     mustExist: rules.mustExist === true,
     integer: rules.integer === true,
+    number: rules.number === true,
     ...(rules.minimum !== undefined ? { minimum: rules.minimum } : {}),
     ...(rules.maximum !== undefined ? { maximum: rules.maximum } : {}),
+    ...(rules.exclusiveMinimum !== undefined ? { exclusiveMinimum: rules.exclusiveMinimum } : {}),
+    ...(rules.exclusiveMaximum !== undefined ? { exclusiveMaximum: rules.exclusiveMaximum } : {}),
   };
 }
 

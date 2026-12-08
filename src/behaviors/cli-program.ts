@@ -78,7 +78,7 @@ export interface PatternSpec {
   laterAtEnd: Int[];
 }
 
-/** The values of an option or an argument checked against its schema's pattern and integer range, or an argument's enum. */
+/** The values of an option or an argument checked against its schema's pattern and numeric range, or an argument's enum. */
 interface ValueCheck {
   /** What the message names: `option '<flags>' argument` or `argument '<name>'`. */
   label: string;
@@ -86,17 +86,35 @@ interface ValueCheck {
   choices: string[];
   /** The schema's pattern: none, or one. */
   patterns: PatternSpec[];
-  /** A value is an integer in decimal, at least `minimum` and at most `maximum` (integers in decimal; "" when the schema declares none). */
+  /**
+   * A value is an integer (`integer`) or a number (`number`) in decimal, at
+   * least `minimum`, at most `maximum`, above `exclusiveMinimum` and below
+   * `exclusiveMaximum` (numbers in decimal; "" when the schema declares none).
+   */
   integer: boolean;
+  number: boolean;
   minimum: string;
   maximum: string;
+  exclusiveMinimum: string;
+  exclusiveMaximum: string;
   given: string[];
 }
 
-/** The magnitude of an integer in decimal without its leading zeros ("0" for zero), and whether the integer is below zero. */
+/**
+ * The magnitude of a number in decimal: its integer digits without leading
+ * zeros ("0" when none), its fraction digits without trailing zeros, and
+ * whether the number is below zero.
+ */
 interface Magnitude {
   digits: string;
+  fraction: string;
   negative: boolean;
+}
+
+/** The digits of a fraction read so far: those kept, and the zeros read after them (kept once a digit other than zero follows). */
+interface Trimmed {
+  kept: string;
+  zeros: string;
 }
 
 /** A name a constraint lists: an option (`argument` is -1) or the argument at the position `argument`. */
@@ -394,10 +412,18 @@ export interface OptionSpec {
   patterns: PatternSpec[];
   /** A value the invocation gives names a file that must exist (the contract's `file.exists`). */
   mustExist: boolean;
-  /** Its schema's type is `integer`: a value is an integer in decimal, at least `minimum` and at most `maximum` ("" when the schema declares none). */
+  /**
+   * Its schema's type is `integer` or `number`: a value is an integer or a
+   * number in decimal, at least `minimum`, at most `maximum`, above
+   * `exclusiveMinimum` and below `exclusiveMaximum` ("" when the schema
+   * declares none).
+   */
   integer: boolean;
+  number: boolean;
   minimum: string;
   maximum: string;
+  exclusiveMinimum: string;
+  exclusiveMaximum: string;
   /** The invocation must give the option (the contract's `required`): it has no value once the options are read. */
   mandatory: boolean;
 }
@@ -414,10 +440,18 @@ export interface ArgumentSpec {
   patterns: PatternSpec[];
   /** A value the invocation gives names a file that must exist (the contract's `file.exists`). */
   mustExist: boolean;
-  /** Its schema's type is `integer`: a value is an integer in decimal, at least `minimum` and at most `maximum` ("" when the schema declares none). */
+  /**
+   * Its schema's type is `integer` or `number`: a value is an integer or a
+   * number in decimal, at least `minimum`, at most `maximum`, above
+   * `exclusiveMinimum` and below `exclusiveMaximum` ("" when the schema
+   * declares none).
+   */
   integer: boolean;
+  number: boolean;
   minimum: string;
   maximum: string;
+  exclusiveMinimum: string;
+  exclusiveMaximum: string;
 }
 
 /** A command a command has, and its path in the tree. */
@@ -568,7 +602,7 @@ interface Facts {
   code: string;
   /** The message of an option value outside its enum; "" when none. */
   choice: string;
-  /** The message of a value that does not match its pattern or is not an integer in its range, or of an argument outside its enum; "" when none. */
+  /** The message of a value that does not match its pattern or is not an integer or a number in its range, or of an argument outside its enum; "" when none. */
   invalid: string;
   /** The message of the first option the invocation must give and does not; "" when none. */
   mandatory: string;
@@ -734,13 +768,13 @@ export class CliProgram {
 
   /**
    * The first value outside an argument's enum, that does not match its
-   * pattern, or that is not an integer in its range, as the message of an
-   * invalid argument; "" when every value is valid. The message does not repeat
-   * the value, which may be anything (a secret given in the wrong place
-   * included). The checks are in the order the program tests them: the options
-   * of the command's ancestors, then of the command, then the command's
-   * arguments; the values of a check are tested against its enum first, then
-   * its pattern, then its integer range.
+   * pattern, or that is not an integer or a number in its range, as the
+   * message of an invalid argument; "" when every value is valid. The message
+   * does not repeat the value, which may be anything (a secret given in the
+   * wrong place included). The checks are in the order the program tests them:
+   * the options of the command's ancestors, then of the command, then the
+   * command's arguments; the values of a check are tested against its enum
+   * first, then its pattern, then its numeric range.
    */
   private static _checkValues(checks: ValueCheck[]): string {
     return checks.reduce<string>(
@@ -757,7 +791,7 @@ export class CliProgram {
                       : m,
                   "",
                 ),
-                this._integerMessage(c),
+                this._numericMessage(c),
               ),
       "",
     );
@@ -769,25 +803,38 @@ export class CliProgram {
   }
 
   /**
-   * The message of the values of an integer: one that is not an integer in
-   * decimal, then one below the minimum, then one above the maximum; "" when
-   * every value is in range, or the check is not of an integer. The bounds are
-   * integers; the values are compared exactly, whatever their number of digits.
+   * The message of the values of an integer or a number: one that is not in
+   * decimal (an integer `-?[0-9]+`, a number `-?[0-9]+(\.[0-9]+)?`), then one
+   * below the minimum, at or below the exclusive minimum, above the maximum, at
+   * or above the exclusive maximum; "" when every value is in range, or the
+   * check is not of an integer or a number. The bounds are numbers in decimal;
+   * the values are compared exactly, whatever their number of digits.
    */
-  private static _integerMessage(c: ValueCheck): string {
-    return !c.integer
+  private static _numericMessage(c: ValueCheck): string {
+    return !c.integer && !c.number
       ? ""
-      : c.given.some((v) => !this._digits(v.startsWith("-") ? v.slice(1) : v, 1 as Int))
-        ? "error: " + c.label + " is invalid. Expected an integer."
-        : c.minimum !== "" && c.given.some((v) => this._compareIntegers(v, c.minimum) < 0)
+      : c.given.some((v) => !this._decimal(v.startsWith("-") ? v.slice(1) : v, c.integer))
+        ? "error: " + c.label + " is invalid. " + (c.integer ? "Expected an integer." : "Expected a number.")
+        : c.minimum !== "" && c.given.some((v) => this._compareDecimals(v, c.minimum) < 0)
           ? "error: " + c.label + " is invalid. Expected at least " + c.minimum + "."
-          : c.maximum !== "" && c.given.some((v) => this._compareIntegers(v, c.maximum) > 0)
-            ? "error: " + c.label + " is invalid. Expected at most " + c.maximum + "."
-            : "";
+          : c.exclusiveMinimum !== "" && c.given.some((v) => this._compareDecimals(v, c.exclusiveMinimum) <= 0)
+            ? "error: " + c.label + " is invalid. Expected more than " + c.exclusiveMinimum + "."
+            : c.maximum !== "" && c.given.some((v) => this._compareDecimals(v, c.maximum) > 0)
+              ? "error: " + c.label + " is invalid. Expected at most " + c.maximum + "."
+              : c.exclusiveMaximum !== "" && c.given.some((v) => this._compareDecimals(v, c.exclusiveMaximum) >= 0)
+                ? "error: " + c.label + " is invalid. Expected less than " + c.exclusiveMaximum + "."
+                : "";
   }
 
-  /** The order of two integers in decimal (`-?[0-9]+`): -1 when `a` is less than `b`, 0 when equal, 1 when greater. */
-  private static _compareIntegers(a: string, b: string): Int {
+  /** The text without its sign is an integer in decimal (`[0-9]+`), or, unless `integer`, a number in decimal (`[0-9]+(\.[0-9]+)?`). */
+  private static _decimal(s: string, integer: boolean): boolean {
+    return integer || s.indexOf(".") < 0
+      ? this._digits(s, 1 as Int)
+      : this._digits(s.slice(0, s.indexOf(".")), 1 as Int) && this._digits(s.slice(s.indexOf(".") + 1), 1 as Int);
+  }
+
+  /** The order of two numbers in decimal (`-?[0-9]+(\.[0-9]+)?`): -1 when `a` is less than `b`, 0 when equal, 1 when greater. */
+  private static _compareDecimals(a: string, b: string): Int {
     const x: Magnitude = this._magnitude(a);
     const y: Magnitude = this._magnitude(b);
     const byMagnitude: Int =
@@ -799,17 +846,31 @@ export class CliProgram {
           ? (-1 as Int)
           : x.digits > y.digits
             ? (1 as Int)
-            : (0 as Int);
+            : x.fraction < y.fraction
+              ? (-1 as Int)
+              : x.fraction > y.fraction
+                ? (1 as Int)
+                : (0 as Int);
     return x.negative !== y.negative ? (x.negative ? (-1 as Int) : (1 as Int)) : x.negative ? ((0 - byMagnitude) as Int) : byMagnitude;
   }
 
-  /** An integer in decimal as its magnitude without leading zeros, and whether it is below zero (`-0` is zero). */
+  /**
+   * A number in decimal as its magnitude: its integer digits without leading
+   * zeros, its fraction digits without trailing zeros (so that two fractions
+   * compare as texts), and whether it is below zero (`-0` and `-0.0` are zero).
+   */
   private static _magnitude(v: string): Magnitude {
-    const digits: string = [...(v.startsWith("-") ? v.slice(1) : v)].reduce<string>(
+    const body: string = v.startsWith("-") ? v.slice(1) : v;
+    const dot: Int = body.indexOf(".") as Int;
+    const digits: string = [...(dot < 0 ? body : body.slice(0, dot))].reduce<string>(
       (acc, ch) => (acc === "" && ch === "0" ? "" : acc + ch),
       "",
     );
-    return { digits: digits === "" ? "0" : digits, negative: v.startsWith("-") && digits !== "" };
+    const fraction: string = [...(dot < 0 ? "" : body.slice(dot + 1))].reduce<Trimmed>(
+      (acc, ch) => (ch === "0" ? { kept: acc.kept, zeros: acc.zeros + ch } : { kept: acc.kept + acc.zeros + ch, zeros: "" }),
+      { kept: "", zeros: "" },
+    ).kept;
+    return { digits: digits === "" ? "0" : digits, fraction, negative: v.startsWith("-") && (digits !== "" || fraction !== "") };
   }
 
   /**
@@ -1745,29 +1806,32 @@ export class CliProgram {
     ];
   }
 
-  /** The options of a command that have a pattern or are integers, and the values they hold. */
+  /** The options of a command that have a pattern or are integers or numbers, and the values they hold. */
   private static _patternChecksOf(node: NodeSpec, values: Entry[]): ValueCheck[] {
     return node.options
-      .filter((o) => o.patterns.length > 0 || o.integer)
+      .filter((o) => o.patterns.length > 0 || o.integer || o.number)
       .map<ValueCheck>((o) => ({
         label: "option '" + o.flags + "' argument",
         hasChoices: false,
         choices: [],
         patterns: o.patterns,
         integer: o.integer,
+        number: o.number,
         minimum: o.minimum,
         maximum: o.maximum,
+        exclusiveMinimum: o.exclusiveMinimum,
+        exclusiveMaximum: o.exclusiveMaximum,
         given: this._givenOf(values, o.key),
       }));
   }
 
-  /** The arguments of a command that have an enum or a pattern or are integers, and the values the invocation gave them. */
+  /** The arguments of a command that have an enum or a pattern or are integers or numbers, and the values the invocation gave them. */
   private static _argumentChecks(node: NodeSpec, args: Argument[]): ValueCheck[] {
     return node.arguments.reduce<ArgumentChecks>(
       (acc, a) => ({
         index: (acc.index + 1) as Int,
         checks:
-          a.hasChoices || a.patterns.length > 0 || a.integer
+          a.hasChoices || a.patterns.length > 0 || a.integer || a.number
             ? [
                 ...acc.checks,
                 {
@@ -1776,8 +1840,11 @@ export class CliProgram {
                   choices: a.choices,
                   patterns: a.patterns,
                   integer: a.integer,
+                  number: a.number,
                   minimum: a.minimum,
                   maximum: a.maximum,
+                  exclusiveMinimum: a.exclusiveMinimum,
+                  exclusiveMaximum: a.exclusiveMaximum,
                   given: this._argValues(args, acc.index),
                 },
               ]
@@ -2060,8 +2127,11 @@ export class CliProgram {
       patterns: [],
       mustExist: false,
       integer: false,
+      number: false,
       minimum: "",
       maximum: "",
+      exclusiveMinimum: "",
+      exclusiveMaximum: "",
       mandatory: false,
     };
   }

@@ -215,6 +215,8 @@ function rsPatternSpec(p: PatternSpec): string {
 function rsOptionSpec(o: NodeSpec["options"][number]): string {
   return rsStruct("OptionSpec", [
     ["choices", rsStrings(o.choices)],
+    ["exclusiveMaximum", rsString(o.exclusiveMaximum)],
+    ["exclusiveMinimum", rsString(o.exclusiveMinimum)],
     ["flags", rsString(o.flags)],
     ["hasChoices", String(o.hasChoices)],
     ["integer", String(o.integer)],
@@ -225,6 +227,7 @@ function rsOptionSpec(o: NodeSpec["options"][number]): string {
     ["maximum", rsString(o.maximum)],
     ["minimum", rsString(o.minimum)],
     ["mustExist", String(o.mustExist)],
+    ["number", String(o.number)],
     ["patterns", rsVec(o.patterns.map(rsPatternSpec))],
     ["short", rsString(o.short)],
     ["variadic", String(o.variadic)],
@@ -235,12 +238,15 @@ function rsOptionSpec(o: NodeSpec["options"][number]): string {
 function rsArgumentSpec(a: NodeSpec["arguments"][number]): string {
   return rsStruct("ArgumentSpec", [
     ["choices", rsStrings(a.choices)],
+    ["exclusiveMaximum", rsString(a.exclusiveMaximum)],
+    ["exclusiveMinimum", rsString(a.exclusiveMinimum)],
     ["hasChoices", String(a.hasChoices)],
     ["integer", String(a.integer)],
     ["maximum", rsString(a.maximum)],
     ["minimum", rsString(a.minimum)],
     ["mustExist", String(a.mustExist)],
     ["name", rsString(a.name)],
+    ["number", String(a.number)],
     ["patterns", rsVec(a.patterns.map(rsPatternSpec))],
     ["required", String(a.required)],
     ["variadic", String(a.variadic)],
