@@ -270,10 +270,16 @@ export function buildTypeModel(ctx: NormalizedContext): TypeModel {
   return { decls, commands, schemas: Object.entries(components) };
 }
 
-function optionField(opt: Option): TypeExpr {
+/**
+ * The client's type of an option's value, in every language. A repeatable
+ * option is given once for each of its values: its type is the array of the
+ * schema's items when the schema is an array, else of the schema (the program
+ * checks each value against the same: the items, else the schema).
+ */
+export function optionField(opt: Option): TypeExpr {
   const type = schemaType(opt.schema);
-  // A repeatable option is given once for each of its values.
-  return optionTakesManyValues(opt) ? { kind: "array", items: type } : type;
+  if (!optionTakesManyValues(opt)) return type;
+  return type.kind === "array" ? type : { kind: "array", items: type };
 }
 
 function commandTypes(cmd: NormalizedCommand, name: (type: TypeExpr, owner: string) => TypeExpr): CommandTypes {

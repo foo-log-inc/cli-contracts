@@ -1,5 +1,5 @@
 import { parse as parseYaml } from "yaml";
-import type { NormalizedCommand, NormalizedContext } from "../generated/contract-types.js";
+import type { NormalizedCommand, NormalizedContext, NormalizedOption } from "../generated/contract-types.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { commandIsLlmPowered, commandOptions } from "../program-options.js";
 import type { ArgumentSpec, ConstraintSpec, Entry, ExtractSet, ExtractSpec, NodeSpec, OptionSpec, PatternSpec } from "../bc/cli-program.js";
@@ -19,12 +19,36 @@ import { compilePattern, PatternError } from "./pattern.js";
 /** The value a handler receives for an option. */
 export type HandlerOptionType = "boolean" | "string" | "strings";
 
+/**
+ * The name of the type of the options a command's handler receives, in every
+ * language: the language's type name of the command (`DeployApp` for
+ * `deploy-app`) followed by `HandlerOptions`. The client's options of the
+ * command (`<command>Options`) are another type: the values a caller gives.
+ */
+export function handlerOptionsName(commandTypeName: string): string {
+  return `${commandTypeName}HandlerOptions`;
+}
+
+/** An option as a handler receives it. */
+export interface HandlerOptionSpec {
+  name: string;
+  /** The key of its value (`dry-run` → `dryRun`). */
+  key: string;
+  type: HandlerOptionType;
+  /**
+   * The handler always receives a value: the program rejects an invocation
+   * that leaves out a required option before the handler runs, and gives an
+   * option with a default its default. Any other option may be absent.
+   */
+  present: boolean;
+}
+
 export interface SpecCommand {
   id: string;
   fullId: string;
   arguments: Array<{ name: string; required: boolean; variadic: boolean }>;
   /** The command's options as the program passes them to its handler (`opts()`). */
-  options: Array<{ name: string; key: string; type: HandlerOptionType }>;
+  options: HandlerOptionSpec[];
   llm: boolean;
   exitCodes: number[];
   /** The exits the contract declares, and whether each declares what the command writes to stdout and to stderr. */
@@ -202,8 +226,19 @@ export function uniqueCommands(spec: RuntimeSpec): SpecCommand[] {
   return [...new Map(spec.commands.map((cmd) => [cmd.id, cmd])).values()];
 }
 
+/** The value a handler receives for an option: a boolean, the string as given, or the strings of a repeatable option. */
 function handlerOptionType(opt: import("../generated/contract-types.js").Option): HandlerOptionType {
   return opt.schema?.type === "boolean" ? "boolean" : optionTakesManyValues(opt) ? "strings" : "string";
+}
+
+/** An option as a handler receives it (the options of a command, and the global options of the command set). */
+export function handlerOptionSpec(opt: NormalizedOption): HandlerOptionSpec {
+  return {
+    name: opt.name,
+    key: optionFlags(opt).key,
+    type: handlerOptionType(opt),
+    present: opt.required === true || opt.schema?.default !== undefined,
+  };
 }
 
 function specCommand(ctx: NormalizedContext, cmd: NormalizedCommand): SpecCommand {
@@ -215,11 +250,7 @@ function specCommand(ctx: NormalizedContext, cmd: NormalizedCommand): SpecComman
       required: arg.required === true,
       variadic: arg.variadic === true,
     })),
-    options: commandOptions(ctx, cmd).map((opt) => ({
-      name: opt.name,
-      key: optionFlags(opt).key,
-      type: handlerOptionType(opt),
-    })),
+    options: commandOptions(ctx, cmd).map(handlerOptionSpec),
     llm: commandIsLlmPowered(cmd),
     exitCodes: cmd.exits.map((e) => e.exit_code),
     declaredExits: cmd.exits.map((e) => ({ code: e.exit_code, stdout: e.stdout !== undefined, stderr: e.stderr !== undefined, stderrFormat: e.stderr?.format ?? "" })),

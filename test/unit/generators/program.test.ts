@@ -39,6 +39,15 @@ async function programOf(contract: string): Promise<string> {
   return generateTypeScript(await normalizeContract(await parseContractString(contract)))["program.ts"];
 }
 
+/**
+ * The program with the type of each handler's options (`export type <Command>HandlerOptions = …;`)
+ * written in place of its name in the handler signatures, to read the signature with the type it names.
+ */
+function handlerOptionsInlined(program: string): string {
+  const types = new Map([...program.matchAll(/^export type (\w+HandlerOptions) = (.*);$/gm)].map((m) => [m[1]!, m[2]!]));
+  return program.replace(/options: (\w+HandlerOptions)\b/g, (all, name: string) => (types.has(name) ? `options: ${types.get(name)}` : all));
+}
+
 type Handlers = Record<string, (...params: never[]) => Promise<unknown>>;
 
 interface ProgramOptions {
@@ -148,8 +157,8 @@ describe("generateTypeScript program.ts", () => {
     const output = generateTypeScript(ctx, { emitProgram: true });
 
     expect(output["index.ts"]).toContain('export { createProgram }');
-    expect(output["index.ts"]).toContain(
-      'export type { CommandHandlers, ProgramOptions, Program, UsageCommand, UsageError }',
+    expect(output["index.ts"]).toMatch(
+      /export type \{ CommandHandlers, ProgramOptions, Program, UsageCommand, UsageError(, \w+HandlerOptions)+ \} from "\.\/program\.js";/,
     );
   });
 
@@ -458,7 +467,7 @@ describe("generateTypeScript program.ts", () => {
 `,
       ),
     );
-    expect(await programOf(contract)).toContain("build: (options: { dry_run?: boolean }");
+    expect(handlerOptionsInlined(await programOf(contract))).toContain("build: (options: { dry_run?: boolean }");
     await withProgram(contract, async ({ run }) => {
       const received: unknown[] = [];
       const handlers = { build: async (opts: Record<string, unknown>) => void received.push(opts) } as unknown as Handlers;
@@ -535,7 +544,7 @@ describe("generateTypeScript program.ts", () => {
 `,
       ),
     );
-    expect(await programOf(contract)).toContain(
+    expect(handlerOptionsInlined(await programOf(contract))).toContain(
       "compare: (old: string, newArg: string | undefined, options: Record<string, never>, parentOpts: Record<string, never>) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
@@ -554,7 +563,7 @@ describe("generateTypeScript program.ts", () => {
   it("handler signature and call match for a command with no options", async () => {
     const contract = contractOf(command("check", "Run full verification pipeline for CI."));
     // The options parameter is there even when the command has none.
-    expect(await programOf(contract)).toContain(
+    expect(handlerOptionsInlined(await programOf(contract))).toContain(
       "check: (options: Record<string, never>, parentOpts: Record<string, never>) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
@@ -585,7 +594,7 @@ describe("generateTypeScript program.ts", () => {
     );
     // The program stops before the handler when a required argument is missing,
     // so only the optional one is typed as possibly absent.
-    expect(await programOf(contract)).toContain(
+    expect(handlerOptionsInlined(await programOf(contract))).toContain(
       "deploy: (target: string, region: string | undefined, options: Record<string, never>, parentOpts: Record<string, never>) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
@@ -618,7 +627,7 @@ describe("generateTypeScript program.ts", () => {
 `,
       ),
     );
-    expect(await programOf(contract)).toContain(
+    expect(handlerOptionsInlined(await programOf(contract))).toContain(
       "build: (options: { watch?: boolean; outputDir?: string }, parentOpts: { watch?: boolean; outputDir?: string }) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
@@ -651,7 +660,7 @@ describe("generateTypeScript program.ts", () => {
 `,
       ),
     );
-    expect(await programOf(contract)).toContain(
+    expect(handlerOptionsInlined(await programOf(contract))).toContain(
       "run: (options: { target?: string[]; name?: string }, parentOpts: { target?: string[]; name?: string }) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
@@ -703,7 +712,7 @@ describe("generateTypeScript program.ts", () => {
 `,
       ),
     );
-    expect(await programOf(contract)).toContain("scaffold: (options: { source: string }, parentOpts: ");
+    expect(handlerOptionsInlined(await programOf(contract))).toContain("scaffold: (options: { source: string }, parentOpts: ");
     await withProgram(contract, async ({ run }) => {
       const received: unknown[] = [];
       const handlers = { scaffold: async (opts: unknown) => void received.push(opts) } as unknown as Handlers;
@@ -722,7 +731,7 @@ describe("generateTypeScript program.ts", () => {
     const output = generateTypeScript(ctx);
     const program = output["program.ts"];
 
-    expect(program).toContain(
+    expect(handlerOptionsInlined(program)).toContain(
       "hello: (options: Record<string, never>, parentOpts: Record<string, never>) => Promise<void>",
     );
     await withProgram(contractOf(command("hello", "Say hello.")), async ({ run }) => {
@@ -1666,7 +1675,7 @@ describe("the required options and the integer values the contract declares (#17
 
   it("types a required option, and one with a default, as always present in the handler's options", async () => {
     const program = await programOf(contract);
-    expect(program).toContain(
+    expect(handlerOptionsInlined(program)).toContain(
       "impact: (id: string, count: string | undefined, options: { target: string; depth?: string; level?: string; format: string; port?: string[] }, parentOpts: ",
     );
   });
@@ -1830,14 +1839,69 @@ describe("the number values the contract declares (#181)", () => {
     });
   });
 
-  it("reads a number only in decimal (-?[0-9]+(.[0-9]+)?), without an exponent, a sign + or spaces", async () => {
+  it("reads a number as JSON writes one (-?[0-9]+(.[0-9]+)?([eE][+-]?[0-9]+)?), without a sign + or spaces", async () => {
     await withProgram(contract, async ({ run }) => {
       const { calls, handlers } = recorder();
-      for (const value of ["", " 1", "1 ", "+1", "1e2", "1E2", ".5", "-.5", "5.", "1.2.3", "0x10", "Infinity", "NaN", "1,5", "--1"]) {
+      for (const value of [
+        ...["", " 1", "1 ", "+1", ".5", "-.5", "5.", "1.2.3", "0x10", "Infinity", "NaN", "1,5", "--1"],
+        ...["1e", "1E+", "1e-", "e2", "-e2", "1e2.5", "1ee2", "1e2e3", "1e 2", ".5e1", "1.e1", "+1e2", "1e++2", "1x2"],
+      ]) {
         const result = await run(handlers, ["run", `--ratio=${value}`]);
         expect([value, result.exitCode, result.stderr]).toEqual([value, ...invalid("option '--ratio <number>' argument", "Expected a number.")]);
       }
       expect(calls).toEqual([]);
+    });
+  });
+
+  it("lets a number with an exponent within the range through as given, and compares it with its bounds exactly (#187)", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const within = ["1e2", "1E2", "1e+2", "1.00E+02", "5e-1", "100000e-3", "0.0001e6", "0e999999999999999999999", "-0E5"];
+      for (const value of within) {
+        expect([value, (await run(handlers, ["run", "--ratio", value])).exitCode]).toEqual([value, undefined]);
+      }
+      expect(calls.map((c) => c[1])).toEqual(within.map((ratio) => ({ ratio })));
+
+      const above = await run(handlers, ["run", "--ratio", "1.0000000000000000000001e2"]);
+      const below = await run(handlers, ["run", "--ratio", "-1e-30"]);
+      const huge = await run(handlers, ["run", "--ratio", "1e999999999999999999999"]);
+      expect([above.exitCode, above.stderr]).toEqual(invalid("option '--ratio <number>' argument", "Expected at most 100."));
+      expect([below.exitCode, below.stderr]).toEqual(invalid("option '--ratio <number>' argument", "Expected at least 0."));
+      expect([huge.exitCode, huge.stderr]).toEqual(invalid("option '--ratio <number>' argument", "Expected at most 100."));
+
+      const tiny = await run(handlers, ["run", "1e-999999999999999999999"]);
+      const smallBelow = await run(handlers, ["run", "9.999e-8"]);
+      const largeAbove = await run(handlers, ["run", "1.0000000000000000000001E21"]);
+      expect([tiny.exitCode, tiny.stderr]).toEqual(invalid("argument 'share'", "Expected at least 0.0000001."));
+      expect([smallBelow.exitCode, smallBelow.stderr]).toEqual(invalid("argument 'share'", "Expected at least 0.0000001."));
+      expect([largeAbove.exitCode, largeAbove.stderr]).toEqual(invalid("argument 'share'", "Expected at most 1000000000000000000000."));
+
+      const scaleLow = await run(handlers, ["run", "--scale", "0e0"]);
+      const scaleHigh = await run(handlers, ["run", "--scale", "15e-1"]);
+      const weight = await run(handlers, ["run", "--weight", "5e-1", "--weight", "5.1E-1"]);
+      expect([scaleLow.exitCode, scaleLow.stderr]).toEqual(invalid("option '--scale <x>' argument", "Expected more than 0."));
+      expect([scaleHigh.exitCode, scaleHigh.stderr]).toEqual(invalid("option '--scale <x>' argument", "Expected less than 1.5."));
+      expect([weight.exitCode, weight.stderr]).toEqual(invalid("option '--weight <w...>' argument", "Expected at most 0.5."));
+
+      // An integer is still read in decimal only.
+      const count = await run(handlers, ["run", "--count", "1e2"]);
+      expect([count.exitCode, count.stderr]).toEqual(invalid("option '--count <number>' argument", "Expected an integer."));
+
+      const before = calls.length;
+      for (const argv of [
+        ["run", "1e-7"],
+        ["run", "1E21"],
+        ["run", "10e20"],
+        ["run", "--scale", "1.4999e0", "--weight", "-5E-1", "--weight", "0.25e0"],
+      ]) {
+        expect([argv, (await run(handlers, argv)).exitCode]).toEqual([argv, undefined]);
+      }
+      expect(calls.slice(before)).toEqual([
+        ["1e-7", {}],
+        ["1E21", {}],
+        ["10e20", {}],
+        [undefined, { scale: "1.4999e0", weight: ["-5E-1", "0.25e0"] }],
+      ]);
     });
   });
 
@@ -2099,7 +2163,7 @@ describe("the second parameter of a handler (#178)", () => {
   );
 
   it("is typed from the global options and the command's own options, as the program fills it", async () => {
-    expect(await programOf(contract)).toContain(
+    expect(handlerOptionsInlined(await programOf(contract))).toContain(
       "build: (options: { out: string; root?: string }, parentOpts: { root: string; verbose?: boolean; profile?: string; out: string }) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
@@ -2118,7 +2182,7 @@ describe("the second parameter of a handler (#178)", () => {
   });
 
   it("is Record<string, never> for a command without options in a command set without global options", async () => {
-    expect(await programOf(contractOf(command("check", "Check.")))).toContain(
+    expect(handlerOptionsInlined(await programOf(contractOf(command("check", "Check."))))).toContain(
       "check: (options: Record<string, never>, parentOpts: Record<string, never>) => Promise<void>",
     );
   });

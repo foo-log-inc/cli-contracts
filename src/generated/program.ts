@@ -6,24 +6,59 @@ import { deriveCommandPolicy } from "./policy.js";
 
 export type { Program, UsageCommand, UsageError };
 
+/** The options the program passes to the init handler, keyed as the program keys them. */
+export type InitHandlerOptions = { name?: string; multiCommandSet: boolean; output: string; withConfig: boolean };
+/** The options the program passes to the version-sync handler, keyed as the program keys them. */
+export type VersionSyncHandlerOptions = { file?: string[]; packageFile: string; check: boolean };
+/** The options the program passes to the validate handler, keyed as the program keys them. */
+export type ValidateHandlerOptions = { file?: string[]; strict: boolean; resolveRefs: boolean };
+/** The options the program passes to the resolve handler, keyed as the program keys them. */
+export type ResolveHandlerOptions = { file?: string };
+/** The options the program passes to the generate handler, keyed as the program keys them. */
+export type GenerateHandlerOptions = { file?: string[]; output?: string; dryRun: boolean; clean: boolean };
+/** The options the program passes to the docs handler, keyed as the program keys them. */
+export type DocsHandlerOptions = { file?: string[]; output?: string; dryRun: boolean };
+/** The options the program passes to the test handler, keyed as the program keys them. */
+export type TestHandlerOptions = { profile?: string; case?: string[]; casesDir?: string; timeout?: string; bail: boolean };
+/** The options the program passes to the diff handler, keyed as the program keys them. */
+export type DiffHandlerOptions = { base?: string; head?: string; contractPath: string; breakingOnly: boolean; text: boolean };
+/** The options the program passes to the propose-agent-policy handler, keyed as the program keys them. */
+export type ProposeAgentPolicyHandlerOptions = { file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string };
+/** The options the program passes to the audit handler, keyed as the program keys them. */
+export type AuditHandlerOptions = { file?: string; checks?: string[]; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string };
+/** The options the program passes to the extract handler, keyed as the program keys them. */
+export type ExtractHandlerOptions = { file?: string; all: boolean; includeMeta: boolean };
+/** The options the program passes to the propose-tests handler, keyed as the program keys them. */
+export type ProposeTestsHandlerOptions = { file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string };
+/** The options the program passes to the explain-diff handler, keyed as the program keys them. */
+export type ExplainDiffHandlerOptions = { base?: string; head?: string; contractPath: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string };
+/** The options the program passes to the check-reference handler, keyed as the program keys them. */
+export type CheckReferenceHandlerOptions = { file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; scope: string; reportFormat: string; logFile?: string };
+/** The options the program passes to the suggest handler, keyed as the program keys them. */
+export type SuggestHandlerOptions = { fromReadme?: string; fromHelp?: string; fromSource?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string };
+/** The options the program passes to the bundle handler, keyed as the program keys them. */
+export type BundleHandlerOptions = { projectDir: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string };
+/** The options the program passes to the agents handler, keyed as the program keys them. */
+export type AgentsHandlerOptions = Record<string, never>;
+
 export interface CommandHandlers {
-  init: (options: { name?: string; multiCommandSet: boolean; output: string; withConfig: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; name?: string; multiCommandSet: boolean; output: string; withConfig: boolean }) => Promise<void>;
-  versionSync: (options: { file?: string[]; packageFile: string; check: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string[]; packageFile: string; check: boolean }) => Promise<void>;
-  validate: (options: { file?: string[]; strict: boolean; resolveRefs: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string[]; strict: boolean; resolveRefs: boolean }) => Promise<void>;
-  resolve: (options: { file?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string }) => Promise<void>;
-  generate: (generators: string[], options: { file?: string[]; output?: string; dryRun: boolean; clean: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string[]; output?: string; dryRun: boolean; clean: boolean }) => Promise<void>;
-  docs: (options: { file?: string[]; output?: string; dryRun: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string[]; output?: string; dryRun: boolean }) => Promise<void>;
-  test: (options: { profile?: string; case?: string[]; casesDir?: string; timeout?: string; bail: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; profile?: string; case?: string[]; casesDir?: string; timeout?: string; bail: boolean }) => Promise<void>;
-  diff: (old: string | undefined, newArg: string | undefined, options: { base?: string; head?: string; contractPath: string; breakingOnly: boolean; text: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; base?: string; head?: string; contractPath: string; breakingOnly: boolean; text: boolean }) => Promise<void>;
-  proposeAgentPolicy: (contract: string | undefined, options: { file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
-  audit: (contract: string | undefined, options: { file?: string; checks?: string[]; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; checks?: string[]; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
-  extract: (commands: string[], options: { file?: string; all: boolean; includeMeta: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; all: boolean; includeMeta: boolean }) => Promise<void>;
-  proposeTests: (contract: string | undefined, options: { file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
-  explainDiff: (old: string | undefined, newArg: string | undefined, options: { base?: string; head?: string; contractPath: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; base?: string; head?: string; contractPath: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
-  checkReference: (contract: string | undefined, options: { file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; scope: string; reportFormat: string; logFile?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; scope: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
-  suggest: (options: { fromReadme?: string; fromHelp?: string; fromSource?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; fromReadme?: string; fromHelp?: string; fromSource?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
-  bundle: (options: { projectDir: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; projectDir: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
-  agents: (options: Record<string, never>, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean }) => Promise<void>;
+  init: (options: InitHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; name?: string; multiCommandSet: boolean; output: string; withConfig: boolean }) => Promise<void>;
+  versionSync: (options: VersionSyncHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string[]; packageFile: string; check: boolean }) => Promise<void>;
+  validate: (options: ValidateHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string[]; strict: boolean; resolveRefs: boolean }) => Promise<void>;
+  resolve: (options: ResolveHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string }) => Promise<void>;
+  generate: (generators: string[], options: GenerateHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string[]; output?: string; dryRun: boolean; clean: boolean }) => Promise<void>;
+  docs: (options: DocsHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string[]; output?: string; dryRun: boolean }) => Promise<void>;
+  test: (options: TestHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; profile?: string; case?: string[]; casesDir?: string; timeout?: string; bail: boolean }) => Promise<void>;
+  diff: (old: string | undefined, newArg: string | undefined, options: DiffHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; base?: string; head?: string; contractPath: string; breakingOnly: boolean; text: boolean }) => Promise<void>;
+  proposeAgentPolicy: (contract: string | undefined, options: ProposeAgentPolicyHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
+  audit: (contract: string | undefined, options: AuditHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; checks?: string[]; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
+  extract: (commands: string[], options: ExtractHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; all: boolean; includeMeta: boolean }) => Promise<void>;
+  proposeTests: (contract: string | undefined, options: ProposeTestsHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
+  explainDiff: (old: string | undefined, newArg: string | undefined, options: ExplainDiffHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; base?: string; head?: string; contractPath: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
+  checkReference: (contract: string | undefined, options: CheckReferenceHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; scope: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
+  suggest: (options: SuggestHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; fromReadme?: string; fromHelp?: string; fromSource?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
+  bundle: (options: BundleHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; projectDir: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
+  agents: (options: AgentsHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean }) => Promise<void>;
 }
 
 export interface ProgramOptions {
