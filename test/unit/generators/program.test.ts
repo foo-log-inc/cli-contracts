@@ -536,7 +536,7 @@ describe("generateTypeScript program.ts", () => {
       ),
     );
     expect(await programOf(contract)).toContain(
-      "compare: (old: string, newArg: string | undefined, options: Record<string, never>, parentOpts: Record<string, unknown>) => Promise<void>",
+      "compare: (old: string, newArg: string | undefined, options: Record<string, never>, parentOpts: Record<string, never>) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
       const received: unknown[][] = [];
@@ -555,7 +555,7 @@ describe("generateTypeScript program.ts", () => {
     const contract = contractOf(command("check", "Run full verification pipeline for CI."));
     // The options parameter is there even when the command has none.
     expect(await programOf(contract)).toContain(
-      "check: (options: Record<string, never>, parentOpts: Record<string, unknown>) => Promise<void>",
+      "check: (options: Record<string, never>, parentOpts: Record<string, never>) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
       const received: unknown[][] = [];
@@ -586,7 +586,7 @@ describe("generateTypeScript program.ts", () => {
     // The program stops before the handler when a required argument is missing,
     // so only the optional one is typed as possibly absent.
     expect(await programOf(contract)).toContain(
-      "deploy: (target: string, region: string | undefined, options: Record<string, never>, parentOpts: Record<string, unknown>) => Promise<void>",
+      "deploy: (target: string, region: string | undefined, options: Record<string, never>, parentOpts: Record<string, never>) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
       const received: unknown[][] = [];
@@ -619,7 +619,7 @@ describe("generateTypeScript program.ts", () => {
       ),
     );
     expect(await programOf(contract)).toContain(
-      "build: (options: { watch?: boolean; outputDir?: string }, parentOpts: Record<string, unknown>) => Promise<void>",
+      "build: (options: { watch?: boolean; outputDir?: string }, parentOpts: { watch?: boolean; outputDir?: string }) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
       const received: unknown[][] = [];
@@ -652,7 +652,7 @@ describe("generateTypeScript program.ts", () => {
       ),
     );
     expect(await programOf(contract)).toContain(
-      "run: (options: { target?: string[]; name?: string }, parentOpts: Record<string, unknown>) => Promise<void>",
+      "run: (options: { target?: string[]; name?: string }, parentOpts: { target?: string[]; name?: string }) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
       const received: unknown[] = [];
@@ -723,7 +723,7 @@ describe("generateTypeScript program.ts", () => {
     const program = output["program.ts"];
 
     expect(program).toContain(
-      "hello: (options: Record<string, never>, parentOpts: Record<string, unknown>) => Promise<void>",
+      "hello: (options: Record<string, never>, parentOpts: Record<string, never>) => Promise<void>",
     );
     await withProgram(contractOf(command("hello", "Say hello.")), async ({ run }) => {
       const received: unknown[][] = [];
@@ -1668,6 +1668,65 @@ describe("the required options and the integer values the contract declares (#17
     const program = await programOf(contract);
     expect(program).toContain(
       "impact: (id: string, count: string | undefined, options: { target: string; depth?: string; level?: string; format: string; port?: string[] }, parentOpts: ",
+    );
+  });
+});
+
+describe("the second parameter of a handler (#178)", () => {
+  const contract = contractOf(
+    command(
+      "build",
+      "Build.",
+      `        options:
+          - name: out
+            value_name: dir
+            required: true
+            schema:
+              type: string
+          - name: root
+            value_name: dir
+            schema:
+              type: string
+`,
+    ),
+    `    global_options:
+      - name: root
+        value_name: dir
+        schema:
+          type: string
+          default: "."
+      - name: verbose
+        schema:
+          type: boolean
+      - name: profile
+        value_name: name
+        schema:
+          type: string
+`,
+  );
+
+  it("is typed from the global options and the command's own options, as the program fills it", async () => {
+    expect(await programOf(contract)).toContain(
+      "build: (options: { out: string; root?: string }, parentOpts: { root: string; verbose?: boolean; profile?: string; out: string }) => Promise<void>",
+    );
+    await withProgram(contract, async ({ run }) => {
+      const received: unknown[] = [];
+      const handlers = { build: async (_opts: unknown, parentOpts: unknown) => void received.push(parentOpts) } as unknown as Handlers;
+      await run(handlers, ["build", "--out", "dist"]);
+      await run(handlers, ["--root", "/r", "--verbose", "build", "--out", "dist", "--root", "/own"]);
+
+      // A global option's value (its default included) replaces the command's option of the same key; as commander
+      // does, the program reads a global option anywhere in the invocation, so the last `--root` is the global one.
+      expect(received).toEqual([
+        { root: ".", out: "dist" },
+        { root: "/own", verbose: true, out: "dist" },
+      ]);
+    });
+  });
+
+  it("is Record<string, never> for a command without options in a command set without global options", async () => {
+    expect(await programOf(contractOf(command("check", "Check.")))).toContain(
+      "check: (options: Record<string, never>, parentOpts: Record<string, never>) => Promise<void>",
     );
   });
 });

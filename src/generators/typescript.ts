@@ -9,6 +9,7 @@ import {
   commandIsLlmPowered,
   commandOptions,
   contextHasEffects,
+  registeredGlobalOptions,
 } from "../program-options.js";
 import { schemaType, type TypeExpr } from "./type-model.js";
 import { buildPolicyDefinitions } from "./cli-model.js";
@@ -627,7 +628,7 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
         return `args[${i}] as ${type}`;
       }),
       `opts as Parameters<CommandHandlers[${JSON.stringify(key)}]>[${cmd.arguments.length}]`,
-      "globals",
+      `globals as Parameters<CommandHandlers[${JSON.stringify(key)}]>[${cmd.arguments.length + 1}]`,
     ];
     lines.push(`        case ${JSON.stringify(cmd.id)}:`);
     lines.push(`          return ${propertyAccess("handlers", key)}(${call.join(", ")});`);
@@ -664,31 +665,62 @@ function buildHandlerSignature(ctx: NormalizedContext, cmd: NormalizedCommand): 
     params.push(`${safeIdentifier(arg.name)}: ${type}`);
   }
 
-  const optFields = commandOptions(ctx, cmd).map(handlerOptionField);
-
-  if (optFields.length > 0) {
-    params.push(`options: { ${optFields.join("; ")} }`);
-  } else {
-    params.push("options: Record<string, never>");
-  }
-
-  params.push("parentOpts: Record<string, unknown>");
+  const own = commandOptions(ctx, cmd);
+  params.push(`options: ${handlerOptionsType(own.map(handlerOptionField))}`);
+  params.push(`parentOpts: ${handlerOptionsType(handlerGlobalFields(ctx, own))}`);
 
   const isLlm = commandIsLlmPowered(cmd);
   const returnType = isLlm ? "Promise<void | string>" : "Promise<void>";
   return `(${params.join(", ")}) => ${returnType}`;
 }
 
+/** An option's field in what a handler receives: its key, the type of its value, and whether it always has one. */
+interface HandlerField {
+  key: string;
+  type: string;
+  present: boolean;
+}
+
+/** The type of the option values a handler receives, from their fields. */
+function handlerOptionsType(fields: HandlerField[]): string {
+  return fields.length === 0
+    ? "Record<string, never>"
+    : `{ ${fields.map((f) => `${propertyName(f.key)}${f.present ? "" : "?"}: ${f.type}`).join("; ")} }`;
+}
+
 /**
- * An option's field in what a handler receives: its key and the value the
- * program passes. The program rejects an invocation that leaves out a required
- * option before the handler runs, and gives an option with a default its
- * default, so both always have a value; any other option may be absent.
+ * An option's field in what a handler receives. The program rejects an
+ * invocation that leaves out a required option before the handler runs, and
+ * gives an option with a default its default, so both always have a value; any
+ * other option may be absent.
  */
-function handlerOptionField(o: NormalizedOption): string {
-  const type = o.schema?.type === "boolean" ? "boolean" : optionTakesManyValues(o) ? "string[]" : "string";
-  const present = o.required === true || o.schema?.default !== undefined;
-  return `${propertyName(optionFlags(o).key)}${present ? "" : "?"}: ${type}`;
+function handlerOptionField(o: NormalizedOption): HandlerField {
+  return {
+    key: optionFlags(o).key,
+    type: o.schema?.type === "boolean" ? "boolean" : optionTakesManyValues(o) ? "string[]" : "string",
+    present: o.required === true || o.schema?.default !== undefined,
+  };
+}
+
+/**
+ * The fields of a handler's second parameter: the option values of the command
+ * and its ancestors, which are the program's global options and the command's
+ * own options (`own`). An ancestor's value of a key replaces the command's, so
+ * a key both have holds the global option's value, or the command's when the
+ * global option has none.
+ */
+function handlerGlobalFields(ctx: NormalizedContext, own: NormalizedOption[]): HandlerField[] {
+  const globals = registeredGlobalOptions(ctx).map(handlerOptionField);
+  const ownFields = own.map(handlerOptionField);
+  return [
+    ...globals.map((g): HandlerField => {
+      const shadowed = ownFields.find((f) => f.key === g.key);
+      return shadowed === undefined || g.present
+        ? g
+        : { key: g.key, type: g.type === shadowed.type ? g.type : `${g.type} | ${shadowed.type}`, present: shadowed.present };
+    }),
+    ...ownFields.filter((f) => !globals.some((g) => g.key === f.key)),
+  ];
 }
 
 

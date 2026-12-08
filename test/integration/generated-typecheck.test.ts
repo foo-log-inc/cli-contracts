@@ -227,3 +227,73 @@ export const handlers: CommandHandlers = {
     expect(diagnostics.join("\n")).toBe("");
   });
 });
+
+describe("the type of a handler's second parameter under a strict consumer tsconfig (#178)", () => {
+  let tmpDir: string;
+
+  beforeEach(async () => {
+    tmpDir = await mkdtemp(join(tmpdir(), "cli-contracts-handler-globals-"));
+  });
+
+  afterEach(async () => {
+    await rm(tmpDir, { recursive: true, force: true });
+  });
+
+  const CONTRACT = `
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 0.1.0
+command_sets:
+  tool:
+    executable: tool
+    global_options:
+      - name: root
+        value_name: dir
+        schema:
+          type: string
+          default: "."
+      - name: verbose
+        schema:
+          type: boolean
+    commands:
+      impact:
+        summary: Show the impact.
+        options:
+          - name: target
+            value_name: id
+            required: true
+            schema:
+              type: string
+        exits:
+          '0':
+            description: OK.
+`;
+
+  it("types the global options, a global option with a default as present, and the command's own options", async () => {
+    const { parseContractString } = await import("../../src/contract-source.js");
+    const { generateTypeScript } = await import("../../src/generators/typescript.js");
+    const { writeGenerated } = await import("../helpers/write-generated.js");
+    writeGenerated(tmpDir, generateTypeScript(await normalizeContract(await parseContractString(CONTRACT))));
+    writeGenerated(tmpDir, {
+      "consumer.ts": `import type { CommandHandlers } from "./program.js";
+export const handlers: CommandHandlers = {
+  impact: async (_options, parentOpts) => {
+    const root: string = parentOpts.root;
+    const target: string = parentOpts.target;
+    // @ts-expect-error a global option without required or a default may be absent
+    const verbose: boolean = parentOpts.verbose;
+    // @ts-expect-error a key that is not an option of the command or a global option
+    const other: unknown = parentOpts.other;
+    void root;
+    void target;
+    void verbose;
+    void other;
+  },
+};
+`,
+    });
+    const diagnostics = typecheck(await collectTsFiles(tmpDir));
+    expect(diagnostics.join("\n")).toBe("");
+  });
+});

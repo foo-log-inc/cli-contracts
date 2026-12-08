@@ -7,11 +7,14 @@
 - 生成する program（TypeScript・Go・Rust・Python・PHP）は、契約が `required: true` と宣言するオプション（コマンドのオプションと、コマンドの集合の global option）を与えない実行を、handler を呼ぶ前に拒否する。文言は commander と同じ `error: required option '<flags>' not specified`、code は `commander.missingMandatoryOptionValue`。既定値のあるオプションは常に値を持つため拒否しない。これまでは欠落をそのまま handler に渡し、拒否を handler の責務としていた（foo-log-inc/cli-contracts#176（生成 program が option の required・integer の範囲・requiredOneOf の複数の組を検査する））。
 - 生成する program は、schema の `type` が `integer` の引数・オプションの値が 10 進の整数（`-?[0-9]+`）でない場合と、`minimum` 未満・`maximum` 超の場合を、handler を呼ぶ前に code `commander.invalidArgument` で拒否する。文言は値を書かず、境界を書く（`Expected an integer.`・`Expected at least 1.`・`Expected at most 5.`）。値は桁数によらず正確に比較する。整数でない境界は、その側の整数に丸めて比較する（`maximum: 2.5` は 2 まで）。複数の値を取るオプションと可変長の引数は、schema の `items` の宣言を値ごとに検査する（同上）。
 - TypeScript の生成する handler の第 1 引数（オプション）の型で、`required` のオプションと既定値のあるオプションを省略不可にする（同上）。
+- TypeScript の生成する handler の第 2 引数（`parentOpts`）を、`Record<string, unknown>` から、コマンドの集合の global option とコマンド自身のオプションから作る型にする。program が第 2 引数に渡す値（コマンドとその祖先のオプションの値。同じ key は global option の値）と同じ形で、`required` のオプションと既定値のあるオプションは省略不可（例: 既定値 `"."` の global option `root` は `parentOpts.root: string`）。global option もオプションも無いコマンドは `Record<string, never>`（foo-log-inc/cli-contracts#178（生成する handler の第 2 引数を global option の型にする））。
 
 ### 移行が必要な変更
 
 - `required` のオプションを与えない実行は handler に届かず、`onUsageError`（無い場合は文言を stderr に書いて終了コード 1）で終わる。`integer` の値の範囲外も同じ。
   - 移行: handler の中の `required` のオプションの欠落の判定と、整数の形式・範囲の判定を削除する。終了コードと出力は `onUsageError` で契約の宣言のとおりにする。
+- TypeScript の handler の第 2 引数（`parentOpts`）で、契約に無い key を読む処理は型の検査で誤りになる（値は常に undefined だった）。第 2 引数に `Record<string, unknown>` の注記を書いた handler は、そのまま型の検査を通る。
+  - 移行: 契約に無い key の読み取りを削除し、`parentOpts` の値の型の変換（`as string` など）を削除する。
 - cli-contracts 自身の CLI の `test --timeout <ms>` は、整数でない値を終了コード 2（`INVALID_ARGS`）で拒否する（自身の契約の `type: integer` の宣言のとおり）。
 - Go・Rust・Python・PHP の生成物と runtime は、同じ版の組み合わせでだけ動く（生成するコマンドの木に `integer`・`minimum`・`maximum`・`mandatory` の項目が加わり、runtime の behavior がそれを読む）。
   - 移行: この版の cli-contracts で生成し直し、runtime もこの版にする。

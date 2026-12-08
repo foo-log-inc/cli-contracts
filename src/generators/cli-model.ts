@@ -8,7 +8,7 @@ import {
   commandOptions,
   contextHasEffects,
   hasBuiltinExtract,
-  programGlobalOptions,
+  registeredGlobalOptions,
 } from "../program-options.js";
 
 // The program a contract generates, as the sequence of commander registrations
@@ -262,9 +262,7 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
   const primaryCs = ctx.command_sets[0];
 
   // commander provides --version and --help itself.
-  const globalOptions = programGlobalOptions(ctx, primaryCs)
-    .filter((opt) => opt.name !== "version" && opt.name !== "help")
-    .flatMap(optionRegistrations);
+  const globalOptions = registeredGlobalOptions(ctx).flatMap(optionRegistrations);
 
   const createdPrefixes = new Set<string>();
   const ancestorPrefixes = new Set(
