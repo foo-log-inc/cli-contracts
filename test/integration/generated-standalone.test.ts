@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from "vitest";
 import { mkdtemp, rm, readFile, writeFile, readdir, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -17,8 +17,108 @@ import {
 const execFileAsync = promisify(execFile);
 const FIXTURES = resolve(import.meta.dirname, "../fixtures");
 
+const COMPILED_PROJECTS = ["policy", "types"] as const;
+type CompiledProject = (typeof COMPILED_PROJECTS)[number];
+
+interface StandaloneCompilation {
+  policyFiles: Record<string, string>;
+  typesOutput: Record<string, string>;
+  code: number | string;
+  stdout: string;
+  stderr: string;
+}
+
+/**
+ * Writes the policy files (strict) and the types-only output (with exactOptionalPropertyTypes and
+ * noUncheckedIndexedAccess) as two projects in a folder where cli-contracts is not installed, and
+ * compiles both with one tsc process (`tsc -b`).
+ */
+async function compileStandalone(dir: string): Promise<StandaloneCompilation> {
+  const ctx = await normalizeContract(
+    await parseContractFile(resolve(FIXTURES, "valid-contract-with-effects.yaml")),
+  );
+  // The policy derivation is the behaviors under bc/, called through policy-leaf.ts.
+  const policyFiles = Object.fromEntries(
+    Object.entries(generateTypeScript(ctx)).filter(([path]) => path === "policy.ts" || path === "policy-leaf.ts" || path.startsWith("bc/")),
+  );
+  const typesOutput = generateTypeScript(ctx, {
+    emitTypes: true,
+    emitClient: false,
+    emitValidators: false,
+    emitProgram: false,
+  });
+
+  const compilerOptions = {
+    target: "ES2022",
+    module: "NodeNext",
+    moduleResolution: "NodeNext",
+    strict: true,
+    noEmit: true,
+    skipLibCheck: true,
+  };
+  const projects: Record<CompiledProject, { files: Record<string, string>; options: object }> = {
+    policy: { files: policyFiles, options: compilerOptions },
+    types: {
+      files: typesOutput,
+      options: { ...compilerOptions, exactOptionalPropertyTypes: true, noUncheckedIndexedAccess: true },
+    },
+  };
+  for (const project of COMPILED_PROJECTS) {
+    const projectDir = join(dir, project);
+    await mkdir(join(projectDir, "src"), { recursive: true });
+    writeGenerated(join(projectDir, "src"), projects[project].files);
+    await writeFile(
+      join(projectDir, "tsconfig.json"),
+      JSON.stringify({ compilerOptions: projects[project].options, include: ["src/**/*"] }),
+      "utf-8",
+    );
+  }
+
+  const tsc = resolve(
+    import.meta.dirname,
+    "../../node_modules/.bin/tsc",
+  );
+  // tsc reports diagnostics on stdout, each prefixed with the path of its file, and exits non-zero when a project has any.
+  const result = await execFileAsync(tsc, ["-b", ...COMPILED_PROJECTS, "--pretty", "false"], {
+    cwd: dir,
+    timeout: 30000,
+  }).then(
+    ({ stdout, stderr }) => ({ code: 0, stdout, stderr }),
+    (error: { code?: number | string | null; stdout?: string; stderr?: string }) => ({
+      code: error.code ?? 1,
+      stdout: error.stdout ?? "",
+      stderr: error.stderr ?? "",
+    }),
+  );
+  return { policyFiles, typesOutput, ...result };
+}
+
+/** The diagnostics not about the other project's files, each with its continuation lines; a failed run that reports none fails both projects. */
+function diagnosticsOf(compilation: StandaloneCompilation, project: CompiledProject): string[] {
+  const diagnostics = compilation.stdout.split(/\n(?=\S)/).filter((diagnostic) => diagnostic.trim() !== "");
+  if (compilation.code !== 0 && diagnostics.length === 0) return [`tsc exited with ${compilation.code}`];
+  const others = COMPILED_PROJECTS.filter((other) => other !== project);
+  return diagnostics.filter((diagnostic) => !others.some((other) => diagnostic.startsWith(`${other}/`)));
+}
+
 describe("generated code standalone compilation", () => {
   let tmpDir: string;
+  let compileDir: string | undefined;
+  let compilation: Promise<StandaloneCompilation>;
+
+  // The compilation is started before the first test and is not awaited here, so it runs while the
+  // other tests run; the tests that read it are at the end of this file.
+  beforeAll(async () => {
+    compileDir = await mkdtemp(join(tmpdir(), "cli-contracts-standalone-"));
+    compilation = compileStandalone(compileDir);
+    // A failure is reported by the tests that await it.
+    compilation.catch(() => {});
+  });
+
+  afterAll(async () => {
+    await compilation?.catch(() => {});
+    if (compileDir) await rm(compileDir, { recursive: true, force: true });
+  });
 
   beforeEach(async () => {
     tmpDir = await mkdtemp(join(tmpdir(), "cli-contracts-standalone-"));
@@ -44,107 +144,6 @@ describe("generated code standalone compilation", () => {
         );
       }
     }
-  });
-
-  it("policy files compile without cli-contracts installed", async () => {
-    const doc = await parseContractFile(
-      resolve(FIXTURES, "valid-contract-with-effects.yaml"),
-    );
-    const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
-
-    const srcDir = join(tmpDir, "src");
-    await mkdir(srcDir, { recursive: true });
-
-    // The policy derivation is the behaviors under bc/, called through policy-leaf.ts.
-    const policyFiles = Object.fromEntries(
-      Object.entries(output).filter(([path]) => path === "policy.ts" || path === "policy-leaf.ts" || path.startsWith("bc/")),
-    );
-    expect(policyFiles, "policy.ts must be generated").toHaveProperty("policy.ts");
-    writeGenerated(srcDir, policyFiles);
-
-    const tsconfig = {
-      compilerOptions: {
-        target: "ES2022",
-        module: "NodeNext",
-        moduleResolution: "NodeNext",
-        strict: true,
-        noEmit: true,
-        skipLibCheck: true,
-      },
-      include: ["src/**/*"],
-    };
-    await writeFile(
-      join(tmpDir, "tsconfig.json"),
-      JSON.stringify(tsconfig),
-      "utf-8",
-    );
-
-    const tsc = resolve(
-      import.meta.dirname,
-      "../../node_modules/.bin/tsc",
-    );
-
-    const { stdout, stderr } = await execFileAsync(tsc, ["--noEmit"], {
-      cwd: tmpDir,
-      timeout: 30000,
-    });
-
-    expect(stderr).toBe("");
-  });
-
-  it("types-only output compiles with exactOptionalPropertyTypes and noUncheckedIndexedAccess", async () => {
-    const doc = await parseContractFile(
-      resolve(FIXTURES, "valid-contract-with-effects.yaml"),
-    );
-    const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx, {
-      emitTypes: true,
-      emitClient: false,
-      emitValidators: false,
-      emitProgram: false,
-    });
-
-    const srcDir = join(tmpDir, "src");
-    await mkdir(srcDir, { recursive: true });
-    for (const filename of ["index.ts", "policy.ts", "policy-leaf.ts"]) {
-      expect(output, `${filename} must be generated`).toHaveProperty(filename);
-    }
-    writeGenerated(srcDir, output);
-
-    const tsconfig = {
-      compilerOptions: {
-        target: "ES2022",
-        module: "NodeNext",
-        moduleResolution: "NodeNext",
-        strict: true,
-        exactOptionalPropertyTypes: true,
-        noUncheckedIndexedAccess: true,
-        noEmit: true,
-        skipLibCheck: true,
-      },
-      include: ["src/**/*"],
-    };
-    await writeFile(
-      join(tmpDir, "tsconfig.json"),
-      JSON.stringify(tsconfig),
-      "utf-8",
-    );
-
-    const tsc = resolve(
-      import.meta.dirname,
-      "../../node_modules/.bin/tsc",
-    );
-
-    // tsc reports diagnostics on stdout; surface them when it exits non-zero.
-    const { stderr } = await execFileAsync(tsc, ["--noEmit"], {
-      cwd: tmpDir,
-      timeout: 30000,
-    }).catch((error: { stdout?: string }) => {
-      throw new Error(`tsc failed:\n${error.stdout ?? ""}`);
-    });
-
-    expect(stderr).toBe("");
   });
 
   it("the leaf and the behaviors the policy derivation is made of are emitted alongside policy.ts", async () => {
@@ -478,4 +477,20 @@ command_sets:
     expect(plain.policy.risk_level).toBe("low");
     expect(plain.policy.requires_confirmation).toBe(false);
   }, 60000);
+
+  it("policy files compile without cli-contracts installed", async () => {
+    const compiled = await compilation;
+    expect(compiled.policyFiles, "policy.ts must be generated").toHaveProperty("policy.ts");
+    expect(diagnosticsOf(compiled, "policy")).toEqual([]);
+    expect(compiled.stderr).toBe("");
+  });
+
+  it("types-only output compiles with exactOptionalPropertyTypes and noUncheckedIndexedAccess", async () => {
+    const compiled = await compilation;
+    for (const filename of ["index.ts", "policy.ts", "policy-leaf.ts"]) {
+      expect(compiled.typesOutput, `${filename} must be generated`).toHaveProperty(filename);
+    }
+    expect(diagnosticsOf(compiled, "types")).toEqual([]);
+    expect(compiled.stderr).toBe("");
+  });
 });

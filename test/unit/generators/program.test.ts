@@ -1745,6 +1745,326 @@ describe("the required options and the integer values the contract declares (#17
   });
 });
 
+describe("the number values the contract declares (#181)", () => {
+  const contract = contractOf(
+    command(
+      "run",
+      "Run with a ratio.",
+      `        arguments:
+          - name: share
+            schema:
+              type: number
+              minimum: 1e-7
+              maximum: 1e21
+        options:
+          - name: ratio
+            value_name: number
+            schema:
+              type: number
+              minimum: 0
+              maximum: 100
+          - name: count
+            value_name: number
+            schema:
+              type: integer
+              minimum: 0
+              maximum: 100
+          - name: scale
+            value_name: x
+            schema:
+              type: number
+              exclusiveMinimum: 0
+              exclusiveMaximum: 1.5
+          - name: slots
+            value_name: n
+            schema:
+              type: integer
+              exclusiveMinimum: 0
+              exclusiveMaximum: 10
+          - name: weight
+            value_name: w
+            repeatable: true
+            schema:
+              type: array
+              items:
+                type: number
+                minimum: -0.5
+                maximum: 0.5
+`,
+    ),
+  );
+
+  const recorder = (): { calls: unknown[][]; handlers: Handlers } => {
+    const calls: unknown[][] = [];
+    return { calls, handlers: { run: async (...params: unknown[]) => void calls.push(params.slice(0, 2)) } as unknown as Handlers };
+  };
+
+  const invalid = (label: string, reason: string): [number, string] => [1, `error: ${label} is invalid. ${reason}\n`];
+
+  it("rejects a number option's value that is not a number, or is outside its minimum and maximum, as an integer option's", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const word = await run(handlers, ["run", "--ratio", "abc"]);
+      const above = await run(handlers, ["run", "--ratio", "150"]);
+      const below = await run(handlers, ["run", "--ratio", "-1"]);
+      const integer = await run(handlers, ["run", "--count", "abc"]);
+
+      expect([word.exitCode, word.stderr]).toEqual(invalid("option '--ratio <number>' argument", "Expected a number."));
+      expect([above.exitCode, above.stderr]).toEqual(invalid("option '--ratio <number>' argument", "Expected at most 100."));
+      expect([below.exitCode, below.stderr]).toEqual(invalid("option '--ratio <number>' argument", "Expected at least 0."));
+      expect([integer.exitCode, integer.stderr]).toEqual(invalid("option '--count <number>' argument", "Expected an integer."));
+      expect(word.stderr).not.toContain("abc");
+      expect(calls).toEqual([]);
+    });
+  });
+
+  it("lets a number within the range through to the handler as given, the bounds included", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      for (const value of ["80.5", "0", "100", "-0", "-0.0", "100.000", "0099.50"]) {
+        expect((await run(handlers, ["run", "--ratio", value])).exitCode).toBeUndefined();
+      }
+      expect(calls.map((c) => c[1])).toEqual(
+        ["80.5", "0", "100", "-0", "-0.0", "100.000", "0099.50"].map((ratio) => ({ ratio })),
+      );
+    });
+  });
+
+  it("reads a number only in decimal (-?[0-9]+(.[0-9]+)?), without an exponent, a sign + or spaces", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      for (const value of ["", " 1", "1 ", "+1", "1e2", "1E2", ".5", "-.5", "5.", "1.2.3", "0x10", "Infinity", "NaN", "1,5", "--1"]) {
+        const result = await run(handlers, ["run", `--ratio=${value}`]);
+        expect([value, result.exitCode, result.stderr]).toEqual([value, ...invalid("option '--ratio <number>' argument", "Expected a number.")]);
+      }
+      expect(calls).toEqual([]);
+    });
+  });
+
+  it("compares a number with its bounds exactly, whatever its number of digits", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const justAbove = await run(handlers, ["run", "--ratio", "100.0000000000000000000001"]);
+      const justBelow = await run(handlers, ["run", "--ratio", "-0.0000000000000000000001"]);
+      const smallBelow = await run(handlers, ["run", "0.00000009999999999"]);
+      const largeAbove = await run(handlers, ["run", "1000000000000000000000.1"]);
+
+      expect([justAbove.exitCode, justAbove.stderr]).toEqual(invalid("option '--ratio <number>' argument", "Expected at most 100."));
+      expect([justBelow.exitCode, justBelow.stderr]).toEqual(invalid("option '--ratio <number>' argument", "Expected at least 0."));
+      // A bound the contract writes with an exponent is written in decimal.
+      expect([smallBelow.exitCode, smallBelow.stderr]).toEqual(invalid("argument 'share'", "Expected at least 0.0000001."));
+      expect([largeAbove.exitCode, largeAbove.stderr]).toEqual(invalid("argument 'share'", "Expected at most 1000000000000000000000."));
+      for (const share of ["0.0000001", "1000000000000000000000", "123456789012345678901.5"]) {
+        expect((await run(handlers, ["run", share])).exitCode).toBeUndefined();
+      }
+      expect(calls.map((c) => c[0])).toEqual(["0.0000001", "1000000000000000000000", "123456789012345678901.5"]);
+    });
+  });
+
+  it("checks exclusiveMinimum and exclusiveMaximum, of a number and of an integer", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const scaleLow = await run(handlers, ["run", "--scale", "0"]);
+      const scaleHigh = await run(handlers, ["run", "--scale", "1.50"]);
+      const slotsLow = await run(handlers, ["run", "--slots", "0"]);
+      const slotsHigh = await run(handlers, ["run", "--slots", "10"]);
+
+      expect([scaleLow.exitCode, scaleLow.stderr]).toEqual(invalid("option '--scale <x>' argument", "Expected more than 0."));
+      expect([scaleHigh.exitCode, scaleHigh.stderr]).toEqual(invalid("option '--scale <x>' argument", "Expected less than 1.5."));
+      expect([slotsLow.exitCode, slotsLow.stderr]).toEqual(invalid("option '--slots <n>' argument", "Expected more than 0."));
+      expect([slotsHigh.exitCode, slotsHigh.stderr]).toEqual(invalid("option '--slots <n>' argument", "Expected less than 10."));
+      expect(calls).toEqual([]);
+
+      for (const argv of [
+        ["run", "--scale", "0.0001", "--slots", "1"],
+        ["run", "--scale", "1.4999", "--slots", "9"],
+      ]) {
+        expect((await run(handlers, argv)).exitCode).toBeUndefined();
+      }
+      expect(calls.map((c) => c[1])).toEqual([
+        { scale: "0.0001", slots: "1" },
+        { scale: "1.4999", slots: "9" },
+      ]);
+    });
+  });
+
+  it("checks each value of an option that takes many numbers against the schema's items", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const above = await run(handlers, ["run", "--weight", "0.5", "--weight", "0.51"]);
+      const word = await run(handlers, ["run", "--weight", "-0.5", "--weight", "x"]);
+      const within = await run(handlers, ["run", "--weight", "-0.5", "--weight", "0.25"]);
+
+      expect([above.exitCode, above.stderr]).toEqual(invalid("option '--weight <w...>' argument", "Expected at most 0.5."));
+      expect([word.exitCode, word.stderr]).toEqual(invalid("option '--weight <w...>' argument", "Expected a number."));
+      expect(within.exitCode).toBeUndefined();
+      expect(calls).toEqual([[undefined, { weight: ["-0.5", "0.25"] }]]);
+    });
+  });
+
+  it("hands a number outside its range to onUsageError as commander.invalidArgument", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const seen: unknown[] = [];
+      const result = await run(recorder().handlers, ["run", "--ratio", "150"], {
+        onUsageError(error) {
+          seen.push([error.code, error.message]);
+          return 2;
+        },
+      });
+
+      expect(seen).toEqual([["commander.invalidArgument", "error: option '--ratio <number>' argument is invalid. Expected at most 100."]]);
+      expect([result.exitCode, result.stderr]).toEqual([2, ""]);
+    });
+  });
+});
+
+describe("an option that takes no value given one after = (#182)", () => {
+  const contract = contractOf(
+    command(
+      "validate",
+      "Validate.",
+      `        options:
+          - name: strict
+            aliases: [s]
+            schema:
+              type: boolean
+          - name: color
+            schema:
+              type: boolean
+              default: true
+          - name: level
+            value_name: n
+            schema:
+              type: string
+`,
+    ),
+    `    global_options:
+      - name: verbose
+        schema:
+          type: boolean
+`,
+  );
+
+  const recorder = (): { calls: unknown[][]; handlers: Handlers } => {
+    const calls: unknown[][] = [];
+    return { calls, handlers: { validate: async (...params: unknown[]) => void calls.push(params.slice(0, 1)) } as unknown as Handlers };
+  };
+
+  const takesNoValue = (flags: string): [number, string] => [1, `error: option '${flags}' does not take a value\n`];
+
+  it("names the option, which exists, as one that takes no value, without the value", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const strict = await run(handlers, ["validate", "--strict=true"]);
+      const color = await run(handlers, ["validate", "--color=false"]);
+      const negated = await run(handlers, ["validate", "--no-color=SECRETVALUE"]);
+
+      expect([strict.exitCode, strict.stderr]).toEqual(takesNoValue("-s, --strict"));
+      expect([color.exitCode, color.stderr]).toEqual(takesNoValue("--color"));
+      expect([negated.exitCode, negated.stderr]).toEqual(takesNoValue("--no-color"));
+      expect(strict.stderr + color.stderr + negated.stderr).not.toContain("Did you mean");
+      expect(negated.stderr).not.toContain("SECRETVALUE");
+      expect(calls).toEqual([]);
+    });
+  });
+
+  it("finds the option among those of the command's ancestors, the help option and the version option", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const global = await run(handlers, ["validate", "--verbose=1"]);
+      const beforeCommand = await run(handlers, ["--verbose=1", "validate"]);
+      const help = await run(handlers, ["validate", "--help=1"]);
+      const version = await run(handlers, ["--version=1"]);
+
+      expect([global.exitCode, global.stderr]).toEqual(takesNoValue("--verbose"));
+      expect([beforeCommand.exitCode, beforeCommand.stderr]).toEqual(takesNoValue("--verbose"));
+      expect([help.exitCode, help.stderr]).toEqual(takesNoValue("-h, --help"));
+      expect([version.exitCode, version.stderr]).toEqual(takesNoValue("-V, --version"));
+      expect(help.stdout + version.stdout).toBe("");
+      expect(calls).toEqual([]);
+    });
+  });
+
+  it("leaves an unknown option near a known one, and an option that takes a value, as they were", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const near = await run(handlers, ["validate", "--strct=true"]);
+      const value = await run(handlers, ["validate", "--level=3", "--strict"]);
+
+      expect([near.exitCode, near.stderr]).toEqual([1, "error: unknown option '--strct'\n(Did you mean --strict?)\n"]);
+      expect(value.exitCode).toBeUndefined();
+      expect(calls).toEqual([[{ color: true, level: "3", strict: true }]]);
+    });
+  });
+
+  it("hands the error to onUsageError as commander.unknownOption", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const seen: unknown[] = [];
+      const result = await run(recorder().handlers, ["validate", "--strict=true"], {
+        onUsageError(error) {
+          seen.push(error);
+          return 2;
+        },
+      });
+
+      expect(seen).toEqual([{ code: "commander.unknownOption", exitCode: 1, message: "error: option '-s, --strict' does not take a value" }]);
+      expect([result.exitCode, result.stderr]).toEqual([2, ""]);
+    });
+  });
+});
+
+describe("the built-in extract command given neither a command ID nor --all (#183)", () => {
+  const contract = contractOf(command("validate", "Validate."));
+  const message = "error: argument 'commands' or option '-a, --all' is required";
+
+  it("hands the error to onUsageError, as a requiredOneOf of a contract command, and writes nothing of its own", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const seen: unknown[] = [];
+      const options = {
+        onUsageError(error: { code: string; exitCode: number; message: string }, command: { name(): string }) {
+          seen.push([error, command.name()]);
+          return 2;
+        },
+      };
+      const bare = await run({}, ["extract"], options);
+      const formatOnly = await run({}, ["extract", "-F", "json", "--no-include-meta"], options);
+
+      expect(seen).toEqual([
+        [{ code: "commander.missingMandatoryOptionValue", exitCode: 1, message }, "extract"],
+        [{ code: "commander.missingMandatoryOptionValue", exitCode: 1, message }, "extract"],
+      ]);
+      expect([bare.exitCode, bare.stdout, bare.stderr]).toEqual([2, "", ""]);
+      expect([formatOnly.exitCode, formatOnly.stdout, formatOnly.stderr]).toEqual([2, "", ""]);
+    });
+  });
+
+  it("without onUsageError, writes the message and exits 1, as for any other invalid arguments", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const result = await run({}, ["extract"]);
+
+      expect([result.exitCode, result.stdout, result.stderr]).toEqual([1, "", message + "\n"]);
+    });
+  });
+
+  it("extracts the commands given, or the whole contract with --all, without calling onUsageError", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const seen: unknown[] = [];
+      const options = {
+        onUsageError(error: unknown) {
+          seen.push(error);
+          return 2;
+        },
+      };
+      const some = await run({}, ["extract", "validate"], options);
+      const all = await run({}, ["extract", "--all", "-F", "json", "--no-include-meta"], options);
+
+      expect(seen).toEqual([]);
+      expect([some.stderr, JSON.parse(some.stdout).command_sets.tool.commands.validate.summary]).toEqual(["", "Validate."]);
+      expect([all.stderr, JSON.parse(all.stdout).command_sets.tool.commands.validate.summary]).toEqual(["", "Validate."]);
+    });
+  });
+});
+
 describe("the second parameter of a handler (#178)", () => {
   const contract = contractOf(
     command(

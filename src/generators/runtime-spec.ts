@@ -121,8 +121,11 @@ function optionSpec(opt: TreeOption, path: string): OptionSpec {
     patterns: patternsOf(opt.pattern, `the option '${opt.flags}' of ${commandAt(path)}`),
     mustExist: opt.mustExist,
     integer: opt.integer,
+    number: opt.number,
     minimum: opt.minimum ?? "",
     maximum: opt.maximum ?? "",
+    exclusiveMinimum: opt.exclusiveMinimum ?? "",
+    exclusiveMaximum: opt.exclusiveMaximum ?? "",
     mandatory: opt.mandatory,
   };
 }
@@ -137,8 +140,11 @@ function argumentSpec(arg: TreeArgument, path: string): ArgumentSpec {
     patterns: patternsOf(arg.pattern, `the argument '${arg.name}' of ${commandAt(path)}`),
     mustExist: arg.mustExist,
     integer: arg.integer,
+    number: arg.number,
     minimum: arg.minimum ?? "",
     maximum: arg.maximum ?? "",
+    exclusiveMinimum: arg.exclusiveMinimum ?? "",
+    exclusiveMaximum: arg.exclusiveMaximum ?? "",
   };
 }
 

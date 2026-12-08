@@ -24,10 +24,13 @@ export interface TreeValueRules {
   pattern?: string;
   /** A value the invocation gives names a file that must exist. */
   mustExist: boolean;
-  /** A value is an integer in decimal, from `minimum` to `maximum` (each when the schema declares it). */
+  /** A value is an integer in decimal (`integer`) or a number in decimal (`number`), from `minimum` to `maximum`, above `exclusiveMinimum` and below `exclusiveMaximum` (each when the schema declares it). */
   integer: boolean;
+  number: boolean;
   minimum?: string;
   maximum?: string;
+  exclusiveMinimum?: string;
+  exclusiveMaximum?: string;
 }
 
 export interface TreeOption extends TreeValueRules {
@@ -65,7 +68,7 @@ export interface TreeNode {
   /** Option values before parsing (the defaults), in the order commander holds them. */
   initialValues: Array<[string, string | boolean | string[]]>;
   arguments: TreeArgument[];
-  /** The constraints the contract declares for the command (none for a group or the built-in extract command). */
+  /** The constraints the contract declares for the command, or those of the built-in extract command (none for a group). */
   constraints: ConstraintRegistration[];
   commands: TreeNode[];
   hidden: boolean;
@@ -114,12 +117,15 @@ function readRules(holder: Option | Argument): TreeValueRules {
     ...(rules.pattern !== undefined ? { pattern: rules.pattern } : {}),
     mustExist: rules.mustExist === true,
     integer: rules.integer === true,
+    number: rules.number === true,
     ...(rules.minimum !== undefined ? { minimum: rules.minimum } : {}),
     ...(rules.maximum !== undefined ? { maximum: rules.maximum } : {}),
+    ...(rules.exclusiveMinimum !== undefined ? { exclusiveMinimum: rules.exclusiveMinimum } : {}),
+    ...(rules.exclusiveMaximum !== undefined ? { exclusiveMaximum: rules.exclusiveMaximum } : {}),
   };
 }
 
-// The constraints of a contract command, by the commander command that runs it.
+// The constraints of a contract command or of the built-in extract command, by the commander command that runs it.
 const constraintsOf = new WeakMap<Command, ConstraintRegistration[]>();
 
 function addOption(cmd: Command, reg: OptionRegistration): void {
@@ -209,7 +215,7 @@ function replay(model: ProgramModel, version: string): { program: Command; actio
     cmd.description(step.description);
     addArguments(cmd, step.arguments);
     for (const reg of step.options) addOption(cmd, reg);
-    if (step.kind === "command") constraintsOf.set(cmd, step.constraints);
+    constraintsOf.set(cmd, step.constraints);
     cmd.action(noop);
     actions.set(
       cmd,

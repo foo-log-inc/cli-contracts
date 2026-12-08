@@ -1117,9 +1117,9 @@
     "argv": [
       "extract"
     ],
-    "exitCode": 2,
+    "exitCode": 1,
     "stdout": "",
-    "stderr": "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n"
+    "stderr": "error: argument 'commands' or option '-a, --all' is required\n"
   },
   {
     "contract": "acme.yaml",
@@ -1532,6 +1532,192 @@
     "exitCode": 1,
     "stdout": "",
     "stderr": "error: option '--adapter <name>' argument missing\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--all=true"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--all' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--dry-run=yes"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-n, --dry-run' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--no-color=SECRETVALUE"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--no-color' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--color=false"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--color' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--no-cache=1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--no-cache' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--verbose=1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-v, --verbose' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "--verbose=1",
+      "users",
+      "import",
+      "a.csv"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-v, --verbose' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--help=1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-h, --help' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "--version=1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-V, --version' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "extract",
+      "--all=true"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-a, --all' does not take a value\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--al=1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option '--al'\n(Did you mean --all?)\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "extract",
+      "-F",
+      "json"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'commands' or option '-a, --all' is required\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "extract",
+      "--no-include-meta"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'commands' or option '-a, --all' is required\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "-v",
+      "extract",
+      "--format",
+      "yaml"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'commands' or option '-a, --all' is required\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "extract",
+      "--",
+      "users"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"Acme CLI\",\n    \"version\": \"2.3.1\",\n    \"description\": \"Conformance contract with nested groups, effects and an LLM command.\"\n  },\n  \"command_sets\": {\n    \"acme\": {\n      \"executable\": \"acme\",\n      \"summary\": \"Manage users, configuration and deployments of the Acme service.\",\n      \"env\": {\n        \"ACME_TOKEN\": {\n          \"description\": \"API token.\",\n          \"sensitive\": true\n        },\n        \"ACME_LOG\": {\n          \"description\": \"Log level.\"\n        }\n      },\n      \"groups\": {\n        \"config\": {\n          \"description\": \"Read and write configuration values.\"\n        },\n        \"db.migrate\": {\n          \"summary\": \"Schema migrations.\"\n        }\n      },\n      \"global_options\": [\n        {\n          \"name\": \"verbose\",\n          \"aliases\": [\n            \"v\"\n          ],\n          \"description\": \"Print diagnostic output.\",\n          \"schema\": {\n            \"type\": \"boolean\",\n            \"default\": false\n          }\n        },\n        {\n          \"name\": \"profile\",\n          \"value_name\": \"name\",\n          \"description\": \"Configuration profile to use.\",\n          \"schema\": {\n            \"type\": \"string\",\n            \"default\": \"default\"\n          }\n        },\n        {\n          \"name\": \"log-file\",\n          \"value_name\": \"path\",\n          \"description\": \"Write a log to this file.\",\n          \"schema\": {\n            \"type\": \"string\"\n          },\n          \"file\": {\n            \"mode\": \"append\"\n          }\n        }\n      ],\n      \"commands\": {\n        \"users\": {\n          \"summary\": \"Show a summary of all users.\",\n          \"options\": [\n            {\n              \"name\": \"all\",\n              \"aliases\": [\n                \"a\"\n              ],\n              \"description\": \"Include deactivated users.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Summary written.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/UserSummary\"\n                }\n              }\n            }\n          }\n        },\n        \"users.import\": {\n          \"summary\": \"Import users from a file. The file is read once and every row is validated before any user is written, so a failed import leaves the directory unchanged.\",\n          \"arguments\": [\n            {\n              \"name\": \"file\",\n              \"description\": \"CSV file to import.\",\n              \"required\": true,\n              \"schema\": {\n                \"type\": \"string\"\n              },\n              \"file\": {\n                \"mode\": \"read\"\n              }\n            }\n          ],\n          \"options\": [\n            {\n              \"name\": \"dry-run\",\n              \"aliases\": [\n                \"n\"\n              ],\n              \"description\": \"Validate without writing.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            },\n            {\n              \"name\": \"format\",\n              \"aliases\": [\n                \"f\"\n              ],\n              \"value_name\": \"fmt\",\n              \"description\": \"Input format.\",\n              \"schema\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"csv\",\n                  \"tsv\"\n                ],\n                \"default\": \"csv\"\n              }\n            },\n            {\n              \"name\": \"tag\",\n              \"aliases\": [\n                \"t\"\n              ],\n              \"value_name\": \"tag\",\n              \"description\": \"Tag to attach to every imported user.\",\n              \"repeatable\": true,\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            },\n            {\n              \"name\": \"color\",\n              \"description\": \"Colorize the report.\",\n              \"schema\": {\n                \"type\": \"boolean\",\n                \"default\": true\n              }\n            },\n            {\n              \"name\": \"no-cache\",\n              \"description\": \"Bypass the import cache.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            },\n            {\n              \"name\": \"limit\",\n              \"value_name\": \"n\",\n              \"description\": \"Stop after this many rows.\",\n              \"schema\": {\n                \"type\": \"integer\"\n              }\n            },\n            {\n              \"name\": \"report\",\n              \"value_name\": \"path\",\n              \"description\": \"Write a report to this file.\",\n              \"schema\": {\n                \"type\": \"string\"\n              },\n              \"file\": {\n                \"mode\": \"write\"\n              }\n            },\n            {\n              \"name\": \"all\",\n              \"description\": \"Import deactivated users too.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            }\n          ],\n          \"effects\": {\n            \"risk_level\": \"medium\",\n            \"writes\": [\n              {\n                \"target\": \"user directory\",\n                \"description\": \"imported users\",\n                \"idempotent\": true,\n                \"idempotency_key\": \"email\"\n              }\n            ]\n          },\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Import succeeded.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/ImportResult\"\n                }\n              }\n            },\n            \"2\": {\n              \"description\": \"Invalid arguments.\",\n              \"stderr\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Error\"\n                }\n              }\n            },\n            \"10\": {\n              \"description\": \"Partial import.\",\n              \"stdout\": {\n                \"required\": false,\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/ImportResult\"\n                }\n              },\n              \"stderr\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Error\"\n                }\n              }\n            }\n          }\n        },\n        \"users.remove\": {\n          \"summary\": \"Remove users.\",\n          \"arguments\": [\n            {\n              \"name\": \"ids\",\n              \"description\": \"User IDs.\",\n              \"required\": true,\n              \"variadic\": true\n            }\n          ],\n          \"options\": [\n            {\n              \"name\": \"force\",\n              \"description\": \"Remove without archiving.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              },\n              \"effects\": {\n                \"risk_level\": \"high\",\n                \"writes\": [\n                  {\n                    \"target\": \"archive\",\n                    \"destructive\": true\n                  }\n                ]\n              }\n            }\n          ],\n          \"effects\": {\n            \"risk_level\": \"medium\",\n            \"requires_confirmation\": false,\n            \"writes\": [\n              \"users-db\"\n            ]\n          },\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Removed.\"\n            },\n            \"3\": {\n              \"description\": \"Some users were not found.\"\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"schemas\": {\n      \"UserSummary\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"total\",\n          \"active\"\n        ],\n        \"properties\": {\n          \"total\": {\n            \"type\": \"integer\"\n          },\n          \"active\": {\n            \"type\": \"integer\"\n          },\n          \"ratio\": {\n            \"type\": \"number\"\n          },\n          \"roles\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"$ref\": \"#/components/schemas/Role\"\n            }\n          }\n        }\n      },\n      \"Role\": {\n        \"type\": \"string\",\n        \"enum\": [\n          \"admin\",\n          \"member\",\n          \"guest\"\n        ]\n      },\n      \"ImportResult\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"imported\"\n        ],\n        \"properties\": {\n          \"imported\": {\n            \"type\": \"integer\"\n          },\n          \"skipped\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"object\",\n              \"required\": [\n                \"row\"\n              ],\n              \"properties\": {\n                \"row\": {\n                  \"type\": \"integer\"\n                },\n                \"reason\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"dry-run\": {\n            \"type\": \"boolean\"\n          },\n          \"meta\": {\n            \"type\": \"object\",\n            \"additionalProperties\": true\n          }\n        }\n      },\n      \"Error\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"code\",\n          \"message\"\n        ],\n        \"properties\": {\n          \"code\": {\n            \"type\": \"string\"\n          },\n          \"message\": {\n            \"type\": \"string\"\n          },\n          \"details\": {\n            \"oneOf\": [\n              {\n                \"type\": \"string\"\n              },\n              {\n                \"type\": \"object\",\n                \"additionalProperties\": true\n              }\n            ]\n          }\n        }\n      },\n      \"AuditedImport\": {\n        \"allOf\": [\n          {\n            \"$ref\": \"#/components/schemas/ImportResult\"\n          },\n          {\n            \"type\": \"object\",\n            \"required\": [\n              \"auditor\"\n            ],\n            \"properties\": {\n              \"auditor\": {\n                \"type\": \"string\"\n              }\n            }\n          }\n        ]\n      }\n    }\n  }\n}\n",
+    "stderr": ""
   },
   {
     "contract": "acme.yaml",
@@ -2653,7 +2839,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: argument 'commands' or option '-a, --all' is required\",\"command\":\"extract\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3066,6 +3252,192 @@
     "exitCode": 2,
     "stdout": "",
     "stderr": "USAGE {\"code\":\"commander.optionMissingArgument\",\"exitCode\":1,\"message\":\"error: option '--adapter <name>' argument missing\",\"command\":\"ask\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--all=true"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '--all' does not take a value\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--dry-run=yes"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-n, --dry-run' does not take a value\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--no-color=SECRETVALUE"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '--no-color' does not take a value\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--color=false"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '--color' does not take a value\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--no-cache=1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '--no-cache' does not take a value\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--verbose=1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-v, --verbose' does not take a value\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "--verbose=1",
+      "users",
+      "import",
+      "a.csv"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-v, --verbose' does not take a value\",\"command\":\"acme\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--help=1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-h, --help' does not take a value\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "--version=1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-V, --version' does not take a value\",\"command\":\"acme\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "extract",
+      "--all=true"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-a, --all' does not take a value\",\"command\":\"extract\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "a.csv",
+      "--al=1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--al'\\n(Did you mean --all?)\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "extract",
+      "-F",
+      "json"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: argument 'commands' or option '-a, --all' is required\",\"command\":\"extract\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "extract",
+      "--no-include-meta"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: argument 'commands' or option '-a, --all' is required\",\"command\":\"extract\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "-v",
+      "extract",
+      "--format",
+      "yaml"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: argument 'commands' or option '-a, --all' is required\",\"command\":\"extract\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "extract",
+      "--",
+      "users"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"Acme CLI\",\n    \"version\": \"2.3.1\",\n    \"description\": \"Conformance contract with nested groups, effects and an LLM command.\"\n  },\n  \"command_sets\": {\n    \"acme\": {\n      \"executable\": \"acme\",\n      \"summary\": \"Manage users, configuration and deployments of the Acme service.\",\n      \"env\": {\n        \"ACME_TOKEN\": {\n          \"description\": \"API token.\",\n          \"sensitive\": true\n        },\n        \"ACME_LOG\": {\n          \"description\": \"Log level.\"\n        }\n      },\n      \"groups\": {\n        \"config\": {\n          \"description\": \"Read and write configuration values.\"\n        },\n        \"db.migrate\": {\n          \"summary\": \"Schema migrations.\"\n        }\n      },\n      \"global_options\": [\n        {\n          \"name\": \"verbose\",\n          \"aliases\": [\n            \"v\"\n          ],\n          \"description\": \"Print diagnostic output.\",\n          \"schema\": {\n            \"type\": \"boolean\",\n            \"default\": false\n          }\n        },\n        {\n          \"name\": \"profile\",\n          \"value_name\": \"name\",\n          \"description\": \"Configuration profile to use.\",\n          \"schema\": {\n            \"type\": \"string\",\n            \"default\": \"default\"\n          }\n        },\n        {\n          \"name\": \"log-file\",\n          \"value_name\": \"path\",\n          \"description\": \"Write a log to this file.\",\n          \"schema\": {\n            \"type\": \"string\"\n          },\n          \"file\": {\n            \"mode\": \"append\"\n          }\n        }\n      ],\n      \"commands\": {\n        \"users\": {\n          \"summary\": \"Show a summary of all users.\",\n          \"options\": [\n            {\n              \"name\": \"all\",\n              \"aliases\": [\n                \"a\"\n              ],\n              \"description\": \"Include deactivated users.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Summary written.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/UserSummary\"\n                }\n              }\n            }\n          }\n        },\n        \"users.import\": {\n          \"summary\": \"Import users from a file. The file is read once and every row is validated before any user is written, so a failed import leaves the directory unchanged.\",\n          \"arguments\": [\n            {\n              \"name\": \"file\",\n              \"description\": \"CSV file to import.\",\n              \"required\": true,\n              \"schema\": {\n                \"type\": \"string\"\n              },\n              \"file\": {\n                \"mode\": \"read\"\n              }\n            }\n          ],\n          \"options\": [\n            {\n              \"name\": \"dry-run\",\n              \"aliases\": [\n                \"n\"\n              ],\n              \"description\": \"Validate without writing.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            },\n            {\n              \"name\": \"format\",\n              \"aliases\": [\n                \"f\"\n              ],\n              \"value_name\": \"fmt\",\n              \"description\": \"Input format.\",\n              \"schema\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"csv\",\n                  \"tsv\"\n                ],\n                \"default\": \"csv\"\n              }\n            },\n            {\n              \"name\": \"tag\",\n              \"aliases\": [\n                \"t\"\n              ],\n              \"value_name\": \"tag\",\n              \"description\": \"Tag to attach to every imported user.\",\n              \"repeatable\": true,\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            },\n            {\n              \"name\": \"color\",\n              \"description\": \"Colorize the report.\",\n              \"schema\": {\n                \"type\": \"boolean\",\n                \"default\": true\n              }\n            },\n            {\n              \"name\": \"no-cache\",\n              \"description\": \"Bypass the import cache.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            },\n            {\n              \"name\": \"limit\",\n              \"value_name\": \"n\",\n              \"description\": \"Stop after this many rows.\",\n              \"schema\": {\n                \"type\": \"integer\"\n              }\n            },\n            {\n              \"name\": \"report\",\n              \"value_name\": \"path\",\n              \"description\": \"Write a report to this file.\",\n              \"schema\": {\n                \"type\": \"string\"\n              },\n              \"file\": {\n                \"mode\": \"write\"\n              }\n            },\n            {\n              \"name\": \"all\",\n              \"description\": \"Import deactivated users too.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            }\n          ],\n          \"effects\": {\n            \"risk_level\": \"medium\",\n            \"writes\": [\n              {\n                \"target\": \"user directory\",\n                \"description\": \"imported users\",\n                \"idempotent\": true,\n                \"idempotency_key\": \"email\"\n              }\n            ]\n          },\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Import succeeded.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/ImportResult\"\n                }\n              }\n            },\n            \"2\": {\n              \"description\": \"Invalid arguments.\",\n              \"stderr\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Error\"\n                }\n              }\n            },\n            \"10\": {\n              \"description\": \"Partial import.\",\n              \"stdout\": {\n                \"required\": false,\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/ImportResult\"\n                }\n              },\n              \"stderr\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Error\"\n                }\n              }\n            }\n          }\n        },\n        \"users.remove\": {\n          \"summary\": \"Remove users.\",\n          \"arguments\": [\n            {\n              \"name\": \"ids\",\n              \"description\": \"User IDs.\",\n              \"required\": true,\n              \"variadic\": true\n            }\n          ],\n          \"options\": [\n            {\n              \"name\": \"force\",\n              \"description\": \"Remove without archiving.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              },\n              \"effects\": {\n                \"risk_level\": \"high\",\n                \"writes\": [\n                  {\n                    \"target\": \"archive\",\n                    \"destructive\": true\n                  }\n                ]\n              }\n            }\n          ],\n          \"effects\": {\n            \"risk_level\": \"medium\",\n            \"requires_confirmation\": false,\n            \"writes\": [\n              \"users-db\"\n            ]\n          },\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Removed.\"\n            },\n            \"3\": {\n              \"description\": \"Some users were not found.\"\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"schemas\": {\n      \"UserSummary\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"total\",\n          \"active\"\n        ],\n        \"properties\": {\n          \"total\": {\n            \"type\": \"integer\"\n          },\n          \"active\": {\n            \"type\": \"integer\"\n          },\n          \"ratio\": {\n            \"type\": \"number\"\n          },\n          \"roles\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"$ref\": \"#/components/schemas/Role\"\n            }\n          }\n        }\n      },\n      \"Role\": {\n        \"type\": \"string\",\n        \"enum\": [\n          \"admin\",\n          \"member\",\n          \"guest\"\n        ]\n      },\n      \"ImportResult\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"imported\"\n        ],\n        \"properties\": {\n          \"imported\": {\n            \"type\": \"integer\"\n          },\n          \"skipped\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"object\",\n              \"required\": [\n                \"row\"\n              ],\n              \"properties\": {\n                \"row\": {\n                  \"type\": \"integer\"\n                },\n                \"reason\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"dry-run\": {\n            \"type\": \"boolean\"\n          },\n          \"meta\": {\n            \"type\": \"object\",\n            \"additionalProperties\": true\n          }\n        }\n      },\n      \"Error\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"code\",\n          \"message\"\n        ],\n        \"properties\": {\n          \"code\": {\n            \"type\": \"string\"\n          },\n          \"message\": {\n            \"type\": \"string\"\n          },\n          \"details\": {\n            \"oneOf\": [\n              {\n                \"type\": \"string\"\n              },\n              {\n                \"type\": \"object\",\n                \"additionalProperties\": true\n              }\n            ]\n          }\n        }\n      },\n      \"AuditedImport\": {\n        \"allOf\": [\n          {\n            \"$ref\": \"#/components/schemas/ImportResult\"\n          },\n          {\n            \"type\": \"object\",\n            \"required\": [\n              \"auditor\"\n            ],\n            \"properties\": {\n              \"auditor\": {\n                \"type\": \"string\"\n              }\n            }\n          }\n        ]\n      }\n    }\n  }\n}\n",
+    "stderr": ""
   },
   {
     "contract": "fmt.yaml",
@@ -4974,6 +5346,501 @@
   },
   {
     "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "abc"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "150"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected at most 100.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected at least 0.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "80.5"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"80.5\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"80.5\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "0"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"0\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"0\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "100"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"100\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"100\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--count",
+      "abc"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--count <number>' argument is invalid. Expected an integer.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--count",
+      "80.5"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--count <number>' argument is invalid. Expected an integer.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-0.0",
+      "--count",
+      "100"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"count\":\"100\",\"ratio\":\"-0.0\"},\"globals\":{\"count\":\"100\",\"profile\":\"p\",\"ratio\":\"-0.0\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "0099.50"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"0099.50\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"0099.50\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio=",
+      "1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "1e2"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      ".5"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-.5"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "5."
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "+1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      " 1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "0x10"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "1.2.3"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "100.0000000000000000000001"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected at most 100.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-0.0000000000000000000001"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected at least 0.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "0.00000009999999999"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'share' is invalid. Expected at least 0.0000001.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "0.0000001"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[\"0.0000001\"],\"opts\":{},\"globals\":{\"profile\":\"p\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "1000000000000000000000"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[\"1000000000000000000000\"],\"opts\":{},\"globals\":{\"profile\":\"p\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "1000000000000000000000.1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'share' is invalid. Expected at most 1000000000000000000000.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "x"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'share' is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--scale",
+      "0"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--scale <x>' argument is invalid. Expected more than 0.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--scale",
+      "1.50"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--scale <x>' argument is invalid. Expected less than 1.5.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--scale",
+      "1.4999"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"scale\":\"1.4999\"},\"globals\":{\"profile\":\"p\",\"scale\":\"1.4999\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--slots",
+      "0"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--slots <n>' argument is invalid. Expected more than 0.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--slots",
+      "10"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--slots <n>' argument is invalid. Expected less than 10.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--slots",
+      "1",
+      "--scale",
+      "0.0001"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"scale\":\"0.0001\",\"slots\":\"1\"},\"globals\":{\"profile\":\"p\",\"scale\":\"0.0001\",\"slots\":\"1\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--weight",
+      "0.5",
+      "--weight",
+      "0.51"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--weight <w...>' argument is invalid. Expected at most 0.5.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--weight",
+      "-0.5",
+      "--weight",
+      "x"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--weight <w...>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--weight",
+      "-0.5",
+      "--weight",
+      "0.25"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"weight\":[\"-0.5\",\"0.25\"]},\"globals\":{\"profile\":\"p\",\"weight\":[\"-0.5\",\"0.25\"]}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
     "variant": "usage",
     "argv": [
       "--profile",
@@ -5424,5 +6291,500 @@
     "exitCode": 2,
     "stdout": "",
     "stderr": "USAGE {\"code\":\"commander.conflictingOption\",\"exitCode\":1,\"message\":\"error: option '--from <file>' cannot be used with option '--in <file>'\",\"command\":\"check\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "abc"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "150"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected at most 100.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected at least 0.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "80.5"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"80.5\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"80.5\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "0"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"0\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"0\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "100"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"100\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"100\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--count",
+      "abc"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--count <number>' argument is invalid. Expected an integer.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--count",
+      "80.5"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--count <number>' argument is invalid. Expected an integer.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-0.0",
+      "--count",
+      "100"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"count\":\"100\",\"ratio\":\"-0.0\"},\"globals\":{\"count\":\"100\",\"profile\":\"p\",\"ratio\":\"-0.0\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "0099.50"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"0099.50\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"0099.50\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio=",
+      "1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "1e2"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      ".5"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-.5"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "5."
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "+1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      " 1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "0x10"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "1.2.3"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "100.0000000000000000000001"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected at most 100.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-0.0000000000000000000001"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected at least 0.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "0.00000009999999999"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'share' is invalid. Expected at least 0.0000001.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "0.0000001"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[\"0.0000001\"],\"opts\":{},\"globals\":{\"profile\":\"p\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "1000000000000000000000"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[\"1000000000000000000000\"],\"opts\":{},\"globals\":{\"profile\":\"p\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "1000000000000000000000.1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'share' is invalid. Expected at most 1000000000000000000000.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "x"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'share' is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--scale",
+      "0"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--scale <x>' argument is invalid. Expected more than 0.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--scale",
+      "1.50"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--scale <x>' argument is invalid. Expected less than 1.5.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--scale",
+      "1.4999"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"scale\":\"1.4999\"},\"globals\":{\"profile\":\"p\",\"scale\":\"1.4999\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--slots",
+      "0"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--slots <n>' argument is invalid. Expected more than 0.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--slots",
+      "10"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--slots <n>' argument is invalid. Expected less than 10.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--slots",
+      "1",
+      "--scale",
+      "0.0001"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"scale\":\"0.0001\",\"slots\":\"1\"},\"globals\":{\"profile\":\"p\",\"scale\":\"0.0001\",\"slots\":\"1\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--weight",
+      "0.5",
+      "--weight",
+      "0.51"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--weight <w...>' argument is invalid. Expected at most 0.5.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--weight",
+      "-0.5",
+      "--weight",
+      "x"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--weight <w...>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--weight",
+      "-0.5",
+      "--weight",
+      "0.25"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"weight\":[\"-0.5\",\"0.25\"]},\"globals\":{\"profile\":\"p\",\"weight\":[\"-0.5\",\"0.25\"]}}\n",
+    "stderr": ""
   }
 ]
