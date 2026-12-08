@@ -1,22 +1,24 @@
 # Changelog
 
-## 0.37.2（未公開）
+## 0.37.2（2026-12-08）
 
 ### 修正
 
 - 生成する program（TypeScript・Go・Rust・Python・PHP）は、契約が `required: true` と宣言するオプション（コマンドのオプションと、コマンドの集合の global option）を与えない実行を、handler を呼ぶ前に拒否する。文言は commander と同じ `error: required option '<flags>' not specified`、code は `commander.missingMandatoryOptionValue`。既定値のあるオプションは常に値を持つため拒否しない。これまでは欠落をそのまま handler に渡し、拒否を handler の責務としていた（foo-log-inc/cli-contracts#176（生成 program が option の required・integer の範囲・requiredOneOf の複数の組を検査する））。
 - 生成する program は、schema の `type` が `integer` の引数・オプションの値が 10 進の整数（`-?[0-9]+`）でない場合と、`minimum` 未満・`maximum` 超の場合を、handler を呼ぶ前に code `commander.invalidArgument` で拒否する。文言は値を書かず、境界を書く（`Expected an integer.`・`Expected at least 1.`・`Expected at most 5.`）。値は桁数によらず正確に比較する。整数でない境界は、その側の整数に丸めて比較する（`maximum: 2.5` は 2 まで）。複数の値を取るオプションと可変長の引数は、schema の `items` の宣言を値ごとに検査する（同上）。
 - TypeScript の生成する handler の第 1 引数（オプション）の型で、`required` のオプションと既定値のあるオプションを省略不可にする。Go・Rust・Python・PHP の handler の型は変えない（program が欠落を handler の前に拒否するため、handler には値が届く）（同上）。
+- コマンドの `constraints.requiredOneOf` に、名前の配列（1 組。従来の書き方で、意味は変わらない）に加えて、名前の配列の配列（複数の組。例 `[[from, in], [out, shared-types-out]]`）を書ける。生成する program（TypeScript・Go・Rust・Python・PHP）は組ごとに、どの名前も与えない実行を handler を呼ぶ前に code `commander.missingMandatoryOptionValue` で拒否する（文言は従来と同じ `error: <名前> or <名前> is required`。最初に満たさない組を報告する）。契約の検査（`constraint-unknown-reference`）は組の内側の名前まで調べ、`/constraints/requiredOneOf/<組>/<名前>` の位置で報告する。markdown の生成は組ごとに `Required one of` の行を出す。空の `requiredOneOf` は組を持たず、何も検査しない（従来は全ての実行を拒否していた）（同上）。
 - TypeScript の生成する handler の第 2 引数（`parentOpts`）を、`Record<string, unknown>` から、コマンドの集合の global option とコマンド自身のオプションから作る型にする。program が第 2 引数に渡す値（コマンドとその祖先のオプションの値。同じ key は global option の値）と同じ形で、`required` のオプションと既定値のあるオプションは省略不可（例: 既定値 `"."` の global option `root` は `parentOpts.root: string`）。global option もオプションも無いコマンドは `Record<string, never>`（foo-log-inc/cli-contracts#178（生成する handler の第 2 引数を global option の型にする））。
+- 依存の behavior-contracts を 0.13.8 にし、各言語の behavior の生成物、TypeScript の behavior の runtime（`src/bc/`）と、契約の検査の behavior（`src/generated/behaviors/`）を生成し直した。0.13.8 は、不透明な値の配列を読む `Wire.asArray`（foo-ogawa/behavior-contracts#421（Wire に配列を読む語彙を加える））を含み、`requiredOneOf` の組の内側の名前の検査に使う。ssot-contracts 0.21.1 が固定で依存する behavior-contracts 0.13.5 は、package.json の `overrides` で直接の依存と同じ版にそろえる（cli-contracts の開発時に contracts/ の behavior を生成する版。利用者の install には影響しない）。
 
 ### 追加
 
-- TypeScript の生成器の option `runtimeImport` を加えた。指定すると、生成する behavior（`bc/cli-program.ts`）は behavior-contracts の runtime を指定の module（例 `behavior-contracts/runtime`。behavior-contracts 自身は自身の runtime の module への `bc/cli-program.ts` からの相対のパス）から import し、runtime の複写（`bc/bc-runtime/`）を生成しない。生成の時に、その module の属する behavior-contracts の版（生成先が behavior-contracts 自身の中なら自身、それ以外は最も近い `node_modules` の物）が、cli-contracts が behavior を生成した版の `^`（この版では `^0.13.7`）を満たすことを検査し、満たさない・入っていない場合は何も書かずに生成を失敗にする。既定（指定しない場合）は従来どおり runtime を複写する。tsc だけで build する consumer では、複写の `runtime.js` が出力先に複写されず、生成 program が `ERR_MODULE_NOT_FOUND` で起動しないことを実測した。この option で解消する（foo-log-inc/cli-contracts#177（生成 program の behavior-contracts の runtime の読み込み先を指定し、複写を置かない option を加える））。
+- TypeScript の生成器の option `runtimeImport` を加えた。指定すると、生成する behavior（`bc/cli-program.ts`）は behavior-contracts の runtime を指定の module（例 `behavior-contracts/runtime`。behavior-contracts 自身は自身の runtime の module への `bc/cli-program.ts` からの相対のパス）から import し、runtime の複写（`bc/bc-runtime/`）を生成しない。生成の時に、その module の属する behavior-contracts の版（生成先が behavior-contracts 自身の中なら自身、それ以外は最も近い `node_modules` の物）が、cli-contracts が behavior を生成した版の `^`（この版では `^0.13.8`）を満たすことを検査し、満たさない・入っていない場合は何も書かずに生成を失敗にする。既定（指定しない場合）は従来どおり runtime を複写する。tsc だけで build する consumer では、複写の `runtime.js` が出力先に複写されず、生成 program が `ERR_MODULE_NOT_FOUND` で起動しないことを実測した。この option で解消する（foo-log-inc/cli-contracts#177（生成 program の behavior-contracts の runtime の読み込み先を指定し、複写を置かない option を加える））。
 - 生成する command wrapper（TypeScript の `commands.ts`、Go・Rust・Python・PHP の commands）の関数に、実行の option を加えた。`cwd` は CLI のプロセスの作業ディレクトリ、`stdio` は `pipe`（既定。従来どおり出力を結果に持つ）か `inherit`（CLI がこのプロセスの標準入出力を使い、結果は終了コードだけ。TypeScript は `{ exitCode }`、他の言語は stdout・stderr が空の結果）。起動できない CLI と signal で終わった CLI は、どちらの `stdio` でも終了コード 1（全ての言語で同じ）。指定の方法は、TypeScript は最後の引数（省略可）、Go は可変長の最後の引数 `execOptions ...rt.ExecOptions`、Python は keyword の引数 `exec_options`、PHP は最後の引数 `?Rt\ExecOptions $exec = null`、Rust は加えた関数 `<名前>_with_exec(…, &rt::ExecOptions)`（既存の関数はこの関数に既定の option で委譲し、signature は変わらない）。runtime には `ExecOptions`（Rust は加えて `Stdio`・`exec_with`、Go は `Stdio` の定数）を加えた。従来の呼び出しの引数と結果は、全ての言語で変わらない（foo-log-inc/cli-contracts#179（生成する client の関数に作業ディレクトリと標準入出力の引き継ぎの option を加える））。
 
 ### 移行が必要な変更
 
-- tsc だけで build し、生成 program を使う consumer は、`runtimeImport: behavior-contracts/runtime` を指定し、dependencies に behavior-contracts（`^0.13.7`）を加える。以前の生成で置かれた `bc/bc-runtime/` は削除されないため、削除するか `cli-contracts generate --clean` で生成する。
+- tsc だけで build し、生成 program を使う consumer は、`runtimeImport: behavior-contracts/runtime` を指定し、dependencies に behavior-contracts（`^0.13.8`）を加える。以前の生成で置かれた `bc/bc-runtime/` は削除されないため、削除するか `cli-contracts generate --clean` で生成する。
 - `required` のオプションを与えない実行は handler に届かず、`onUsageError`（無い場合は文言を stderr に書いて終了コード 1）で終わる。`integer` の値の範囲外も同じ。
   - 移行: handler の中の `required` のオプションの欠落の判定と、整数の形式・範囲の判定を削除する。終了コードと出力は `onUsageError` で契約の宣言のとおりにする。
 - TypeScript の handler の第 2 引数（`parentOpts`）で、契約に無い key を読む処理は型の検査で誤りになる（値は常に undefined だった）。第 2 引数に `Record<string, unknown>` の注記を書いた handler は、そのまま型の検査を通る。
@@ -24,6 +26,8 @@
 - cli-contracts 自身の CLI の `test --timeout <ms>` は、整数でない値を終了コード 2（`INVALID_ARGS`）で拒否する（自身の契約の `type: integer` の宣言のとおり）。
 - Go・Rust・Python・PHP の生成物と runtime は、同じ版の組み合わせでだけ動く（生成するコマンドの木に `integer`・`minimum`・`maximum`・`mandatory` の項目が加わり、runtime の behavior がそれを読む）。
   - 移行: この版の cli-contracts で生成し直し、runtime もこの版にする。
+- 公開する型 `Command` の `constraints.requiredOneOf` は `string[] | string[][]` になる（複数の組の書き方を表す）。`string[]` として読む TypeScript の処理は型の検査で誤りになる。
+  - 移行: 要素が配列か（`Array.isArray`）で 1 組の書き方と複数の組の書き方を分けて読む。
 
 ## 0.37.1（2026-12-08）
 
