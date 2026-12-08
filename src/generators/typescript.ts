@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, resolve, sep } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, isAbsolute, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 import type { Components, NormalizedContext, NormalizedCommandSet, NormalizedCommand, NormalizedExit, NormalizedOption } from "../generated/contract-types.js";
@@ -14,6 +14,7 @@ import {
 import { schemaType, type TypeExpr } from "./type-model.js";
 import { buildPolicyDefinitions } from "./cli-model.js";
 import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec } from "./runtime-spec.js";
+import { BC_RUNTIME_VERSION } from "../package-info.js";
 
 export interface TypeScriptGeneratorOptions {
   emitTypes?: boolean;
@@ -21,6 +22,15 @@ export interface TypeScriptGeneratorOptions {
   emitValidators?: boolean;
   emitProgram?: boolean;
   contractYaml?: string;
+  /**
+   * The module the generated behaviors (bc/cli-program.ts) import the
+   * behavior-contracts runtime from, written into the import as given (a
+   * relative one is resolved from bc/cli-program.ts): `behavior-contracts/runtime`,
+   * or for behavior-contracts itself its own runtime module. The runtime is then
+   * not copied next to them (bc/bc-runtime/). `checkRuntimeImport` checks the
+   * consumer's behavior-contracts when the program is generated.
+   */
+  runtimeImport?: string;
 }
 
 export interface TypeScriptOutput {
@@ -37,6 +47,7 @@ export function generateTypeScript(
     emitValidators = true,
     emitProgram = true,
     contractYaml,
+    runtimeImport,
   } = options;
 
   const hasEffects = contextHasEffects(ctx);
@@ -51,9 +62,13 @@ export function generateTypeScript(
 
   const runtime = runtimeSources();
 
-  // The behaviors (bc/) are what the program's runtime and the policy module call.
+  // The behaviors (bc/) are what the program's runtime and the policy module call;
+  // with runtimeImport they import the runtime from there instead of its copy.
   for (const [path, text] of Object.entries(runtime)) {
-    if (path.startsWith("bc/") && (emitProgram || hasEffects)) output[path] = text;
+    if (path.startsWith("bc/") && (emitProgram || hasEffects)) {
+      if (runtimeImport === undefined) output[path] = text;
+      else if (!path.startsWith(`${BC_RUNTIME_COPY}/`)) output[path] = importingRuntime(path, text, runtimeImport);
+    }
     if (path === "program-runtime.ts" && emitProgram) output[path] = text;
     if (path === "policy-leaf.ts" && hasEffects) output[path] = text;
   }
@@ -742,6 +757,95 @@ function runtimeSources(): Record<string, string> {
   );
 }
 // </runtime-sources>
+
+/** Where the copy of the behavior-contracts runtime sits among the generated files, and the module the behaviors import it as. */
+const BC_RUNTIME_COPY = "bc/bc-runtime";
+const BC_RUNTIME_COPY_IMPORT = '"./bc-runtime/runtime.js"';
+const BC_PACKAGE = "behavior-contracts";
+
+/**
+ * A behaviors module (under bc/) importing the runtime from `runtimeImport`
+ * instead of its copy. The behaviors of the program (bc/cli-program.ts) import
+ * it; that no import of the copy is found there fails the generation.
+ */
+function importingRuntime(path: string, text: string, runtimeImport: string): string {
+  const replaced = text.split(`from ${BC_RUNTIME_COPY_IMPORT};`).join(`from ${JSON.stringify(runtimeImport)};`);
+  if (path === "bc/cli-program.ts" && replaced === text) {
+    throw new Error(`Cannot generate TypeScript: ${path} does not import the runtime from ${BC_RUNTIME_COPY_IMPORT}`);
+  }
+  return replaced;
+}
+
+/** The folder of the nearest package.json from `dir` up, and the package's name and version; undefined when there is none. */
+function enclosingPackage(dir: string): { dir: string; name?: string; version?: string } | undefined {
+  for (let at = dir; ; at = dirname(at)) {
+    const file = resolve(at, "package.json");
+    if (existsSync(file)) return { dir: at, ...(JSON.parse(readFileSync(file, "utf-8")) as { name?: string; version?: string }) };
+    if (dirname(at) === at) return undefined;
+  }
+}
+
+/**
+ * The behavior-contracts package `runtimeImport` names for the files generated
+ * into `outputDir`, as Node.js resolves it from bc/cli-program.ts: a relative
+ * (or absolute) path names a file of the package that holds it; the package's
+ * name, or a path under it, names the package itself when the generated files
+ * are in it (behavior-contracts generating its own program), else the package
+ * installed in the nearest node_modules.
+ */
+function runtimePackage(runtimeImport: string, outputDir: string): { dir: string; version?: string } {
+  const from = resolve(outputDir, "bc");
+  if (runtimeImport.startsWith("./") || runtimeImport.startsWith("../") || isAbsolute(runtimeImport)) {
+    const owner = enclosingPackage(dirname(resolve(from, runtimeImport)));
+    if (owner?.name !== BC_PACKAGE) {
+      throw new Error(
+        `runtimeImport ${JSON.stringify(runtimeImport)} is in the package ${owner?.name ?? "(none)"}, not in ${BC_PACKAGE}`,
+      );
+    }
+    return owner;
+  }
+  if (runtimeImport !== BC_PACKAGE && !runtimeImport.startsWith(`${BC_PACKAGE}/`)) {
+    throw new Error(`runtimeImport ${JSON.stringify(runtimeImport)} does not name the runtime of ${BC_PACKAGE} (${BC_PACKAGE}/runtime)`);
+  }
+  const own = enclosingPackage(from);
+  if (own?.name === BC_PACKAGE) return own;
+  for (let at = from; ; at = dirname(at)) {
+    const installed = resolve(at, "node_modules", BC_PACKAGE);
+    if (existsSync(resolve(installed, "package.json"))) return enclosingPackage(installed)!;
+    if (dirname(at) === at) throw new Error(`${BC_PACKAGE} is not installed for ${outputDir} (runtimeImport ${JSON.stringify(runtimeImport)})`);
+  }
+}
+
+/** A version `x.y.z` as its three numbers; undefined for any other text (a pre-release included). */
+function versionNumbers(version: string): [number, number, number] | undefined {
+  const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : undefined;
+}
+
+/**
+ * Checks, when the program is generated, the behavior-contracts the generated
+ * behaviors will import with `runtimeImport`: it is the version they are
+ * generated with (BC_RUNTIME_VERSION), or a later one of the same major version
+ * (of the same minor version for a 0.x version), as `^` allows. Throws otherwise.
+ */
+export function checkRuntimeImport(runtimeImport: string, outputDir: string): void {
+  const required = versionNumbers(BC_RUNTIME_VERSION);
+  if (required === undefined) throw new Error(`cli-contracts depends on ${BC_PACKAGE} ${JSON.stringify(BC_RUNTIME_VERSION)}, which is not one version`);
+  const pkg = runtimePackage(runtimeImport, outputDir);
+  const installed = versionNumbers(pkg.version ?? "");
+  const [major, minor, patch] = required;
+  const compatible =
+    installed !== undefined &&
+    installed[0] === major &&
+    (major === 0
+      ? installed[1] === minor && installed[2] >= patch
+      : installed[1] > minor || (installed[1] === minor && installed[2] >= patch));
+  if (!compatible) {
+    throw new Error(
+      `${BC_PACKAGE} ${pkg.version ?? "(no version)"} (${pkg.dir}) is not compatible with the behaviors cli-contracts generates, which need ^${BC_RUNTIME_VERSION}`,
+    );
+  }
+}
 
 function generatePolicyModule(ctx: NormalizedContext): string {
   const lines: string[] = [];

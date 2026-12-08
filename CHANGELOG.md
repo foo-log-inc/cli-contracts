@@ -9,8 +9,13 @@
 - TypeScript の生成する handler の第 1 引数（オプション）の型で、`required` のオプションと既定値のあるオプションを省略不可にする（同上）。
 - TypeScript の生成する handler の第 2 引数（`parentOpts`）を、`Record<string, unknown>` から、コマンドの集合の global option とコマンド自身のオプションから作る型にする。program が第 2 引数に渡す値（コマンドとその祖先のオプションの値。同じ key は global option の値）と同じ形で、`required` のオプションと既定値のあるオプションは省略不可（例: 既定値 `"."` の global option `root` は `parentOpts.root: string`）。global option もオプションも無いコマンドは `Record<string, never>`（foo-log-inc/cli-contracts#178（生成する handler の第 2 引数を global option の型にする））。
 
+### 追加
+
+- TypeScript の生成器の option `runtimeImport` を加えた。指定すると、生成する behavior（`bc/cli-program.ts`）は behavior-contracts の runtime を指定の module（例 `behavior-contracts/runtime`。behavior-contracts 自身は自身の runtime の module への `bc/cli-program.ts` からの相対のパス）から import し、runtime の複写（`bc/bc-runtime/`）を生成しない。生成の時に、その module の属する behavior-contracts の版（生成先が behavior-contracts 自身の中なら自身、それ以外は最も近い `node_modules` の物）が、cli-contracts が behavior を生成した版の `^`（この版では `^0.13.7`）を満たすことを検査し、満たさない・入っていない場合は何も書かずに生成を失敗にする。既定（指定しない場合）は従来どおり runtime を複写する。tsc だけで build する consumer では、複写の `runtime.js` が出力先に複写されず、生成 program が `ERR_MODULE_NOT_FOUND` で起動しないことを実測した。この option で解消する（foo-log-inc/cli-contracts#177（生成 program の behavior-contracts の runtime の読み込み先を指定し、複写を置かない option を加える））。
+
 ### 移行が必要な変更
 
+- tsc だけで build し、生成 program を使う consumer は、`runtimeImport: behavior-contracts/runtime` を指定し、dependencies に behavior-contracts（`^0.13.7`）を加える。以前の生成で置かれた `bc/bc-runtime/` は削除されないため、削除するか `cli-contracts generate --clean` で生成する。
 - `required` のオプションを与えない実行は handler に届かず、`onUsageError`（無い場合は文言を stderr に書いて終了コード 1）で終わる。`integer` の値の範囲外も同じ。
   - 移行: handler の中の `required` のオプションの欠落の判定と、整数の形式・範囲の判定を削除する。終了コードと出力は `onUsageError` で契約の宣言のとおりにする。
 - TypeScript の handler の第 2 引数（`parentOpts`）で、契約に無い key を読む処理は型の検査で誤りになる（値は常に undefined だった）。第 2 引数に `Record<string, unknown>` の注記を書いた handler は、そのまま型の検査を通る。
