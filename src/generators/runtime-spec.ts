@@ -19,6 +19,16 @@ import { compilePattern, PatternError } from "./pattern.js";
 /** The value a handler receives for an option. */
 export type HandlerOptionType = "boolean" | "string" | "strings";
 
+/**
+ * The name of the type of the options a command's handler receives, in every
+ * language: the language's type name of the command (`DeployApp` for
+ * `deploy-app`) followed by `HandlerOptions`. The client's options of the
+ * command (`<command>Options`) are another type: the values a caller gives.
+ */
+export function handlerOptionsName(commandTypeName: string): string {
+  return `${commandTypeName}HandlerOptions`;
+}
+
 export interface SpecCommand {
   id: string;
   fullId: string;
@@ -202,7 +212,8 @@ export function uniqueCommands(spec: RuntimeSpec): SpecCommand[] {
   return [...new Map(spec.commands.map((cmd) => [cmd.id, cmd])).values()];
 }
 
-function handlerOptionType(opt: import("../generated/contract-types.js").Option): HandlerOptionType {
+/** The value a handler receives for an option: a boolean, the string as given, or the strings of a repeatable option. */
+export function handlerOptionType(opt: import("../generated/contract-types.js").Option): HandlerOptionType {
   return opt.schema?.type === "boolean" ? "boolean" : optionTakesManyValues(opt) ? "strings" : "string";
 }
 

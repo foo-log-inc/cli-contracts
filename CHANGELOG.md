@@ -5,6 +5,7 @@
 ### 修正
 
 - 生成する program（TypeScript・Go・Rust・Python・PHP）は、schema の `type` が `number` の引数・オプションの値を、JSON の number の文法（符号・小数・指数。`-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?`）で読む。指数の表記（`1e2`・`1E2`・`1e+2`・`5e-1`）を数値として受理し、`minimum`・`maximum`・`exclusiveMinimum`・`exclusiveMaximum` と桁数・指数によらず正確に比較する（`1.0000000000000000000001e2` は `maximum: 100` を超える）。handler には従来どおり与えられた文字列（例 `"1e2"`）を渡す。0.37.3 は指数の表記を `Expected a number.` で拒否していた（0.37.2 以前は検査せずに handler に渡していた）。TypeScript の program は生成し直すと、Go・Rust・Python・PHP の program は runtime をこの版にすると反映される（生成するコマンドの木は変わらない）。整数部の先頭の 0（`0099.5`）は従来どおり受理し、先頭の `+`・`.5`・`5.`・空白・`0x`・`Infinity` は従来どおり拒否する。`integer` の値の形式（10 進の整数 `-?[0-9]+`）は変更していない（foo-log-inc/cli-contracts#187（生成 program の number の型の検査が、指数の表記〔1e2 など〕の有効な数値を拒否する））。
+- TypeScript の生成する program は、各コマンドの handler が受け取るオプションの型を、Go・Rust・Python と同じ規則の名前 `<Command>HandlerOptions`（例 コマンド `deploy-app` の `DeployAppHandlerOptions`）の型として `program.ts` と `index.ts` から export し、`CommandHandlers` の handler の第 1 引数（引数の後）をその型にする。PHP は同じ名前を `CommandHandlers` の PHPStan の型の別名（`@phpstan-type`）にし、handler の `@param` に使う。型の中身（オプションは与えられた文字列・boolean・繰り返しのオプションの文字列の配列、`required` と既定値のあるオプションは省略不可）は変わらない。client の入力の型 `<Command>Options`（`types.ts`。`number` の schema は number）も変わらない。これまでは TypeScript の handler の型が名前の無い型で、client の `<Command>Options` と値の型（handler は文字列、client は number）が食い違って見えた。handler の型の値の写像と名前の規則は生成器の 1 か所（`src/generators/runtime-spec.ts`）にした（foo-log-inc/cli-contracts#188（number の型の option の型が、生成物の types.ts〔number〕と生成 program の handler〔string〕で食い違う））。
 
 ## 0.37.3（2026-12-08）
 

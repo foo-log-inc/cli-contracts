@@ -13,7 +13,7 @@ import {
 } from "../program-options.js";
 import { schemaType, type TypeExpr } from "./type-model.js";
 import { buildPolicyDefinitions } from "./cli-model.js";
-import { buildRuntimeSpec, uniqueCommands, type RuntimeSpec } from "./runtime-spec.js";
+import { buildRuntimeSpec, handlerOptionsName, handlerOptionType, uniqueCommands, type HandlerOptionType, type RuntimeSpec } from "./runtime-spec.js";
 import { BC_RUNTIME_VERSION } from "../package-info.js";
 
 export interface TypeScriptGeneratorOptions {
@@ -99,7 +99,8 @@ function generateIndex(
   lines.push('export * from "./schemas.js";');
   if (opts.emitProgram) {
     lines.push('export { createProgram } from "./program.js";');
-    lines.push('export type { CommandHandlers, ProgramOptions, Program, UsageCommand, UsageError } from "./program.js";');
+    const handlerOptions = handlerCommands(ctx).map((cmd) => handlerOptionsName(commandTypeName(cmd)));
+    lines.push(`export type { ${["CommandHandlers", "ProgramOptions", "Program", "UsageCommand", "UsageError", ...handlerOptions].join(", ")} } from "./program.js";`);
   }
   if (opts.hasEffects) {
     lines.push('export { commandDefinitions, deriveCommandPolicy } from "./policy.js";');
@@ -612,6 +613,13 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
   lines.push("export type { Program, UsageCommand, UsageError };");
   lines.push("");
 
+  // The type of the options each handler receives (one per command id, as CommandHandlers has one handler per id)
+  for (const cmd of handlerCommands(ctx)) {
+    lines.push(`/** The options the program passes to the ${cmd.id} handler, keyed as the program keys them. */`);
+    lines.push(`export type ${handlerOptionsName(commandTypeName(cmd))} = ${handlerOptionsType(commandOptions(ctx, cmd).map(handlerOptionField))};`);
+  }
+  lines.push("");
+
   // Build the CommandHandlers interface
   lines.push("export interface CommandHandlers {");
   for (const cs of ctx.command_sets) {
@@ -721,7 +729,7 @@ function buildHandlerSignature(ctx: NormalizedContext, cmd: NormalizedCommand): 
   }
 
   const own = commandOptions(ctx, cmd);
-  params.push(`options: ${handlerOptionsType(own.map(handlerOptionField))}`);
+  params.push(`options: ${handlerOptionsName(commandTypeName(cmd))}`);
   params.push(`parentOpts: ${handlerOptionsType(handlerGlobalFields(ctx, own))}`);
 
   const isLlm = commandIsLlmPowered(cmd);
@@ -743,6 +751,14 @@ function handlerOptionsType(fields: HandlerField[]): string {
     : `{ ${fields.map((f) => `${propertyName(f.key)}${f.present ? "" : "?"}: ${f.type}`).join("; ")} }`;
 }
 
+/** The TypeScript type of each value a handler receives for an option (runtime-spec.ts handlerOptionType). */
+const HANDLER_OPTION_TS: Record<HandlerOptionType, string> = { boolean: "boolean", string: "string", strings: "string[]" };
+
+/** The commands the program has a handler for: one per id, a later command of the same id replacing an earlier one. */
+function handlerCommands(ctx: NormalizedContext): NormalizedCommand[] {
+  return [...new Map(ctx.command_sets.flatMap((cs) => cs.commands).map((cmd) => [cmd.id, cmd])).values()];
+}
+
 /**
  * An option's field in what a handler receives. The program rejects an
  * invocation that leaves out a required option before the handler runs, and
@@ -752,7 +768,7 @@ function handlerOptionsType(fields: HandlerField[]): string {
 function handlerOptionField(o: NormalizedOption): HandlerField {
   return {
     key: optionFlags(o).key,
-    type: o.schema?.type === "boolean" ? "boolean" : optionTakesManyValues(o) ? "string[]" : "string",
+    type: HANDLER_OPTION_TS[handlerOptionType(o)],
     present: o.required === true || o.schema?.default !== undefined,
   };
 }
