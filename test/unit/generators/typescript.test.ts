@@ -636,3 +636,84 @@ command_sets:
     expect(output["types.ts"]).toContain('stdout: ("ok" | "warn")[]');
   });
 });
+
+describe("the command wrappers' working directory and standard streams (#179)", () => {
+  const CONTRACT = `
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 0.1.0
+command_sets:
+  micro-contracts:
+    commands:
+      generate:
+        summary: Generate.
+        options:
+          - name: config
+            value_name: path
+            schema:
+              type: string
+        exits:
+          '0':
+            description: OK.
+`;
+
+  /** Bundles the generated commands.ts in a temporary folder with a CLI that writes its working directory and arguments and exits 3; runs `body` and removes the folder. */
+  async function withClient(body: (dir: string, bundle: string, cli: string) => Promise<void>): Promise<void> {
+    const output = generateTypeScript(await normalizeContract(await parseContractString(CONTRACT)));
+    const dir = await mkdtemp(join(tmpdir(), "cli-contracts-client-exec-"));
+    try {
+      await writeFile(join(dir, "commands.ts"), output["commands.ts"]!, "utf-8");
+      const bundle = join(dir, "commands.mjs");
+      await build({ entryPoints: [join(dir, "commands.ts")], outfile: bundle, bundle: true, format: "esm", platform: "node", logLevel: "silent" });
+      const cli = join(dir, "cli.sh");
+      await writeFile(cli, '#!/bin/sh\necho "cwd=$(pwd)"\necho "args=$*"\necho "to stderr" >&2\nexit 3\n', { encoding: "utf-8", mode: 0o755 });
+      await body(dir, bundle, cli);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  it("runs the CLI in the working directory given, and returns what it writes with its exit code (stdio pipe)", async () => {
+    await withClient(async (dir, bundle, cli) => {
+      const { microContractsGenerate } = await import(pathToFileURL(bundle).href);
+      const work = await mkdtemp(join(dir, "work-"));
+      const piped = await microContractsGenerate(cli, { config: "micro-contracts.config.yaml" }, { cwd: work });
+      const defaulted = await microContractsGenerate(cli, { config: "c.yaml" });
+
+      expect(piped).toEqual({ exitCode: 3, stdout: `cwd=${work}\nargs=generate --config micro-contracts.config.yaml\n`, stderr: "to stderr\n" });
+      expect(defaulted).toEqual({ exitCode: 3, stdout: `cwd=${process.cwd()}\nargs=generate --config c.yaml\n`, stderr: "to stderr\n" });
+    });
+  }, 30000);
+
+  it("with stdio inherit, the CLI writes to this process's stdout and stderr in the working directory given, and only the exit code is returned", async () => {
+    await withClient(async (dir, bundle, cli) => {
+      const work = await mkdtemp(join(dir, "work-"));
+      const parent = join(dir, "parent.mjs");
+      await writeFile(
+        parent,
+        [
+          `import { microContractsGenerate } from ${JSON.stringify(pathToFileURL(bundle).href)};`,
+          `const result = await microContractsGenerate(${JSON.stringify(cli)}, { config: "micro-contracts.config.yaml" }, { cwd: ${JSON.stringify(work)}, stdio: "inherit" });`,
+          'process.stdout.write("RESULT " + JSON.stringify(result) + "\\n");',
+          "",
+        ].join("\n"),
+        "utf-8",
+      );
+      const { execFile } = await import("node:child_process");
+      const { stdout, stderr } = await new Promise<{ stdout: string; stderr: string }>((resolvePromise, reject) =>
+        execFile(process.execPath, [parent], (error, out, err) => (error ? reject(error) : resolvePromise({ stdout: out, stderr: err }))),
+      );
+
+      expect(stdout).toBe(`cwd=${work}\nargs=generate --config micro-contracts.config.yaml\nRESULT {"exitCode":3}\n`);
+      expect(stderr).toBe("to stderr\n");
+    });
+  }, 30000);
+
+  it("rejects when the CLI cannot be started with stdio inherit", async () => {
+    await withClient(async (dir, bundle) => {
+      const { microContractsGenerate } = await import(pathToFileURL(bundle).href);
+      await expect(microContractsGenerate(join(dir, "missing-cli"), {}, { stdio: "inherit" })).rejects.toThrow(/ENOENT/);
+    });
+  }, 30000);
+});

@@ -12,6 +12,7 @@
 ### 追加
 
 - TypeScript の生成器の option `runtimeImport` を加えた。指定すると、生成する behavior（`bc/cli-program.ts`）は behavior-contracts の runtime を指定の module（例 `behavior-contracts/runtime`。behavior-contracts 自身は自身の runtime の module への `bc/cli-program.ts` からの相対のパス）から import し、runtime の複写（`bc/bc-runtime/`）を生成しない。生成の時に、その module の属する behavior-contracts の版（生成先が behavior-contracts 自身の中なら自身、それ以外は最も近い `node_modules` の物）が、cli-contracts が behavior を生成した版の `^`（この版では `^0.13.7`）を満たすことを検査し、満たさない・入っていない場合は何も書かずに生成を失敗にする。既定（指定しない場合）は従来どおり runtime を複写する。tsc だけで build する consumer では、複写の `runtime.js` が出力先に複写されず、生成 program が `ERR_MODULE_NOT_FOUND` で起動しないことを実測した。この option で解消する（foo-log-inc/cli-contracts#177（生成 program の behavior-contracts の runtime の読み込み先を指定し、複写を置かない option を加える））。
+- TypeScript の生成する command wrapper（`commands.ts`）の関数に、実行の option の最後の引数（省略可）を加えた。`cwd` は CLI のプロセスの作業ディレクトリ、`stdio` は `pipe`（既定。従来どおり出力を結果に持つ）か `inherit`（CLI がこのプロセスの標準入出力を使い、結果は終了コードだけの `{ exitCode }`。起動できない場合は promise を reject する）。従来の呼び出しの引数と結果は変わらない（foo-log-inc/cli-contracts#179（生成する client の関数に作業ディレクトリと標準入出力の引き継ぎの option を加える））。
 
 ### 移行が必要な変更
 

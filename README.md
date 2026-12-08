@@ -734,6 +734,14 @@ export type UsersImportExitResult =
   | { exitCode: 10; stdout?: ImportResult; stderr: Error };
 ```
 
+A command wrapper in `commands.ts` runs the CLI with the command's arguments and options and returns its exit code with what it wrote to stdout and stderr. Its last parameter (optional) sets how the CLI runs: `cwd`, the working directory of the CLI's process (this process's when absent), and `stdio`, `pipe` (the default) or `inherit`. With `inherit`, the CLI reads and writes this process's stdin, stdout and stderr, and the wrapper returns its exit code only (`{ exitCode }`); a CLI that cannot be started then rejects the promise.
+
+```typescript
+import { microContractsGenerate } from "./generated/commands.js";
+
+const { exitCode } = await microContractsGenerate("micro-contracts", { config: "micro-contracts.config.yaml" }, { cwd: projectRoot, stdio: "inherit" });
+```
+
 The generated `program.ts` allows contract-driven CLI wiring:
 
 ```typescript

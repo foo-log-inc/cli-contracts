@@ -297,3 +297,57 @@ export const handlers: CommandHandlers = {
     expect(diagnostics.join("\n")).toBe("");
   });
 });
+
+describe("the command wrappers' result type under a strict consumer tsconfig (#179)", () => {
+  let tmpDir: string;
+
+  beforeEach(async () => {
+    tmpDir = await mkdtemp(join(tmpdir(), "cli-contracts-client-types-"));
+  });
+
+  afterEach(async () => {
+    await rm(tmpDir, { recursive: true, force: true });
+  });
+
+  it("returns the exit code only with stdio inherit, and what the CLI writes otherwise", async () => {
+    const { parseContractString } = await import("../../src/contract-source.js");
+    const { generateTypeScript } = await import("../../src/generators/typescript.js");
+    const { writeGenerated } = await import("../helpers/write-generated.js");
+    const contract = `
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 0.1.0
+command_sets:
+  micro-contracts:
+    commands:
+      generate:
+        summary: Generate.
+        options:
+          - name: config
+            value_name: path
+            schema:
+              type: string
+        exits:
+          '0':
+            description: OK.
+`;
+    writeGenerated(tmpDir, generateTypeScript(await normalizeContract(await parseContractString(contract))));
+    writeGenerated(tmpDir, {
+      "consumer.ts": `import { microContractsGenerate } from "./commands.js";
+export async function run(projectRoot: string): Promise<number> {
+  const inherited = await microContractsGenerate("micro-contracts", { config: "micro-contracts.config.yaml" }, { cwd: projectRoot, stdio: "inherit" });
+  // @ts-expect-error with stdio inherit the CLI writes to this process: nothing is captured
+  const captured: string = inherited.stdout;
+  const piped = await microContractsGenerate("micro-contracts", { config: "c.yaml" }, { cwd: projectRoot });
+  const out: string = piped.stdout;
+  const plain = await microContractsGenerate("micro-contracts");
+  void captured;
+  return inherited.exitCode + piped.exitCode + plain.exitCode + out.length;
+}
+`,
+    });
+    const diagnostics = typecheck(await collectTsFiles(tmpDir));
+    expect(diagnostics.join("\n")).toBe("");
+  });
+});
