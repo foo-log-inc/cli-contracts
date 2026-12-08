@@ -31,10 +31,10 @@ export interface ProgramOptions {
    * Ends an invocation whose arguments the program rejects (an unknown option,
    * an option without its value, a missing argument, a value outside the
    * contract's enum or that does not match its pattern, a value that is not an
-   * integer in the range the contract declares, a required option left out, a
-   * broken constraint, a file that must exist and does not): writes what the
-   * contract declares for invalid arguments and returns the exit code. The
-   * program then writes nothing of its own.
+   * integer or a number in the range the contract declares, a required option
+   * left out, a broken constraint, a file that must exist and does not): writes
+   * what the contract declares for invalid arguments and returns the exit code.
+   * The program then writes nothing of its own.
    * Without it, the program writes the error's message and exits 1.
    */
   onUsageError?: (error: UsageError, command: UsageCommand) => number;
@@ -59,8 +59,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -76,8 +79,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -93,8 +99,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -113,8 +122,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -130,8 +142,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -147,8 +162,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -311,8 +329,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -328,8 +349,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -345,8 +369,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -362,8 +389,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -436,8 +466,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -453,8 +486,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -470,8 +506,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -536,8 +575,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -553,8 +595,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -570,8 +615,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -587,8 +635,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -654,8 +705,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -703,8 +757,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -720,8 +777,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -737,8 +797,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -754,8 +817,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -785,8 +851,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
-        "maximum": ""
+        "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": ""
       }
     ],
     "children": [],
@@ -834,8 +903,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -851,8 +923,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -868,8 +943,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -927,8 +1005,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -944,8 +1025,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -961,8 +1045,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -978,8 +1065,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": true,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -995,8 +1085,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -1056,8 +1149,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1073,8 +1169,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1090,8 +1189,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1107,8 +1209,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1124,8 +1229,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -1162,8 +1270,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
-        "maximum": ""
+        "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": ""
       },
       {
         "name": "new",
@@ -1174,8 +1285,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
-        "maximum": ""
+        "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": ""
       }
     ],
     "children": [],
@@ -1224,8 +1338,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1246,8 +1363,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1263,8 +1383,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1280,8 +1403,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1301,8 +1427,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1318,8 +1447,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1339,8 +1471,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1356,8 +1491,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -1394,8 +1532,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
-        "maximum": ""
+        "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": ""
       }
     ],
     "children": [],
@@ -1465,8 +1606,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1488,8 +1632,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1510,8 +1657,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1527,8 +1677,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1544,8 +1697,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1565,8 +1721,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1582,8 +1741,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1603,8 +1765,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1620,8 +1785,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -1658,8 +1826,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
-        "maximum": ""
+        "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": ""
       }
     ],
     "children": [],
@@ -1730,8 +1901,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1747,8 +1921,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1764,8 +1941,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1781,8 +1961,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -1812,8 +1995,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
-        "maximum": ""
+        "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": ""
       }
     ],
     "children": [],
@@ -1861,8 +2047,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1883,8 +2072,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1900,8 +2092,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1917,8 +2112,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1938,8 +2136,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1955,8 +2156,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1976,8 +2180,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -1993,8 +2200,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -2031,8 +2241,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
-        "maximum": ""
+        "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": ""
       }
     ],
     "children": [],
@@ -2102,8 +2315,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2119,8 +2335,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2136,8 +2355,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2158,8 +2380,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2175,8 +2400,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2192,8 +2420,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2213,8 +2444,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2230,8 +2464,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2251,8 +2488,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2268,8 +2508,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -2313,8 +2556,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
-        "maximum": ""
+        "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": ""
       },
       {
         "name": "new",
@@ -2325,8 +2571,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
-        "maximum": ""
+        "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": ""
       }
     ],
     "children": [],
@@ -2380,8 +2629,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2402,8 +2654,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2419,8 +2674,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2436,8 +2694,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2457,8 +2718,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2474,8 +2738,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2495,8 +2762,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2516,8 +2786,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2533,8 +2806,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -2578,8 +2854,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
-        "maximum": ""
+        "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": ""
       }
     ],
     "children": [],
@@ -2650,8 +2929,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2667,8 +2949,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2684,8 +2969,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": true,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2706,8 +2994,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2723,8 +3014,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2740,8 +3034,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2761,8 +3058,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2778,8 +3078,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2799,8 +3102,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2816,8 +3122,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],
@@ -2920,8 +3229,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2942,8 +3254,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2959,8 +3274,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2976,8 +3294,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -2997,8 +3318,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -3014,8 +3338,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -3035,8 +3362,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       },
       {
@@ -3052,8 +3382,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "patterns": [],
         "mustExist": false,
         "integer": false,
+        "number": false,
         "minimum": "",
         "maximum": "",
+        "exclusiveMinimum": "",
+        "exclusiveMaximum": "",
         "mandatory": false
       }
     ],

@@ -628,10 +628,10 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
   lines.push("   * Ends an invocation whose arguments the program rejects (an unknown option,");
   lines.push("   * an option without its value, a missing argument, a value outside the");
   lines.push("   * contract's enum or that does not match its pattern, a value that is not an");
-  lines.push("   * integer in the range the contract declares, a required option left out, a");
-  lines.push("   * broken constraint, a file that must exist and does not): writes what the");
-  lines.push("   * contract declares for invalid arguments and returns the exit code. The");
-  lines.push("   * program then writes nothing of its own.");
+  lines.push("   * integer or a number in the range the contract declares, a required option");
+  lines.push("   * left out, a broken constraint, a file that must exist and does not): writes");
+  lines.push("   * what the contract declares for invalid arguments and returns the exit code.");
+  lines.push("   * The program then writes nothing of its own.");
   lines.push("   * Without it, the program writes the error's message and exits 1.");
   lines.push("   */");
   lines.push("  onUsageError?: (error: UsageError, command: UsageCommand) => number;");

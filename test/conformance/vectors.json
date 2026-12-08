@@ -4974,6 +4974,501 @@
   },
   {
     "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "abc"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "150"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected at most 100.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected at least 0.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "80.5"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"80.5\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"80.5\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "0"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"0\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"0\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "100"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"100\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"100\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--count",
+      "abc"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--count <number>' argument is invalid. Expected an integer.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--count",
+      "80.5"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--count <number>' argument is invalid. Expected an integer.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-0.0",
+      "--count",
+      "100"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"count\":\"100\",\"ratio\":\"-0.0\"},\"globals\":{\"count\":\"100\",\"profile\":\"p\",\"ratio\":\"-0.0\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "0099.50"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"0099.50\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"0099.50\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio=",
+      "1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "1e2"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      ".5"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-.5"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "5."
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "+1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      " 1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "0x10"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "1.2.3"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "100.0000000000000000000001"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected at most 100.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-0.0000000000000000000001"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--ratio <number>' argument is invalid. Expected at least 0.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "0.00000009999999999"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'share' is invalid. Expected at least 0.0000001.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "0.0000001"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[\"0.0000001\"],\"opts\":{},\"globals\":{\"profile\":\"p\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "1000000000000000000000"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[\"1000000000000000000000\"],\"opts\":{},\"globals\":{\"profile\":\"p\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "1000000000000000000000.1"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'share' is invalid. Expected at most 1000000000000000000000.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "x"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'share' is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--scale",
+      "0"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--scale <x>' argument is invalid. Expected more than 0.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--scale",
+      "1.50"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--scale <x>' argument is invalid. Expected less than 1.5.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--scale",
+      "1.4999"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"scale\":\"1.4999\"},\"globals\":{\"profile\":\"p\",\"scale\":\"1.4999\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--slots",
+      "0"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--slots <n>' argument is invalid. Expected more than 0.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--slots",
+      "10"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--slots <n>' argument is invalid. Expected less than 10.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--slots",
+      "1",
+      "--scale",
+      "0.0001"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"scale\":\"0.0001\",\"slots\":\"1\"},\"globals\":{\"profile\":\"p\",\"scale\":\"0.0001\",\"slots\":\"1\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--weight",
+      "0.5",
+      "--weight",
+      "0.51"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--weight <w...>' argument is invalid. Expected at most 0.5.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--weight",
+      "-0.5",
+      "--weight",
+      "x"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--weight <w...>' argument is invalid. Expected a number.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--weight",
+      "-0.5",
+      "--weight",
+      "0.25"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"weight\":[\"-0.5\",\"0.25\"]},\"globals\":{\"profile\":\"p\",\"weight\":[\"-0.5\",\"0.25\"]}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
     "variant": "usage",
     "argv": [
       "--profile",
@@ -5424,5 +5919,500 @@
     "exitCode": 2,
     "stdout": "",
     "stderr": "USAGE {\"code\":\"commander.conflictingOption\",\"exitCode\":1,\"message\":\"error: option '--from <file>' cannot be used with option '--in <file>'\",\"command\":\"check\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "abc"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "150"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected at most 100.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected at least 0.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "80.5"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"80.5\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"80.5\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "0"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"0\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"0\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "100"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"100\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"100\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--count",
+      "abc"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--count <number>' argument is invalid. Expected an integer.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--count",
+      "80.5"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--count <number>' argument is invalid. Expected an integer.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-0.0",
+      "--count",
+      "100"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"count\":\"100\",\"ratio\":\"-0.0\"},\"globals\":{\"count\":\"100\",\"profile\":\"p\",\"ratio\":\"-0.0\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "0099.50"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"ratio\":\"0099.50\"},\"globals\":{\"profile\":\"p\",\"ratio\":\"0099.50\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio=",
+      "1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "1e2"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      ".5"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-.5"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "5."
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "+1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      " 1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "0x10"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "1.2.3"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "100.0000000000000000000001"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected at most 100.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--ratio",
+      "-0.0000000000000000000001"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--ratio <number>' argument is invalid. Expected at least 0.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "0.00000009999999999"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'share' is invalid. Expected at least 0.0000001.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "0.0000001"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[\"0.0000001\"],\"opts\":{},\"globals\":{\"profile\":\"p\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "1000000000000000000000"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[\"1000000000000000000000\"],\"opts\":{},\"globals\":{\"profile\":\"p\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "1000000000000000000000.1"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'share' is invalid. Expected at most 1000000000000000000000.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "x"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'share' is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--scale",
+      "0"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--scale <x>' argument is invalid. Expected more than 0.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--scale",
+      "1.50"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--scale <x>' argument is invalid. Expected less than 1.5.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--scale",
+      "1.4999"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"scale\":\"1.4999\"},\"globals\":{\"profile\":\"p\",\"scale\":\"1.4999\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--slots",
+      "0"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--slots <n>' argument is invalid. Expected more than 0.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--slots",
+      "10"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--slots <n>' argument is invalid. Expected less than 10.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--slots",
+      "1",
+      "--scale",
+      "0.0001"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"scale\":\"0.0001\",\"slots\":\"1\"},\"globals\":{\"profile\":\"p\",\"scale\":\"0.0001\",\"slots\":\"1\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--weight",
+      "0.5",
+      "--weight",
+      "0.51"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--weight <w...>' argument is invalid. Expected at most 0.5.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--weight",
+      "-0.5",
+      "--weight",
+      "x"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--weight <w...>' argument is invalid. Expected a number.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "run",
+      "--weight",
+      "-0.5",
+      "--weight",
+      "0.25"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"weight\":[\"-0.5\",\"0.25\"]},\"globals\":{\"profile\":\"p\",\"weight\":[\"-0.5\",\"0.25\"]}}\n",
+    "stderr": ""
   }
 ]
