@@ -314,7 +314,7 @@ A program cli-contracts generates rejects, before a command's handler runs, a va
 | Field | Description |
 |---|---|
 | `mutuallyExclusive` | Groups of names; at most one name per group may be supplied |
-| `requiredOneOf` | At least one of these names must be supplied |
+| `requiredOneOf` | One group of names (a list of names), or groups of names (a list of lists); at least one name of each group must be supplied |
 | `requiredTogether` | Groups of names that must all be supplied together |
 
 ```yaml
@@ -326,9 +326,18 @@ constraints:
     - [cert, key]
 ```
 
+A command that needs one name of each of several groups lists the groups:
+
+```yaml
+constraints:
+  requiredOneOf:
+    - [from, in]
+    - [out, shared-types-out]
+```
+
 **Enforcement layer.** At **contract-validation time**, cli-contracts checks the references of `constraints`: every name listed in `mutuallyExclusive`, `requiredOneOf`, or `requiredTogether` must resolve to a real option name, option alias, or argument name declared on the same command (or a command-set global option). An unresolvable name is reported as a `constraint-unknown-reference` **error** (it is almost always a typo or a renamed field that would make the constraint meaningless).
 
-At **run time**, the programs cli-contracts generates (in every language) enforce the constraints: before a command's handler runs, an invocation that gives more than one name of a `mutuallyExclusive` group, none of the `requiredOneOf` names, or some but not all names of a `requiredTogether` group is rejected as an invalid argument (see [Generators](#generators)). A name is given when the invocation gives the option (its default does not count) or gives the argument a value. A CLI that does not run on a generated program enforces the constraints in its own argument parser.
+At **run time**, the programs cli-contracts generates (in every language) enforce the constraints: before a command's handler runs, an invocation that gives more than one name of a `mutuallyExclusive` group, none of the names of a `requiredOneOf` group, or some but not all names of a `requiredTogether` group is rejected as an invalid argument (see [Generators](#generators)). A name is given when the invocation gives the option (its default does not count) or gives the argument a value. A CLI that does not run on a generated program enforces the constraints in its own argument parser.
 
 ### Streams
 

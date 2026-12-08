@@ -2,6 +2,7 @@ import type { Argument, Group, JsonSchema, NormalizedCommand, NormalizedContext,
 import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { policyDef } from "../policy-definition.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
+import { requiredOneOfGroups } from "../constraints.js";
 import {
   BUILTIN_EXTRACT_COMMAND,
   commandIsLlmPowered,
@@ -227,7 +228,7 @@ function argumentRegistrations(cmd: NormalizedCommand): ArgumentRegistration[] {
 
 /**
  * A command's constraints with their names resolved, as the program checks
- * them: the mutuallyExclusive groups, then requiredOneOf, then the
+ * them: the mutuallyExclusive groups, then the requiredOneOf groups, then the
  * requiredTogether groups. A name is an option of the command or a global
  * option of its command set (by name or alias), else an argument of the
  * command (cli.document's constraint-unknown-reference rejects any other).
@@ -246,7 +247,7 @@ function constraintRegistrations(cmd: NormalizedCommand, globalOptions: Normaliz
   const c = cmd.constraints ?? {};
   return [
     ...(c.mutuallyExclusive ?? []).map((group): ConstraintRegistration => ({ kind: "mutuallyExclusive", members: group.map(resolve) })),
-    ...(c.requiredOneOf !== undefined ? [{ kind: "requiredOneOf" as const, members: c.requiredOneOf.map(resolve) }] : []),
+    ...requiredOneOfGroups(c).map((group): ConstraintRegistration => ({ kind: "requiredOneOf", members: group.map(resolve) })),
     ...(c.requiredTogether ?? []).map((group): ConstraintRegistration => ({ kind: "requiredTogether", members: group.map(resolve) })),
   ];
 }

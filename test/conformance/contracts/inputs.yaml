@@ -63,3 +63,38 @@ command_sets:
             description: Shown.
           '2':
             description: Invalid arguments.
+      check:
+        summary: Compare a module with a fresh generation.
+        options:
+          - name: lang
+            value_name: emitter
+            required: true
+            schema:
+              type: string
+          - name: from
+            value_name: file
+            schema:
+              type: string
+          - name: in
+            value_name: file
+            schema:
+              type: string
+          - name: out
+            value_name: file
+            schema:
+              type: string
+          - name: shared-types-out
+            value_name: file
+            schema:
+              type: string
+        constraints:
+          mutuallyExclusive:
+            - [from, in]
+          requiredOneOf:
+            - [from, in]
+            - [out, shared-types-out]
+        exits:
+          '0':
+            description: Matched.
+          '2':
+            description: Invalid arguments.

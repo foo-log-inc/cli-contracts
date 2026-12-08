@@ -4,6 +4,8 @@
  * be the name of a standard helper.
  */
 import type { JsonSchema } from "./json-schema.js";
+import type { Constraints } from "./generated/contract-types.js";
+import { requiredOneOfGroups } from "./constraints.js";
 
 /** The Handlebars options object of a block helper: `fn` renders the body of the block. */
 interface BlockOptions {
@@ -105,6 +107,9 @@ export const cliHelpers: Readonly<Record<string, (...args: any[]) => unknown>> =
 
   /** `JSON.stringify` of the value on one line. */
   jsonInline: (value: unknown) => JSON.stringify(value),
+
+  /** The groups of a command's `requiredOneOf` (the contract writes one group as a list of names, or a list of groups). */
+  requiredOneOfGroups: (constraints: Constraints | undefined) => requiredOneOfGroups(constraints),
 
   /** Block: the body with `prefix` in front of every line that is not empty. */
   indent(this: unknown, prefix: string, options: BlockOptions) {

@@ -286,20 +286,32 @@ export class CliContractsDocument {
                       }),
                       { i: 0 as Int, items: [] as VerdictItem[] },
                     ).items,
+                    // requiredOneOf is one group of names, or a list of groups: an entry that is an array is a group.
                     ...(cmd?.constraints?.requiredOneOf ?? []).reduce(
-                      (n: { j: Int; items: VerdictItem[] }, name) => ({
-                        j: (n.j + 1) as Int,
-                        items: known.includes(name)
-                          ? n.items
-                          : [
-                              ...n.items,
-                              {
-                                path: `${cs.base}/commands/${cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c)}/constraints/requiredOneOf/${n.j as Int}`,
-                                reason: `Constraint references unknown option/argument name "${name}"; it does not match any option, alias, or argument on this command`,
-                              },
-                            ],
+                      (g: { i: Int; items: VerdictItem[] }, entry) => ({
+                        i: (g.i + 1) as Int,
+                        items: [
+                          ...g.items,
+                          ...(Wire.asArray(entry) ?? [entry]).reduce(
+                            (n: { j: Int; items: VerdictItem[] }, member) => ({
+                              j: (n.j + 1) as Int,
+                              items: known.includes(Wire.asString(member) ?? "")
+                                ? n.items
+                                : [
+                                    ...n.items,
+                                    {
+                                      path:
+                                        `${cs.base}/commands/${cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c)}/constraints/requiredOneOf/${g.i as Int}` +
+                                        (Wire.asArray(entry) === null ? "" : `/${n.j as Int}`),
+                                      reason: `Constraint references unknown option/argument name "${Wire.asString(member) ?? ""}"; it does not match any option, alias, or argument on this command`,
+                                    },
+                                  ],
+                            }),
+                            { j: 0 as Int, items: [] as VerdictItem[] },
+                          ).items,
+                        ],
                       }),
-                      { j: 0 as Int, items: [] as VerdictItem[] },
+                      { i: 0 as Int, items: [] as VerdictItem[] },
                     ).items,
                     ...(cmd?.constraints?.requiredTogether ?? []).reduce(
                       (g: { i: Int; items: VerdictItem[] }, group) => ({

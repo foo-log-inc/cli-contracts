@@ -51,9 +51,9 @@
 {{#each constraints.mutuallyExclusive}}
 | Mutually exclusive | {{#each this}}`{{this}}`{{#unless @last}}, {{/unless}}{{/each}} |
 {{/each}}
-{{#if (size constraints.requiredOneOf)}}
-| Required one of | {{#each constraints.requiredOneOf}}`{{this}}`{{#unless @last}}, {{/unless}}{{/each}} |
-{{/if}}
+{{#each (requiredOneOfGroups constraints)}}
+| Required one of | {{#each this}}`{{this}}`{{#unless @last}}, {{/unless}}{{/each}} |
+{{/each}}
 {{#each constraints.requiredTogether}}
 | Required together | {{#each this}}`{{this}}`{{#unless @last}}, {{/unless}}{{/each}} |
 {{/each}}

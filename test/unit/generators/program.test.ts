@@ -1670,6 +1670,79 @@ describe("the required options and the integer values the contract declares (#17
       "impact: (id: string, count: string | undefined, options: { target: string; depth?: string; level?: string; format: string; port?: string[] }, parentOpts: ",
     );
   });
+
+  describe("requiredOneOf of more than one group", () => {
+    // `bc check` of behavior-contracts: an input (--from or --in) and a module to compare (--out or --shared-types-out).
+    const groups = contractOf(
+      command(
+        "check",
+        "Check.",
+        `        options:
+          - name: lang
+            value_name: emitter
+            required: true
+            schema:
+              type: string
+          - name: from
+            value_name: file
+            schema:
+              type: string
+          - name: in
+            value_name: file
+            schema:
+              type: string
+          - name: out
+            value_name: file
+            schema:
+              type: string
+          - name: shared-types-out
+            value_name: file
+            schema:
+              type: string
+        constraints:
+          mutuallyExclusive:
+            - [from, in]
+          requiredOneOf:
+            - [from, in]
+            - [out, shared-types-out]
+`,
+      ).replace("          '0':", "          '2':\n            description: Invalid arguments.\n          '0':"),
+    );
+
+    it("rejects an invocation that gives no name of one of the groups, before the handler runs", async () => {
+      await withProgram(groups, async ({ run }) => {
+        const calls: unknown[] = [];
+        const handlers = { check: async (options: unknown) => void calls.push(options) } as unknown as Handlers;
+        const noOut = await run(handlers, ["check", "--lang", "rust-typed-native", "--in", "doc.json"]);
+        const noInput = await run(handlers, ["check", "--lang", "rust-typed-native", "--out", "gen.rs"]);
+        const out = await run(handlers, ["check", "--lang", "rust-typed-native", "--in", "doc.json", "--out", "gen.rs"]);
+        const sharedTypes = await run(handlers, ["check", "--lang", "rust-typed-native", "--from", "b.ts", "--shared-types-out", "types.rs"]);
+
+        expect([noOut.exitCode, noOut.stderr]).toEqual([1, "error: option '--out <file>' or option '--shared-types-out <file>' is required\n"]);
+        expect([noInput.exitCode, noInput.stderr]).toEqual([1, "error: option '--from <file>' or option '--in <file>' is required\n"]);
+        expect([out.exitCode, sharedTypes.exitCode]).toEqual([undefined, undefined]);
+        expect(calls).toEqual([
+          { lang: "rust-typed-native", in: "doc.json", out: "gen.rs" },
+          { lang: "rust-typed-native", from: "b.ts", sharedTypesOut: "types.rs" },
+        ]);
+      });
+    });
+
+    it("ends with the exit code onUsageError returns (2 for bc check), with commander.missingMandatoryOptionValue", async () => {
+      await withProgram(groups, async ({ run }) => {
+        const seen: unknown[] = [];
+        const result = await run({ check: async () => undefined } as unknown as Handlers, ["check", "--lang", "rust-typed-native", "--in", "doc.json"], {
+          onUsageError(error, cmd) {
+            seen.push([error.code, cmd.name(), cmd.exitCodes]);
+            return 2;
+          },
+        });
+
+        expect(seen).toEqual([["commander.missingMandatoryOptionValue", "check", [0, 2]]]);
+        expect(result.exitCode).toBe(2);
+      });
+    });
+  });
 });
 
 describe("the second parameter of a handler (#178)", () => {

@@ -4872,6 +4872,108 @@
   },
   {
     "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "check",
+      "--lang",
+      "rust-typed-native",
+      "--in",
+      "doc.json"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--out <file>' or option '--shared-types-out <file>' is required\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "check",
+      "--lang",
+      "rust-typed-native",
+      "--out",
+      "gen.rs"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--from <file>' or option '--in <file>' is required\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "check",
+      "--lang",
+      "rust-typed-native"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--from <file>' or option '--in <file>' is required\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "check",
+      "--lang",
+      "rust-typed-native",
+      "--in",
+      "doc.json",
+      "--out",
+      "gen.rs"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"check\",\"args\":[],\"opts\":{\"in\":\"doc.json\",\"lang\":\"rust-typed-native\",\"out\":\"gen.rs\"},\"globals\":{\"in\":\"doc.json\",\"lang\":\"rust-typed-native\",\"out\":\"gen.rs\",\"profile\":\"p\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "check",
+      "--lang",
+      "rust-typed-native",
+      "--from",
+      "b.ts",
+      "--shared-types-out",
+      "types.rs"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"check\",\"args\":[],\"opts\":{\"from\":\"b.ts\",\"lang\":\"rust-typed-native\",\"sharedTypesOut\":\"types.rs\"},\"globals\":{\"from\":\"b.ts\",\"lang\":\"rust-typed-native\",\"profile\":\"p\",\"sharedTypesOut\":\"types.rs\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "check",
+      "--lang",
+      "rust-typed-native",
+      "--from",
+      "b.ts",
+      "--in",
+      "doc.json",
+      "--out",
+      "gen.rs"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--from <file>' cannot be used with option '--in <file>'\n"
+  },
+  {
+    "contract": "inputs.yaml",
     "variant": "usage",
     "argv": [
       "--profile",
@@ -5220,5 +5322,107 @@
     "exitCode": 0,
     "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"format\":\"json\",\"target\":\"x\"},\"globals\":{\"format\":\"json\",\"profile\":\"p\",\"target\":\"x\"}}\n",
     "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "check",
+      "--lang",
+      "rust-typed-native",
+      "--in",
+      "doc.json"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: option '--out <file>' or option '--shared-types-out <file>' is required\",\"command\":\"check\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "check",
+      "--lang",
+      "rust-typed-native",
+      "--out",
+      "gen.rs"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: option '--from <file>' or option '--in <file>' is required\",\"command\":\"check\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "check",
+      "--lang",
+      "rust-typed-native"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: option '--from <file>' or option '--in <file>' is required\",\"command\":\"check\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "check",
+      "--lang",
+      "rust-typed-native",
+      "--in",
+      "doc.json",
+      "--out",
+      "gen.rs"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"check\",\"args\":[],\"opts\":{\"in\":\"doc.json\",\"lang\":\"rust-typed-native\",\"out\":\"gen.rs\"},\"globals\":{\"in\":\"doc.json\",\"lang\":\"rust-typed-native\",\"out\":\"gen.rs\",\"profile\":\"p\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "check",
+      "--lang",
+      "rust-typed-native",
+      "--from",
+      "b.ts",
+      "--shared-types-out",
+      "types.rs"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"check\",\"args\":[],\"opts\":{\"from\":\"b.ts\",\"lang\":\"rust-typed-native\",\"sharedTypesOut\":\"types.rs\"},\"globals\":{\"from\":\"b.ts\",\"lang\":\"rust-typed-native\",\"profile\":\"p\",\"sharedTypesOut\":\"types.rs\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "check",
+      "--lang",
+      "rust-typed-native",
+      "--from",
+      "b.ts",
+      "--in",
+      "doc.json",
+      "--out",
+      "gen.rs"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.conflictingOption\",\"exitCode\":1,\"message\":\"error: option '--from <file>' cannot be used with option '--in <file>'\",\"command\":\"check\"}\n"
   }
 ]

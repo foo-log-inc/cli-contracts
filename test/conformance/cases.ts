@@ -244,6 +244,13 @@ export const CASES: ContractCases[] = [
       ["--profile", "p", "impact", "FR-001", "5", "--target", "x"],
       ["--profile", "p", "impact", "FR-001", "--depth", "0"],
       ["--profile", "p", "impact", "FR-001", "--target", "x", "--format", "json"],
+      // requiredOneOf of two groups (bc check of behavior-contracts)
+      ["--profile", "p", "check", "--lang", "rust-typed-native", "--in", "doc.json"],
+      ["--profile", "p", "check", "--lang", "rust-typed-native", "--out", "gen.rs"],
+      ["--profile", "p", "check", "--lang", "rust-typed-native"],
+      ["--profile", "p", "check", "--lang", "rust-typed-native", "--in", "doc.json", "--out", "gen.rs"],
+      ["--profile", "p", "check", "--lang", "rust-typed-native", "--from", "b.ts", "--shared-types-out", "types.rs"],
+      ["--profile", "p", "check", "--lang", "rust-typed-native", "--from", "b.ts", "--in", "doc.json", "--out", "gen.rs"],
     ],
   },
 ];

@@ -506,6 +506,36 @@ command_sets:
     expect(md).toContain("| Required together | `user`, `token` |");
   });
 
+  it("renders one Required one of row per group when requiredOneOf lists groups", async () => {
+    const doc = await parseContractString(`
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 0.1.0
+command_sets:
+  x:
+    commands:
+      check:
+        summary: Check.
+        options:
+          - name: from
+          - name: in
+          - name: out
+          - name: shared-types-out
+        constraints:
+          requiredOneOf:
+            - [from, in]
+            - [out, shared-types-out]
+        exits:
+          '0':
+            description: OK.
+`);
+    const md = await generateMarkdown(await normalizeContract(doc));
+    const rows = md.split("\n").filter((line) => line.startsWith("| Required one of |"));
+
+    expect(rows).toEqual(["| Required one of | `from`, `in` |", "| Required one of | `out`, `shared-types-out` |"]);
+  });
+
   it("omits the Constraints section when a command has no constraints", async () => {
     const doc = await parseContractString(`
 cli_contracts: 0.1.0
