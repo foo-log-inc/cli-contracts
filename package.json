@@ -92,7 +92,7 @@
     "behavior-contracts": "0.13.8",
     "commander": "^14.0.3",
     "handlebars": "^4.7.10",
-    "ssot-contracts": "0.21.1",
+    "ssot-contracts": "0.21.3",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
@@ -104,9 +104,6 @@
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^4.1.12"
-  },
-  "overrides": {
-    "behavior-contracts": "$behavior-contracts"
   },
   "engines": {
     "node": ">=22.5.0"
