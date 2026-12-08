@@ -7,7 +7,7 @@ import { buildTypeModel } from "../../../src/generators/type-model.js";
 import { CLIENT_CASES } from "../cases.js";
 import type { SpecCommand } from "../../../src/generators/runtime-spec.js";
 import {
-  ARGV_SCRIPT,
+  clientCall,
   FAILING_COMMAND,
   HANDLER_PREFIX,
   PROGRAM_VERSION,
@@ -159,7 +159,7 @@ export function prepareGo(contracts: ConformanceContract[], workDir: string): st
   }
   mkdirSync(join(workDir, "client"), { recursive: true });
   writeFileSync(join(workDir, "client", "main.go"), clientSource(contracts, workDir));
-  lines.push("go vet ./client", "go run ./client");
+  lines.push("go vet ./client", `go run ./client > ${JSON.stringify(join(workDir, "client.stdout"))}`);
   return lines.join("\n");
 }
 
@@ -174,7 +174,8 @@ function clientSource(contracts: ConformanceContract[], workDir: string): string
     const c = contracts.find((x) => x.file === k.contract)!;
     const model = buildTypeModel(c.ctx);
     const cmd = model.commands.find((x) => x.id === k.command)!;
-    const params = [goString(ARGV_SCRIPT)];
+    const call = clientCall(k);
+    const params = [goString(call.executable)];
     if (cmd.arguments.length > 0) {
       const fields = cmd.arguments
         .filter((a) => k.args?.[a.name] !== undefined)
@@ -190,6 +191,9 @@ function clientSource(contracts: ConformanceContract[], workDir: string): string
           .map((o) => `${goExported(o.name)}: ${goLiteral(k.options![o.name], o.type, true, model, c.name)}`);
         params.push(`&${c.name}.${goExported(cmd.id)}Options{${fields.join(", ")}}`);
       }
+    }
+    if (call.exec !== undefined) {
+      params.push(`rt.ExecOptions{Cwd: ${goString(call.exec.cwd)}, Stdio: ${call.exec.inherit ? "rt.StdioInherit" : "rt.StdioPipe"}}`);
     }
     calls.push(`\tadd(${c.name}.${goExported(cmd.fullId)}(${params.join(", ")}))`);
   }

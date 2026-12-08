@@ -12,14 +12,53 @@ pub struct ExecResult {
     pub stderr: String,
 }
 
-/// Runs an executable with arguments. A CLI that cannot be started, or is
-/// ended by a signal, has exit code 1.
+/// How a CLI a command wrapper runs uses the standard streams.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Stdio {
+    /// The result holds what the CLI writes to stdout and stderr (the default).
+    #[default]
+    Pipe,
+    /// The CLI reads and writes this process's stdin, stdout and stderr, and
+    /// the result holds its exit code only.
+    Inherit,
+}
+
+/// How a command wrapper runs the CLI: `cwd` is the working directory of its
+/// process (this process's when `None`), and `stdio` how it uses the standard
+/// streams.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ExecOptions {
+    pub cwd: Option<String>,
+    pub stdio: Stdio,
+}
+
+/// Runs an executable with arguments, with the default [`ExecOptions`].
 pub fn exec(executable: &str, args: &[String]) -> ExecResult {
-    match Command::new(executable).args(args).output() {
-        Ok(output) => ExecResult {
-            exit_code: output.status.code().unwrap_or(1),
-            stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
-            stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+    exec_with(executable, args, &ExecOptions::default())
+}
+
+/// Runs an executable with arguments, as `options` sets. A CLI that cannot be
+/// started, or is ended by a signal, has exit code 1. With [`Stdio::Inherit`],
+/// `stdout` and `stderr` are empty.
+pub fn exec_with(executable: &str, args: &[String], options: &ExecOptions) -> ExecResult {
+    let mut command = Command::new(executable);
+    command.args(args);
+    if let Some(cwd) = &options.cwd {
+        command.current_dir(cwd);
+    }
+    let ran = match options.stdio {
+        Stdio::Pipe => command
+            .output()
+            .map(|output| (output.status, output.stdout, output.stderr)),
+        Stdio::Inherit => command
+            .status()
+            .map(|status| (status, Vec::new(), Vec::new())),
+    };
+    match ran {
+        Ok((status, stdout, stderr)) => ExecResult {
+            exit_code: status.code().unwrap_or(1),
+            stdout: String::from_utf8_lossy(&stdout).into_owned(),
+            stderr: String::from_utf8_lossy(&stderr).into_owned(),
         },
         Err(_) => ExecResult {
             exit_code: 1,

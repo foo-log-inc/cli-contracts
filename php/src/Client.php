@@ -12,14 +12,26 @@ namespace CliContracts\Runtime;
 final class Client
 {
     /**
-     * Runs an executable with arguments. A CLI that cannot be started, or is
-     * ended by a signal, has exit code 1.
+     * Runs an executable with arguments, as $options sets (the defaults when
+     * null). A CLI that cannot be started, or is ended by a signal, has exit
+     * code 1. With stdio 'inherit', the result's stdout and stderr are empty.
      *
      * @param list<string> $args
      */
-    public static function exec(string $executable, array $args): ExecResult
+    public static function exec(string $executable, array $args, ?ExecOptions $options = null): ExecResult
     {
-        $process = @proc_open([$executable, ...$args], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        $options ??= new ExecOptions();
+        if ($options->stdio === 'inherit') {
+            // A descriptor not in the specification is the one of this process, which the CLI then shares (its file
+            // offset included, as a redirection to a file needs).
+            $process = @proc_open([$executable, ...$args], [], $pipes, $options->cwd);
+            if (!is_resource($process)) {
+                return new ExecResult(1, '', '');
+            }
+            $code = proc_close($process);
+            return new ExecResult($code >= 0 ? $code : 1, '', '');
+        }
+        $process = @proc_open([$executable, ...$args], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $options->cwd);
         if (!is_resource($process)) {
             return new ExecResult(1, '', '');
         }

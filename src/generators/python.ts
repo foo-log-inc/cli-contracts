@@ -307,8 +307,9 @@ function generatePythonCommands(model: TypeModel): string {
     const params = ["executable: str"];
     if (cmd.arguments.length > 0) params.push(`args: ${prefix}Args`);
     if (cmd.options.length > 0) params.push(`options: Optional[${prefix}Options] = None`);
+    params.push("exec_options: Optional[rt.ExecOptions] = None");
     lines.push("", `def ${pythonSnake(cmd.fullId)}(${params.join(", ")}) -> rt.ExecResult:`);
-    lines.push(`    """Runs ${cmd.id} with the arguments and options given."""`);
+    lines.push(`    """Runs ${cmd.id} with the arguments and options given, as exec_options sets."""`);
     lines.push(`    cmd_args: List[str] = [${cmd.path.map(pythonString).join(", ")}]`);
     for (const arg of cmd.arguments) {
       const key = pythonString(arg.name);
@@ -330,7 +331,7 @@ function generatePythonCommands(model: TypeModel): string {
         }
       }
     }
-    lines.push("    return rt.exec_cli(executable, cmd_args)", "");
+    lines.push("    return rt.exec_cli(executable, cmd_args, exec_options)", "");
   }
   return lines.join("\n");
 }

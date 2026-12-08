@@ -8,7 +8,7 @@ import math
 import subprocess
 from decimal import Decimal
 from dataclasses import dataclass
-from typing import List
+from typing import List, Optional
 
 
 @dataclass
@@ -18,14 +18,33 @@ class ExecResult:
     stderr: str
 
 
-def exec_cli(executable: str, args: List[str]) -> ExecResult:
-    """Runs an executable with arguments. A CLI that cannot be started, or is
-    ended by a signal, has exit code 1."""
+@dataclass
+class ExecOptions:
+    """How a command wrapper runs the CLI: ``cwd`` is the working directory of
+    its process (this process's when None), and ``stdio`` is ``"pipe"`` (the
+    result holds what the CLI writes to stdout and stderr) or ``"inherit"``
+    (the CLI reads and writes this process's stdin, stdout and stderr, and the
+    result holds its exit code only)."""
+
+    cwd: Optional[str] = None
+    stdio: str = "pipe"
+
+
+def exec_cli(executable: str, args: List[str], options: Optional[ExecOptions] = None) -> ExecResult:
+    """Runs an executable with arguments, as ``options`` sets (the defaults
+    when None). A CLI that cannot be started, or is ended by a signal, has exit
+    code 1. With ``stdio="inherit"``, ``stdout`` and ``stderr`` are empty."""
+    opts = options if options is not None else ExecOptions()
+    if opts.stdio not in ("pipe", "inherit"):
+        raise ValueError(f"stdio must be 'pipe' or 'inherit', not {opts.stdio!r}")
+    inherit = opts.stdio == "inherit"
     try:
-        done = subprocess.run([executable, *args], capture_output=True, check=False)
+        done = subprocess.run([executable, *args], capture_output=not inherit, cwd=opts.cwd, check=False)
     except OSError:
         return ExecResult(exit_code=1, stdout="", stderr="")
     code = done.returncode if done.returncode >= 0 else 1
+    if inherit:
+        return ExecResult(exit_code=code, stdout="", stderr="")
     return ExecResult(
         exit_code=code,
         stdout=done.stdout.decode("utf-8", "replace"),

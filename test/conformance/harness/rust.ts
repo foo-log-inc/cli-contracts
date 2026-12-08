@@ -7,7 +7,7 @@ import { buildTypeModel } from "../../../src/generators/type-model.js";
 import { CLIENT_CASES } from "../cases.js";
 import type { SpecCommand } from "../../../src/generators/runtime-spec.js";
 import {
-  ARGV_SCRIPT,
+  clientCall,
   FAILING_COMMAND,
   HANDLER_PREFIX,
   PROGRAM_VERSION,
@@ -176,7 +176,7 @@ export function prepareRust(contracts: ConformanceContract[], workDir: string): 
   }
   writeFileSync(join(workDir, "src/bin/client.rs"), clientSource(contracts, workDir));
   lines.push("cargo clippy --offline --bins -- -D warnings");
-  lines.push("cargo run --offline --quiet --bin client");
+  lines.push(`cargo run --offline --quiet --bin client > ${JSON.stringify(join(workDir, "client.stdout"))}`);
   for (const c of contracts) {
     lines.push(`cargo run --offline --quiet --bin ${c.name} ${JSON.stringify(join(workDir, `${c.name}.json`))}`);
   }
@@ -192,7 +192,8 @@ function clientSource(contracts: ConformanceContract[], workDir: string): string
     const model = buildTypeModel(c.ctx);
     const cmd = model.commands.find((x) => x.id === k.command)!;
     const types = `${c.name}::types`;
-    const params = [rustString(ARGV_SCRIPT)];
+    const call = clientCall(k);
+    const params = [rustString(call.executable)];
     if (cmd.arguments.length > 0) {
       const fields = cmd.arguments.map((a) => {
         const v = k.args?.[a.name];
@@ -212,7 +213,13 @@ function clientSource(contracts: ConformanceContract[], workDir: string): string
         params.push(`Some(&${types}::${rustType(cmd.id)}Options { ${[...fields, ...rest].join(", ")} })`);
       }
     }
-    calls.push(`    add(${c.name}::commands::${rustSnake(cmd.fullId)}(${params.join(", ")}));`);
+    if (call.exec === undefined) {
+      calls.push(`    add(${c.name}::commands::${rustSnake(cmd.fullId)}(${params.join(", ")}));`);
+    } else {
+      const stdio = call.exec.inherit ? "rt::Stdio::Inherit" : "rt::Stdio::Pipe";
+      params.push(`&rt::ExecOptions { cwd: Some(${rustString(call.exec.cwd)}.to_string()), stdio: ${stdio} }`);
+      calls.push(`    add(${c.name}::commands::${rustSnake(cmd.fullId)}_with_exec(${params.join(", ")}));`);
+    }
   }
   return `${mods.join("\n")}
 

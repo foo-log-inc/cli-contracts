@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { RuntimeSpec } from "../../src/generators/runtime-spec.js";
 import type { NormalizedContext } from "../../src/generated/contract-types.js";
+import type { ClientCase } from "./cases.js";
 
 export const HERE = dirname(fileURLToPath(import.meta.url));
 export const REPO = resolve(HERE, "../..");
@@ -58,3 +59,20 @@ export function resultKey(contract: string, variant: Variant): string {
 
 /** The CLI the command wrappers run (test/conformance/argv.sh). */
 export const ARGV_SCRIPT = resolve(HERE, "argv.sh");
+
+/** The CLI the command wrapper calls that set how it runs (ClientCase.exec) run (test/conformance/cwd.sh). */
+export const CWD_SCRIPT = resolve(HERE, "cwd.sh");
+
+/** The file under test/conformance that holds what the command wrappers' process writes to stdout (the calls with stdio inherit). */
+export const CLIENT_STDOUT = resolve(HERE, "client-stdout.txt");
+
+/**
+ * How a command wrapper call runs the CLI: its executable, and for a call
+ * with `exec`, the working directory (an absolute path) and whether the CLI
+ * inherits the standard streams.
+ */
+export function clientCall(k: ClientCase): { executable: string; exec?: { cwd: string; inherit: boolean } } {
+  return k.exec === undefined
+    ? { executable: ARGV_SCRIPT }
+    : { executable: CWD_SCRIPT, exec: { cwd: resolve(HERE, k.exec.cwd), inherit: k.exec.inherit === true } };
+}

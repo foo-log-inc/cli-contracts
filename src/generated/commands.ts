@@ -27,15 +27,15 @@ export interface InheritedResult {
 }
 
 /**
- * Runs the CLI. A CLI that ends by a signal has the exit code 1. With `stdio: "inherit"`, a CLI that cannot be
- * started rejects; otherwise it has the exit code 1 and what it wrote.
+ * Runs the CLI. A CLI that cannot be started, or is ended by a signal, has the exit code 1 (as the
+ * runtimes of the other languages run it).
  */
 function runCli(executable: string, cmdArgs: string[], exec: ExecOptions = {}): Promise<ExecResult | InheritedResult> {
   const cwd = exec.cwd !== undefined ? { cwd: exec.cwd } : {};
   if (exec.stdio === "inherit") {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       const child = spawn(executable, cmdArgs, { ...cwd, stdio: "inherit" });
-      child.once("error", reject);
+      child.once("error", () => resolve({ exitCode: 1 }));
       child.once("close", (code) => resolve({ exitCode: code ?? 1 }));
     });
   }

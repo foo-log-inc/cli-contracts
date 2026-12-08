@@ -384,8 +384,9 @@ function generatePhpCommands(model: TypeModel, namespace: string): string {
     const params = ["string $executable"];
     if (cmd.arguments.length > 0) params.push(`${prefix}Args $args`);
     if (cmd.options.length > 0) params.push(`?${prefix}Options $options = null`);
+    params.push("?Rt\\ExecOptions $exec = null");
     if (i > 0) lines.push("");
-    lines.push(`    /** Runs ${cmd.id} with the arguments and options given. */`);
+    lines.push(`    /** Runs ${cmd.id} with the arguments and options given, as $exec sets. */`);
     lines.push(`    public static function ${phpMethod(cmd.fullId)}(${params.join(", ")}): Rt\\ExecResult`, "    {");
     lines.push(`        $cmdArgs = ${phpStrings(cmd.path)};`);
     for (const arg of cmd.arguments) {
@@ -410,7 +411,7 @@ function generatePhpCommands(model: TypeModel, namespace: string): string {
       }
       lines.push("        }");
     }
-    lines.push("        return Rt\\Client::exec($executable, $cmdArgs);", "    }");
+    lines.push("        return Rt\\Client::exec($executable, $cmdArgs, $exec);", "    }");
   });
   lines.push("}", "");
   return lines.join("\n");

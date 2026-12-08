@@ -1,7 +1,7 @@
 // Language conformance of the generated programs (TEST-DESIGN T1).
 //
 //   tsx test/conformance/run.ts record <dir>      run the TypeScript programs and command wrappers, and write
-//                                                vectors.json and client-vectors.json to <dir>
+//                                                vectors.json, client-vectors.json and client-stdout.txt to <dir>
 //   tsx test/conformance/run.ts check <lang>      prepare, run and compare (needs the language's toolchain)
 //   tsx test/conformance/run.ts prepare <lang>    write the <lang> programs and out/<lang>/run.sh
 //   tsx test/conformance/run.ts compare <lang>    compare what out/<lang>/run.sh wrote with vectors.json
@@ -26,6 +26,7 @@ import { buildRuntimeSpec } from "../../src/generators/runtime-spec.js";
 import { CASES, CLIENT_CASES, type ClientCase } from "./cases.js";
 import { runTypeScript, runTypeScriptClient } from "./harness/typescript.js";
 import {
+  CLIENT_STDOUT,
   HERE,
   VARIANTS,
   resultKey,
@@ -158,17 +159,27 @@ function compare(lang: string, actual: Vector[]): boolean {
   return failures === 0;
 }
 
-/** The command wrappers' outcomes a language wrote to out/<lang>/client.json. */
-function readClientResults(lang: string): Outcome[] {
+/**
+ * The command wrappers' outcomes a language wrote to out/<lang>/client.json, and what their process wrote to
+ * stdout (out/<lang>/client.stdout, which run.sh redirects it to).
+ */
+function readClientResults(lang: string): { results: Outcome[]; stdout: string } {
   const file = join(workDirOf(lang), "client.json");
-  if (!existsSync(file)) throw new Error(`${lang}: ${file} was not written`);
-  return JSON.parse(readFileSync(file, "utf-8")) as Outcome[];
+  const stdout = join(workDirOf(lang), "client.stdout");
+  for (const f of [file, stdout]) if (!existsSync(f)) throw new Error(`${lang}: ${f} was not written`);
+  return { results: JSON.parse(readFileSync(file, "utf-8")) as Outcome[], stdout: readFileSync(stdout, "utf-8") };
 }
 
-function compareClient(lang: string, actual: Outcome[]): boolean {
+function compareClient(lang: string, { results: actual, stdout }: { results: Outcome[]; stdout: string }): boolean {
   const expected = JSON.parse(readFileSync(CLIENT_VECTORS, "utf-8")) as Array<ClientCase & Outcome>;
   if (actual.length !== expected.length || expected.length !== CLIENT_CASES.length) {
     console.log(`${lang}: ${actual.length} command wrapper calls, client-vectors.json has ${expected.length}`);
+    return false;
+  }
+  // The CLIs run with stdio inherit write to the wrappers' process.
+  const expectedStdout = readFileSync(CLIENT_STDOUT, "utf-8");
+  if (stdout !== expectedStdout) {
+    console.log(`FAIL client stdout: expected ${JSON.stringify(expectedStdout)}\n  got      ${JSON.stringify(stdout)}`);
     return false;
   }
   let failures = 0;
@@ -193,9 +204,10 @@ async function main(): Promise<void> {
     writeFileSync(join(resolve(lang), "vectors.json"), JSON.stringify(vectors, null, 2) + "\n");
     writeFileSync(
       join(resolve(lang), "client-vectors.json"),
-      JSON.stringify(CLIENT_CASES.map((k, i) => ({ ...k, ...client[i]! })), null, 2) + "\n",
+      JSON.stringify(CLIENT_CASES.map((k, i) => ({ ...k, ...client.results[i]! })), null, 2) + "\n",
     );
-    console.log(`recorded ${vectors.length} vectors and ${client.length} command wrapper calls`);
+    writeFileSync(join(resolve(lang), "client-stdout.txt"), client.stdout);
+    console.log(`recorded ${vectors.length} vectors and ${client.results.length} command wrapper calls`);
     return;
   }
   if (lang === "typescript" && (command === "check" || command === "compare")) {

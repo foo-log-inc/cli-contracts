@@ -710,10 +710,11 @@ command_sets:
     });
   }, 30000);
 
-  it("rejects when the CLI cannot be started with stdio inherit", async () => {
+  it("gives the exit code 1 when the CLI cannot be started, with stdio inherit as with pipe (as the other languages' runtimes do)", async () => {
     await withClient(async (dir, bundle) => {
       const { microContractsGenerate } = await import(pathToFileURL(bundle).href);
-      await expect(microContractsGenerate(join(dir, "missing-cli"), {}, { stdio: "inherit" })).rejects.toThrow(/ENOENT/);
+      expect(await microContractsGenerate(join(dir, "missing-cli"), {}, { stdio: "inherit" })).toEqual({ exitCode: 1 });
+      expect(await microContractsGenerate(join(dir, "missing-cli"), {})).toEqual({ exitCode: 1, stdout: "", stderr: "" });
     });
   }, 30000);
 });

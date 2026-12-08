@@ -603,8 +603,14 @@ function generateRustCommands(model: TypeModel): string {
     const params = ["executable: &str"];
     if (cmd.arguments.length > 0) params.push(`args: &${prefix}Args`);
     if (cmd.options.length > 0) params.push(`options: Option<&${prefix}Options>`);
+    // The function of the command runs it with the default ExecOptions; the one that takes them is `<name>_with_exec`.
+    const name = rustSnake(cmd.fullId);
+    const forwarded = params.map((p) => p.slice(0, p.indexOf(":")));
     lines.push(`/// Runs \`${cmd.id}\` with the arguments and options given.`, "#[rustfmt::skip]");
-    lines.push(`pub fn ${rustSnake(cmd.fullId)}(${params.join(", ")}) -> rt::ExecResult {`);
+    lines.push(`pub fn ${name}(${params.join(", ")}) -> rt::ExecResult {`);
+    lines.push(`    ${name}_with_exec(${[...forwarded, "&rt::ExecOptions::default()"].join(", ")})`, "}", "");
+    lines.push(`/// Runs \`${cmd.id}\` with the arguments and options given, as \`exec\` sets.`, "#[rustfmt::skip]");
+    lines.push(`pub fn ${name}_with_exec(${[...params, "exec: &rt::ExecOptions"].join(", ")}) -> rt::ExecResult {`);
     lines.push(`    #[allow(unused_mut)]`, `    let mut cmd_args: Vec<String> = vec![${cmd.path.map((p) => `${rustString(p)}.to_string()`).join(", ")}];`);
     for (const arg of cmd.arguments) {
       const field = `args.${rustSnake(arg.name)}`;
@@ -628,7 +634,7 @@ function generateRustCommands(model: TypeModel): string {
       }
       lines.push("    }");
     }
-    lines.push("    rt::exec(executable, &cmd_args)", "}", "");
+    lines.push("    rt::exec_with(executable, &cmd_args, exec)", "}", "");
   }
   return lines.join("\n");
 }

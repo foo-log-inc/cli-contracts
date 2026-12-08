@@ -248,12 +248,17 @@ export const CASES: ContractCases[] = [
   },
 ];
 
-/** A command wrapper's call: the command, its arguments and options (as JSON), run with argv.sh. */
+/**
+ * A command wrapper's call: the command, its arguments and options (as JSON), run with argv.sh. A call with `exec`
+ * runs cwd.sh in the folder `cwd` (relative to test/conformance), and with `inherit` the CLI writes to the wrapper's
+ * process (its stdout is compared with client-stdout.txt) and the result holds the exit code only.
+ */
 export interface ClientCase {
   contract: string;
   command: string;
   args?: Record<string, unknown>;
   options?: Record<string, unknown>;
+  exec?: { cwd: string; inherit?: boolean };
 }
 
 export const CLIENT_CASES: ClientCase[] = [
@@ -275,4 +280,9 @@ export const CLIENT_CASES: ClientCase[] = [
   { contract: "fmt.yaml", command: "format", args: { files: [] }, options: { indent: 0.000001, width: -3 } },
   { contract: "fmt.yaml", command: "version-info" },
   { contract: "fmt.yaml", command: "extract", args: { source: "s" } },
+  // The working directory and the standard streams of the CLI (the wrappers' ExecOptions).
+  { contract: "fmt.yaml", command: "format", args: { files: ["a.go"] }, exec: { cwd: "contracts" } },
+  { contract: "fmt.yaml", command: "version-info", exec: { cwd: "harness", inherit: true } },
+  { contract: "acme.yaml", command: "users.import", args: { file: "x.csv" }, exec: { cwd: "contracts", inherit: true } },
+  { contract: "acme.yaml", command: "users.import", args: { file: "y.csv" }, options: { dryRun: true }, exec: { cwd: "harness" } },
 ];

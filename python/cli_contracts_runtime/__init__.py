@@ -5,7 +5,7 @@ tree by commander's rules (the CliProgram behaviors, generated into
 cli_program.py), so the program behaves as the TypeScript program generated
 from the same contract."""
 
-from .client import ExecResult, arg_string, exec_cli, format_number
+from .client import ExecOptions, ExecResult, arg_string, exec_cli, format_number
 
 from .jsonvalue import Number, quote, stringify
 
@@ -24,6 +24,7 @@ __version__ = "0.37.1"
 
 __all__ = [
     "Command",
+    "ExecOptions",
     "ExecResult",
     "Invocation",
     "NotRequired",

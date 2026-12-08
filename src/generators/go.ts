@@ -428,7 +428,8 @@ function generateGoCommands(model: TypeModel, pkg: string): string {
     const params = ["executable string"];
     if (cmd.arguments.length > 0) params.push(`args ${prefix}Args`);
     if (cmd.options.length > 0) params.push(`options *${prefix}Options`);
-    lines.push(`// ${funcName} runs ${cmd.id} with the arguments and options given.`);
+    params.push("execOptions ...rt.ExecOptions");
+    lines.push(`// ${funcName} runs ${cmd.id} with the arguments and options given, as execOptions sets (its first, when given).`);
     lines.push(`func ${funcName}(${params.join(", ")}) rt.ExecResult {`);
     lines.push(`\tcmdArgs := ${goStrings(cmd.path)}`);
     for (const arg of cmd.arguments) {
@@ -459,7 +460,7 @@ function generateGoCommands(model: TypeModel, pkg: string): string {
       }
       lines.push("\t}");
     }
-    lines.push("\treturn rt.Exec(executable, cmdArgs)", "}", "");
+    lines.push("\treturn rt.Exec(executable, cmdArgs, execOptions...)", "}", "");
   }
   return lines.join("\n");
 }
