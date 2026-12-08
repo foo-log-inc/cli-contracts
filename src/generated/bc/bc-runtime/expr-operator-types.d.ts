@@ -52,7 +52,7 @@ export type OperatorResultRule = "arith-join" | "div-float" | "coalesce-join" | 
 /** 入力オペランドの型制約（宣言的 SSoT）。型ゲート（type-gate `assertOperandConstraint`）が**全て読む**：
  * 各 operand core（expr-eval.ts）の throw 条件と 1:1 に enforce し、違反は generate 時に `BAD_OPERAND_TYPE`
  * で落とす（宣言はあるが読み手ゼロ＝実行時 `TYPE_MISMATCH` になるだけの穴を残さない — #263/#268/#269）。 */
-export type OperandConstraint = "string" | "bool" | "numeric" | "ordered" | "same" | "arr" | "any" | "int" | "float" | "int-or-null" | "value" | "arr-string" | "arr-arr" | "arr-scalar" | "elem-of-first" | "map" | "map-or-arr" | "key-of-first" | "arr-same";
+export type OperandConstraint = "string" | "bool" | "numeric" | "numeric-same" | "ordered" | "same" | "arr" | "any" | "int" | "float" | "int-or-null" | "value" | "arr-string" | "arr-arr" | "arr-scalar" | "elem-of-first" | "map" | "map-or-arr" | "key-of-first" | "arr-same";
 /**
  * OperatorSignature — 1 operator の宣言的型シグネチャ（SSoT の 1 行）。
  *   - `arity`: 引数個数（`"unary"`=1 / `"binary"`=2 / `"ternary"`=3 / `"variadic"`=2+）。

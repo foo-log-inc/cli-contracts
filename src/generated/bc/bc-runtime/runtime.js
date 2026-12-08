@@ -2580,11 +2580,11 @@ function isResultRule(r) {
 var OPERATOR_TYPE_SIGNATURES = /* @__PURE__ */ Object.freeze({
   // 文字列連結（n-ary, min 2）: 全 string → string。
   concat: { arity: "variadic", operands: "string", result: "string" },
-  // 算術 2 項: int×int→int / float×float→float（混在禁止）。
-  add: { arity: "binary", operands: "numeric", result: "arith-join" },
-  sub: { arity: "binary", operands: "numeric", result: "arith-join" },
-  mul: { arity: "binary", operands: "numeric", result: "arith-join" },
-  mod: { arity: "binary", operands: "numeric", result: "arith-join" },
+  // 算術 2 項: int×int→int / float×float→float（混在禁止。被演算子の制約 numeric-same が compile の時に拒否する）。
+  add: { arity: "binary", operands: "numeric-same", result: "arith-join" },
+  sub: { arity: "binary", operands: "numeric-same", result: "arith-join" },
+  mul: { arity: "binary", operands: "numeric-same", result: "arith-join" },
+  mod: { arity: "binary", operands: "numeric-same", result: "arith-join" },
   // 除算: 常に float（TS セマンティクス）。
   div: { arity: "binary", operands: "numeric", result: "div-float" },
   // 単項マイナス: int→int / float→float。
@@ -2592,7 +2592,7 @@ var OPERATOR_TYPE_SIGNATURES = /* @__PURE__ */ Object.freeze({
   // 等価 2 項: 同型 → bool。
   eq: { arity: "binary", operands: "same", result: "bool" },
   ne: { arity: "binary", operands: "same", result: "bool" },
-  // 順序比較 2 項: int/float/string → bool。
+  // 順序比較 2 項: 同じ型の int/float/string → bool（混在は被演算子の制約 ordered が compile の時に拒否する）。
   lt: { arity: "binary", operands: "ordered", result: "bool" },
   le: { arity: "binary", operands: "ordered", result: "bool" },
   gt: { arity: "binary", operands: "ordered", result: "bool" },
@@ -2675,14 +2675,11 @@ function resolveOperatorResult(sig, operandTypes) {
     case "arith-join": {
       if (operandTypes.length === 0)
         return void 0;
-      let anyFloat = false;
-      for (const t of operandTypes) {
-        if (t === "float")
-          anyFloat = true;
-        else if (t !== "int")
-          return void 0;
-      }
-      return anyFloat ? "float" : "int";
+      if (operandTypes.every((t) => t === "int"))
+        return "int";
+      if (operandTypes.every((t) => t === "float"))
+        return "float";
+      return void 0;
     }
     case "coalesce-join": {
       if (operandTypes.length !== 2)

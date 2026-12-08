@@ -108,15 +108,19 @@ const INPUT_FILE = ".cli-contracts-input.yaml";
  * The source of the disk whose root is the root of the file system of the file `file` (an absolute path), with the files of contracts/, schemas/
  * and renderers/ at the mount MOUNT and the bindings `instances` selecting `file`. `content` (a text, or the value of one document), when given, is read
  * at the place of `file` instead of the disk: the relative paths that it names are read from the directory of `file`, like those of a file of the disk.
- * Returns the source and the path of `file` relative to the root.
+ * Returns the source and the path of `file` as the source spells it (SpecSource.resolve: the root is the root of the file system, so an
+ * absolute path).
  */
 function sourceAt(file: string, instances: Config["instances"], content?: unknown): { source: SpecSource; path: string } {
   const root = parsePath(file).root;
-  const path = relative(root, file).split(sep).join("/");
+  const below = relative(root, file).split(sep).join("/");
   const source = directorySource(root, {
-    config: { contracts: [`${MOUNT}/contracts`], instances: instances.map((b) => ({ ...b, paths: [path] })) },
-    mounts: { [MOUNT]: { files: staticParts().files }, ...(content === undefined ? {} : { [path]: { file: content } }) },
+    config: { contracts: [`${MOUNT}/contracts`], instances: instances.map((b) => ({ ...b, paths: [below] })) },
+    mounts: { [MOUNT]: { files: staticParts().files }, ...(content === undefined ? {} : { [below]: { file: content } }) },
   });
+  const path = source.resolve(".", below);
+  // `file` is below the root by construction (the root is the root of its file system).
+  if (path === undefined) throw new Error(`${file} is not inside the root directory ${root}`);
   return { source, path };
 }
 
@@ -242,7 +246,8 @@ interface ReadFailure {
 /**
  * The document of the file `file` (an absolute path) composed with the documents its `extends` names (ssot-contracts `resolveInstance` with
  * the `compose` of the binding of cli.document), and checked against the Schema of the document. `text`, when given, is read at the place of
- * `file` instead of the disk. Returns the document and the paths of the documents it was composed from (relative to the root), or the failure.
+ * `file` instead of the disk. Returns the document and the paths of the documents it was composed from (as the source spells them: absolute
+ * paths), or the failure.
  */
 async function readDocument(file: string, text?: string): Promise<{ document: CliContractsDocument; bases: string[] } | ReadFailure> {
   const { source, path } = sourceAt(file, bindingsOf(DOCUMENT_CONTRACT), text);
