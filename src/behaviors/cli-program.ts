@@ -1035,20 +1035,17 @@ export class CliProgram {
    * The options are `all` and `includeMeta` (true when they hold a true value)
    * and `format` (`yaml` unless it holds a text).
    * `extractedAt` stands where the time of the invocation goes; the caller
-   * replaces it.
+   * replaces it. The program runs the command only when it is given ids or
+   * `all` (the command's requiredOneOf rejects any other invocation before).
    */
   @behavior
   static extractDocument(spec: ExtractSpec, ids: string[], opts: Entry[]): ExtractResult {
-    const all: boolean = this._truthy(opts, "all");
-    const missing: boolean = ids.length === 0 && !all;
     return {
-      stdout: missing
-        ? ""
-        : all || ids.length === 0
-          ? this._wholeDocument(spec, this._truthy(opts, "includeMeta"), this._truthy(opts, "format") ? this._textOf(opts, "format") : "yaml")
-          : this._filteredDocument(spec, ids),
-      stderr: missing ? '{"code":"INVALID_ARGS","message":"Specify command IDs or use --all"}\n' : "",
-      exitCode: missing ? (2 as Int) : (0 as Int),
+      stdout: this._truthy(opts, "all")
+        ? this._wholeDocument(spec, this._truthy(opts, "includeMeta"), this._truthy(opts, "format") ? this._textOf(opts, "format") : "yaml")
+        : this._filteredDocument(spec, ids),
+      stderr: "",
+      exitCode: 0 as Int,
     };
   }
 

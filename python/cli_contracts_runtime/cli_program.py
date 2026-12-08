@@ -235,61 +235,49 @@ def extract_document(spec, ids, opts):
     t_n0 = col_n0
     produced_n0 = True
     x1 = _bc_len(t_n0)
-    x2 = (x1 > 0)
-    x3 = _bc_len(ids)
-    x4 = ((x3 == 0) and (not x2))
-    if x4:
-        x31 = ""
-    else:
-        if x2:
-            x6 = True
-        else:
-            x5 = _bc_len(ids)
-            x6 = (x5 == 0)
-        if x6:
-            x7 = False
+    if (x1 > 0):
+        x2 = False
+        for x3 in opts:
+            x2 = (((x3["key"] == "includeMeta") and (x3["bool"] if (x3["kind"] == "bool") else ((x3["text"] != "") if (x3["kind"] == "string") else True))) or x2)
+        x4 = x2
+        x5 = False
+        for x6 in opts:
+            x5 = (((x6["key"] == "format") and (x6["bool"] if (x6["kind"] == "bool") else ((x6["text"] != "") if (x6["kind"] == "string") else True))) or x5)
+        if x5:
+            x7 = ""
             for x8 in opts:
-                x7 = (((x8["key"] == "includeMeta") and (x8["bool"] if (x8["kind"] == "bool") else ((x8["text"] != "") if (x8["kind"] == "string") else True))) or x7)
+                x7 = (x8["text"] if ((x8["key"] == "format") and (x8["kind"] == "string")) else x7)
             x9 = x7
-            x10 = False
-            for x11 in opts:
-                x10 = (((x11["key"] == "format") and (x11["bool"] if (x11["kind"] == "bool") else ((x11["text"] != "") if (x11["kind"] == "string") else True))) or x10)
-            if x10:
-                x12 = ""
-                for x13 in opts:
-                    x12 = (x13["text"] if ((x13["key"] == "format") and (x13["kind"] == "string")) else x12)
-                x14 = x12
-            else:
-                x14 = "yaml"
-            x30 = ((spec["jsonWithMeta"] if x9 else spec["jsonWithoutMeta"]) if (x14 == "json") else (spec["yamlWithMeta"] if x9 else spec["yamlWithoutMeta"]))
         else:
-            x15 = []
-            for x16 in spec["sets"]:
+            x9 = "yaml"
+        x25 = ((spec["jsonWithMeta"] if x4 else spec["jsonWithoutMeta"]) if (x9 == "json") else (spec["yamlWithMeta"] if x4 else spec["yamlWithoutMeta"]))
+    else:
+        x10 = []
+        for x11 in spec["sets"]:
+            x12 = []
+            for x13 in x11["commands"]:
+                x14 = False
+                for x15 in ids:
+                    x14 = ((((x15 == x13["id"]) or (x15 == (x11["id"] + "." + x13["id"]))) or x13["id"].startswith((x15 + "."))) or x14)
+                if x14:
+                    x12.append(x13)
+            x16 = _bc_len(x12)
+            if (x16 > 0):
+                x21 = []
                 x17 = []
-                for x18 in x16["commands"]:
+                for x18 in x11["commands"]:
                     x19 = False
                     for x20 in ids:
-                        x19 = ((((x20 == x18["id"]) or (x20 == (x16["id"] + "." + x18["id"]))) or x18["id"].startswith((x20 + "."))) or x19)
+                        x19 = ((((x20 == x18["id"]) or (x20 == (x11["id"] + "." + x18["id"]))) or x18["id"].startswith((x20 + "."))) or x19)
                     if x19:
                         x17.append(x18)
-                x21 = _bc_len(x17)
-                if (x21 > 0):
-                    x26 = []
-                    x22 = []
-                    for x23 in x16["commands"]:
-                        x24 = False
-                        for x25 in ids:
-                            x24 = ((((x25 == x23["id"]) or (x25 == (x16["id"] + "." + x23["id"]))) or x23["id"].startswith((x25 + "."))) or x24)
-                        if x24:
-                            x22.append(x23)
-                    for x27 in x22:
-                        x26.append(x27["text"])
-                    x15.append((x16["key"] + "{\n" + ",\n".join((x16["before"] + [("      \"commands\": {\n" + ",\n".join(x26) + "\n      }")] + x16["after"])) + "\n    }"))
-            x28 = x15
-            x29 = _bc_len(x28)
-            x30 = (spec["filterHead"] + (("{\n" + ",\n".join(x28) + "\n  }") if (x29 > 0) else "{}") + spec["filterTail"])
-        x31 = x30
-    return {"exitCode": (2 if x4 else 0), "stderr": ("{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n" if x4 else ""), "stdout": x31}
+                for x22 in x17:
+                    x21.append(x22["text"])
+                x10.append((x11["key"] + "{\n" + ",\n".join((x11["before"] + [("      \"commands\": {\n" + ",\n".join(x21) + "\n      }")] + x11["after"])) + "\n    }"))
+        x23 = x10
+        x24 = _bc_len(x23)
+        x25 = (spec["filterHead"] + (("{\n" + ",\n".join(x23) + "\n  }") if (x24 > 0) else "{}") + spec["filterTail"])
+    return {"exitCode": 0, "stderr": "", "stdout": x25}
 
 
 def derive_policy(def_, values):

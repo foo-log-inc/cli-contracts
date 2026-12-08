@@ -1117,9 +1117,9 @@
     "argv": [
       "extract"
     ],
-    "exitCode": 2,
+    "exitCode": 1,
     "stdout": "",
-    "stderr": "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n"
+    "stderr": "error: argument 'commands' or option '-a, --all' is required\n"
   },
   {
     "contract": "acme.yaml",
@@ -1670,6 +1670,54 @@
     "exitCode": 1,
     "stdout": "",
     "stderr": "error: unknown option '--al'\n(Did you mean --all?)\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "extract",
+      "-F",
+      "json"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'commands' or option '-a, --all' is required\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "extract",
+      "--no-include-meta"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'commands' or option '-a, --all' is required\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "-v",
+      "extract",
+      "--format",
+      "yaml"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'commands' or option '-a, --all' is required\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "extract",
+      "--",
+      "users"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"Acme CLI\",\n    \"version\": \"2.3.1\",\n    \"description\": \"Conformance contract with nested groups, effects and an LLM command.\"\n  },\n  \"command_sets\": {\n    \"acme\": {\n      \"executable\": \"acme\",\n      \"summary\": \"Manage users, configuration and deployments of the Acme service.\",\n      \"env\": {\n        \"ACME_TOKEN\": {\n          \"description\": \"API token.\",\n          \"sensitive\": true\n        },\n        \"ACME_LOG\": {\n          \"description\": \"Log level.\"\n        }\n      },\n      \"groups\": {\n        \"config\": {\n          \"description\": \"Read and write configuration values.\"\n        },\n        \"db.migrate\": {\n          \"summary\": \"Schema migrations.\"\n        }\n      },\n      \"global_options\": [\n        {\n          \"name\": \"verbose\",\n          \"aliases\": [\n            \"v\"\n          ],\n          \"description\": \"Print diagnostic output.\",\n          \"schema\": {\n            \"type\": \"boolean\",\n            \"default\": false\n          }\n        },\n        {\n          \"name\": \"profile\",\n          \"value_name\": \"name\",\n          \"description\": \"Configuration profile to use.\",\n          \"schema\": {\n            \"type\": \"string\",\n            \"default\": \"default\"\n          }\n        },\n        {\n          \"name\": \"log-file\",\n          \"value_name\": \"path\",\n          \"description\": \"Write a log to this file.\",\n          \"schema\": {\n            \"type\": \"string\"\n          },\n          \"file\": {\n            \"mode\": \"append\"\n          }\n        }\n      ],\n      \"commands\": {\n        \"users\": {\n          \"summary\": \"Show a summary of all users.\",\n          \"options\": [\n            {\n              \"name\": \"all\",\n              \"aliases\": [\n                \"a\"\n              ],\n              \"description\": \"Include deactivated users.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Summary written.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/UserSummary\"\n                }\n              }\n            }\n          }\n        },\n        \"users.import\": {\n          \"summary\": \"Import users from a file. The file is read once and every row is validated before any user is written, so a failed import leaves the directory unchanged.\",\n          \"arguments\": [\n            {\n              \"name\": \"file\",\n              \"description\": \"CSV file to import.\",\n              \"required\": true,\n              \"schema\": {\n                \"type\": \"string\"\n              },\n              \"file\": {\n                \"mode\": \"read\"\n              }\n            }\n          ],\n          \"options\": [\n            {\n              \"name\": \"dry-run\",\n              \"aliases\": [\n                \"n\"\n              ],\n              \"description\": \"Validate without writing.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            },\n            {\n              \"name\": \"format\",\n              \"aliases\": [\n                \"f\"\n              ],\n              \"value_name\": \"fmt\",\n              \"description\": \"Input format.\",\n              \"schema\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"csv\",\n                  \"tsv\"\n                ],\n                \"default\": \"csv\"\n              }\n            },\n            {\n              \"name\": \"tag\",\n              \"aliases\": [\n                \"t\"\n              ],\n              \"value_name\": \"tag\",\n              \"description\": \"Tag to attach to every imported user.\",\n              \"repeatable\": true,\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            },\n            {\n              \"name\": \"color\",\n              \"description\": \"Colorize the report.\",\n              \"schema\": {\n                \"type\": \"boolean\",\n                \"default\": true\n              }\n            },\n            {\n              \"name\": \"no-cache\",\n              \"description\": \"Bypass the import cache.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            },\n            {\n              \"name\": \"limit\",\n              \"value_name\": \"n\",\n              \"description\": \"Stop after this many rows.\",\n              \"schema\": {\n                \"type\": \"integer\"\n              }\n            },\n            {\n              \"name\": \"report\",\n              \"value_name\": \"path\",\n              \"description\": \"Write a report to this file.\",\n              \"schema\": {\n                \"type\": \"string\"\n              },\n              \"file\": {\n                \"mode\": \"write\"\n              }\n            },\n            {\n              \"name\": \"all\",\n              \"description\": \"Import deactivated users too.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            }\n          ],\n          \"effects\": {\n            \"risk_level\": \"medium\",\n            \"writes\": [\n              {\n                \"target\": \"user directory\",\n                \"description\": \"imported users\",\n                \"idempotent\": true,\n                \"idempotency_key\": \"email\"\n              }\n            ]\n          },\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Import succeeded.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/ImportResult\"\n                }\n              }\n            },\n            \"2\": {\n              \"description\": \"Invalid arguments.\",\n              \"stderr\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Error\"\n                }\n              }\n            },\n            \"10\": {\n              \"description\": \"Partial import.\",\n              \"stdout\": {\n                \"required\": false,\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/ImportResult\"\n                }\n              },\n              \"stderr\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Error\"\n                }\n              }\n            }\n          }\n        },\n        \"users.remove\": {\n          \"summary\": \"Remove users.\",\n          \"arguments\": [\n            {\n              \"name\": \"ids\",\n              \"description\": \"User IDs.\",\n              \"required\": true,\n              \"variadic\": true\n            }\n          ],\n          \"options\": [\n            {\n              \"name\": \"force\",\n              \"description\": \"Remove without archiving.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              },\n              \"effects\": {\n                \"risk_level\": \"high\",\n                \"writes\": [\n                  {\n                    \"target\": \"archive\",\n                    \"destructive\": true\n                  }\n                ]\n              }\n            }\n          ],\n          \"effects\": {\n            \"risk_level\": \"medium\",\n            \"requires_confirmation\": false,\n            \"writes\": [\n              \"users-db\"\n            ]\n          },\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Removed.\"\n            },\n            \"3\": {\n              \"description\": \"Some users were not found.\"\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"schemas\": {\n      \"UserSummary\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"total\",\n          \"active\"\n        ],\n        \"properties\": {\n          \"total\": {\n            \"type\": \"integer\"\n          },\n          \"active\": {\n            \"type\": \"integer\"\n          },\n          \"ratio\": {\n            \"type\": \"number\"\n          },\n          \"roles\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"$ref\": \"#/components/schemas/Role\"\n            }\n          }\n        }\n      },\n      \"Role\": {\n        \"type\": \"string\",\n        \"enum\": [\n          \"admin\",\n          \"member\",\n          \"guest\"\n        ]\n      },\n      \"ImportResult\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"imported\"\n        ],\n        \"properties\": {\n          \"imported\": {\n            \"type\": \"integer\"\n          },\n          \"skipped\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"object\",\n              \"required\": [\n                \"row\"\n              ],\n              \"properties\": {\n                \"row\": {\n                  \"type\": \"integer\"\n                },\n                \"reason\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"dry-run\": {\n            \"type\": \"boolean\"\n          },\n          \"meta\": {\n            \"type\": \"object\",\n            \"additionalProperties\": true\n          }\n        }\n      },\n      \"Error\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"code\",\n          \"message\"\n        ],\n        \"properties\": {\n          \"code\": {\n            \"type\": \"string\"\n          },\n          \"message\": {\n            \"type\": \"string\"\n          },\n          \"details\": {\n            \"oneOf\": [\n              {\n                \"type\": \"string\"\n              },\n              {\n                \"type\": \"object\",\n                \"additionalProperties\": true\n              }\n            ]\n          }\n        }\n      },\n      \"AuditedImport\": {\n        \"allOf\": [\n          {\n            \"$ref\": \"#/components/schemas/ImportResult\"\n          },\n          {\n            \"type\": \"object\",\n            \"required\": [\n              \"auditor\"\n            ],\n            \"properties\": {\n              \"auditor\": {\n                \"type\": \"string\"\n              }\n            }\n          }\n        ]\n      }\n    }\n  }\n}\n",
+    "stderr": ""
   },
   {
     "contract": "acme.yaml",
@@ -2791,7 +2839,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: argument 'commands' or option '-a, --all' is required\",\"command\":\"extract\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3342,6 +3390,54 @@
     "exitCode": 2,
     "stdout": "",
     "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--al'\\n(Did you mean --all?)\",\"command\":\"import\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "extract",
+      "-F",
+      "json"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: argument 'commands' or option '-a, --all' is required\",\"command\":\"extract\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "extract",
+      "--no-include-meta"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: argument 'commands' or option '-a, --all' is required\",\"command\":\"extract\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "-v",
+      "extract",
+      "--format",
+      "yaml"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: argument 'commands' or option '-a, --all' is required\",\"command\":\"extract\"}\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "extract",
+      "--",
+      "users"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"Acme CLI\",\n    \"version\": \"2.3.1\",\n    \"description\": \"Conformance contract with nested groups, effects and an LLM command.\"\n  },\n  \"command_sets\": {\n    \"acme\": {\n      \"executable\": \"acme\",\n      \"summary\": \"Manage users, configuration and deployments of the Acme service.\",\n      \"env\": {\n        \"ACME_TOKEN\": {\n          \"description\": \"API token.\",\n          \"sensitive\": true\n        },\n        \"ACME_LOG\": {\n          \"description\": \"Log level.\"\n        }\n      },\n      \"groups\": {\n        \"config\": {\n          \"description\": \"Read and write configuration values.\"\n        },\n        \"db.migrate\": {\n          \"summary\": \"Schema migrations.\"\n        }\n      },\n      \"global_options\": [\n        {\n          \"name\": \"verbose\",\n          \"aliases\": [\n            \"v\"\n          ],\n          \"description\": \"Print diagnostic output.\",\n          \"schema\": {\n            \"type\": \"boolean\",\n            \"default\": false\n          }\n        },\n        {\n          \"name\": \"profile\",\n          \"value_name\": \"name\",\n          \"description\": \"Configuration profile to use.\",\n          \"schema\": {\n            \"type\": \"string\",\n            \"default\": \"default\"\n          }\n        },\n        {\n          \"name\": \"log-file\",\n          \"value_name\": \"path\",\n          \"description\": \"Write a log to this file.\",\n          \"schema\": {\n            \"type\": \"string\"\n          },\n          \"file\": {\n            \"mode\": \"append\"\n          }\n        }\n      ],\n      \"commands\": {\n        \"users\": {\n          \"summary\": \"Show a summary of all users.\",\n          \"options\": [\n            {\n              \"name\": \"all\",\n              \"aliases\": [\n                \"a\"\n              ],\n              \"description\": \"Include deactivated users.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Summary written.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/UserSummary\"\n                }\n              }\n            }\n          }\n        },\n        \"users.import\": {\n          \"summary\": \"Import users from a file. The file is read once and every row is validated before any user is written, so a failed import leaves the directory unchanged.\",\n          \"arguments\": [\n            {\n              \"name\": \"file\",\n              \"description\": \"CSV file to import.\",\n              \"required\": true,\n              \"schema\": {\n                \"type\": \"string\"\n              },\n              \"file\": {\n                \"mode\": \"read\"\n              }\n            }\n          ],\n          \"options\": [\n            {\n              \"name\": \"dry-run\",\n              \"aliases\": [\n                \"n\"\n              ],\n              \"description\": \"Validate without writing.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            },\n            {\n              \"name\": \"format\",\n              \"aliases\": [\n                \"f\"\n              ],\n              \"value_name\": \"fmt\",\n              \"description\": \"Input format.\",\n              \"schema\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"csv\",\n                  \"tsv\"\n                ],\n                \"default\": \"csv\"\n              }\n            },\n            {\n              \"name\": \"tag\",\n              \"aliases\": [\n                \"t\"\n              ],\n              \"value_name\": \"tag\",\n              \"description\": \"Tag to attach to every imported user.\",\n              \"repeatable\": true,\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            },\n            {\n              \"name\": \"color\",\n              \"description\": \"Colorize the report.\",\n              \"schema\": {\n                \"type\": \"boolean\",\n                \"default\": true\n              }\n            },\n            {\n              \"name\": \"no-cache\",\n              \"description\": \"Bypass the import cache.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            },\n            {\n              \"name\": \"limit\",\n              \"value_name\": \"n\",\n              \"description\": \"Stop after this many rows.\",\n              \"schema\": {\n                \"type\": \"integer\"\n              }\n            },\n            {\n              \"name\": \"report\",\n              \"value_name\": \"path\",\n              \"description\": \"Write a report to this file.\",\n              \"schema\": {\n                \"type\": \"string\"\n              },\n              \"file\": {\n                \"mode\": \"write\"\n              }\n            },\n            {\n              \"name\": \"all\",\n              \"description\": \"Import deactivated users too.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              }\n            }\n          ],\n          \"effects\": {\n            \"risk_level\": \"medium\",\n            \"writes\": [\n              {\n                \"target\": \"user directory\",\n                \"description\": \"imported users\",\n                \"idempotent\": true,\n                \"idempotency_key\": \"email\"\n              }\n            ]\n          },\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Import succeeded.\",\n              \"stdout\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/ImportResult\"\n                }\n              }\n            },\n            \"2\": {\n              \"description\": \"Invalid arguments.\",\n              \"stderr\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Error\"\n                }\n              }\n            },\n            \"10\": {\n              \"description\": \"Partial import.\",\n              \"stdout\": {\n                \"required\": false,\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/ImportResult\"\n                }\n              },\n              \"stderr\": {\n                \"format\": \"json\",\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/Error\"\n                }\n              }\n            }\n          }\n        },\n        \"users.remove\": {\n          \"summary\": \"Remove users.\",\n          \"arguments\": [\n            {\n              \"name\": \"ids\",\n              \"description\": \"User IDs.\",\n              \"required\": true,\n              \"variadic\": true\n            }\n          ],\n          \"options\": [\n            {\n              \"name\": \"force\",\n              \"description\": \"Remove without archiving.\",\n              \"schema\": {\n                \"type\": \"boolean\"\n              },\n              \"effects\": {\n                \"risk_level\": \"high\",\n                \"writes\": [\n                  {\n                    \"target\": \"archive\",\n                    \"destructive\": true\n                  }\n                ]\n              }\n            }\n          ],\n          \"effects\": {\n            \"risk_level\": \"medium\",\n            \"requires_confirmation\": false,\n            \"writes\": [\n              \"users-db\"\n            ]\n          },\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Removed.\"\n            },\n            \"3\": {\n              \"description\": \"Some users were not found.\"\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"schemas\": {\n      \"UserSummary\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"total\",\n          \"active\"\n        ],\n        \"properties\": {\n          \"total\": {\n            \"type\": \"integer\"\n          },\n          \"active\": {\n            \"type\": \"integer\"\n          },\n          \"ratio\": {\n            \"type\": \"number\"\n          },\n          \"roles\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"$ref\": \"#/components/schemas/Role\"\n            }\n          }\n        }\n      },\n      \"Role\": {\n        \"type\": \"string\",\n        \"enum\": [\n          \"admin\",\n          \"member\",\n          \"guest\"\n        ]\n      },\n      \"ImportResult\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"imported\"\n        ],\n        \"properties\": {\n          \"imported\": {\n            \"type\": \"integer\"\n          },\n          \"skipped\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"object\",\n              \"required\": [\n                \"row\"\n              ],\n              \"properties\": {\n                \"row\": {\n                  \"type\": \"integer\"\n                },\n                \"reason\": {\n                  \"type\": \"string\"\n                }\n              }\n            }\n          },\n          \"dry-run\": {\n            \"type\": \"boolean\"\n          },\n          \"meta\": {\n            \"type\": \"object\",\n            \"additionalProperties\": true\n          }\n        }\n      },\n      \"Error\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"code\",\n          \"message\"\n        ],\n        \"properties\": {\n          \"code\": {\n            \"type\": \"string\"\n          },\n          \"message\": {\n            \"type\": \"string\"\n          },\n          \"details\": {\n            \"oneOf\": [\n              {\n                \"type\": \"string\"\n              },\n              {\n                \"type\": \"object\",\n                \"additionalProperties\": true\n              }\n            ]\n          }\n        }\n      },\n      \"AuditedImport\": {\n        \"allOf\": [\n          {\n            \"$ref\": \"#/components/schemas/ImportResult\"\n          },\n          {\n            \"type\": \"object\",\n            \"required\": [\n              \"auditor\"\n            ],\n            \"properties\": {\n              \"auditor\": {\n                \"type\": \"string\"\n              }\n            }\n          }\n        ]\n      }\n    }\n  }\n}\n",
+    "stderr": ""
   },
   {
     "contract": "fmt.yaml",

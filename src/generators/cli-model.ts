@@ -1,4 +1,4 @@
-import type { Argument, Group, JsonSchema, NormalizedCommand, NormalizedContext, NormalizedOption } from "../generated/contract-types.js";
+import type { Argument, Constraints, Group, JsonSchema, NormalizedCommand, NormalizedContext, NormalizedOption } from "../generated/contract-types.js";
 import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { policyDef } from "../policy-definition.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
@@ -128,6 +128,8 @@ export interface ExtractStep {
   description: string;
   arguments: ArgumentRegistration[];
   options: OptionRegistration[];
+  /** Its constraints: a command ID or `--all` is required. */
+  constraints: ConstraintRegistration[];
 }
 
 export type ProgramStep = GroupStep | CommandStep | ExtractStep;
@@ -272,22 +274,27 @@ function argumentRegistrations(cmd: NormalizedCommand): ArgumentRegistration[] {
 /**
  * A command's constraints with their names resolved, as the program checks
  * them: the mutuallyExclusive groups, then the requiredOneOf groups, then the
- * requiredTogether groups. A name is an option of the command or a global
- * option of its command set (by name or alias), else an argument of the
- * command (cli.document's constraint-unknown-reference rejects any other).
+ * requiredTogether groups. A name is one of `options` (those of the command
+ * and the global options of its command set; by name or alias), else one of
+ * the command's `args` (cli.document's constraint-unknown-reference rejects any
+ * other).
  */
-function constraintRegistrations(cmd: NormalizedCommand, globalOptions: NormalizedOption[]): ConstraintRegistration[] {
+function constraintRegistrations(
+  id: string,
+  c: Constraints,
+  options: NormalizedOption[],
+  args: Pick<Argument, "name">[],
+): ConstraintRegistration[] {
   const resolve = (name: string): ConstraintMemberRegistration => {
-    const opt = [...cmd.options, ...globalOptions].find((o) => o.name === name || (o.aliases ?? []).includes(name));
+    const opt = options.find((o) => o.name === name || (o.aliases ?? []).includes(name));
     if (opt) {
       const { key, flags } = optionFlags(opt);
       return { kind: "option", key, flags };
     }
-    const index = cmd.arguments.findIndex((a) => a.name === name);
-    if (index < 0) throw new Error(`Command ${cmd.id}: its constraints name "${name}", which is neither an option nor an argument of the command`);
+    const index = args.findIndex((a) => a.name === name);
+    if (index < 0) throw new Error(`Command ${id}: its constraints name "${name}", which is neither an option nor an argument of the command`);
     return { kind: "argument", index, name };
   };
-  const c = cmd.constraints ?? {};
   return [
     ...(c.mutuallyExclusive ?? []).map((group): ConstraintRegistration => ({ kind: "mutuallyExclusive", members: group.map(resolve) })),
     ...requiredOneOfGroups(c).map((group): ConstraintRegistration => ({ kind: "requiredOneOf", members: group.map(resolve) })),
@@ -361,21 +368,29 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
         description: cmd.summary,
         arguments: argumentRegistrations(cmd),
         options: commandOptions(ctx, cmd).flatMap(optionRegistrations),
-        constraints: constraintRegistrations(cmd, cs.global_options),
+        constraints: constraintRegistrations(cmd.id, cmd.constraints ?? {}, [...cmd.options, ...cs.global_options], cmd.arguments),
         action: { command: cmd, llm: commandIsLlmPowered(cmd), introspect: hasEffects },
       });
     }
   }
 
   if (hasExtract) {
+    const extractArguments: ArgumentRegistration[] = [
+      { name: "commands", required: false, variadic: true, description: "Command IDs to extract. Use dot notation." },
+    ];
     steps.push({
       kind: "extract",
       name: BUILTIN_EXTRACT_COMMAND,
       description: "Extract contract specification for this CLI tool.",
-      arguments: [
-        { name: "commands", required: false, variadic: true, description: "Command IDs to extract. Use dot notation." },
-      ],
+      arguments: extractArguments,
       options: ctx.builtin_options.extract.flatMap(optionRegistrations),
+      // The command extracts the commands given, or all of them with --all.
+      constraints: constraintRegistrations(
+        BUILTIN_EXTRACT_COMMAND,
+        { requiredOneOf: ["commands", "all"] },
+        ctx.builtin_options.extract,
+        extractArguments,
+      ),
     });
   }
 

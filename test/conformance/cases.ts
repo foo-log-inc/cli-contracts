@@ -153,6 +153,11 @@ export const CASES: ContractCases[] = [
       ["--version=1"],
       ["extract", "--all=true"],
       ["users", "import", "a.csv", "--al=1"],
+      // the built-in extract command given neither a command ID nor --all: a requiredOneOf, through onUsageError
+      ["extract", "-F", "json"],
+      ["extract", "--no-include-meta"],
+      ["-v", "extract", "--format", "yaml"],
+      ["extract", "--", "users"],
     ],
   },
   {

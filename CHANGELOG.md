@@ -7,6 +7,7 @@
 - 生成する program（TypeScript・Go・Rust・Python・PHP）は、schema の `type` が `number` の引数・オプションの値が 10 進の数値（`-?[0-9]+(\.[0-9]+)?`）でない場合と、`minimum` 未満・`maximum` 超の場合を、handler を呼ぶ前に code `commander.invalidArgument` で拒否する。指数（`1e2`）・先頭の `+`・空白・`0x`・`.5`・`5.`・`Infinity`・空文字は数値として読まない。文言は値を書かず、境界を書く（`Expected a number.`・`Expected at least 0.`・`Expected at most 100.`）。値は桁数によらず正確に比較し、契約が指数で書いた境界（`1e-7`）は 10 進で書く（`Expected at least 0.0000001.`）。複数の値を取るオプションと可変長の引数は、schema の `items` の宣言を値ごとに検査する。これまでは `integer` だけを検査し、`number` の数値でない値・範囲の外の値を handler に渡していた（foo-log-inc/cli-contracts#181（生成 program が number の型の option・argument の値〔数値の形式・minimum・maximum〕を検査しない））。
 - 生成する program は、`number`・`integer` の schema の `exclusiveMinimum` 以下・`exclusiveMaximum` 以上の値を同じく拒否する（`Expected more than 0.`・`Expected less than 1.5.`）。これまでは `integer` の `exclusiveMinimum`・`exclusiveMaximum` も検査していなかった（同上）。
 - 生成する program は、値を取らないオプション（boolean のオプション、その `--no-` の形、`--help`、`--version`。コマンドと祖先のコマンドのオプション）に `=` で値を付けた実行（例 `--strict=true`）を、値を取らないオプションとして、そのオプションの flags で報告する（`error: option '-s, --strict' does not take a value`。code は従来どおり `commander.unknownOption`、値は書かない）。これまでは存在するオプションを未知のオプションと報告し、同じ名前を候補に示していた（`error: unknown option '--strict'` と `(Did you mean --strict?)`）（foo-log-inc/cli-contracts#182（boolean の option に値を付けると、存在する option を未知と報告し同じ名前を候補に示す））。
+- 生成する program の組み込みの `extract` コマンドで、コマンドの ID も `--all` も与えない実行を、契約のコマンドの `requiredOneOf` と同じ検査で拒否する（`error: argument 'commands' or option '-a, --all' is required`、code `commander.missingMandatoryOptionValue`）。`onUsageError` が有る場合はそれに渡し、無い場合は文言を stderr に書いて終了コード 1 で終わる（他の引数の誤りと同じ）。これまでは `onUsageError` を通さず、cli-contracts 自身の形の `{"code":"INVALID_ARGS","message":"Specify command IDs or use --all"}` を stderr に書いて終了コード 2 で終わり、利用者の契約の Error の形にならなかった（foo-log-inc/cli-contracts#183（組み込みの extract の引数の誤りが onUsageError を通らず、利用者の契約の Error の形にならない））。
 
 ### 移行が必要な変更
 
@@ -14,6 +15,8 @@
   - 移行: handler の中の数値の形式・範囲の判定を削除する。
 - Go・Rust・Python・PHP の生成物と runtime は、同じ版の組み合わせでだけ動く（生成するコマンドの木に `number`・`exclusiveMinimum`・`exclusiveMaximum` の項目が加わり、runtime の behavior がそれを読む）。
   - 移行: この版の cli-contracts で生成し直し、runtime もこの版にする。
+- `onUsageError` を指定しない program で、組み込みの `extract` コマンドを ID も `--all` も与えずに実行した場合の出力は、`{"code":"INVALID_ARGS",…}` と終了コード 2 から、`error: argument 'commands' or option '-a, --all' is required` と終了コード 1 になる。
+  - 移行: 引数の誤りを契約の宣言する Error の形と終了コードにする場合は、`onUsageError` を指定する（組み込みの `extract` の誤りもそれに渡る）。
 
 ## 0.37.2（2026-12-08）
 

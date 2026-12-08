@@ -305,77 +305,63 @@ namespace {
             $t_n0 = $col_n0;
             $produced_n0 = true;
             $x1 = \count($t_n0);
-            $x2 = ($x1 > 0);
-            $x3 = \count($ids);
-            $x4 = (($x3 === 0) && (!$x2));
-            if ($x4) {
-                $x31 = "";
-            } else {
-                if ($x2) {
-                    $x6 = true;
-                } else {
-                    $x5 = \count($ids);
-                    $x6 = ($x5 === 0);
+            if (($x1 > 0)) {
+                $x2 = false;
+                foreach ($opts as $x3) {
+                    $x2 = ((($x3->key === "includeMeta") && (($x3->kind === "bool") ? $x3->bool : (($x3->kind === "string") ? ($x3->text !== "") : true))) || $x2);
                 }
-                if ($x6) {
-                    $x7 = false;
+                $x4 = $x2;
+                $x5 = false;
+                foreach ($opts as $x6) {
+                    $x5 = ((($x6->key === "format") && (($x6->kind === "bool") ? $x6->bool : (($x6->kind === "string") ? ($x6->text !== "") : true))) || $x5);
+                }
+                if ($x5) {
+                    $x7 = "";
                     foreach ($opts as $x8) {
-                        $x7 = ((($x8->key === "includeMeta") && (($x8->kind === "bool") ? $x8->bool : (($x8->kind === "string") ? ($x8->text !== "") : true))) || $x7);
+                        $x7 = ((($x8->key === "format") && ($x8->kind === "string")) ? $x8->text : $x7);
                     }
                     $x9 = $x7;
-                    $x10 = false;
-                    foreach ($opts as $x11) {
-                        $x10 = ((($x11->key === "format") && (($x11->kind === "bool") ? $x11->bool : (($x11->kind === "string") ? ($x11->text !== "") : true))) || $x10);
-                    }
-                    if ($x10) {
-                        $x12 = "";
-                        foreach ($opts as $x13) {
-                            $x12 = ((($x13->key === "format") && ($x13->kind === "string")) ? $x13->text : $x12);
-                        }
-                        $x14 = $x12;
-                    } else {
-                        $x14 = "yaml";
-                    }
-                    $x30 = (($x14 === "json") ? ($x9 ? $spec->jsonWithMeta : $spec->jsonWithoutMeta) : ($x9 ? $spec->yamlWithMeta : $spec->yamlWithoutMeta));
                 } else {
-                    $x15 = [];
-                    foreach ($spec->sets as $x16) {
+                    $x9 = "yaml";
+                }
+                $x25 = (($x9 === "json") ? ($x4 ? $spec->jsonWithMeta : $spec->jsonWithoutMeta) : ($x4 ? $spec->yamlWithMeta : $spec->yamlWithoutMeta));
+            } else {
+                $x10 = [];
+                foreach ($spec->sets as $x11) {
+                    $x12 = [];
+                    foreach ($x11->commands as $x13) {
+                        $x14 = false;
+                        foreach ($ids as $x15) {
+                            $x14 = (((($x15 === $x13->id) || ($x15 === ($x11->id . "." . $x13->id))) || \str_starts_with($x13->id, ($x15 . "."))) || $x14);
+                        }
+                        if ($x14) {
+                            $x12[] = $x13;
+                        }
+                    }
+                    $x16 = \count($x12);
+                    if (($x16 > 0)) {
+                        $x21 = [];
                         $x17 = [];
-                        foreach ($x16->commands as $x18) {
+                        foreach ($x11->commands as $x18) {
                             $x19 = false;
                             foreach ($ids as $x20) {
-                                $x19 = (((($x20 === $x18->id) || ($x20 === ($x16->id . "." . $x18->id))) || \str_starts_with($x18->id, ($x20 . "."))) || $x19);
+                                $x19 = (((($x20 === $x18->id) || ($x20 === ($x11->id . "." . $x18->id))) || \str_starts_with($x18->id, ($x20 . "."))) || $x19);
                             }
                             if ($x19) {
                                 $x17[] = $x18;
                             }
                         }
-                        $x21 = \count($x17);
-                        if (($x21 > 0)) {
-                            $x26 = [];
-                            $x22 = [];
-                            foreach ($x16->commands as $x23) {
-                                $x24 = false;
-                                foreach ($ids as $x25) {
-                                    $x24 = (((($x25 === $x23->id) || ($x25 === ($x16->id . "." . $x23->id))) || \str_starts_with($x23->id, ($x25 . "."))) || $x24);
-                                }
-                                if ($x24) {
-                                    $x22[] = $x23;
-                                }
-                            }
-                            foreach ($x22 as $x27) {
-                                $x26[] = $x27->text;
-                            }
-                            $x15[] = ($x16->key . "{\n" . \implode(",\n", \array_merge($x16->before, [("      \"commands\": {\n" . \implode(",\n", $x26) . "\n      }")], $x16->after)) . "\n    }");
+                        foreach ($x17 as $x22) {
+                            $x21[] = $x22->text;
                         }
+                        $x10[] = ($x11->key . "{\n" . \implode(",\n", \array_merge($x11->before, [("      \"commands\": {\n" . \implode(",\n", $x21) . "\n      }")], $x11->after)) . "\n    }");
                     }
-                    $x28 = $x15;
-                    $x29 = \count($x28);
-                    $x30 = ($spec->filterHead . (($x29 > 0) ? ("{\n" . \implode(",\n", $x28) . "\n  }") : "{}") . $spec->filterTail);
                 }
-                $x31 = $x30;
+                $x23 = $x10;
+                $x24 = \count($x23);
+                $x25 = ($spec->filterHead . (($x24 > 0) ? ("{\n" . \implode(",\n", $x23) . "\n  }") : "{}") . $spec->filterTail);
             }
-            return (object) ["exitCode" => ($x4 ? 2 : 0), "stderr" => ($x4 ? "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}\n" : ""), "stdout" => $x31];
+            return (object) ["exitCode" => 0, "stderr" => "", "stdout" => $x25];
         }
 
         public static function derivePolicy(mixed $def, mixed $values): mixed

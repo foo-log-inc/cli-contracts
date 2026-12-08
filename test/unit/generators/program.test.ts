@@ -2013,6 +2013,58 @@ describe("an option that takes no value given one after = (#182)", () => {
   });
 });
 
+describe("the built-in extract command given neither a command ID nor --all (#183)", () => {
+  const contract = contractOf(command("validate", "Validate."));
+  const message = "error: argument 'commands' or option '-a, --all' is required";
+
+  it("hands the error to onUsageError, as a requiredOneOf of a contract command, and writes nothing of its own", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const seen: unknown[] = [];
+      const options = {
+        onUsageError(error: { code: string; exitCode: number; message: string }, command: { name(): string }) {
+          seen.push([error, command.name()]);
+          return 2;
+        },
+      };
+      const bare = await run({}, ["extract"], options);
+      const formatOnly = await run({}, ["extract", "-F", "json", "--no-include-meta"], options);
+
+      expect(seen).toEqual([
+        [{ code: "commander.missingMandatoryOptionValue", exitCode: 1, message }, "extract"],
+        [{ code: "commander.missingMandatoryOptionValue", exitCode: 1, message }, "extract"],
+      ]);
+      expect([bare.exitCode, bare.stdout, bare.stderr]).toEqual([2, "", ""]);
+      expect([formatOnly.exitCode, formatOnly.stdout, formatOnly.stderr]).toEqual([2, "", ""]);
+    });
+  });
+
+  it("without onUsageError, writes the message and exits 1, as for any other invalid arguments", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const result = await run({}, ["extract"]);
+
+      expect([result.exitCode, result.stdout, result.stderr]).toEqual([1, "", message + "\n"]);
+    });
+  });
+
+  it("extracts the commands given, or the whole contract with --all, without calling onUsageError", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const seen: unknown[] = [];
+      const options = {
+        onUsageError(error: unknown) {
+          seen.push(error);
+          return 2;
+        },
+      };
+      const some = await run({}, ["extract", "validate"], options);
+      const all = await run({}, ["extract", "--all", "-F", "json", "--no-include-meta"], options);
+
+      expect(seen).toEqual([]);
+      expect([some.stderr, JSON.parse(some.stdout).command_sets.tool.commands.validate.summary]).toEqual(["", "Validate."]);
+      expect([all.stderr, JSON.parse(all.stdout).command_sets.tool.commands.validate.summary]).toEqual(["", "Validate."]);
+    });
+  });
+});
+
 describe("the second parameter of a handler (#178)", () => {
   const contract = contractOf(
     command(
