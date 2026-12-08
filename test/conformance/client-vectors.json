@@ -227,5 +227,36 @@
     "exitCode": 4,
     "stdout": "cwd=harness\n<users>\n<import>\n<y.csv>\n<--dry-run>\n",
     "stderr": "stderr line\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "command": "run",
+    "options": {
+      "weight": [
+        0.5,
+        -0.25
+      ]
+    },
+    "exitCode": 3,
+    "stdout": "<run>\n<--weight>\n<0.5>\n<--weight>\n<-0.25>\n",
+    "stderr": "stderr line\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "command": "impact",
+    "args": {
+      "id": "FR-001"
+    },
+    "options": {
+      "target": "x",
+      "format": "json",
+      "port": [
+        80,
+        443
+      ]
+    },
+    "exitCode": 3,
+    "stdout": "<impact>\n<FR-001>\n<--target>\n<x>\n<--format>\n<json>\n<--port>\n<80>\n<--port>\n<443>\n",
+    "stderr": "stderr line\n"
   }
 ]

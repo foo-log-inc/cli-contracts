@@ -379,4 +379,7 @@ export const CLIENT_CASES: ClientCase[] = [
   { contract: "fmt.yaml", command: "version-info", exec: { cwd: "harness", inherit: true } },
   { contract: "acme.yaml", command: "users.import", args: { file: "x.csv" }, exec: { cwd: "contracts", inherit: true } },
   { contract: "acme.yaml", command: "users.import", args: { file: "y.csv" }, options: { dryRun: true }, exec: { cwd: "harness" } },
+  // A repeatable option whose schema is an array: one value of its items for each time it is given.
+  { contract: "inputs.yaml", command: "run", options: { weight: [0.5, -0.25] } },
+  { contract: "inputs.yaml", command: "impact", args: { id: "FR-001" }, options: { target: "x", format: "json", port: [80, 443] } },
 ];

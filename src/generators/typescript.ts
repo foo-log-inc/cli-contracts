@@ -11,7 +11,7 @@ import {
   contextHasEffects,
   registeredGlobalOptions,
 } from "../program-options.js";
-import { schemaType, type TypeExpr } from "./type-model.js";
+import { optionField, schemaType, type TypeExpr } from "./type-model.js";
 import { buildPolicyDefinitions } from "./cli-model.js";
 import { buildRuntimeSpec, handlerOptionsName, handlerOptionType, uniqueCommands, type HandlerOptionType, type RuntimeSpec } from "./runtime-spec.js";
 import { BC_RUNTIME_VERSION } from "../package-info.js";
@@ -157,9 +157,7 @@ function generateCommandTypes(
     lines.push(`export interface ${prefix}Options {`);
     for (const opt of cmd.options) {
       const optional = opt.required ? "" : "?";
-      // A repeatable option is given once for each of its values.
-      const item = schemaType(opt.schema);
-      const tsType = typeToTs(optionTakesManyValues(opt) ? { kind: "array", items: item } : item);
+      const tsType = typeToTs(optionField(opt));
       lines.push(`  ${propertyName(optionFlags(opt).key)}${optional}: ${tsType};`);
     }
     lines.push("}");
