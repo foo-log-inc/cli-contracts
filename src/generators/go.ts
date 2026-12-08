@@ -174,11 +174,11 @@ function goPatternSpec(p: PatternSpec): string {
 }
 
 function goOptionSpec(o: NodeSpec["options"][number]): string {
-  return `{Choices: ${goStrings(o.choices)}, Flags: ${goString(o.flags)}, HasChoices: ${o.hasChoices}, Key: ${goString(o.key)}, Kind: ${goString(o.kind)}, Long: ${goString(o.long)}, MustExist: ${o.mustExist}, Patterns: ${goList("PatternSpec", o.patterns.map(goPatternSpec))}, Short: ${goString(o.short)}, Variadic: ${o.variadic}, Version: ${o.version}}`;
+  return `{Choices: ${goStrings(o.choices)}, Flags: ${goString(o.flags)}, HasChoices: ${o.hasChoices}, Integer: ${o.integer}, Key: ${goString(o.key)}, Kind: ${goString(o.kind)}, Long: ${goString(o.long)}, Mandatory: ${o.mandatory}, Maximum: ${goString(o.maximum)}, Minimum: ${goString(o.minimum)}, MustExist: ${o.mustExist}, Patterns: ${goList("PatternSpec", o.patterns.map(goPatternSpec))}, Short: ${goString(o.short)}, Variadic: ${o.variadic}, Version: ${o.version}}`;
 }
 
 function goArgumentSpec(a: NodeSpec["arguments"][number]): string {
-  return `{Choices: ${goStrings(a.choices)}, HasChoices: ${a.hasChoices}, MustExist: ${a.mustExist}, Name: ${goString(a.name)}, Patterns: ${goList("PatternSpec", a.patterns.map(goPatternSpec))}, Required: ${a.required}, Variadic: ${a.variadic}}`;
+  return `{Choices: ${goStrings(a.choices)}, HasChoices: ${a.hasChoices}, Integer: ${a.integer}, Maximum: ${goString(a.maximum)}, Minimum: ${goString(a.minimum)}, MustExist: ${a.mustExist}, Name: ${goString(a.name)}, Patterns: ${goList("PatternSpec", a.patterns.map(goPatternSpec))}, Required: ${a.required}, Variadic: ${a.variadic}}`;
 }
 
 function goConstraintSpec(c: NodeSpec["constraints"][number]): string {

@@ -154,3 +154,76 @@ describe("generated TypeScript compiles under a strict consumer tsconfig", () =>
     expect(proposal).not.toContain("summary?: string;");
   });
 });
+
+describe("the types of the handlers' options under a strict consumer tsconfig", () => {
+  let tmpDir: string;
+
+  beforeEach(async () => {
+    tmpDir = await mkdtemp(join(tmpdir(), "cli-contracts-handler-types-"));
+  });
+
+  afterEach(async () => {
+    await rm(tmpDir, { recursive: true, force: true });
+  });
+
+  const CONTRACT = `
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 0.1.0
+command_sets:
+  tool:
+    executable: tool
+    global_options:
+      - name: root
+        value_name: dir
+        schema:
+          type: string
+          default: "."
+      - name: verbose
+        schema:
+          type: boolean
+    commands:
+      impact:
+        summary: Show the impact.
+        options:
+          - name: target
+            value_name: id
+            required: true
+            schema:
+              type: string
+          - name: depth
+            value_name: n
+            schema:
+              type: integer
+              minimum: 1
+        exits:
+          '0':
+            description: OK.
+`;
+
+  /** Generates the program of CONTRACT into the temporary folder, with a consumer module, and type checks both. */
+  async function typecheckConsumer(consumer: string): Promise<string[]> {
+    const { parseContractString } = await import("../../src/contract-source.js");
+    const { generateTypeScript } = await import("../../src/generators/typescript.js");
+    const { writeGenerated } = await import("../helpers/write-generated.js");
+    writeGenerated(tmpDir, generateTypeScript(await normalizeContract(await parseContractString(CONTRACT))));
+    writeGenerated(tmpDir, { "consumer.ts": consumer });
+    return typecheck(await collectTsFiles(tmpDir));
+  }
+
+  it("types a required option as present, and an optional one as possibly absent (#176)", async () => {
+    const diagnostics = await typecheckConsumer(`import type { CommandHandlers } from "./program.js";
+export const handlers: CommandHandlers = {
+  impact: async (options) => {
+    const target: string = options.target;
+    // @ts-expect-error an option without required or a default may be absent
+    const depth: string = options.depth;
+    void target;
+    void depth;
+  },
+};
+`);
+    expect(diagnostics.join("\n")).toBe("");
+  });
+});

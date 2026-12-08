@@ -1,0 +1,65 @@
+cli_contracts: 0.1.0
+
+info:
+  title: inputs
+  version: 0.1.0
+
+command_sets:
+  inputs:
+    executable: inputs
+    global_options:
+      - name: profile
+        value_name: name
+        required: true
+        schema:
+          type: string
+    commands:
+      impact:
+        summary: Show the impact of a requirement.
+        arguments:
+          - name: id
+            required: true
+            schema:
+              type: string
+          - name: count
+            schema:
+              type: integer
+              maximum: 5
+        options:
+          - name: target
+            value_name: id
+            required: true
+            schema:
+              type: string
+          - name: depth
+            aliases: [d]
+            value_name: n
+            schema:
+              type: integer
+              minimum: 1
+          - name: level
+            value_name: n
+            schema:
+              type: integer
+              minimum: -3
+              maximum: 2.5
+          - name: format
+            value_name: format
+            required: true
+            schema:
+              type: string
+              default: text
+          - name: port
+            value_name: n
+            repeatable: true
+            schema:
+              type: array
+              items:
+                type: integer
+                minimum: 1
+                maximum: 65535
+        exits:
+          '0':
+            description: Shown.
+          '2':
+            description: Invalid arguments.

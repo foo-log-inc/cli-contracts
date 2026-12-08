@@ -214,7 +214,7 @@ describe("generated code standalone compilation", () => {
     ).toHaveLength(commandCount);
   }, 60000);
 
-  it("a missing required option ends with the exit and stderr the handler gives it, as the contract declares", async () => {
+  it("a missing required option is rejected before the handler runs, and ends with the exit and stderr onUsageError gives it, as the contract declares", async () => {
     const contractYaml = `cli_contracts: 0.1.0
 info:
   title: T
@@ -258,19 +258,21 @@ components:
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
     writeGenerated(srcDir, output);
-    // The handler implements the contract's exit 2 for invalid arguments.
+    // onUsageError implements the contract's exit 2 for invalid arguments; the handler is not reached.
     await writeFile(
       join(srcDir, "main.ts"),
       [
         'import { createProgram } from "./program.js";',
         "createProgram({",
         "  async docs(options) {",
-        "    if (!options.entry) {",
-        '      process.stderr.write(JSON.stringify({ code: "INVALID_ARGS", message: "Missing required option --entry." }) + "\\n");',
-        "      process.exitCode = 2;",
-        "    }",
+        '    process.stdout.write("handler " + options.entry + "\\n");',
         "  },",
-        '}, "1.0.0").parse();',
+        '}, "1.0.0", {',
+        "  onUsageError(error) {",
+        '    process.stderr.write(JSON.stringify({ code: "INVALID_ARGS", message: error.message }) + "\\n");',
+        "    return 2;",
+        "  },",
+        "}).parse();",
         "",
       ].join("\n"),
       "utf-8",
@@ -287,12 +289,14 @@ components:
     });
 
     const failure = await execFileAsync(process.execPath, [bin, "docs"]).then(
-      () => ({ code: 0, stderr: "" }),
-      (err: { code: number; stderr: string }) => err,
+      () => ({ code: 0, stdout: "", stderr: "" }),
+      (err: { code: number; stdout: string; stderr: string }) => err,
     );
 
     expect(failure.code).toBe(2);
-    expect(JSON.parse(failure.stderr)).toEqual({ code: "INVALID_ARGS", message: "Missing required option --entry." });
+    expect(failure.stdout).toBe("");
+    expect(JSON.parse(failure.stderr)).toEqual({ code: "INVALID_ARGS", message: "error: required option '-e, --entry <file>' not specified" });
+    expect((await execFileAsync(process.execPath, [bin, "docs", "-e", "a.md"])).stdout).toBe("handler a.md\n");
   }, 60000);
 
   it("an onUsageError given to createProgram ends commander's argument errors with the exit and stderr it gives them", async () => {

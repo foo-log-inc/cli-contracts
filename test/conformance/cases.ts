@@ -217,6 +217,35 @@ export const CASES: ContractCases[] = [
       ["name", "😀"],
     ],
   },
+  {
+    // The options the invocation must give (the contract's `required`), and the integers and their ranges, checked
+    // before a handler runs.
+    contract: "inputs.yaml",
+    argv: [
+      ["--profile", "p", "impact", "FR-001"],
+      ["impact", "FR-001", "--target", "x"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x"],
+      ["--profile", "p", "impact", "--help"],
+      ["--version"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--depth", "0"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "-d", "abc"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--depth=1.5"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--depth", "1"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--depth", "0012"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--depth", "123456789012345678901234567890"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--level", "3"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--level", "-4"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--level", "-3"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--level", "-0"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--port", "80", "--port", "65536"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--port", "1", "--port", "65535"],
+      ["--profile", "p", "impact", "FR-001", "many", "--target", "x"],
+      ["--profile", "p", "impact", "FR-001", "6", "--target", "x"],
+      ["--profile", "p", "impact", "FR-001", "5", "--target", "x"],
+      ["--profile", "p", "impact", "FR-001", "--depth", "0"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--format", "json"],
+    ],
+  },
 ];
 
 /** A command wrapper's call: the command, its arguments and options (as JSON), run with argv.sh. */

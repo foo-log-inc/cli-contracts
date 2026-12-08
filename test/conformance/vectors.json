@@ -4518,5 +4518,707 @@
     "exitCode": 2,
     "stdout": "",
     "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'name' is invalid. It must match the pattern '^[à-ÿ]+$'.\",\"command\":\"name\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: required option '--target <id>' not specified\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "impact",
+      "FR-001",
+      "--target",
+      "x"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: required option '--profile <name>' not specified\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"format\":\"text\",\"target\":\"x\"},\"globals\":{\"format\":\"text\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: inputs impact [options] <id> [count]\n\nShow the impact of a requirement.\n\nOptions:\n  --target <id>\n  -d, --depth <n>\n  --level <n>\n  --format <format>  (default: \"text\")\n  --port <n...>\n  -h, --help         display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--version"
+    ],
+    "exitCode": 0,
+    "stdout": "9.8.7\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--depth",
+      "0"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-d, --depth <n>' argument is invalid. Expected at least 1.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "-d",
+      "abc"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-d, --depth <n>' argument is invalid. Expected an integer.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--depth=1.5"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-d, --depth <n>' argument is invalid. Expected an integer.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--depth",
+      "1"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"depth\":\"1\",\"format\":\"text\",\"target\":\"x\"},\"globals\":{\"depth\":\"1\",\"format\":\"text\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--depth",
+      "0012"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"depth\":\"0012\",\"format\":\"text\",\"target\":\"x\"},\"globals\":{\"depth\":\"0012\",\"format\":\"text\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--depth",
+      "123456789012345678901234567890"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"depth\":\"123456789012345678901234567890\",\"format\":\"text\",\"target\":\"x\"},\"globals\":{\"depth\":\"123456789012345678901234567890\",\"format\":\"text\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--level",
+      "3"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--level <n>' argument is invalid. Expected at most 2.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--level",
+      "-4"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--level <n>' argument is invalid. Expected at least -3.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--level",
+      "-3"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"format\":\"text\",\"level\":\"-3\",\"target\":\"x\"},\"globals\":{\"format\":\"text\",\"level\":\"-3\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--level",
+      "-0"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"format\":\"text\",\"level\":\"-0\",\"target\":\"x\"},\"globals\":{\"format\":\"text\",\"level\":\"-0\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--port",
+      "80",
+      "--port",
+      "65536"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--port <n...>' argument is invalid. Expected at most 65535.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--port",
+      "1",
+      "--port",
+      "65535"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"format\":\"text\",\"port\":[\"1\",\"65535\"],\"target\":\"x\"},\"globals\":{\"format\":\"text\",\"port\":[\"1\",\"65535\"],\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "many",
+      "--target",
+      "x"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'count' is invalid. Expected an integer.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "6",
+      "--target",
+      "x"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: argument 'count' is invalid. Expected at most 5.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "5",
+      "--target",
+      "x"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",\"5\"],\"opts\":{\"format\":\"text\",\"target\":\"x\"},\"globals\":{\"format\":\"text\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--depth",
+      "0"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-d, --depth <n>' argument is invalid. Expected at least 1.\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--format",
+      "json"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"format\":\"json\",\"target\":\"x\"},\"globals\":{\"format\":\"json\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: required option '--target <id>' not specified\",\"command\":\"impact\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "impact",
+      "FR-001",
+      "--target",
+      "x"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: required option '--profile <name>' not specified\",\"command\":\"impact\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"format\":\"text\",\"target\":\"x\"},\"globals\":{\"format\":\"text\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: inputs impact [options] <id> [count]\n\nShow the impact of a requirement.\n\nOptions:\n  --target <id>\n  -d, --depth <n>\n  --level <n>\n  --format <format>  (default: \"text\")\n  --port <n...>\n  -h, --help         display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--version"
+    ],
+    "exitCode": 0,
+    "stdout": "9.8.7\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--depth",
+      "0"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-d, --depth <n>' argument is invalid. Expected at least 1.\",\"command\":\"impact\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "-d",
+      "abc"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-d, --depth <n>' argument is invalid. Expected an integer.\",\"command\":\"impact\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--depth=1.5"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-d, --depth <n>' argument is invalid. Expected an integer.\",\"command\":\"impact\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--depth",
+      "1"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"depth\":\"1\",\"format\":\"text\",\"target\":\"x\"},\"globals\":{\"depth\":\"1\",\"format\":\"text\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--depth",
+      "0012"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"depth\":\"0012\",\"format\":\"text\",\"target\":\"x\"},\"globals\":{\"depth\":\"0012\",\"format\":\"text\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--depth",
+      "123456789012345678901234567890"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"depth\":\"123456789012345678901234567890\",\"format\":\"text\",\"target\":\"x\"},\"globals\":{\"depth\":\"123456789012345678901234567890\",\"format\":\"text\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--level",
+      "3"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--level <n>' argument is invalid. Expected at most 2.\",\"command\":\"impact\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--level",
+      "-4"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--level <n>' argument is invalid. Expected at least -3.\",\"command\":\"impact\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--level",
+      "-3"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"format\":\"text\",\"level\":\"-3\",\"target\":\"x\"},\"globals\":{\"format\":\"text\",\"level\":\"-3\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--level",
+      "-0"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"format\":\"text\",\"level\":\"-0\",\"target\":\"x\"},\"globals\":{\"format\":\"text\",\"level\":\"-0\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--port",
+      "80",
+      "--port",
+      "65536"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--port <n...>' argument is invalid. Expected at most 65535.\",\"command\":\"impact\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--port",
+      "1",
+      "--port",
+      "65535"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"format\":\"text\",\"port\":[\"1\",\"65535\"],\"target\":\"x\"},\"globals\":{\"format\":\"text\",\"port\":[\"1\",\"65535\"],\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "many",
+      "--target",
+      "x"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'count' is invalid. Expected an integer.\",\"command\":\"impact\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "6",
+      "--target",
+      "x"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: argument 'count' is invalid. Expected at most 5.\",\"command\":\"impact\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "5",
+      "--target",
+      "x"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",\"5\"],\"opts\":{\"format\":\"text\",\"target\":\"x\"},\"globals\":{\"format\":\"text\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--depth",
+      "0"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '-d, --depth <n>' argument is invalid. Expected at least 1.\",\"command\":\"impact\"}\n"
+  },
+  {
+    "contract": "inputs.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "impact",
+      "FR-001",
+      "--target",
+      "x",
+      "--format",
+      "json"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"impact\",\"args\":[\"FR-001\",null],\"opts\":{\"format\":\"json\",\"target\":\"x\"},\"globals\":{\"format\":\"json\",\"profile\":\"p\",\"target\":\"x\"}}\n",
+    "stderr": ""
   }
 ]

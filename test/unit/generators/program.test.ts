@@ -275,7 +275,7 @@ describe("generateTypeScript program.ts", () => {
     );
   });
 
-  it("a missing required option reaches its own command's handler, and never its subcommands'", async () => {
+  it("a missing required option is rejected at its own command, and never at its subcommands", async () => {
     await withProgram(
       contractOf(
         command(
@@ -297,12 +297,15 @@ describe("generateTypeScript program.ts", () => {
           reviewIngest: async () => void calls.push(["ingest"]),
         } as unknown as Handlers;
 
-        // The handler, which implements the contract's exits, ends an invocation
-        // without the option; the generated program writes nothing of its own.
-        for (const argv of [["review", "ingest"], ["review", "--source", "a.md"], ["review"]]) {
+        for (const argv of [["review", "ingest"], ["review", "--source", "a.md"]]) {
           expect(await run(handlers, argv)).toEqual({ stdout: "", stderr: "", exitCode: undefined });
         }
-        expect(calls).toEqual([["ingest"], ["review", "a.md"], ["review", undefined]]);
+        expect(await run(handlers, ["review"])).toEqual({
+          stdout: "",
+          stderr: "error: required option '--source <path>' not specified\n",
+          exitCode: 1,
+        });
+        expect(calls).toEqual([["ingest"], ["review", "a.md"]]);
       },
     );
   });
@@ -686,7 +689,7 @@ describe("generateTypeScript program.ts", () => {
     );
   });
 
-  it("a required option is passed to the handler as given and typed as possibly absent", async () => {
+  it("a required option is typed as present, and an invocation without it does not reach the handler", async () => {
     const contract = contractOf(
       command(
         "scaffold",
@@ -700,18 +703,14 @@ describe("generateTypeScript program.ts", () => {
 `,
       ),
     );
-    expect(await programOf(contract)).toContain(
-      "scaffold: (options: { source?: string }, parentOpts: Record<string, unknown>) => Promise<void>",
-    );
+    expect(await programOf(contract)).toContain("scaffold: (options: { source: string }, parentOpts: ");
     await withProgram(contract, async ({ run }) => {
       const received: unknown[] = [];
       const handlers = { scaffold: async (opts: unknown) => void received.push(opts) } as unknown as Handlers;
-      // Without the option the handler is still called: rejecting it, with the
-      // exit the contract declares, is the handler's.
       const result = await run(handlers, ["scaffold"]);
 
-      expect(result).toEqual({ stdout: "", stderr: "", exitCode: undefined });
-      expect(received).toEqual([{}]);
+      expect(result).toEqual({ stdout: "", stderr: "error: required option '--source <path>' not specified\n", exitCode: 1 });
+      expect(received).toEqual([]);
     });
   });
 
@@ -1485,5 +1484,190 @@ describe("the checks of the contract before a handler runs", () => {
         expect([result.exitCode, result.stderr]).toEqual([2, ""]);
       });
     });
+  });
+});
+
+describe("the required options and the integer values the contract declares (#176)", () => {
+  const contract = contractOf(
+    command(
+      "impact",
+      "Show the impact.",
+      `        arguments:
+          - name: id
+            required: true
+            schema:
+              type: string
+          - name: count
+            schema:
+              type: integer
+              maximum: 5
+        options:
+          - name: target
+            value_name: id
+            required: true
+            schema:
+              type: string
+          - name: depth
+            aliases: [d]
+            value_name: n
+            schema:
+              type: integer
+              minimum: 1
+          - name: level
+            value_name: n
+            schema:
+              type: integer
+              minimum: -3
+              maximum: 2.5
+          - name: format
+            value_name: format
+            required: true
+            schema:
+              type: string
+              default: text
+          - name: port
+            value_name: n
+            repeatable: true
+            schema:
+              type: array
+              items:
+                type: integer
+                minimum: 1
+                maximum: 65535
+`,
+    ).replace("          '0':", "          '2':\n            description: Invalid arguments.\n          '0':") +
+      command("serve", "Serve."),
+    `    global_options:
+      - name: root
+        value_name: dir
+        required: true
+        schema:
+          type: string
+`,
+  );
+
+  const recorder = (): { calls: unknown[][]; handlers: Handlers } => {
+    const calls: unknown[][] = [];
+    return {
+      calls,
+      handlers: {
+        impact: async (...params: unknown[]) => void calls.push(["impact", ...params.slice(0, 3)]),
+        serve: async (...params: unknown[]) => void calls.push(["serve", params[0]]),
+      } as unknown as Handlers,
+    };
+  };
+
+  it("rejects an invocation that leaves out a required option, before the handler runs, as commander does", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const missing = await run(handlers, ["--root", ".", "impact", "FR-001"]);
+      const missingGlobal = await run(handlers, ["impact", "FR-001", "--target", "x"]);
+      const given = await run(handlers, ["--root", ".", "impact", "FR-001", "--target", "x"]);
+
+      expect([missing.exitCode, missing.stdout, missing.stderr]).toEqual([1, "", "error: required option '--target <id>' not specified\n"]);
+      expect([missingGlobal.exitCode, missingGlobal.stderr]).toEqual([1, "error: required option '--root <dir>' not specified\n"]);
+      expect(given.exitCode).toBeUndefined();
+      // A required option with a default is always given; help and version are not checked.
+      expect(calls).toEqual([["impact", "FR-001", undefined, { target: "x", format: "text" }]]);
+      expect((await run(handlers, ["impact", "--help"])).exitCode).toBe(0);
+      expect((await run(handlers, ["--version"])).stdout).toBe("0.0.0\n");
+    });
+  });
+
+  it("hands a missing required option to onUsageError as commander.missingMandatoryOptionValue, with the command's exits", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const seen: unknown[] = [];
+      const result = await run(recorder().handlers, ["--root", ".", "impact", "FR-001"], {
+        onUsageError(error, cmd) {
+          seen.push([error.code, error.message, cmd.name(), cmd.exitCodes]);
+          return 2;
+        },
+      });
+
+      expect(seen).toEqual([["commander.missingMandatoryOptionValue", "error: required option '--target <id>' not specified", "impact", [0, 2]]]);
+      expect([result.exitCode, result.stderr]).toEqual([2, ""]);
+    });
+  });
+
+  it("rejects an option value that is not an integer, or is outside its minimum and maximum, without writing the value", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const base = ["--root", ".", "impact", "FR-001", "--target", "x"];
+      const below = await run(handlers, [...base, "--depth", "0"]);
+      const word = await run(handlers, [...base, "-d", "abc"]);
+      const fraction = await run(handlers, [...base, "--depth", "1.5"]);
+      const above = await run(handlers, [...base, "--level", "3"]);
+      const negativeBelow = await run(handlers, [...base, "--level", "-4"]);
+      const portAbove = await run(handlers, [...base, "--port", "80", "--port", "65536"]);
+
+      const invalid = (flags: string, reason: string): [number, string] => [1, `error: option '${flags}' argument is invalid. ${reason}\n`];
+      expect([below.exitCode, below.stderr]).toEqual(invalid("-d, --depth <n>", "Expected at least 1."));
+      expect([word.exitCode, word.stderr]).toEqual(invalid("-d, --depth <n>", "Expected an integer."));
+      expect([fraction.exitCode, fraction.stderr]).toEqual(invalid("-d, --depth <n>", "Expected an integer."));
+      expect([above.exitCode, above.stderr]).toEqual(invalid("--level <n>", "Expected at most 2."));
+      expect([negativeBelow.exitCode, negativeBelow.stderr]).toEqual(invalid("--level <n>", "Expected at least -3."));
+      expect([portAbove.exitCode, portAbove.stderr]).toEqual(invalid("--port <n...>", "Expected at most 65535."));
+      expect(below.stderr + word.stderr + fraction.stderr).not.toContain("abc");
+      expect(calls).toEqual([]);
+    });
+  });
+
+  it("lets an integer within the range through to the handler as given, the bounds and large values included", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const base = ["--root", ".", "impact", "FR-001", "--target", "x"];
+      for (const argv of [
+        [...base, "--depth", "1"],
+        [...base, "--depth", "0012"],
+        [...base, "--depth", "123456789012345678901234567890"],
+        [...base, "--level", "-3", "--port", "1", "--port", "65535"],
+        [...base, "--level", "-0"],
+      ]) {
+        expect((await run(handlers, argv)).exitCode).toBeUndefined();
+      }
+      expect(calls.map((c) => c[3])).toEqual([
+        { target: "x", format: "text", depth: "1" },
+        { target: "x", format: "text", depth: "0012" },
+        { target: "x", format: "text", depth: "123456789012345678901234567890" },
+        { target: "x", format: "text", level: "-3", port: ["1", "65535"] },
+        { target: "x", format: "text", level: "-0" },
+      ]);
+    });
+  });
+
+  it("checks an argument's integer value and its range as an option's", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const { calls, handlers } = recorder();
+      const base = ["--root", ".", "impact", "FR-001"];
+      const word = await run(handlers, [...base, "many", "--target", "x"]);
+      const above = await run(handlers, [...base, "6", "--target", "x"]);
+      const within = await run(handlers, [...base, "5", "--target", "x"]);
+
+      expect([word.exitCode, word.stderr]).toEqual([1, "error: argument 'count' is invalid. Expected an integer.\n"]);
+      expect([above.exitCode, above.stderr]).toEqual([1, "error: argument 'count' is invalid. Expected at most 5.\n"]);
+      expect(within.exitCode).toBeUndefined();
+      expect(calls).toEqual([["impact", "FR-001", "5", { target: "x", format: "text" }]]);
+    });
+  });
+
+  it("hands a value outside the range to onUsageError as commander.invalidArgument", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const seen: unknown[] = [];
+      await run(recorder().handlers, ["--root", ".", "impact", "FR-001", "--target", "x", "--depth", "0"], {
+        onUsageError(error) {
+          seen.push(error.code);
+          return 2;
+        },
+      });
+
+      expect(seen).toEqual(["commander.invalidArgument"]);
+    });
+  });
+
+  it("types a required option, and one with a default, as always present in the handler's options", async () => {
+    const program = await programOf(contract);
+    expect(program).toContain(
+      "impact: (id: string, count: string | undefined, options: { target: string; depth?: string; level?: string; format: string; port?: string[] }, parentOpts: ",
+    );
   });
 });

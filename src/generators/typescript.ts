@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
-import type { Components, NormalizedContext, NormalizedCommandSet, NormalizedCommand, NormalizedExit } from "../generated/contract-types.js";
+import type { Components, NormalizedContext, NormalizedCommandSet, NormalizedCommand, NormalizedExit, NormalizedOption } from "../generated/contract-types.js";
 import type { JsonSchema } from "../json-schema.js";
 import { camelCase, optionFlags, optionTakesManyValues } from "../option-flags.js";
 import {
@@ -571,10 +571,11 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
   lines.push("  /**");
   lines.push("   * Ends an invocation whose arguments the program rejects (an unknown option,");
   lines.push("   * an option without its value, a missing argument, a value outside the");
-  lines.push("   * contract's enum or that does not match its pattern, a broken constraint,");
-  lines.push("   * a file that must exist and does not): writes what the contract declares");
-  lines.push("   * for invalid arguments and returns the exit code. The program then writes");
-  lines.push("   * nothing of its own.");
+  lines.push("   * contract's enum or that does not match its pattern, a value that is not an");
+  lines.push("   * integer in the range the contract declares, a required option left out, a");
+  lines.push("   * broken constraint, a file that must exist and does not): writes what the");
+  lines.push("   * contract declares for invalid arguments and returns the exit code. The");
+  lines.push("   * program then writes nothing of its own.");
   lines.push("   * Without it, the program writes the error's message and exits 1.");
   lines.push("   */");
   lines.push("  onUsageError?: (error: UsageError, command: UsageCommand) => number;");
@@ -663,13 +664,7 @@ function buildHandlerSignature(ctx: NormalizedContext, cmd: NormalizedCommand): 
     params.push(`${safeIdentifier(arg.name)}: ${type}`);
   }
 
-  // The program passes each option as given. Rejecting an invocation that
-  // leaves out a required one, with the exit the contract declares for it, is
-  // the handler's, so a required option is typed as possibly absent too.
-  const optFields = commandOptions(ctx, cmd).map((o) => {
-    const type = o.schema?.type === "boolean" ? "boolean" : optionTakesManyValues(o) ? "string[]" : "string";
-    return `${propertyName(optionFlags(o).key)}?: ${type}`;
-  });
+  const optFields = commandOptions(ctx, cmd).map(handlerOptionField);
 
   if (optFields.length > 0) {
     params.push(`options: { ${optFields.join("; ")} }`);
@@ -682,6 +677,18 @@ function buildHandlerSignature(ctx: NormalizedContext, cmd: NormalizedCommand): 
   const isLlm = commandIsLlmPowered(cmd);
   const returnType = isLlm ? "Promise<void | string>" : "Promise<void>";
   return `(${params.join(", ")}) => ${returnType}`;
+}
+
+/**
+ * An option's field in what a handler receives: its key and the value the
+ * program passes. The program rejects an invocation that leaves out a required
+ * option before the handler runs, and gives an option with a default its
+ * default, so both always have a value; any other option may be absent.
+ */
+function handlerOptionField(o: NormalizedOption): string {
+  const type = o.schema?.type === "boolean" ? "boolean" : optionTakesManyValues(o) ? "string[]" : "string";
+  const present = o.required === true || o.schema?.default !== undefined;
+  return `${propertyName(optionFlags(o).key)}${present ? "" : "?"}: ${type}`;
 }
 
 

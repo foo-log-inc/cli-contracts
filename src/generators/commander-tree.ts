@@ -16,7 +16,21 @@ import {
 // the CliProgram.parseInvocation behavior (src/behaviors/cli-program.ts), which
 // parses an invocation by commander's rules in every language.
 
-export interface TreeOption {
+/** What the program checks of the values of an option or an argument (cli-model.ts ValueRules, read back). */
+export interface TreeValueRules {
+  /** The values the contract allows (its schema's enum); one outside them is an invalid argument. */
+  choices?: string[];
+  /** The pattern of its schema; a value that does not match it is an invalid argument. */
+  pattern?: string;
+  /** A value the invocation gives names a file that must exist. */
+  mustExist: boolean;
+  /** A value is an integer in decimal, from `minimum` to `maximum` (each when the schema declares it). */
+  integer: boolean;
+  minimum?: string;
+  maximum?: string;
+}
+
+export interface TreeOption extends TreeValueRules {
   flags: string;
   short?: string;
   long?: string;
@@ -30,22 +44,15 @@ export interface TreeOption {
   variadic: boolean;
   /** The program's `-V, --version`. */
   version: boolean;
-  /** The values the contract allows the option (its schema's enum); one outside them is an invalid argument. */
-  choices?: string[];
-  /** The pattern of the option's schema; a value that does not match it is an invalid argument. */
-  pattern?: string;
-  /** A value the invocation gives names a file that must exist. */
-  mustExist: boolean;
+  /** The invocation must give the option (the contract's `required`); a default gives it. */
+  mandatory: boolean;
 }
 
 /** An argument of a command, and what the program checks of its values (as an option's). */
-export interface TreeArgument {
+export interface TreeArgument extends TreeValueRules {
   name: string;
   required: boolean;
   variadic: boolean;
-  choices?: string[];
-  pattern?: string;
-  mustExist: boolean;
 }
 
 export type TreeAction =
@@ -100,12 +107,15 @@ class DeclaredNameOption extends Option {
 const rulesOf = new WeakMap<Option | Argument, ValueRules>();
 
 /** The rules read back: what a tree option or argument carries. */
-function readRules(holder: Option | Argument): { choices?: string[]; pattern?: string; mustExist: boolean } {
+function readRules(holder: Option | Argument): TreeValueRules {
   const rules = rulesOf.get(holder) ?? {};
   return {
     ...(rules.choices !== undefined ? { choices: rules.choices } : {}),
     ...(rules.pattern !== undefined ? { pattern: rules.pattern } : {}),
     mustExist: rules.mustExist === true,
+    integer: rules.integer === true,
+    ...(rules.minimum !== undefined ? { minimum: rules.minimum } : {}),
+    ...(rules.maximum !== undefined ? { maximum: rules.maximum } : {}),
   };
 }
 
@@ -245,6 +255,7 @@ function readOption(cmd: Command, opt: Option): TreeOption {
     kind: opt.required ? "value" : opt.negate ? "negate" : "flag",
     variadic: opt.variadic,
     version,
+    mandatory: rulesOf.get(opt)?.mandatory === true,
     ...readRules(opt),
   };
 }
