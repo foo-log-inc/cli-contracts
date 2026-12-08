@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.37.6（2026-12-09）
+
+### 修正
+
+- 依存の ssot-contracts を 0.21.6、behavior-contracts を 0.13.15 にした（どちらも完全固定）。behavior-contracts 0.13.15 は、handler を呼ばない component の async の関数が同期の関数の本体を重ねて出力しない。生成する TypeScript の program の behavior（`bc/cli-program.ts`）は 551,130 バイトから 286,341 バイトになり、試験 generated-typecheck の strict-typecheck-contract.yaml の型検査の所要は、手元の計測で全件の中 3,349〜3,563 ms から 2,009〜2,127 ms（時間の上限 5,000 ms の半分以下）になった。試験の時間の上限は変えていない。生成する program の動作は変わらない（foo-log-inc/cli-contracts#186（試験 generated-typecheck の tsc の型検査が時間の上限 5,000 ms の近くで動き、CI で偽の失敗になりうる））。
+- 同梱の behavior の runtime（`bc/bc-runtime/`）、Rust の runtime の behavior（`cli_program.rs`。値の複製を借用にした変更で、動作は同じ）、契約の検査の behavior（`src/generated/behaviors/`）を、更新した依存で生成し直した。Go・Python・PHP の runtime の behavior は変わらない。
+- 契約の文書の誤りの文言は、ファイルを先頭の `/` の付いた絶対パスで示す（ssot-contracts 0.21.6 の修正。これまでは先頭の `/` の無いパスで、実在しない位置を指していた）。
+
+### 移行が必要な変更
+
+- TypeScript の生成器の option `runtimeImport` を指定して生成する場合、読み込み先の behavior-contracts は `^0.13.15`（cli-contracts が behavior を生成した版）を満たす必要がある（0.37.5 は `^0.13.9`）。0.13.14 以前が入っている場合、生成は何も書かずに失敗する。
+  - 移行: dependencies の behavior-contracts を 0.13.15 以降（ssot-contracts の `ssot-contracts/bc-runtime` を指定する場合は ssot-contracts を 0.21.6 以降）にする。
+
 ## 0.37.5（2026-12-09）
 
 ### 修正
