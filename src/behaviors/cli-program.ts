@@ -818,15 +818,37 @@ export class CliProgram {
       ? ""
       : c.given.some((v) => !this._decimal(v.startsWith("-") ? v.slice(1) : v, c.integer))
         ? "error: " + c.label + " is invalid. " + (c.integer ? "Expected an integer." : "Expected a number.")
-        : c.minimum !== "" && c.given.some((v) => this._compareNumbers(v, c.minimum) < 0)
-          ? "error: " + c.label + " is invalid. Expected at least " + c.minimum + "."
-          : c.exclusiveMinimum !== "" && c.given.some((v) => this._compareNumbers(v, c.exclusiveMinimum) <= 0)
-            ? "error: " + c.label + " is invalid. Expected more than " + c.exclusiveMinimum + "."
-            : c.maximum !== "" && c.given.some((v) => this._compareNumbers(v, c.maximum) > 0)
-              ? "error: " + c.label + " is invalid. Expected at most " + c.maximum + "."
-              : c.exclusiveMaximum !== "" && c.given.some((v) => this._compareNumbers(v, c.exclusiveMaximum) >= 0)
-                ? "error: " + c.label + " is invalid. Expected less than " + c.exclusiveMaximum + "."
-                : "";
+        : this._rangeMessage(c, c.given.map((v) => this._magnitude(v)));
+  }
+
+  /**
+   * The message of the first bound a value breaks, in the order: the minimum,
+   * the exclusive minimum, the maximum, the exclusive maximum; "" when none
+   * does. Each value (`values`) and each bound is read once.
+   */
+  private static _rangeMessage(c: ValueCheck, values: Magnitude[]): string {
+    return this._orElse(
+      this._orElse(
+        this._boundMessage(c.label, values, c.minimum, [-1 as Int], "at least "),
+        this._boundMessage(c.label, values, c.exclusiveMinimum, [-1 as Int, 0 as Int], "more than "),
+      ),
+      this._orElse(
+        this._boundMessage(c.label, values, c.maximum, [1 as Int], "at most "),
+        this._boundMessage(c.label, values, c.exclusiveMaximum, [0 as Int, 1 as Int], "less than "),
+      ),
+    );
+  }
+
+  /**
+   * The message of a bound (in decimal; "" when the schema declares none) when
+   * the order of a value to it (-1 below, 0 equal, 1 above) is one of
+   * `breaks`; "" otherwise.
+   */
+  private static _boundMessage(label: string, values: Magnitude[], bound: string, breaks: Int[], expected: string): string {
+    const b: Magnitude = this._magnitude(bound);
+    return bound !== "" && values.some((x) => breaks.includes(this._compareNumbers(x, b)))
+      ? "error: " + label + " is invalid. Expected " + expected + bound + "."
+      : "";
   }
 
   /**
@@ -856,10 +878,8 @@ export class CliProgram {
     return (s.indexOf("e") >= 0 ? s.indexOf("e") : s.indexOf("E")) as Int;
   }
 
-  /** The order of two numbers (`-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?`): -1 when `a` is less than `b`, 0 when equal, 1 when greater. */
-  private static _compareNumbers(a: string, b: string): Int {
-    const x: Magnitude = this._magnitude(a);
-    const y: Magnitude = this._magnitude(b);
+  /** The order of two numbers, as their magnitudes: -1 when `x` is less than `y`, 0 when equal, 1 when greater. */
+  private static _compareNumbers(x: Magnitude, y: Magnitude): Int {
     const byMagnitude: Int =
       x.significand === "" || y.significand === ""
         ? x.significand === y.significand
