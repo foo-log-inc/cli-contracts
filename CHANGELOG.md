@@ -18,6 +18,10 @@
 - `onUsageError` を指定しない program で、組み込みの `extract` コマンドを ID も `--all` も与えずに実行した場合の出力は、`{"code":"INVALID_ARGS",…}` と終了コード 2 から、`error: argument 'commands' or option '-a, --all' is required` と終了コード 1 になる。
   - 移行: 引数の誤りを契約の宣言する Error の形と終了コードにする場合は、`onUsageError` を指定する（組み込みの `extract` の誤りもそれに渡る）。
 
+### 内部の変更
+
+- 試験 `test/integration/generated-standalone.test.ts` の 2 件（policy の生成物と型だけの出力を、cli-contracts を導入しない場所でコンパイルする試験）のコンパイルを 1 回の tsc の起動（`tsc -b`）にまとめ、ファイルの最初の試験の前に開始して他の試験と並行して実行する。試験の時間の上限と検査の範囲は変更していない（foo-log-inc/cli-contracts#185（試験 generated-standalone の tsc のコンパイルが時間の上限 5,000 ms の近くで動き、CI で偽の失敗になる））。
+
 ## 0.37.2（2026-12-08）
 
 ### 修正
