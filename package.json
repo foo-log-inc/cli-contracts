@@ -89,10 +89,10 @@
     "url": "https://github.com/foo-log-inc/cli-contracts/issues"
   },
   "dependencies": {
-    "behavior-contracts": "0.13.8",
+    "behavior-contracts": "0.13.9",
     "commander": "^14.0.3",
     "handlebars": "^4.7.10",
-    "ssot-contracts": "0.21.3",
+    "ssot-contracts": "0.21.4",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
