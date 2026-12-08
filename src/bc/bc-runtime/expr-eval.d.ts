@@ -66,6 +66,10 @@ export declare function lenCore(a: Value): Value;
 export declare function strLenCore(s: Value): Value;
 /** intToStr — 整数の 10 進の文字列（負は `-` のみ。float は対象外で TYPE_MISMATCH。expression-ir.md §3.2）。 */
 export declare function intToStrCore(n: Value): Value;
+/** floor — 以下で最大の整数（int）。 */
+export declare function floorCore(f: Value): Value;
+/** round — 最も近い整数（int）。中間は正の無限大の方向。 */
+export declare function roundCore(f: Value): Value;
 /** wireType — 値の JSON の型の名前（`"null"`・`"boolean"`・`"number"`・`"string"`・`"array"`・`"object"`。int と float は区別せず `"number"`。expression-ir.md §3.2）。 */
 export declare function wireTypeCore(v: Value): Value;
 /** wireStr — 文字列ならその値、他は null。 */
@@ -76,6 +80,8 @@ export declare function wireBoolCore(v: Value): Value;
 export declare function wireIntCore(v: Value): Value;
 /** wireFloat — float ならその値、int なら float へ広げた値、他は null。 */
 export declare function wireFloatCore(v: Value): Value;
+/** wireArr — 配列ならその値（要素は不透明な値のまま）、他は null。 */
+export declare function wireArrCore(v: Value): Value;
 /** chars — code point ごとに 1 要素の文字列の配列（空の文字列は空の配列）。 */
 export declare function charsCore(s: Value): Value;
 /** startsWith — code point 列の前方一致（空の接頭辞は true）。 */

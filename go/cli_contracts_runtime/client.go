@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"math"
+	"os"
 	"os/exec"
 	"reflect"
 	"strconv"
@@ -21,13 +22,41 @@ type ExecResult struct {
 	Stderr   string
 }
 
-// Exec runs an executable with arguments. A CLI that cannot be started, or is
-// ended by a signal, has exit code 1.
-func Exec(executable string, args []string) ExecResult {
+// Stdio is how a CLI a command wrapper runs uses the standard streams.
+type Stdio string
+
+const (
+	// StdioPipe (the default, also the empty value): the result holds what the CLI writes to stdout and stderr.
+	StdioPipe Stdio = "pipe"
+	// StdioInherit: the CLI reads and writes this process's stdin, stdout and stderr, and the result holds its exit code only.
+	StdioInherit Stdio = "inherit"
+)
+
+// ExecOptions is how a command wrapper runs the CLI: Cwd is the working
+// directory of its process (this process's when empty), and Stdio how it uses
+// the standard streams.
+type ExecOptions struct {
+	Cwd   string
+	Stdio Stdio
+}
+
+// Exec runs an executable with arguments, as the first of opts sets (the
+// defaults without it). A CLI that cannot be started, or is ended by a signal,
+// has exit code 1. With StdioInherit, Stdout and Stderr are empty.
+func Exec(executable string, args []string, opts ...ExecOptions) ExecResult {
+	var o ExecOptions
+	if len(opts) > 0 {
+		o = opts[0]
+	}
 	cmd := exec.Command(executable, args...)
+	cmd.Dir = o.Cwd
 	var stdout, stderr bytes.Buffer
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
+	if o.Stdio == StdioInherit {
+		cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	} else {
+		cmd.Stdout = &stdout
+		cmd.Stderr = &stderr
+	}
 	err := cmd.Run()
 	code := 0
 	if err != nil {

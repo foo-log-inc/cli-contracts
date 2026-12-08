@@ -115,7 +115,7 @@ export interface Components {
 
 export interface Constraints {
   mutuallyExclusive?: string[][];
-  requiredOneOf?: string[];
+  requiredOneOf?: string[] | string[][];
   requiredTogether?: string[][];
 }
 

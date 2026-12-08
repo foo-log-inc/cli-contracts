@@ -4,7 +4,7 @@ import type { GeneratorOutput, GenerateResult } from "../generated/types.js";
 import type { GeneratorConfig, NormalizedContext } from "../generated/contract-types.js";
 import { generateMarkdown, renderCustomTemplates } from "../contract-source.js";
 import { loadCustomEntries } from "../custom-templates.js";
-import { generateTypeScript } from "./typescript.js";
+import { checkRuntimeImport, generateTypeScript } from "./typescript.js";
 import { generateGo } from "./go.js";
 import { generateRust } from "./rust.js";
 import { generatePython } from "./python.js";
@@ -110,7 +110,7 @@ async function renderGenerator(
   }
 
   if (templates === "builtin:typescript") {
-    return under(outputPath, Object.entries(renderTypeScript(ctx, options, contractYaml)));
+    return under(outputPath, Object.entries(renderTypeScript(ctx, options, outputPath, contractYaml)));
   }
 
   const language = LANGUAGE_GENERATORS[templates];
@@ -162,13 +162,21 @@ async function writeFiles(files: readonly GeneratedFile[], dryRun: boolean): Pro
 function renderTypeScript(
   ctx: NormalizedContext,
   options: Record<string, unknown>,
+  outputPath: string,
   contractYaml?: string,
 ): Record<string, string> {
+  const runtimeImport = options.runtimeImport;
+  if (runtimeImport !== undefined && (typeof runtimeImport !== "string" || runtimeImport === "")) {
+    throw new Error("builtin:typescript options.runtimeImport must be a module specifier");
+  }
+  // The consumer's behavior-contracts is checked before anything is generated.
+  if (runtimeImport !== undefined) checkRuntimeImport(runtimeImport, outputPath);
   return generateTypeScript(ctx, {
     emitTypes: (options.emitTypes as boolean) ?? true,
     emitClient: (options.emitClient as boolean) ?? true,
     emitValidators: (options.emitValidators as boolean) ?? true,
     emitProgram: (options.emitProgram as boolean) ?? true,
     contractYaml,
+    ...(runtimeImport !== undefined ? { runtimeImport } : {}),
   });
 }

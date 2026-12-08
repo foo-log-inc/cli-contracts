@@ -2,13 +2,14 @@ import type { Argument, Group, JsonSchema, NormalizedCommand, NormalizedContext,
 import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { policyDef } from "../policy-definition.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
+import { requiredOneOfGroups } from "../constraints.js";
 import {
   BUILTIN_EXTRACT_COMMAND,
   commandIsLlmPowered,
   commandOptions,
   contextHasEffects,
   hasBuiltinExtract,
-  programGlobalOptions,
+  registeredGlobalOptions,
 } from "../program-options.js";
 
 // The program a contract generates, as the sequence of commander registrations
@@ -26,6 +27,13 @@ export interface ValueRules {
   pattern?: string;
   /** A value the invocation gives names a file that must exist (its file contract's `exists`). */
   mustExist?: boolean;
+  /** Its schema's type is `integer`: a value is an integer in decimal (`-?[0-9]+`). */
+  integer?: boolean;
+  /** For an integer, the lowest and the highest value its schema allows (`minimum`, `maximum`), as integers in decimal. */
+  minimum?: string;
+  maximum?: string;
+  /** An option the invocation must give (the contract's `required`, commander's mandatory option); one with a default always has a value. */
+  mandatory?: boolean;
 }
 
 /** An option as commander registers it. */
@@ -165,8 +173,11 @@ export function optionRegistrations(opt: NormalizedOption): OptionRegistration[]
         : optionTakesManyValues(opt)
           ? (Array.isArray(def) ? def : [def]).map(String)
           : String(def);
-  // What the program checks of the values of a value option.
-  const rules = opt.schema?.type !== "boolean" ? valueRules(opt, optionTakesManyValues(opt)) : {};
+  // What the program checks of the values of a value option, and of every option it requires.
+  const rules: ValueRules = {
+    ...(opt.schema?.type !== "boolean" ? valueRules(opt, optionTakesManyValues(opt)) : {}),
+    ...(opt.required === true ? { mandatory: true } : {}),
+  };
   const registration: OptionRegistration = noPrefixed
     ? { kind: "declared", flags, description, key, defaultValue, ...rules }
     : { kind: "option", flags, description, defaultValue, ...rules };
@@ -175,19 +186,34 @@ export function optionRegistrations(opt: NormalizedOption): OptionRegistration[]
 
 /**
  * What the program checks of each value of an option or an argument: its
- * schema's enum and pattern (those of the schema's items first, for one that
- * takes many values) and its file contract's `exists`.
+ * schema's enum and pattern, and for an integer its minimum and maximum (those
+ * of the schema's items first, for one that takes many values), and its file
+ * contract's `exists`.
  */
 function valueRules(decl: Pick<Argument, "schema" | "file">, many: boolean): ValueRules {
   const declaredItems = decl.schema?.items;
   const items = many && typeof declaredItems === "object" && declaredItems !== null ? (declaredItems as JsonSchema) : undefined;
   const allowed = items?.enum ?? decl.schema?.enum;
   const pattern = items?.pattern ?? decl.schema?.pattern;
+  const value = items ?? decl.schema;
+  const integer = value?.type === "integer";
   return {
     ...(Array.isArray(allowed) ? { choices: allowed.map(String) } : {}),
     ...(typeof pattern === "string" ? { pattern } : {}),
     ...(decl.file?.exists === true ? { mustExist: true } : {}),
+    ...(integer ? { integer: true } : {}),
+    ...(integer && typeof value.minimum === "number" ? { minimum: integerBound(value.minimum, Math.ceil) } : {}),
+    ...(integer && typeof value.maximum === "number" ? { maximum: integerBound(value.maximum, Math.floor) } : {}),
   };
+}
+
+/**
+ * A bound of an integer's schema as the integer the values are compared with
+ * (`round`: `Math.ceil` for a minimum, `Math.floor` for a maximum), in decimal.
+ */
+function integerBound(bound: number, round: (n: number) => number): string {
+  if (!Number.isFinite(bound)) throw new Error(`The bound ${bound} of an integer's schema is not a finite number`);
+  return BigInt(round(bound)).toString();
 }
 
 function argumentRegistrations(cmd: NormalizedCommand): ArgumentRegistration[] {
@@ -202,7 +228,7 @@ function argumentRegistrations(cmd: NormalizedCommand): ArgumentRegistration[] {
 
 /**
  * A command's constraints with their names resolved, as the program checks
- * them: the mutuallyExclusive groups, then requiredOneOf, then the
+ * them: the mutuallyExclusive groups, then the requiredOneOf groups, then the
  * requiredTogether groups. A name is an option of the command or a global
  * option of its command set (by name or alias), else an argument of the
  * command (cli.document's constraint-unknown-reference rejects any other).
@@ -221,7 +247,7 @@ function constraintRegistrations(cmd: NormalizedCommand, globalOptions: Normaliz
   const c = cmd.constraints ?? {};
   return [
     ...(c.mutuallyExclusive ?? []).map((group): ConstraintRegistration => ({ kind: "mutuallyExclusive", members: group.map(resolve) })),
-    ...(c.requiredOneOf !== undefined ? [{ kind: "requiredOneOf" as const, members: c.requiredOneOf.map(resolve) }] : []),
+    ...requiredOneOfGroups(c).map((group): ConstraintRegistration => ({ kind: "requiredOneOf", members: group.map(resolve) })),
     ...(c.requiredTogether ?? []).map((group): ConstraintRegistration => ({ kind: "requiredTogether", members: group.map(resolve) })),
   ];
 }
@@ -237,9 +263,7 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
   const primaryCs = ctx.command_sets[0];
 
   // commander provides --version and --help itself.
-  const globalOptions = programGlobalOptions(ctx, primaryCs)
-    .filter((opt) => opt.name !== "version" && opt.name !== "help")
-    .flatMap(optionRegistrations);
+  const globalOptions = registeredGlobalOptions(ctx).flatMap(optionRegistrations);
 
   const createdPrefixes = new Set<string>();
   const ancestorPrefixes = new Set(

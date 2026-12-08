@@ -747,6 +747,41 @@ command_sets:
     );
   });
 
+  it("accepts requiredOneOf as a list of groups, and reports an unknown name inside a group at its place", async () => {
+    const contract = (secondGroup: string) => `
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 1.0.0
+command_sets:
+  tool:
+    commands:
+      check:
+        summary: Check.
+        options:
+          - name: from
+          - name: in
+          - name: out
+          - name: shared-types-out
+        constraints:
+          requiredOneOf:
+            - [from, in]
+            - ${secondGroup}
+        exits:
+          '0':
+            description: OK.
+`;
+    const valid = await validateContract(await parseContractString(contract("[out, shared-types-out]")));
+    expect(valid.errors).toEqual([]);
+
+    const result = await validateContract(await parseContractString(contract("[out, shared-out]")));
+    const errs = result.errors.filter((e) => e.rule === "constraint-unknown-reference");
+    expect(result.errors).toHaveLength(1);
+    expect(errs).toHaveLength(1);
+    expect(errs[0].message).toContain('"shared-out"');
+    expect(errs[0].path).toBe("/command_sets/tool/commands/check/constraints/requiredOneOf/1/1");
+  });
+
   it("errors when requiredTogether references an unknown name", async () => {
     const doc = await parseContractString(`
 cli_contracts: 0.1.0

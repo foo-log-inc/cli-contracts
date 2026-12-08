@@ -78,7 +78,7 @@ export interface PatternSpec {
   laterAtEnd: Int[];
 }
 
-/** The values of an option or an argument checked against its schema's pattern, or an argument's enum. */
+/** The values of an option or an argument checked against its schema's pattern and integer range, or an argument's enum. */
 interface ValueCheck {
   /** What the message names: `option '<flags>' argument` or `argument '<name>'`. */
   label: string;
@@ -86,7 +86,17 @@ interface ValueCheck {
   choices: string[];
   /** The schema's pattern: none, or one. */
   patterns: PatternSpec[];
+  /** A value is an integer in decimal, at least `minimum` and at most `maximum` (integers in decimal; "" when the schema declares none). */
+  integer: boolean;
+  minimum: string;
+  maximum: string;
   given: string[];
+}
+
+/** The magnitude of an integer in decimal without its leading zeros ("0" for zero), and whether the integer is below zero. */
+interface Magnitude {
+  digits: string;
+  negative: boolean;
 }
 
 /** A name a constraint lists: an option (`argument` is -1) or the argument at the position `argument`. */
@@ -384,6 +394,12 @@ export interface OptionSpec {
   patterns: PatternSpec[];
   /** A value the invocation gives names a file that must exist (the contract's `file.exists`). */
   mustExist: boolean;
+  /** Its schema's type is `integer`: a value is an integer in decimal, at least `minimum` and at most `maximum` ("" when the schema declares none). */
+  integer: boolean;
+  minimum: string;
+  maximum: string;
+  /** The invocation must give the option (the contract's `required`): it has no value once the options are read. */
+  mandatory: boolean;
 }
 
 /** An argument of a command. */
@@ -398,6 +414,10 @@ export interface ArgumentSpec {
   patterns: PatternSpec[];
   /** A value the invocation gives names a file that must exist (the contract's `file.exists`). */
   mustExist: boolean;
+  /** Its schema's type is `integer`: a value is an integer in decimal, at least `minimum` and at most `maximum` ("" when the schema declares none). */
+  integer: boolean;
+  minimum: string;
+  maximum: string;
 }
 
 /** A command a command has, and its path in the tree. */
@@ -548,8 +568,10 @@ interface Facts {
   code: string;
   /** The message of an option value outside its enum; "" when none. */
   choice: string;
-  /** The message of a value that does not match its pattern, or of an argument outside its enum; "" when none. */
+  /** The message of a value that does not match its pattern or is not an integer in its range, or of an argument outside its enum; "" when none. */
   invalid: string;
+  /** The message of the first option the invocation must give and does not; "" when none. */
+  mandatory: string;
   /** The constraint of the command the invocation breaks. */
   violation: Violation;
   /** The message of an unknown option (the first of `rest`) and of an unknown command (the first of `args`); "" when none. */
@@ -711,13 +733,14 @@ export class CliProgram {
   }
 
   /**
-   * The first value outside an argument's enum, or that does not match its
-   * pattern, as the message of an invalid argument; "" when every value is
-   * valid. The message does not repeat the value, which may be anything (a
-   * secret given in the wrong place included). The checks are in the order the
-   * program tests them: the options of the command's ancestors, then of the
-   * command, then the command's arguments; the values of a check are tested
-   * against its enum first.
+   * The first value outside an argument's enum, that does not match its
+   * pattern, or that is not an integer in its range, as the message of an
+   * invalid argument; "" when every value is valid. The message does not repeat
+   * the value, which may be anything (a secret given in the wrong place
+   * included). The checks are in the order the program tests them: the options
+   * of the command's ancestors, then of the command, then the command's
+   * arguments; the values of a check are tested against its enum first, then
+   * its pattern, then its integer range.
    */
   private static _checkValues(checks: ValueCheck[]): string {
     return checks.reduce<string>(
@@ -726,13 +749,90 @@ export class CliProgram {
           ? found
           : c.hasChoices && c.given.some((v) => !c.choices.includes(v))
             ? "error: " + c.label + " is invalid. Allowed choices are " + c.choices.join(", ") + "."
-            : c.patterns.reduce<string>(
-                (m, p) =>
-                  m === "" && c.given.some((v) => !this._matches(p, v))
-                    ? "error: " + c.label + " is invalid. It must match the pattern '" + p.source + "'."
-                    : m,
-                "",
+            : this._orElse(
+                c.patterns.reduce<string>(
+                  (m, p) =>
+                    m === "" && c.given.some((v) => !this._matches(p, v))
+                      ? "error: " + c.label + " is invalid. It must match the pattern '" + p.source + "'."
+                      : m,
+                  "",
+                ),
+                this._integerMessage(c),
               ),
+      "",
+    );
+  }
+
+  /** The first of two messages that is not "". */
+  private static _orElse(first: string, second: string): string {
+    return first !== "" ? first : second;
+  }
+
+  /**
+   * The message of the values of an integer: one that is not an integer in
+   * decimal, then one below the minimum, then one above the maximum; "" when
+   * every value is in range, or the check is not of an integer. The bounds are
+   * integers; the values are compared exactly, whatever their number of digits.
+   */
+  private static _integerMessage(c: ValueCheck): string {
+    return !c.integer
+      ? ""
+      : c.given.some((v) => !this._digits(v.startsWith("-") ? v.slice(1) : v, 1 as Int))
+        ? "error: " + c.label + " is invalid. Expected an integer."
+        : c.minimum !== "" && c.given.some((v) => this._compareIntegers(v, c.minimum) < 0)
+          ? "error: " + c.label + " is invalid. Expected at least " + c.minimum + "."
+          : c.maximum !== "" && c.given.some((v) => this._compareIntegers(v, c.maximum) > 0)
+            ? "error: " + c.label + " is invalid. Expected at most " + c.maximum + "."
+            : "";
+  }
+
+  /** The order of two integers in decimal (`-?[0-9]+`): -1 when `a` is less than `b`, 0 when equal, 1 when greater. */
+  private static _compareIntegers(a: string, b: string): Int {
+    const x: Magnitude = this._magnitude(a);
+    const y: Magnitude = this._magnitude(b);
+    const byMagnitude: Int =
+      x.digits.length !== y.digits.length
+        ? x.digits.length < y.digits.length
+          ? (-1 as Int)
+          : (1 as Int)
+        : x.digits < y.digits
+          ? (-1 as Int)
+          : x.digits > y.digits
+            ? (1 as Int)
+            : (0 as Int);
+    return x.negative !== y.negative ? (x.negative ? (-1 as Int) : (1 as Int)) : x.negative ? ((0 - byMagnitude) as Int) : byMagnitude;
+  }
+
+  /** An integer in decimal as its magnitude without leading zeros, and whether it is below zero (`-0` is zero). */
+  private static _magnitude(v: string): Magnitude {
+    const digits: string = [...(v.startsWith("-") ? v.slice(1) : v)].reduce<string>(
+      (acc, ch) => (acc === "" && ch === "0" ? "" : acc + ch),
+      "",
+    );
+    return { digits: digits === "" ? "0" : digits, negative: v.startsWith("-") && digits !== "" };
+  }
+
+  /**
+   * The message of the first option the invocation must give and does not
+   * (commander's missingMandatoryOptionValue), as commander checks them: the
+   * options of the command, then of its ancestors from the nearest up, each in
+   * the order the contract declares them. A default gives an option its value.
+   */
+  private static _mandatory(st: Level): string {
+    const frames: Frame[] = [
+      { node: st.node, values: st.scan.values, given: st.scan.given },
+      ...st.ancestors.reduce<Frame[]>((acc, f) => [f, ...acc], []),
+    ];
+    return frames.reduce<string>((found, f) => (found !== "" ? found : this._mandatoryOf(f.node, f.values)), "");
+  }
+
+  /** The message of the first option of a command the invocation must give and that has no value; "" when none. */
+  private static _mandatoryOf(node: NodeSpec, values: Entry[]): string {
+    return node.options.reduce<string>(
+      (found, o) =>
+        found !== "" || !o.mandatory || values.some((x) => x.key === o.key)
+          ? found
+          : "error: required option '" + o.flags + "' not specified",
       "",
     );
   }
@@ -1516,9 +1616,11 @@ export class CliProgram {
             ? this._usage(st.node, "commander.invalidArgument", st.facts.choice)
             : st.facts.invalid !== ""
               ? this._usage(st.node, "commander.invalidArgument", st.facts.invalid)
-              : st.facts.violation.message !== ""
-                ? this._usage(st.node, st.facts.violation.code, st.facts.violation.message)
-                : this._ran(st)
+              : st.facts.mandatory !== ""
+                ? this._usage(st.node, "commander.missingMandatoryOptionValue", st.facts.mandatory)
+                : st.facts.violation.message !== ""
+                  ? this._usage(st.node, st.facts.violation.code, st.facts.violation.message)
+                  : this._ran(st)
       : st.facts.ops.length > 0
         ? st.node.children.length > 0
           ? this._usage(st.node, "commander.unknownCommand", st.facts.commandMessage)
@@ -1643,26 +1745,29 @@ export class CliProgram {
     ];
   }
 
-  /** The options of a command that have a pattern, and the values they hold. */
+  /** The options of a command that have a pattern or are integers, and the values they hold. */
   private static _patternChecksOf(node: NodeSpec, values: Entry[]): ValueCheck[] {
     return node.options
-      .filter((o) => o.patterns.length > 0)
+      .filter((o) => o.patterns.length > 0 || o.integer)
       .map<ValueCheck>((o) => ({
         label: "option '" + o.flags + "' argument",
         hasChoices: false,
         choices: [],
         patterns: o.patterns,
+        integer: o.integer,
+        minimum: o.minimum,
+        maximum: o.maximum,
         given: this._givenOf(values, o.key),
       }));
   }
 
-  /** The arguments of a command that have an enum or a pattern, and the values the invocation gave them. */
+  /** The arguments of a command that have an enum or a pattern or are integers, and the values the invocation gave them. */
   private static _argumentChecks(node: NodeSpec, args: Argument[]): ValueCheck[] {
     return node.arguments.reduce<ArgumentChecks>(
       (acc, a) => ({
         index: (acc.index + 1) as Int,
         checks:
-          a.hasChoices || a.patterns.length > 0
+          a.hasChoices || a.patterns.length > 0 || a.integer
             ? [
                 ...acc.checks,
                 {
@@ -1670,6 +1775,9 @@ export class CliProgram {
                   hasChoices: a.hasChoices,
                   choices: a.choices,
                   patterns: a.patterns,
+                  integer: a.integer,
+                  minimum: a.minimum,
+                  maximum: a.maximum,
                   given: this._argValues(args, acc.index),
                 },
               ]
@@ -1897,6 +2005,7 @@ export class CliProgram {
       code: this._argCode(st.node, args),
       choice: this._checkChoices(this._checks(st)),
       invalid: this._checkValues(this._valueChecks(st, processed)),
+      mandatory: this._mandatory(st),
       violation: this._violated(st.node, this._givenKeys(st), processed),
       optionMessage: this._unknownOption(st.node, st.scan.unknown[0] ?? ""),
       commandMessage: this._unknownCommand(st.node, args[0] ?? ""),
@@ -1914,6 +2023,7 @@ export class CliProgram {
       code: "",
       choice: "",
       invalid: "",
+      mandatory: "",
       violation: { code: "", message: "" },
       optionMessage: "",
       commandMessage: "",
@@ -1949,6 +2059,10 @@ export class CliProgram {
       choices: [],
       patterns: [],
       mustExist: false,
+      integer: false,
+      minimum: "",
+      maximum: "",
+      mandatory: false,
     };
   }
 

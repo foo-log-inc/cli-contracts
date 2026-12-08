@@ -154,3 +154,200 @@ describe("generated TypeScript compiles under a strict consumer tsconfig", () =>
     expect(proposal).not.toContain("summary?: string;");
   });
 });
+
+describe("the types of the handlers' options under a strict consumer tsconfig", () => {
+  let tmpDir: string;
+
+  beforeEach(async () => {
+    tmpDir = await mkdtemp(join(tmpdir(), "cli-contracts-handler-types-"));
+  });
+
+  afterEach(async () => {
+    await rm(tmpDir, { recursive: true, force: true });
+  });
+
+  const CONTRACT = `
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 0.1.0
+command_sets:
+  tool:
+    executable: tool
+    global_options:
+      - name: root
+        value_name: dir
+        schema:
+          type: string
+          default: "."
+      - name: verbose
+        schema:
+          type: boolean
+    commands:
+      impact:
+        summary: Show the impact.
+        options:
+          - name: target
+            value_name: id
+            required: true
+            schema:
+              type: string
+          - name: depth
+            value_name: n
+            schema:
+              type: integer
+              minimum: 1
+        exits:
+          '0':
+            description: OK.
+`;
+
+  /** Generates the program of CONTRACT into the temporary folder, with a consumer module, and type checks both. */
+  async function typecheckConsumer(consumer: string): Promise<string[]> {
+    const { parseContractString } = await import("../../src/contract-source.js");
+    const { generateTypeScript } = await import("../../src/generators/typescript.js");
+    const { writeGenerated } = await import("../helpers/write-generated.js");
+    writeGenerated(tmpDir, generateTypeScript(await normalizeContract(await parseContractString(CONTRACT))));
+    writeGenerated(tmpDir, { "consumer.ts": consumer });
+    return typecheck(await collectTsFiles(tmpDir));
+  }
+
+  it("types a required option as present, and an optional one as possibly absent (#176)", async () => {
+    const diagnostics = await typecheckConsumer(`import type { CommandHandlers } from "./program.js";
+export const handlers: CommandHandlers = {
+  impact: async (options) => {
+    const target: string = options.target;
+    // @ts-expect-error an option without required or a default may be absent
+    const depth: string = options.depth;
+    void target;
+    void depth;
+  },
+};
+`);
+    expect(diagnostics.join("\n")).toBe("");
+  });
+});
+
+describe("the type of a handler's second parameter under a strict consumer tsconfig (#178)", () => {
+  let tmpDir: string;
+
+  beforeEach(async () => {
+    tmpDir = await mkdtemp(join(tmpdir(), "cli-contracts-handler-globals-"));
+  });
+
+  afterEach(async () => {
+    await rm(tmpDir, { recursive: true, force: true });
+  });
+
+  const CONTRACT = `
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 0.1.0
+command_sets:
+  tool:
+    executable: tool
+    global_options:
+      - name: root
+        value_name: dir
+        schema:
+          type: string
+          default: "."
+      - name: verbose
+        schema:
+          type: boolean
+    commands:
+      impact:
+        summary: Show the impact.
+        options:
+          - name: target
+            value_name: id
+            required: true
+            schema:
+              type: string
+        exits:
+          '0':
+            description: OK.
+`;
+
+  it("types the global options, a global option with a default as present, and the command's own options", async () => {
+    const { parseContractString } = await import("../../src/contract-source.js");
+    const { generateTypeScript } = await import("../../src/generators/typescript.js");
+    const { writeGenerated } = await import("../helpers/write-generated.js");
+    writeGenerated(tmpDir, generateTypeScript(await normalizeContract(await parseContractString(CONTRACT))));
+    writeGenerated(tmpDir, {
+      "consumer.ts": `import type { CommandHandlers } from "./program.js";
+export const handlers: CommandHandlers = {
+  impact: async (_options, parentOpts) => {
+    const root: string = parentOpts.root;
+    const target: string = parentOpts.target;
+    // @ts-expect-error a global option without required or a default may be absent
+    const verbose: boolean = parentOpts.verbose;
+    // @ts-expect-error a key that is not an option of the command or a global option
+    const other: unknown = parentOpts.other;
+    void root;
+    void target;
+    void verbose;
+    void other;
+  },
+};
+`,
+    });
+    const diagnostics = typecheck(await collectTsFiles(tmpDir));
+    expect(diagnostics.join("\n")).toBe("");
+  });
+});
+
+describe("the command wrappers' result type under a strict consumer tsconfig (#179)", () => {
+  let tmpDir: string;
+
+  beforeEach(async () => {
+    tmpDir = await mkdtemp(join(tmpdir(), "cli-contracts-client-types-"));
+  });
+
+  afterEach(async () => {
+    await rm(tmpDir, { recursive: true, force: true });
+  });
+
+  it("returns the exit code only with stdio inherit, and what the CLI writes otherwise", async () => {
+    const { parseContractString } = await import("../../src/contract-source.js");
+    const { generateTypeScript } = await import("../../src/generators/typescript.js");
+    const { writeGenerated } = await import("../helpers/write-generated.js");
+    const contract = `
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 0.1.0
+command_sets:
+  micro-contracts:
+    commands:
+      generate:
+        summary: Generate.
+        options:
+          - name: config
+            value_name: path
+            schema:
+              type: string
+        exits:
+          '0':
+            description: OK.
+`;
+    writeGenerated(tmpDir, generateTypeScript(await normalizeContract(await parseContractString(contract))));
+    writeGenerated(tmpDir, {
+      "consumer.ts": `import { microContractsGenerate } from "./commands.js";
+export async function run(projectRoot: string): Promise<number> {
+  const inherited = await microContractsGenerate("micro-contracts", { config: "micro-contracts.config.yaml" }, { cwd: projectRoot, stdio: "inherit" });
+  // @ts-expect-error with stdio inherit the CLI writes to this process: nothing is captured
+  const captured: string = inherited.stdout;
+  const piped = await microContractsGenerate("micro-contracts", { config: "c.yaml" }, { cwd: projectRoot });
+  const out: string = piped.stdout;
+  const plain = await microContractsGenerate("micro-contracts");
+  void captured;
+  return inherited.exitCode + piped.exitCode + plain.exitCode + out.length;
+}
+`,
+    });
+    const diagnostics = typecheck(await collectTsFiles(tmpDir));
+    expect(diagnostics.join("\n")).toBe("");
+  });
+});

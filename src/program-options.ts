@@ -50,6 +50,15 @@ export function programGlobalOptions(ctx: NormalizedContext, cs: NormalizedComma
   return contextHasEffects(ctx) ? [...cs.global_options, ctx.builtin_options.introspect] : cs.global_options;
 }
 
+/**
+ * The global options the program registers: those of its first command set
+ * (the program takes its name and global options from it), without the
+ * version and help options commander adds itself.
+ */
+export function registeredGlobalOptions(ctx: NormalizedContext): NormalizedOption[] {
+  return programGlobalOptions(ctx, ctx.command_sets[0]!).filter((opt) => opt.name !== "version" && opt.name !== "help");
+}
+
 /** A command's options in the generated program. */
 export function commandOptions(ctx: NormalizedContext, cmd: NormalizedCommand): NormalizedOption[] {
   const showPrompt = ctx.builtin_options.show_prompt;

@@ -1490,6 +1490,12 @@ def parse_invocation(tree, levels, version, argv):
                                     in7["choices"] = in6["choices"]
                                 if ("hasChoices" in in6):
                                     in7["hasChoices"] = in6["hasChoices"]
+                                if ("integer" in in6):
+                                    in7["integer"] = in6["integer"]
+                                if ("maximum" in in6):
+                                    in7["maximum"] = in6["maximum"]
+                                if ("minimum" in in6):
+                                    in7["minimum"] = in6["minimum"]
                                 if ("mustExist" in in6):
                                     in7["mustExist"] = in6["mustExist"]
                                 if ("name" in in6):
@@ -1662,12 +1668,20 @@ def parse_invocation(tree, levels, version, argv):
                                     in39["flags"] = in38["flags"]
                                 if ("hasChoices" in in38):
                                     in39["hasChoices"] = in38["hasChoices"]
+                                if ("integer" in in38):
+                                    in39["integer"] = in38["integer"]
                                 if ("key" in in38):
                                     in39["key"] = in38["key"]
                                 if ("kind" in in38):
                                     in39["kind"] = in38["kind"]
                                 if ("long" in in38):
                                     in39["long"] = in38["long"]
+                                if ("mandatory" in in38):
+                                    in39["mandatory"] = in38["mandatory"]
+                                if ("maximum" in in38):
+                                    in39["maximum"] = in38["maximum"]
+                                if ("minimum" in in38):
+                                    in39["minimum"] = in38["minimum"]
                                 if ("mustExist" in in38):
                                     in39["mustExist"] = in38["mustExist"]
                                 if ("patterns" in in38):
@@ -1746,10 +1760,10 @@ def parse_invocation(tree, levels, version, argv):
     x3 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
     for x4 in tree:
         x3 = (x4 if (x4["path"] == "") else x3)
-    x5 = {"ancestors": [], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x1, "operands": [], "path": "", "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": argv, "values": x3["initial"]}
+    x5 = {"ancestors": [], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x1, "operands": [], "path": "", "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": argv, "values": x3["initial"]}
     for _ in levels:
         if (x5["done"]["kind"] != ""):
-            x835 = x5
+            x887 = x5
         else:
             x7 = {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": x5["unknown"], "stop": False, "toUnknown": False, "unknown": [], "values": x5["values"], "variadic": ""}
             for _ in _bc_list((" ".join(x5["unknown"]) + " ")):
@@ -1881,14 +1895,14 @@ def parse_invocation(tree, levels, version, argv):
                         else:
                             x63 = False
                         if x63:
-                            x64 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
+                            x64 = {"choices": [], "flags": "", "hasChoices": False, "integer": False, "key": "", "kind": "", "long": "", "mandatory": False, "maximum": "", "minimum": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                             for x65 in x5["node"]["options"]:
                                 x64 = (x65 if ((x64["flags"] == "") and (x65["flags"] == x7["variadic"])) else x64)
                             x66 = x64
                             if x66["version"]:
                                 x83 = {"given": x7["given"], "halt": {"code": "", "kind": "version", "message": ""}, "operands": x7["operands"], "queue": x15, "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x7["values"], "variadic": x7["variadic"]}
                             else:
-                                x67 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
+                                x67 = {"choices": [], "flags": "", "hasChoices": False, "integer": False, "key": "", "kind": "", "long": "", "mandatory": False, "maximum": "", "minimum": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                 for x68 in x5["node"]["options"]:
                                     x67 = (x68 if ((x67["flags"] == "") and (x68["flags"] == x7["variadic"])) else x67)
                                 x69 = x67
@@ -1925,14 +1939,14 @@ def parse_invocation(tree, levels, version, argv):
                             x237 = x83
                         else:
                             if ((_bc_len(x11) > 1) and x11.startswith("-")):
-                                x84 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
+                                x84 = {"choices": [], "flags": "", "hasChoices": False, "integer": False, "key": "", "kind": "", "long": "", "mandatory": False, "maximum": "", "minimum": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                 for x85 in x5["node"]["options"]:
                                     x84 = (x85 if ((x84["flags"] == "") and ((x85["short"] == x11) or (x85["long"] == x11))) else x84)
                                 x86 = (x84["flags"] != "")
                             else:
                                 x86 = False
                             if x86:
-                                x87 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
+                                x87 = {"choices": [], "flags": "", "hasChoices": False, "integer": False, "key": "", "kind": "", "long": "", "mandatory": False, "maximum": "", "minimum": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                 for x88 in x5["node"]["options"]:
                                     x87 = (x88 if ((x87["flags"] == "") and ((x88["short"] == x11) or (x88["long"] == x11))) else x87)
                                 x89 = x87
@@ -2005,7 +2019,7 @@ def parse_invocation(tree, levels, version, argv):
                             else:
                                 if (((_bc_len(x11) > 2) and x11.startswith("-")) and (not x11.startswith("--"))):
                                     x121 = ("-" + (x11)[1:2])
-                                    x122 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
+                                    x122 = {"choices": [], "flags": "", "hasChoices": False, "integer": False, "key": "", "kind": "", "long": "", "mandatory": False, "maximum": "", "minimum": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                     for x123 in x5["node"]["options"]:
                                         x122 = (x123 if ((x122["flags"] == "") and ((x123["short"] == x121) or (x123["long"] == x121))) else x122)
                                     x124 = (x122["flags"] != "")
@@ -2013,7 +2027,7 @@ def parse_invocation(tree, levels, version, argv):
                                     x124 = False
                                 if x124:
                                     x125 = ("-" + (x11)[1:2])
-                                    x126 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
+                                    x126 = {"choices": [], "flags": "", "hasChoices": False, "integer": False, "key": "", "kind": "", "long": "", "mandatory": False, "maximum": "", "minimum": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                     for x127 in x5["node"]["options"]:
                                         x126 = (x127 if ((x126["flags"] == "") and ((x127["short"] == x125) or (x127["long"] == x125))) else x126)
                                     x128 = x126
@@ -2077,7 +2091,7 @@ def parse_invocation(tree, levels, version, argv):
                                 else:
                                     if (x11.startswith("--") and (x11.find("=") > 2)):
                                         x155 = (x11)[0:x11.find("=")]
-                                        x156 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
+                                        x156 = {"choices": [], "flags": "", "hasChoices": False, "integer": False, "key": "", "kind": "", "long": "", "mandatory": False, "maximum": "", "minimum": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                         for x157 in x5["node"]["options"]:
                                             x156 = (x157 if ((x156["flags"] == "") and ((x157["short"] == x155) or (x157["long"] == x155))) else x156)
                                         x158 = (x156["kind"] == "value")
@@ -2085,7 +2099,7 @@ def parse_invocation(tree, levels, version, argv):
                                         x158 = False
                                     if x158:
                                         x159 = (x11)[0:x11.find("=")]
-                                        x160 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
+                                        x160 = {"choices": [], "flags": "", "hasChoices": False, "integer": False, "key": "", "kind": "", "long": "", "mandatory": False, "maximum": "", "minimum": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                         for x161 in x5["node"]["options"]:
                                             x160 = (x161 if ((x160["flags"] == "") and ((x161["short"] == x159) or (x161["long"] == x159))) else x160)
                                         x162 = x160
@@ -2093,7 +2107,7 @@ def parse_invocation(tree, levels, version, argv):
                                             x182 = {"given": x7["given"], "halt": {"code": "", "kind": "version", "message": ""}, "operands": x7["operands"], "queue": x15, "stop": x7["stop"], "toUnknown": x7["toUnknown"], "unknown": x7["unknown"], "values": x7["values"], "variadic": ""}
                                         else:
                                             x163 = (x11)[0:x11.find("=")]
-                                            x164 = {"choices": [], "flags": "", "hasChoices": False, "key": "", "kind": "", "long": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
+                                            x164 = {"choices": [], "flags": "", "hasChoices": False, "integer": False, "key": "", "kind": "", "long": "", "mandatory": False, "maximum": "", "minimum": "", "mustExist": False, "patterns": [], "short": "", "variadic": False, "version": False}
                                             for x165 in x5["node"]["options"]:
                                                 x164 = (x165 if ((x164["flags"] == "") and ((x165["short"] == x163) or (x165["long"] == x163))) else x164)
                                             x166 = x164
@@ -2457,25 +2471,25 @@ def parse_invocation(tree, levels, version, argv):
                 x428 = []
                 for x429 in x427["node"]["options"]:
                     x430 = _bc_len(x429["patterns"])
-                    if (x430 > 0):
+                    if ((x430 > 0) or x429["integer"]):
                         x428.append(x429)
                 for x432 in x428:
                     x433 = []
                     for x434 in x427["values"]:
                         x433 = (([("true" if x434["bool"] else "false")] if (x434["kind"] == "bool") else ([x434["text"]] if (x434["kind"] == "string") else x434["strings"])) if (x434["key"] == x432["key"]) else x433)
-                    x431.append({"choices": [], "given": x433, "hasChoices": False, "label": ("option '" + x432["flags"] + "' argument"), "patterns": x432["patterns"]})
+                    x431.append({"choices": [], "given": x433, "hasChoices": False, "integer": x432["integer"], "label": ("option '" + x432["flags"] + "' argument"), "maximum": x432["maximum"], "minimum": x432["minimum"], "patterns": x432["patterns"]})
                 x426.extend(x431)
             x438 = []
             x435 = []
             for x436 in x5["node"]["options"]:
                 x437 = _bc_len(x436["patterns"])
-                if (x437 > 0):
+                if ((x437 > 0) or x436["integer"]):
                     x435.append(x436)
             for x439 in x435:
                 x440 = []
                 for x441 in x240["values"]:
                     x440 = (([("true" if x441["bool"] else "false")] if (x441["kind"] == "bool") else ([x441["text"]] if (x441["kind"] == "string") else x441["strings"])) if (x441["key"] == x439["key"]) else x440)
-                x438.append({"choices": [], "given": x440, "hasChoices": False, "label": ("option '" + x439["flags"] + "' argument"), "patterns": x439["patterns"]})
+                x438.append({"choices": [], "given": x440, "hasChoices": False, "integer": x439["integer"], "label": ("option '" + x439["flags"] + "' argument"), "maximum": x439["maximum"], "minimum": x439["minimum"], "patterns": x439["patterns"]})
             x442 = {"checks": [], "index": 0}
             for x443 in x5["node"]["arguments"]:
                 if x443["hasChoices"]:
@@ -2483,7 +2497,7 @@ def parse_invocation(tree, levels, version, argv):
                 else:
                     x444 = _bc_len(x443["patterns"])
                     x445 = (x444 > 0)
-                if x445:
+                if (x445 or x443["integer"]):
                     x447 = _bc_at_arr(x250, x442["index"])
                     if x447 is not None:
                         x446 = x447["kind"]
@@ -2503,14 +2517,14 @@ def parse_invocation(tree, levels, version, argv):
                         else:
                             x450 = None
                         x452 = ([] if x450 is None else x450)
-                    x453 = (x442["checks"] + [{"choices": x443["choices"], "given": x452, "hasChoices": x443["hasChoices"], "label": ("argument '" + x443["name"] + "'"), "patterns": x443["patterns"]}])
+                    x453 = (x442["checks"] + [{"choices": x443["choices"], "given": x452, "hasChoices": x443["hasChoices"], "integer": x443["integer"], "label": ("argument '" + x443["name"] + "'"), "maximum": x443["maximum"], "minimum": x443["minimum"], "patterns": x443["patterns"]}])
                 else:
                     x453 = x442["checks"]
                 x454 = _bc_i64(x442["index"] + 1)
                 x442 = {"checks": x453, "index": x454}
             for x456 in (x426 + x438 + x442["checks"]):
                 if (x455 != ""):
-                    x491 = x455
+                    x532 = x455
                 else:
                     if x456["hasChoices"]:
                         x457 = False
@@ -2520,7 +2534,7 @@ def parse_invocation(tree, levels, version, argv):
                     else:
                         x459 = False
                     if x459:
-                        x490 = ("error: " + x456["label"] + " is invalid. Allowed choices are " + ", ".join(x456["choices"]) + ".")
+                        x531 = ("error: " + x456["label"] + " is invalid. Allowed choices are " + ", ".join(x456["choices"]) + ".")
                     else:
                         x460 = ""
                         for x461 in x456["patterns"]:
@@ -2579,534 +2593,640 @@ def parse_invocation(tree, levels, version, argv):
                                 x489 = False
                             x460 = (("error: " + x456["label"] + " is invalid. It must match the pattern '" + x461["source"] + "'.") if x489 else x460)
                         x490 = x460
-                    x491 = x490
-                x455 = x491
-            x492 = {"index": 0, "name": ""}
-            for x493 in x5["node"]["arguments"]:
-                x494 = _bc_i64(x492["index"] + 1)
-                if (x492["name"] != ""):
-                    x497 = x492["name"]
+                        if (x490 != ""):
+                            x530 = x490
+                        else:
+                            if (not x456["integer"]):
+                                x529 = ""
+                            else:
+                                x491 = False
+                                for x492 in x456["given"]:
+                                    x493 = ((x492)[1:] if x492.startswith("-") else x492)
+                                    if (_bc_len(x493) >= 1):
+                                        x494 = True
+                                        for x495 in _bc_list(x493):
+                                            x494 = (x494 and ("0123456789".find(x495) >= 0))
+                                        x496 = x494
+                                    else:
+                                        x496 = False
+                                    x491 = ((not x496) or x491)
+                                if x491:
+                                    x528 = ("error: " + x456["label"] + " is invalid. Expected an integer.")
+                                else:
+                                    if (x456["minimum"] != ""):
+                                        x497 = False
+                                        for x498 in x456["given"]:
+                                            x499 = ""
+                                            for x500 in _bc_list(((x498)[1:] if x498.startswith("-") else x498)):
+                                                x499 = ("" if ((x499 == "") and (x500 == "0")) else (x499 + x500))
+                                            x501 = x499
+                                            x502 = {"digits": ("0" if (x501 == "") else x501), "negative": (x498.startswith("-") and (x501 != ""))}
+                                            x503 = ""
+                                            for x504 in _bc_list(((x456["minimum"])[1:] if x456["minimum"].startswith("-") else x456["minimum"])):
+                                                x503 = ("" if ((x503 == "") and (x504 == "0")) else (x503 + x504))
+                                            x505 = x503
+                                            x506 = {"digits": ("0" if (x505 == "") else x505), "negative": (x456["minimum"].startswith("-") and (x505 != ""))}
+                                            x507 = ((-1 if (_bc_len(x502["digits"]) < _bc_len(x506["digits"])) else 1) if (_bc_len(x502["digits"]) != _bc_len(x506["digits"])) else (-1 if (x502["digits"] < x506["digits"]) else (1 if (x502["digits"] > x506["digits"]) else 0)))
+                                            if (x502["negative"] != x506["negative"]):
+                                                x510 = (-1 if x502["negative"] else 1)
+                                            else:
+                                                if x502["negative"]:
+                                                    x508 = _bc_i64(0 - x507)
+                                                    x509 = x508
+                                                else:
+                                                    x509 = x507
+                                                x510 = x509
+                                            x497 = ((x510 < 0) or x497)
+                                        x511 = x497
+                                    else:
+                                        x511 = False
+                                    if x511:
+                                        x527 = ("error: " + x456["label"] + " is invalid. Expected at least " + x456["minimum"] + ".")
+                                    else:
+                                        if (x456["maximum"] != ""):
+                                            x512 = False
+                                            for x513 in x456["given"]:
+                                                x514 = ""
+                                                for x515 in _bc_list(((x513)[1:] if x513.startswith("-") else x513)):
+                                                    x514 = ("" if ((x514 == "") and (x515 == "0")) else (x514 + x515))
+                                                x516 = x514
+                                                x517 = {"digits": ("0" if (x516 == "") else x516), "negative": (x513.startswith("-") and (x516 != ""))}
+                                                x518 = ""
+                                                for x519 in _bc_list(((x456["maximum"])[1:] if x456["maximum"].startswith("-") else x456["maximum"])):
+                                                    x518 = ("" if ((x518 == "") and (x519 == "0")) else (x518 + x519))
+                                                x520 = x518
+                                                x521 = {"digits": ("0" if (x520 == "") else x520), "negative": (x456["maximum"].startswith("-") and (x520 != ""))}
+                                                x522 = ((-1 if (_bc_len(x517["digits"]) < _bc_len(x521["digits"])) else 1) if (_bc_len(x517["digits"]) != _bc_len(x521["digits"])) else (-1 if (x517["digits"] < x521["digits"]) else (1 if (x517["digits"] > x521["digits"]) else 0)))
+                                                if (x517["negative"] != x521["negative"]):
+                                                    x525 = (-1 if x517["negative"] else 1)
+                                                else:
+                                                    if x517["negative"]:
+                                                        x523 = _bc_i64(0 - x522)
+                                                        x524 = x523
+                                                    else:
+                                                        x524 = x522
+                                                    x525 = x524
+                                                x512 = ((x525 > 0) or x512)
+                                            x526 = x512
+                                        else:
+                                            x526 = False
+                                        x527 = (("error: " + x456["label"] + " is invalid. Expected at most " + x456["maximum"] + ".") if x526 else "")
+                                    x528 = x527
+                                x529 = x528
+                            x530 = x529
+                        x531 = x530
+                    x532 = x531
+                x455 = x532
+            x535 = ""
+            x533 = []
+            for x534 in x5["ancestors"]:
+                x533 = ([x534] + x533)
+            for x536 in ([{"given": x240["given"], "node": x5["node"], "values": x240["values"]}] + x533):
+                if (x535 != ""):
+                    x542 = x535
                 else:
-                    if x493["required"]:
-                        x495 = _bc_len(x241)
-                        x496 = (x492["index"] >= x495)
+                    x537 = ""
+                    for x538 in x536["node"]["options"]:
+                        if ((x537 != "") or (not x538["mandatory"])):
+                            x541 = True
+                        else:
+                            x539 = False
+                            for x540 in x536["values"]:
+                                x539 = ((x540["key"] == x538["key"]) or x539)
+                            x541 = x539
+                        x537 = (x537 if x541 else ("error: required option '" + x538["flags"] + "' not specified"))
+                    x542 = x537
+                x535 = x542
+            x543 = {"index": 0, "name": ""}
+            for x544 in x5["node"]["arguments"]:
+                x545 = _bc_i64(x543["index"] + 1)
+                if (x543["name"] != ""):
+                    x548 = x543["name"]
+                else:
+                    if x544["required"]:
+                        x546 = _bc_len(x241)
+                        x547 = (x543["index"] >= x546)
                     else:
-                        x496 = False
-                    x497 = (x493["name"] if x496 else "")
-                x492 = {"index": x494, "name": x497}
-            x498 = x492["name"]
-            if (x498 != ""):
-                x508 = ("error: missing required argument '" + x498 + "'")
+                        x547 = False
+                    x548 = (x544["name"] if x547 else "")
+                x543 = {"index": x545, "name": x548}
+            x549 = x543["name"]
+            if (x549 != ""):
+                x559 = ("error: missing required argument '" + x549 + "'")
             else:
-                x499 = False
-                for x500 in x5["node"]["arguments"]:
-                    x499 = (x500["variadic"] or x499)
-                if (not x499):
-                    x501 = _bc_len(x241)
-                    x502 = _bc_len(x5["node"]["arguments"])
-                    x503 = (x501 > x502)
+                x550 = False
+                for x551 in x5["node"]["arguments"]:
+                    x550 = (x551["variadic"] or x550)
+                if (not x550):
+                    x552 = _bc_len(x241)
+                    x553 = _bc_len(x5["node"]["arguments"])
+                    x554 = (x552 > x553)
                 else:
-                    x503 = False
-                if x503:
-                    x504 = _bc_len(x5["node"]["arguments"])
-                    x505 = _bc_len(x5["node"]["arguments"])
-                    x506 = _bc_len(x241)
-                    x507 = ("error: too many arguments" + ((" for '" + x5["node"]["name"] + "'") if (x5["path"] != "") else "") + ". Expected " + str(x504) + (" argument" if (x505 == 1) else " arguments") + " but got " + str(x506) + ".")
+                    x554 = False
+                if x554:
+                    x555 = _bc_len(x5["node"]["arguments"])
+                    x556 = _bc_len(x5["node"]["arguments"])
+                    x557 = _bc_len(x241)
+                    x558 = ("error: too many arguments" + ((" for '" + x5["node"]["name"] + "'") if (x5["path"] != "") else "") + ". Expected " + str(x555) + (" argument" if (x556 == 1) else " arguments") + " but got " + str(x557) + ".")
                 else:
-                    x507 = ""
-                x508 = x507
-            x509 = ("" if _bc_at_arr(x240["unknown"], 0) is None else _bc_at_arr(x240["unknown"], 0))
-            x510 = ((x509)[0:x509.find("=")] if (x509.find("=") >= 0) else x509)
-            if x510.startswith("--"):
-                x511 = (x510)[2:]
-                if (_bc_len(x511) > 0):
-                    x512 = (x511)[0:1]
-                    x513 = (("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".find(x512) >= 0) or (False and (x512 == "-")))
+                    x558 = ""
+                x559 = x558
+            x560 = ("" if _bc_at_arr(x240["unknown"], 0) is None else _bc_at_arr(x240["unknown"], 0))
+            x561 = ((x560)[0:x560.find("=")] if (x560.find("=") >= 0) else x560)
+            if x561.startswith("--"):
+                x562 = (x561)[2:]
+                if (_bc_len(x562) > 0):
+                    x563 = (x562)[0:1]
+                    x564 = (("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".find(x563) >= 0) or (False and (x563 == "-")))
                 else:
-                    x513 = False
-                if x513:
-                    x514 = True
-                    for x515 in _bc_list(x511):
-                        x514 = (x514 and (("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".find(x515) >= 0) or (True and (x515 == "-"))))
-                    x516 = x514
+                    x564 = False
+                if x564:
+                    x565 = True
+                    for x566 in _bc_list(x562):
+                        x565 = (x565 and (("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".find(x566) >= 0) or (True and (x566 == "-"))))
+                    x567 = x565
                 else:
-                    x516 = False
-                x517 = x516
+                    x567 = False
+                x568 = x567
             else:
-                x517 = False
-            if x517:
-                x518 = x510.startswith("--")
-                x519 = _bc_list(((x510)[2:] if x510.startswith("--") else x510))
-                x648 = []
-                x638 = {"distance": 3, "similar": []}
-                x586 = []
-                x584 = []
-                for x585 in x5["node"]["optionSuggestions"]:
-                    x584.append(((x585)[2:] if x518 else x585))
-                for x587 in x584:
-                    x588 = False
-                    for x589 in x586:
-                        x588 = ((x589["name"] == x587) or x588)
-                    if x588:
+                x568 = False
+            if x568:
+                x569 = x561.startswith("--")
+                x570 = _bc_list(((x561)[2:] if x561.startswith("--") else x561))
+                x699 = []
+                x689 = {"distance": 3, "similar": []}
+                x637 = []
+                x635 = []
+                for x636 in x5["node"]["optionSuggestions"]:
+                    x635.append(((x636)[2:] if x569 else x636))
+                for x638 in x635:
+                    x639 = False
+                    for x640 in x637:
+                        x639 = ((x640["name"] == x638) or x639)
+                    if x639:
                         pass
                     else:
-                        x590 = _bc_list(x587)
-                        x591 = _bc_len(x519)
-                        x592 = _bc_len(x590)
-                        x593 = _bc_i64(x591 - x592)
-                        if (x593 > 3):
-                            x597 = True
+                        x641 = _bc_list(x638)
+                        x642 = _bc_len(x570)
+                        x643 = _bc_len(x641)
+                        x644 = _bc_i64(x642 - x643)
+                        if (x644 > 3):
+                            x648 = True
                         else:
-                            x594 = _bc_len(x590)
-                            x595 = _bc_len(x519)
-                            x596 = _bc_i64(x594 - x595)
-                            x597 = (x596 > 3)
-                        if x597:
-                            x598 = _bc_len(x519)
-                            x599 = x598
-                            x600 = _bc_len(x590)
-                            x601 = x600
-                            x636 = (x599 if (x599 > x601) else x601)
+                            x645 = _bc_len(x641)
+                            x646 = _bc_len(x570)
+                            x647 = _bc_i64(x645 - x646)
+                            x648 = (x647 > 3)
+                        if x648:
+                            x649 = _bc_len(x570)
+                            x650 = x649
+                            x651 = _bc_len(x641)
+                            x652 = x651
+                            x687 = (x650 if (x650 > x652) else x652)
                         else:
-                            x602 = [0]
-                            for _ in x519:
-                                x604 = _bc_len(x602)
-                                x602 = (x602 + [x604])
-                            x605 = {"prev": x602, "prev2": [], "read": 0}
-                            for x606 in x590:
-                                x607 = _bc_i64(x605["read"] + 1)
-                                x608 = [x607]
-                                for x609 in x519:
-                                    x610 = _bc_len(x608)
-                                    x611 = _bc_i64((0 if _bc_at_arr(x605["prev"], x610) is None else _bc_at_arr(x605["prev"], x610)) + 1)
-                                    x612 = x611
-                                    x613 = _bc_len(x608)
-                                    x614 = _bc_i64(x613 - 1)
-                                    x615 = _bc_i64((0 if _bc_at_arr(x608, x614) is None else _bc_at_arr(x608, x614)) + 1)
-                                    x616 = x615
-                                    x617 = (x612 if (x612 < x616) else x616)
-                                    x618 = _bc_len(x608)
-                                    x619 = _bc_i64(x618 - 1)
-                                    x620 = _bc_i64((0 if _bc_at_arr(x605["prev"], x619) is None else _bc_at_arr(x605["prev"], x619)) + (0 if (x609 == x606) else 1))
-                                    x621 = x620
-                                    x622 = _bc_len(x608)
-                                    if ((x622 > 1) and (x605["read"] > 0)):
-                                        x623 = _bc_i64(x605["read"] - 1)
-                                        x624 = (x609 == ("" if _bc_at_arr(x590, x623) is None else _bc_at_arr(x590, x623)))
+                            x653 = [0]
+                            for _ in x570:
+                                x655 = _bc_len(x653)
+                                x653 = (x653 + [x655])
+                            x656 = {"prev": x653, "prev2": [], "read": 0}
+                            for x657 in x641:
+                                x658 = _bc_i64(x656["read"] + 1)
+                                x659 = [x658]
+                                for x660 in x570:
+                                    x661 = _bc_len(x659)
+                                    x662 = _bc_i64((0 if _bc_at_arr(x656["prev"], x661) is None else _bc_at_arr(x656["prev"], x661)) + 1)
+                                    x663 = x662
+                                    x664 = _bc_len(x659)
+                                    x665 = _bc_i64(x664 - 1)
+                                    x666 = _bc_i64((0 if _bc_at_arr(x659, x665) is None else _bc_at_arr(x659, x665)) + 1)
+                                    x667 = x666
+                                    x668 = (x663 if (x663 < x667) else x667)
+                                    x669 = _bc_len(x659)
+                                    x670 = _bc_i64(x669 - 1)
+                                    x671 = _bc_i64((0 if _bc_at_arr(x656["prev"], x670) is None else _bc_at_arr(x656["prev"], x670)) + (0 if (x660 == x657) else 1))
+                                    x672 = x671
+                                    x673 = _bc_len(x659)
+                                    if ((x673 > 1) and (x656["read"] > 0)):
+                                        x674 = _bc_i64(x656["read"] - 1)
+                                        x675 = (x660 == ("" if _bc_at_arr(x641, x674) is None else _bc_at_arr(x641, x674)))
                                     else:
-                                        x624 = False
-                                    if x624:
-                                        x625 = _bc_len(x608)
-                                        x626 = _bc_i64(x625 - 2)
-                                        x627 = (("" if _bc_at_arr(x519, x626) is None else _bc_at_arr(x519, x626)) == x606)
+                                        x675 = False
+                                    if x675:
+                                        x676 = _bc_len(x659)
+                                        x677 = _bc_i64(x676 - 2)
+                                        x678 = (("" if _bc_at_arr(x570, x677) is None else _bc_at_arr(x570, x677)) == x657)
                                     else:
-                                        x627 = False
-                                    if x627:
-                                        x628 = _bc_len(x608)
-                                        x629 = _bc_i64(x628 - 2)
-                                        x630 = _bc_i64((0 if _bc_at_arr(x605["prev2"], x629) is None else _bc_at_arr(x605["prev2"], x629)) + 1)
-                                        x631 = x630
+                                        x678 = False
+                                    if x678:
+                                        x679 = _bc_len(x659)
+                                        x680 = _bc_i64(x679 - 2)
+                                        x681 = _bc_i64((0 if _bc_at_arr(x656["prev2"], x680) is None else _bc_at_arr(x656["prev2"], x680)) + 1)
+                                        x682 = x681
                                     else:
-                                        x631 = 1000000
-                                    x632 = x631
-                                    x633 = (x621 if (x621 < x632) else x632)
-                                    x608 = (x608 + [(x617 if (x617 < x633) else x633)])
-                                x634 = _bc_i64(x605["read"] + 1)
-                                x605 = {"prev": x608, "prev2": x605["prev"], "read": x634}
-                            x635 = _bc_len(x519)
-                            x636 = (0 if _bc_at_arr(x605["prev"], x635) is None else _bc_at_arr(x605["prev"], x635))
-                        x637 = _bc_len(_bc_list(x587))
-                        x586.append({"distance": x636, "length": x637, "name": x587})
-                for x639 in x586:
-                    if (x639["length"] > 1):
-                        x640 = _bc_len(x519)
-                        x641 = x640
-                        x642 = _bc_i64((x641 if (x641 > x639["length"]) else x639["length"]) - x639["distance"])
-                        x643 = _bc_i64(5 * x642)
-                        x644 = _bc_len(x519)
-                        x645 = x644
-                        x646 = _bc_i64(2 * (x645 if (x645 > x639["length"]) else x639["length"]))
-                        x647 = (x643 > x646)
+                                        x682 = 1000000
+                                    x683 = x682
+                                    x684 = (x672 if (x672 < x683) else x683)
+                                    x659 = (x659 + [(x668 if (x668 < x684) else x684)])
+                                x685 = _bc_i64(x656["read"] + 1)
+                                x656 = {"prev": x659, "prev2": x656["prev"], "read": x685}
+                            x686 = _bc_len(x570)
+                            x687 = (0 if _bc_at_arr(x656["prev"], x686) is None else _bc_at_arr(x656["prev"], x686))
+                        x688 = _bc_len(_bc_list(x638))
+                        x637.append({"distance": x687, "length": x688, "name": x638})
+                for x690 in x637:
+                    if (x690["length"] > 1):
+                        x691 = _bc_len(x570)
+                        x692 = x691
+                        x693 = _bc_i64((x692 if (x692 > x690["length"]) else x690["length"]) - x690["distance"])
+                        x694 = _bc_i64(5 * x693)
+                        x695 = _bc_len(x570)
+                        x696 = x695
+                        x697 = _bc_i64(2 * (x696 if (x696 > x690["length"]) else x690["length"]))
+                        x698 = (x694 > x697)
                     else:
-                        x647 = False
-                    x638 = (({"distance": x639["distance"], "similar": [x639["name"]]} if (x639["distance"] < x638["distance"]) else ({"distance": x638["distance"], "similar": (x638["similar"] + [x639["name"]])} if (x639["distance"] == x638["distance"]) else x638)) if x647 else x638)
-                for x649 in x638["similar"]:
-                    x648.append((("--" + x649) if x518 else x649))
-                x650 = x648
-                x651 = _bc_len(x650)
-                if (x651 > 1):
-                    x653 = ("\n(Did you mean one of " + ", ".join(x650) + "?)")
+                        x698 = False
+                    x689 = (({"distance": x690["distance"], "similar": [x690["name"]]} if (x690["distance"] < x689["distance"]) else ({"distance": x689["distance"], "similar": (x689["similar"] + [x690["name"]])} if (x690["distance"] == x689["distance"]) else x689)) if x698 else x689)
+                for x700 in x689["similar"]:
+                    x699.append((("--" + x700) if x569 else x700))
+                x701 = x699
+                x702 = _bc_len(x701)
+                if (x702 > 1):
+                    x704 = ("\n(Did you mean one of " + ", ".join(x701) + "?)")
                 else:
-                    x652 = _bc_len(x650)
-                    x653 = (("\n(Did you mean " + ("" if _bc_at_arr(x650, 0) is None else _bc_at_arr(x650, 0)) + "?)") if (x652 == 1) else "")
-                x654 = x653
+                    x703 = _bc_len(x701)
+                    x704 = (("\n(Did you mean " + ("" if _bc_at_arr(x701, 0) is None else _bc_at_arr(x701, 0)) + "?)") if (x703 == 1) else "")
+                x705 = x704
             else:
-                x654 = ""
-            x655 = x654
-            x656 = []
-            for x657 in x5["ancestors"]:
-                x656.extend(x657["given"])
-            x658 = (x656 + x240["given"])
-            x659 = {"code": "", "message": ""}
-            for x660 in x5["node"]["constraints"]:
-                if (x659["message"] != ""):
-                    x706 = x659
+                x705 = ""
+            x706 = x705
+            x707 = []
+            for x708 in x5["ancestors"]:
+                x707.extend(x708["given"])
+            x709 = (x707 + x240["given"])
+            x710 = {"code": "", "message": ""}
+            for x711 in x5["node"]["constraints"]:
+                if (x710["message"] != ""):
+                    x757 = x710
                 else:
-                    x661 = []
-                    for x662 in x660["members"]:
-                        if (x662["argument"] < 0):
-                            x671 = _bc_includes(x658, x662["key"])
-                        else:
-                            x664 = _bc_at_arr(x250, x662["argument"])
-                            if x664 is not None:
-                                x663 = x664["kind"]
-                            else:
-                                x663 = None
-                            if (("none" if x663 is None else x663) == "string"):
-                                x668 = _bc_at_arr(x250, x662["argument"])
-                                if x668 is not None:
-                                    x667 = x668["value"]
-                                else:
-                                    x667 = None
-                                x669 = [("" if x667 is None else x667)]
-                            else:
-                                x666 = _bc_at_arr(x250, x662["argument"])
-                                if x666 is not None:
-                                    x665 = x666["values"]
-                                else:
-                                    x665 = None
-                                x669 = ([] if x665 is None else x665)
-                            x670 = _bc_len(x669)
-                            x671 = (x670 > 0)
-                        if x671:
-                            x661.append(x662)
-                    x672 = x661
-                    x673 = []
-                    for x674 in x660["members"]:
-                        if (x674["argument"] < 0):
-                            x683 = _bc_includes(x658, x674["key"])
-                        else:
-                            x676 = _bc_at_arr(x250, x674["argument"])
-                            if x676 is not None:
-                                x675 = x676["kind"]
-                            else:
-                                x675 = None
-                            if (("none" if x675 is None else x675) == "string"):
-                                x680 = _bc_at_arr(x250, x674["argument"])
-                                if x680 is not None:
-                                    x679 = x680["value"]
-                                else:
-                                    x679 = None
-                                x681 = [("" if x679 is None else x679)]
-                            else:
-                                x678 = _bc_at_arr(x250, x674["argument"])
-                                if x678 is not None:
-                                    x677 = x678["values"]
-                                else:
-                                    x677 = None
-                                x681 = ([] if x677 is None else x677)
-                            x682 = _bc_len(x681)
-                            x683 = (x682 > 0)
-                        if (not x683):
-                            x673.append(x674)
-                    x684 = x673
-                    if (x660["kind"] == "mutuallyExclusive"):
-                        x685 = _bc_len(x672)
-                        x686 = (x685 > 1)
-                    else:
-                        x686 = False
-                    if x686:
-                        x687 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x672, 0) is None else _bc_at_arr(x672, 0))
-                        x688 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x672, 1) is None else _bc_at_arr(x672, 1))
-                        x705 = {"code": "commander.conflictingOption", "message": ("error: " + (("option '" + x687["flags"] + "'") if (x687["argument"] < 0) else ("argument '" + x687["name"] + "'")) + " cannot be used with " + (("option '" + x688["flags"] + "'") if (x688["argument"] < 0) else ("argument '" + x688["name"] + "'")))}
-                    else:
-                        if (x660["kind"] == "requiredOneOf"):
-                            x689 = _bc_len(x672)
-                            x690 = (x689 == 0)
-                        else:
-                            x690 = False
-                        if x690:
-                            x691 = {"index": 0, "text": ""}
-                            for x692 in x660["members"]:
-                                x693 = _bc_i64(x691["index"] + 1)
-                                if (x691["index"] == 0):
-                                    x696 = (("option '" + x692["flags"] + "'") if (x692["argument"] < 0) else ("argument '" + x692["name"] + "'"))
-                                else:
-                                    x694 = _bc_len(x660["members"])
-                                    x695 = _bc_i64(x694 - 1)
-                                    x696 = (x691["text"] + (" or " if (x691["index"] == x695) else ", ") + (("option '" + x692["flags"] + "'") if (x692["argument"] < 0) else ("argument '" + x692["name"] + "'")))
-                                x691 = {"index": x693, "text": x696}
-                            x704 = {"code": "commander.missingMandatoryOptionValue", "message": ("error: " + x691["text"] + " is required")}
-                        else:
-                            if (x660["kind"] == "requiredTogether"):
-                                x697 = _bc_len(x672)
-                                x698 = (x697 > 0)
-                            else:
-                                x698 = False
-                            if x698:
-                                x699 = _bc_len(x684)
-                                x700 = (x699 > 0)
-                            else:
-                                x700 = False
-                            if x700:
-                                x701 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x672, 0) is None else _bc_at_arr(x672, 0))
-                                x702 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x684, 0) is None else _bc_at_arr(x684, 0))
-                                x703 = {"code": "commander.missingMandatoryOptionValue", "message": ("error: " + (("option '" + x701["flags"] + "'") if (x701["argument"] < 0) else ("argument '" + x701["name"] + "'")) + " cannot be used without " + (("option '" + x702["flags"] + "'") if (x702["argument"] < 0) else ("argument '" + x702["name"] + "'")))}
-                            else:
-                                x703 = {"code": "", "message": ""}
-                            x704 = x703
-                        x705 = x704
-                    x706 = x705
-                x659 = x706
-            x707 = {"ancestors": x5["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": x241, "choice": x265, "code": ("commander.missingArgument" if (x270["name"] != "") else "commander.excessArguments"), "commandMessage": (("error: unknown " + "command" + " '" + x276 + "'" + x419) if (x419 != "") else ("error: unknown " + "command")), "globals": x422, "invalid": x455, "message": x508, "ops": (x5["operands"] + x240["operands"]), "optionMessage": (("error: unknown " + "option" + " '" + x510 + "'" + x655) if (x655 != "") else ("error: unknown " + "option")), "processed": x250, "rest": x240["unknown"], "violation": x659}, "node": x5["node"], "operands": x5["operands"], "path": x5["path"], "scan": x240, "unknown": x5["unknown"], "values": x5["values"]}
-            if (x707["scan"]["halt"]["kind"] != ""):
-                x834 = {"ancestors": x707["ancestors"], "done": ({"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "version", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": (version + "\n")} if (x707["scan"]["halt"]["kind"] == "version") else {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": x707["scan"]["halt"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["scan"]["halt"]["message"], "opts": [], "showPrompt": False, "stderr": (x707["scan"]["halt"]["message"] + "\n"), "stdout": ""}), "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x707["node"], "operands": [], "path": x707["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x707["values"]}
-            else:
-                x708 = _bc_len(x707["facts"]["ops"])
-                if (x708 > 0):
-                    x709 = ("" if _bc_at_arr(x707["facts"]["ops"], 0) is None else _bc_at_arr(x707["facts"]["ops"], 0))
                     x712 = []
-                    for x713 in x707["node"]["children"]:
-                        if (x713["name"] == x709):
+                    for x713 in x711["members"]:
+                        if (x713["argument"] < 0):
+                            x722 = _bc_includes(x709, x713["key"])
+                        else:
+                            x715 = _bc_at_arr(x250, x713["argument"])
+                            if x715 is not None:
+                                x714 = x715["kind"]
+                            else:
+                                x714 = None
+                            if (("none" if x714 is None else x714) == "string"):
+                                x719 = _bc_at_arr(x250, x713["argument"])
+                                if x719 is not None:
+                                    x718 = x719["value"]
+                                else:
+                                    x718 = None
+                                x720 = [("" if x718 is None else x718)]
+                            else:
+                                x717 = _bc_at_arr(x250, x713["argument"])
+                                if x717 is not None:
+                                    x716 = x717["values"]
+                                else:
+                                    x716 = None
+                                x720 = ([] if x716 is None else x716)
+                            x721 = _bc_len(x720)
+                            x722 = (x721 > 0)
+                        if x722:
                             x712.append(x713)
-                    x714 = (({"name": "", "path": ""} if _bc_at_arr(x712, 0) is None else _bc_at_arr(x712, 0))["path"] != "")
-                else:
-                    x714 = False
-                if x714:
-                    x715 = ("" if _bc_at_arr(x707["facts"]["ops"], 0) is None else _bc_at_arr(x707["facts"]["ops"], 0))
-                    x718 = []
-                    for x719 in x707["node"]["children"]:
-                        if (x719["name"] == x715):
-                            x718.append(x719)
-                    x720 = ({"name": "", "path": ""} if _bc_at_arr(x718, 0) is None else _bc_at_arr(x718, 0))["path"]
-                    x721 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                    for x722 in tree:
-                        x721 = (x722 if (x722["path"] == x720) else x721)
-                    x723 = {"items": [], "seen": 0}
-                    for x724 in x707["facts"]["ops"]:
-                        x725 = _bc_i64(x723["seen"] + 1)
-                        x723 = {"items": ((x723["items"] + [x724]) if (x723["seen"] >= 1) else x723["items"]), "seen": x725}
-                    x726 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                    for x727 in tree:
-                        x726 = (x727 if (x727["path"] == x720) else x726)
-                    x833 = {"ancestors": (x707["ancestors"] + [{"given": x707["scan"]["given"], "node": x707["node"], "values": x707["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x721, "operands": x723["items"], "path": x720, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x707["facts"]["rest"], "values": x726["initial"]}
-                else:
-                    if (x707["node"]["helpCommand"] != ""):
-                        x728 = _bc_len(x707["facts"]["ops"])
-                        x729 = (x728 > 0)
-                    else:
-                        x729 = False
-                    if (x729 and (("" if _bc_at_arr(x707["facts"]["ops"], 0) is None else _bc_at_arr(x707["facts"]["ops"], 0)) == x707["node"]["helpCommand"])):
-                        x730 = ("" if _bc_at_arr(x707["facts"]["ops"], 1) is None else _bc_at_arr(x707["facts"]["ops"], 1))
-                        if (x730 == ""):
-                            x745 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x707["node"]["help"]}
+                    x723 = x712
+                    x724 = []
+                    for x725 in x711["members"]:
+                        if (x725["argument"] < 0):
+                            x734 = _bc_includes(x709, x725["key"])
                         else:
-                            x733 = []
-                            for x734 in x707["node"]["children"]:
-                                if (x734["name"] == x730):
-                                    x733.append(x734)
-                            if (({"name": "", "path": ""} if _bc_at_arr(x733, 0) is None else _bc_at_arr(x733, 0))["path"] != ""):
-                                x737 = []
-                                for x738 in x707["node"]["children"]:
-                                    if (x738["name"] == x730):
-                                        x737.append(x738)
-                                x739 = ({"name": "", "path": ""} if _bc_at_arr(x737, 0) is None else _bc_at_arr(x737, 0))["path"]
-                                x740 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                                for x741 in tree:
-                                    x740 = (x741 if (x741["path"] == x739) else x740)
-                                x744 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x740["help"]}
+                            x727 = _bc_at_arr(x250, x725["argument"])
+                            if x727 is not None:
+                                x726 = x727["kind"]
                             else:
-                                x742 = _bc_i64(_bc_len(x707["node"]["help"]) - 1)
-                                x743 = (x707["node"]["help"])[0:x742]
-                                x744 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x743, "opts": [], "showPrompt": False, "stderr": (x743 + "\n"), "stdout": ""}
-                            x745 = x744
-                        x832 = {"ancestors": x707["ancestors"], "done": x745, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x707["node"], "operands": [], "path": x707["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x707["values"]}
+                                x726 = None
+                            if (("none" if x726 is None else x726) == "string"):
+                                x731 = _bc_at_arr(x250, x725["argument"])
+                                if x731 is not None:
+                                    x730 = x731["value"]
+                                else:
+                                    x730 = None
+                                x732 = [("" if x730 is None else x730)]
+                            else:
+                                x729 = _bc_at_arr(x250, x725["argument"])
+                                if x729 is not None:
+                                    x728 = x729["values"]
+                                else:
+                                    x728 = None
+                                x732 = ([] if x728 is None else x728)
+                            x733 = _bc_len(x732)
+                            x734 = (x733 > 0)
+                        if (not x734):
+                            x724.append(x725)
+                    x735 = x724
+                    if (x711["kind"] == "mutuallyExclusive"):
+                        x736 = _bc_len(x723)
+                        x737 = (x736 > 1)
                     else:
-                        if (x707["node"]["defaultCommand"] != ""):
-                            x746 = False
-                            for x747 in x707["facts"]["rest"]:
-                                x746 = ((((x707["node"]["helpShort"] != "") and (x747 == x707["node"]["helpShort"])) or ((x707["node"]["helpLong"] != "") and (x747 == x707["node"]["helpLong"]))) or x746)
-                            if x746:
-                                x764 = {"ancestors": x707["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x707["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x707["node"], "operands": [], "path": x707["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x707["values"]}
-                            else:
-                                x750 = []
-                                for x751 in x707["node"]["children"]:
-                                    if (x751["name"] == x707["node"]["defaultCommand"]):
-                                        x750.append(x751)
-                                if (({"name": "", "path": ""} if _bc_at_arr(x750, 0) is None else _bc_at_arr(x750, 0))["path"] != ""):
-                                    x754 = []
-                                    for x755 in x707["node"]["children"]:
-                                        if (x755["name"] == x707["node"]["defaultCommand"]):
-                                            x754.append(x755)
-                                    x756 = ({"name": "", "path": ""} if _bc_at_arr(x754, 0) is None else _bc_at_arr(x754, 0))["path"]
-                                    x757 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                                    for x758 in tree:
-                                        x757 = (x758 if (x758["path"] == x756) else x757)
-                                    x759 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
-                                    for x760 in tree:
-                                        x759 = (x760 if (x760["path"] == x756) else x759)
-                                    x763 = {"ancestors": (x707["ancestors"] + [{"given": x707["scan"]["given"], "node": x707["node"], "values": x707["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x757, "operands": x707["facts"]["ops"], "path": x756, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x707["facts"]["rest"], "values": x759["initial"]}
-                                else:
-                                    x761 = _bc_i64(_bc_len(x707["node"]["help"]) - 1)
-                                    x762 = (x707["node"]["help"])[0:x761]
-                                    x763 = {"ancestors": x707["ancestors"], "done": {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x762, "opts": [], "showPrompt": False, "stderr": (x762 + "\n"), "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x707["node"], "operands": [], "path": x707["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x707["values"]}
-                                x764 = x763
-                            x831 = x764
+                        x737 = False
+                    if x737:
+                        x738 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x723, 0) is None else _bc_at_arr(x723, 0))
+                        x739 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x723, 1) is None else _bc_at_arr(x723, 1))
+                        x756 = {"code": "commander.conflictingOption", "message": ("error: " + (("option '" + x738["flags"] + "'") if (x738["argument"] < 0) else ("argument '" + x738["name"] + "'")) + " cannot be used with " + (("option '" + x739["flags"] + "'") if (x739["argument"] < 0) else ("argument '" + x739["name"] + "'")))}
+                    else:
+                        if (x711["kind"] == "requiredOneOf"):
+                            x740 = _bc_len(x723)
+                            x741 = (x740 == 0)
                         else:
-                            x765 = _bc_len(x707["node"]["children"])
-                            if (x765 > 0):
-                                x766 = _bc_len(x707["facts"]["args"])
-                                x767 = (x766 == 0)
-                            else:
-                                x767 = False
-                            if (x767 and (x707["node"]["action"] == "")):
-                                x768 = _bc_i64(_bc_len(x707["node"]["help"]) - 1)
-                                x769 = (x707["node"]["help"])[0:x768]
-                                x830 = {"ancestors": x707["ancestors"], "done": {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x769, "opts": [], "showPrompt": False, "stderr": (x769 + "\n"), "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x707["node"], "operands": [], "path": x707["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x707["values"]}
-                            else:
-                                x770 = False
-                                for x771 in x707["facts"]["rest"]:
-                                    x770 = ((((x707["node"]["helpShort"] != "") and (x771 == x707["node"]["helpShort"])) or ((x707["node"]["helpLong"] != "") and (x771 == x707["node"]["helpLong"]))) or x770)
-                                if x770:
-                                    x829 = {"ancestors": x707["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x707["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x707["node"], "operands": [], "path": x707["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x707["values"]}
+                            x741 = False
+                        if x741:
+                            x742 = {"index": 0, "text": ""}
+                            for x743 in x711["members"]:
+                                x744 = _bc_i64(x742["index"] + 1)
+                                if (x742["index"] == 0):
+                                    x747 = (("option '" + x743["flags"] + "'") if (x743["argument"] < 0) else ("argument '" + x743["name"] + "'"))
                                 else:
-                                    if (x707["node"]["action"] != ""):
-                                        x772 = _bc_len(x707["facts"]["rest"])
-                                        if (x772 > 0):
-                                            x816 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["optionMessage"] + "\n"), "stdout": ""}
+                                    x745 = _bc_len(x711["members"])
+                                    x746 = _bc_i64(x745 - 1)
+                                    x747 = (x742["text"] + (" or " if (x742["index"] == x746) else ", ") + (("option '" + x743["flags"] + "'") if (x743["argument"] < 0) else ("argument '" + x743["name"] + "'")))
+                                x742 = {"index": x744, "text": x747}
+                            x755 = {"code": "commander.missingMandatoryOptionValue", "message": ("error: " + x742["text"] + " is required")}
+                        else:
+                            if (x711["kind"] == "requiredTogether"):
+                                x748 = _bc_len(x723)
+                                x749 = (x748 > 0)
+                            else:
+                                x749 = False
+                            if x749:
+                                x750 = _bc_len(x735)
+                                x751 = (x750 > 0)
+                            else:
+                                x751 = False
+                            if x751:
+                                x752 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x723, 0) is None else _bc_at_arr(x723, 0))
+                                x753 = ({"argument": -1, "flags": "", "key": "", "name": ""} if _bc_at_arr(x735, 0) is None else _bc_at_arr(x735, 0))
+                                x754 = {"code": "commander.missingMandatoryOptionValue", "message": ("error: " + (("option '" + x752["flags"] + "'") if (x752["argument"] < 0) else ("argument '" + x752["name"] + "'")) + " cannot be used without " + (("option '" + x753["flags"] + "'") if (x753["argument"] < 0) else ("argument '" + x753["name"] + "'")))}
+                            else:
+                                x754 = {"code": "", "message": ""}
+                            x755 = x754
+                        x756 = x755
+                    x757 = x756
+                x710 = x757
+            x758 = {"ancestors": x5["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": x241, "choice": x265, "code": ("commander.missingArgument" if (x270["name"] != "") else "commander.excessArguments"), "commandMessage": (("error: unknown " + "command" + " '" + x276 + "'" + x419) if (x419 != "") else ("error: unknown " + "command")), "globals": x422, "invalid": x455, "mandatory": x535, "message": x559, "ops": (x5["operands"] + x240["operands"]), "optionMessage": (("error: unknown " + "option" + " '" + x561 + "'" + x706) if (x706 != "") else ("error: unknown " + "option")), "processed": x250, "rest": x240["unknown"], "violation": x710}, "node": x5["node"], "operands": x5["operands"], "path": x5["path"], "scan": x240, "unknown": x5["unknown"], "values": x5["values"]}
+            if (x758["scan"]["halt"]["kind"] != ""):
+                x886 = {"ancestors": x758["ancestors"], "done": ({"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "version", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": (version + "\n")} if (x758["scan"]["halt"]["kind"] == "version") else {"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": x758["scan"]["halt"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x758["scan"]["halt"]["message"], "opts": [], "showPrompt": False, "stderr": (x758["scan"]["halt"]["message"] + "\n"), "stdout": ""}), "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x758["node"], "operands": [], "path": x758["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x758["values"]}
+            else:
+                x759 = _bc_len(x758["facts"]["ops"])
+                if (x759 > 0):
+                    x760 = ("" if _bc_at_arr(x758["facts"]["ops"], 0) is None else _bc_at_arr(x758["facts"]["ops"], 0))
+                    x763 = []
+                    for x764 in x758["node"]["children"]:
+                        if (x764["name"] == x760):
+                            x763.append(x764)
+                    x765 = (({"name": "", "path": ""} if _bc_at_arr(x763, 0) is None else _bc_at_arr(x763, 0))["path"] != "")
+                else:
+                    x765 = False
+                if x765:
+                    x766 = ("" if _bc_at_arr(x758["facts"]["ops"], 0) is None else _bc_at_arr(x758["facts"]["ops"], 0))
+                    x769 = []
+                    for x770 in x758["node"]["children"]:
+                        if (x770["name"] == x766):
+                            x769.append(x770)
+                    x771 = ({"name": "", "path": ""} if _bc_at_arr(x769, 0) is None else _bc_at_arr(x769, 0))["path"]
+                    x772 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                    for x773 in tree:
+                        x772 = (x773 if (x773["path"] == x771) else x772)
+                    x774 = {"items": [], "seen": 0}
+                    for x775 in x758["facts"]["ops"]:
+                        x776 = _bc_i64(x774["seen"] + 1)
+                        x774 = {"items": ((x774["items"] + [x775]) if (x774["seen"] >= 1) else x774["items"]), "seen": x776}
+                    x777 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                    for x778 in tree:
+                        x777 = (x778 if (x778["path"] == x771) else x777)
+                    x885 = {"ancestors": (x758["ancestors"] + [{"given": x758["scan"]["given"], "node": x758["node"], "values": x758["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x772, "operands": x774["items"], "path": x771, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x758["facts"]["rest"], "values": x777["initial"]}
+                else:
+                    if (x758["node"]["helpCommand"] != ""):
+                        x779 = _bc_len(x758["facts"]["ops"])
+                        x780 = (x779 > 0)
+                    else:
+                        x780 = False
+                    if (x780 and (("" if _bc_at_arr(x758["facts"]["ops"], 0) is None else _bc_at_arr(x758["facts"]["ops"], 0)) == x758["node"]["helpCommand"])):
+                        x781 = ("" if _bc_at_arr(x758["facts"]["ops"], 1) is None else _bc_at_arr(x758["facts"]["ops"], 1))
+                        if (x781 == ""):
+                            x796 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x758["node"]["help"]}
+                        else:
+                            x784 = []
+                            for x785 in x758["node"]["children"]:
+                                if (x785["name"] == x781):
+                                    x784.append(x785)
+                            if (({"name": "", "path": ""} if _bc_at_arr(x784, 0) is None else _bc_at_arr(x784, 0))["path"] != ""):
+                                x788 = []
+                                for x789 in x758["node"]["children"]:
+                                    if (x789["name"] == x781):
+                                        x788.append(x789)
+                                x790 = ({"name": "", "path": ""} if _bc_at_arr(x788, 0) is None else _bc_at_arr(x788, 0))["path"]
+                                x791 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                                for x792 in tree:
+                                    x791 = (x792 if (x792["path"] == x790) else x791)
+                                x795 = {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x791["help"]}
+                            else:
+                                x793 = _bc_i64(_bc_len(x758["node"]["help"]) - 1)
+                                x794 = (x758["node"]["help"])[0:x793]
+                                x795 = {"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x794, "opts": [], "showPrompt": False, "stderr": (x794 + "\n"), "stdout": ""}
+                            x796 = x795
+                        x884 = {"ancestors": x758["ancestors"], "done": x796, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x758["node"], "operands": [], "path": x758["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x758["values"]}
+                    else:
+                        if (x758["node"]["defaultCommand"] != ""):
+                            x797 = False
+                            for x798 in x758["facts"]["rest"]:
+                                x797 = ((((x758["node"]["helpShort"] != "") and (x798 == x758["node"]["helpShort"])) or ((x758["node"]["helpLong"] != "") and (x798 == x758["node"]["helpLong"]))) or x797)
+                            if x797:
+                                x815 = {"ancestors": x758["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x758["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x758["node"], "operands": [], "path": x758["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x758["values"]}
+                            else:
+                                x801 = []
+                                for x802 in x758["node"]["children"]:
+                                    if (x802["name"] == x758["node"]["defaultCommand"]):
+                                        x801.append(x802)
+                                if (({"name": "", "path": ""} if _bc_at_arr(x801, 0) is None else _bc_at_arr(x801, 0))["path"] != ""):
+                                    x805 = []
+                                    for x806 in x758["node"]["children"]:
+                                        if (x806["name"] == x758["node"]["defaultCommand"]):
+                                            x805.append(x806)
+                                    x807 = ({"name": "", "path": ""} if _bc_at_arr(x805, 0) is None else _bc_at_arr(x805, 0))["path"]
+                                    x808 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                                    for x809 in tree:
+                                        x808 = (x809 if (x809["path"] == x807) else x808)
+                                    x810 = {"action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": False, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": False, "llm": False, "name": "", "optionSuggestions": [], "options": [], "path": ""}
+                                    for x811 in tree:
+                                        x810 = (x811 if (x811["path"] == x807) else x810)
+                                    x814 = {"ancestors": (x758["ancestors"] + [{"given": x758["scan"]["given"], "node": x758["node"], "values": x758["scan"]["values"]}]), "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x808, "operands": x758["facts"]["ops"], "path": x807, "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": x758["facts"]["rest"], "values": x810["initial"]}
+                                else:
+                                    x812 = _bc_i64(_bc_len(x758["node"]["help"]) - 1)
+                                    x813 = (x758["node"]["help"])[0:x812]
+                                    x814 = {"ancestors": x758["ancestors"], "done": {"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x813, "opts": [], "showPrompt": False, "stderr": (x813 + "\n"), "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x758["node"], "operands": [], "path": x758["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x758["values"]}
+                                x815 = x814
+                            x883 = x815
+                        else:
+                            x816 = _bc_len(x758["node"]["children"])
+                            if (x816 > 0):
+                                x817 = _bc_len(x758["facts"]["args"])
+                                x818 = (x817 == 0)
+                            else:
+                                x818 = False
+                            if (x818 and (x758["node"]["action"] == "")):
+                                x819 = _bc_i64(_bc_len(x758["node"]["help"]) - 1)
+                                x820 = (x758["node"]["help"])[0:x819]
+                                x882 = {"ancestors": x758["ancestors"], "done": {"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x820, "opts": [], "showPrompt": False, "stderr": (x820 + "\n"), "stdout": ""}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x758["node"], "operands": [], "path": x758["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x758["values"]}
+                            else:
+                                x821 = False
+                                for x822 in x758["facts"]["rest"]:
+                                    x821 = ((((x758["node"]["helpShort"] != "") and (x822 == x758["node"]["helpShort"])) or ((x758["node"]["helpLong"] != "") and (x822 == x758["node"]["helpLong"]))) or x821)
+                                if x821:
+                                    x881 = {"ancestors": x758["ancestors"], "done": {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": x758["node"]["help"]}, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x758["node"], "operands": [], "path": x758["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x758["values"]}
+                                else:
+                                    if (x758["node"]["action"] != ""):
+                                        x823 = _bc_len(x758["facts"]["rest"])
+                                        if (x823 > 0):
+                                            x868 = {"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x758["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x758["facts"]["optionMessage"] + "\n"), "stdout": ""}
                                         else:
-                                            if (x707["facts"]["message"] != ""):
-                                                x815 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": x707["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["message"] + "\n"), "stdout": ""}
+                                            if (x758["facts"]["message"] != ""):
+                                                x867 = {"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": x758["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x758["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x758["facts"]["message"] + "\n"), "stdout": ""}
                                             else:
-                                                if (x707["facts"]["choice"] != ""):
-                                                    x814 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["choice"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["choice"] + "\n"), "stdout": ""}
+                                                if (x758["facts"]["choice"] != ""):
+                                                    x866 = {"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x758["facts"]["choice"], "opts": [], "showPrompt": False, "stderr": (x758["facts"]["choice"] + "\n"), "stdout": ""}
                                                 else:
-                                                    if (x707["facts"]["invalid"] != ""):
-                                                        x813 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["invalid"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["invalid"] + "\n"), "stdout": ""}
+                                                    if (x758["facts"]["invalid"] != ""):
+                                                        x865 = {"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x758["facts"]["invalid"], "opts": [], "showPrompt": False, "stderr": (x758["facts"]["invalid"] + "\n"), "stdout": ""}
                                                     else:
-                                                        if (x707["facts"]["violation"]["message"] != ""):
-                                                            x812 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": x707["facts"]["violation"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["violation"]["message"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["violation"]["message"] + "\n"), "stdout": ""}
+                                                        if (x758["facts"]["mandatory"] != ""):
+                                                            x864 = {"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": "commander.missingMandatoryOptionValue", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x758["facts"]["mandatory"], "opts": [], "showPrompt": False, "stderr": (x758["facts"]["mandatory"] + "\n"), "stdout": ""}
                                                         else:
-                                                            if (x707["node"]["action"] == "extract"):
-                                                                x811 = {"args": x707["facts"]["processed"], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "", "exitCode": 0, "files": [], "globals": x707["facts"]["globals"], "kind": "extract", "message": "", "opts": x707["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
+                                                            if (x758["facts"]["violation"]["message"] != ""):
+                                                                x863 = {"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": x758["facts"]["violation"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x758["facts"]["violation"]["message"], "opts": [], "showPrompt": False, "stderr": (x758["facts"]["violation"]["message"] + "\n"), "stdout": ""}
                                                             else:
-                                                                if x707["node"]["introspect"]:
-                                                                    x773 = False
-                                                                    for x774 in x707["facts"]["globals"]:
-                                                                        x773 = (((x774["key"] == "introspect") and (x774["bool"] if (x774["kind"] == "bool") else ((x774["text"] != "") if (x774["kind"] == "string") else True))) or x773)
-                                                                    x775 = x773
+                                                                if (x758["node"]["action"] == "extract"):
+                                                                    x862 = {"args": x758["facts"]["processed"], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": "", "exitCode": 0, "files": [], "globals": x758["facts"]["globals"], "kind": "extract", "message": "", "opts": x758["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
                                                                 else:
-                                                                    x775 = False
-                                                                if x775:
-                                                                    x810 = {"args": x707["facts"]["processed"], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "", "exitCode": 0, "files": [], "globals": x707["facts"]["globals"], "kind": "introspect", "message": "", "opts": x707["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
-                                                                else:
-                                                                    x776 = []
-                                                                    for x777 in x707["ancestors"]:
-                                                                        x780 = []
-                                                                        x778 = []
-                                                                        for x779 in x777["node"]["options"]:
-                                                                            if (x779["mustExist"] and _bc_includes(x777["given"], x779["key"])):
-                                                                                x778.append(x779)
-                                                                        for x781 in x778:
-                                                                            x784 = []
-                                                                            x782 = []
-                                                                            for x783 in x777["values"]:
-                                                                                x782 = (([("true" if x783["bool"] else "false")] if (x783["kind"] == "bool") else ([x783["text"]] if (x783["kind"] == "string") else x783["strings"])) if (x783["key"] == x781["key"]) else x782)
-                                                                            for x785 in x782:
-                                                                                x784.append({"message": ("error: option '" + x781["flags"] + "' argument is invalid. It must name a file that exists."), "path": x785})
-                                                                            x780.extend(x784)
-                                                                        x776.extend(x780)
-                                                                    x788 = []
-                                                                    x786 = []
-                                                                    for x787 in x707["node"]["options"]:
-                                                                        if (x787["mustExist"] and _bc_includes(x707["scan"]["given"], x787["key"])):
-                                                                            x786.append(x787)
-                                                                    for x789 in x786:
-                                                                        x792 = []
-                                                                        x790 = []
-                                                                        for x791 in x707["scan"]["values"]:
-                                                                            x790 = (([("true" if x791["bool"] else "false")] if (x791["kind"] == "bool") else ([x791["text"]] if (x791["kind"] == "string") else x791["strings"])) if (x791["key"] == x789["key"]) else x790)
-                                                                        for x793 in x790:
-                                                                            x792.append({"message": ("error: option '" + x789["flags"] + "' argument is invalid. It must name a file that exists."), "path": x793})
-                                                                        x788.extend(x792)
-                                                                    x794 = {"files": [], "index": 0}
-                                                                    for x795 in x707["node"]["arguments"]:
-                                                                        if x795["mustExist"]:
-                                                                            x803 = []
-                                                                            x797 = _bc_at_arr(x707["facts"]["processed"], x794["index"])
-                                                                            if x797 is not None:
-                                                                                x796 = x797["kind"]
-                                                                            else:
-                                                                                x796 = None
-                                                                            if (("none" if x796 is None else x796) == "string"):
-                                                                                x801 = _bc_at_arr(x707["facts"]["processed"], x794["index"])
-                                                                                if x801 is not None:
-                                                                                    x800 = x801["value"]
-                                                                                else:
-                                                                                    x800 = None
-                                                                                x802 = [("" if x800 is None else x800)]
-                                                                            else:
-                                                                                x799 = _bc_at_arr(x707["facts"]["processed"], x794["index"])
-                                                                                if x799 is not None:
-                                                                                    x798 = x799["values"]
-                                                                                else:
-                                                                                    x798 = None
-                                                                                x802 = ([] if x798 is None else x798)
-                                                                            for x804 in x802:
-                                                                                x803.append({"message": ("error: argument '" + x795["name"] + "' is invalid. It must name a file that exists."), "path": x804})
-                                                                            x805 = (x794["files"] + x803)
-                                                                        else:
-                                                                            x805 = x794["files"]
-                                                                        x806 = _bc_i64(x794["index"] + 1)
-                                                                        x794 = {"files": x805, "index": x806}
-                                                                    if x707["node"]["llm"]:
-                                                                        x807 = False
-                                                                        for x808 in x707["scan"]["values"]:
-                                                                            x807 = (((x808["key"] == "showPrompt") and (x808["bool"] if (x808["kind"] == "bool") else ((x808["text"] != "") if (x808["kind"] == "string") else True))) or x807)
-                                                                        x809 = x807
+                                                                    if x758["node"]["introspect"]:
+                                                                        x824 = False
+                                                                        for x825 in x758["facts"]["globals"]:
+                                                                            x824 = (((x825["key"] == "introspect") and (x825["bool"] if (x825["kind"] == "bool") else ((x825["text"] != "") if (x825["kind"] == "string") else True))) or x824)
+                                                                        x826 = x824
                                                                     else:
-                                                                        x809 = False
-                                                                    x810 = {"args": x707["facts"]["processed"], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "", "exitCode": 0, "files": (x776 + x788 + x794["files"]), "globals": x707["facts"]["globals"], "kind": "run", "message": "", "opts": x707["scan"]["values"], "showPrompt": x809, "stderr": "", "stdout": ""}
-                                                                x811 = x810
-                                                            x812 = x811
-                                                        x813 = x812
-                                                    x814 = x813
-                                                x815 = x814
-                                            x816 = x815
-                                        x828 = x816
+                                                                        x826 = False
+                                                                    if x826:
+                                                                        x861 = {"args": x758["facts"]["processed"], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": "", "exitCode": 0, "files": [], "globals": x758["facts"]["globals"], "kind": "introspect", "message": "", "opts": x758["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
+                                                                    else:
+                                                                        x827 = []
+                                                                        for x828 in x758["ancestors"]:
+                                                                            x831 = []
+                                                                            x829 = []
+                                                                            for x830 in x828["node"]["options"]:
+                                                                                if (x830["mustExist"] and _bc_includes(x828["given"], x830["key"])):
+                                                                                    x829.append(x830)
+                                                                            for x832 in x829:
+                                                                                x835 = []
+                                                                                x833 = []
+                                                                                for x834 in x828["values"]:
+                                                                                    x833 = (([("true" if x834["bool"] else "false")] if (x834["kind"] == "bool") else ([x834["text"]] if (x834["kind"] == "string") else x834["strings"])) if (x834["key"] == x832["key"]) else x833)
+                                                                                for x836 in x833:
+                                                                                    x835.append({"message": ("error: option '" + x832["flags"] + "' argument is invalid. It must name a file that exists."), "path": x836})
+                                                                                x831.extend(x835)
+                                                                            x827.extend(x831)
+                                                                        x839 = []
+                                                                        x837 = []
+                                                                        for x838 in x758["node"]["options"]:
+                                                                            if (x838["mustExist"] and _bc_includes(x758["scan"]["given"], x838["key"])):
+                                                                                x837.append(x838)
+                                                                        for x840 in x837:
+                                                                            x843 = []
+                                                                            x841 = []
+                                                                            for x842 in x758["scan"]["values"]:
+                                                                                x841 = (([("true" if x842["bool"] else "false")] if (x842["kind"] == "bool") else ([x842["text"]] if (x842["kind"] == "string") else x842["strings"])) if (x842["key"] == x840["key"]) else x841)
+                                                                            for x844 in x841:
+                                                                                x843.append({"message": ("error: option '" + x840["flags"] + "' argument is invalid. It must name a file that exists."), "path": x844})
+                                                                            x839.extend(x843)
+                                                                        x845 = {"files": [], "index": 0}
+                                                                        for x846 in x758["node"]["arguments"]:
+                                                                            if x846["mustExist"]:
+                                                                                x854 = []
+                                                                                x848 = _bc_at_arr(x758["facts"]["processed"], x845["index"])
+                                                                                if x848 is not None:
+                                                                                    x847 = x848["kind"]
+                                                                                else:
+                                                                                    x847 = None
+                                                                                if (("none" if x847 is None else x847) == "string"):
+                                                                                    x852 = _bc_at_arr(x758["facts"]["processed"], x845["index"])
+                                                                                    if x852 is not None:
+                                                                                        x851 = x852["value"]
+                                                                                    else:
+                                                                                        x851 = None
+                                                                                    x853 = [("" if x851 is None else x851)]
+                                                                                else:
+                                                                                    x850 = _bc_at_arr(x758["facts"]["processed"], x845["index"])
+                                                                                    if x850 is not None:
+                                                                                        x849 = x850["values"]
+                                                                                    else:
+                                                                                        x849 = None
+                                                                                    x853 = ([] if x849 is None else x849)
+                                                                                for x855 in x853:
+                                                                                    x854.append({"message": ("error: argument '" + x846["name"] + "' is invalid. It must name a file that exists."), "path": x855})
+                                                                                x856 = (x845["files"] + x854)
+                                                                            else:
+                                                                                x856 = x845["files"]
+                                                                            x857 = _bc_i64(x845["index"] + 1)
+                                                                            x845 = {"files": x856, "index": x857}
+                                                                        if x758["node"]["llm"]:
+                                                                            x858 = False
+                                                                            for x859 in x758["scan"]["values"]:
+                                                                                x858 = (((x859["key"] == "showPrompt") and (x859["bool"] if (x859["kind"] == "bool") else ((x859["text"] != "") if (x859["kind"] == "string") else True))) or x858)
+                                                                            x860 = x858
+                                                                        else:
+                                                                            x860 = False
+                                                                        x861 = {"args": x758["facts"]["processed"], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": "", "exitCode": 0, "files": (x827 + x839 + x845["files"]), "globals": x758["facts"]["globals"], "kind": "run", "message": "", "opts": x758["scan"]["values"], "showPrompt": x860, "stderr": "", "stdout": ""}
+                                                                    x862 = x861
+                                                                x863 = x862
+                                                            x864 = x863
+                                                        x865 = x864
+                                                    x866 = x865
+                                                x867 = x866
+                                            x868 = x867
+                                        x880 = x868
                                     else:
-                                        x817 = _bc_len(x707["facts"]["ops"])
-                                        if (x817 > 0):
-                                            x818 = _bc_len(x707["node"]["children"])
-                                            if (x818 > 0):
-                                                x820 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.unknownCommand", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["commandMessage"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["commandMessage"] + "\n"), "stdout": ""}
+                                        x869 = _bc_len(x758["facts"]["ops"])
+                                        if (x869 > 0):
+                                            x870 = _bc_len(x758["node"]["children"])
+                                            if (x870 > 0):
+                                                x872 = {"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": "commander.unknownCommand", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x758["facts"]["commandMessage"], "opts": [], "showPrompt": False, "stderr": (x758["facts"]["commandMessage"] + "\n"), "stdout": ""}
                                             else:
-                                                x819 = _bc_len(x707["facts"]["rest"])
-                                                x820 = ({"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["optionMessage"] + "\n"), "stdout": ""} if (x819 > 0) else ({"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": x707["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["message"] + "\n"), "stdout": ""} if (x707["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}))
-                                            x827 = x820
+                                                x871 = _bc_len(x758["facts"]["rest"])
+                                                x872 = ({"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x758["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x758["facts"]["optionMessage"] + "\n"), "stdout": ""} if (x871 > 0) else ({"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": x758["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x758["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x758["facts"]["message"] + "\n"), "stdout": ""} if (x758["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""}))
+                                            x879 = x872
                                         else:
-                                            x821 = _bc_len(x707["facts"]["rest"])
-                                            if (x821 > 0):
-                                                x826 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["optionMessage"] + "\n"), "stdout": ""}
+                                            x873 = _bc_len(x758["facts"]["rest"])
+                                            if (x873 > 0):
+                                                x878 = {"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": "commander.unknownOption", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x758["facts"]["optionMessage"], "opts": [], "showPrompt": False, "stderr": (x758["facts"]["optionMessage"] + "\n"), "stdout": ""}
                                             else:
-                                                x822 = _bc_len(x707["node"]["children"])
-                                                if (x822 > 0):
-                                                    x823 = _bc_i64(_bc_len(x707["node"]["help"]) - 1)
-                                                    x824 = (x707["node"]["help"])[0:x823]
-                                                    x825 = {"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x824, "opts": [], "showPrompt": False, "stderr": (x824 + "\n"), "stdout": ""}
+                                                x874 = _bc_len(x758["node"]["children"])
+                                                if (x874 > 0):
+                                                    x875 = _bc_i64(_bc_len(x758["node"]["help"]) - 1)
+                                                    x876 = (x758["node"]["help"])[0:x875]
+                                                    x877 = {"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": "commander.help", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x876, "opts": [], "showPrompt": False, "stderr": (x876 + "\n"), "stdout": ""}
                                                 else:
-                                                    x825 = ({"args": [], "commandId": x707["node"]["commandId"], "commandName": x707["node"]["name"], "errorCode": x707["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x707["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x707["facts"]["message"] + "\n"), "stdout": ""} if (x707["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""})
-                                                x826 = x825
-                                            x827 = x826
-                                        x828 = x827
-                                    x829 = {"ancestors": x707["ancestors"], "done": x828, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x707["node"], "operands": [], "path": x707["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x707["values"]}
-                                x830 = x829
-                            x831 = x830
-                        x832 = x831
-                    x833 = x832
-                x834 = x833
-            x835 = x834
-        x5 = x835
+                                                    x877 = ({"args": [], "commandId": x758["node"]["commandId"], "commandName": x758["node"]["name"], "errorCode": x758["facts"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x758["facts"]["message"], "opts": [], "showPrompt": False, "stderr": (x758["facts"]["message"] + "\n"), "stdout": ""} if (x758["facts"]["message"] != "") else {"args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": 0, "files": [], "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": False, "stderr": "", "stdout": ""})
+                                                x878 = x877
+                                            x879 = x878
+                                        x880 = x879
+                                    x881 = {"ancestors": x758["ancestors"], "done": x880, "facts": {"args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": {"code": "", "message": ""}}, "node": x758["node"], "operands": [], "path": x758["path"], "scan": {"given": [], "halt": {"code": "", "kind": "", "message": ""}, "operands": [], "queue": [], "stop": False, "toUnknown": False, "unknown": [], "values": [], "variadic": ""}, "unknown": [], "values": x758["values"]}
+                                x882 = x881
+                            x883 = x882
+                        x884 = x883
+                    x885 = x884
+                x886 = x885
+            x887 = x886
+        x5 = x887
     t_n0 = x5
     produced_n0 = True
     return t_n0["done"]

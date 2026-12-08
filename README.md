@@ -253,7 +253,7 @@ An explicit `path` field can override this when the CLI syntax differs from the 
 |---|:---:|---|
 | `name` | Yes | Long option name without `--` |
 | `aliases` | No | Short aliases without `-` |
-| `required` | No | Whether the option is required |
+| `required` | No | Whether the option is required: a generated program rejects an invocation that leaves it out, unless it has a default (see [Generators](#generators)) |
 | `value_name` | No | Display name for the value |
 | `description` | No | Description |
 | `schema` | No | JSON Schema for the value |
@@ -314,7 +314,7 @@ A program cli-contracts generates rejects, before a command's handler runs, a va
 | Field | Description |
 |---|---|
 | `mutuallyExclusive` | Groups of names; at most one name per group may be supplied |
-| `requiredOneOf` | At least one of these names must be supplied |
+| `requiredOneOf` | One group of names (a list of names), or groups of names (a list of lists); at least one name of each group must be supplied |
 | `requiredTogether` | Groups of names that must all be supplied together |
 
 ```yaml
@@ -326,9 +326,18 @@ constraints:
     - [cert, key]
 ```
 
+A command that needs one name of each of several groups lists the groups:
+
+```yaml
+constraints:
+  requiredOneOf:
+    - [from, in]
+    - [out, shared-types-out]
+```
+
 **Enforcement layer.** At **contract-validation time**, cli-contracts checks the references of `constraints`: every name listed in `mutuallyExclusive`, `requiredOneOf`, or `requiredTogether` must resolve to a real option name, option alias, or argument name declared on the same command (or a command-set global option). An unresolvable name is reported as a `constraint-unknown-reference` **error** (it is almost always a typo or a renamed field that would make the constraint meaningless).
 
-At **run time**, the programs cli-contracts generates (in every language) enforce the constraints: before a command's handler runs, an invocation that gives more than one name of a `mutuallyExclusive` group, none of the `requiredOneOf` names, or some but not all names of a `requiredTogether` group is rejected as an invalid argument (see [Generators](#generators)). A name is given when the invocation gives the option (its default does not count) or gives the argument a value. A CLI that does not run on a generated program enforces the constraints in its own argument parser.
+At **run time**, the programs cli-contracts generates (in every language) enforce the constraints: before a command's handler runs, an invocation that gives more than one name of a `mutuallyExclusive` group, none of the names of a `requiredOneOf` group, or some but not all names of a `requiredTogether` group is rejected as an invalid argument (see [Generators](#generators)). A name is given when the invocation gives the option (its default does not count) or gives the argument a value. A CLI that does not run on a generated program enforces the constraints in its own argument parser.
 
 ### Streams
 
@@ -734,6 +743,14 @@ export type UsersImportExitResult =
   | { exitCode: 10; stdout?: ImportResult; stderr: Error };
 ```
 
+A command wrapper in `commands.ts` runs the CLI with the command's arguments and options and returns its exit code with what it wrote to stdout and stderr. Its last parameter (optional) sets how the CLI runs: `cwd`, the working directory of the CLI's process (this process's when absent), and `stdio`, `pipe` (the default) or `inherit`. With `inherit`, the CLI reads and writes this process's stdin, stdout and stderr, and the wrapper returns its exit code only (`{ exitCode }`). A CLI that cannot be started, or is ended by a signal, has the exit code 1, with either `stdio`. The command wrappers of the other languages take the same options (see [Go, Rust, Python and PHP](#go-rust-python-and-php-builtingo-builtinrust-builtinpython-builtinphp)).
+
+```typescript
+import { microContractsGenerate } from "./generated/commands.js";
+
+const { exitCode } = await microContractsGenerate("micro-contracts", { config: "micro-contracts.config.yaml" }, { cwd: projectRoot, stdio: "inherit" });
+```
+
 The generated `program.ts` allows contract-driven CLI wiring:
 
 ```typescript
@@ -748,9 +765,9 @@ const program = createProgram({
 await program.parse();
 ```
 
-The program passes each option to the handler as given. Rejecting an invocation that leaves out a `required` option is the handler's, with the exit the contract declares for it; the handler's option type marks every option as possibly absent.
+The program passes each option to the handler as given, with its default when the invocation does not give it. It rejects an invocation that leaves out a `required` option (of the command or of its command set's global options) before the handler runs, as commander rejects a missing mandatory option (`error: required option '<flags>' not specified`, code `commander.missingMandatoryOptionValue`); a default gives the option its value. The handler's option type therefore marks a `required` option, and one with a default, as present, and any other option as possibly absent. Only the TypeScript handler's type marks this; the handlers of the other languages keep a `required` option optional in their type (`*string` in Go, `Option<String>` in Rust), and receive a value for it because the program rejects an invocation without it before the handler runs. The handler's second parameter (`parentOpts`) holds the option values of the command and its ancestors: the global options of the command set and the command's own options, typed by the same rule (`global_options: [{ name: root, schema: { type: string, default: "." } }]` gives `parentOpts.root` the type `string`). A global option's value replaces that of a command's option of the same key; a command set without global options, and a command without options, give `Record<string, never>`.
 
-Arguments the program rejects before any handler runs (an unknown option, an option without its value, a missing argument, a value outside the enum the contract declares for an option or an argument, a value that does not match the `pattern` of its schema, an invocation that breaks the command's [constraints](#constraints), a file that must exist and does not ([File contracts](#file-contracts)), no subcommand of a command that has subcommands) end with the program's message and exit 1, unless `createProgram` is given `onUsageError`. For an option that takes many values or a variadic argument, the `enum` and `pattern` of the schema's `items` (else of the schema) apply to each value. A pattern is matched as ECMA-262 matches it with the `u` flag (`RegExp.prototype.test`: a part of the value matches unless the pattern is anchored with `^` and `$`), by the same automaton in every language; generating a program fails for a pattern that uses a back reference, a lookahead or lookbehind, `\b` or `\B`, or `\p{…}`. The message of an unknown command or option names it only when a known one is suggested for it (`error: unknown option '--key-fil'` and `(Did you mean --key-file?)`), and then only when it is in the form of a name (ASCII letters, digits and `-`; for an option, a long option without what follows `=`). Otherwise the message is `error: unknown command` or `error: unknown option`, without the word, which may be a value given in the wrong place (a private key in PEM given as an argument is read as an option). The messages of a value outside an enum, of a value that does not match a pattern and of a file that does not exist do not repeat the value, which may be a secret given in the wrong place. These messages therefore differ from commander's, which repeat the value. It receives the error (`code`, `exitCode`, `message`) and the command it arose in (`name()` and `exitCodes`, the exit codes the contract declares for the command), writes what the contract declares for invalid arguments, and returns the exit code; the program then writes nothing of its own. A command that has subcommands, invoked without one, is rejected with the code `commander.help` and its help as the message (without a handler, the program writes that help to stderr). Help and version asked for are not errors and keep their own exits. `program.parse()` returns a promise that settles once the handler has run.
+Arguments the program rejects before any handler runs (an unknown option, an option without its value, a missing argument, a value outside the enum the contract declares for an option or an argument, a value that does not match the `pattern` of its schema, a value of an `integer` schema that is not an integer in decimal (`-?[0-9]+`) or is below its `minimum` or above its `maximum`, a `required` option left out, an invocation that breaks the command's [constraints](#constraints), a file that must exist and does not ([File contracts](#file-contracts)), no subcommand of a command that has subcommands) end with the program's message and exit 1, unless `createProgram` is given `onUsageError`. For an option that takes many values or a variadic argument, the `enum`, `pattern`, `type: integer`, `minimum` and `maximum` of the schema's `items` (else of the schema) apply to each value. An integer is compared with its bounds exactly, whatever its number of digits; a bound that is not an integer allows the integers on its side of it (`maximum: 2.5` allows 2). The message of an integer names the bound and not the value (`error: option '-d, --depth <n>' argument is invalid. Expected at least 1.`, `Expected at most 5.`, `Expected an integer.`; code `commander.invalidArgument`). A pattern is matched as ECMA-262 matches it with the `u` flag (`RegExp.prototype.test`: a part of the value matches unless the pattern is anchored with `^` and `$`), by the same automaton in every language; generating a program fails for a pattern that uses a back reference, a lookahead or lookbehind, `\b` or `\B`, or `\p{…}`. The message of an unknown command or option names it only when a known one is suggested for it (`error: unknown option '--key-fil'` and `(Did you mean --key-file?)`), and then only when it is in the form of a name (ASCII letters, digits and `-`; for an option, a long option without what follows `=`). Otherwise the message is `error: unknown command` or `error: unknown option`, without the word, which may be a value given in the wrong place (a private key in PEM given as an argument is read as an option). The messages of a value outside an enum, of a value that does not match a pattern or is not an integer in its range, and of a file that does not exist do not repeat the value, which may be a secret given in the wrong place. These messages therefore differ from commander's, which repeat the value. It receives the error (`code`, `exitCode`, `message`) and the command it arose in (`name()` and `exitCodes`, the exit codes the contract declares for the command), writes what the contract declares for invalid arguments, and returns the exit code; the program then writes nothing of its own. A command that has subcommands, invoked without one, is rejected with the code `commander.help` and its help as the message (without a handler, the program writes that help to stderr). Help and version asked for are not errors and keep their own exits. `program.parse()` returns a promise that settles once the handler has run.
 
 ```typescript
 const program = createProgram(handlers, "1.0.0", {
@@ -762,6 +779,19 @@ const program = createProgram(handlers, "1.0.0", {
 ```
 
 The program wraps its help at 80 columns even when the output is a terminal, so that its help is identical to that of the programs generated for the other languages.
+
+The behaviors the program runs (`bc/cli-program.ts`) import the runtime of behavior-contracts. By default the generator copies that runtime next to them (`bc/bc-runtime/`: `runtime.js` and its declarations), so the generated files import nothing outside themselves; a build that compiles them with `tsc` alone does not copy `runtime.js` to its output, and the program then fails to start with `ERR_MODULE_NOT_FOUND`, so such a build bundles the program or copies the folder itself. With the generator option `runtimeImport`, the behaviors import the runtime from the module it names instead, and no copy is generated: a consumer that depends on behavior-contracts gives `behavior-contracts/runtime` (behavior-contracts itself gives the path of its own runtime module, relative to `bc/cli-program.ts`), and builds with `tsc` alone. When the program is generated, the version of the behavior-contracts that module belongs to (the consumer's own package when it is behavior-contracts, else the one installed in the nearest `node_modules`) must be the version cli-contracts generates the behaviors with or a later one that `^` allows (for cli-contracts 0.37.2, `^0.13.8`); otherwise generating fails and writes nothing. A copy left in `bc/bc-runtime/` by an earlier generation is not removed (`cli-contracts generate --clean` removes the output first).
+
+```yaml
+generators:
+  typescript:
+    enabled: true
+    output: ./src/generated
+    templates: builtin:typescript
+    options:
+      emitProgram: true
+      runtimeImport: behavior-contracts/runtime
+```
 
 ### Go, Rust, Python and PHP (`builtin:go`, `builtin:rust`, `builtin:python`, `builtin:php`)
 
@@ -800,6 +830,15 @@ generators:
     options:
       namespace: App\Cli
 ```
+
+A command wrapper runs the CLI as the TypeScript wrapper does, and takes the same options of how it runs (the working directory, and the standard streams `pipe` or `inherit`; with `inherit`, `stdout` and `stderr` of the result are empty):
+
+| Language | How the options are given |
+|---|---|
+| Go | the variadic last parameter `execOptions ...rt.ExecOptions` (`rt.ExecOptions{Cwd: dir, Stdio: rt.StdioInherit}`); without it, the defaults |
+| Rust | the function `<name>_with_exec(…, exec: &rt::ExecOptions)` (`rt::ExecOptions { cwd: Some(dir), stdio: rt::Stdio::Inherit }`); `<name>(…)` runs it with `rt::ExecOptions::default()` |
+| Python | the keyword parameter `exec_options=rt.ExecOptions(cwd=dir, stdio="inherit")` |
+| PHP | the last parameter `?Rt\ExecOptions $exec = null` (`exec: new Rt\ExecOptions(cwd: $dir, stdio: 'inherit')`) |
 
 A handler receives the command's arguments, its own options, given or defaulted (keyed as the TypeScript program keys them, `dry-run` → `dryRun`) and the option values of the command and its ancestors, and returns the exit code. The handler of a command that takes `--adapter` returns the prompt it built too, which the program writes with `--show-prompt`. See each runtime's README for an example: [Go](go/README.md), [Rust](rust/cli_contracts_runtime/README.md), [Python](python/README.md), [PHP](php/README.md).
 

@@ -1,9 +1,4 @@
-import { createRequire } from "node:module";
-
-const require = createRequire(import.meta.url);
-const pkg = require("../package.json") as { version: string };
-
-export const VERSION: string = pkg.version;
+export { VERSION } from "./package-info.js";
 
 export type { Diagnostic, GeneratorOutput, GenerateResult, DiffChange, DiffResult, ValidateResult } from "./generated/types.js";
 export type { CliContractsDocument, Info, CommandSet, Command, Argument, Option, FileContract, CsvMetadata, Exit, OutputContract, GeneratedFile, Streams, StreamContract, Framing, Signal, Components, CliContractsConfig, XAgent, HumanReview, Rollback, MemoryRef, MemoryRefSpec, RiskLevel, ExecutionMode, EffectWrite, EffectRead, NetworkEffect, Effects, NormalizedContext, NormalizedCommandSet, NormalizedCommand, NormalizedExit } from "./generated/contract-types.js";

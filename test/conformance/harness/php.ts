@@ -8,7 +8,7 @@ import { toPascalCase } from "../../../src/generators/typescript.js";
 import { CLIENT_CASES } from "../cases.js";
 import type { SpecCommand } from "../../../src/generators/runtime-spec.js";
 import {
-  ARGV_SCRIPT,
+  clientCall,
   FAILING_COMMAND,
   HANDLER_PREFIX,
   PROGRAM_VERSION,
@@ -131,7 +131,7 @@ export function preparePhp(contracts: ConformanceContract[], workDir: string): s
   writeFileSync(join(workDir, "client_main.php"), clientSource(contracts, workDir));
   files.push("client_main.php");
   lines.push(`for f in ${files.join(" ")}; do php -l "$f" >/dev/null || exit 1; done`);
-  lines.push("php client_main.php");
+  lines.push(`php client_main.php > ${JSON.stringify(join(workDir, "client.stdout"))}`);
   for (const c of contracts) {
     lines.push(`php main_${c.name}.php ${JSON.stringify(join(workDir, `${c.name}.json`))}`);
   }
@@ -148,7 +148,8 @@ function clientSource(contracts: ConformanceContract[], workDir: string): string
     const cmd = model.commands.find((x) => x.id === k.command)!;
     const ns = `\\${namespaceOf(c)}`;
     const prefix = toPascalCase(cmd.id);
-    const params = [phpString(ARGV_SCRIPT)];
+    const call = clientCall(k);
+    const params = [phpString(call.executable)];
     if (cmd.arguments.length > 0) {
       const named = cmd.arguments
         .filter((a) => k.args?.[a.name] !== undefined)
@@ -160,6 +161,9 @@ function clientSource(contracts: ConformanceContract[], workDir: string): string
         .filter((o) => k.options![o.name] !== undefined)
         .map((o) => `${phpVariable(o.name)}: ${phpLiteral(k.options![o.name], o.type, model)}`);
       params.push(`new ${ns}\\${prefix}Options(${named.join(", ")})`);
+    }
+    if (call.exec !== undefined) {
+      params.push(`exec: new Rt\\ExecOptions(cwd: ${phpString(call.exec.cwd)}, stdio: ${phpString(call.exec.inherit ? "inherit" : "pipe")})`);
     }
     calls.push(`$add(${ns}\\Commands::${phpMethod(cmd.fullId)}(${params.join(", ")}));`);
   }

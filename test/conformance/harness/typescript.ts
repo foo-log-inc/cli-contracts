@@ -8,7 +8,7 @@ import { writeGenerated } from "../../helpers/write-generated.js";
 import { generateTypeScript, toCamelCase } from "../../../src/generators/typescript.js";
 import { CLIENT_CASES } from "../cases.js";
 import {
-  ARGV_SCRIPT,
+  clientCall,
   FAILING_COMMAND,
   PROGRAM_VERSION,
   VARIANTS,
@@ -97,8 +97,8 @@ export async function runTypeScript(contracts: ConformanceContract[], workDir: s
   return results;
 }
 
-/** Runs every command wrapper call of CLIENT_CASES with argv.sh, in one process. */
-export async function runTypeScriptClient(contracts: ConformanceContract[], workDir: string): Promise<Outcome[]> {
+/** Runs every command wrapper call of CLIENT_CASES with argv.sh (cwd.sh), in one process: their outcomes, and what the process wrote to stdout. */
+export async function runTypeScriptClient(contracts: ConformanceContract[], workDir: string): Promise<{ results: Outcome[]; stdout: string }> {
   const dir = join(workDir, "client");
   mkdirSync(dir, { recursive: true });
   const imports: string[] = [];
@@ -111,10 +111,13 @@ export async function runTypeScriptClient(contracts: ConformanceContract[], work
   for (const k of CLIENT_CASES) {
     const c = contracts.find((x) => x.file === k.contract)!;
     const cmd = c.ctx.command_sets.flatMap((cs) => cs.commands).find((x) => x.id === k.command)!;
-    const params = [JSON.stringify(ARGV_SCRIPT)];
+    const call = clientCall(k);
+    const params = [JSON.stringify(call.executable)];
     if (cmd.arguments.length > 0) params.push(JSON.stringify(k.args ?? {}));
-    if (cmd.options.length > 0 && k.options !== undefined) params.push(JSON.stringify(k.options));
-    calls.push(`  results.push(await ${c.name}.${toCamelCase(cmd.full_id)}(${params.join(", ")}));`);
+    if (cmd.options.length > 0 && (k.options !== undefined || call.exec !== undefined)) params.push(k.options !== undefined ? JSON.stringify(k.options) : "undefined");
+    if (call.exec !== undefined) params.push(JSON.stringify({ cwd: call.exec.cwd, stdio: call.exec.inherit ? "inherit" : "pipe" }));
+    // A call with stdio inherit returns the exit code only; it captured nothing.
+    calls.push(`  add(await ${c.name}.${toCamelCase(cmd.full_id)}(${params.join(", ")}));`);
   }
   const entry = join(dir, "main.ts");
   writeFileSync(
@@ -124,6 +127,9 @@ import { writeFileSync } from "node:fs";
 
 async function main(): Promise<void> {
   const results: unknown[] = [];
+  const add = (r: { exitCode: number; stdout?: string; stderr?: string }): void => {
+    results.push({ exitCode: r.exitCode, stdout: r.stdout ?? "", stderr: r.stderr ?? "" });
+  };
 ${calls.join("\n")}
   writeFileSync(process.argv[2]!, JSON.stringify(results));
 }
@@ -134,7 +140,7 @@ void main();
   const script = join(dir, "main.cjs");
   await build({ entryPoints: [entry], bundle: true, platform: "node", format: "cjs", outfile: script, logLevel: "error" });
   const out = join(dir, "results.json");
-  const { exitCode } = await runOnce(script, [out]);
+  const { exitCode, stdout } = await runOnce(script, [out]);
   if (exitCode !== 0) throw new Error(`typescript: the command wrappers exited ${exitCode}`);
-  return JSON.parse(readFileSync(out, "utf-8")) as Outcome[];
+  return { results: JSON.parse(readFileSync(out, "utf-8")) as Outcome[], stdout };
 }

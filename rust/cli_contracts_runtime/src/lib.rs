@@ -9,7 +9,7 @@ pub mod client;
 pub mod json;
 pub mod program;
 
-pub use client::{arg_string, exec, format_number, ExecResult};
+pub use client::{arg_string, exec, exec_with, format_number, ExecOptions, ExecResult, Stdio};
 pub use json::{arr, num, obj, quote, stringify, Object, Value};
 pub use program::{
     introspect, Arg, Command, Dispatch, Invocation, Outcome, Program, ProgramOptions, UsageError,
@@ -17,4 +17,4 @@ pub use program::{
 };
 
 /// The version of cli-contracts this runtime belongs to.
-pub const VERSION: &str = "0.37.1";
+pub const VERSION: &str = "0.37.2";

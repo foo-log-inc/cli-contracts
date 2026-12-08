@@ -7,33 +7,34 @@ import { deriveCommandPolicy } from "./policy.js";
 export type { Program, UsageCommand, UsageError };
 
 export interface CommandHandlers {
-  init: (options: { name?: string; multiCommandSet?: boolean; output?: string; withConfig?: boolean }, parentOpts: Record<string, unknown>) => Promise<void>;
-  versionSync: (options: { file?: string[]; packageFile?: string; check?: boolean }, parentOpts: Record<string, unknown>) => Promise<void>;
-  validate: (options: { file?: string[]; strict?: boolean; resolveRefs?: boolean }, parentOpts: Record<string, unknown>) => Promise<void>;
-  resolve: (options: { file?: string }, parentOpts: Record<string, unknown>) => Promise<void>;
-  generate: (generators: string[], options: { file?: string[]; output?: string; dryRun?: boolean; clean?: boolean }, parentOpts: Record<string, unknown>) => Promise<void>;
-  docs: (options: { file?: string[]; output?: string; dryRun?: boolean }, parentOpts: Record<string, unknown>) => Promise<void>;
-  test: (options: { profile?: string; case?: string[]; casesDir?: string; timeout?: string; bail?: boolean }, parentOpts: Record<string, unknown>) => Promise<void>;
-  diff: (old: string | undefined, newArg: string | undefined, options: { base?: string; head?: string; contractPath?: string; breakingOnly?: boolean; text?: boolean }, parentOpts: Record<string, unknown>) => Promise<void>;
-  proposeAgentPolicy: (contract: string | undefined, options: { file?: string; adapter?: string; model?: string; showPrompt?: boolean; failOn?: string; output?: string; reportFormat?: string; logFile?: string }, parentOpts: Record<string, unknown>) => Promise<void | string>;
-  audit: (contract: string | undefined, options: { file?: string; checks?: string[]; adapter?: string; model?: string; showPrompt?: boolean; failOn?: string; output?: string; reportFormat?: string; logFile?: string }, parentOpts: Record<string, unknown>) => Promise<void | string>;
-  extract: (commands: string[], options: { file?: string; all?: boolean; includeMeta?: boolean }, parentOpts: Record<string, unknown>) => Promise<void>;
-  proposeTests: (contract: string | undefined, options: { file?: string; adapter?: string; model?: string; showPrompt?: boolean; failOn?: string; output?: string; reportFormat?: string; logFile?: string }, parentOpts: Record<string, unknown>) => Promise<void | string>;
-  explainDiff: (old: string | undefined, newArg: string | undefined, options: { base?: string; head?: string; contractPath?: string; adapter?: string; model?: string; showPrompt?: boolean; failOn?: string; output?: string; reportFormat?: string; logFile?: string }, parentOpts: Record<string, unknown>) => Promise<void | string>;
-  checkReference: (contract: string | undefined, options: { file?: string; adapter?: string; model?: string; showPrompt?: boolean; failOn?: string; output?: string; scope?: string; reportFormat?: string; logFile?: string }, parentOpts: Record<string, unknown>) => Promise<void | string>;
-  suggest: (options: { fromReadme?: string; fromHelp?: string; fromSource?: string; adapter?: string; model?: string; showPrompt?: boolean; failOn?: string; output?: string; reportFormat?: string; logFile?: string }, parentOpts: Record<string, unknown>) => Promise<void | string>;
-  bundle: (options: { projectDir?: string; adapter?: string; model?: string; showPrompt?: boolean; failOn?: string; output?: string; reportFormat?: string; logFile?: string }, parentOpts: Record<string, unknown>) => Promise<void | string>;
-  agents: (options: Record<string, never>, parentOpts: Record<string, unknown>) => Promise<void>;
+  init: (options: { name?: string; multiCommandSet: boolean; output: string; withConfig: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; name?: string; multiCommandSet: boolean; output: string; withConfig: boolean }) => Promise<void>;
+  versionSync: (options: { file?: string[]; packageFile: string; check: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string[]; packageFile: string; check: boolean }) => Promise<void>;
+  validate: (options: { file?: string[]; strict: boolean; resolveRefs: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string[]; strict: boolean; resolveRefs: boolean }) => Promise<void>;
+  resolve: (options: { file?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string }) => Promise<void>;
+  generate: (generators: string[], options: { file?: string[]; output?: string; dryRun: boolean; clean: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string[]; output?: string; dryRun: boolean; clean: boolean }) => Promise<void>;
+  docs: (options: { file?: string[]; output?: string; dryRun: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string[]; output?: string; dryRun: boolean }) => Promise<void>;
+  test: (options: { profile?: string; case?: string[]; casesDir?: string; timeout?: string; bail: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; profile?: string; case?: string[]; casesDir?: string; timeout?: string; bail: boolean }) => Promise<void>;
+  diff: (old: string | undefined, newArg: string | undefined, options: { base?: string; head?: string; contractPath: string; breakingOnly: boolean; text: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; base?: string; head?: string; contractPath: string; breakingOnly: boolean; text: boolean }) => Promise<void>;
+  proposeAgentPolicy: (contract: string | undefined, options: { file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
+  audit: (contract: string | undefined, options: { file?: string; checks?: string[]; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; checks?: string[]; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
+  extract: (commands: string[], options: { file?: string; all: boolean; includeMeta: boolean }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; all: boolean; includeMeta: boolean }) => Promise<void>;
+  proposeTests: (contract: string | undefined, options: { file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
+  explainDiff: (old: string | undefined, newArg: string | undefined, options: { base?: string; head?: string; contractPath: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; base?: string; head?: string; contractPath: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
+  checkReference: (contract: string | undefined, options: { file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; scope: string; reportFormat: string; logFile?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; scope: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
+  suggest: (options: { fromReadme?: string; fromHelp?: string; fromSource?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; fromReadme?: string; fromHelp?: string; fromSource?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
+  bundle: (options: { projectDir: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; projectDir: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
+  agents: (options: Record<string, never>, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean }) => Promise<void>;
 }
 
 export interface ProgramOptions {
   /**
    * Ends an invocation whose arguments the program rejects (an unknown option,
    * an option without its value, a missing argument, a value outside the
-   * contract's enum or that does not match its pattern, a broken constraint,
-   * a file that must exist and does not): writes what the contract declares
-   * for invalid arguments and returns the exit code. The program then writes
-   * nothing of its own.
+   * contract's enum or that does not match its pattern, a value that is not an
+   * integer in the range the contract declares, a required option left out, a
+   * broken constraint, a file that must exist and does not): writes what the
+   * contract declares for invalid arguments and returns the exit code. The
+   * program then writes nothing of its own.
    * Without it, the program writes the error's message and exits 1.
    */
   onUsageError?: (error: UsageError, command: UsageCommand) => number;
@@ -56,7 +57,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-c, --config <file>",
@@ -69,7 +74,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-v, --verbose",
@@ -82,7 +91,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-F, --format <format>",
@@ -98,7 +111,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "json"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-q, --quiet",
@@ -111,7 +128,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--introspect",
@@ -124,7 +145,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -284,7 +309,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-m, --multi-command-set",
@@ -297,7 +326,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-o, --output <dir>",
@@ -310,7 +343,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--with-config",
@@ -323,7 +360,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -393,7 +434,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--package-file <path>",
@@ -406,7 +451,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--check",
@@ -419,7 +468,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -481,7 +534,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--strict",
@@ -494,7 +551,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--resolve-refs",
@@ -507,7 +568,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--no-resolve-refs",
@@ -520,7 +585,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -583,7 +652,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [],
@@ -628,7 +701,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-o, --output <dir>",
@@ -641,7 +718,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-n, --dry-run",
@@ -654,7 +735,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--clean",
@@ -667,7 +752,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -694,7 +783,10 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": ""
       }
     ],
     "children": [],
@@ -740,7 +832,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-o, --output <file>",
@@ -753,7 +849,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-n, --dry-run",
@@ -766,7 +866,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -821,7 +925,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--case <id...>",
@@ -834,7 +942,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--cases-dir <dir>",
@@ -847,7 +959,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-t, --timeout <ms>",
@@ -860,7 +976,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": true,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--bail",
@@ -873,7 +993,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -930,7 +1054,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--head <ref>",
@@ -943,7 +1071,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-p, --contract-path <path>",
@@ -956,7 +1088,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--breaking-only",
@@ -969,7 +1105,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--text",
@@ -982,7 +1122,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -1016,7 +1160,10 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": ""
       },
       {
         "name": "new",
@@ -1025,7 +1172,10 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": ""
       }
     ],
     "children": [],
@@ -1072,7 +1222,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--adapter <name>",
@@ -1090,7 +1244,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "gemini"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--model <name>",
@@ -1103,7 +1261,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--show-prompt",
@@ -1116,7 +1278,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--fail-on <level>",
@@ -1133,7 +1299,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "critical"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-o, --output <file>",
@@ -1146,7 +1316,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--report-format <fmt>",
@@ -1163,7 +1337,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "yaml"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-l, --log-file <value>",
@@ -1176,7 +1354,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -1210,7 +1392,10 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": ""
       }
     ],
     "children": [],
@@ -1278,7 +1463,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--checks <check...>",
@@ -1297,7 +1486,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "breaking-risk"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--adapter <name>",
@@ -1315,7 +1508,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "gemini"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--model <name>",
@@ -1328,7 +1525,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--show-prompt",
@@ -1341,7 +1542,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--fail-on <level>",
@@ -1358,7 +1563,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "critical"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-o, --output <file>",
@@ -1371,7 +1580,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--report-format <fmt>",
@@ -1388,7 +1601,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "yaml"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-l, --log-file <value>",
@@ -1401,7 +1618,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -1435,7 +1656,10 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": ""
       }
     ],
     "children": [],
@@ -1504,7 +1728,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-a, --all",
@@ -1517,7 +1745,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--include-meta",
@@ -1530,7 +1762,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--no-include-meta",
@@ -1543,7 +1779,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -1570,7 +1810,10 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": ""
       }
     ],
     "children": [],
@@ -1616,7 +1859,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--adapter <name>",
@@ -1634,7 +1881,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "gemini"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--model <name>",
@@ -1647,7 +1898,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--show-prompt",
@@ -1660,7 +1915,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--fail-on <level>",
@@ -1677,7 +1936,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "critical"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-o, --output <file>",
@@ -1690,7 +1953,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--report-format <fmt>",
@@ -1707,7 +1974,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "yaml"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-l, --log-file <value>",
@@ -1720,7 +1991,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -1754,7 +2029,10 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": ""
       }
     ],
     "children": [],
@@ -1822,7 +2100,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--head <ref>",
@@ -1835,7 +2117,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-p, --contract-path <path>",
@@ -1848,7 +2134,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--adapter <name>",
@@ -1866,7 +2156,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "gemini"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--model <name>",
@@ -1879,7 +2173,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--show-prompt",
@@ -1892,7 +2190,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--fail-on <level>",
@@ -1909,7 +2211,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "critical"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-o, --output <file>",
@@ -1922,7 +2228,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--report-format <fmt>",
@@ -1939,7 +2249,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "yaml"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-l, --log-file <value>",
@@ -1952,7 +2266,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -1993,7 +2311,10 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": ""
       },
       {
         "name": "new",
@@ -2002,7 +2323,10 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": ""
       }
     ],
     "children": [],
@@ -2054,7 +2378,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--adapter <name>",
@@ -2072,7 +2400,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "gemini"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--model <name>",
@@ -2085,7 +2417,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--show-prompt",
@@ -2098,7 +2434,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--fail-on <level>",
@@ -2115,7 +2455,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "critical"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-o, --output <file>",
@@ -2128,7 +2472,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--scope <scope>",
@@ -2145,7 +2493,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "all"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--report-format <fmt>",
@@ -2162,7 +2514,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "yaml"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-l, --log-file <value>",
@@ -2175,7 +2531,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -2216,7 +2576,10 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": ""
       }
     ],
     "children": [],
@@ -2285,7 +2648,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--from-help <file>",
@@ -2298,7 +2665,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--from-source <file>",
@@ -2311,7 +2682,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": true
+        "mustExist": true,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--adapter <name>",
@@ -2329,7 +2704,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "gemini"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--model <name>",
@@ -2342,7 +2721,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--show-prompt",
@@ -2355,7 +2738,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--fail-on <level>",
@@ -2372,7 +2759,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "critical"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-o, --output <file>",
@@ -2385,7 +2776,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--report-format <fmt>",
@@ -2402,7 +2797,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "yaml"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-l, --log-file <value>",
@@ -2415,7 +2814,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -2515,7 +2918,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--adapter <name>",
@@ -2533,7 +2940,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "gemini"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--model <name>",
@@ -2546,7 +2957,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--show-prompt",
@@ -2559,7 +2974,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--fail-on <level>",
@@ -2576,7 +2995,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "critical"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-o, --output <file>",
@@ -2589,7 +3012,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "--report-format <fmt>",
@@ -2606,7 +3033,11 @@ const COMMAND_TREE: NodeSpec[] = [
           "yaml"
         ],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       },
       {
         "flags": "-l, --log-file <value>",
@@ -2619,7 +3050,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "hasChoices": false,
         "choices": [],
         "patterns": [],
-        "mustExist": false
+        "mustExist": false,
+        "integer": false,
+        "minimum": "",
+        "maximum": "",
+        "mandatory": false
       }
     ],
     "initial": [
@@ -2770,39 +3205,39 @@ export function createProgram(
     command: (commandId, args, opts, globals) => {
       switch (commandId) {
         case "init":
-          return handlers.init(opts as Parameters<CommandHandlers["init"]>[0], globals);
+          return handlers.init(opts as Parameters<CommandHandlers["init"]>[0], globals as Parameters<CommandHandlers["init"]>[1]);
         case "version-sync":
-          return handlers.versionSync(opts as Parameters<CommandHandlers["versionSync"]>[0], globals);
+          return handlers.versionSync(opts as Parameters<CommandHandlers["versionSync"]>[0], globals as Parameters<CommandHandlers["versionSync"]>[1]);
         case "validate":
-          return handlers.validate(opts as Parameters<CommandHandlers["validate"]>[0], globals);
+          return handlers.validate(opts as Parameters<CommandHandlers["validate"]>[0], globals as Parameters<CommandHandlers["validate"]>[1]);
         case "resolve":
-          return handlers.resolve(opts as Parameters<CommandHandlers["resolve"]>[0], globals);
+          return handlers.resolve(opts as Parameters<CommandHandlers["resolve"]>[0], globals as Parameters<CommandHandlers["resolve"]>[1]);
         case "generate":
-          return handlers.generate(args[0] as string[], opts as Parameters<CommandHandlers["generate"]>[1], globals);
+          return handlers.generate(args[0] as string[], opts as Parameters<CommandHandlers["generate"]>[1], globals as Parameters<CommandHandlers["generate"]>[2]);
         case "docs":
-          return handlers.docs(opts as Parameters<CommandHandlers["docs"]>[0], globals);
+          return handlers.docs(opts as Parameters<CommandHandlers["docs"]>[0], globals as Parameters<CommandHandlers["docs"]>[1]);
         case "test":
-          return handlers.test(opts as Parameters<CommandHandlers["test"]>[0], globals);
+          return handlers.test(opts as Parameters<CommandHandlers["test"]>[0], globals as Parameters<CommandHandlers["test"]>[1]);
         case "diff":
-          return handlers.diff(args[0] as string | undefined, args[1] as string | undefined, opts as Parameters<CommandHandlers["diff"]>[2], globals);
+          return handlers.diff(args[0] as string | undefined, args[1] as string | undefined, opts as Parameters<CommandHandlers["diff"]>[2], globals as Parameters<CommandHandlers["diff"]>[3]);
         case "propose-agent-policy":
-          return handlers.proposeAgentPolicy(args[0] as string | undefined, opts as Parameters<CommandHandlers["proposeAgentPolicy"]>[1], globals);
+          return handlers.proposeAgentPolicy(args[0] as string | undefined, opts as Parameters<CommandHandlers["proposeAgentPolicy"]>[1], globals as Parameters<CommandHandlers["proposeAgentPolicy"]>[2]);
         case "audit":
-          return handlers.audit(args[0] as string | undefined, opts as Parameters<CommandHandlers["audit"]>[1], globals);
+          return handlers.audit(args[0] as string | undefined, opts as Parameters<CommandHandlers["audit"]>[1], globals as Parameters<CommandHandlers["audit"]>[2]);
         case "extract":
-          return handlers.extract(args[0] as string[], opts as Parameters<CommandHandlers["extract"]>[1], globals);
+          return handlers.extract(args[0] as string[], opts as Parameters<CommandHandlers["extract"]>[1], globals as Parameters<CommandHandlers["extract"]>[2]);
         case "propose-tests":
-          return handlers.proposeTests(args[0] as string | undefined, opts as Parameters<CommandHandlers["proposeTests"]>[1], globals);
+          return handlers.proposeTests(args[0] as string | undefined, opts as Parameters<CommandHandlers["proposeTests"]>[1], globals as Parameters<CommandHandlers["proposeTests"]>[2]);
         case "explain-diff":
-          return handlers.explainDiff(args[0] as string | undefined, args[1] as string | undefined, opts as Parameters<CommandHandlers["explainDiff"]>[2], globals);
+          return handlers.explainDiff(args[0] as string | undefined, args[1] as string | undefined, opts as Parameters<CommandHandlers["explainDiff"]>[2], globals as Parameters<CommandHandlers["explainDiff"]>[3]);
         case "check-reference":
-          return handlers.checkReference(args[0] as string | undefined, opts as Parameters<CommandHandlers["checkReference"]>[1], globals);
+          return handlers.checkReference(args[0] as string | undefined, opts as Parameters<CommandHandlers["checkReference"]>[1], globals as Parameters<CommandHandlers["checkReference"]>[2]);
         case "suggest":
-          return handlers.suggest(opts as Parameters<CommandHandlers["suggest"]>[0], globals);
+          return handlers.suggest(opts as Parameters<CommandHandlers["suggest"]>[0], globals as Parameters<CommandHandlers["suggest"]>[1]);
         case "bundle":
-          return handlers.bundle(opts as Parameters<CommandHandlers["bundle"]>[0], globals);
+          return handlers.bundle(opts as Parameters<CommandHandlers["bundle"]>[0], globals as Parameters<CommandHandlers["bundle"]>[1]);
         case "agents":
-          return handlers.agents(opts as Parameters<CommandHandlers["agents"]>[0], globals);
+          return handlers.agents(opts as Parameters<CommandHandlers["agents"]>[0], globals as Parameters<CommandHandlers["agents"]>[1]);
         default:
           throw new Error(`Unknown command: ${commandId}`);
       }

@@ -15,7 +15,7 @@ function accepts(pattern: string, value: string): boolean {
     name: "tool",
     options: [],
     initial: [],
-    arguments: [{ name: "value", required: true, variadic: false, hasChoices: false, choices: [], patterns: [compilePattern(pattern)], mustExist: false }],
+    arguments: [{ name: "value", required: true, variadic: false, hasChoices: false, choices: [], patterns: [compilePattern(pattern)], mustExist: false, integer: false, minimum: "", maximum: "" }],
     children: [],
     defaultCommand: "",
     helpCommand: "",

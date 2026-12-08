@@ -393,6 +393,22 @@ function intToStrCore(n) {
     fail("TYPE_MISMATCH", `intToStr: int expected, got ${typeName(n)}`);
   return n.toString();
 }
+function floatToIntCore(op, f) {
+  if (typeof f !== "number")
+    fail("TYPE_MISMATCH", `${op}: float expected, got ${typeName(f)}`);
+  checkFinite(f);
+  const lo = Math.floor(f);
+  const r = op === "round" && f - lo >= 0.5 ? lo + 1 : lo;
+  if (r < -(2 ** 63) || r >= 2 ** 63)
+    fail("INT_OVERFLOW", `${op}: ${f} is outside the i64 range`);
+  return BigInt(r);
+}
+function floorCore(f) {
+  return floatToIntCore("floor", f);
+}
+function roundCore(f) {
+  return floatToIntCore("round", f);
+}
 function wireTypeCore(v) {
   if (v === null)
     return "null";
@@ -423,6 +439,9 @@ function wireFloatCore(v) {
   if (typeof v === "bigint")
     return Number(v);
   return null;
+}
+function wireArrCore(v) {
+  return Array.isArray(v) ? v : null;
 }
 function charsCore(s) {
   return Array.from(requireString(s, "chars"));
@@ -750,6 +769,10 @@ function evaluate(node, scope = {}) {
       return strLenCore(evaluate(argUnary(op, arg), scope));
     case "intToStr":
       return intToStrCore(evaluate(argUnary(op, arg), scope));
+    case "floor":
+      return floorCore(evaluate(argUnary(op, arg), scope));
+    case "round":
+      return roundCore(evaluate(argUnary(op, arg), scope));
     case "chars":
       return charsCore(evaluate(argUnary(op, arg), scope));
     case "wireType":
@@ -762,6 +785,8 @@ function evaluate(node, scope = {}) {
       return wireIntCore(evaluate(argUnary(op, arg), scope));
     case "wireFloat":
       return wireFloatCore(evaluate(argUnary(op, arg), scope));
+    case "wireArr":
+      return wireArrCore(evaluate(argUnary(op, arg), scope));
     case "startsWith": {
       const [a, b] = evalBinary(op, arg, scope);
       return startsWithCore(a, b);
@@ -1460,7 +1485,7 @@ function mapTransformExpr(m) {
   return m.component === void 0 ? m.transform : void 0;
 }
 function nodeConstructsValue(n) {
-  return "expr" in n || "map" in n && mapTransformExpr(n.map) !== void 0;
+  return "expr" in n || "cond" in n || "map" in n && mapTransformExpr(n.map) !== void 0;
 }
 function nodeStoresOpaqueAsIs(n) {
   return portableTypeHasValue(n.outType) && (nodeWirePassthrough(n) || nodeConstructsValue(n));
@@ -2217,11 +2242,14 @@ var PORTABLE_EXPR_OPERATORS = /* @__PURE__ */ new Set([
   "getOpt",
   "let",
   "intToStr",
+  "floor",
+  "round",
   "wireType",
   "wireStr",
   "wireBool",
   "wireInt",
-  "wireFloat"
+  "wireFloat",
+  "wireArr"
 ]);
 var PORTABLE_SCALAR_TYPES = /* @__PURE__ */ new Set([
   "string",
@@ -2582,12 +2610,17 @@ var OPERATOR_TYPE_SIGNATURES = /* @__PURE__ */ Object.freeze({
   chars: { arity: "unary", operands: "string", result: { arr: "string" } },
   // 整数 → 10 進の文字列（float は対象外 — expression-ir.md §3.2）。
   intToStr: { arity: "unary", operands: "int", result: "string" },
+  // float → 整数へ丸めた int（floor は負の無限大の方向、round は最も近い整数で中間は正の無限大の方向 — expression-ir.md §3.2）。
+  floor: { arity: "unary", operands: "float", result: "int" },
+  round: { arity: "unary", operands: "float", result: "int" },
   // 不透明な値（`value`）の型の判定・絞り込み（expression-ir.md §3.2）。`opt` の結果は、型が合わないときの null。
   wireType: { arity: "unary", operands: "value", result: "string" },
   wireStr: { arity: "unary", operands: "value", result: { opt: "string" } },
   wireBool: { arity: "unary", operands: "value", result: { opt: "bool" } },
   wireInt: { arity: "unary", operands: "value", result: { opt: "int" } },
   wireFloat: { arity: "unary", operands: "value", result: { opt: "float" } },
+  // 配列なら要素が不透明な値の配列（要素の型は読まない）。
+  wireArr: { arity: "unary", operands: "value", result: { opt: { arr: "value" } } },
   startsWith: { arity: "binary", operands: "string", result: "bool" },
   indexOf: { arity: "binary", operands: "string", result: "int" },
   strSlice: { arity: "ternary", operands: ["string", "int", "int-or-null"], result: "string" },
@@ -2655,7 +2688,10 @@ function resolveOperatorResult(sig, operandTypes) {
       if (operandTypes.length !== 2)
         return void 0;
       const [a, b] = operandTypes;
-      const aBase = typeof a === "object" && "opt" in a ? a.opt : a;
+      const aIsOpt = typeof a === "object" && "opt" in a;
+      if (aIsOpt && b === "null")
+        return a;
+      const aBase = aIsOpt ? a.opt : a;
       if (sameType(aBase, b))
         return b;
       if (sameType(a, b))
@@ -2803,6 +2839,7 @@ __export(primitives_exports, {
   eq: () => eq,
   flat: () => flat,
   floatLit: () => floatLit,
+  floor: () => floor,
   fold: () => fold,
   foldAppend: () => foldAppend,
   ge: () => ge,
@@ -2830,6 +2867,7 @@ __export(primitives_exports, {
   reTest: () => reTest,
   ref: () => ref,
   refOpt: () => refOpt,
+  round: () => round,
   skipConnection: () => skipConnection,
   sortStr: () => sortStr,
   startsWith: () => startsWith,
@@ -2837,6 +2875,7 @@ __export(primitives_exports, {
   strSlice: () => strSlice,
   sub: () => sub,
   unproducedValue: () => unproducedValue2,
+  wireArr: () => wireArr,
   wireBool: () => wireBool,
   wireFloat: () => wireFloat,
   wireInt: () => wireInt,
@@ -2932,6 +2971,12 @@ function strLen(a) {
 function intToStr(a) {
   return intToStrCore(a);
 }
+function floor(a) {
+  return floorCore(a);
+}
+function round(a) {
+  return roundCore(a);
+}
 function wireType(a) {
   return wireTypeCore(a);
 }
@@ -2946,6 +2991,9 @@ function wireInt(a) {
 }
 function wireFloat(a) {
   return wireFloatCore(a);
+}
+function wireArr(a) {
+  return wireArrCore(a);
 }
 function chars(a) {
   return charsCore(a);

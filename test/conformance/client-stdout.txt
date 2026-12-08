@@ -1,0 +1,6 @@
+cwd=harness
+<version-info>
+cwd=contracts
+<users>
+<import>
+<x.csv>

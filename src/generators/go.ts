@@ -174,11 +174,11 @@ function goPatternSpec(p: PatternSpec): string {
 }
 
 function goOptionSpec(o: NodeSpec["options"][number]): string {
-  return `{Choices: ${goStrings(o.choices)}, Flags: ${goString(o.flags)}, HasChoices: ${o.hasChoices}, Key: ${goString(o.key)}, Kind: ${goString(o.kind)}, Long: ${goString(o.long)}, MustExist: ${o.mustExist}, Patterns: ${goList("PatternSpec", o.patterns.map(goPatternSpec))}, Short: ${goString(o.short)}, Variadic: ${o.variadic}, Version: ${o.version}}`;
+  return `{Choices: ${goStrings(o.choices)}, Flags: ${goString(o.flags)}, HasChoices: ${o.hasChoices}, Integer: ${o.integer}, Key: ${goString(o.key)}, Kind: ${goString(o.kind)}, Long: ${goString(o.long)}, Mandatory: ${o.mandatory}, Maximum: ${goString(o.maximum)}, Minimum: ${goString(o.minimum)}, MustExist: ${o.mustExist}, Patterns: ${goList("PatternSpec", o.patterns.map(goPatternSpec))}, Short: ${goString(o.short)}, Variadic: ${o.variadic}, Version: ${o.version}}`;
 }
 
 function goArgumentSpec(a: NodeSpec["arguments"][number]): string {
-  return `{Choices: ${goStrings(a.choices)}, HasChoices: ${a.hasChoices}, MustExist: ${a.mustExist}, Name: ${goString(a.name)}, Patterns: ${goList("PatternSpec", a.patterns.map(goPatternSpec))}, Required: ${a.required}, Variadic: ${a.variadic}}`;
+  return `{Choices: ${goStrings(a.choices)}, HasChoices: ${a.hasChoices}, Integer: ${a.integer}, Maximum: ${goString(a.maximum)}, Minimum: ${goString(a.minimum)}, MustExist: ${a.mustExist}, Name: ${goString(a.name)}, Patterns: ${goList("PatternSpec", a.patterns.map(goPatternSpec))}, Required: ${a.required}, Variadic: ${a.variadic}}`;
 }
 
 function goConstraintSpec(c: NodeSpec["constraints"][number]): string {
@@ -428,7 +428,8 @@ function generateGoCommands(model: TypeModel, pkg: string): string {
     const params = ["executable string"];
     if (cmd.arguments.length > 0) params.push(`args ${prefix}Args`);
     if (cmd.options.length > 0) params.push(`options *${prefix}Options`);
-    lines.push(`// ${funcName} runs ${cmd.id} with the arguments and options given.`);
+    params.push("execOptions ...rt.ExecOptions");
+    lines.push(`// ${funcName} runs ${cmd.id} with the arguments and options given, as execOptions sets (its first, when given).`);
     lines.push(`func ${funcName}(${params.join(", ")}) rt.ExecResult {`);
     lines.push(`\tcmdArgs := ${goStrings(cmd.path)}`);
     for (const arg of cmd.arguments) {
@@ -459,7 +460,7 @@ function generateGoCommands(model: TypeModel, pkg: string): string {
       }
       lines.push("\t}");
     }
-    lines.push("\treturn rt.Exec(executable, cmdArgs)", "}", "");
+    lines.push("\treturn rt.Exec(executable, cmdArgs, execOptions...)", "}", "");
   }
   return lines.join("\n");
 }

@@ -171,5 +171,61 @@
     "exitCode": 3,
     "stdout": "<extract>\n<s>\n",
     "stderr": "stderr line\n"
+  },
+  {
+    "contract": "fmt.yaml",
+    "command": "format",
+    "args": {
+      "files": [
+        "a.go"
+      ]
+    },
+    "exec": {
+      "cwd": "contracts"
+    },
+    "exitCode": 4,
+    "stdout": "cwd=contracts\n<a.go>\n",
+    "stderr": "stderr line\n"
+  },
+  {
+    "contract": "fmt.yaml",
+    "command": "version-info",
+    "exec": {
+      "cwd": "harness",
+      "inherit": true
+    },
+    "exitCode": 4,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "command": "users.import",
+    "args": {
+      "file": "x.csv"
+    },
+    "exec": {
+      "cwd": "contracts",
+      "inherit": true
+    },
+    "exitCode": 4,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "command": "users.import",
+    "args": {
+      "file": "y.csv"
+    },
+    "options": {
+      "dryRun": true
+    },
+    "exec": {
+      "cwd": "harness"
+    },
+    "exitCode": 4,
+    "stdout": "cwd=harness\n<users>\n<import>\n<y.csv>\n<--dry-run>\n",
+    "stderr": "stderr line\n"
   }
 ]

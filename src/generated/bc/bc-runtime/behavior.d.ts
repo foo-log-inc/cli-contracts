@@ -45,7 +45,7 @@ export type PortableScalarType = "string" | "int" | "float" | "bool" | "null";
  *   - **ノードの出力ワイヤ透過** — `wirePassthrough:true` のノードの `outType` が `value` を含む
  *     （{@link wirePassthroughOutTypeOk}。位置は出力そのもの・配列の要素・struct の member・map の値のどこでもよい）。
  *     中間結果を de-box せずに下流の op 非依存 leaf へ渡す宣言で、鎖の de-box は具体型を宣言した
- *     終端 1 箇所だけになる。値の中身は `wireType`・`wireStr`・`wireBool`・`wireInt`・`wireFloat`
+ *     終端 1 箇所だけになる。値の中身は `wireType`・`wireStr`・`wireBool`・`wireInt`・`wireFloat`・`wireArr`
  *     （expression-ir.md §3.2）で読む。
  * **`component.outputType` には現れない**: component は透過フラグを持たない ＝ 呼び側に de-box 契約が
  * 無いので、不透明のまま終わる鎖は fail-closed（compile 経路は `outputContract`（lowering.ts）、生 IR の
@@ -363,9 +363,10 @@ export declare function nodeWirePassthrough(n: unknown): boolean;
  */
 export declare function mapTransformExpr(m: MapNode["map"]): unknown | undefined;
 /**
- * nodeConstructsValue — body ノードが結果を**式から構成する**か（`expr` ノード・純式 map）。ワイヤを跨がない（leaf の戻り値ではない）ので
- * de-box も出力ワイヤ透過の形規則も無く、宣言型の `value` 位置は入力側の不透明値（下流の port が 1 回 box する）である。判定はこの 1 関数
- * （lowering の setNodeOutType・guard・{@link nodeStoresOpaqueAsIs} が共有する）。
+ * nodeConstructsValue — body ノードが結果を**式から構成する**か（`expr` ノード・純式 map・Φ 合流の `cond` ノード）。ワイヤを跨がない
+ * （leaf の戻り値ではない）ので de-box も出力ワイヤ透過の形規則も無く、宣言型の `value` 位置は入力側の不透明値（下流の port が 1 回 box する）
+ * である。`cond` ノードの結果は選ばれた側の式（`then` / `else`）の値で、leaf の結果を参照する場合もその leaf の node が格納した値を読む。
+ * 判定はこの 1 関数（lowering の setNodeOutType・guard・{@link nodeStoresOpaqueAsIs} が共有する）。
  */
 export declare function nodeConstructsValue(n: BodyNode): boolean;
 /**

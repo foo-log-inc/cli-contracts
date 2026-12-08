@@ -217,14 +217,55 @@ export const CASES: ContractCases[] = [
       ["name", "😀"],
     ],
   },
+  {
+    // The options the invocation must give (the contract's `required`), and the integers and their ranges, checked
+    // before a handler runs.
+    contract: "inputs.yaml",
+    argv: [
+      ["--profile", "p", "impact", "FR-001"],
+      ["impact", "FR-001", "--target", "x"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x"],
+      ["--profile", "p", "impact", "--help"],
+      ["--version"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--depth", "0"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "-d", "abc"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--depth=1.5"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--depth", "1"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--depth", "0012"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--depth", "123456789012345678901234567890"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--level", "3"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--level", "-4"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--level", "-3"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--level", "-0"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--port", "80", "--port", "65536"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--port", "1", "--port", "65535"],
+      ["--profile", "p", "impact", "FR-001", "many", "--target", "x"],
+      ["--profile", "p", "impact", "FR-001", "6", "--target", "x"],
+      ["--profile", "p", "impact", "FR-001", "5", "--target", "x"],
+      ["--profile", "p", "impact", "FR-001", "--depth", "0"],
+      ["--profile", "p", "impact", "FR-001", "--target", "x", "--format", "json"],
+      // requiredOneOf of two groups (bc check of behavior-contracts)
+      ["--profile", "p", "check", "--lang", "rust-typed-native", "--in", "doc.json"],
+      ["--profile", "p", "check", "--lang", "rust-typed-native", "--out", "gen.rs"],
+      ["--profile", "p", "check", "--lang", "rust-typed-native"],
+      ["--profile", "p", "check", "--lang", "rust-typed-native", "--in", "doc.json", "--out", "gen.rs"],
+      ["--profile", "p", "check", "--lang", "rust-typed-native", "--from", "b.ts", "--shared-types-out", "types.rs"],
+      ["--profile", "p", "check", "--lang", "rust-typed-native", "--from", "b.ts", "--in", "doc.json", "--out", "gen.rs"],
+    ],
+  },
 ];
 
-/** A command wrapper's call: the command, its arguments and options (as JSON), run with argv.sh. */
+/**
+ * A command wrapper's call: the command, its arguments and options (as JSON), run with argv.sh. A call with `exec`
+ * runs cwd.sh in the folder `cwd` (relative to test/conformance), and with `inherit` the CLI writes to the wrapper's
+ * process (its stdout is compared with client-stdout.txt) and the result holds the exit code only.
+ */
 export interface ClientCase {
   contract: string;
   command: string;
   args?: Record<string, unknown>;
   options?: Record<string, unknown>;
+  exec?: { cwd: string; inherit?: boolean };
 }
 
 export const CLIENT_CASES: ClientCase[] = [
@@ -246,4 +287,9 @@ export const CLIENT_CASES: ClientCase[] = [
   { contract: "fmt.yaml", command: "format", args: { files: [] }, options: { indent: 0.000001, width: -3 } },
   { contract: "fmt.yaml", command: "version-info" },
   { contract: "fmt.yaml", command: "extract", args: { source: "s" } },
+  // The working directory and the standard streams of the CLI (the wrappers' ExecOptions).
+  { contract: "fmt.yaml", command: "format", args: { files: ["a.go"] }, exec: { cwd: "contracts" } },
+  { contract: "fmt.yaml", command: "version-info", exec: { cwd: "harness", inherit: true } },
+  { contract: "acme.yaml", command: "users.import", args: { file: "x.csv" }, exec: { cwd: "contracts", inherit: true } },
+  { contract: "acme.yaml", command: "users.import", args: { file: "y.csv" }, options: { dryRun: true }, exec: { cwd: "harness" } },
 ];
