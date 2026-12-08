@@ -110,7 +110,7 @@ async function renderGenerator(
   }
 
   if (templates === "builtin:typescript") {
-    return under(outputPath, Object.entries(renderTypeScript(ctx, options, outputPath, contractYaml)));
+    return under(outputPath, Object.entries(await renderTypeScript(ctx, options, outputPath, contractYaml)));
   }
 
   const language = LANGUAGE_GENERATORS[templates];
@@ -159,18 +159,18 @@ async function writeFiles(files: readonly GeneratedFile[], dryRun: boolean): Pro
   return files.map(([filePath]) => filePath);
 }
 
-function renderTypeScript(
+async function renderTypeScript(
   ctx: NormalizedContext,
   options: Record<string, unknown>,
   outputPath: string,
   contractYaml?: string,
-): Record<string, string> {
+): Promise<Record<string, string>> {
   const runtimeImport = options.runtimeImport;
   if (runtimeImport !== undefined && (typeof runtimeImport !== "string" || runtimeImport === "")) {
     throw new Error("builtin:typescript options.runtimeImport must be a module specifier");
   }
   // The consumer's behavior-contracts is checked before anything is generated.
-  if (runtimeImport !== undefined) checkRuntimeImport(runtimeImport, outputPath);
+  if (runtimeImport !== undefined) await checkRuntimeImport(runtimeImport, outputPath);
   return generateTypeScript(ctx, {
     emitTypes: (options.emitTypes as boolean) ?? true,
     emitClient: (options.emitClient as boolean) ?? true,

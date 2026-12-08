@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.37.5（2026-12-09）
+
+### 修正
+
+- TypeScript の生成器の option `runtimeImport` に、behavior-contracts の runtime を再公開する module（ssot-contracts 0.21.5 の `ssot-contracts/bc-runtime` など）を指定できる。behavior-contracts のパッケージの外の module は、生成の時に `bc/cli-program.ts` から Node.js の解決の規則で解決して（子の process で）読み込み、その module が解決する behavior-contracts の runtime と同じ export（同じ名前と同じ値）を持つ場合に受理し、版の検査（`^0.13.9`）はその再公開された behavior-contracts に当てる。export が一致しない module は、不足・余分・値の違う export の名前を示して拒否し、何も書かない。これまでは behavior-contracts のパッケージの外の module を `does not name the runtime of behavior-contracts` で拒否し、ssot-contracts だけを依存に宣言する利用者の生成 program が、宣言していない behavior-contracts を import していた（foo-log-inc/cli-contracts#191（生成 program の runtimeImport が ssot-contracts/bc-runtime〔behavior-contracts の runtime の再公開〕を拒否する））。
+- 依存の ssot-contracts を 0.21.5（完全固定）にした。behavior-contracts は 0.13.9 のまま（ssot-contracts 0.21.5 の依存と同じ版）。契約の検査の behavior（`src/generated/behaviors/`）は 0.21.5 の compile-behaviors で生成し直した（runtime の import が `ssot-contracts/bc-runtime` になり digest が変わった。検査の処理は変わらない）。
+
 ## 0.37.4（2026-12-08）
 
 ### 修正
