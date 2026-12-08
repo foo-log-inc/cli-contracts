@@ -70,12 +70,15 @@ export declare function len(a: Value): Value;
 export declare function strLen(a: Value): Value;
 /** 整数の 10 進の文字列（expression-ir.md §3.2）。 */
 export declare function intToStr(a: Value): Value;
+export declare function floor(a: Value): Value;
+export declare function round(a: Value): Value;
 /** 不透明な値の型の判定・絞り込み（expression-ir.md §3.2）。 */
 export declare function wireType(a: Value): Value;
 export declare function wireStr(a: Value): Value;
 export declare function wireBool(a: Value): Value;
 export declare function wireInt(a: Value): Value;
 export declare function wireFloat(a: Value): Value;
+export declare function wireArr(a: Value): Value;
 export declare function chars(a: Value): Value;
 export declare function startsWith(a: Value, b: Value): Value;
 export declare function indexOf(a: Value, b: Value): Value;

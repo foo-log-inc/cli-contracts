@@ -1071,6 +1071,13 @@ impl WireValue {
             _ => None,
         }
     }
+    // the elements of an array value (each stays an opaque WireValue), None when the value is not an array.
+    pub fn array_or_none(&self) -> Option<Vec<WireValue>> {
+        match self {
+            WireValue::List(l) => Some(l.items.clone()),
+            _ => None,
+        }
+    }
     // the offending value as text, for a failure detail. CONSUMES the value (the cold path owns it by
     // then), so reporting a wrong string moves it out instead of copying it.
     fn into_raw(self) -> Cow<'static, str> {

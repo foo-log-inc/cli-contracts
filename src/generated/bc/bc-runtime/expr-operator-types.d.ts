@@ -45,14 +45,14 @@ import type { PortableType } from "./behavior.js";
  * 結果型ルール — 被演算子に依存する結果型の**宣言的**表現（意味論は resolveOperatorResult に集約）:
  *   - `"arith-join"`   算術 2 項/単項: int×int→int / float×float→float（混在禁止・expression-ir.md §3）。
  *   - `"div-float"`    `div` は常に float（TS セマンティクス・expression-ir.md §3「result is always float」）。
- *   - `"coalesce-join"` `a ?? b`: a の非 null 側の型と b が一致すれば確定（下記規則）。
+ *   - `"coalesce-join"` `a ?? b`: a の非 null 側の型と b が一致すれば確定、a が opt で b が null なら a の opt（下記規則）。
  *   - `"cond-join"`     `c ? t : e`: t/e 同型なら確定、片側 null なら他方を `{opt}` に（Φ の `: null` else 等）。
  */
 export type OperatorResultRule = "arith-join" | "div-float" | "coalesce-join" | "cond-join" | "first-operand" | "flat-elem" | "indexed-at";
 /** 入力オペランドの型制約（宣言的 SSoT）。型ゲート（type-gate `assertOperandConstraint`）が**全て読む**：
  * 各 operand core（expr-eval.ts）の throw 条件と 1:1 に enforce し、違反は generate 時に `BAD_OPERAND_TYPE`
  * で落とす（宣言はあるが読み手ゼロ＝実行時 `TYPE_MISMATCH` になるだけの穴を残さない — #263/#268/#269）。 */
-export type OperandConstraint = "string" | "bool" | "numeric" | "ordered" | "same" | "arr" | "any" | "int" | "int-or-null" | "value" | "arr-string" | "arr-arr" | "arr-scalar" | "elem-of-first" | "map" | "map-or-arr" | "key-of-first" | "arr-same";
+export type OperandConstraint = "string" | "bool" | "numeric" | "ordered" | "same" | "arr" | "any" | "int" | "float" | "int-or-null" | "value" | "arr-string" | "arr-arr" | "arr-scalar" | "elem-of-first" | "map" | "map-or-arr" | "key-of-first" | "arr-same";
 /**
  * OperatorSignature — 1 operator の宣言的型シグネチャ（SSoT の 1 行）。
  *   - `arity`: 引数個数（`"unary"`=1 / `"binary"`=2 / `"ternary"`=3 / `"variadic"`=2+）。

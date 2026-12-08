@@ -720,6 +720,15 @@ func (w WireValue) FloatOrNil() *float64 {
 	return nil
 }
 
+// ArrayOrNil — the elements of an array value (each stays an opaque WireValue), nil when the value is not an array.
+func (w WireValue) ArrayOrNil() *[]WireValue {
+	if w.kind != wireList {
+		return nil
+	}
+	items := w.Items
+	return &items
+}
+
 func (w *WireValue) wireTag() string {
 	switch w.kind {
 	case wireStr:
