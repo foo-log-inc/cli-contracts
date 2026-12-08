@@ -1,6 +1,8 @@
+import { execFile } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, isAbsolute, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { promisify } from "node:util";
 import { parse as parseYaml } from "yaml";
 import type { Components, NormalizedContext, NormalizedCommandSet, NormalizedCommand, NormalizedExit, NormalizedOption } from "../generated/contract-types.js";
 import type { JsonSchema } from "../json-schema.js";
@@ -26,7 +28,8 @@ export interface TypeScriptGeneratorOptions {
    * The module the generated behaviors (bc/cli-program.ts) import the
    * behavior-contracts runtime from, written into the import as given (a
    * relative one is resolved from bc/cli-program.ts): `behavior-contracts/runtime`,
-   * or for behavior-contracts itself its own runtime module. The runtime is then
+   * a module that re-exports it (`ssot-contracts/bc-runtime`), or for
+   * behavior-contracts itself its own runtime module. The runtime is then
    * not copied next to them (bc/bc-runtime/). `checkRuntimeImport` checks the
    * consumer's behavior-contracts when the program is generated.
    */
@@ -803,6 +806,7 @@ function runtimeSources(): Record<string, string> {
 const BC_RUNTIME_COPY = "bc/bc-runtime";
 const BC_RUNTIME_COPY_IMPORT = '"./bc-runtime/runtime.js"';
 const BC_PACKAGE = "behavior-contracts";
+const execFileAsync = promisify(execFile);
 
 /**
  * A behaviors module (under bc/) importing the runtime from `runtimeImport`
@@ -827,27 +831,23 @@ function enclosingPackage(dir: string): { dir: string; name?: string; version?: 
 }
 
 /**
- * The behavior-contracts package `runtimeImport` names for the files generated
- * into `outputDir`, as Node.js resolves it from bc/cli-program.ts: a relative
- * (or absolute) path names a file of the package that holds it; the package's
+ * The behavior-contracts package whose runtime the module `runtimeImport` names
+ * for the files generated into `outputDir` is, as Node.js resolves it from
+ * bc/cli-program.ts. A module of behavior-contracts names the package that holds
+ * it: a relative (or absolute) path names a file of that package; the package's
  * name, or a path under it, names the package itself when the generated files
  * are in it (behavior-contracts generating its own program), else the package
- * installed in the nearest node_modules.
+ * installed in the nearest node_modules. A module of another package names the
+ * runtime only when it has its exports (`reexportedRuntime`).
  */
-function runtimePackage(runtimeImport: string, outputDir: string): { dir: string; version?: string } {
+async function runtimePackage(runtimeImport: string, outputDir: string): Promise<{ dir: string; version?: string }> {
   const from = resolve(outputDir, "bc");
   if (runtimeImport.startsWith("./") || runtimeImport.startsWith("../") || isAbsolute(runtimeImport)) {
     const owner = enclosingPackage(dirname(resolve(from, runtimeImport)));
-    if (owner?.name !== BC_PACKAGE) {
-      throw new Error(
-        `runtimeImport ${JSON.stringify(runtimeImport)} is in the package ${owner?.name ?? "(none)"}, not in ${BC_PACKAGE}`,
-      );
-    }
-    return owner;
+    return owner?.name === BC_PACKAGE ? owner : reexportedRuntime(runtimeImport, from, owner?.name ?? "(none)");
   }
-  if (runtimeImport !== BC_PACKAGE && !runtimeImport.startsWith(`${BC_PACKAGE}/`)) {
-    throw new Error(`runtimeImport ${JSON.stringify(runtimeImport)} does not name the runtime of ${BC_PACKAGE} (${BC_PACKAGE}/runtime)`);
-  }
+  const name = runtimeImport.split("/").slice(0, runtimeImport.startsWith("@") ? 2 : 1).join("/");
+  if (name !== BC_PACKAGE) return reexportedRuntime(runtimeImport, from, name);
   const own = enclosingPackage(from);
   if (own?.name === BC_PACKAGE) return own;
   for (let at = from; ; at = dirname(at)) {
@@ -855,6 +855,59 @@ function runtimePackage(runtimeImport: string, outputDir: string): { dir: string
     if (existsSync(resolve(installed, "package.json"))) return enclosingPackage(installed)!;
     if (dirname(at) === at) throw new Error(`${BC_PACKAGE} is not installed for ${outputDir} (runtimeImport ${JSON.stringify(runtimeImport)})`);
   }
+}
+
+/**
+ * The script a child Node.js process runs to compare the module argv[2], resolved
+ * from the module argv[1] (a file URL), with the runtime of the behavior-contracts
+ * that module resolves, both loaded as Node.js imports them. It writes the URL of
+ * the runtime, and the names of the exports the module lacks, adds, or has with
+ * another value; or the error resolving or loading them. Node.js resolves from a
+ * given module only with --experimental-import-meta-resolve.
+ */
+const COMPARE_WITH_RUNTIME = `
+const [parent, specifier] = process.argv.slice(1);
+let result;
+try {
+  const moduleUrl = import.meta.resolve(specifier, parent);
+  const runtimeUrl = import.meta.resolve(${JSON.stringify(`${BC_PACKAGE}/runtime`)}, moduleUrl);
+  const [module, runtime] = await Promise.all([import(moduleUrl), import(runtimeUrl)]);
+  result = {
+    runtime: runtimeUrl,
+    lacks: Object.keys(runtime).filter((name) => !(name in module)),
+    adds: Object.keys(module).filter((name) => !(name in runtime)),
+    differs: Object.keys(runtime).filter((name) => name in module && !Object.is(module[name], runtime[name])),
+  };
+} catch (error) {
+  result = { error: String(error instanceof Error ? error.message : error) };
+}
+process.stdout.write(JSON.stringify(result));
+`;
+
+type RuntimeComparison = { runtime: string; lacks: string[]; adds: string[]; differs: string[] } | { error: string };
+
+/**
+ * The behavior-contracts package whose runtime the module `runtimeImport` of the
+ * package `owner` (another package than behavior-contracts) re-exports, as
+ * `ssot-contracts/bc-runtime` does: the module, resolved from the folder `from`
+ * (bc/), has the exports of the runtime of the behavior-contracts it resolves,
+ * the same names with the same values. The module is loaded in a child process.
+ * Throws, naming the exports that differ, otherwise.
+ */
+async function reexportedRuntime(runtimeImport: string, from: string, owner: string): Promise<{ dir: string; version?: string }> {
+  const notRuntime = `runtimeImport ${JSON.stringify(runtimeImport)} is in the package ${owner}, not in ${BC_PACKAGE}, and does not have the exports of its runtime`;
+  const args = ["--no-warnings", "--experimental-import-meta-resolve", "--input-type=module", "--eval", COMPARE_WITH_RUNTIME];
+  const compared: RuntimeComparison = await execFileAsync(process.execPath, [...args, pathToFileURL(resolve(from, "cli-program.ts")).href, runtimeImport]).then(
+    ({ stdout }) => JSON.parse(stdout) as RuntimeComparison,
+    (error: { stderr?: string; message: string }) => ({ error: (error.stderr || error.message).trim() }),
+  );
+  if ("error" in compared) throw new Error(`${notRuntime}: ${compared.error}`);
+  const runtime = fileURLToPath(compared.runtime);
+  const differences = ([["lacks", compared.lacks], ["adds", compared.adds], ["differs in", compared.differs]] as const)
+    .filter(([, names]) => names.length > 0)
+    .map(([how, names]) => `${how} ${names.slice(0, 5).join(", ")}${names.length > 5 ? ` and ${names.length - 5} more` : ""}`);
+  if (differences.length > 0) throw new Error(`${notRuntime} (${runtime}): it ${differences.join("; ")}`);
+  return enclosingPackage(dirname(runtime))!;
 }
 
 /** A version `x.y.z` as its three numbers; undefined for any other text (a pre-release included). */
@@ -865,14 +918,14 @@ function versionNumbers(version: string): [number, number, number] | undefined {
 
 /**
  * Checks, when the program is generated, the behavior-contracts the generated
- * behaviors will import with `runtimeImport`: it is the version they are
+ * behaviors will import with `runtimeImport` (`runtimePackage`): it is the version they are
  * generated with (BC_RUNTIME_VERSION), or a later one of the same major version
  * (of the same minor version for a 0.x version), as `^` allows. Throws otherwise.
  */
-export function checkRuntimeImport(runtimeImport: string, outputDir: string): void {
+export async function checkRuntimeImport(runtimeImport: string, outputDir: string): Promise<void> {
   const required = versionNumbers(BC_RUNTIME_VERSION);
   if (required === undefined) throw new Error(`cli-contracts depends on ${BC_PACKAGE} ${JSON.stringify(BC_RUNTIME_VERSION)}, which is not one version`);
-  const pkg = runtimePackage(runtimeImport, outputDir);
+  const pkg = await runtimePackage(runtimeImport, outputDir);
   const installed = versionNumbers(pkg.version ?? "");
   const [major, minor, patch] = required;
   const compatible =
