@@ -7706,5 +7706,533 @@
     "exitCode": 0,
     "stdout": "HANDLER {\"command\":\"run\",\"args\":[null],\"opts\":{\"weight\":[\"-5E-1\",\"0.25e0\"]},\"globals\":{\"profile\":\"p\",\"weight\":[\"-5E-1\",\"0.25e0\"]}}\n",
     "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json",
+      "--engine",
+      "openai"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"audit\",\"args\":[],\"opts\":{\"engine\":\"openai\",\"report\":\"r.json\"},\"globals\":{\"engine\":\"openai\",\"profile\":\"p\",\"report\":\"r.json\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "audit"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: required option '--report <file>' not specified\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "audit"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: required option '--report <file>' not specified\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--engine <name>', option '--local' or option '--dry-run' is required\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json",
+      "--engine",
+      "openai",
+      "--dry-run"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--engine <name>' cannot be used with option '--dry-run'\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json",
+      "--local",
+      "--cert",
+      "c.pem"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--cert <file>' cannot be used without option '--key <file>'\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json",
+      "--engine",
+      "openai",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [\n    \"profile\",\n    \"engine\",\n    \"report\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"network\",\n      \"file_write\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"report\",\n        \"path\": \"r.json\",\n        \"mode\": \"write\",\n        \"source\": \"option:report\"\n      }\n    ],\n    \"network\": [\n      {\n        \"description\": \"remote audit service\",\n        \"idempotent\": true,\n        \"source\": \"option:engine\"\n      }\n    ]\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "audit",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": []\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "--introspect",
+      "audit"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": []\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [\n    \"profile\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": []\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [\n    \"profile\",\n    \"report\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"report\",\n        \"path\": \"r.json\",\n        \"mode\": \"write\",\n        \"source\": \"option:report\"\n      }\n    ]\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json",
+      "--engine",
+      "openai",
+      "--dry-run",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [\n    \"profile\",\n    \"engine\",\n    \"dry-run\",\n    \"report\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"network\",\n      \"file_write\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"report\",\n        \"path\": \"r.json\",\n        \"mode\": \"write\",\n        \"source\": \"option:report\"\n      }\n    ],\n    \"network\": [\n      {\n        \"description\": \"remote audit service\",\n        \"idempotent\": true,\n        \"source\": \"option:engine\"\n      }\n    ]\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json",
+      "--local",
+      "--cert",
+      "c.pem",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [\n    \"profile\",\n    \"local\",\n    \"cert\",\n    \"report\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"report\",\n        \"path\": \"r.json\",\n        \"mode\": \"write\",\n        \"source\": \"option:report\"\n      }\n    ]\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "audit",
+      "--engine",
+      "claude",
+      "--cert",
+      "c.pem",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [\n    \"engine\",\n    \"cert\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"network\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": [],\n    \"network\": [\n      {\n        \"description\": \"remote audit service\",\n        \"idempotent\": true,\n        \"source\": \"option:engine\"\n      }\n    ]\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "audit",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: review audit [options]\n\nAudit a document.\n\nOptions:\n  --engine <name>\n  --local\n  --dry-run\n  --cert <file>\n  --key <file>\n  --report <file>\n  -h, --help       display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "audit",
+      "--introspect",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: review audit [options]\n\nAudit a document.\n\nOptions:\n  --engine <name>\n  --local\n  --dry-run\n  --cert <file>\n  --key <file>\n  --report <file>\n  -h, --help       display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "audit",
+      "--engine",
+      "gemini",
+      "--introspect"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--engine <name>' argument is invalid. Allowed choices are openai, claude.\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "audit",
+      "--bogus",
+      "--introspect"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "plain",
+    "argv": [
+      "audit",
+      "extra",
+      "--introspect"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: too many arguments for 'audit'. Expected 0 arguments but got 1.\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json",
+      "--engine",
+      "openai"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"audit\",\"args\":[],\"opts\":{\"engine\":\"openai\",\"report\":\"r.json\"},\"globals\":{\"engine\":\"openai\",\"profile\":\"p\",\"report\":\"r.json\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "audit"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: required option '--report <file>' not specified\",\"command\":\"audit\"}\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "audit"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: required option '--report <file>' not specified\",\"command\":\"audit\"}\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: option '--engine <name>', option '--local' or option '--dry-run' is required\",\"command\":\"audit\"}\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json",
+      "--engine",
+      "openai",
+      "--dry-run"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.conflictingOption\",\"exitCode\":1,\"message\":\"error: option '--engine <name>' cannot be used with option '--dry-run'\",\"command\":\"audit\"}\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json",
+      "--local",
+      "--cert",
+      "c.pem"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: option '--cert <file>' cannot be used without option '--key <file>'\",\"command\":\"audit\"}\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json",
+      "--engine",
+      "openai",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [\n    \"profile\",\n    \"engine\",\n    \"report\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"network\",\n      \"file_write\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"report\",\n        \"path\": \"r.json\",\n        \"mode\": \"write\",\n        \"source\": \"option:report\"\n      }\n    ],\n    \"network\": [\n      {\n        \"description\": \"remote audit service\",\n        \"idempotent\": true,\n        \"source\": \"option:engine\"\n      }\n    ]\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "audit",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": []\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "--introspect",
+      "audit"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": []\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [\n    \"profile\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": []\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [\n    \"profile\",\n    \"report\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"report\",\n        \"path\": \"r.json\",\n        \"mode\": \"write\",\n        \"source\": \"option:report\"\n      }\n    ]\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json",
+      "--engine",
+      "openai",
+      "--dry-run",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [\n    \"profile\",\n    \"engine\",\n    \"dry-run\",\n    \"report\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"network\",\n      \"file_write\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"report\",\n        \"path\": \"r.json\",\n        \"mode\": \"write\",\n        \"source\": \"option:report\"\n      }\n    ],\n    \"network\": [\n      {\n        \"description\": \"remote audit service\",\n        \"idempotent\": true,\n        \"source\": \"option:engine\"\n      }\n    ]\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "p",
+      "audit",
+      "--report",
+      "r.json",
+      "--local",
+      "--cert",
+      "c.pem",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [\n    \"profile\",\n    \"local\",\n    \"cert\",\n    \"report\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"report\",\n        \"path\": \"r.json\",\n        \"mode\": \"write\",\n        \"source\": \"option:report\"\n      }\n    ]\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "audit",
+      "--engine",
+      "claude",
+      "--cert",
+      "c.pem",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"audit\",\n  \"active_options\": [\n    \"engine\",\n    \"cert\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"network\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"document\",\n        \"description\": \"the document audited\",\n        \"source\": \"command:audit\"\n      }\n    ],\n    \"writes\": [],\n    \"network\": [\n      {\n        \"description\": \"remote audit service\",\n        \"idempotent\": true,\n        \"source\": \"option:engine\"\n      }\n    ]\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "audit",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: review audit [options]\n\nAudit a document.\n\nOptions:\n  --engine <name>\n  --local\n  --dry-run\n  --cert <file>\n  --key <file>\n  --report <file>\n  -h, --help       display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "audit",
+      "--introspect",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: review audit [options]\n\nAudit a document.\n\nOptions:\n  --engine <name>\n  --local\n  --dry-run\n  --cert <file>\n  --key <file>\n  --report <file>\n  -h, --help       display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "audit",
+      "--engine",
+      "gemini",
+      "--introspect"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--engine <name>' argument is invalid. Allowed choices are openai, claude.\",\"command\":\"audit\"}\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "audit",
+      "--bogus",
+      "--introspect"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"audit\"}\n"
+  },
+  {
+    "contract": "review.yaml",
+    "variant": "usage",
+    "argv": [
+      "audit",
+      "extra",
+      "--introspect"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments for 'audit'. Expected 0 arguments but got 1.\",\"command\":\"audit\"}\n"
   }
 ]

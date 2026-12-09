@@ -1,6 +1,6 @@
 {
   "name": "cli-contracts",
-  "version": "0.37.6",
+  "version": "0.37.7",
   "description": "Contract-first specification and toolchain for command line interfaces",
   "type": "module",
   "main": "dist/index.js",
@@ -92,7 +92,7 @@
     "behavior-contracts": "0.13.15",
     "commander": "^14.0.3",
     "handlebars": "^4.7.10",
-    "ssot-contracts": "0.21.6",
+    "ssot-contracts": "0.21.7",
     "yaml": "^2.9.1"
   },
   "devDependencies": {

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.37.7（2026-12-09）
+
+### 修正
+
+- 生成する program（TypeScript・Go・Rust・Python・PHP）は、`--introspect` を、呼び出しが与える必要のあるオプション（`required`。command set の global option を含む）と組の制約（`mutuallyExclusive`・`requiredOneOf`・`requiredTogether`）の検査より先に処理する。それらを与えない呼び出し・破る呼び出しでも、与えたオプションから導いた policy を書き、command は実行しない。不明なオプション、引数の数、enum・pattern・数値の範囲の外の値は、従来どおり `--introspect` より先に拒否する。`--help` は従来から検査より先に処理しており、変わらない。これまでは、必須のオプションや組の制約を持つ command の `--introspect` が引数の誤り（`onUsageError` が無い場合は終了コード 1）になり、command の契約を introspect で読めなかった（foo-log-inc/cli-contracts#195（生成 program が必須の option の検査を --introspect より先に行い、必須の option を持つ command の契約を introspect で読めない））。TypeScript の program は生成し直すと、Go・Rust・Python・PHP の program は runtime をこの版にすると反映される。
+- cli-contracts 自身の CLI は、最上位の引数の誤り（不明なオプション `--bogus`、不明な command `frobnicate`、値の無い `--config`）を、command の下の引数の誤りと同じく、契約の終了コード 2 と Error の JSON（`{"code":"INVALID_ARGS",…}`）で終える。これまでは program の文言と終了コード 1 で終えていた。command を指定しない呼び出し（引数なし、`help` に知らない名前）は、従来どおり help を stderr に書いて終了コード 1 で終える。生成する program（5 言語）は従来から最上位の引数の誤りも `onUsageError` に渡しており、変更していない（foo-log-inc/cli-contracts#194（CLI の最上位の引数の誤り〔不明な option・command〕が、契約の 2 でなく 1 になる））。
+- 依存の ssot-contracts を 0.21.7（完全固定）にした。0.21.7 は、root を `/` にした source で instance の指定に先頭の `/` の無いパスを渡すと解決できない 0.21.6 の退行の修正を含む。behavior-contracts は 0.13.15 のまま。契約の検査の behavior（`src/generated/behaviors/`）を 0.21.7 の compile-behaviors で生成し直した（digest だけが変わり、検査の処理は変わらない）。
+
+### 挙動の変更
+
+- 必須のオプション・組の制約を持つ command に `--introspect` を付けた呼び出しは、引数の誤りでなく policy の JSON（終了コード 0）になり、`onUsageError` は呼ばれない。
+- cli-contracts 自身の CLI の最上位の引数の誤りは、終了コードが 1 から 2 に、stderr が文言から Error の JSON になる。終了コード 1 で引数の誤りを判定していた場合は 2 で判定する。
+
 ## 0.37.6（2026-12-09）
 
 ### 修正

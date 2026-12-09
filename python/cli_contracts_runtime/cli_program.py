@@ -3500,24 +3500,24 @@ def parse_invocation(tree, levels, version, argv):
                                                     if (x980["facts"]["invalid"] != ""):
                                                         x1087 = {"args": [], "commandId": x980["node"]["commandId"], "commandName": x980["node"]["name"], "errorCode": "commander.invalidArgument", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x980["facts"]["invalid"], "opts": [], "showPrompt": False, "stderr": (x980["facts"]["invalid"] + "\n"), "stdout": ""}
                                                     else:
-                                                        if (x980["facts"]["mandatory"] != ""):
-                                                            x1086 = {"args": [], "commandId": x980["node"]["commandId"], "commandName": x980["node"]["name"], "errorCode": "commander.missingMandatoryOptionValue", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x980["facts"]["mandatory"], "opts": [], "showPrompt": False, "stderr": (x980["facts"]["mandatory"] + "\n"), "stdout": ""}
+                                                        if x980["node"]["introspect"]:
+                                                            x1046 = False
+                                                            for x1047 in x980["facts"]["globals"]:
+                                                                x1046 = (((x1047["key"] == "introspect") and (x1047["bool"] if (x1047["kind"] == "bool") else ((x1047["text"] != "") if (x1047["kind"] == "string") else True))) or x1046)
+                                                            x1048 = x1046
                                                         else:
-                                                            if (x980["facts"]["violation"]["message"] != ""):
-                                                                x1085 = {"args": [], "commandId": x980["node"]["commandId"], "commandName": x980["node"]["name"], "errorCode": x980["facts"]["violation"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x980["facts"]["violation"]["message"], "opts": [], "showPrompt": False, "stderr": (x980["facts"]["violation"]["message"] + "\n"), "stdout": ""}
+                                                            x1048 = False
+                                                        if x1048:
+                                                            x1086 = {"args": x980["facts"]["processed"], "commandId": x980["node"]["commandId"], "commandName": x980["node"]["name"], "errorCode": "", "exitCode": 0, "files": [], "globals": x980["facts"]["globals"], "kind": "introspect", "message": "", "opts": x980["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
+                                                        else:
+                                                            if (x980["facts"]["mandatory"] != ""):
+                                                                x1085 = {"args": [], "commandId": x980["node"]["commandId"], "commandName": x980["node"]["name"], "errorCode": "commander.missingMandatoryOptionValue", "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x980["facts"]["mandatory"], "opts": [], "showPrompt": False, "stderr": (x980["facts"]["mandatory"] + "\n"), "stdout": ""}
                                                             else:
-                                                                if (x980["node"]["action"] == "extract"):
-                                                                    x1084 = {"args": x980["facts"]["processed"], "commandId": x980["node"]["commandId"], "commandName": x980["node"]["name"], "errorCode": "", "exitCode": 0, "files": [], "globals": x980["facts"]["globals"], "kind": "extract", "message": "", "opts": x980["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
+                                                                if (x980["facts"]["violation"]["message"] != ""):
+                                                                    x1084 = {"args": [], "commandId": x980["node"]["commandId"], "commandName": x980["node"]["name"], "errorCode": x980["facts"]["violation"]["code"], "exitCode": 1, "files": [], "globals": [], "kind": "usageError", "message": x980["facts"]["violation"]["message"], "opts": [], "showPrompt": False, "stderr": (x980["facts"]["violation"]["message"] + "\n"), "stdout": ""}
                                                                 else:
-                                                                    if x980["node"]["introspect"]:
-                                                                        x1046 = False
-                                                                        for x1047 in x980["facts"]["globals"]:
-                                                                            x1046 = (((x1047["key"] == "introspect") and (x1047["bool"] if (x1047["kind"] == "bool") else ((x1047["text"] != "") if (x1047["kind"] == "string") else True))) or x1046)
-                                                                        x1048 = x1046
-                                                                    else:
-                                                                        x1048 = False
-                                                                    if x1048:
-                                                                        x1083 = {"args": x980["facts"]["processed"], "commandId": x980["node"]["commandId"], "commandName": x980["node"]["name"], "errorCode": "", "exitCode": 0, "files": [], "globals": x980["facts"]["globals"], "kind": "introspect", "message": "", "opts": x980["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
+                                                                    if (x980["node"]["action"] == "extract"):
+                                                                        x1083 = {"args": x980["facts"]["processed"], "commandId": x980["node"]["commandId"], "commandName": x980["node"]["name"], "errorCode": "", "exitCode": 0, "files": [], "globals": x980["facts"]["globals"], "kind": "extract", "message": "", "opts": x980["scan"]["values"], "showPrompt": False, "stderr": "", "stdout": ""}
                                                                     else:
                                                                         x1049 = []
                                                                         for x1050 in x980["ancestors"]:

@@ -1,0 +1,66 @@
+cli_contracts: 0.1.0
+
+info:
+  title: review
+  version: 0.1.0
+  description: Conformance contract with effects, required options and constraints.
+
+command_sets:
+  review:
+    executable: review
+    global_options:
+      - name: profile
+        value_name: name
+        required: true
+        schema:
+          type: string
+    commands:
+      audit:
+        summary: Audit a document.
+        options:
+          - name: engine
+            value_name: name
+            schema:
+              type: string
+              enum: [openai, claude]
+            effects:
+              network:
+                description: remote audit service
+                idempotent: true
+          - name: local
+            schema:
+              type: boolean
+          - name: dry-run
+            schema:
+              type: boolean
+          - name: cert
+            value_name: file
+            schema:
+              type: string
+          - name: key
+            value_name: file
+            schema:
+              type: string
+          - name: report
+            value_name: file
+            required: true
+            schema:
+              type: string
+            file:
+              mode: write
+        constraints:
+          mutuallyExclusive:
+            - [engine, dry-run]
+          requiredOneOf: [engine, local, dry-run]
+          requiredTogether:
+            - [cert, key]
+        effects:
+          risk_level: low
+          reads:
+            - target: document
+              description: the document audited
+        exits:
+          '0':
+            description: Audited.
+          '2':
+            description: Invalid arguments.

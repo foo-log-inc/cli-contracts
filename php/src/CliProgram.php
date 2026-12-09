@@ -4439,26 +4439,26 @@ namespace {
                                                             if (($x980->facts->invalid !== "")) {
                                                                 $x1087 = (object) ["args" => [], "commandId" => $x980->node->commandId, "commandName" => $x980->node->name, "errorCode" => "commander.invalidArgument", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x980->facts->invalid, "opts" => [], "showPrompt" => false, "stderr" => ($x980->facts->invalid . "\n"), "stdout" => ""];
                                                             } else {
-                                                                if (($x980->facts->mandatory !== "")) {
-                                                                    $x1086 = (object) ["args" => [], "commandId" => $x980->node->commandId, "commandName" => $x980->node->name, "errorCode" => "commander.missingMandatoryOptionValue", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x980->facts->mandatory, "opts" => [], "showPrompt" => false, "stderr" => ($x980->facts->mandatory . "\n"), "stdout" => ""];
+                                                                if ($x980->node->introspect) {
+                                                                    $x1046 = false;
+                                                                    foreach ($x980->facts->globals as $x1047) {
+                                                                        $x1046 = ((($x1047->key === "introspect") && (($x1047->kind === "bool") ? $x1047->bool : (($x1047->kind === "string") ? ($x1047->text !== "") : true))) || $x1046);
+                                                                    }
+                                                                    $x1048 = $x1046;
                                                                 } else {
-                                                                    if (($x980->facts->violation->message !== "")) {
-                                                                        $x1085 = (object) ["args" => [], "commandId" => $x980->node->commandId, "commandName" => $x980->node->name, "errorCode" => $x980->facts->violation->code, "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x980->facts->violation->message, "opts" => [], "showPrompt" => false, "stderr" => ($x980->facts->violation->message . "\n"), "stdout" => ""];
+                                                                    $x1048 = false;
+                                                                }
+                                                                if ($x1048) {
+                                                                    $x1086 = (object) ["args" => $x980->facts->processed, "commandId" => $x980->node->commandId, "commandName" => $x980->node->name, "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => $x980->facts->globals, "kind" => "introspect", "message" => "", "opts" => $x980->scan->values, "showPrompt" => false, "stderr" => "", "stdout" => ""];
+                                                                } else {
+                                                                    if (($x980->facts->mandatory !== "")) {
+                                                                        $x1085 = (object) ["args" => [], "commandId" => $x980->node->commandId, "commandName" => $x980->node->name, "errorCode" => "commander.missingMandatoryOptionValue", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x980->facts->mandatory, "opts" => [], "showPrompt" => false, "stderr" => ($x980->facts->mandatory . "\n"), "stdout" => ""];
                                                                     } else {
-                                                                        if (($x980->node->action === "extract")) {
-                                                                            $x1084 = (object) ["args" => $x980->facts->processed, "commandId" => $x980->node->commandId, "commandName" => $x980->node->name, "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => $x980->facts->globals, "kind" => "extract", "message" => "", "opts" => $x980->scan->values, "showPrompt" => false, "stderr" => "", "stdout" => ""];
+                                                                        if (($x980->facts->violation->message !== "")) {
+                                                                            $x1084 = (object) ["args" => [], "commandId" => $x980->node->commandId, "commandName" => $x980->node->name, "errorCode" => $x980->facts->violation->code, "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x980->facts->violation->message, "opts" => [], "showPrompt" => false, "stderr" => ($x980->facts->violation->message . "\n"), "stdout" => ""];
                                                                         } else {
-                                                                            if ($x980->node->introspect) {
-                                                                                $x1046 = false;
-                                                                                foreach ($x980->facts->globals as $x1047) {
-                                                                                    $x1046 = ((($x1047->key === "introspect") && (($x1047->kind === "bool") ? $x1047->bool : (($x1047->kind === "string") ? ($x1047->text !== "") : true))) || $x1046);
-                                                                                }
-                                                                                $x1048 = $x1046;
-                                                                            } else {
-                                                                                $x1048 = false;
-                                                                            }
-                                                                            if ($x1048) {
-                                                                                $x1083 = (object) ["args" => $x980->facts->processed, "commandId" => $x980->node->commandId, "commandName" => $x980->node->name, "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => $x980->facts->globals, "kind" => "introspect", "message" => "", "opts" => $x980->scan->values, "showPrompt" => false, "stderr" => "", "stdout" => ""];
+                                                                            if (($x980->node->action === "extract")) {
+                                                                                $x1083 = (object) ["args" => $x980->facts->processed, "commandId" => $x980->node->commandId, "commandName" => $x980->node->name, "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => $x980->facts->globals, "kind" => "extract", "message" => "", "opts" => $x980->scan->values, "showPrompt" => false, "stderr" => "", "stdout" => ""];
                                                                             } else {
                                                                                 $x1049 = [];
                                                                                 foreach ($x980->ancestors as $x1050) {
