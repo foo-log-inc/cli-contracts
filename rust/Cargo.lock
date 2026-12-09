@@ -4,4 +4,4 @@ version = 3
 
 [[package]]
 name = "cli_contracts_runtime"
-version = "0.37.6"
+version = "0.37.7"
