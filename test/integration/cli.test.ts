@@ -448,20 +448,37 @@ command_sets:
 
   // ── arguments commander rejects ────────────────────────
   describe("arguments commander rejects", () => {
-    it("end with the command's declared exit 2 and an Error JSON, or commander's own exit where none is declared", async () => {
-      const [unknown, noValue, versionSync, agents, topLevel] = await Promise.all([
+    it("end with the command's declared exit 2 and an Error JSON", async () => {
+      const [unknown, noValue, versionSync, agents] = await Promise.all([
         runCli(["validate", "--bogus"]),
         runCli(["validate", "--file"]),
         runCli(["version-sync", "--bogus"]),
         runCli(["agents", "--bogus"]),
-        runCli(["bogus"]),
       ]);
 
       for (const result of [unknown, noValue, versionSync, agents]) {
         expect([result.exitCode, JSON.parse(result.stderr).code]).toEqual([2, "INVALID_ARGS"]);
       }
-      // The top level declares no exits.
-      expect([topLevel.exitCode, topLevel.stderr]).toEqual([1, "error: unknown command\n"]);
+    }, 30000);
+
+    it("end with exit 2 and an Error JSON at the top level too, as every command declares for invalid arguments (#194)", async () => {
+      const [command, option, noValue] = await Promise.all([runCli(["frobnicate"]), runCli(["--bogus"]), runCli(["--config"], { format: "" as "json" })]);
+
+      expect([command.exitCode, command.stdout, JSON.parse(command.stderr)]).toEqual([2, "", { code: "INVALID_ARGS", message: "error: unknown command" }]);
+      expect([option.exitCode, option.stdout, JSON.parse(option.stderr)]).toEqual([2, "", { code: "INVALID_ARGS", message: "error: unknown option" }]);
+      expect([noValue.exitCode, noValue.stdout, JSON.parse(noValue.stderr)]).toEqual([
+        2,
+        "",
+        { code: "INVALID_ARGS", message: "error: option '-c, --config <file>' argument missing" },
+      ]);
+    }, 30000);
+
+    it("write the help to stderr and exit 1 when no command is given at the top level", async () => {
+      const [none, helpOfUnknown] = await Promise.all([runCli([], { format: "" as "json" }), runCli(["help", "nope"], { format: "" as "json" })]);
+
+      for (const result of [none, helpOfUnknown]) {
+        expect([result.exitCode, result.stdout, result.stderr.split("\n")[0]]).toEqual([1, "", "Usage: cli-contracts [options] [command]"]);
+      }
     }, 30000);
   });
 

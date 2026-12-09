@@ -444,7 +444,14 @@ const handlers: CommandHandlers = {
 
 const program = createProgram(handlers, VERSION, {
   onUsageError(error, command) {
-    if (command.exitCodes.includes(2)) {
+    // No command named (none, or `help` given an unknown name): the program's help, as commander writes it.
+    if (error.code === "commander.help") {
+      process.stderr.write(`${error.message}\n`);
+      return error.exitCode;
+    }
+    // Invalid arguments of a command that declares exit 2 for them, and of the program itself: it is no command
+    // of the contract (it has no exits of its own), and every command of the contract declares 2 for them.
+    if (command.exitCodes.length === 0 || command.exitCodes.includes(2)) {
       process.stderr.write(JSON.stringify({ code: "INVALID_ARGS", message: error.message }, null, 2) + "\n");
       return 2;
     }
