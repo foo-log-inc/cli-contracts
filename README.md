@@ -1039,6 +1039,8 @@ $ tool lint --fix --introspect
 }
 ```
 
+The program writes the policy before it checks the options the invocation must give (`required`) and the [constraints](#constraints) of the command, as it writes the help for `--help`: the policy of a command that has them is read without giving them, and is derived from the options given. An unknown option, a missing or extra argument, and a value outside what the contract allows are rejected with `--introspect` as without it.
+
 Policy derivation rules:
 - `risk_level` = `max(command.risk_level, ...active_options.risk_level)`
 - `requires_confirmation` = `true` when the command or any active option asks for confirmation; each asks by its own `requires_confirmation`, or by its own `risk_level >= high` when it does not declare one (an explicit `false` lowers only its own part)

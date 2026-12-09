@@ -340,6 +340,32 @@ export const CASES: ContractCases[] = [
       ["--profile", "p", "run", "--weight", "-5E-1", "--weight", "0.25e0"],
     ],
   },
+  {
+    // --introspect and --help come before the checks of the options the invocation must give (the contract's
+    // `required`) and of the constraints; the parsing, the enum and the arguments are checked before them.
+    contract: "review.yaml",
+    argv: [
+      ["--profile", "p", "audit", "--report", "r.json", "--engine", "openai"],
+      ["audit"],
+      ["--profile", "p", "audit"],
+      ["--profile", "p", "audit", "--report", "r.json"],
+      ["--profile", "p", "audit", "--report", "r.json", "--engine", "openai", "--dry-run"],
+      ["--profile", "p", "audit", "--report", "r.json", "--local", "--cert", "c.pem"],
+      ["--profile", "p", "audit", "--report", "r.json", "--engine", "openai", "--introspect"],
+      ["audit", "--introspect"],
+      ["--introspect", "audit"],
+      ["--profile", "p", "audit", "--introspect"],
+      ["--profile", "p", "audit", "--report", "r.json", "--introspect"],
+      ["--profile", "p", "audit", "--report", "r.json", "--engine", "openai", "--dry-run", "--introspect"],
+      ["--profile", "p", "audit", "--report", "r.json", "--local", "--cert", "c.pem", "--introspect"],
+      ["audit", "--engine", "claude", "--cert", "c.pem", "--introspect"],
+      ["audit", "--help"],
+      ["audit", "--introspect", "--help"],
+      ["audit", "--engine", "gemini", "--introspect"],
+      ["audit", "--bogus", "--introspect"],
+      ["audit", "extra", "--introspect"],
+    ],
+  },
 ];
 
 /**

@@ -430,6 +430,13 @@ command_sets:
       }
     }, 30000);
 
+    it("suggest without a source writes its policy with --introspect, and its help with --help (#195)", async () => {
+      const [introspected, help] = await Promise.all([runCli(["suggest", "--introspect"]), runCli(["suggest", "--help"])]);
+
+      expect([introspected.exitCode, introspected.stderr, JSON.parse(introspected.stdout).command]).toEqual([0, "", "suggest"]);
+      expect([help.exitCode, help.stderr, help.stdout.split("\n")[0]]).toEqual([0, "", "Usage: cli-contracts suggest [options]"]);
+    }, 30000);
+
     it("bundle of a directory without package.json ends with exit 2 and an Error JSON on stderr", async () => {
       const result = await runCli(["bundle", "-d", tmpDir, "--report-format", "yaml"]);
 

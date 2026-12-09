@@ -5931,39 +5931,39 @@ func ParseInvocation(ctx context.Context, tree []NodeSpec, levels []int64, versi
 													if ex_1395.Facts.Invalid != "" {
 														ex_1518 = Invocation{Args: []Argument{}, CommandId: ex_1395.Node.CommandId, CommandName: ex_1395.Node.Name, ErrorCode: "commander.invalidArgument", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1395.Facts.Invalid, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1395.Facts.Invalid + "\n"), Stdout: ""}
 													} else {
+														var ex_1472 bool = false
+														if ex_1395.Node.Introspect {
+															var ex_1470 bool = false
+															for _, ex_1471 := range ex_1395.Facts.Globals {
+																ex_1470 = (((ex_1471.Key == "introspect") && func() bool {
+																	if ex_1471.Kind == "bool" {
+																		return ex_1471.Bool
+																	}
+																	return func() bool {
+																		if ex_1471.Kind == "string" {
+																			return (ex_1471.Text != "")
+																		}
+																		return true
+																	}()
+																}()) || ex_1470)
+															}
+															ex_1472 = ex_1470
+														}
 														var ex_1517 Invocation
-														if ex_1395.Facts.Mandatory != "" {
-															ex_1517 = Invocation{Args: []Argument{}, CommandId: ex_1395.Node.CommandId, CommandName: ex_1395.Node.Name, ErrorCode: "commander.missingMandatoryOptionValue", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1395.Facts.Mandatory, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1395.Facts.Mandatory + "\n"), Stdout: ""}
+														if ex_1472 {
+															ex_1517 = Invocation{Args: ex_1395.Facts.Processed, CommandId: ex_1395.Node.CommandId, CommandName: ex_1395.Node.Name, ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: ex_1395.Facts.Globals, Kind: "introspect", Message: "", Opts: ex_1395.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
 														} else {
 															var ex_1516 Invocation
-															if ex_1395.Facts.Violation.Message != "" {
-																ex_1516 = Invocation{Args: []Argument{}, CommandId: ex_1395.Node.CommandId, CommandName: ex_1395.Node.Name, ErrorCode: ex_1395.Facts.Violation.Code, ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1395.Facts.Violation.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1395.Facts.Violation.Message + "\n"), Stdout: ""}
+															if ex_1395.Facts.Mandatory != "" {
+																ex_1516 = Invocation{Args: []Argument{}, CommandId: ex_1395.Node.CommandId, CommandName: ex_1395.Node.Name, ErrorCode: "commander.missingMandatoryOptionValue", ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1395.Facts.Mandatory, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1395.Facts.Mandatory + "\n"), Stdout: ""}
 															} else {
 																var ex_1515 Invocation
-																if ex_1395.Node.Action == "extract" {
-																	ex_1515 = Invocation{Args: ex_1395.Facts.Processed, CommandId: ex_1395.Node.CommandId, CommandName: ex_1395.Node.Name, ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: ex_1395.Facts.Globals, Kind: "extract", Message: "", Opts: ex_1395.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
+																if ex_1395.Facts.Violation.Message != "" {
+																	ex_1515 = Invocation{Args: []Argument{}, CommandId: ex_1395.Node.CommandId, CommandName: ex_1395.Node.Name, ErrorCode: ex_1395.Facts.Violation.Code, ExitCode: int64(1), Files: []FileCheck{}, Globals: []Entry{}, Kind: "usageError", Message: ex_1395.Facts.Violation.Message, Opts: []Entry{}, ShowPrompt: false, Stderr: (ex_1395.Facts.Violation.Message + "\n"), Stdout: ""}
 																} else {
-																	var ex_1472 bool = false
-																	if ex_1395.Node.Introspect {
-																		var ex_1470 bool = false
-																		for _, ex_1471 := range ex_1395.Facts.Globals {
-																			ex_1470 = (((ex_1471.Key == "introspect") && func() bool {
-																				if ex_1471.Kind == "bool" {
-																					return ex_1471.Bool
-																				}
-																				return func() bool {
-																					if ex_1471.Kind == "string" {
-																						return (ex_1471.Text != "")
-																					}
-																					return true
-																				}()
-																			}()) || ex_1470)
-																		}
-																		ex_1472 = ex_1470
-																	}
 																	var ex_1514 Invocation
-																	if ex_1472 {
-																		ex_1514 = Invocation{Args: ex_1395.Facts.Processed, CommandId: ex_1395.Node.CommandId, CommandName: ex_1395.Node.Name, ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: ex_1395.Facts.Globals, Kind: "introspect", Message: "", Opts: ex_1395.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
+																	if ex_1395.Node.Action == "extract" {
+																		ex_1514 = Invocation{Args: ex_1395.Facts.Processed, CommandId: ex_1395.Node.CommandId, CommandName: ex_1395.Node.Name, ErrorCode: "", ExitCode: int64(0), Files: []FileCheck{}, Globals: ex_1395.Facts.Globals, Kind: "extract", Message: "", Opts: ex_1395.Scan.Values, ShowPrompt: false, Stderr: "", Stdout: ""}
 																	} else {
 																		var ex_1473 []FileCheck = []FileCheck{}
 																		for _, ex_1474 := range ex_1395.Ancestors {

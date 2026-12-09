@@ -1729,7 +1729,11 @@ export class CliProgram {
     };
   }
 
-  /** The command has no subcommand to run: an unknown option or command, a wrong number of arguments, or its action. */
+  /**
+   * The command has no subcommand to run: an unknown option or command, a wrong number of arguments, or its action.
+   * `--introspect` writes the policy before the options the invocation must give and the constraints are checked
+   * (it does not run the command), and after the parsing, the arguments and the values are.
+   */
   private static _act(st: Level): Invocation {
     return st.node.action !== ""
       ? st.facts.rest.length > 0
@@ -1740,11 +1744,13 @@ export class CliProgram {
             ? this._usage(st.node, "commander.invalidArgument", st.facts.choice)
             : st.facts.invalid !== ""
               ? this._usage(st.node, "commander.invalidArgument", st.facts.invalid)
-              : st.facts.mandatory !== ""
-                ? this._usage(st.node, "commander.missingMandatoryOptionValue", st.facts.mandatory)
-                : st.facts.violation.message !== ""
-                  ? this._usage(st.node, st.facts.violation.code, st.facts.violation.message)
-                  : this._ran(st)
+              : st.node.introspect && this._truthy(st.facts.globals, "introspect")
+                ? this._invocation("introspect", st.node, st.facts.processed, st.scan.values, st.facts.globals, false, [])
+                : st.facts.mandatory !== ""
+                  ? this._usage(st.node, "commander.missingMandatoryOptionValue", st.facts.mandatory)
+                  : st.facts.violation.message !== ""
+                    ? this._usage(st.node, st.facts.violation.code, st.facts.violation.message)
+                    : this._ran(st)
       : st.facts.ops.length > 0
         ? st.node.children.length > 0
           ? this._usage(st.node, "commander.unknownCommand", st.facts.commandMessage)
@@ -1763,21 +1769,19 @@ export class CliProgram {
     return st.facts.message !== "" ? this._usage(st.node, st.facts.code, st.facts.message) : this._text("none", "", "", 0 as Int);
   }
 
-  /** What the command's action is: extract, the policy of the command, or the command (once the files it names are found). */
+  /** What the command's action is: extract, or the command (once the files it names are found). */
   private static _ran(st: Level): Invocation {
     return st.node.action === "extract"
       ? this._invocation("extract", st.node, st.facts.processed, st.scan.values, st.facts.globals, false, [])
-      : st.node.introspect && this._truthy(st.facts.globals, "introspect")
-        ? this._invocation("introspect", st.node, st.facts.processed, st.scan.values, st.facts.globals, false, [])
-        : this._invocation(
-            "run",
-            st.node,
-            st.facts.processed,
-            st.scan.values,
-            st.facts.globals,
-            st.node.llm && this._truthy(st.scan.values, "showPrompt"),
-            this._files(st),
-          );
+      : this._invocation(
+          "run",
+          st.node,
+          st.facts.processed,
+          st.scan.values,
+          st.facts.globals,
+          st.node.llm && this._truthy(st.scan.values, "showPrompt"),
+          this._files(st),
+        );
   }
 
   /**

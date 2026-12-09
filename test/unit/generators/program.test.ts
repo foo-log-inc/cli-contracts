@@ -2129,6 +2129,127 @@ describe("the built-in extract command given neither a command ID nor --all (#18
   });
 });
 
+describe("--introspect and --help before the required options and the constraints (#195)", () => {
+  // The options the invocation must give (of the command and of its command set), and a constraint of each kind.
+  const contract = contractOf(
+    command(
+      "audit",
+      "Audit.",
+      `        options:
+          - name: engine
+            value_name: name
+            schema:
+              type: string
+              enum: [openai, claude]
+          - name: local
+            schema:
+              type: boolean
+          - name: dry-run
+            schema:
+              type: boolean
+          - name: cert
+            value_name: file
+            schema:
+              type: string
+          - name: key
+            value_name: file
+            schema:
+              type: string
+          - name: report
+            value_name: file
+            required: true
+            schema:
+              type: string
+        constraints:
+          mutuallyExclusive:
+            - [engine, dry-run]
+          requiredOneOf: [engine, local, dry-run]
+          requiredTogether:
+            - [cert, key]
+        effects:
+          risk_level: medium
+`,
+    ),
+    `    global_options:
+      - name: profile
+        value_name: name
+        required: true
+        schema:
+          type: string
+`,
+  );
+
+  /** The invocations that break each check: a required option of the command set and of the command, and each constraint. */
+  const broken: string[][] = [
+    ["audit", "--report", "r.json", "--local"],
+    ["--profile", "p", "audit", "--local"],
+    ["--profile", "p", "audit", "--report", "r.json"],
+    ["--profile", "p", "audit", "--report", "r.json", "--engine", "openai", "--dry-run"],
+    ["--profile", "p", "audit", "--report", "r.json", "--local", "--cert", "c.pem"],
+  ];
+
+  it("writes the policy with --introspect, without the options the invocation must give and whatever constraint it breaks", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+      try {
+        const ran: unknown[] = [];
+        const seen: unknown[] = [];
+        const handlers = { audit: async () => void ran.push("audit") } as unknown as Handlers;
+        const options = {
+          onUsageError(error: { code: string }) {
+            seen.push(error.code);
+            return 2;
+          },
+        };
+        const results = [];
+        for (const argv of broken) results.push(await run(handlers, [...argv, "--introspect"], options));
+        results.push(await run(handlers, ["--introspect", "audit"], options));
+
+        expect(results.map((r) => [r.exitCode, r.stderr])).toEqual(broken.map(() => [undefined, ""]).concat([[undefined, ""]]));
+        expect(log.mock.calls.map((c) => JSON.parse(String(c[0])).command)).toEqual([...broken.map(() => "audit"), "audit"]);
+        expect(JSON.parse(String(log.mock.calls[3]?.[0])).active_options).toEqual(["profile", "engine", "dry-run", "report"]);
+        expect(ran).toEqual([]);
+        expect(seen).toEqual([]);
+      } finally {
+        log.mockRestore();
+      }
+    });
+  });
+
+  it("writes the help with --help, without the options the invocation must give and whatever constraint it breaks", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const results = [];
+      for (const argv of [["audit"], ...broken]) results.push(await run({} as Handlers, [...argv, "--help"]));
+
+      for (const result of results) {
+        expect([result.exitCode, result.stdout.split("\n")[0], result.stderr]).toEqual([0, "Usage: tool audit [options]", ""]);
+      }
+    });
+  });
+
+  it("still rejects the same invocations without --introspect, and the arguments the parsing rejects with it", async () => {
+    await withProgram(contract, async ({ run }) => {
+      const handlers = { audit: async () => {} } as unknown as Handlers;
+      const results = [];
+      for (const argv of broken) results.push(await run(handlers, argv));
+      const unknown = await run(handlers, ["audit", "--bogus", "--introspect"]);
+      const choice = await run(handlers, ["audit", "--engine", "gemini", "--introspect"]);
+      const extra = await run(handlers, ["audit", "extra", "--introspect"]);
+
+      expect(results.map((r) => [r.exitCode, r.stderr])).toEqual([
+        [1, "error: required option '--profile <name>' not specified\n"],
+        [1, "error: required option '--report <file>' not specified\n"],
+        [1, "error: option '--engine <name>', option '--local' or option '--dry-run' is required\n"],
+        [1, "error: option '--engine <name>' cannot be used with option '--dry-run'\n"],
+        [1, "error: option '--cert <file>' cannot be used without option '--key <file>'\n"],
+      ]);
+      expect([unknown.exitCode, unknown.stderr]).toEqual([1, "error: unknown option\n"]);
+      expect([choice.exitCode, choice.stderr]).toEqual([1, "error: option '--engine <name>' argument is invalid. Allowed choices are openai, claude.\n"]);
+      expect([extra.exitCode, extra.stderr]).toEqual([1, "error: too many arguments for 'audit'. Expected 0 arguments but got 1.\n"]);
+    });
+  });
+});
+
 describe("the second parameter of a handler (#178)", () => {
   const contract = contractOf(
     command(
