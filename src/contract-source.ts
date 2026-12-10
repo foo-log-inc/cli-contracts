@@ -9,7 +9,10 @@
  * The Contracts, the Schemas they refer to, the bindings, the Renderer Contracts and their templates are the files of
  * contracts/, schemas/ and renderers/. They are given to ssot-contracts as files of the memory (a mount of the source of the disk
  * that reads a document or checks a value, or a memory source for the rendering), so neither the check nor the rendering needs a
- * configuration file. A document given as a text or a value is read at the place of a file of the disk (a mount of one file), so
+ * configuration file. The YAML and JSON files are the documents that `ssot-contracts compile-behaviors --documents` parsed when
+ * the package was built (src/generated/behaviors/documents.js, `npm run behaviors:generate`), given with the resolutions of the
+ * Contracts it recorded, so a run neither parses them nor resolves the Contracts again; the templates, which are not YAML, are
+ * given as their texts. A document given as a text or a value is read at the place of a file of the disk (a mount of one file), so
  * the relative paths that it names (`extends`, `$ref`) are read from the directory of that file, like those of a file of the disk.
  * The Behaviors of the Contracts run from the module that `ssot-contracts compile-behaviors` generates from
  * them (src/generated/behaviors/), so a check needs neither typescript nor the generator of behavior-contracts.
@@ -23,7 +26,6 @@ import {
   directorySource,
   generate,
   memorySource,
-  parseYaml,
   resolveInstance,
   ResolveError as SsotResolveError,
   resolveSchemaRefs,
@@ -34,6 +36,7 @@ import type { CliContractsConfig, CliContractsDocument } from "./generated/contr
 import type { MarkdownGeneratorOptions, NormalizedContext } from "./generated/contract-types.js";
 import type { Diagnostic, ValidateResult } from "./generated/types.js";
 import { compiledBehaviors } from "./generated/behaviors/index.js";
+import { documents, resolutions } from "./generated/behaviors/documents.js";
 import type { CustomEntry } from "./custom-templates.js";
 import { cliHelpers } from "./render-helpers.js";
 
@@ -56,14 +59,17 @@ export interface ContractViolation {
 // <contract-sources> (esbuild.bundle.mjs replaces what is between these markers with the files themselves)
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-/** The files of contracts/, schemas/ and renderers/ (below the subdirectories too) by path relative to the package root. */
-function contractSources(): Record<string, string> {
+/**
+ * The files of contracts/, schemas/ and renderers/ (below the subdirectories too) that `documents` does not hold (the templates), by
+ * path relative to the package root, with their texts.
+ */
+function resourceTexts(): Record<string, string> {
   const root = resolve(__dirname, "..");
   return Object.fromEntries(
     (["contracts", "schemas", "renderers"] as const).flatMap((dir) =>
       readdirSync(resolve(root, dir), { recursive: true, encoding: "utf-8" })
         .map((path) => path.split(sep).join("/"))
-        .filter((path) => statSync(resolve(root, dir, path)).isFile())
+        .filter((path) => statSync(resolve(root, dir, path)).isFile() && !Object.hasOwn(documents, `${dir}/${path}`))
         .sort()
         .map((path) => [`${dir}/${path}`, readFileSync(resolve(root, dir, path), "utf-8")] as const),
     ),
@@ -73,16 +79,19 @@ function contractSources(): Record<string, string> {
 
 const BINDINGS_FILE = "contracts/bindings.yaml";
 
-let sources: Record<string, string> | undefined;
+let staticFiles: Record<string, unknown> | undefined;
 let bindings: Config["instances"] | undefined;
 
-function staticParts(): { files: Record<string, string>; bindings: Config["instances"] } {
-  if (sources === undefined || bindings === undefined) {
-    sources = contractSources();
-    const [document] = parseYaml(sources[BINDINGS_FILE] ?? "", BINDINGS_FILE) as [{ instances: Config["instances"] }];
-    bindings = document.instances;
+/**
+ * The files of contracts/, schemas/ and renderers/ (the parsed documents, and the texts of the templates) and the bindings of
+ * contracts/bindings.yaml: the same objects for every run of the process, so ssot-contracts checks each document once.
+ */
+function staticParts(): { files: Record<string, unknown>; bindings: Config["instances"] } {
+  if (staticFiles === undefined || bindings === undefined) {
+    staticFiles = { ...documents, ...resourceTexts() };
+    bindings = (staticFiles[BINDINGS_FILE] as { instances: Config["instances"] }).instances;
   }
-  return { files: sources, bindings };
+  return { files: staticFiles, bindings };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -117,6 +126,7 @@ function sourceAt(file: string, instances: Config["instances"], content?: unknow
   const source = directorySource(root, {
     config: { contracts: [`${MOUNT}/contracts`], instances: instances.map((b) => ({ ...b, paths: [below] })) },
     mounts: { [MOUNT]: { files: staticParts().files }, ...(content === undefined ? {} : { [below]: { file: content } }) },
+    resolutions,
   });
   const path = source.resolve(".", below);
   // `file` is below the root by construction (the root is the root of its file system).
@@ -402,8 +412,7 @@ export async function validateXAgent(xAgent: unknown, basePath: string): Promise
  * the keys the Schema knows for that kind of object.
  */
 export function knownKeys(name: string): Set<string> {
-  const text = staticParts().files["schemas/cli-contract.schema.json"];
-  const schema = JSON.parse(text ?? "") as { $defs?: Record<string, { properties?: Record<string, unknown> }> };
+  const schema = staticParts().files["schemas/cli-contract.schema.json"] as { $defs?: Record<string, { properties?: Record<string, unknown> }> };
   const properties = schema.$defs?.[name]?.properties;
   if (properties === undefined) throw new Error(`schemas/cli-contract.schema.json has no definition "${name}" with properties`);
   return new Set(Object.keys(properties));
@@ -442,6 +451,7 @@ async function renderInstance(
     config: { contracts: ["contracts"], instances, generate: generateBindings(instances[0]!.contract) },
     // A value built in memory (the normalized contract) keeps a key whose value is absent as `undefined`, which is not a JSON value.
     files: { ...staticParts().files, ...files, [INSTANCE_FILE]: JSON.parse(JSON.stringify(value)) },
+    resolutions,
   });
   const report = await generate(source, {}, runtime);
   const written = source.files();

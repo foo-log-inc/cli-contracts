@@ -17,6 +17,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { sep } from "node:path";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+// The documents of contracts/, schemas/ and renderers/ that the bundle holds as parsed values (src/contract-source.ts).
+const { documents } = await import("./src/generated/behaviors/documents.js");
 const minify = process.argv.includes("--minify");
 
 const externalSdks = [
@@ -74,12 +76,13 @@ const inlineBuildTimeConstants = {
         )
         .map((path) => [path, readFileSync(`src/${path}`, "utf8")]),
     );
-    // The files contractSources() reads (src/contract-source.ts): the Contracts, the bindings, the Schemas and the Renderer Contracts with their templates.
-    const contractSources = Object.fromEntries(
+    // The files resourceTexts() reads (src/contract-source.ts): the files of contracts/, schemas/ and renderers/ that the documents
+    // that `npm run behaviors:generate` parsed do not hold (the templates of the Renderer Contracts).
+    const resourceTexts = Object.fromEntries(
       ["contracts", "schemas", "renderers"].flatMap((dir) =>
         readdirSync(dir, { recursive: true, encoding: "utf-8" })
           .map((path) => path.split(sep).join("/"))
-          .filter((path) => statSync(`${dir}/${path}`).isFile())
+          .filter((path) => statSync(`${dir}/${path}`).isFile() && !Object.hasOwn(documents, `${dir}/${path}`))
           .sort()
           .map((path) => [`${dir}/${path}`, readFileSync(`${dir}/${path}`, "utf8")]),
       ),
@@ -90,7 +93,7 @@ const inlineBuildTimeConstants = {
       const replaced = contents.replace(
         /\/\/ <contract-sources>[^\n]*\n[\s\S]*?\/\/ <\/contract-sources>/,
         // A function, so that a `$` in the files is not read as a replacement pattern.
-        () => `function contractSources(): Record<string, string> {\n  return ${JSON.stringify(contractSources)};\n}`,
+        () => `function resourceTexts(): Record<string, string> {\n  return ${JSON.stringify(resourceTexts)};\n}`,
       );
       if (replaced === contents) throw new Error("esbuild.bundle.mjs: contract-sources in contract-source.ts was not found");
       contents = replaced;

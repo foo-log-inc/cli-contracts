@@ -76,6 +76,11 @@ jobs:
       - name: Verify the generated modules match bc generate
         # Fails when a committed module differs from a fresh generation.
         run: npm run bc:check
+      - name: Verify the compiled Behaviors and documents of the Contracts are up to date
+        # src/generated/behaviors/ holds the Behaviors of contracts/ and the documents of contracts/, schemas/ and
+        # renderers/ with the resolutions of the Contracts (npm run behaviors:generate), which a run reads instead of
+        # the files; this fails when a generated file differs from what the Contracts produce.
+        run: npm run behaviors:check
       - name: Verify the bundled behavior-contracts runtime matches the build
         # src/bc/bc-runtime/ is built from the published behavior-contracts/runtime (npm run bc:runtime)
         # and committed; this fails when a file differs from a fresh build.

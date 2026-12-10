@@ -47,6 +47,8 @@
     "generate:check": "node dist/cli.js generate --dry-run",
     "types:generate": "ssot-contracts types --out src/generated/contract-types.ts",
     "types:check": "ssot-contracts types --out src/generated/contract-types.ts --check",
+    "behaviors:generate": "ssot-contracts compile-behaviors --out src/generated/behaviors --documents --embed contracts/bindings.yaml --embed 'renderers/*.yaml'",
+    "behaviors:check": "ssot-contracts compile-behaviors --out src/generated/behaviors --documents --embed contracts/bindings.yaml --embed 'renderers/*.yaml' --check",
     "prebuild": "npm run generate --silent 2>/dev/null || true",
     "test": "vitest run",
     "test:watch": "vitest",

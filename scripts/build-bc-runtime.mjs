@@ -11,8 +11,8 @@
 //   node scripts/build-bc-runtime.mjs           writes src/bc/bc-runtime/
 //   node scripts/build-bc-runtime.mjs --check   exits 1 when src/bc/bc-runtime/ differs from a fresh build
 //   node scripts/build-bc-runtime.mjs --dist    copies runtime.js and the declarations to where the compiled behaviors in dist/ import it from,
-//                                               and the Behaviors of contracts/ that `ssot-contracts compile-behaviors` generated
-//                                               (src/generated/behaviors/) to dist/generated/behaviors/ (npm run build)
+//                                               and the Behaviors and the documents of contracts/ that `ssot-contracts compile-behaviors`
+//                                               generated (src/generated/behaviors/) to dist/generated/behaviors/ (npm run build)
 //
 // The files are not edited; a different behavior-contracts version is taken by
 // changing the dependency and building again.
@@ -31,7 +31,7 @@ const outDir = resolve(root, "src/bc/bc-runtime");
 // not compiled, so they are copied to where the compiled behaviors (dist/bc, and
 // dist/generated/bc for the program cli-contracts generates for itself) import
 // it from; the published declarations then resolve under a consumer's strict check.
-// The Behaviors of contracts/ (src/generated/behaviors/, JavaScript that src/contract-source.ts
+// The Behaviors and the documents of contracts/ (src/generated/behaviors/, JavaScript that src/contract-source.ts
 // imports) are not compiled either, so they are copied to the same place below dist/.
 if (distMode) {
   for (const dir of ["dist/bc/bc-runtime", "dist/generated/bc/bc-runtime"]) {
