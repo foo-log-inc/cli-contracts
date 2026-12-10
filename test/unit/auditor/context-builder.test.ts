@@ -227,6 +227,79 @@ describe("$ref resolution for LLM context", () => {
   });
 });
 
+describe("buildReferenceCheckContext: the recommended x-agent members", () => {
+  // validate reports x-agent.sideEffectNote as deprecated (rule xagent-deprecated-field) for a command that declares effects, on the
+  // command or on one of its options; the pre-analysis does not recommend it for such a command.
+  const contract = `
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 0.1.0
+command_sets:
+  tool:
+    commands:
+      command-effects:
+        summary: Effects on the command.
+        effects:
+          network:
+            description: Calls an API.
+            idempotent: true
+        exits:
+          '0':
+            description: OK.
+        x-agent:
+          safeDryRunOption: show-prompt
+      option-effects:
+        summary: Effects on an option.
+        options:
+          - name: output
+            schema:
+              type: string
+            effects:
+              writes:
+                - target: report file
+        exits:
+          '0':
+            description: OK.
+        x-agent:
+          safeDryRunOption: show-prompt
+      effects-without-x-agent:
+        summary: Effects and no x-agent.
+        effects:
+          network: true
+        exits:
+          '0':
+            description: OK.
+      no-effects:
+        summary: No effects.
+        exits:
+          '0':
+            description: OK.
+        x-agent:
+          safeDryRunOption: show-prompt
+`;
+  const sectionOf = (context: string, command: string): string =>
+    context.split("\n\n").find((s) => s.startsWith(`### Command: tool/${command}\n`))!;
+
+  it("does not recommend sideEffectNote for a command that declares effects on the command or on an option", async () => {
+    const context = await buildReferenceCheckContext(await parseContractString(contract));
+
+    for (const command of ["command-effects", "option-effects"]) {
+      expect(sectionOf(context, command)).toContain("- MISSING recommended: expectedDurationMs, retryableExitCodes\n");
+    }
+    expect(sectionOf(context, "effects-without-x-agent")).toContain("**x-agent** MISSING\n- MISSING required: safeDryRunOption\n- MISSING recommended: expectedDurationMs, retryableExitCodes\n");
+    for (const command of ["command-effects", "option-effects", "effects-without-x-agent"]) {
+      expect(sectionOf(context, command)).not.toContain("sideEffectNote");
+    }
+  });
+
+  it("recommends sideEffectNote for a command without effects", async () => {
+    const context = await buildReferenceCheckContext(await parseContractString(contract));
+
+    expect(sectionOf(context, "no-effects")).toContain("- MISSING recommended: sideEffectNote, expectedDurationMs, retryableExitCodes\n");
+  });
+});
+
 describe("buildSuggestContext", () => {
   it("builds context from README source", () => {
     const context = buildSuggestContext({

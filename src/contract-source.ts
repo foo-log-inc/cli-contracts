@@ -460,23 +460,32 @@ export function resolveRefs(doc: CliContractsDocument, options: { basePath?: str
   }
 }
 
-/** The place of the x-agent of the one command of the document that validateXAgent builds. */
+/** The place of the x-agent of the one command of the document that commandXAgentDiagnostics builds. */
 const XAGENT_PATH = "/command_sets/x/commands/x/x-agent";
 
 /**
- * The diagnostics of the x-agent `xAgent` of the command at `basePath`: the diagnostics of foo.log.contracts.cli.document at the x-agent of the one
- * command of a document of its own, which satisfies the Schema of the document apart from the x-agent (the rules that the Schema
- * declares for an x-agent, xagent-invalid-type and xagent-schema-error, else the invariants of an x-agent of a command without effects).
+ * The diagnostics of the x-agent `xAgent` given to the command `command` (a command that satisfies the Schema of a command), at
+ * `basePath`: the diagnostics of foo.log.contracts.cli.document at the x-agent of the one command of a document of its own, which is
+ * `command` with `xAgent` as its x-agent (the rules that the Schema declares for an x-agent, xagent-invalid-type and xagent-schema-error,
+ * else the invariants of an x-agent of that command, which read its effects and the effects of its options).
  */
-export async function validateXAgent(xAgent: unknown, basePath: string): Promise<Diagnostic[]> {
+export async function commandXAgentDiagnostics(command: object, xAgent: unknown, basePath: string): Promise<Diagnostic[]> {
   const document = {
     cli_contracts: "1.0",
     info: { title: "x-agent", version: "1.0.0" },
-    command_sets: { x: { commands: { x: { summary: "x-agent", exits: {}, "x-agent": xAgent } } } },
+    command_sets: { x: { commands: { x: { ...command, "x-agent": xAgent } } } },
   };
   return (await contractDiagnostics(DOCUMENT_CONTRACT, document))
     .filter((d) => d.path === XAGENT_PATH || d.path.startsWith(`${XAGENT_PATH}/`))
     .map((d) => ({ ...d, path: `${basePath}/x-agent${d.path.slice(XAGENT_PATH.length)}` }));
+}
+
+/**
+ * The diagnostics of the x-agent `xAgent` of the command at `basePath`: those of commandXAgentDiagnostics for a command without effects,
+ * which satisfies the Schema of the document apart from the x-agent.
+ */
+export async function validateXAgent(xAgent: unknown, basePath: string): Promise<Diagnostic[]> {
+  return commandXAgentDiagnostics({ summary: "x-agent", exits: {} }, xAgent, basePath);
 }
 
 /**

@@ -330,7 +330,7 @@ export const cliReferenceChecker: AgentContract = {
   "Identify LLM-powered commands in the contract",
   "Verify each LLM command has the standard option set (adapter, model, show-prompt, fail-on, output, report-format)",
   "Verify LLM command exit code coverage (0, 1, 10, 11, 12)",
-  "Check LLM command x-agent metadata (safeDryRunOption, sideEffectNote, expectedDurationMs, retryableExitCodes)",
+  "Check LLM command x-agent metadata (safeDryRunOption, expectedDurationMs, retryableExitCodes, and sideEffectNote for a command that declares no effects on the command or its options)",
   "Verify stdout schemas reference or conform to agent-contracts canonical audit result schema",
   "Detect deprecated inline handoff schema definitions (x-schema-source: handoff)",
   "Check agent-evidence base properties (kind, target, location, excerpt) when evidence schemas are present",
@@ -366,7 +366,7 @@ export const cliReferenceChecker: AgentContract = {
   },
   {
     "id": "R-REF-005",
-    "description": "LLM command x-agent metadata should include sideEffectNote, expectedDurationMs, and retryableExitCodes. These fields are recommended for LLM commands only. Non-LLM commands MAY include them for improved agent orchestration, but their absence is not a conformance issue.",
+    "description": "LLM command x-agent metadata should include expectedDurationMs and retryableExitCodes, and sideEffectNote when the command declares no effects on the command or its options. A command that declares effects describes its side effects in its effects; validate reports x-agent.sideEffectNote of such a command as deprecated (rule xagent-deprecated-field). These fields are recommended for LLM commands only. Non-LLM commands MAY include them for improved agent orchestration, but their absence is not a conformance issue.",
     "severity": "recommended"
   },
   {

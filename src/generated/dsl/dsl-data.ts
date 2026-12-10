@@ -296,7 +296,7 @@ export const resolvedDsl: Record<string, unknown> = {
         "Identify LLM-powered commands in the contract",
         "Verify each LLM command has the standard option set (adapter, model, show-prompt, fail-on, output, report-format)",
         "Verify LLM command exit code coverage (0, 1, 10, 11, 12)",
-        "Check LLM command x-agent metadata (safeDryRunOption, sideEffectNote, expectedDurationMs, retryableExitCodes)",
+        "Check LLM command x-agent metadata (safeDryRunOption, expectedDurationMs, retryableExitCodes, and sideEffectNote for a command that declares no effects on the command or its options)",
         "Verify stdout schemas reference or conform to agent-contracts canonical audit result schema",
         "Detect deprecated inline handoff schema definitions (x-schema-source: handoff)",
         "Check agent-evidence base properties (kind, target, location, excerpt) when evidence schemas are present",
@@ -332,7 +332,7 @@ export const resolvedDsl: Record<string, unknown> = {
         },
         {
           "id": "R-REF-005",
-          "description": "LLM command x-agent metadata should include sideEffectNote, expectedDurationMs, and retryableExitCodes. These fields are recommended for LLM commands only. Non-LLM commands MAY include them for improved agent orchestration, but their absence is not a conformance issue.",
+          "description": "LLM command x-agent metadata should include expectedDurationMs and retryableExitCodes, and sideEffectNote when the command declares no effects on the command or its options. A command that declares effects describes its side effects in its effects; validate reports x-agent.sideEffectNote of such a command as deprecated (rule xagent-deprecated-field). These fields are recommended for LLM commands only. Non-LLM commands MAY include them for improved agent orchestration, but their absence is not a conformance issue.",
           "severity": "recommended"
         },
         {
@@ -1052,6 +1052,15 @@ export const resolvedDsl: Record<string, unknown> = {
         "schemas/**/*.json"
       ]
     },
+    "ssot-contracts-definitions": {
+      "type": "config",
+      "description": "Contracts and bindings that ssot-contracts checks the structure of documents with",
+      "authority": "canonical",
+      "change_control": "approval-required",
+      "path_patterns": [
+        "contracts/**/*.yaml"
+      ]
+    },
     "agent-dsl": {
       "type": "config",
       "description": "Agent-contracts DSL definitions for LLM commands",
@@ -1089,5 +1098,106 @@ export const resolvedDsl: Record<string, unknown> = {
       "type": "document",
       "description": "CLI help output passed via --from-help (ephemeral input, no fixed path)"
     }
+  },
+  "guardrails": {
+    "output-schema-conformance": {
+      "description": "All agent outputs must conform to the declared result handoff schema (cli-audit-result / agent-audit-result). Validation is performed at runtime via Zod schema in handoff definition.",
+      "scope": {
+        "agents": [
+          "cli-policy-auditor",
+          "cli-contract-auditor",
+          "cli-test-proposer",
+          "cli-diff-explainer",
+          "cli-reference-checker",
+          "cli-contract-suggester",
+          "cli-bundle-proposer"
+        ],
+        "tasks": [
+          "audit-agent-policy",
+          "audit-contract-design",
+          "propose-test-cases",
+          "explain-contract-diff",
+          "check-reference-conformance",
+          "suggest-contract",
+          "propose-bundle-config"
+        ]
+      },
+      "rationale": "Structured output conformance is critical for CLI parsing and downstream tooling integration."
+    },
+    "audit-read-only": {
+      "description": "All agents must operate in read-only mode. They audit, propose, and explain but must never modify project files.",
+      "scope": {
+        "agents": [
+          "cli-policy-auditor",
+          "cli-contract-auditor",
+          "cli-test-proposer",
+          "cli-diff-explainer",
+          "cli-reference-checker",
+          "cli-contract-suggester",
+          "cli-bundle-proposer"
+        ]
+      },
+      "rationale": "All cli-contracts agents are static analysis agents. File modification is out of scope for audit operations."
+    },
+    "confidence-threshold": {
+      "description": "Findings with confidence below 0.5 must include an explicit uncertainty disclaimer in their recommendation.",
+      "scope": {
+        "tasks": [
+          "audit-agent-policy",
+          "audit-contract-design",
+          "propose-test-cases",
+          "check-reference-conformance",
+          "suggest-contract",
+          "propose-bundle-config"
+        ]
+      },
+      "rationale": "Low-confidence findings without disclaimers may mislead operators into applying unnecessary changes."
+    }
+  },
+  "guardrail_policies": {
+    "cli-audit-policy": {
+      "description": "Policy governing CLI contract audit and analysis operations.",
+      "rules": [
+        {
+          "guardrail": "output-schema-conformance",
+          "severity": "critical",
+          "action": "block"
+        },
+        {
+          "guardrail": "audit-read-only",
+          "severity": "critical",
+          "action": "block"
+        },
+        {
+          "guardrail": "confidence-threshold",
+          "severity": "warning",
+          "action": "warn"
+        }
+      ]
+    }
+  },
+  "_guardrailRules": {
+    "commandRules": [],
+    "fileRules": [
+      {
+        "guardrail_id": "audit-read-only",
+        "pattern": "src/generated/**",
+        "action": "block",
+        "message": "Modifying generated files is forbidden."
+      },
+      {
+        "guardrail_id": "audit-read-only",
+        "pattern": "cli-contract.yaml",
+        "action": "block",
+        "message": "Modifying the CLI contract is forbidden."
+      },
+      {
+        "guardrail_id": "audit-read-only",
+        "pattern": "dsl/**",
+        "action": "block",
+        "message": "Modifying DSL files is forbidden."
+      }
+    ],
+    "contentRules": []
   }
 } as const;

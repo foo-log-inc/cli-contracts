@@ -705,7 +705,7 @@ Conformance checks include:
 
 - Standard LLM option set (`--adapter`, `--model`, `--show-prompt`, `--fail-on`, `--output`, `--report-format`)
 - Exit code coverage (0, 1, 10, 11, 12)
-- `x-agent` metadata (`safe_dry_run_option`, `sideEffectNote`, `expectedDurationMs`, `retryableExitCodes`)
+- `x-agent` metadata (`safe_dry_run_option`, `expectedDurationMs`, `retryableExitCodes`, and `sideEffectNote` for a command that declares no effects on the command or its options; `validate` reports it as deprecated for a command that does)
 - Stdout schema conformance to the agent-contracts canonical `agent-audit-result` / `agent-finding` schema (via `$ref` or compatible inline definition)
 - `agent-evidence` base property alignment (`kind`, `target`, `location`, `excerpt`)
 - `agent-recommended-action` property alignment (`kind`, `title`, `command`, `target`, `rationale`)
