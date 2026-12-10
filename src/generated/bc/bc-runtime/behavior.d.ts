@@ -363,6 +363,13 @@ export declare function nodeWirePassthrough(n: unknown): boolean;
  */
 export declare function mapTransformExpr(m: MapNode["map"]): unknown | undefined;
 /**
+ * forEachPortExpr — port の record（port の名前 → 式）の各値を式として訪れる。port の名前は式の演算子ではないため、
+ * record 自体を式として読まない（名前が `ref`・`obj`・`fold` などの演算子の名前と一致する 1 個の port の record が、
+ * 演算子の節として誤読されることを防ぐ）。**port の record の走査はこの 1 関数**（builder の参照の検証と依存の集計・
+ * lowering の依存の集計・straight-line の読み取りの解析・type-gate の型の付与・typed の束縛の型の収集が共有する）。
+ */
+export declare function forEachPortExpr(ports: unknown, visit: (expr: unknown, name: string) => void): void;
+/**
  * nodeConstructsValue — body ノードが結果を**式から構成する**か（`expr` ノード・純式 map・Φ 合流の `cond` ノード）。ワイヤを跨がない
  * （leaf の戻り値ではない）ので de-box も出力ワイヤ透過の形規則も無く、宣言型の `value` 位置は入力側の不透明値（下流の port が 1 回 box する）
  * である。`cond` ノードの結果は選ばれた側の式（`then` / `else`）の値で、leaf の結果を参照する場合もその leaf の node が格納した値を読む。

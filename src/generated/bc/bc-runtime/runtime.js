@@ -420,6 +420,9 @@ function wireTypeCore(v) {
     return "string";
   return Array.isArray(v) ? "array" : "object";
 }
+function wireOfCore(v) {
+  return v;
+}
 function wireStrCore(v) {
   return typeof v === "string" ? v : null;
 }
@@ -801,6 +804,8 @@ function evaluate(node, scope = {}) {
       return wireFloatCore(evaluate(argUnary(op, arg), scope));
     case "wireArr":
       return wireArrCore(evaluate(argUnary(op, arg), scope));
+    case "wireOf":
+      return wireOfCore(evaluate(argUnary(op, arg), scope));
     case "startsWith": {
       const [a, b] = evalBinary(op, arg, scope);
       return startsWithCore(a, b);
@@ -2309,7 +2314,8 @@ var PORTABLE_EXPR_OPERATORS = /* @__PURE__ */ new Set([
   "wireBool",
   "wireInt",
   "wireFloat",
-  "wireArr"
+  "wireArr",
+  "wireOf"
 ]);
 var PORTABLE_SCALAR_TYPES = /* @__PURE__ */ new Set([
   "string",
@@ -2682,6 +2688,8 @@ var OPERATOR_TYPE_SIGNATURES = /* @__PURE__ */ Object.freeze({
   wireFloat: { arity: "unary", operands: "value", result: { opt: "float" } },
   // 配列なら要素が不透明な値の配列（要素の型は読まない）。
   wireArr: { arity: "unary", operands: "value", result: { opt: { arr: "value" } } },
+  // 値から不透明な値を作る（値はそのまま。宣言型が value の位置に文書の値と既定の値を同じように置く）。
+  wireOf: { arity: "unary", operands: "any", result: "value" },
   startsWith: { arity: "binary", operands: "string", result: "bool" },
   indexOf: { arity: "binary", operands: "string", result: "int" },
   strSlice: { arity: "ternary", operands: ["string", "int", "int-or-null"], result: "string" },
@@ -2953,6 +2961,7 @@ __export(primitives_exports, {
   wireBool: () => wireBool,
   wireFloat: () => wireFloat,
   wireInt: () => wireInt,
+  wireOf: () => wireOf,
   wireStr: () => wireStr,
   wireType: () => wireType
 });
@@ -3068,6 +3077,9 @@ function wireFloat(a) {
 }
 function wireArr(a) {
   return wireArrCore(a);
+}
+function wireOf(a) {
+  return wireOfCore(a);
 }
 function chars(a) {
   return charsCore(a);

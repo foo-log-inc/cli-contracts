@@ -79,6 +79,7 @@ export declare function wireBool(a: Value): Value;
 export declare function wireInt(a: Value): Value;
 export declare function wireFloat(a: Value): Value;
 export declare function wireArr(a: Value): Value;
+export declare function wireOf(a: Value): Value;
 export declare function chars(a: Value): Value;
 export declare function startsWith(a: Value, b: Value): Value;
 export declare function indexOf(a: Value, b: Value): Value;

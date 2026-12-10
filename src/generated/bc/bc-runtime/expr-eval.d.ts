@@ -72,6 +72,8 @@ export declare function floorCore(f: Value): Value;
 export declare function roundCore(f: Value): Value;
 /** wireType — 値の JSON の型の名前（`"null"`・`"boolean"`・`"number"`・`"string"`・`"array"`・`"object"`。int と float は区別せず `"number"`。expression-ir.md §3.2）。 */
 export declare function wireTypeCore(v: Value): Value;
+/** wireOf — 値から不透明な値を作る（値はそのまま。不透明な値は値の表現を変えない）。 */
+export declare function wireOfCore(v: Value): Value;
 /** wireStr — 文字列ならその値、他は null。 */
 export declare function wireStrCore(v: Value): Value;
 /** wireBool — 真偽値ならその値、他は null。 */
