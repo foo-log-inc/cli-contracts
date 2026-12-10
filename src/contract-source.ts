@@ -12,7 +12,8 @@
  * configuration file. The YAML and JSON files are the documents that `ssot-contracts compile-behaviors --documents` parsed when
  * the package was built (src/generated/behaviors/documents.js, `npm run behaviors:generate`), given with the resolutions of the
  * Contracts it recorded, so a run neither parses them nor resolves the Contracts again; the templates, which are not YAML, are
- * given as their texts. A document given as a text or a value is read at the place of a file of the disk (a mount of one file), so
+ * given as their texts, and the markdown reference is rendered with the templates that it precompiled (`templates`), so a run
+ * does not compile them. A document given as a text or a value is read at the place of a file of the disk (a mount of one file), so
  * the relative paths that it names (`extends`, `$ref`) are read from the directory of that file, like those of a file of the disk.
  * The Behaviors of the Contracts run from the module that `ssot-contracts compile-behaviors` generates from
  * them (src/generated/behaviors/), so a check needs neither typescript nor the generator of behavior-contracts.
@@ -37,7 +38,7 @@ import type { CliContractsConfig, CliContractsDocument } from "./generated/contr
 import type { MarkdownGeneratorOptions, NormalizedContext } from "./generated/contract-types.js";
 import type { Diagnostic, ValidateResult } from "./generated/types.js";
 import { compiledBehaviors } from "./generated/behaviors/index.js";
-import { documents, resolutions } from "./generated/behaviors/documents.js";
+import { documents, resolutions, templates } from "./generated/behaviors/documents.js";
 import type { CustomEntry } from "./custom-templates.js";
 import { cliHelpers } from "./render-helpers.js";
 
@@ -566,7 +567,7 @@ export async function generateMarkdown(ctx: NormalizedContext, options: Markdown
         output: "{id}.md",
       },
     ],
-    { helpers: cliHelpers },
+    { helpers: cliHelpers, templates },
   );
   return (rendered as RenderedFile).content;
 }
