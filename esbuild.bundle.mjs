@@ -6,10 +6,11 @@
  * the LLM SDK packages that are kept external: @anthropic-ai/claude-agent-sdk,
  * @google/adk, @openai/agents, @google/genai, agent-contracts-runtime.
  *
- *   dist/bundle/main.mjs and its chunks   the CLI (src/cli.ts; main.mjs is the bin of package.json),
- *                                         split at the modules that a command loads when it runs
- *                                         (`import()`), so a run loads only the chunks of the command
- *                                         it runs
+ *   dist/bundle/main.mjs and its chunks   the CLI (src/cli.ts), split at the modules that a command
+ *                                         loads when it runs (`import()`), so a run loads only the
+ *                                         chunks of the command it runs
+ *   dist/cli-contracts.bundle.mjs         the command (package.json bin, src/launcher.ts): turns on the
+ *                                         compile cache of Node.js, then loads dist/bundle/main.mjs
  *
  * Usage:
  *   node esbuild.bundle.mjs            # normal bundle
@@ -26,6 +27,7 @@ const { documents } = await import("./src/generated/behaviors/documents.js");
 const minify = process.argv.includes("--minify");
 
 const OUT_DIR = "dist/bundle";
+const LAUNCHER = "dist/cli-contracts.bundle.mjs";
 
 const externalSdks = [
   "@anthropic-ai/claude-agent-sdk",
@@ -43,7 +45,7 @@ const externalSdks = [
  *
  * - src/package-info.ts: replaces the read of package.json with its values, as the chunks
  *   are not next to package.json.
- * - src/cli.ts: strips the source shebang (banner provides it).
+ * - src/cli.ts: strips the source shebang (the launcher is the command).
  * - src/generators/typescript.ts: inlines the policy-leaf.ts,
  *   program-runtime.ts and src/bc/ content so the generate command works without the
  *   source tree on disk.
@@ -147,7 +149,6 @@ const cli = await build({
   // Each file of the CLI is a module of its own; its CommonJS dependencies call require and read __filename and __dirname.
   banner: {
     js: [
-      "#!/usr/bin/env node",
       "import { createRequire as __banner_createRequire } from 'module';",
       "const require = __banner_createRequire(import.meta.url);",
       "import { fileURLToPath as __banner_fileURLToPath } from 'url';",
@@ -160,11 +161,19 @@ const cli = await build({
   plugins: [inlineBuildTimeConstants],
 });
 
-if (cli.errors.length > 0) {
+const launcher = await build({
+  ...common,
+  entryPoints: ["src/launcher.ts"],
+  outfile: LAUNCHER,
+  banner: { js: "#!/usr/bin/env node" },
+});
+
+if (cli.errors.length > 0 || launcher.errors.length > 0) {
   process.exit(1);
 }
 
 // The files this build wrote (a file of an earlier build that is left in dist/bundle/ is not counted; `npm run clean` removes it).
 const files = Object.keys(cli.metafile.outputs).filter((path) => path.endsWith(".mjs"));
 const size = files.reduce((total, path) => total + statSync(path).size, 0);
+console.log(`\n✓ ${LAUNCHER}  ${(statSync(LAUNCHER).size / 1024).toFixed(1)} KB`);
 console.log(`✓ ${OUT_DIR}/  ${files.length} files, ${(size / 1024).toFixed(1)} KB (${(size / 1024 / 1024).toFixed(2)} MB)`);
