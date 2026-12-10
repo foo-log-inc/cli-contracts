@@ -85,11 +85,25 @@ export declare function indexOf(a: Value, b: Value): Value;
 export declare function strSlice(s: Value, start: Value, end: Value): Value;
 /** reTest — `pattern` は IR の正準形の文字列リテラル（生成コードは静的な文字列を渡す）。 */
 export declare function reTest(s: Value, pattern: string): Value;
+/** 検査済みの pattern（{@link reTestPrepare}）。検査に失敗した pattern は、その Failure を呼び出しの時に投げるために持つ。 */
+export interface PreparedPattern {
+    readonly pattern: string | null;
+    readonly failure: unknown;
+}
+/**
+ * reTestPrepare — 生成コードの module の読み込みの時に、pattern の正準形の検査（{@link reTestPattern}）を 1 回だけ行う。検査の失敗は
+ * 読み込みの時に投げず、{@link reTestPrepared} の呼び出しの時に同じ Failure を投げる（expression-ir.md §3.3: the error is reported at the call）。
+ */
+export declare function reTestPrepare(pattern: string): PreparedPattern;
+/** reTestPrepared — {@link reTestPrepare} で検査した pattern の reTest（値と Failure は {@link reTest} と同じ）。 */
+export declare function reTestPrepared(s: Value, prepared: PreparedPattern): Value;
 export declare function arrConcat(parts: Value[]): Value;
 export declare function flat(a: Value): Value;
 export declare function includes(a: Value, v: Value): Value;
 export declare function join(a: Value, sep: Value): Value;
 export declare function keys(m: Value): Value;
+/** fromEntries — key の配列と値の配列から Record（expression-ir.md §3.2）。 */
+export declare function fromEntries(ks: Value, vs: Value): Value;
 export declare function sortStr(a: Value): Value;
 export declare function at(c: Value, k: Value): Value;
 /** get / getOpt — 計算式の欄の参照。`key` は欄の名前の文字列リテラル。 */

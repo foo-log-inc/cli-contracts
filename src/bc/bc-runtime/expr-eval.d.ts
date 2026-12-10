@@ -104,6 +104,13 @@ export declare function includesCore(a: Value, v: Value): Value;
 export declare function joinCore(a: Value, sep: Value): Value;
 /** keys — キーを code point 昇順（UTF-8 のバイト順）で並べる。 */
 export declare function keysCore(m: Value): Value;
+/**
+ * fromEntries — key の配列と値の配列から Record（map）を作る（expression-ir.md §3.2）。i 番目の key に i 番目の値を置く。
+ * 検査の順は位置の順: key の配列・値の配列（配列でなければ TYPE_MISMATCH）、長さの一致（不一致は TYPE_MISMATCH）、各 key（前から。
+ * 文字列でなければ TYPE_MISMATCH、`__proto__` と NUL（U+0000）で始まる key は FORBIDDEN_KEY。後者は PHP の object が持てない member の名前）。
+ * 同じ key の 2 度目以降は値を置き換え、member の位置は最初の位置のまま（JSON の object の重複した member・`Object.fromEntries` と同じ）。
+ */
+export declare function fromEntriesCore(ks: Value, vs: Value): Value;
 /** sortStr — 文字列の配列を UTF-16 の code unit の昇順（JavaScript の既定の `sort` と同じ）に並べた新しい配列。 */
 export declare function sortStrCore(a: Value): Value;
 /** at — map はキーの値（無ければ null）、配列は 0 始まりの添字の要素（負・長さ以上は null）。 */

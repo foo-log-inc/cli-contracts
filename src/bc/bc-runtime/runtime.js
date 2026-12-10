@@ -506,6 +506,20 @@ function joinCore(a, sep) {
 function keysCore(m) {
   return Object.keys(requireObject(m, "keys")).sort(cmpCodePoints);
 }
+function fromEntriesCore(ks, vs) {
+  const keys2 = requireArray(ks, "fromEntries keys");
+  const values = requireArray(vs, "fromEntries values");
+  if (keys2.length !== values.length)
+    fail("TYPE_MISMATCH", `fromEntries: ${keys2.length} key(s) for ${values.length} value(s) (the two arrays must have the same length)`);
+  const out = {};
+  for (let i = 0; i < keys2.length; i++) {
+    const k = requireString(keys2[i], "fromEntries key");
+    if (k === FORBIDDEN_OBJECT_KEY || k.startsWith("\0"))
+      fail("FORBIDDEN_KEY", `fromEntries key ${JSON.stringify(k)} is forbidden (fail-closed)`);
+    out[k] = values[i];
+  }
+  return out;
+}
 function sortStrCore(a) {
   return requireArray(a, "sortStr").map((e) => requireString(e, "sortStr element")).sort();
 }
@@ -824,6 +838,10 @@ function evaluate(node, scope = {}) {
     }
     case "keys":
       return keysCore(evaluate(argUnary(op, arg), scope));
+    case "fromEntries": {
+      const [a, b] = evalBinary(op, arg, scope);
+      return fromEntriesCore(a, b);
+    }
     case "sortStr":
       return sortStrCore(evaluate(argUnary(op, arg), scope));
     case "at": {
@@ -1063,8 +1081,9 @@ function isPlainObject2(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 function guardKeys(keys2) {
-  if (keys2.includes(FORBIDDEN_OBJECT_KEY))
-    fail2("FORBIDDEN_KEY", `object key "${FORBIDDEN_OBJECT_KEY}" is forbidden (fail-closed)`);
+  const k = keys2.find((key) => key === FORBIDDEN_OBJECT_KEY || key.startsWith("\0"));
+  if (k !== void 0)
+    fail2("FORBIDDEN_KEY", `object key ${JSON.stringify(k)} is forbidden (fail-closed)`);
 }
 
 // node_modules/behavior-contracts/dist/template.js
@@ -1757,57 +1776,63 @@ function conformFail(code, message, kind, nodeId, field, expected, actual) {
   }
   throw new ExprFailure(code, message, detail);
 }
-function assertConformsToOutType(nodeId, v, t, field, opaque = false) {
+function fieldAt(field, seg) {
+  return seg === void 0 ? field : typeof seg === "number" ? `${field}[${seg}]` : `${field}.${seg}`;
+}
+function assertConformsToOutType(nodeId, v, t, field, opaque = false, seg) {
   if (typeof t === "string") {
     switch (t) {
       case "string":
         if (typeof v !== "string")
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected string, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
+          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected string, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
         return v;
       case "int":
         if (typeof v === "number" && Number.isInteger(v) && v >= -(2 ** 63) && v < 2 ** 63)
           return BigInt(v);
         if (typeof v !== "bigint" || v < I64_MIN || v > I64_MAX)
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected int${typeof v === "bigint" ? " within i64 (got a magnitude beyond int64)" : ""}, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
+          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected int${typeof v === "bigint" ? " within i64 (got a magnitude beyond int64)" : ""}, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
         return v;
       case "float":
         if (typeof v === "bigint")
           return Number(v);
         if (typeof v !== "number")
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected float, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
+          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected float, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
         return v;
       case "bool":
         if (typeof v !== "boolean")
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected bool, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
+          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected bool, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
         return v;
       case "null":
         if (v !== null)
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected null, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
+          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected null, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
         return v;
       case "value":
         if (opaque)
           return v;
-        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: 'value' (opaque wire) cannot appear in the output type of a node without the output-passthrough flag (a node needs the explicit output-passthrough flag to carry a 'value' output)`, "typeMismatch", nodeId, field, t, v);
+        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: 'value' (opaque wire) cannot appear in the output type of a node without the output-passthrough flag (a node needs the explicit output-passthrough flag to carry a 'value' output)`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
     }
   }
   if ("opt" in t) {
     if (v === null)
       return null;
-    return assertConformsToOutType(nodeId, v, t.opt, field, opaque);
+    return assertConformsToOutType(nodeId, v, t.opt, field, opaque, seg);
   }
+  if (seg !== void 0)
+    field = fieldAt(field, seg);
   if ("arr" in t) {
     if (!Array.isArray(v))
       conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected arr, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
-    return v.map((el, i) => assertConformsToOutType(nodeId, el, t.arr, `${field}[${i}]`, opaque));
+    return v.map((el, i) => assertConformsToOutType(nodeId, el, t.arr, field, opaque, i));
   }
   if ("map" in t) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
       conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected map, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
     const out2 = {};
-    for (const [k, mv] of Object.entries(v)) {
+    const m = v;
+    for (const k of Object.keys(m)) {
       if (k === FORBIDDEN_OBJECT_KEY)
         throw new ExprFailure("FORBIDDEN_KEY", `node '${nodeId}': ${field}: object key "${FORBIDDEN_OBJECT_KEY}" is forbidden (fail-closed)`);
-      out2[k] = assertConformsToOutType(nodeId, mv, t.map, `${field}.${k}`, opaque);
+      out2[k] = assertConformsToOutType(nodeId, m[k], t.map, field, opaque, k);
     }
     return out2;
   }
@@ -1815,7 +1840,8 @@ function assertConformsToOutType(nodeId, v, t, field, opaque = false) {
     conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected obj, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
   const o = v;
   const out = {};
-  for (const [k, ft] of Object.entries(t.obj)) {
+  for (const k of Object.keys(t.obj)) {
+    const ft = t.obj[k];
     if (!Object.prototype.hasOwnProperty.call(o, k)) {
       if (typeof ft === "object" && "opt" in ft) {
         out[k] = null;
@@ -1823,7 +1849,7 @@ function assertConformsToOutType(nodeId, v, t, field, opaque = false) {
       }
       conformFail("MISSING_PROP", `node '${nodeId}': ${field}: missing property .${k}`, "missingField", nodeId, `${field}.${k}`, ft, void 0);
     }
-    out[k] = assertConformsToOutType(nodeId, o[k], ft, `${field}.${k}`, opaque);
+    out[k] = assertConformsToOutType(nodeId, o[k], ft, field, opaque, k);
   }
   return out;
 }
@@ -1943,14 +1969,28 @@ function materializeAbsentOpt(v, t) {
     return Array.isArray(v) ? v.map((e) => materializeAbsentOpt(e, t.arr)) : v;
   if (Array.isArray(v))
     return v;
+  const out = {};
   const o = v;
-  if ("map" in t)
-    return Object.fromEntries(Object.entries(o).map(([k, mv]) => [k, materializeAbsentOpt(mv, t.map)]));
-  const entries = Object.entries(o).filter(([k]) => Object.hasOwn(t.obj, k)).map(([k, mv]) => [k, materializeAbsentOpt(mv, t.obj[k])]);
-  for (const [k, ft] of Object.entries(t.obj))
+  if ("map" in t) {
+    for (const k of Object.keys(o))
+      setOwnData(out, k, materializeAbsentOpt(o[k], t.map));
+    return out;
+  }
+  for (const k of Object.keys(o))
+    if (Object.hasOwn(t.obj, k))
+      setOwnData(out, k, materializeAbsentOpt(o[k], t.obj[k]));
+  for (const k of Object.keys(t.obj)) {
+    const ft = t.obj[k];
     if (!Object.hasOwn(o, k) && typeof ft === "object" && "opt" in ft)
-      entries.push([k, null]);
-  return Object.fromEntries(entries);
+      setOwnData(out, k, null);
+  }
+  return out;
+}
+function setOwnData(o, k, v) {
+  if (k === FORBIDDEN_OBJECT_KEY)
+    Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
+  else
+    o[k] = v;
 }
 function bindInputScope(comp, input) {
   const scope = {};
@@ -2235,6 +2275,7 @@ var PORTABLE_EXPR_OPERATORS = /* @__PURE__ */ new Set([
   "includes",
   "join",
   "keys",
+  "fromEntries",
   "sortStr",
   "at",
   "fold",
@@ -2497,8 +2538,8 @@ function assertPortableExpr(node, path) {
       if (!arg || typeof arg !== "object" || Array.isArray(arg))
         throw new PortabilityError(`${path}.obj`, `Portability Guard: {obj: ...} expects an object (at ${path}.obj)`);
       for (const [k, v] of Object.entries(arg)) {
-        if (k === FORBIDDEN_OBJECT_KEY)
-          throw new PortabilityError(`${path}.obj`, `Portability Guard: object key "${FORBIDDEN_OBJECT_KEY}" is forbidden (fail-closed) at ${path}.obj`);
+        if (k === FORBIDDEN_OBJECT_KEY || k.startsWith("\0"))
+          throw new PortabilityError(`${path}.obj`, `Portability Guard: object key ${JSON.stringify(k)} is forbidden (fail-closed) at ${path}.obj`);
         assertPortableExpr(v, `${path}.obj.${k}`);
       }
       return;
@@ -2572,7 +2613,8 @@ var RESULT_RULES = /* @__PURE__ */ new Set([
   "cond-join",
   "first-operand",
   "flat-elem",
-  "indexed-at"
+  "indexed-at",
+  "map-of-second"
 ]);
 function isResultRule(r) {
   return typeof r === "string" && RESULT_RULES.has(r);
@@ -2632,6 +2674,8 @@ var OPERATOR_TYPE_SIGNATURES = /* @__PURE__ */ Object.freeze({
   includes: { arity: "binary", operands: ["arr-scalar", "elem-of-first"], result: "bool" },
   join: { arity: "binary", operands: ["arr-string", "string"], result: "string" },
   keys: { arity: "unary", operands: ["map"], result: { arr: "string" } },
+  // key の配列と値の配列 → map<V>（V は値の配列の要素の型）。
+  fromEntries: { arity: "binary", operands: ["arr-string", "arr"], result: "map-of-second" },
   sortStr: { arity: "unary", operands: ["arr-string"], result: { arr: "string" } },
   at: { arity: "binary", operands: ["map-or-arr", "key-of-first"], result: "indexed-at" }
 });
@@ -2731,6 +2775,12 @@ function resolveOperatorResult(sig, operandTypes) {
         return void 0;
       return typeof v === "object" && "opt" in v ? v : { opt: v };
     }
+    case "map-of-second": {
+      const [, v] = operandTypes;
+      if (operandTypes.length !== 2 || typeof v !== "object" || !("arr" in v))
+        return void 0;
+      return { map: v.arr };
+    }
     default:
       return void 0;
   }
@@ -2788,8 +2838,8 @@ function decodeValue(x) {
     }
     const out = {};
     for (const k of keys2) {
-      if (k === FORBIDDEN_OBJECT_KEY)
-        throw new ExprFailure("FORBIDDEN_KEY", `object key "${FORBIDDEN_OBJECT_KEY}" is forbidden (fail-closed)`);
+      if (k === FORBIDDEN_OBJECT_KEY || k.startsWith("\0"))
+        throw new ExprFailure("FORBIDDEN_KEY", `object key ${JSON.stringify(k)} is forbidden (fail-closed)`);
       out[k] = decodeValue(o[k]);
     }
     return out;
@@ -2839,6 +2889,7 @@ __export(primitives_exports, {
   floor: () => floor,
   fold: () => fold,
   foldAppend: () => foldAppend,
+  fromEntries: () => fromEntries,
   ge: () => ge,
   get: () => get,
   getOpt: () => getOpt,
@@ -2862,6 +2913,8 @@ __export(primitives_exports, {
   obj: () => obj,
   or: () => or,
   reTest: () => reTest,
+  reTestPrepare: () => reTestPrepare,
+  reTestPrepared: () => reTestPrepared,
   ref: () => ref,
   refOpt: () => refOpt,
   round: () => round,
@@ -3007,6 +3060,20 @@ function strSlice(s, start, end) {
 function reTest(s, pattern) {
   return reTestCore(s, reTestPattern(pattern));
 }
+function reTestPrepare(pattern) {
+  try {
+    return { pattern: reTestPattern(pattern), failure: null };
+  } catch (e) {
+    if (e instanceof ExprFailure)
+      return { pattern: null, failure: e };
+    throw e;
+  }
+}
+function reTestPrepared(s, prepared) {
+  if (prepared.pattern === null)
+    throw prepared.failure;
+  return reTestCore(s, prepared.pattern);
+}
 function arrConcat(parts) {
   return arrConcatCore(parts);
 }
@@ -3021,6 +3088,9 @@ function join(a, sep) {
 }
 function keys(m) {
   return keysCore(m);
+}
+function fromEntries(ks, vs) {
+  return fromEntriesCore(ks, vs);
 }
 function sortStr(a) {
   return sortStrCore(a);
