@@ -14,7 +14,7 @@ import { knownKeys, optionSpellings } from "./contract-source.js";
 import { BUILTIN_OPTIONS } from "./program-options.js";
 
 // The types of the normalized context (the input of the generators and of the renderers) are generated from
-// schemas/cli-reference-view.schema.json (the Contract cli.reference-view).
+// schemas/cli-reference-view.schema.json (the Contract foo.log.contracts.cli.reference-view).
 
 // The Schema of the document admits an unknown key on an argument or an option and reports it as a warning
 // (unknown-key). The normalized arguments and options keep only the keys that the Schema declares for them

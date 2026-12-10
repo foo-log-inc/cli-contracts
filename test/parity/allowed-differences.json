@@ -96,7 +96,7 @@
         }
       ]
     },
-    "reason": "unresolved-ref の path を、ref の値から $ref の member の JSON Pointer に変える（Relation refs の違反の位置）。code・message・severity と件数は同じ。--no-resolve-refs は Contract cli.document-local（# で始まる参照だけ）で検査する"
+    "reason": "unresolved-ref の path を、ref の値から $ref の member の JSON Pointer に変える（Relation refs の違反の位置）。code・message・severity と件数は同じ。--no-resolve-refs は Contract foo.log.contracts.cli.document-local（# で始まる参照だけ）で検査する"
   },
   {
     "rule": "D-5",

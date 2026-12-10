@@ -103,7 +103,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 const bindingSets = new Map<string, Config["instances"]>();
 
 /**
- * The bindings of contracts/bindings.yaml of the Contracts `contracts` (ids such as `cli.document`), in their order, with their `compose` unless
+ * The bindings of contracts/bindings.yaml of the Contracts `contracts` (ids such as `foo.log.contracts.cli.document`), in their order, with their `compose` unless
  * `compose` is false (a value that is checked as it is given). The same array for the same arguments, so the sources of the same bindings at the
  * same place have the same configuration object (sourceAt).
  */
@@ -209,7 +209,7 @@ async function violationsOf(instances: Config["instances"], value: unknown, file
 }
 
 /**
- * The violations of the Contract `contract` (an id such as `cli.document`) by `value`: of its Schema and of its invariants. Empty when
+ * The violations of the Contract `contract` (an id such as `foo.log.contracts.cli.document`) by `value`: of its Schema and of its invariants. Empty when
  * `value` satisfies it. The invariants are not run on a value that has a violation of the Schema with the severity error. The Relations
  * of a document are checked by validateContract, which reads the document in its directory with its commands and slots.
  */
@@ -279,11 +279,11 @@ export interface ResolveResult {
   basePaths: string[];
 }
 
-const DOCUMENT_CONTRACT = "cli.document";
+const DOCUMENT_CONTRACT = "foo.log.contracts.cli.document";
 /** The Contract of a document whose references to other files are not checked (`validate --no-resolve-refs`). */
-const LOCAL_DOCUMENT_CONTRACT = "cli.document-local";
+const LOCAL_DOCUMENT_CONTRACT = "foo.log.contracts.cli.document-local";
 /** The Contracts of the parts of a document that the Relations of the document refer to: its commands and its artifact slots. */
-const ELEMENT_CONTRACTS = ["cli.command", "cli.slot"] as const;
+const ELEMENT_CONTRACTS = ["foo.log.contracts.cli.command", "foo.log.contracts.cli.slot"] as const;
 /** The errors of ssot-contracts that say the document is not an object: a failure of the type that the Schema of the document declares. */
 const NOT_AN_OBJECT = new Set(["instance-not-object", "no-instance"]);
 
@@ -300,7 +300,7 @@ interface ReadFailure {
 
 /**
  * The document of the file `file` (an absolute path) composed with the documents its `extends` names (ssot-contracts `resolveInstance` with
- * the `compose` of the binding of cli.document), and checked against the Schema of the document. `text`, when given, is read at the place of
+ * the `compose` of the binding of foo.log.contracts.cli.document), and checked against the Schema of the document. `text`, when given, is read at the place of
  * `file` instead of the disk. Returns the document, the paths of the documents it was composed from (as the source spells them: absolute
  * paths) and the reading of the file as it is written (`written`: the one document of the file, not composed, which ssot-contracts parsed
  * when it read the file: `readDocumentsOf`, which does not parse the file again), or the failure.
@@ -396,7 +396,7 @@ export async function parseConfigString(content: string, filePath = "<string>"):
   } catch (err) {
     throw new ParseError(`Invalid YAML: ${(err as Error).message}`, filePath, err as Error);
   }
-  const failure = await structureFailure("cli.config", raw);
+  const failure = await structureFailure("foo.log.contracts.cli.config", raw);
   if (failure !== undefined) throw new ParseError(failure, filePath);
   return raw as CliContractsConfig;
 }
@@ -406,9 +406,9 @@ const STRUCTURE_RULE = "schema-error";
 
 /**
  * The diagnostics of the document `doc`, read as a file of the directory `options.basePath` (the working directory when it is not given): the
- * violations of the Contract cli.document (the rules that its Schema declares, its invariants, and its Relations: a `$ref` whose target has no
+ * violations of the Contract foo.log.contracts.cli.document (the rules that its Schema declares, its invariants, and its Relations: a `$ref` whose target has no
  * value, a slot reference of the effects of a command that artifact_slots does not declare). With `resolveExternalRefs: false`, the Contract
- * cli.document-local checks only the `$ref` in the document. A violation with a code is a diagnostic of that rule; a violation without a code
+ * foo.log.contracts.cli.document-local checks only the `$ref` in the document. A violation with a code is a diagnostic of that rule; a violation without a code
  * (a failure of the structure, which parseContractFile and parseContractString report as `Schema validation failed`) is an error of the rule
  * `schema-error` at its place. The invariants are not run on a document that has a violation of the Schema with the severity error.
  */
@@ -464,7 +464,7 @@ export function resolveRefs(doc: CliContractsDocument, options: { basePath?: str
 const XAGENT_PATH = "/command_sets/x/commands/x/x-agent";
 
 /**
- * The diagnostics of the x-agent `xAgent` of the command at `basePath`: the diagnostics of cli.document at the x-agent of the one
+ * The diagnostics of the x-agent `xAgent` of the command at `basePath`: the diagnostics of foo.log.contracts.cli.document at the x-agent of the one
  * command of a document of its own, which satisfies the Schema of the document apart from the x-agent (the rules that the Schema
  * declares for an x-agent, xagent-invalid-type and xagent-schema-error, else the invariants of an x-agent of a command without effects).
  */
@@ -490,7 +490,7 @@ export function knownKeys(name: string): Set<string> {
   return new Set(Object.keys(properties));
 }
 
-const REFERENCE_VIEW = "cli.reference-view";
+const REFERENCE_VIEW = "foo.log.contracts.cli.reference-view";
 const REFERENCE_RENDERER = "renderers/cli-reference.renderer.yaml";
 /** The ID of the one Instance of a rendering (renderInstance), which the output path of the markdown reference takes its name from. */
 const INSTANCE_ID = "cli-reference";
@@ -505,7 +505,7 @@ export interface RenderedFile {
 }
 
 /**
- * Runs `generate` of ssot-contracts for `value`, which is the one Instance of the Contract `contract` (an id such as `cli.reference-view`;
+ * Runs `generate` of ssot-contracts for `value`, which is the one Instance of the Contract `contract` (an id such as `foo.log.contracts.cli.reference-view`;
  * the Instance whose bindings `generate` selects). The bindings of the Instance are those of the Contract in contracts/bindings.yaml
  * without their `compose`, as `value` is rendered as it is given. `files` are the files of the Renderer Contracts and their templates
  * besides those of renderers/, `runtime` the helpers that the templates call besides the standard helpers and the Behaviors that an
@@ -547,7 +547,7 @@ async function renderInstance(
 
 /**
  * The markdown reference of a normalized contract: the Renderer Contract renderers/cli-reference.renderer.yaml run by
- * `generate` of ssot-contracts. The normalized contract is the Instance of the Contract cli.reference-view, and the options
+ * `generate` of ssot-contracts. The normalized contract is the Instance of the Contract foo.log.contracts.cli.reference-view, and the options
  * are the `values` of the binding that the template reads as `options`.
  */
 export async function generateMarkdown(ctx: NormalizedContext, options: MarkdownGeneratorOptions = {}): Promise<string> {
@@ -628,8 +628,8 @@ export interface OptionSpellings {
 }
 
 /**
- * The spellings of the options of the document `doc` (an Instance of cli.document-local, whose references to other files are not read):
- * the output of the operation optionLists of the Contract cli.document, which declares the rule of the spellings for its invariants too,
+ * The spellings of the options of the document `doc` (an Instance of foo.log.contracts.cli.document-local, whose references to other files are not read):
+ * the output of the operation optionLists of the Contract foo.log.contracts.cli.document, which declares the rule of the spellings for its invariants too,
  * rendered as JSON by the Renderer Contract renderers/option-lists.renderer.yaml with `generate` of ssot-contracts. `doc` satisfies the
  * Schema of the document (a document that does not is `instance-invalid`, an error of ssot-contracts).
  */

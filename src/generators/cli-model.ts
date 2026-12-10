@@ -276,7 +276,7 @@ function argumentRegistrations(cmd: NormalizedCommand): ArgumentRegistration[] {
  * them: the mutuallyExclusive groups, then the requiredOneOf groups, then the
  * requiredTogether groups. A name is one of `options` (those of the command
  * and the global options of its command set; by name or alias), else one of
- * the command's `args` (cli.document's constraint-unknown-reference rejects any
+ * the command's `args` (foo.log.contracts.cli.document's constraint-unknown-reference rejects any
  * other).
  */
 function constraintRegistrations(

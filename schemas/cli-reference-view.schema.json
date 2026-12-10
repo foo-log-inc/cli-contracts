@@ -239,7 +239,7 @@
       ]
     },
     "NormalizedOption": {
-      "description": "An option of the document, with the spellings it is given on the command line (the output of the operation optionLists of the Contract cli.document).",
+      "description": "An option of the document, with the spellings it is given on the command line (the output of the operation optionLists of the Contract foo.log.contracts.cli.document).",
       "allOf": [
         {
           "$ref": "./cli-contract.schema.json#/$defs/Option"

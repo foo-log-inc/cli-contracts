@@ -1,4 +1,4 @@
-id: cli.memory-ref
+id: foo.log.contracts.cli.memory-ref
 version: 1.0.0
 typeName: MemoryRef
 

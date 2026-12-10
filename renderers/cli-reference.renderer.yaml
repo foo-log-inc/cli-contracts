@@ -1,14 +1,14 @@
 apiVersion: render-contracts/v1
 kind: Renderer
-id: cli-reference
+id: foo.log.contracts.cli-reference
 description: The reference of a cli-contract.yaml document in markdown (the markdown generator and the docs command).
 input:
   allOf:
-    - $ref: cli.reference-view
+    - $ref: foo.log.contracts.cli.reference-view
     - type: object
       properties:
         options:
-          $ref: cli.markdown-options
+          $ref: foo.log.contracts.cli.markdown-options
       required: [options]
 renderer:
   engine: handlebars

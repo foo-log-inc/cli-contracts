@@ -1,4 +1,4 @@
-id: cli.command
+id: foo.log.contracts.cli.command
 version: 1.0.0
 typeName: CliCommandElement
 
@@ -11,7 +11,7 @@ authority: |
   The Relations reads and writes
   report each slot reference of the effects that artifact_slots does not declare; they apply when the first
   element of the list is a string (a list of slot names) and the document declares artifact_slots. The Relation
-  document gives the command to the document (the inverse Relation commands of cli.document).
+  document gives the command to the document (the inverse Relation commands of foo.log.contracts.cli.document).
 
 schema:
   # The members that the binding adds: the name of the command set and the name of the command. No document holds them.
@@ -22,9 +22,9 @@ schema:
     $name: { type: string }
 
 relations:
-  document: { target: cli.document, from: document, via: /info/title, cardinality: one, severity: none }
+  document: { target: foo.log.contracts.cli.document, from: document, via: /info/title, cardinality: one, severity: none }
   reads:
-    target: cli.slot
+    target: foo.log.contracts.cli.slot
     via: /effects/reads/*
     cardinality: many
     when:
@@ -33,7 +33,7 @@ relations:
     code: undefined-slot-reference
     message: 'Slot reference "{value}" not found in artifact_slots'
   writes:
-    target: cli.slot
+    target: foo.log.contracts.cli.slot
     via: /effects/writes/*
     cardinality: many
     when:

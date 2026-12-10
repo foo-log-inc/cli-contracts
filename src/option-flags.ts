@@ -30,7 +30,7 @@ export function optionTakesManyValues(opt: Option): boolean {
 
 /**
  * The registration of an option from its spellings, which the normalizer takes from the operation that declares the rule of the
- * spellings (optionLists of the Contract cli.document): the first is the long flag, the second, when there is one, the negated flag.
+ * spellings (optionLists of the Contract foo.log.contracts.cli.document): the first is the long flag, the second, when there is one, the negated flag.
  */
 export function optionFlags(opt: NormalizedOption): OptionFlags {
   const [long, negated] = opt.spellings;

@@ -1,8 +1,8 @@
 apiVersion: render-contracts/v1
 kind: Renderer
-id: option-lists
+id: foo.log.contracts.option-lists
 description: >-
-  The output of the operation optionLists of the Contract cli.document (each list of options of a document with the names
+  The output of the operation optionLists of the Contract foo.log.contracts.cli.document (each list of options of a document with the names
   of its command set and its command and its JSON Pointer, with the spellings of each option on the command line) as JSON,
   which src/contract-source.ts reads as the spellings of the normalized options.
 input:
