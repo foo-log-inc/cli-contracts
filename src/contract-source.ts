@@ -98,11 +98,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** The bindings of contracts/bindings.yaml of the Contract `contract` (an id such as `cli.document`). */
-function bindingsOf(contract: string): Config["instances"] {
-  const selected = staticParts().bindings.filter((b) => b.contract.startsWith(`${contract}@`));
-  if (selected.length === 0) throw new Error(`contracts/bindings.yaml has no binding of the Contract "${contract}"`);
-  return selected;
+const bindingSets = new Map<string, Config["instances"]>();
+
+/**
+ * The bindings of contracts/bindings.yaml of the Contracts `contracts` (ids such as `cli.document`), in their order, with their `compose` unless
+ * `compose` is false (a value that is checked as it is given). The same array for the same arguments, so the sources of the same bindings at the
+ * same place have the same configuration object (sourceAt).
+ */
+function bindingsOf(contracts: readonly string[], compose: boolean): Config["instances"] {
+  const key = JSON.stringify([contracts, compose]);
+  let set = bindingSets.get(key);
+  if (set === undefined) {
+    set = contracts.flatMap((contract) => {
+      const selected = staticParts().bindings.filter((b) => b.contract.startsWith(`${contract}@`));
+      if (selected.length === 0) throw new Error(`contracts/bindings.yaml has no binding of the Contract "${contract}"`);
+      return compose ? selected : selected.map(({ compose: _, ...b }) => b);
+    });
+    bindingSets.set(key, set);
+  }
+  return set;
 }
 
 /** The directory of the source (relative to its root) that holds contracts/, schemas/ and renderers/. */
@@ -119,19 +133,48 @@ const INPUT_FILE = ".cli-contracts-input.yaml";
  * at the place of `file` instead of the disk: the relative paths that it names are read from the directory of `file`, like those of a file of the disk.
  * Returns the source and the path of `file` as the source spells it (SpecSource.resolve: the root is the root of the file system, so an
  * absolute path).
+ *
+ * The configuration is the same object for the same `instances` (bindingsOf) and `file`, and the source the same object for the same value
+ * `content` (an object), `instances` and `file`: a run that checks a document and expands its references reads it through one source, and
+ * ssot-contracts checks the configuration once (docs/api.md of ssot-contracts, "1 つの process の中で 1 回だけ行う処理"). A source of a file of the
+ * disk or of a text is made for each call, so it reads the file as it is then.
  */
 function sourceAt(file: string, instances: Config["instances"], content?: unknown): { source: SpecSource; path: string } {
+  const byValue = typeof content === "object" && content !== null ? valueSources.get(content)?.get(instances)?.get(file) : undefined;
+  if (byValue !== undefined) return byValue;
   const root = parsePath(file).root;
   const below = relative(root, file).split(sep).join("/");
   const source = directorySource(root, {
-    config: { contracts: [`${MOUNT}/contracts`], instances: instances.map((b) => ({ ...b, paths: [below] })) },
+    config: configAt(instances, below),
     mounts: { [MOUNT]: { files: staticParts().files }, ...(content === undefined ? {} : { [below]: { file: content } }) },
     resolutions,
   });
   const path = source.resolve(".", below);
   // `file` is below the root by construction (the root is the root of its file system).
   if (path === undefined) throw new Error(`${file} is not inside the root directory ${root}`);
+  if (typeof content === "object" && content !== null) {
+    let byInstances = valueSources.get(content);
+    if (byInstances === undefined) valueSources.set(content, (byInstances = new WeakMap()));
+    let byFile = byInstances.get(instances);
+    if (byFile === undefined) byInstances.set(instances, (byFile = new Map()));
+    byFile.set(file, { source, path });
+  }
   return { source, path };
+}
+
+const configs = new WeakMap<Config["instances"], Map<string, Config>>();
+const valueSources = new WeakMap<object, WeakMap<Config["instances"], Map<string, { source: SpecSource; path: string }>>>();
+
+/** The configuration of sourceAt: the bindings `instances` selecting the path `below` (from the root), the same object for the same arguments. */
+function configAt(instances: Config["instances"], below: string): Config {
+  let byPath = configs.get(instances);
+  if (byPath === undefined) configs.set(instances, (byPath = new Map()));
+  let config = byPath.get(below);
+  if (config === undefined) {
+    config = { contracts: [`${MOUNT}/contracts`], instances: instances.map((b) => ({ ...b, paths: [below] })) };
+    byPath.set(below, config);
+  }
+  return config;
 }
 
 /** The kinds of the violations of ssot-contracts that a check reports: of the Schema and of the invariants, and of the Relations (`relations`). */
@@ -140,14 +183,14 @@ const CHECKED_KINDS_WITH_RELATIONS = new Set([...CHECKED_KINDS, "relation"]);
 
 /**
  * The violations by `value` of the Contracts that the bindings `instances` bind, `value` read as the file `file` (an absolute path). The kinds
- * are those of `kinds`. The invariants are not run on a value that has a violation of the Schema with the severity error.
+ * are those of `kinds`. The invariants are not run on a value that has a violation of the Schema with the severity error. The value is checked
+ * as it is given, so `instances` have no `compose` (bindingsOf): a document is composed when it is read (readDocument), not when it is checked.
  */
 async function violationsOf(instances: Config["instances"], value: unknown, file: string, kinds: ReadonlySet<string>): Promise<ContractViolation[]> {
   // An Instance of ssot-contracts is an object; any other value is a violation of the type that every Schema declares.
   if (!isRecord(value)) return [{ path: "", message: `Expected an object, received ${value === null ? "null" : Array.isArray(value) ? "array" : typeof value}`, severity: "error" }];
 
-  // The value is checked as it is given: a document is composed when it is read (readDocument), not when it is checked.
-  const { source } = sourceAt(file, instances.map(({ compose: _, ...b }) => b), value);
+  const { source } = sourceAt(file, instances, value);
   try {
     const report = await validate(source, {}, { behaviors: compiledBehaviors });
     // The IDs of the Instances are not checked against anything: only the Schema decides what is a structural failure.
@@ -169,7 +212,7 @@ async function violationsOf(instances: Config["instances"], value: unknown, file
  * of a document are checked by validateContract, which reads the document in its directory with its commands and slots.
  */
 export async function contractViolations(contract: string, value: unknown): Promise<ContractViolation[]> {
-  return violationsOf(bindingsOf(contract), value, resolve(INPUT_FILE), CHECKED_KINDS);
+  return violationsOf(bindingsOf([contract], false), value, resolve(INPUT_FILE), CHECKED_KINDS);
 }
 
 /** The text of a structural failure made of `violations`. */
@@ -260,7 +303,7 @@ interface ReadFailure {
  * paths), or the failure.
  */
 async function readDocument(file: string, text?: string): Promise<{ document: CliContractsDocument; bases: string[] } | ReadFailure> {
-  const { source, path } = sourceAt(file, bindingsOf(DOCUMENT_CONTRACT), text);
+  const { source, path } = sourceAt(file, bindingsOf([DOCUMENT_CONTRACT], true), text);
   let resolved: ReturnType<typeof resolveInstance>;
   try {
     resolved = resolveInstance(source, { instance: path });
@@ -347,7 +390,7 @@ export async function validateContract(
   options: { basePath?: string; resolveExternalRefs?: boolean } = {},
 ): Promise<ValidateResult> {
   const documentContract = options.resolveExternalRefs === false ? LOCAL_DOCUMENT_CONTRACT : DOCUMENT_CONTRACT;
-  const instances = [documentContract, ...ELEMENT_CONTRACTS].flatMap(bindingsOf);
+  const instances = bindingsOf([documentContract, ...ELEMENT_CONTRACTS], false);
   const violations = await violationsOf(instances, doc, resolve(options.basePath ?? ".", INPUT_FILE), CHECKED_KINDS_WITH_RELATIONS);
   const diagnostics: Diagnostic[] = violations.map((v) => diagnosticOf({ ...v, code: v.code ?? STRUCTURE_RULE }));
   const errors = diagnostics.filter((d) => d.severity === "error");
@@ -376,10 +419,12 @@ export class RefResolutionError extends Error {
  * The document `doc` with every `$ref` replaced by the value it refers to (ssot-contracts `resolveSchemaRefs`): a JSON Pointer in the document, or
  * a YAML or JSON file relative to the directory `options.basePath` (the working directory when it is not given), whose own `$ref` are read from
  * its directory. The `$ref` inside `enum`, `const`, `default` and `examples` are data and stay as they are, and `$defs` and `definitions` are
- * dropped. Throws `RefResolutionError`.
+ * dropped. Throws `RefResolutionError`. The document is read through the source that validateContract checks it with (the bindings of the
+ * document, its commands and its slots, which the expansion does not read), so a run that checks a document and expands it reads it through one
+ * source.
  */
 export function resolveRefs(doc: CliContractsDocument, options: { basePath?: string } = {}): CliContractsDocument {
-  const { source, path } = sourceAt(resolve(options.basePath ?? ".", INPUT_FILE), [], doc);
+  const { source, path } = sourceAt(resolve(options.basePath ?? ".", INPUT_FILE), bindingsOf([DOCUMENT_CONTRACT, ...ELEMENT_CONTRACTS], false), doc);
   try {
     return resolveSchemaRefs(doc, { source, file: path }) as unknown as CliContractsDocument;
   } catch (error) {
@@ -439,6 +484,22 @@ export interface RenderedFile {
  * besides those of renderers/, `runtime` the helpers that the templates call besides the standard helpers and the Behaviors that an
  * `operation` runs. Returns the written files in the order of `generate`.
  */
+const renderConfigs = new Map<string, Config>();
+
+/**
+ * The configuration of renderInstance: the bindings of the Contract `contract` without their `compose` selecting the one Instance, and the
+ * bindings of `generate` that `generateBindings` returns for it. The same object for the same Contract and bindings of `generate`, so
+ * ssot-contracts checks it once in a run.
+ */
+function renderConfig(contract: string, generateBindings: (contract: string) => GenerateBinding[]): Config {
+  const instances = bindingsOf([contract], false).map((b) => ({ ...b, id: INSTANCE_ID, files: [INSTANCE_FILE] }));
+  const generateOf = generateBindings(instances[0]!.contract);
+  const key = JSON.stringify([contract, generateOf]);
+  let config = renderConfigs.get(key);
+  if (config === undefined) renderConfigs.set(key, (config = { contracts: ["contracts"], instances, generate: generateOf }));
+  return config;
+}
+
 async function renderInstance(
   contract: string,
   value: unknown,
@@ -446,9 +507,8 @@ async function renderInstance(
   generateBindings: (contract: string) => GenerateBinding[],
   runtime: RuntimeOptions,
 ): Promise<RenderedFile[]> {
-  const instances = bindingsOf(contract).map(({ compose: _, ...b }) => ({ ...b, id: INSTANCE_ID, files: [INSTANCE_FILE] }));
   const source = memorySource({
-    config: { contracts: ["contracts"], instances, generate: generateBindings(instances[0]!.contract) },
+    config: renderConfig(contract, generateBindings),
     // A value built in memory (the normalized contract) keeps a key whose value is absent as `undefined`, which is not a JSON value.
     files: { ...staticParts().files, ...files, [INSTANCE_FILE]: JSON.parse(JSON.stringify(value)) },
     resolutions,
