@@ -943,15 +943,14 @@ command_sets:
             description: "LLM API calls to configured provider"
             requires_secrets: [GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY]
             idempotent: true
+          description: >-
+            Makes network calls to the configured LLM provider when adapter is
+            not mock. Filesystem write only when --output is specified.
 
         x-agent:
           riskLevel: low
           requiresConfirmation: false
-          idempotent: true
           sideEffects: [network]
-          sideEffectNote: >-
-            Makes network calls to the configured LLM provider when adapter is
-            not mock. Filesystem write only when --output is specified.
           safeDryRunOption: show-prompt
           expectedDurationMs: 120000
           retryableExitCodes: [1, 12]
@@ -1118,15 +1117,14 @@ command_sets:
             description: "LLM API calls to configured provider"
             requires_secrets: [GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY]
             idempotent: true
+          description: >-
+            Makes network calls to the configured LLM provider when adapter is
+            not mock. Filesystem write only when --output is specified.
 
         x-agent:
           riskLevel: low
           requiresConfirmation: false
-          idempotent: true
           sideEffects: [network]
-          sideEffectNote: >-
-            Makes network calls to the configured LLM provider when adapter is
-            not mock. Filesystem write only when --output is specified.
           safeDryRunOption: show-prompt
           expectedDurationMs: 120000
           retryableExitCodes: [1, 12]
@@ -1375,15 +1373,14 @@ command_sets:
             description: "LLM API calls to configured provider"
             requires_secrets: [GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY]
             idempotent: true
+          description: >-
+            Makes network calls to the configured LLM provider when adapter is
+            not mock. Filesystem write only when --output is specified.
 
         x-agent:
           riskLevel: low
           requiresConfirmation: false
-          idempotent: true
           sideEffects: [network]
-          sideEffectNote: >-
-            Makes network calls to the configured LLM provider when adapter is
-            not mock. Filesystem write only when --output is specified.
           safeDryRunOption: show-prompt
           expectedDurationMs: 120000
           retryableExitCodes: [1, 12]
@@ -1559,15 +1556,14 @@ command_sets:
             description: "LLM API calls to configured provider"
             requires_secrets: [GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY]
             idempotent: true
+          description: >-
+            Makes network calls to the configured LLM provider when adapter is
+            not mock. Filesystem write only when --output is specified.
 
         x-agent:
           riskLevel: low
           requiresConfirmation: false
-          idempotent: true
           sideEffects: [network]
-          sideEffectNote: >-
-            Makes network calls to the configured LLM provider when adapter is
-            not mock. Filesystem write only when --output is specified.
           safeDryRunOption: show-prompt
           expectedDurationMs: 120000
           retryableExitCodes: [1, 12]
@@ -1741,15 +1737,14 @@ command_sets:
             description: "LLM API calls to configured provider"
             requires_secrets: [GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY]
             idempotent: true
+          description: >-
+            Makes network calls to the configured LLM provider when adapter is
+            not mock. Filesystem write only when --output is specified.
 
         x-agent:
           riskLevel: low
           requiresConfirmation: false
-          idempotent: true
           sideEffects: [network]
-          sideEffectNote: >-
-            Makes network calls to the configured LLM provider when adapter is
-            not mock. Filesystem write only when --output is specified.
           safeDryRunOption: show-prompt
           expectedDurationMs: 120000
           retryableExitCodes: [1, 12]
@@ -1914,15 +1909,14 @@ command_sets:
             description: "LLM API calls to configured provider"
             requires_secrets: [GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY]
             idempotent: true
+          description: >-
+            Makes network calls to the configured LLM provider when adapter is
+            not mock. Filesystem write only when --output is specified.
 
         x-agent:
           riskLevel: low
           requiresConfirmation: false
-          idempotent: true
           sideEffects: [network]
-          sideEffectNote: >-
-            Makes network calls to the configured LLM provider when adapter is
-            not mock. Filesystem write only when --output is specified.
           safeDryRunOption: show-prompt
           expectedDurationMs: 120000
           retryableExitCodes: [1, 12]
@@ -2067,15 +2061,14 @@ command_sets:
             description: "LLM API calls to configured provider"
             requires_secrets: [GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY]
             idempotent: true
+          description: >-
+            Makes network calls to the configured LLM provider when adapter is
+            not mock. Filesystem write only when --output is specified.
 
         x-agent:
           riskLevel: low
           requiresConfirmation: false
-          idempotent: true
           sideEffects: [network]
-          sideEffectNote: >-
-            Makes network calls to the configured LLM provider when adapter is
-            not mock. Filesystem write only when --output is specified.
           safeDryRunOption: show-prompt
           expectedDurationMs: 120000
           retryableExitCodes: [1, 12]

@@ -3157,10 +3157,8 @@ cli-contracts propose-agent-policy --file cli-contract.yaml --adapter gemini --f
 x-agent:
   riskLevel: low
   requiresConfirmation: false
-  idempotent: true
   sideEffects:
     - network
-  sideEffectNote: Makes network calls to the configured LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:
@@ -3847,10 +3845,8 @@ cli-contracts audit --file cli-contract.yaml --adapter claude --show-prompt
 x-agent:
   riskLevel: low
   requiresConfirmation: false
-  idempotent: true
   sideEffects:
     - network
-  sideEffectNote: Makes network calls to the configured LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:
@@ -4970,10 +4966,8 @@ cli-contracts propose-tests --file cli-contract.yaml --show-prompt
 x-agent:
   riskLevel: low
   requiresConfirmation: false
-  idempotent: true
   sideEffects:
     - network
-  sideEffectNote: Makes network calls to the configured LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:
@@ -5656,10 +5650,8 @@ cli-contracts explain-diff old.yaml new.yaml --show-prompt
 x-agent:
   riskLevel: low
   requiresConfirmation: false
-  idempotent: true
   sideEffects:
     - network
-  sideEffectNote: Makes network calls to the configured LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:
@@ -6346,10 +6338,8 @@ cli-contracts check-reference --file path/to/cli-contract.yaml --show-prompt
 x-agent:
   riskLevel: low
   requiresConfirmation: false
-  idempotent: true
   sideEffects:
     - network
-  sideEffectNote: Makes network calls to the configured LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:
@@ -7034,10 +7024,8 @@ cli-contracts suggest --from-readme README.md --adapter gemini
 x-agent:
   riskLevel: low
   requiresConfirmation: false
-  idempotent: true
   sideEffects:
     - network
-  sideEffectNote: Makes network calls to the configured LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:
@@ -7674,10 +7662,8 @@ cli-contracts bundle --adapter claude --output esbuild.bundle.mjs
 x-agent:
   riskLevel: low
   requiresConfirmation: false
-  idempotent: true
   sideEffects:
     - network
-  sideEffectNote: Makes network calls to the configured LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:
