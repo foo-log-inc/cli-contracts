@@ -6,7 +6,7 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "cli-contracts": "dist/cli-contracts.bundle.mjs"
+    "cli-contracts": "dist/bundle/main.mjs"
   },
   "exports": {
     ".": {
@@ -23,8 +23,7 @@
     }
   },
   "files": [
-    "dist/cli-contracts.bundle.mjs",
-    "dist/cli-contracts.bundle.mjs.map",
+    "dist/bundle",
     "dist/**/*.js",
     "dist/**/*.d.ts",
     "dist/**/*.d.ts.map",

@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 /**
- * Single-file bundle builder for cli-contracts CLI.
+ * Bundle builder for cli-contracts CLI.
  *
- * Produces dist/cli-contracts.bundle.mjs — a self-contained CLI that only
- * requires Node.js 22.5+ and (optionally) the LLM SDK packages that are kept
- * external: @anthropic-ai/claude-agent-sdk, @google/adk, @openai/agents,
- * @google/genai, agent-contracts-runtime.
+ * Produces a self-contained CLI that only requires Node.js 22.5+ and (optionally)
+ * the LLM SDK packages that are kept external: @anthropic-ai/claude-agent-sdk,
+ * @google/adk, @openai/agents, @google/genai, agent-contracts-runtime.
+ *
+ *   dist/bundle/main.mjs and its chunks   the CLI (src/cli.ts; main.mjs is the bin of package.json),
+ *                                         split at the modules that a command loads when it runs
+ *                                         (`import()`), so a run loads only the chunks of the command
+ *                                         it runs
  *
  * Usage:
  *   node esbuild.bundle.mjs            # normal bundle
@@ -21,6 +25,8 @@ const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const { documents } = await import("./src/generated/behaviors/documents.js");
 const minify = process.argv.includes("--minify");
 
+const OUT_DIR = "dist/bundle";
+
 const externalSdks = [
   "@anthropic-ai/claude-agent-sdk",
   "@anthropic-ai/sdk",
@@ -32,32 +38,29 @@ const externalSdks = [
   "agent-contracts-runtime",
 ];
 
-const resolveRuntimeDynamicImports = {
-  name: "resolve-runtime-dynamic-imports",
-  setup(_build) {},
-};
-
 /**
  * Plugin: inline build-time constants.
  *
- * - src/index.ts: replaces createRequire + package.json read with a constant.
+ * - src/package-info.ts: replaces the read of package.json with its values, as the chunks
+ *   are not next to package.json.
  * - src/cli.ts: strips the source shebang (banner provides it).
  * - src/generators/typescript.ts: inlines the policy-leaf.ts,
  *   program-runtime.ts and src/bc/ content so the generate command works without the
  *   source tree on disk.
+ * - src/contract-source.ts: inlines the templates of the Renderer Contracts.
  */
 const inlineBuildTimeConstants = {
   name: "inline-build-time-constants",
   setup(build) {
-    build.onLoad({ filter: /src[\\/]index\.ts$/ }, async (args) => {
-      let contents = readFileSync(args.path, "utf8");
-
-      contents = contents.replace(
-        /import { createRequire } from "node:module";\n\nconst require = createRequire\(import\.meta\.url\);\nconst pkg = require\("\.\.\/package\.json"\) as \{ version: string \};\n\nexport const VERSION: string = pkg\.version;/,
-        `export const VERSION: string = ${JSON.stringify(pkg.version)};`,
+    build.onLoad({ filter: /src[\\/]package-info\.ts$/ }, async (args) => {
+      const contents = readFileSync(args.path, "utf8");
+      const values = { version: pkg.version, dependencies: { "behavior-contracts": pkg.dependencies["behavior-contracts"] } };
+      const replaced = contents.replace(
+        /\/\/ <package-json>[^\n]*\n[\s\S]*?\/\/ <\/package-json>/,
+        () => `const pkg: { version: string; dependencies: Record<string, string> } = ${JSON.stringify(values)};`,
       );
-
-      return { contents, loader: "ts" };
+      if (replaced === contents) throw new Error("esbuild.bundle.mjs: package-json in package-info.ts was not found");
+      return { contents: replaced, loader: "ts" };
     });
 
     build.onLoad({ filter: /src[\\/]cli\.ts$/ }, async (args) => {
@@ -117,21 +120,31 @@ const inlineBuildTimeConstants = {
   },
 };
 
-const result = await build({
-  entryPoints: ["src/cli.ts"],
+const common = {
   bundle: true,
   format: "esm",
   platform: "node",
   target: "node22",
-  outfile: "dist/cli-contracts.bundle.mjs",
   minify,
+  logLevel: "info",
+};
+
+const cli = await build({
+  ...common,
+  entryPoints: { main: "src/cli.ts" },
+  outdir: OUT_DIR,
+  splitting: true,
+  outExtension: { ".js": ".mjs" },
+  chunkNames: "chunk-[hash]",
   sourcemap: true,
+  metafile: true,
 
   external: externalSdks,
 
   mainFields: ["module", "main"],
   conditions: ["import", "node"],
 
+  // Each file of the CLI is a module of its own; its CommonJS dependencies call require and read __filename and __dirname.
   banner: {
     js: [
       "#!/usr/bin/env node",
@@ -144,16 +157,14 @@ const result = await build({
     ].join("\n"),
   },
 
-  plugins: [resolveRuntimeDynamicImports, inlineBuildTimeConstants],
-
-  logLevel: "info",
+  plugins: [inlineBuildTimeConstants],
 });
 
-if (result.errors.length > 0) {
+if (cli.errors.length > 0) {
   process.exit(1);
 }
 
-const stat = statSync("dist/cli-contracts.bundle.mjs");
-const sizeKB = (stat.size / 1024).toFixed(1);
-const sizeMB = (stat.size / 1024 / 1024).toFixed(2);
-console.log(`\n✓ dist/cli-contracts.bundle.mjs  ${sizeKB} KB (${sizeMB} MB)`);
+// The files this build wrote (a file of an earlier build that is left in dist/bundle/ is not counted; `npm run clean` removes it).
+const files = Object.keys(cli.metafile.outputs).filter((path) => path.endsWith(".mjs"));
+const size = files.reduce((total, path) => total + statSync(path).size, 0);
+console.log(`✓ ${OUT_DIR}/  ${files.length} files, ${(size / 1024).toFixed(1)} KB (${(size / 1024 / 1024).toFixed(2)} MB)`);
