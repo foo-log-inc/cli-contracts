@@ -267,16 +267,33 @@ function entryAt(key: string, value: unknown, depth: number): string {
   return `${"  ".repeat(depth)}${JSON.stringify(key)}: ${jsonAt(value, depth)}`;
 }
 
-let parsedContract: { text: string; value: Record<string, unknown> } | undefined;
+/** The values of the texts of contract files: those that useContractValues gives, and the last text that contractValue parsed (`parsedText`). */
+const contractValues = new Map<string, Record<string, unknown>>();
+let parsedText: string | undefined;
 
 /**
- * The value of the text of a contract file as it is written (`contractYaml`, which a generated program embeds for extract), parsed once for the
- * last text: the generators of the program (the extract output and the JSON of the contract, of each language) read the same text more than once
- * in a run. The callers read the value and do not change it.
+ * Gives contractValue the values of the texts of the contract files that a run of generate read (the text of each file, and its one document as
+ * ssot-contracts parsed it when it read the file), instead of those of the run before: contractValue does not parse these texts again.
+ */
+export function useContractValues(values: Iterable<readonly [string, Record<string, unknown>]>): void {
+  contractValues.clear();
+  parsedText = undefined;
+  for (const [text, value] of values) contractValues.set(text, value);
+}
+
+/**
+ * The value of the text of a contract file as it is written (`contractYaml`, which a generated program embeds for extract): the value that
+ * useContractValues gave for the text, else the text parsed, once for the last text. The generators of the program (the extract output and the
+ * JSON of the contract, of each language) read the same text more than once in a run. The callers read the value and do not change it.
  */
 export function contractValue(contractYaml: string): Record<string, unknown> {
-  if (parsedContract?.text !== contractYaml) parsedContract = { text: contractYaml, value: parseYaml(contractYaml) as Record<string, unknown> };
-  return parsedContract.value;
+  let value = contractValues.get(contractYaml);
+  if (value === undefined) {
+    if (parsedText !== undefined) contractValues.delete(parsedText);
+    contractValues.set(contractYaml, (value = parseYaml(contractYaml) as Record<string, unknown>));
+    parsedText = contractYaml;
+  }
+  return value;
 }
 
 // The extract output, computed as the TypeScript program's extract action

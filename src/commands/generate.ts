@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
-import { parseContractFile, resolveRefs, validateContract } from "../contract-source.js";
+import { resolveRefs, validateContract, writtenContractFile } from "../contract-source.js";
 import { normalizeContract } from "../normalizer.js";
 import { runGenerators, type GenerateSource } from "../generators/index.js";
+import { useContractValues } from "../generators/runtime-spec.js";
 import type { GenerateResult } from "../generated/types.js";
 import type { CliContractsConfig } from "../generated/contract-types.js";
 import type { ValidateResult } from "../generated/types.js";
@@ -55,13 +56,17 @@ export async function runGenerate(
 
 /**
  * Reads and validates every contract file, in their order, as the sources the
- * generators run on. The first invalid contract is returned instead.
+ * generators run on. The first invalid contract is returned instead. The value
+ * of the text of each file is the document that the reading parsed
+ * (useContractValues), so the generators do not parse the file again.
  */
 export async function readSources(contractFiles: readonly string[]): Promise<GenerateSource[] | ValidationFailed> {
   const sources: GenerateSource[] = [];
+  const values: [string, Record<string, unknown>][] = [];
   for (const file of contractFiles) {
     const filePath = resolve(file);
-    let doc = await parseContractFile(filePath);
+    const read = await writtenContractFile(filePath);
+    let doc = read.document;
     const validation = await validateContract(doc, { basePath: dirname(filePath) });
 
     if (!validation.valid) {
@@ -69,7 +74,10 @@ export async function readSources(contractFiles: readonly string[]): Promise<Gen
     }
 
     doc = resolveRefs(doc, { basePath: dirname(filePath) });
-    sources.push({ file, ctx: await normalizeContract(doc), contractYaml: readFileSync(filePath, "utf-8") });
+    const contractYaml = readFileSync(filePath, "utf-8");
+    values.push([contractYaml, read.written]);
+    sources.push({ file, ctx: await normalizeContract(doc), contractYaml });
   }
+  useContractValues(values);
   return sources;
 }

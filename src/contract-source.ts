@@ -26,6 +26,7 @@ import {
   directorySource,
   generate,
   memorySource,
+  readDocumentsOf,
   resolveInstance,
   ResolveError as SsotResolveError,
   resolveSchemaRefs,
@@ -299,10 +300,14 @@ interface ReadFailure {
 /**
  * The document of the file `file` (an absolute path) composed with the documents its `extends` names (ssot-contracts `resolveInstance` with
  * the `compose` of the binding of cli.document), and checked against the Schema of the document. `text`, when given, is read at the place of
- * `file` instead of the disk. Returns the document and the paths of the documents it was composed from (as the source spells them: absolute
- * paths), or the failure.
+ * `file` instead of the disk. Returns the document, the paths of the documents it was composed from (as the source spells them: absolute
+ * paths) and the reading of the file as it is written (`written`: the one document of the file, not composed, which ssot-contracts parsed
+ * when it read the file: `readDocumentsOf`, which does not parse the file again), or the failure.
  */
-async function readDocument(file: string, text?: string): Promise<{ document: CliContractsDocument; bases: string[] } | ReadFailure> {
+async function readDocument(
+  file: string,
+  text?: string,
+): Promise<{ document: CliContractsDocument; bases: string[]; written: () => Record<string, unknown> } | ReadFailure> {
   const { source, path } = sourceAt(file, bindingsOf([DOCUMENT_CONTRACT], true), text);
   let resolved: ReturnType<typeof resolveInstance>;
   try {
@@ -321,17 +326,38 @@ async function readDocument(file: string, text?: string): Promise<{ document: Cl
   const [{ value, bases }] = resolved.documents;
   const failure = await structureFailure(DOCUMENT_CONTRACT, value);
   if (failure !== undefined) return { message: failure };
-  // The value satisfies the Schema of the document, which the type is generated from.
-  return { document: value as unknown as CliContractsDocument, bases };
+  // The value satisfies the Schema of the document, which the type is generated from. The file holds one document, an object (resolveInstance
+  // reads an object, and composes it into the value), and the documents of readDocumentsOf are not changed.
+  return { document: value as unknown as CliContractsDocument, bases, written: () => readDocumentsOf(source, path)[0] as Record<string, unknown> };
+}
+
+/** A contract file composed (ResolveResult), with the value of the file as it is written (the one document of the file, not composed). */
+export interface WrittenContract extends ResolveResult {
+  /** The one document of the file as it is written, as ssot-contracts parsed it when it read the file: the callers do not change it. */
+  written: Record<string, unknown>;
 }
 
 /** A contract file composed with the documents its `extends` names, checked against the Schema of the document. Throws `ResolveError`. */
 export async function resolveContractFile(filePath: string): Promise<ResolveResult> {
+  return (await readContractFile(filePath)).resolved;
+}
+
+/**
+ * A contract file composed with the documents its `extends` names and checked against the Schema of the document (resolveContractFile), with the
+ * value of the file as it is written, which the reading parsed (the file is parsed once). Throws `ResolveError`.
+ */
+export async function writtenContractFile(filePath: string): Promise<WrittenContract> {
+  const { resolved, written } = await readContractFile(filePath);
+  return { ...resolved, written: written() };
+}
+
+/** The reading of a contract file (resolveContractFile), and of the file as it is written (readDocument). Throws `ResolveError`. */
+async function readContractFile(filePath: string): Promise<{ resolved: ResolveResult; written: () => Record<string, unknown> }> {
   const sourcePath = resolve(filePath);
   const result = await readDocument(sourcePath);
   if ("message" in result) throw new ResolveError(result.message, sourcePath, result.cause);
   const root = parsePath(sourcePath).root;
-  return { document: result.document, sourcePath, basePaths: result.bases.map((base) => resolve(root, base)) };
+  return { resolved: { document: result.document, sourcePath, basePaths: result.bases.map((base) => resolve(root, base)) }, written: result.written };
 }
 
 /** The document of a contract file (resolveContractFile). Throws `ResolveError`. */
