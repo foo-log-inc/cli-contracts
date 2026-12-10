@@ -18,7 +18,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt } from "./bc-runtime/runtime.js";
+import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, materializeAbsentOpt } from "./bc-runtime/runtime.js";
 import type { AsyncHandlers, Handlers, PortableType, Scope, Value } from "./bc-runtime/runtime.js";
 
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
@@ -80,28 +80,2134 @@ const i64$1000000000: Value = BigInt("1000000000");
 const i64$10: Value = BigInt("10");
 const i64$m1: Value = BigInt("-1");
 
-const type$0: PortableType = {"name":"Invocation","obj":{"args":{"arr":{"name":"Argument","obj":{"kind":"string","value":"string","values":{"arr":"string"}}}},"commandId":"string","commandName":"string","errorCode":"string","exitCode":"int","files":{"arr":{"name":"FileCheck","obj":{"message":"string","path":"string"}}},"globals":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"kind":"string","message":"string","opts":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"showPrompt":"bool","stderr":"string","stdout":"string"}};
-const type$1: PortableType = "string";
-const type$2: PortableType = {"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}};
-const type$3: PortableType = {"name":"ExtractSpec","obj":{"filterHead":"string","filterTail":"string","jsonWithMeta":"string","jsonWithoutMeta":"string","sets":{"arr":{"name":"ExtractSet","obj":{"after":{"arr":"string"},"before":{"arr":"string"},"commands":{"arr":{"name":"ExtractCommand","obj":{"id":"string","text":"string"}}},"id":"string","key":"string"}}},"yamlWithMeta":"string","yamlWithoutMeta":"string"}};
-const type$4: PortableType = {"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}};
-const type$5: PortableType = {"name":"PolicyDef","obj":{"effects":{"name":"EffectsDef","obj":{"confirmation":"bool","executionMode":{"opt":"string"},"network":"bool","networkEffects":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}},"options":{"arr":{"name":"OptionDef","obj":{"effects":{"name":"EffectsDef","obj":{"confirmation":"bool","executionMode":{"opt":"string"},"network":"bool","networkEffects":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}},"fileReads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"fileWrites":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"isBoolean":"bool","key":"string","name":"string","repeatable":"bool"}}},"secrets":{"arr":"string"}}};
-const type$6: PortableType = {"map":{"name":"OptionValue","obj":{"bool":"bool","kind":"string","string":{"opt":"string"},"strings":{"arr":"string"}}}};
-const type$7: PortableType = {"arr":{"name":"Source","obj":{"effects":{"name":"EffectsDef","obj":{"confirmation":"bool","executionMode":{"opt":"string"},"network":"bool","networkEffects":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}},"fileReads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"fileWrites":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}}};
-const type$8: PortableType = {"name":"Collected","obj":{"confirmation":"bool","executionMode":{"opt":"string"},"network":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","sideEffects":{"arr":"string"},"writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}};
-const type$9: PortableType = {"arr":{"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stderrFormat":"string","stdout":"bool"}}};
-const type$10: PortableType = {"name":"HandlerOutcome","obj":{"errorCode":"string","exitCode":"int","message":"string"}};
-const type$11: PortableType = {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stderrFormat":"string","stdout":"bool"}};
-const type$12: PortableType = {"arr":{"name":"NodeSpec","obj":{"action":"string","arguments":{"arr":{"name":"ArgumentSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","hasChoices":"bool","integer":"bool","maximum":"string","minimum":"string","mustExist":"bool","name":"string","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"required":"bool","variadic":"bool"}}},"children":{"arr":{"name":"ChildSpec","obj":{"name":"string","path":"string"}}},"commandId":"string","commandSuggestions":{"arr":"string"},"constraints":{"arr":{"name":"ConstraintSpec","obj":{"kind":"string","members":{"arr":{"name":"ConstraintMember","obj":{"argument":"int","flags":"string","key":"string","name":"string"}}}}}},"defaultCommand":"string","digitShortOption":"bool","help":"string","helpCommand":"string","helpLong":"string","helpShort":"string","initial":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"introspect":"bool","llm":"bool","name":"string","optionSuggestions":{"arr":"string"},"options":{"arr":{"name":"OptionSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","flags":"string","hasChoices":"bool","integer":"bool","key":"string","kind":"string","long":"string","mandatory":"bool","maximum":"string","minimum":"string","mustExist":"bool","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"short":"string","variadic":"bool","version":"bool"}}},"path":"string"}}};
-const type$13: PortableType = {"name":"Level","obj":{"ancestors":{"arr":{"name":"Frame","obj":{"given":{"arr":"string"},"node":{"name":"NodeSpec","obj":{"action":"string","arguments":{"arr":{"name":"ArgumentSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","hasChoices":"bool","integer":"bool","maximum":"string","minimum":"string","mustExist":"bool","name":"string","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"required":"bool","variadic":"bool"}}},"children":{"arr":{"name":"ChildSpec","obj":{"name":"string","path":"string"}}},"commandId":"string","commandSuggestions":{"arr":"string"},"constraints":{"arr":{"name":"ConstraintSpec","obj":{"kind":"string","members":{"arr":{"name":"ConstraintMember","obj":{"argument":"int","flags":"string","key":"string","name":"string"}}}}}},"defaultCommand":"string","digitShortOption":"bool","help":"string","helpCommand":"string","helpLong":"string","helpShort":"string","initial":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"introspect":"bool","llm":"bool","name":"string","optionSuggestions":{"arr":"string"},"options":{"arr":{"name":"OptionSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","flags":"string","hasChoices":"bool","integer":"bool","key":"string","kind":"string","long":"string","mandatory":"bool","maximum":"string","minimum":"string","mustExist":"bool","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"short":"string","variadic":"bool","version":"bool"}}},"path":"string"}},"values":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}}}}},"done":{"name":"Invocation","obj":{"args":{"arr":{"name":"Argument","obj":{"kind":"string","value":"string","values":{"arr":"string"}}}},"commandId":"string","commandName":"string","errorCode":"string","exitCode":"int","files":{"arr":{"name":"FileCheck","obj":{"message":"string","path":"string"}}},"globals":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"kind":"string","message":"string","opts":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"showPrompt":"bool","stderr":"string","stdout":"string"}},"facts":{"name":"Facts","obj":{"args":{"arr":"string"},"choice":"string","code":"string","commandMessage":"string","globals":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"invalid":"string","mandatory":"string","message":"string","ops":{"arr":"string"},"optionMessage":"string","processed":{"arr":{"name":"Argument","obj":{"kind":"string","value":"string","values":{"arr":"string"}}}},"rest":{"arr":"string"},"violation":{"name":"Violation","obj":{"code":"string","message":"string"}}}},"node":{"name":"NodeSpec","obj":{"action":"string","arguments":{"arr":{"name":"ArgumentSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","hasChoices":"bool","integer":"bool","maximum":"string","minimum":"string","mustExist":"bool","name":"string","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"required":"bool","variadic":"bool"}}},"children":{"arr":{"name":"ChildSpec","obj":{"name":"string","path":"string"}}},"commandId":"string","commandSuggestions":{"arr":"string"},"constraints":{"arr":{"name":"ConstraintSpec","obj":{"kind":"string","members":{"arr":{"name":"ConstraintMember","obj":{"argument":"int","flags":"string","key":"string","name":"string"}}}}}},"defaultCommand":"string","digitShortOption":"bool","help":"string","helpCommand":"string","helpLong":"string","helpShort":"string","initial":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"introspect":"bool","llm":"bool","name":"string","optionSuggestions":{"arr":"string"},"options":{"arr":{"name":"OptionSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","flags":"string","hasChoices":"bool","integer":"bool","key":"string","kind":"string","long":"string","mandatory":"bool","maximum":"string","minimum":"string","mustExist":"bool","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"short":"string","variadic":"bool","version":"bool"}}},"path":"string"}},"operands":{"arr":"string"},"path":"string","scan":{"name":"Scan","obj":{"given":{"arr":"string"},"halt":{"name":"Halt","obj":{"code":"string","kind":"string","message":"string"}},"operands":{"arr":"string"},"queue":{"arr":"string"},"stop":"bool","toUnknown":"bool","unknown":{"arr":"string"},"values":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"variadic":"string"}},"unknown":{"arr":"string"},"values":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}}}};
+const type$0: PortableType = {"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}};
+const type$1: PortableType = {"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}};
+const type$2: PortableType = "bool";
+const type$3: PortableType = "string";
+const type$4: PortableType = {"arr":"string"};
+const type$5: PortableType = {"arr":{"name":"Source","obj":{"effects":{"name":"EffectsDef","obj":{"confirmation":"bool","executionMode":{"opt":"string"},"network":"bool","networkEffects":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}},"fileReads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"fileWrites":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}}};
+const type$6: PortableType = {"name":"Source","obj":{"effects":{"name":"EffectsDef","obj":{"confirmation":"bool","executionMode":{"opt":"string"},"network":"bool","networkEffects":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}},"fileReads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"fileWrites":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}};
+const type$7: PortableType = {"name":"EffectsDef","obj":{"confirmation":"bool","executionMode":{"opt":"string"},"network":"bool","networkEffects":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}};
+const type$8: PortableType = {"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}};
+const type$9: PortableType = {"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}};
+const type$10: PortableType = {"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}};
+const type$11: PortableType = {"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}};
+const type$12: PortableType = "int";
+const type$13: PortableType = {"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}};
+const type$14: PortableType = {"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}};
+const type$15: PortableType = {"name":"Collected","obj":{"confirmation":"bool","executionMode":{"opt":"string"},"network":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","sideEffects":{"arr":"string"},"writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}};
+const type$16: PortableType = {"arr":{"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stderrFormat":"string","stdout":"bool"}}};
+const type$17: PortableType = {"name":"DeclaredExit","obj":{"code":"int","stderr":"bool","stderrFormat":"string","stdout":"bool"}};
+const type$18: PortableType = {"name":"Level","obj":{"ancestors":{"arr":{"name":"Frame","obj":{"given":{"arr":"string"},"node":{"name":"NodeSpec","obj":{"action":"string","arguments":{"arr":{"name":"ArgumentSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","hasChoices":"bool","integer":"bool","maximum":"string","minimum":"string","mustExist":"bool","name":"string","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"required":"bool","variadic":"bool"}}},"children":{"arr":{"name":"ChildSpec","obj":{"name":"string","path":"string"}}},"commandId":"string","commandSuggestions":{"arr":"string"},"constraints":{"arr":{"name":"ConstraintSpec","obj":{"kind":"string","members":{"arr":{"name":"ConstraintMember","obj":{"argument":"int","flags":"string","key":"string","name":"string"}}}}}},"defaultCommand":"string","digitShortOption":"bool","help":"string","helpCommand":"string","helpLong":"string","helpShort":"string","initial":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"introspect":"bool","llm":"bool","name":"string","optionSuggestions":{"arr":"string"},"options":{"arr":{"name":"OptionSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","flags":"string","hasChoices":"bool","integer":"bool","key":"string","kind":"string","long":"string","mandatory":"bool","maximum":"string","minimum":"string","mustExist":"bool","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"short":"string","variadic":"bool","version":"bool"}}},"path":"string"}},"values":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}}}}},"done":{"name":"Invocation","obj":{"args":{"arr":{"name":"Argument","obj":{"kind":"string","value":"string","values":{"arr":"string"}}}},"commandId":"string","commandName":"string","errorCode":"string","exitCode":"int","files":{"arr":{"name":"FileCheck","obj":{"message":"string","path":"string"}}},"globals":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"kind":"string","message":"string","opts":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"showPrompt":"bool","stderr":"string","stdout":"string"}},"facts":{"name":"Facts","obj":{"args":{"arr":"string"},"choice":"string","code":"string","commandMessage":"string","globals":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"invalid":"string","mandatory":"string","message":"string","ops":{"arr":"string"},"optionMessage":"string","processed":{"arr":{"name":"Argument","obj":{"kind":"string","value":"string","values":{"arr":"string"}}}},"rest":{"arr":"string"},"violation":{"name":"Violation","obj":{"code":"string","message":"string"}}}},"node":{"name":"NodeSpec","obj":{"action":"string","arguments":{"arr":{"name":"ArgumentSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","hasChoices":"bool","integer":"bool","maximum":"string","minimum":"string","mustExist":"bool","name":"string","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"required":"bool","variadic":"bool"}}},"children":{"arr":{"name":"ChildSpec","obj":{"name":"string","path":"string"}}},"commandId":"string","commandSuggestions":{"arr":"string"},"constraints":{"arr":{"name":"ConstraintSpec","obj":{"kind":"string","members":{"arr":{"name":"ConstraintMember","obj":{"argument":"int","flags":"string","key":"string","name":"string"}}}}}},"defaultCommand":"string","digitShortOption":"bool","help":"string","helpCommand":"string","helpLong":"string","helpShort":"string","initial":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"introspect":"bool","llm":"bool","name":"string","optionSuggestions":{"arr":"string"},"options":{"arr":{"name":"OptionSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","flags":"string","hasChoices":"bool","integer":"bool","key":"string","kind":"string","long":"string","mandatory":"bool","maximum":"string","minimum":"string","mustExist":"bool","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"short":"string","variadic":"bool","version":"bool"}}},"path":"string"}},"operands":{"arr":"string"},"path":"string","scan":{"name":"Scan","obj":{"given":{"arr":"string"},"halt":{"name":"Halt","obj":{"code":"string","kind":"string","message":"string"}},"operands":{"arr":"string"},"queue":{"arr":"string"},"stop":"bool","toUnknown":"bool","unknown":{"arr":"string"},"values":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"variadic":"string"}},"unknown":{"arr":"string"},"values":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}}}};
+const type$19: PortableType = {"arr":{"name":"Frame","obj":{"given":{"arr":"string"},"node":{"name":"NodeSpec","obj":{"action":"string","arguments":{"arr":{"name":"ArgumentSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","hasChoices":"bool","integer":"bool","maximum":"string","minimum":"string","mustExist":"bool","name":"string","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"required":"bool","variadic":"bool"}}},"children":{"arr":{"name":"ChildSpec","obj":{"name":"string","path":"string"}}},"commandId":"string","commandSuggestions":{"arr":"string"},"constraints":{"arr":{"name":"ConstraintSpec","obj":{"kind":"string","members":{"arr":{"name":"ConstraintMember","obj":{"argument":"int","flags":"string","key":"string","name":"string"}}}}}},"defaultCommand":"string","digitShortOption":"bool","help":"string","helpCommand":"string","helpLong":"string","helpShort":"string","initial":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"introspect":"bool","llm":"bool","name":"string","optionSuggestions":{"arr":"string"},"options":{"arr":{"name":"OptionSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","flags":"string","hasChoices":"bool","integer":"bool","key":"string","kind":"string","long":"string","mandatory":"bool","maximum":"string","minimum":"string","mustExist":"bool","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"short":"string","variadic":"bool","version":"bool"}}},"path":"string"}},"values":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}}}}};
+const type$20: PortableType = {"name":"Frame","obj":{"given":{"arr":"string"},"node":{"name":"NodeSpec","obj":{"action":"string","arguments":{"arr":{"name":"ArgumentSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","hasChoices":"bool","integer":"bool","maximum":"string","minimum":"string","mustExist":"bool","name":"string","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"required":"bool","variadic":"bool"}}},"children":{"arr":{"name":"ChildSpec","obj":{"name":"string","path":"string"}}},"commandId":"string","commandSuggestions":{"arr":"string"},"constraints":{"arr":{"name":"ConstraintSpec","obj":{"kind":"string","members":{"arr":{"name":"ConstraintMember","obj":{"argument":"int","flags":"string","key":"string","name":"string"}}}}}},"defaultCommand":"string","digitShortOption":"bool","help":"string","helpCommand":"string","helpLong":"string","helpShort":"string","initial":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"introspect":"bool","llm":"bool","name":"string","optionSuggestions":{"arr":"string"},"options":{"arr":{"name":"OptionSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","flags":"string","hasChoices":"bool","integer":"bool","key":"string","kind":"string","long":"string","mandatory":"bool","maximum":"string","minimum":"string","mustExist":"bool","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"short":"string","variadic":"bool","version":"bool"}}},"path":"string"}},"values":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}}}};
+const type$21: PortableType = {"name":"NodeSpec","obj":{"action":"string","arguments":{"arr":{"name":"ArgumentSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","hasChoices":"bool","integer":"bool","maximum":"string","minimum":"string","mustExist":"bool","name":"string","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"required":"bool","variadic":"bool"}}},"children":{"arr":{"name":"ChildSpec","obj":{"name":"string","path":"string"}}},"commandId":"string","commandSuggestions":{"arr":"string"},"constraints":{"arr":{"name":"ConstraintSpec","obj":{"kind":"string","members":{"arr":{"name":"ConstraintMember","obj":{"argument":"int","flags":"string","key":"string","name":"string"}}}}}},"defaultCommand":"string","digitShortOption":"bool","help":"string","helpCommand":"string","helpLong":"string","helpShort":"string","initial":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"introspect":"bool","llm":"bool","name":"string","optionSuggestions":{"arr":"string"},"options":{"arr":{"name":"OptionSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","flags":"string","hasChoices":"bool","integer":"bool","key":"string","kind":"string","long":"string","mandatory":"bool","maximum":"string","minimum":"string","mustExist":"bool","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"short":"string","variadic":"bool","version":"bool"}}},"path":"string"}};
+const type$22: PortableType = {"arr":{"name":"ArgumentSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","hasChoices":"bool","integer":"bool","maximum":"string","minimum":"string","mustExist":"bool","name":"string","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"required":"bool","variadic":"bool"}}};
+const type$23: PortableType = {"name":"ArgumentSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","hasChoices":"bool","integer":"bool","maximum":"string","minimum":"string","mustExist":"bool","name":"string","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"required":"bool","variadic":"bool"}};
+const type$24: PortableType = {"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}};
+const type$25: PortableType = {"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}};
+const type$26: PortableType = {"arr":"int"};
+const type$27: PortableType = {"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}};
+const type$28: PortableType = {"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}};
+const type$29: PortableType = {"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}};
+const type$30: PortableType = {"name":"CharRange","obj":{"hi":"string","lo":"string"}};
+const type$31: PortableType = {"arr":{"name":"ChildSpec","obj":{"name":"string","path":"string"}}};
+const type$32: PortableType = {"name":"ChildSpec","obj":{"name":"string","path":"string"}};
+const type$33: PortableType = {"arr":{"name":"ConstraintSpec","obj":{"kind":"string","members":{"arr":{"name":"ConstraintMember","obj":{"argument":"int","flags":"string","key":"string","name":"string"}}}}}};
+const type$34: PortableType = {"name":"ConstraintSpec","obj":{"kind":"string","members":{"arr":{"name":"ConstraintMember","obj":{"argument":"int","flags":"string","key":"string","name":"string"}}}}};
+const type$35: PortableType = {"arr":{"name":"ConstraintMember","obj":{"argument":"int","flags":"string","key":"string","name":"string"}}};
+const type$36: PortableType = {"name":"ConstraintMember","obj":{"argument":"int","flags":"string","key":"string","name":"string"}};
+const type$37: PortableType = {"arr":{"name":"OptionSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","flags":"string","hasChoices":"bool","integer":"bool","key":"string","kind":"string","long":"string","mandatory":"bool","maximum":"string","minimum":"string","mustExist":"bool","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"short":"string","variadic":"bool","version":"bool"}}};
+const type$38: PortableType = {"name":"OptionSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","flags":"string","hasChoices":"bool","integer":"bool","key":"string","kind":"string","long":"string","mandatory":"bool","maximum":"string","minimum":"string","mustExist":"bool","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"short":"string","variadic":"bool","version":"bool"}};
+const type$39: PortableType = {"name":"Invocation","obj":{"args":{"arr":{"name":"Argument","obj":{"kind":"string","value":"string","values":{"arr":"string"}}}},"commandId":"string","commandName":"string","errorCode":"string","exitCode":"int","files":{"arr":{"name":"FileCheck","obj":{"message":"string","path":"string"}}},"globals":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"kind":"string","message":"string","opts":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"showPrompt":"bool","stderr":"string","stdout":"string"}};
+const type$40: PortableType = {"arr":{"name":"Argument","obj":{"kind":"string","value":"string","values":{"arr":"string"}}}};
+const type$41: PortableType = {"name":"Argument","obj":{"kind":"string","value":"string","values":{"arr":"string"}}};
+const type$42: PortableType = {"arr":{"name":"FileCheck","obj":{"message":"string","path":"string"}}};
+const type$43: PortableType = {"name":"FileCheck","obj":{"message":"string","path":"string"}};
+const type$44: PortableType = {"name":"Facts","obj":{"args":{"arr":"string"},"choice":"string","code":"string","commandMessage":"string","globals":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"invalid":"string","mandatory":"string","message":"string","ops":{"arr":"string"},"optionMessage":"string","processed":{"arr":{"name":"Argument","obj":{"kind":"string","value":"string","values":{"arr":"string"}}}},"rest":{"arr":"string"},"violation":{"name":"Violation","obj":{"code":"string","message":"string"}}}};
+const type$45: PortableType = {"name":"Violation","obj":{"code":"string","message":"string"}};
+const type$46: PortableType = {"name":"Scan","obj":{"given":{"arr":"string"},"halt":{"name":"Halt","obj":{"code":"string","kind":"string","message":"string"}},"operands":{"arr":"string"},"queue":{"arr":"string"},"stop":"bool","toUnknown":"bool","unknown":{"arr":"string"},"values":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"variadic":"string"}};
+const type$47: PortableType = {"name":"Halt","obj":{"code":"string","kind":"string","message":"string"}};
+const type$48: PortableType = {"name":"ExtractSpec","obj":{"filterHead":"string","filterTail":"string","jsonWithMeta":"string","jsonWithoutMeta":"string","sets":{"arr":{"name":"ExtractSet","obj":{"after":{"arr":"string"},"before":{"arr":"string"},"commands":{"arr":{"name":"ExtractCommand","obj":{"id":"string","text":"string"}}},"id":"string","key":"string"}}},"yamlWithMeta":"string","yamlWithoutMeta":"string"}};
+const type$49: PortableType = {"name":"PolicyDef","obj":{"effects":{"name":"EffectsDef","obj":{"confirmation":"bool","executionMode":{"opt":"string"},"network":"bool","networkEffects":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}},"options":{"arr":{"name":"OptionDef","obj":{"effects":{"name":"EffectsDef","obj":{"confirmation":"bool","executionMode":{"opt":"string"},"network":"bool","networkEffects":{"arr":{"name":"NetworkEffect","obj":{"description":{"opt":"string"},"domains":{"opt":{"arr":"string"}},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"source":"string"}}},"reads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"riskLevel":"string","riskRank":"int","writes":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}}}},"fileReads":{"arr":{"name":"ReadEffect","obj":{"description":{"opt":"string"},"kind":"string","option":{"opt":"string"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"fileWrites":{"arr":{"name":"WriteEffect","obj":{"description":{"opt":"string"},"destructive":{"opt":"bool"},"idempotencyKey":{"opt":"string"},"idempotent":{"opt":"bool"},"idempotentNote":{"opt":"string"},"kind":"string","mode":{"opt":"string"},"option":{"opt":"string"},"overwrite":{"opt":"bool"},"path":{"opt":"string"},"source":"string","target":{"opt":"string"}}}},"isBoolean":"bool","key":"string","name":"string","repeatable":"bool"}}},"secrets":{"arr":"string"}}};
+const type$50: PortableType = {"map":{"name":"OptionValue","obj":{"bool":"bool","kind":"string","string":{"opt":"string"},"strings":{"arr":"string"}}}};
+const type$51: PortableType = {"name":"HandlerOutcome","obj":{"errorCode":"string","exitCode":"int","message":"string"}};
+const type$52: PortableType = {"arr":{"name":"NodeSpec","obj":{"action":"string","arguments":{"arr":{"name":"ArgumentSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","hasChoices":"bool","integer":"bool","maximum":"string","minimum":"string","mustExist":"bool","name":"string","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"required":"bool","variadic":"bool"}}},"children":{"arr":{"name":"ChildSpec","obj":{"name":"string","path":"string"}}},"commandId":"string","commandSuggestions":{"arr":"string"},"constraints":{"arr":{"name":"ConstraintSpec","obj":{"kind":"string","members":{"arr":{"name":"ConstraintMember","obj":{"argument":"int","flags":"string","key":"string","name":"string"}}}}}},"defaultCommand":"string","digitShortOption":"bool","help":"string","helpCommand":"string","helpLong":"string","helpShort":"string","initial":{"arr":{"name":"Entry","obj":{"bool":"bool","key":"string","kind":"string","strings":{"arr":"string"},"text":"string"}}},"introspect":"bool","llm":"bool","name":"string","optionSuggestions":{"arr":"string"},"options":{"arr":{"name":"OptionSpec","obj":{"choices":{"arr":"string"},"exclusiveMaximum":"string","exclusiveMinimum":"string","flags":"string","hasChoices":"bool","integer":"bool","key":"string","kind":"string","long":"string","mandatory":"bool","maximum":"string","minimum":"string","mustExist":"bool","number":"bool","patterns":{"arr":{"name":"PatternSpec","obj":{"accept":"int","first":{"arr":"int"},"firstEmpty":{"arr":"int"},"later":{"arr":"int"},"laterAtEnd":{"arr":"int"},"source":"string","states":{"arr":{"name":"PatternState","obj":{"negate":"bool","next":{"arr":"int"},"nextAtEnd":{"arr":"int"},"ranges":{"arr":{"name":"CharRange","obj":{"hi":"string","lo":"string"}}}}}}}}},"short":"string","variadic":"bool","version":"bool"}}},"path":"string"}}};
+
+function cf$0(n: string, v: Value, f: string): Value {
+  return (typeof v === "string" ? v : cgp.conformScalar(n, v, "string", f, undefined));
+}
+
+function cf$1(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$0, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$2(n, e, f + "[" + i + "]"));
+}
+
+function cf$2(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$1, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value, m4: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "bool")) {
+    const e = o["bool"] as Value;
+    m0 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "bool"));
+  } else return cgp.conformMissingProp(n, f, "bool", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "key")) {
+    const e = o["key"] as Value;
+    m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "key"));
+  } else return cgp.conformMissingProp(n, f, "key", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "kind")) {
+    const e = o["kind"] as Value;
+    m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "kind"));
+  } else return cgp.conformMissingProp(n, f, "kind", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "strings")) {
+    const e = o["strings"] as Value;
+    m3 = cf$3(n, e, f + "." + "strings");
+  } else return cgp.conformMissingProp(n, f, "strings", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "text")) {
+    const e = o["text"] as Value;
+    m4 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "text"));
+  } else return cgp.conformMissingProp(n, f, "text", type$3);
+  return { "bool": m0, "key": m1, "kind": m2, "strings": m3, "text": m4 };
+}
+
+function cf$3(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$4, v);
+  return (v as Value[]).map((e: Value, i: number): Value => (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, i)));
+}
+
+function cf$4(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$5, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$5(n, e, f + "[" + i + "]"));
+}
+
+function cf$5(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$6, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "effects")) {
+    const e = o["effects"] as Value;
+    m0 = cf$6(n, e, f + "." + "effects");
+  } else return cgp.conformMissingProp(n, f, "effects", type$7);
+  if (Object.prototype.hasOwnProperty.call(o, "fileReads")) {
+    const e = o["fileReads"] as Value;
+    m1 = cf$9(n, e, f + "." + "fileReads");
+  } else return cgp.conformMissingProp(n, f, "fileReads", type$10);
+  if (Object.prototype.hasOwnProperty.call(o, "fileWrites")) {
+    const e = o["fileWrites"] as Value;
+    m2 = cf$11(n, e, f + "." + "fileWrites");
+  } else return cgp.conformMissingProp(n, f, "fileWrites", type$13);
+  return { "effects": m0, "fileReads": m1, "fileWrites": m2 };
+}
+
+function cf$6(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$7, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value, m4: Value, m5: Value, m6: Value, m7: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "confirmation")) {
+    const e = o["confirmation"] as Value;
+    m0 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "confirmation"));
+  } else return cgp.conformMissingProp(n, f, "confirmation", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "executionMode")) {
+    const e = o["executionMode"] as Value;
+    m1 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "executionMode")));
+  } else m1 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "network")) {
+    const e = o["network"] as Value;
+    m2 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "network"));
+  } else return cgp.conformMissingProp(n, f, "network", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "networkEffects")) {
+    const e = o["networkEffects"] as Value;
+    m3 = cf$7(n, e, f + "." + "networkEffects");
+  } else return cgp.conformMissingProp(n, f, "networkEffects", type$8);
+  if (Object.prototype.hasOwnProperty.call(o, "reads")) {
+    const e = o["reads"] as Value;
+    m4 = cf$9(n, e, f + "." + "reads");
+  } else return cgp.conformMissingProp(n, f, "reads", type$10);
+  if (Object.prototype.hasOwnProperty.call(o, "riskLevel")) {
+    const e = o["riskLevel"] as Value;
+    m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "riskLevel"));
+  } else return cgp.conformMissingProp(n, f, "riskLevel", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "riskRank")) {
+    const e = o["riskRank"] as Value;
+    m6 = cgp.conformScalar(n, e, "int", f, "riskRank");
+  } else return cgp.conformMissingProp(n, f, "riskRank", type$12);
+  if (Object.prototype.hasOwnProperty.call(o, "writes")) {
+    const e = o["writes"] as Value;
+    m7 = cf$11(n, e, f + "." + "writes");
+  } else return cgp.conformMissingProp(n, f, "writes", type$13);
+  return { "confirmation": m0, "executionMode": m1, "network": m2, "networkEffects": m3, "reads": m4, "riskLevel": m5, "riskRank": m6, "writes": m7 };
+}
+
+function cf$7(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$8, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$8(n, e, f + "[" + i + "]"));
+}
+
+function cf$8(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$9, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value, m4: Value, m5: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "description")) {
+    const e = o["description"] as Value;
+    m0 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "description")));
+  } else m0 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "domains")) {
+    const e = o["domains"] as Value;
+    m1 = (e === null ? null : cf$3(n, e, f + "." + "domains"));
+  } else m1 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "idempotencyKey")) {
+    const e = o["idempotencyKey"] as Value;
+    m2 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "idempotencyKey")));
+  } else m2 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "idempotent")) {
+    const e = o["idempotent"] as Value;
+    m3 = (e === null ? null : (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "idempotent")));
+  } else m3 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "idempotentNote")) {
+    const e = o["idempotentNote"] as Value;
+    m4 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "idempotentNote")));
+  } else m4 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "source")) {
+    const e = o["source"] as Value;
+    m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "source"));
+  } else return cgp.conformMissingProp(n, f, "source", type$3);
+  return { "description": m0, "domains": m1, "idempotencyKey": m2, "idempotent": m3, "idempotentNote": m4, "source": m5 };
+}
+
+function cf$9(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$10, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$10(n, e, f + "[" + i + "]"));
+}
+
+function cf$10(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$11, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value, m4: Value, m5: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "description")) {
+    const e = o["description"] as Value;
+    m0 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "description")));
+  } else m0 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "kind")) {
+    const e = o["kind"] as Value;
+    m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "kind"));
+  } else return cgp.conformMissingProp(n, f, "kind", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "option")) {
+    const e = o["option"] as Value;
+    m2 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "option")));
+  } else m2 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "path")) {
+    const e = o["path"] as Value;
+    m3 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "path")));
+  } else m3 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "source")) {
+    const e = o["source"] as Value;
+    m4 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "source"));
+  } else return cgp.conformMissingProp(n, f, "source", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "target")) {
+    const e = o["target"] as Value;
+    m5 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "target")));
+  } else m5 = null;
+  return { "description": m0, "kind": m1, "option": m2, "path": m3, "source": m4, "target": m5 };
+}
+
+function cf$11(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$13, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$12(n, e, f + "[" + i + "]"));
+}
+
+function cf$12(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$14, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value, m4: Value, m5: Value, m6: Value, m7: Value, m8: Value, m9: Value, m10: Value, m11: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "description")) {
+    const e = o["description"] as Value;
+    m0 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "description")));
+  } else m0 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "destructive")) {
+    const e = o["destructive"] as Value;
+    m1 = (e === null ? null : (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "destructive")));
+  } else m1 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "idempotencyKey")) {
+    const e = o["idempotencyKey"] as Value;
+    m2 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "idempotencyKey")));
+  } else m2 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "idempotent")) {
+    const e = o["idempotent"] as Value;
+    m3 = (e === null ? null : (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "idempotent")));
+  } else m3 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "idempotentNote")) {
+    const e = o["idempotentNote"] as Value;
+    m4 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "idempotentNote")));
+  } else m4 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "kind")) {
+    const e = o["kind"] as Value;
+    m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "kind"));
+  } else return cgp.conformMissingProp(n, f, "kind", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "mode")) {
+    const e = o["mode"] as Value;
+    m6 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "mode")));
+  } else m6 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "option")) {
+    const e = o["option"] as Value;
+    m7 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "option")));
+  } else m7 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "overwrite")) {
+    const e = o["overwrite"] as Value;
+    m8 = (e === null ? null : (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "overwrite")));
+  } else m8 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "path")) {
+    const e = o["path"] as Value;
+    m9 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "path")));
+  } else m9 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "source")) {
+    const e = o["source"] as Value;
+    m10 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "source"));
+  } else return cgp.conformMissingProp(n, f, "source", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "target")) {
+    const e = o["target"] as Value;
+    m11 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "target")));
+  } else m11 = null;
+  return { "description": m0, "destructive": m1, "idempotencyKey": m2, "idempotent": m3, "idempotentNote": m4, "kind": m5, "mode": m6, "option": m7, "overwrite": m8, "path": m9, "source": m10, "target": m11 };
+}
+
+function cf$13(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$15, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value, m4: Value, m5: Value, m6: Value, m7: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "confirmation")) {
+    const e = o["confirmation"] as Value;
+    m0 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "confirmation"));
+  } else return cgp.conformMissingProp(n, f, "confirmation", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "executionMode")) {
+    const e = o["executionMode"] as Value;
+    m1 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "executionMode")));
+  } else m1 = null;
+  if (Object.prototype.hasOwnProperty.call(o, "network")) {
+    const e = o["network"] as Value;
+    m2 = cf$7(n, e, f + "." + "network");
+  } else return cgp.conformMissingProp(n, f, "network", type$8);
+  if (Object.prototype.hasOwnProperty.call(o, "reads")) {
+    const e = o["reads"] as Value;
+    m3 = cf$9(n, e, f + "." + "reads");
+  } else return cgp.conformMissingProp(n, f, "reads", type$10);
+  if (Object.prototype.hasOwnProperty.call(o, "riskLevel")) {
+    const e = o["riskLevel"] as Value;
+    m4 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "riskLevel"));
+  } else return cgp.conformMissingProp(n, f, "riskLevel", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "riskRank")) {
+    const e = o["riskRank"] as Value;
+    m5 = cgp.conformScalar(n, e, "int", f, "riskRank");
+  } else return cgp.conformMissingProp(n, f, "riskRank", type$12);
+  if (Object.prototype.hasOwnProperty.call(o, "sideEffects")) {
+    const e = o["sideEffects"] as Value;
+    m6 = cf$3(n, e, f + "." + "sideEffects");
+  } else return cgp.conformMissingProp(n, f, "sideEffects", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "writes")) {
+    const e = o["writes"] as Value;
+    m7 = cf$11(n, e, f + "." + "writes");
+  } else return cgp.conformMissingProp(n, f, "writes", type$13);
+  return { "confirmation": m0, "executionMode": m1, "network": m2, "reads": m3, "riskLevel": m4, "riskRank": m5, "sideEffects": m6, "writes": m7 };
+}
+
+function cf$14(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$16, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$15(n, e, f + "[" + i + "]"));
+}
+
+function cf$15(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$17, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "code")) {
+    const e = o["code"] as Value;
+    m0 = cgp.conformScalar(n, e, "int", f, "code");
+  } else return cgp.conformMissingProp(n, f, "code", type$12);
+  if (Object.prototype.hasOwnProperty.call(o, "stderr")) {
+    const e = o["stderr"] as Value;
+    m1 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "stderr"));
+  } else return cgp.conformMissingProp(n, f, "stderr", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "stderrFormat")) {
+    const e = o["stderrFormat"] as Value;
+    m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "stderrFormat"));
+  } else return cgp.conformMissingProp(n, f, "stderrFormat", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "stdout")) {
+    const e = o["stdout"] as Value;
+    m3 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "stdout"));
+  } else return cgp.conformMissingProp(n, f, "stdout", type$2);
+  return { "code": m0, "stderr": m1, "stderrFormat": m2, "stdout": m3 };
+}
+
+function cf$16(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$18, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value, m4: Value, m5: Value, m6: Value, m7: Value, m8: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "ancestors")) {
+    const e = o["ancestors"] as Value;
+    m0 = cf$17(n, e, f + "." + "ancestors");
+  } else return cgp.conformMissingProp(n, f, "ancestors", type$19);
+  if (Object.prototype.hasOwnProperty.call(o, "done")) {
+    const e = o["done"] as Value;
+    m1 = cf$37(n, e, f + "." + "done");
+  } else return cgp.conformMissingProp(n, f, "done", type$39);
+  if (Object.prototype.hasOwnProperty.call(o, "facts")) {
+    const e = o["facts"] as Value;
+    m2 = cf$42(n, e, f + "." + "facts");
+  } else return cgp.conformMissingProp(n, f, "facts", type$44);
+  if (Object.prototype.hasOwnProperty.call(o, "node")) {
+    const e = o["node"] as Value;
+    m3 = cf$19(n, e, f + "." + "node");
+  } else return cgp.conformMissingProp(n, f, "node", type$21);
+  if (Object.prototype.hasOwnProperty.call(o, "operands")) {
+    const e = o["operands"] as Value;
+    m4 = cf$3(n, e, f + "." + "operands");
+  } else return cgp.conformMissingProp(n, f, "operands", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "path")) {
+    const e = o["path"] as Value;
+    m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "path"));
+  } else return cgp.conformMissingProp(n, f, "path", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "scan")) {
+    const e = o["scan"] as Value;
+    m6 = cf$44(n, e, f + "." + "scan");
+  } else return cgp.conformMissingProp(n, f, "scan", type$46);
+  if (Object.prototype.hasOwnProperty.call(o, "unknown")) {
+    const e = o["unknown"] as Value;
+    m7 = cf$3(n, e, f + "." + "unknown");
+  } else return cgp.conformMissingProp(n, f, "unknown", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "values")) {
+    const e = o["values"] as Value;
+    m8 = cf$1(n, e, f + "." + "values");
+  } else return cgp.conformMissingProp(n, f, "values", type$0);
+  return { "ancestors": m0, "done": m1, "facts": m2, "node": m3, "operands": m4, "path": m5, "scan": m6, "unknown": m7, "values": m8 };
+}
+
+function cf$17(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$19, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$18(n, e, f + "[" + i + "]"));
+}
+
+function cf$18(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$20, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "given")) {
+    const e = o["given"] as Value;
+    m0 = cf$3(n, e, f + "." + "given");
+  } else return cgp.conformMissingProp(n, f, "given", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "node")) {
+    const e = o["node"] as Value;
+    m1 = cf$19(n, e, f + "." + "node");
+  } else return cgp.conformMissingProp(n, f, "node", type$21);
+  if (Object.prototype.hasOwnProperty.call(o, "values")) {
+    const e = o["values"] as Value;
+    m2 = cf$1(n, e, f + "." + "values");
+  } else return cgp.conformMissingProp(n, f, "values", type$0);
+  return { "given": m0, "node": m1, "values": m2 };
+}
+
+function cf$19(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$21, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value, m4: Value, m5: Value, m6: Value, m7: Value, m8: Value, m9: Value, m10: Value, m11: Value, m12: Value, m13: Value, m14: Value, m15: Value, m16: Value, m17: Value, m18: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "action")) {
+    const e = o["action"] as Value;
+    m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "action"));
+  } else return cgp.conformMissingProp(n, f, "action", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "arguments")) {
+    const e = o["arguments"] as Value;
+    m1 = cf$20(n, e, f + "." + "arguments");
+  } else return cgp.conformMissingProp(n, f, "arguments", type$22);
+  if (Object.prototype.hasOwnProperty.call(o, "children")) {
+    const e = o["children"] as Value;
+    m2 = cf$29(n, e, f + "." + "children");
+  } else return cgp.conformMissingProp(n, f, "children", type$31);
+  if (Object.prototype.hasOwnProperty.call(o, "commandId")) {
+    const e = o["commandId"] as Value;
+    m3 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "commandId"));
+  } else return cgp.conformMissingProp(n, f, "commandId", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "commandSuggestions")) {
+    const e = o["commandSuggestions"] as Value;
+    m4 = cf$3(n, e, f + "." + "commandSuggestions");
+  } else return cgp.conformMissingProp(n, f, "commandSuggestions", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "constraints")) {
+    const e = o["constraints"] as Value;
+    m5 = cf$31(n, e, f + "." + "constraints");
+  } else return cgp.conformMissingProp(n, f, "constraints", type$33);
+  if (Object.prototype.hasOwnProperty.call(o, "defaultCommand")) {
+    const e = o["defaultCommand"] as Value;
+    m6 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "defaultCommand"));
+  } else return cgp.conformMissingProp(n, f, "defaultCommand", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "digitShortOption")) {
+    const e = o["digitShortOption"] as Value;
+    m7 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "digitShortOption"));
+  } else return cgp.conformMissingProp(n, f, "digitShortOption", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "help")) {
+    const e = o["help"] as Value;
+    m8 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "help"));
+  } else return cgp.conformMissingProp(n, f, "help", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "helpCommand")) {
+    const e = o["helpCommand"] as Value;
+    m9 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "helpCommand"));
+  } else return cgp.conformMissingProp(n, f, "helpCommand", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "helpLong")) {
+    const e = o["helpLong"] as Value;
+    m10 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "helpLong"));
+  } else return cgp.conformMissingProp(n, f, "helpLong", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "helpShort")) {
+    const e = o["helpShort"] as Value;
+    m11 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "helpShort"));
+  } else return cgp.conformMissingProp(n, f, "helpShort", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "initial")) {
+    const e = o["initial"] as Value;
+    m12 = cf$1(n, e, f + "." + "initial");
+  } else return cgp.conformMissingProp(n, f, "initial", type$0);
+  if (Object.prototype.hasOwnProperty.call(o, "introspect")) {
+    const e = o["introspect"] as Value;
+    m13 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "introspect"));
+  } else return cgp.conformMissingProp(n, f, "introspect", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "llm")) {
+    const e = o["llm"] as Value;
+    m14 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "llm"));
+  } else return cgp.conformMissingProp(n, f, "llm", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "name")) {
+    const e = o["name"] as Value;
+    m15 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "name"));
+  } else return cgp.conformMissingProp(n, f, "name", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "optionSuggestions")) {
+    const e = o["optionSuggestions"] as Value;
+    m16 = cf$3(n, e, f + "." + "optionSuggestions");
+  } else return cgp.conformMissingProp(n, f, "optionSuggestions", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "options")) {
+    const e = o["options"] as Value;
+    m17 = cf$35(n, e, f + "." + "options");
+  } else return cgp.conformMissingProp(n, f, "options", type$37);
+  if (Object.prototype.hasOwnProperty.call(o, "path")) {
+    const e = o["path"] as Value;
+    m18 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "path"));
+  } else return cgp.conformMissingProp(n, f, "path", type$3);
+  return { "action": m0, "arguments": m1, "children": m2, "commandId": m3, "commandSuggestions": m4, "constraints": m5, "defaultCommand": m6, "digitShortOption": m7, "help": m8, "helpCommand": m9, "helpLong": m10, "helpShort": m11, "initial": m12, "introspect": m13, "llm": m14, "name": m15, "optionSuggestions": m16, "options": m17, "path": m18 };
+}
+
+function cf$20(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$22, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$21(n, e, f + "[" + i + "]"));
+}
+
+function cf$21(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$23, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value, m4: Value, m5: Value, m6: Value, m7: Value, m8: Value, m9: Value, m10: Value, m11: Value, m12: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "choices")) {
+    const e = o["choices"] as Value;
+    m0 = cf$3(n, e, f + "." + "choices");
+  } else return cgp.conformMissingProp(n, f, "choices", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "exclusiveMaximum")) {
+    const e = o["exclusiveMaximum"] as Value;
+    m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "exclusiveMaximum"));
+  } else return cgp.conformMissingProp(n, f, "exclusiveMaximum", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "exclusiveMinimum")) {
+    const e = o["exclusiveMinimum"] as Value;
+    m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "exclusiveMinimum"));
+  } else return cgp.conformMissingProp(n, f, "exclusiveMinimum", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "hasChoices")) {
+    const e = o["hasChoices"] as Value;
+    m3 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "hasChoices"));
+  } else return cgp.conformMissingProp(n, f, "hasChoices", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "integer")) {
+    const e = o["integer"] as Value;
+    m4 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "integer"));
+  } else return cgp.conformMissingProp(n, f, "integer", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "maximum")) {
+    const e = o["maximum"] as Value;
+    m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "maximum"));
+  } else return cgp.conformMissingProp(n, f, "maximum", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "minimum")) {
+    const e = o["minimum"] as Value;
+    m6 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "minimum"));
+  } else return cgp.conformMissingProp(n, f, "minimum", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "mustExist")) {
+    const e = o["mustExist"] as Value;
+    m7 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "mustExist"));
+  } else return cgp.conformMissingProp(n, f, "mustExist", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "name")) {
+    const e = o["name"] as Value;
+    m8 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "name"));
+  } else return cgp.conformMissingProp(n, f, "name", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "number")) {
+    const e = o["number"] as Value;
+    m9 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "number"));
+  } else return cgp.conformMissingProp(n, f, "number", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "patterns")) {
+    const e = o["patterns"] as Value;
+    m10 = cf$22(n, e, f + "." + "patterns");
+  } else return cgp.conformMissingProp(n, f, "patterns", type$24);
+  if (Object.prototype.hasOwnProperty.call(o, "required")) {
+    const e = o["required"] as Value;
+    m11 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "required"));
+  } else return cgp.conformMissingProp(n, f, "required", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "variadic")) {
+    const e = o["variadic"] as Value;
+    m12 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "variadic"));
+  } else return cgp.conformMissingProp(n, f, "variadic", type$2);
+  return { "choices": m0, "exclusiveMaximum": m1, "exclusiveMinimum": m2, "hasChoices": m3, "integer": m4, "maximum": m5, "minimum": m6, "mustExist": m7, "name": m8, "number": m9, "patterns": m10, "required": m11, "variadic": m12 };
+}
+
+function cf$22(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$24, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$23(n, e, f + "[" + i + "]"));
+}
+
+function cf$23(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$25, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value, m4: Value, m5: Value, m6: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "accept")) {
+    const e = o["accept"] as Value;
+    m0 = cgp.conformScalar(n, e, "int", f, "accept");
+  } else return cgp.conformMissingProp(n, f, "accept", type$12);
+  if (Object.prototype.hasOwnProperty.call(o, "first")) {
+    const e = o["first"] as Value;
+    m1 = cf$24(n, e, f + "." + "first");
+  } else return cgp.conformMissingProp(n, f, "first", type$26);
+  if (Object.prototype.hasOwnProperty.call(o, "firstEmpty")) {
+    const e = o["firstEmpty"] as Value;
+    m2 = cf$24(n, e, f + "." + "firstEmpty");
+  } else return cgp.conformMissingProp(n, f, "firstEmpty", type$26);
+  if (Object.prototype.hasOwnProperty.call(o, "later")) {
+    const e = o["later"] as Value;
+    m3 = cf$24(n, e, f + "." + "later");
+  } else return cgp.conformMissingProp(n, f, "later", type$26);
+  if (Object.prototype.hasOwnProperty.call(o, "laterAtEnd")) {
+    const e = o["laterAtEnd"] as Value;
+    m4 = cf$24(n, e, f + "." + "laterAtEnd");
+  } else return cgp.conformMissingProp(n, f, "laterAtEnd", type$26);
+  if (Object.prototype.hasOwnProperty.call(o, "source")) {
+    const e = o["source"] as Value;
+    m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "source"));
+  } else return cgp.conformMissingProp(n, f, "source", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "states")) {
+    const e = o["states"] as Value;
+    m6 = cf$25(n, e, f + "." + "states");
+  } else return cgp.conformMissingProp(n, f, "states", type$27);
+  return { "accept": m0, "first": m1, "firstEmpty": m2, "later": m3, "laterAtEnd": m4, "source": m5, "states": m6 };
+}
+
+function cf$24(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$26, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cgp.conformScalar(n, e, "int", f, i));
+}
+
+function cf$25(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$27, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$26(n, e, f + "[" + i + "]"));
+}
+
+function cf$26(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$28, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "negate")) {
+    const e = o["negate"] as Value;
+    m0 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "negate"));
+  } else return cgp.conformMissingProp(n, f, "negate", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "next")) {
+    const e = o["next"] as Value;
+    m1 = cf$24(n, e, f + "." + "next");
+  } else return cgp.conformMissingProp(n, f, "next", type$26);
+  if (Object.prototype.hasOwnProperty.call(o, "nextAtEnd")) {
+    const e = o["nextAtEnd"] as Value;
+    m2 = cf$24(n, e, f + "." + "nextAtEnd");
+  } else return cgp.conformMissingProp(n, f, "nextAtEnd", type$26);
+  if (Object.prototype.hasOwnProperty.call(o, "ranges")) {
+    const e = o["ranges"] as Value;
+    m3 = cf$27(n, e, f + "." + "ranges");
+  } else return cgp.conformMissingProp(n, f, "ranges", type$29);
+  return { "negate": m0, "next": m1, "nextAtEnd": m2, "ranges": m3 };
+}
+
+function cf$27(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$29, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$28(n, e, f + "[" + i + "]"));
+}
+
+function cf$28(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$30, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "hi")) {
+    const e = o["hi"] as Value;
+    m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "hi"));
+  } else return cgp.conformMissingProp(n, f, "hi", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "lo")) {
+    const e = o["lo"] as Value;
+    m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "lo"));
+  } else return cgp.conformMissingProp(n, f, "lo", type$3);
+  return { "hi": m0, "lo": m1 };
+}
+
+function cf$29(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$31, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$30(n, e, f + "[" + i + "]"));
+}
+
+function cf$30(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$32, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "name")) {
+    const e = o["name"] as Value;
+    m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "name"));
+  } else return cgp.conformMissingProp(n, f, "name", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "path")) {
+    const e = o["path"] as Value;
+    m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "path"));
+  } else return cgp.conformMissingProp(n, f, "path", type$3);
+  return { "name": m0, "path": m1 };
+}
+
+function cf$31(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$33, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$32(n, e, f + "[" + i + "]"));
+}
+
+function cf$32(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$34, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "kind")) {
+    const e = o["kind"] as Value;
+    m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "kind"));
+  } else return cgp.conformMissingProp(n, f, "kind", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "members")) {
+    const e = o["members"] as Value;
+    m1 = cf$33(n, e, f + "." + "members");
+  } else return cgp.conformMissingProp(n, f, "members", type$35);
+  return { "kind": m0, "members": m1 };
+}
+
+function cf$33(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$35, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$34(n, e, f + "[" + i + "]"));
+}
+
+function cf$34(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$36, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "argument")) {
+    const e = o["argument"] as Value;
+    m0 = cgp.conformScalar(n, e, "int", f, "argument");
+  } else return cgp.conformMissingProp(n, f, "argument", type$12);
+  if (Object.prototype.hasOwnProperty.call(o, "flags")) {
+    const e = o["flags"] as Value;
+    m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "flags"));
+  } else return cgp.conformMissingProp(n, f, "flags", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "key")) {
+    const e = o["key"] as Value;
+    m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "key"));
+  } else return cgp.conformMissingProp(n, f, "key", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "name")) {
+    const e = o["name"] as Value;
+    m3 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "name"));
+  } else return cgp.conformMissingProp(n, f, "name", type$3);
+  return { "argument": m0, "flags": m1, "key": m2, "name": m3 };
+}
+
+function cf$35(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$37, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$36(n, e, f + "[" + i + "]"));
+}
+
+function cf$36(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$38, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value, m4: Value, m5: Value, m6: Value, m7: Value, m8: Value, m9: Value, m10: Value, m11: Value, m12: Value, m13: Value, m14: Value, m15: Value, m16: Value, m17: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "choices")) {
+    const e = o["choices"] as Value;
+    m0 = cf$3(n, e, f + "." + "choices");
+  } else return cgp.conformMissingProp(n, f, "choices", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "exclusiveMaximum")) {
+    const e = o["exclusiveMaximum"] as Value;
+    m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "exclusiveMaximum"));
+  } else return cgp.conformMissingProp(n, f, "exclusiveMaximum", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "exclusiveMinimum")) {
+    const e = o["exclusiveMinimum"] as Value;
+    m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "exclusiveMinimum"));
+  } else return cgp.conformMissingProp(n, f, "exclusiveMinimum", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "flags")) {
+    const e = o["flags"] as Value;
+    m3 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "flags"));
+  } else return cgp.conformMissingProp(n, f, "flags", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "hasChoices")) {
+    const e = o["hasChoices"] as Value;
+    m4 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "hasChoices"));
+  } else return cgp.conformMissingProp(n, f, "hasChoices", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "integer")) {
+    const e = o["integer"] as Value;
+    m5 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "integer"));
+  } else return cgp.conformMissingProp(n, f, "integer", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "key")) {
+    const e = o["key"] as Value;
+    m6 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "key"));
+  } else return cgp.conformMissingProp(n, f, "key", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "kind")) {
+    const e = o["kind"] as Value;
+    m7 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "kind"));
+  } else return cgp.conformMissingProp(n, f, "kind", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "long")) {
+    const e = o["long"] as Value;
+    m8 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "long"));
+  } else return cgp.conformMissingProp(n, f, "long", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "mandatory")) {
+    const e = o["mandatory"] as Value;
+    m9 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "mandatory"));
+  } else return cgp.conformMissingProp(n, f, "mandatory", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "maximum")) {
+    const e = o["maximum"] as Value;
+    m10 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "maximum"));
+  } else return cgp.conformMissingProp(n, f, "maximum", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "minimum")) {
+    const e = o["minimum"] as Value;
+    m11 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "minimum"));
+  } else return cgp.conformMissingProp(n, f, "minimum", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "mustExist")) {
+    const e = o["mustExist"] as Value;
+    m12 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "mustExist"));
+  } else return cgp.conformMissingProp(n, f, "mustExist", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "number")) {
+    const e = o["number"] as Value;
+    m13 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "number"));
+  } else return cgp.conformMissingProp(n, f, "number", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "patterns")) {
+    const e = o["patterns"] as Value;
+    m14 = cf$22(n, e, f + "." + "patterns");
+  } else return cgp.conformMissingProp(n, f, "patterns", type$24);
+  if (Object.prototype.hasOwnProperty.call(o, "short")) {
+    const e = o["short"] as Value;
+    m15 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "short"));
+  } else return cgp.conformMissingProp(n, f, "short", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "variadic")) {
+    const e = o["variadic"] as Value;
+    m16 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "variadic"));
+  } else return cgp.conformMissingProp(n, f, "variadic", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "version")) {
+    const e = o["version"] as Value;
+    m17 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "version"));
+  } else return cgp.conformMissingProp(n, f, "version", type$2);
+  return { "choices": m0, "exclusiveMaximum": m1, "exclusiveMinimum": m2, "flags": m3, "hasChoices": m4, "integer": m5, "key": m6, "kind": m7, "long": m8, "mandatory": m9, "maximum": m10, "minimum": m11, "mustExist": m12, "number": m13, "patterns": m14, "short": m15, "variadic": m16, "version": m17 };
+}
+
+function cf$37(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$39, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value, m4: Value, m5: Value, m6: Value, m7: Value, m8: Value, m9: Value, m10: Value, m11: Value, m12: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "args")) {
+    const e = o["args"] as Value;
+    m0 = cf$38(n, e, f + "." + "args");
+  } else return cgp.conformMissingProp(n, f, "args", type$40);
+  if (Object.prototype.hasOwnProperty.call(o, "commandId")) {
+    const e = o["commandId"] as Value;
+    m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "commandId"));
+  } else return cgp.conformMissingProp(n, f, "commandId", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "commandName")) {
+    const e = o["commandName"] as Value;
+    m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "commandName"));
+  } else return cgp.conformMissingProp(n, f, "commandName", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "errorCode")) {
+    const e = o["errorCode"] as Value;
+    m3 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "errorCode"));
+  } else return cgp.conformMissingProp(n, f, "errorCode", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "exitCode")) {
+    const e = o["exitCode"] as Value;
+    m4 = cgp.conformScalar(n, e, "int", f, "exitCode");
+  } else return cgp.conformMissingProp(n, f, "exitCode", type$12);
+  if (Object.prototype.hasOwnProperty.call(o, "files")) {
+    const e = o["files"] as Value;
+    m5 = cf$40(n, e, f + "." + "files");
+  } else return cgp.conformMissingProp(n, f, "files", type$42);
+  if (Object.prototype.hasOwnProperty.call(o, "globals")) {
+    const e = o["globals"] as Value;
+    m6 = cf$1(n, e, f + "." + "globals");
+  } else return cgp.conformMissingProp(n, f, "globals", type$0);
+  if (Object.prototype.hasOwnProperty.call(o, "kind")) {
+    const e = o["kind"] as Value;
+    m7 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "kind"));
+  } else return cgp.conformMissingProp(n, f, "kind", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "message")) {
+    const e = o["message"] as Value;
+    m8 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "message"));
+  } else return cgp.conformMissingProp(n, f, "message", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "opts")) {
+    const e = o["opts"] as Value;
+    m9 = cf$1(n, e, f + "." + "opts");
+  } else return cgp.conformMissingProp(n, f, "opts", type$0);
+  if (Object.prototype.hasOwnProperty.call(o, "showPrompt")) {
+    const e = o["showPrompt"] as Value;
+    m10 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "showPrompt"));
+  } else return cgp.conformMissingProp(n, f, "showPrompt", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "stderr")) {
+    const e = o["stderr"] as Value;
+    m11 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "stderr"));
+  } else return cgp.conformMissingProp(n, f, "stderr", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "stdout")) {
+    const e = o["stdout"] as Value;
+    m12 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "stdout"));
+  } else return cgp.conformMissingProp(n, f, "stdout", type$3);
+  return { "args": m0, "commandId": m1, "commandName": m2, "errorCode": m3, "exitCode": m4, "files": m5, "globals": m6, "kind": m7, "message": m8, "opts": m9, "showPrompt": m10, "stderr": m11, "stdout": m12 };
+}
+
+function cf$38(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$40, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$39(n, e, f + "[" + i + "]"));
+}
+
+function cf$39(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$41, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "kind")) {
+    const e = o["kind"] as Value;
+    m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "kind"));
+  } else return cgp.conformMissingProp(n, f, "kind", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "value")) {
+    const e = o["value"] as Value;
+    m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "value"));
+  } else return cgp.conformMissingProp(n, f, "value", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "values")) {
+    const e = o["values"] as Value;
+    m2 = cf$3(n, e, f + "." + "values");
+  } else return cgp.conformMissingProp(n, f, "values", type$4);
+  return { "kind": m0, "value": m1, "values": m2 };
+}
+
+function cf$40(n: string, v: Value, f: string): Value {
+  if (!Array.isArray(v)) return cgp.conformShapeFail(n, f, type$42, v);
+  return (v as Value[]).map((e: Value, i: number): Value => cf$41(n, e, f + "[" + i + "]"));
+}
+
+function cf$41(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$43, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "message")) {
+    const e = o["message"] as Value;
+    m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "message"));
+  } else return cgp.conformMissingProp(n, f, "message", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "path")) {
+    const e = o["path"] as Value;
+    m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "path"));
+  } else return cgp.conformMissingProp(n, f, "path", type$3);
+  return { "message": m0, "path": m1 };
+}
+
+function cf$42(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$44, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value, m4: Value, m5: Value, m6: Value, m7: Value, m8: Value, m9: Value, m10: Value, m11: Value, m12: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "args")) {
+    const e = o["args"] as Value;
+    m0 = cf$3(n, e, f + "." + "args");
+  } else return cgp.conformMissingProp(n, f, "args", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "choice")) {
+    const e = o["choice"] as Value;
+    m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "choice"));
+  } else return cgp.conformMissingProp(n, f, "choice", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "code")) {
+    const e = o["code"] as Value;
+    m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "code"));
+  } else return cgp.conformMissingProp(n, f, "code", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "commandMessage")) {
+    const e = o["commandMessage"] as Value;
+    m3 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "commandMessage"));
+  } else return cgp.conformMissingProp(n, f, "commandMessage", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "globals")) {
+    const e = o["globals"] as Value;
+    m4 = cf$1(n, e, f + "." + "globals");
+  } else return cgp.conformMissingProp(n, f, "globals", type$0);
+  if (Object.prototype.hasOwnProperty.call(o, "invalid")) {
+    const e = o["invalid"] as Value;
+    m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "invalid"));
+  } else return cgp.conformMissingProp(n, f, "invalid", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "mandatory")) {
+    const e = o["mandatory"] as Value;
+    m6 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "mandatory"));
+  } else return cgp.conformMissingProp(n, f, "mandatory", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "message")) {
+    const e = o["message"] as Value;
+    m7 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "message"));
+  } else return cgp.conformMissingProp(n, f, "message", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "ops")) {
+    const e = o["ops"] as Value;
+    m8 = cf$3(n, e, f + "." + "ops");
+  } else return cgp.conformMissingProp(n, f, "ops", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "optionMessage")) {
+    const e = o["optionMessage"] as Value;
+    m9 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "optionMessage"));
+  } else return cgp.conformMissingProp(n, f, "optionMessage", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "processed")) {
+    const e = o["processed"] as Value;
+    m10 = cf$38(n, e, f + "." + "processed");
+  } else return cgp.conformMissingProp(n, f, "processed", type$40);
+  if (Object.prototype.hasOwnProperty.call(o, "rest")) {
+    const e = o["rest"] as Value;
+    m11 = cf$3(n, e, f + "." + "rest");
+  } else return cgp.conformMissingProp(n, f, "rest", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "violation")) {
+    const e = o["violation"] as Value;
+    m12 = cf$43(n, e, f + "." + "violation");
+  } else return cgp.conformMissingProp(n, f, "violation", type$45);
+  return { "args": m0, "choice": m1, "code": m2, "commandMessage": m3, "globals": m4, "invalid": m5, "mandatory": m6, "message": m7, "ops": m8, "optionMessage": m9, "processed": m10, "rest": m11, "violation": m12 };
+}
+
+function cf$43(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$45, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "code")) {
+    const e = o["code"] as Value;
+    m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "code"));
+  } else return cgp.conformMissingProp(n, f, "code", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "message")) {
+    const e = o["message"] as Value;
+    m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "message"));
+  } else return cgp.conformMissingProp(n, f, "message", type$3);
+  return { "code": m0, "message": m1 };
+}
+
+function cf$44(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$46, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value, m3: Value, m4: Value, m5: Value, m6: Value, m7: Value, m8: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "given")) {
+    const e = o["given"] as Value;
+    m0 = cf$3(n, e, f + "." + "given");
+  } else return cgp.conformMissingProp(n, f, "given", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "halt")) {
+    const e = o["halt"] as Value;
+    m1 = cf$45(n, e, f + "." + "halt");
+  } else return cgp.conformMissingProp(n, f, "halt", type$47);
+  if (Object.prototype.hasOwnProperty.call(o, "operands")) {
+    const e = o["operands"] as Value;
+    m2 = cf$3(n, e, f + "." + "operands");
+  } else return cgp.conformMissingProp(n, f, "operands", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "queue")) {
+    const e = o["queue"] as Value;
+    m3 = cf$3(n, e, f + "." + "queue");
+  } else return cgp.conformMissingProp(n, f, "queue", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "stop")) {
+    const e = o["stop"] as Value;
+    m4 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "stop"));
+  } else return cgp.conformMissingProp(n, f, "stop", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "toUnknown")) {
+    const e = o["toUnknown"] as Value;
+    m5 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "toUnknown"));
+  } else return cgp.conformMissingProp(n, f, "toUnknown", type$2);
+  if (Object.prototype.hasOwnProperty.call(o, "unknown")) {
+    const e = o["unknown"] as Value;
+    m6 = cf$3(n, e, f + "." + "unknown");
+  } else return cgp.conformMissingProp(n, f, "unknown", type$4);
+  if (Object.prototype.hasOwnProperty.call(o, "values")) {
+    const e = o["values"] as Value;
+    m7 = cf$1(n, e, f + "." + "values");
+  } else return cgp.conformMissingProp(n, f, "values", type$0);
+  if (Object.prototype.hasOwnProperty.call(o, "variadic")) {
+    const e = o["variadic"] as Value;
+    m8 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "variadic"));
+  } else return cgp.conformMissingProp(n, f, "variadic", type$3);
+  return { "given": m0, "halt": m1, "operands": m2, "queue": m3, "stop": m4, "toUnknown": m5, "unknown": m6, "values": m7, "variadic": m8 };
+}
+
+function cf$45(n: string, v: Value, f: string): Value {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return cgp.conformShapeFail(n, f, type$47, v);
+  const o = v as Record<string, Value>;
+  let m0: Value, m1: Value, m2: Value;
+  if (Object.prototype.hasOwnProperty.call(o, "code")) {
+    const e = o["code"] as Value;
+    m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "code"));
+  } else return cgp.conformMissingProp(n, f, "code", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "kind")) {
+    const e = o["kind"] as Value;
+    m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "kind"));
+  } else return cgp.conformMissingProp(n, f, "kind", type$3);
+  if (Object.prototype.hasOwnProperty.call(o, "message")) {
+    const e = o["message"] as Value;
+    m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "message"));
+  } else return cgp.conformMissingProp(n, f, "message", type$3);
+  return { "code": m0, "kind": m1, "message": m2 };
+}
+
+function wj$46(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["args"];
+  const m0 = wj$47(e0);
+  const e1 = o["commandId"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  const e2 = o["commandName"];
+  const m2 = (e2 === undefined ? null : (e2 as Value));
+  const e3 = o["errorCode"];
+  const m3 = (e3 === undefined ? null : (e3 as Value));
+  const e4 = o["exitCode"];
+  const m4 = cgp.intOfJson(e4);
+  const e5 = o["files"];
+  const m5 = wj$50(e5);
+  const e6 = o["globals"];
+  const m6 = wj$52(e6);
+  const e7 = o["kind"];
+  const m7 = (e7 === undefined ? null : (e7 as Value));
+  const e8 = o["message"];
+  const m8 = (e8 === undefined ? null : (e8 as Value));
+  const e9 = o["opts"];
+  const m9 = wj$52(e9);
+  const e10 = o["showPrompt"];
+  const m10 = (e10 === undefined ? null : (e10 as Value));
+  const e11 = o["stderr"];
+  const m11 = (e11 === undefined ? null : (e11 as Value));
+  const e12 = o["stdout"];
+  const m12 = (e12 === undefined ? null : (e12 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "args": out["args"] = m0; break;
+      case "commandId": out["commandId"] = m1; break;
+      case "commandName": out["commandName"] = m2; break;
+      case "errorCode": out["errorCode"] = m3; break;
+      case "exitCode": out["exitCode"] = m4; break;
+      case "files": out["files"] = m5; break;
+      case "globals": out["globals"] = m6; break;
+      case "kind": out["kind"] = m7; break;
+      case "message": out["message"] = m8; break;
+      case "opts": out["opts"] = m9; break;
+      case "showPrompt": out["showPrompt"] = m10; break;
+      case "stderr": out["stderr"] = m11; break;
+      case "stdout": out["stdout"] = m12; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "args")) out["args"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "commandId")) out["commandId"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "commandName")) out["commandName"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "errorCode")) out["errorCode"] = m3;
+  if (!Object.prototype.hasOwnProperty.call(o, "exitCode")) out["exitCode"] = m4;
+  if (!Object.prototype.hasOwnProperty.call(o, "files")) out["files"] = m5;
+  if (!Object.prototype.hasOwnProperty.call(o, "globals")) out["globals"] = m6;
+  if (!Object.prototype.hasOwnProperty.call(o, "kind")) out["kind"] = m7;
+  if (!Object.prototype.hasOwnProperty.call(o, "message")) out["message"] = m8;
+  if (!Object.prototype.hasOwnProperty.call(o, "opts")) out["opts"] = m9;
+  if (!Object.prototype.hasOwnProperty.call(o, "showPrompt")) out["showPrompt"] = m10;
+  if (!Object.prototype.hasOwnProperty.call(o, "stderr")) out["stderr"] = m11;
+  if (!Object.prototype.hasOwnProperty.call(o, "stdout")) out["stdout"] = m12;
+  return out;
+}
+
+function wj$47(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$48(e)) : (v as Value);
+}
+
+function wj$48(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["kind"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["value"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  const e2 = o["values"];
+  const m2 = wj$49(e2);
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "kind": out["kind"] = m0; break;
+      case "value": out["value"] = m1; break;
+      case "values": out["values"] = m2; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "kind")) out["kind"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "value")) out["value"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "values")) out["values"] = m2;
+  return out;
+}
+
+function wj$49(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => (e === undefined ? null : (e as Value))) : (v as Value);
+}
+
+function wj$50(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$51(e)) : (v as Value);
+}
+
+function wj$51(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["message"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["path"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "message": out["message"] = m0; break;
+      case "path": out["path"] = m1; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "message")) out["message"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "path")) out["path"] = m1;
+  return out;
+}
+
+function wj$52(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$53(e)) : (v as Value);
+}
+
+function wj$53(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["bool"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["key"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  const e2 = o["kind"];
+  const m2 = (e2 === undefined ? null : (e2 as Value));
+  const e3 = o["strings"];
+  const m3 = wj$49(e3);
+  const e4 = o["text"];
+  const m4 = (e4 === undefined ? null : (e4 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "bool": out["bool"] = m0; break;
+      case "key": out["key"] = m1; break;
+      case "kind": out["kind"] = m2; break;
+      case "strings": out["strings"] = m3; break;
+      case "text": out["text"] = m4; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "bool")) out["bool"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "key")) out["key"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "kind")) out["kind"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "strings")) out["strings"] = m3;
+  if (!Object.prototype.hasOwnProperty.call(o, "text")) out["text"] = m4;
+  return out;
+}
+
+function wj$54(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => (e === undefined ? null : (e as Value))) : (v as Value);
+}
+
+function wj$55(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["filterHead"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["filterTail"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  const e2 = o["jsonWithMeta"];
+  const m2 = (e2 === undefined ? null : (e2 as Value));
+  const e3 = o["jsonWithoutMeta"];
+  const m3 = (e3 === undefined ? null : (e3 as Value));
+  const e4 = o["sets"];
+  const m4 = wj$56(e4);
+  const e5 = o["yamlWithMeta"];
+  const m5 = (e5 === undefined ? null : (e5 as Value));
+  const e6 = o["yamlWithoutMeta"];
+  const m6 = (e6 === undefined ? null : (e6 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "filterHead": out["filterHead"] = m0; break;
+      case "filterTail": out["filterTail"] = m1; break;
+      case "jsonWithMeta": out["jsonWithMeta"] = m2; break;
+      case "jsonWithoutMeta": out["jsonWithoutMeta"] = m3; break;
+      case "sets": out["sets"] = m4; break;
+      case "yamlWithMeta": out["yamlWithMeta"] = m5; break;
+      case "yamlWithoutMeta": out["yamlWithoutMeta"] = m6; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "filterHead")) out["filterHead"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "filterTail")) out["filterTail"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "jsonWithMeta")) out["jsonWithMeta"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "jsonWithoutMeta")) out["jsonWithoutMeta"] = m3;
+  if (!Object.prototype.hasOwnProperty.call(o, "sets")) out["sets"] = m4;
+  if (!Object.prototype.hasOwnProperty.call(o, "yamlWithMeta")) out["yamlWithMeta"] = m5;
+  if (!Object.prototype.hasOwnProperty.call(o, "yamlWithoutMeta")) out["yamlWithoutMeta"] = m6;
+  return out;
+}
+
+function wj$56(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$57(e)) : (v as Value);
+}
+
+function wj$57(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["after"];
+  const m0 = wj$49(e0);
+  const e1 = o["before"];
+  const m1 = wj$49(e1);
+  const e2 = o["commands"];
+  const m2 = wj$58(e2);
+  const e3 = o["id"];
+  const m3 = (e3 === undefined ? null : (e3 as Value));
+  const e4 = o["key"];
+  const m4 = (e4 === undefined ? null : (e4 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "after": out["after"] = m0; break;
+      case "before": out["before"] = m1; break;
+      case "commands": out["commands"] = m2; break;
+      case "id": out["id"] = m3; break;
+      case "key": out["key"] = m4; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "after")) out["after"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "before")) out["before"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "commands")) out["commands"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "id")) out["id"] = m3;
+  if (!Object.prototype.hasOwnProperty.call(o, "key")) out["key"] = m4;
+  return out;
+}
+
+function wj$58(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$59(e)) : (v as Value);
+}
+
+function wj$59(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["id"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["text"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "id": out["id"] = m0; break;
+      case "text": out["text"] = m1; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "id")) out["id"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "text")) out["text"] = m1;
+  return out;
+}
+
+function wj$60(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["effects"];
+  const m0 = wj$61(e0);
+  const e1 = o["options"];
+  const m1 = wj$68(e1);
+  const e2 = o["secrets"];
+  const m2 = wj$49(e2);
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "effects": out["effects"] = m0; break;
+      case "options": out["options"] = m1; break;
+      case "secrets": out["secrets"] = m2; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "effects")) out["effects"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "options")) out["options"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "secrets")) out["secrets"] = m2;
+  return out;
+}
+
+function wj$61(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["confirmation"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["executionMode"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  const e2 = o["network"];
+  const m2 = (e2 === undefined ? null : (e2 as Value));
+  const e3 = o["networkEffects"];
+  const m3 = wj$62(e3);
+  const e4 = o["reads"];
+  const m4 = wj$64(e4);
+  const e5 = o["riskLevel"];
+  const m5 = (e5 === undefined ? null : (e5 as Value));
+  const e6 = o["riskRank"];
+  const m6 = cgp.intOfJson(e6);
+  const e7 = o["writes"];
+  const m7 = wj$66(e7);
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "confirmation": out["confirmation"] = m0; break;
+      case "executionMode": out["executionMode"] = m1; break;
+      case "network": out["network"] = m2; break;
+      case "networkEffects": out["networkEffects"] = m3; break;
+      case "reads": out["reads"] = m4; break;
+      case "riskLevel": out["riskLevel"] = m5; break;
+      case "riskRank": out["riskRank"] = m6; break;
+      case "writes": out["writes"] = m7; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "confirmation")) out["confirmation"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "executionMode")) out["executionMode"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "network")) out["network"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "networkEffects")) out["networkEffects"] = m3;
+  if (!Object.prototype.hasOwnProperty.call(o, "reads")) out["reads"] = m4;
+  if (!Object.prototype.hasOwnProperty.call(o, "riskLevel")) out["riskLevel"] = m5;
+  if (!Object.prototype.hasOwnProperty.call(o, "riskRank")) out["riskRank"] = m6;
+  if (!Object.prototype.hasOwnProperty.call(o, "writes")) out["writes"] = m7;
+  return out;
+}
+
+function wj$62(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$63(e)) : (v as Value);
+}
+
+function wj$63(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["description"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["domains"];
+  const m1 = wj$49(e1);
+  const e2 = o["idempotencyKey"];
+  const m2 = (e2 === undefined ? null : (e2 as Value));
+  const e3 = o["idempotent"];
+  const m3 = (e3 === undefined ? null : (e3 as Value));
+  const e4 = o["idempotentNote"];
+  const m4 = (e4 === undefined ? null : (e4 as Value));
+  const e5 = o["source"];
+  const m5 = (e5 === undefined ? null : (e5 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "description": out["description"] = m0; break;
+      case "domains": out["domains"] = m1; break;
+      case "idempotencyKey": out["idempotencyKey"] = m2; break;
+      case "idempotent": out["idempotent"] = m3; break;
+      case "idempotentNote": out["idempotentNote"] = m4; break;
+      case "source": out["source"] = m5; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "description")) out["description"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "domains")) out["domains"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "idempotencyKey")) out["idempotencyKey"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "idempotent")) out["idempotent"] = m3;
+  if (!Object.prototype.hasOwnProperty.call(o, "idempotentNote")) out["idempotentNote"] = m4;
+  if (!Object.prototype.hasOwnProperty.call(o, "source")) out["source"] = m5;
+  return out;
+}
+
+function wj$64(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$65(e)) : (v as Value);
+}
+
+function wj$65(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["description"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["kind"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  const e2 = o["option"];
+  const m2 = (e2 === undefined ? null : (e2 as Value));
+  const e3 = o["path"];
+  const m3 = (e3 === undefined ? null : (e3 as Value));
+  const e4 = o["source"];
+  const m4 = (e4 === undefined ? null : (e4 as Value));
+  const e5 = o["target"];
+  const m5 = (e5 === undefined ? null : (e5 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "description": out["description"] = m0; break;
+      case "kind": out["kind"] = m1; break;
+      case "option": out["option"] = m2; break;
+      case "path": out["path"] = m3; break;
+      case "source": out["source"] = m4; break;
+      case "target": out["target"] = m5; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "description")) out["description"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "kind")) out["kind"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "option")) out["option"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "path")) out["path"] = m3;
+  if (!Object.prototype.hasOwnProperty.call(o, "source")) out["source"] = m4;
+  if (!Object.prototype.hasOwnProperty.call(o, "target")) out["target"] = m5;
+  return out;
+}
+
+function wj$66(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$67(e)) : (v as Value);
+}
+
+function wj$67(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["description"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["destructive"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  const e2 = o["idempotencyKey"];
+  const m2 = (e2 === undefined ? null : (e2 as Value));
+  const e3 = o["idempotent"];
+  const m3 = (e3 === undefined ? null : (e3 as Value));
+  const e4 = o["idempotentNote"];
+  const m4 = (e4 === undefined ? null : (e4 as Value));
+  const e5 = o["kind"];
+  const m5 = (e5 === undefined ? null : (e5 as Value));
+  const e6 = o["mode"];
+  const m6 = (e6 === undefined ? null : (e6 as Value));
+  const e7 = o["option"];
+  const m7 = (e7 === undefined ? null : (e7 as Value));
+  const e8 = o["overwrite"];
+  const m8 = (e8 === undefined ? null : (e8 as Value));
+  const e9 = o["path"];
+  const m9 = (e9 === undefined ? null : (e9 as Value));
+  const e10 = o["source"];
+  const m10 = (e10 === undefined ? null : (e10 as Value));
+  const e11 = o["target"];
+  const m11 = (e11 === undefined ? null : (e11 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "description": out["description"] = m0; break;
+      case "destructive": out["destructive"] = m1; break;
+      case "idempotencyKey": out["idempotencyKey"] = m2; break;
+      case "idempotent": out["idempotent"] = m3; break;
+      case "idempotentNote": out["idempotentNote"] = m4; break;
+      case "kind": out["kind"] = m5; break;
+      case "mode": out["mode"] = m6; break;
+      case "option": out["option"] = m7; break;
+      case "overwrite": out["overwrite"] = m8; break;
+      case "path": out["path"] = m9; break;
+      case "source": out["source"] = m10; break;
+      case "target": out["target"] = m11; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "description")) out["description"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "destructive")) out["destructive"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "idempotencyKey")) out["idempotencyKey"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "idempotent")) out["idempotent"] = m3;
+  if (!Object.prototype.hasOwnProperty.call(o, "idempotentNote")) out["idempotentNote"] = m4;
+  if (!Object.prototype.hasOwnProperty.call(o, "kind")) out["kind"] = m5;
+  if (!Object.prototype.hasOwnProperty.call(o, "mode")) out["mode"] = m6;
+  if (!Object.prototype.hasOwnProperty.call(o, "option")) out["option"] = m7;
+  if (!Object.prototype.hasOwnProperty.call(o, "overwrite")) out["overwrite"] = m8;
+  if (!Object.prototype.hasOwnProperty.call(o, "path")) out["path"] = m9;
+  if (!Object.prototype.hasOwnProperty.call(o, "source")) out["source"] = m10;
+  if (!Object.prototype.hasOwnProperty.call(o, "target")) out["target"] = m11;
+  return out;
+}
+
+function wj$68(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$69(e)) : (v as Value);
+}
+
+function wj$69(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["effects"];
+  const m0 = wj$61(e0);
+  const e1 = o["fileReads"];
+  const m1 = wj$64(e1);
+  const e2 = o["fileWrites"];
+  const m2 = wj$66(e2);
+  const e3 = o["isBoolean"];
+  const m3 = (e3 === undefined ? null : (e3 as Value));
+  const e4 = o["key"];
+  const m4 = (e4 === undefined ? null : (e4 as Value));
+  const e5 = o["name"];
+  const m5 = (e5 === undefined ? null : (e5 as Value));
+  const e6 = o["repeatable"];
+  const m6 = (e6 === undefined ? null : (e6 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "effects": out["effects"] = m0; break;
+      case "fileReads": out["fileReads"] = m1; break;
+      case "fileWrites": out["fileWrites"] = m2; break;
+      case "isBoolean": out["isBoolean"] = m3; break;
+      case "key": out["key"] = m4; break;
+      case "name": out["name"] = m5; break;
+      case "repeatable": out["repeatable"] = m6; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "effects")) out["effects"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "fileReads")) out["fileReads"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "fileWrites")) out["fileWrites"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "isBoolean")) out["isBoolean"] = m3;
+  if (!Object.prototype.hasOwnProperty.call(o, "key")) out["key"] = m4;
+  if (!Object.prototype.hasOwnProperty.call(o, "name")) out["name"] = m5;
+  if (!Object.prototype.hasOwnProperty.call(o, "repeatable")) out["repeatable"] = m6;
+  return out;
+}
+
+function wj$70(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  for (const k of Object.keys(o)) {
+    const e = o[k];
+    const x = wj$71(e);
+    if (k === "__proto__") Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+    else out[k] = x;
+  }
+  return out;
+}
+
+function wj$71(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["bool"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["kind"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  const e2 = o["string"];
+  const m2 = (e2 === undefined ? null : (e2 as Value));
+  const e3 = o["strings"];
+  const m3 = wj$49(e3);
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "bool": out["bool"] = m0; break;
+      case "kind": out["kind"] = m1; break;
+      case "string": out["string"] = m2; break;
+      case "strings": out["strings"] = m3; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "bool")) out["bool"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "kind")) out["kind"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "string")) out["string"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "strings")) out["strings"] = m3;
+  return out;
+}
+
+function wj$72(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$73(e)) : (v as Value);
+}
+
+function wj$73(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["code"];
+  const m0 = cgp.intOfJson(e0);
+  const e1 = o["stderr"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  const e2 = o["stderrFormat"];
+  const m2 = (e2 === undefined ? null : (e2 as Value));
+  const e3 = o["stdout"];
+  const m3 = (e3 === undefined ? null : (e3 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "code": out["code"] = m0; break;
+      case "stderr": out["stderr"] = m1; break;
+      case "stderrFormat": out["stderrFormat"] = m2; break;
+      case "stdout": out["stdout"] = m3; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "code")) out["code"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "stderr")) out["stderr"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "stderrFormat")) out["stderrFormat"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "stdout")) out["stdout"] = m3;
+  return out;
+}
+
+function wj$74(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["errorCode"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["exitCode"];
+  const m1 = cgp.intOfJson(e1);
+  const e2 = o["message"];
+  const m2 = (e2 === undefined ? null : (e2 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "errorCode": out["errorCode"] = m0; break;
+      case "exitCode": out["exitCode"] = m1; break;
+      case "message": out["message"] = m2; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "errorCode")) out["errorCode"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "exitCode")) out["exitCode"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "message")) out["message"] = m2;
+  return out;
+}
+
+function wj$75(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => cgp.intOfJson(e)) : (v as Value);
+}
+
+function wj$76(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$77(e)) : (v as Value);
+}
+
+function wj$77(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["action"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["arguments"];
+  const m1 = wj$78(e1);
+  const e2 = o["children"];
+  const m2 = wj$86(e2);
+  const e3 = o["commandId"];
+  const m3 = (e3 === undefined ? null : (e3 as Value));
+  const e4 = o["commandSuggestions"];
+  const m4 = wj$49(e4);
+  const e5 = o["constraints"];
+  const m5 = wj$88(e5);
+  const e6 = o["defaultCommand"];
+  const m6 = (e6 === undefined ? null : (e6 as Value));
+  const e7 = o["digitShortOption"];
+  const m7 = (e7 === undefined ? null : (e7 as Value));
+  const e8 = o["help"];
+  const m8 = (e8 === undefined ? null : (e8 as Value));
+  const e9 = o["helpCommand"];
+  const m9 = (e9 === undefined ? null : (e9 as Value));
+  const e10 = o["helpLong"];
+  const m10 = (e10 === undefined ? null : (e10 as Value));
+  const e11 = o["helpShort"];
+  const m11 = (e11 === undefined ? null : (e11 as Value));
+  const e12 = o["initial"];
+  const m12 = wj$52(e12);
+  const e13 = o["introspect"];
+  const m13 = (e13 === undefined ? null : (e13 as Value));
+  const e14 = o["llm"];
+  const m14 = (e14 === undefined ? null : (e14 as Value));
+  const e15 = o["name"];
+  const m15 = (e15 === undefined ? null : (e15 as Value));
+  const e16 = o["optionSuggestions"];
+  const m16 = wj$49(e16);
+  const e17 = o["options"];
+  const m17 = wj$92(e17);
+  const e18 = o["path"];
+  const m18 = (e18 === undefined ? null : (e18 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "action": out["action"] = m0; break;
+      case "arguments": out["arguments"] = m1; break;
+      case "children": out["children"] = m2; break;
+      case "commandId": out["commandId"] = m3; break;
+      case "commandSuggestions": out["commandSuggestions"] = m4; break;
+      case "constraints": out["constraints"] = m5; break;
+      case "defaultCommand": out["defaultCommand"] = m6; break;
+      case "digitShortOption": out["digitShortOption"] = m7; break;
+      case "help": out["help"] = m8; break;
+      case "helpCommand": out["helpCommand"] = m9; break;
+      case "helpLong": out["helpLong"] = m10; break;
+      case "helpShort": out["helpShort"] = m11; break;
+      case "initial": out["initial"] = m12; break;
+      case "introspect": out["introspect"] = m13; break;
+      case "llm": out["llm"] = m14; break;
+      case "name": out["name"] = m15; break;
+      case "optionSuggestions": out["optionSuggestions"] = m16; break;
+      case "options": out["options"] = m17; break;
+      case "path": out["path"] = m18; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "action")) out["action"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "arguments")) out["arguments"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "children")) out["children"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "commandId")) out["commandId"] = m3;
+  if (!Object.prototype.hasOwnProperty.call(o, "commandSuggestions")) out["commandSuggestions"] = m4;
+  if (!Object.prototype.hasOwnProperty.call(o, "constraints")) out["constraints"] = m5;
+  if (!Object.prototype.hasOwnProperty.call(o, "defaultCommand")) out["defaultCommand"] = m6;
+  if (!Object.prototype.hasOwnProperty.call(o, "digitShortOption")) out["digitShortOption"] = m7;
+  if (!Object.prototype.hasOwnProperty.call(o, "help")) out["help"] = m8;
+  if (!Object.prototype.hasOwnProperty.call(o, "helpCommand")) out["helpCommand"] = m9;
+  if (!Object.prototype.hasOwnProperty.call(o, "helpLong")) out["helpLong"] = m10;
+  if (!Object.prototype.hasOwnProperty.call(o, "helpShort")) out["helpShort"] = m11;
+  if (!Object.prototype.hasOwnProperty.call(o, "initial")) out["initial"] = m12;
+  if (!Object.prototype.hasOwnProperty.call(o, "introspect")) out["introspect"] = m13;
+  if (!Object.prototype.hasOwnProperty.call(o, "llm")) out["llm"] = m14;
+  if (!Object.prototype.hasOwnProperty.call(o, "name")) out["name"] = m15;
+  if (!Object.prototype.hasOwnProperty.call(o, "optionSuggestions")) out["optionSuggestions"] = m16;
+  if (!Object.prototype.hasOwnProperty.call(o, "options")) out["options"] = m17;
+  if (!Object.prototype.hasOwnProperty.call(o, "path")) out["path"] = m18;
+  return out;
+}
+
+function wj$78(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$79(e)) : (v as Value);
+}
+
+function wj$79(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["choices"];
+  const m0 = wj$49(e0);
+  const e1 = o["exclusiveMaximum"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  const e2 = o["exclusiveMinimum"];
+  const m2 = (e2 === undefined ? null : (e2 as Value));
+  const e3 = o["hasChoices"];
+  const m3 = (e3 === undefined ? null : (e3 as Value));
+  const e4 = o["integer"];
+  const m4 = (e4 === undefined ? null : (e4 as Value));
+  const e5 = o["maximum"];
+  const m5 = (e5 === undefined ? null : (e5 as Value));
+  const e6 = o["minimum"];
+  const m6 = (e6 === undefined ? null : (e6 as Value));
+  const e7 = o["mustExist"];
+  const m7 = (e7 === undefined ? null : (e7 as Value));
+  const e8 = o["name"];
+  const m8 = (e8 === undefined ? null : (e8 as Value));
+  const e9 = o["number"];
+  const m9 = (e9 === undefined ? null : (e9 as Value));
+  const e10 = o["patterns"];
+  const m10 = wj$80(e10);
+  const e11 = o["required"];
+  const m11 = (e11 === undefined ? null : (e11 as Value));
+  const e12 = o["variadic"];
+  const m12 = (e12 === undefined ? null : (e12 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "choices": out["choices"] = m0; break;
+      case "exclusiveMaximum": out["exclusiveMaximum"] = m1; break;
+      case "exclusiveMinimum": out["exclusiveMinimum"] = m2; break;
+      case "hasChoices": out["hasChoices"] = m3; break;
+      case "integer": out["integer"] = m4; break;
+      case "maximum": out["maximum"] = m5; break;
+      case "minimum": out["minimum"] = m6; break;
+      case "mustExist": out["mustExist"] = m7; break;
+      case "name": out["name"] = m8; break;
+      case "number": out["number"] = m9; break;
+      case "patterns": out["patterns"] = m10; break;
+      case "required": out["required"] = m11; break;
+      case "variadic": out["variadic"] = m12; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "choices")) out["choices"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "exclusiveMaximum")) out["exclusiveMaximum"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "exclusiveMinimum")) out["exclusiveMinimum"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "hasChoices")) out["hasChoices"] = m3;
+  if (!Object.prototype.hasOwnProperty.call(o, "integer")) out["integer"] = m4;
+  if (!Object.prototype.hasOwnProperty.call(o, "maximum")) out["maximum"] = m5;
+  if (!Object.prototype.hasOwnProperty.call(o, "minimum")) out["minimum"] = m6;
+  if (!Object.prototype.hasOwnProperty.call(o, "mustExist")) out["mustExist"] = m7;
+  if (!Object.prototype.hasOwnProperty.call(o, "name")) out["name"] = m8;
+  if (!Object.prototype.hasOwnProperty.call(o, "number")) out["number"] = m9;
+  if (!Object.prototype.hasOwnProperty.call(o, "patterns")) out["patterns"] = m10;
+  if (!Object.prototype.hasOwnProperty.call(o, "required")) out["required"] = m11;
+  if (!Object.prototype.hasOwnProperty.call(o, "variadic")) out["variadic"] = m12;
+  return out;
+}
+
+function wj$80(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$81(e)) : (v as Value);
+}
+
+function wj$81(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["accept"];
+  const m0 = cgp.intOfJson(e0);
+  const e1 = o["first"];
+  const m1 = wj$75(e1);
+  const e2 = o["firstEmpty"];
+  const m2 = wj$75(e2);
+  const e3 = o["later"];
+  const m3 = wj$75(e3);
+  const e4 = o["laterAtEnd"];
+  const m4 = wj$75(e4);
+  const e5 = o["source"];
+  const m5 = (e5 === undefined ? null : (e5 as Value));
+  const e6 = o["states"];
+  const m6 = wj$82(e6);
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "accept": out["accept"] = m0; break;
+      case "first": out["first"] = m1; break;
+      case "firstEmpty": out["firstEmpty"] = m2; break;
+      case "later": out["later"] = m3; break;
+      case "laterAtEnd": out["laterAtEnd"] = m4; break;
+      case "source": out["source"] = m5; break;
+      case "states": out["states"] = m6; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "accept")) out["accept"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "first")) out["first"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "firstEmpty")) out["firstEmpty"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "later")) out["later"] = m3;
+  if (!Object.prototype.hasOwnProperty.call(o, "laterAtEnd")) out["laterAtEnd"] = m4;
+  if (!Object.prototype.hasOwnProperty.call(o, "source")) out["source"] = m5;
+  if (!Object.prototype.hasOwnProperty.call(o, "states")) out["states"] = m6;
+  return out;
+}
+
+function wj$82(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$83(e)) : (v as Value);
+}
+
+function wj$83(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["negate"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["next"];
+  const m1 = wj$75(e1);
+  const e2 = o["nextAtEnd"];
+  const m2 = wj$75(e2);
+  const e3 = o["ranges"];
+  const m3 = wj$84(e3);
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "negate": out["negate"] = m0; break;
+      case "next": out["next"] = m1; break;
+      case "nextAtEnd": out["nextAtEnd"] = m2; break;
+      case "ranges": out["ranges"] = m3; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "negate")) out["negate"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "next")) out["next"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "nextAtEnd")) out["nextAtEnd"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "ranges")) out["ranges"] = m3;
+  return out;
+}
+
+function wj$84(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$85(e)) : (v as Value);
+}
+
+function wj$85(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["hi"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["lo"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "hi": out["hi"] = m0; break;
+      case "lo": out["lo"] = m1; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "hi")) out["hi"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "lo")) out["lo"] = m1;
+  return out;
+}
+
+function wj$86(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$87(e)) : (v as Value);
+}
+
+function wj$87(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["name"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["path"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "name": out["name"] = m0; break;
+      case "path": out["path"] = m1; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "name")) out["name"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "path")) out["path"] = m1;
+  return out;
+}
+
+function wj$88(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$89(e)) : (v as Value);
+}
+
+function wj$89(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["kind"];
+  const m0 = (e0 === undefined ? null : (e0 as Value));
+  const e1 = o["members"];
+  const m1 = wj$90(e1);
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "kind": out["kind"] = m0; break;
+      case "members": out["members"] = m1; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "kind")) out["kind"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "members")) out["members"] = m1;
+  return out;
+}
+
+function wj$90(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$91(e)) : (v as Value);
+}
+
+function wj$91(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["argument"];
+  const m0 = cgp.intOfJson(e0);
+  const e1 = o["flags"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  const e2 = o["key"];
+  const m2 = (e2 === undefined ? null : (e2 as Value));
+  const e3 = o["name"];
+  const m3 = (e3 === undefined ? null : (e3 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "argument": out["argument"] = m0; break;
+      case "flags": out["flags"] = m1; break;
+      case "key": out["key"] = m2; break;
+      case "name": out["name"] = m3; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "argument")) out["argument"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "flags")) out["flags"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "key")) out["key"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "name")) out["name"] = m3;
+  return out;
+}
+
+function wj$92(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  return Array.isArray(v) ? v.map((e: unknown): Value => wj$93(e)) : (v as Value);
+}
+
+function wj$93(v: unknown): Value {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== "object" || Array.isArray(v)) return v as Value;
+  const o = v as Record<string, unknown>;
+  const out: Record<string, Value> = {};
+  const e0 = o["choices"];
+  const m0 = wj$49(e0);
+  const e1 = o["exclusiveMaximum"];
+  const m1 = (e1 === undefined ? null : (e1 as Value));
+  const e2 = o["exclusiveMinimum"];
+  const m2 = (e2 === undefined ? null : (e2 as Value));
+  const e3 = o["flags"];
+  const m3 = (e3 === undefined ? null : (e3 as Value));
+  const e4 = o["hasChoices"];
+  const m4 = (e4 === undefined ? null : (e4 as Value));
+  const e5 = o["integer"];
+  const m5 = (e5 === undefined ? null : (e5 as Value));
+  const e6 = o["key"];
+  const m6 = (e6 === undefined ? null : (e6 as Value));
+  const e7 = o["kind"];
+  const m7 = (e7 === undefined ? null : (e7 as Value));
+  const e8 = o["long"];
+  const m8 = (e8 === undefined ? null : (e8 as Value));
+  const e9 = o["mandatory"];
+  const m9 = (e9 === undefined ? null : (e9 as Value));
+  const e10 = o["maximum"];
+  const m10 = (e10 === undefined ? null : (e10 as Value));
+  const e11 = o["minimum"];
+  const m11 = (e11 === undefined ? null : (e11 as Value));
+  const e12 = o["mustExist"];
+  const m12 = (e12 === undefined ? null : (e12 as Value));
+  const e13 = o["number"];
+  const m13 = (e13 === undefined ? null : (e13 as Value));
+  const e14 = o["patterns"];
+  const m14 = wj$80(e14);
+  const e15 = o["short"];
+  const m15 = (e15 === undefined ? null : (e15 as Value));
+  const e16 = o["variadic"];
+  const m16 = (e16 === undefined ? null : (e16 as Value));
+  const e17 = o["version"];
+  const m17 = (e17 === undefined ? null : (e17 as Value));
+  for (const k of Object.keys(o)) {
+    switch (k) {
+      case "choices": out["choices"] = m0; break;
+      case "exclusiveMaximum": out["exclusiveMaximum"] = m1; break;
+      case "exclusiveMinimum": out["exclusiveMinimum"] = m2; break;
+      case "flags": out["flags"] = m3; break;
+      case "hasChoices": out["hasChoices"] = m4; break;
+      case "integer": out["integer"] = m5; break;
+      case "key": out["key"] = m6; break;
+      case "kind": out["kind"] = m7; break;
+      case "long": out["long"] = m8; break;
+      case "mandatory": out["mandatory"] = m9; break;
+      case "maximum": out["maximum"] = m10; break;
+      case "minimum": out["minimum"] = m11; break;
+      case "mustExist": out["mustExist"] = m12; break;
+      case "number": out["number"] = m13; break;
+      case "patterns": out["patterns"] = m14; break;
+      case "short": out["short"] = m15; break;
+      case "variadic": out["variadic"] = m16; break;
+      case "version": out["version"] = m17; break;
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(o, "choices")) out["choices"] = m0;
+  if (!Object.prototype.hasOwnProperty.call(o, "exclusiveMaximum")) out["exclusiveMaximum"] = m1;
+  if (!Object.prototype.hasOwnProperty.call(o, "exclusiveMinimum")) out["exclusiveMinimum"] = m2;
+  if (!Object.prototype.hasOwnProperty.call(o, "flags")) out["flags"] = m3;
+  if (!Object.prototype.hasOwnProperty.call(o, "hasChoices")) out["hasChoices"] = m4;
+  if (!Object.prototype.hasOwnProperty.call(o, "integer")) out["integer"] = m5;
+  if (!Object.prototype.hasOwnProperty.call(o, "key")) out["key"] = m6;
+  if (!Object.prototype.hasOwnProperty.call(o, "kind")) out["kind"] = m7;
+  if (!Object.prototype.hasOwnProperty.call(o, "long")) out["long"] = m8;
+  if (!Object.prototype.hasOwnProperty.call(o, "mandatory")) out["mandatory"] = m9;
+  if (!Object.prototype.hasOwnProperty.call(o, "maximum")) out["maximum"] = m10;
+  if (!Object.prototype.hasOwnProperty.call(o, "minimum")) out["minimum"] = m11;
+  if (!Object.prototype.hasOwnProperty.call(o, "mustExist")) out["mustExist"] = m12;
+  if (!Object.prototype.hasOwnProperty.call(o, "number")) out["number"] = m13;
+  if (!Object.prototype.hasOwnProperty.call(o, "patterns")) out["patterns"] = m14;
+  if (!Object.prototype.hasOwnProperty.call(o, "short")) out["short"] = m15;
+  if (!Object.prototype.hasOwnProperty.call(o, "variadic")) out["variadic"] = m16;
+  if (!Object.prototype.hasOwnProperty.call(o, "version")) out["version"] = m17;
+  return out;
+}
 
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_checkFiles(input: Scope): Value {
-  // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-  if (Object.prototype.hasOwnProperty.call(input, "inv")) input = { ...input, "inv": materializeAbsentOpt(input["inv"] as Value, type$0) };
   let co$0: Value;
   // ── op 'n0' (expr) ──
-  const r_n0: Value = conformResultToOutType("n0", cgp.get(cgp.fold(({ "index": i64$0, "text": "" }), slField("ref", slBind(input, "inv"), "files"), (__fa0, __fe0) => ({ "index": cgp.add(slField("ref", __fa0, "index"), i64$1), "text": (cgp.or(() => cgp.ne(slField("ref", __fa0, "text"), ""), () => ((co$0 = cgp.at(slBind(input, "present"), slField("ref", __fa0, "index"))) === null ? false : co$0)) ? slField("ref", __fa0, "text") : slField("ref", __fe0, "message")) })), "text"), type$1, false);
+  const r_n0: Value = cf$0("n0", cgp.get(cgp.fold(({ "index": i64$0, "text": "" }), slField("ref", slBind(input, "inv"), "files"), (__fa0, __fe0) => ({ "index": cgp.add(slField("ref", __fa0, "index"), i64$1), "text": (cgp.or(() => cgp.ne(slField("ref", __fa0, "text"), ""), () => ((co$0 = cgp.at(slBind(input, "present"), slField("ref", __fa0, "index"))) === null ? false : co$0)) ? slField("ref", __fa0, "text") : slField("ref", __fe0, "message")) })), "text"), "result");
   return ((r_n0 === "") ? slBind(input, "inv") : ({ "args": [], "commandId": slField("ref", slBind(input, "inv"), "commandId"), "commandName": slField("ref", slBind(input, "inv"), "commandName"), "errorCode": "commander.invalidArgument", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": r_n0, "opts": [], "showPrompt": false, "stderr": cgp.concat([r_n0, "\n"]), "stdout": "" }));
 }
 
@@ -110,9 +2216,6 @@ async function run_checkFiles_async(input: Scope): Promise<Value> {
 }
 
 function run_extractDocument(input: Scope): Value {
-  // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-  if (Object.prototype.hasOwnProperty.call(input, "opts")) input = { ...input, "opts": materializeAbsentOpt(input["opts"] as Value, type$2) };
-  if (Object.prototype.hasOwnProperty.call(input, "spec")) input = { ...input, "spec": materializeAbsentOpt(input["spec"] as Value, type$3) };
   let co$0: Value, co$1: Value;
   // ── op 'n0' (map undefined) ──
   const over_n0 = slBind(input, "opts");
@@ -123,7 +2226,7 @@ function run_extractDocument(input: Scope): Value {
     if ((cgp.and(() => cgp.eq(slField("ref", el_n0, "key"), "all"), () => (cgp.eq(slField("ref", el_n0, "kind"), "bool") ? slField("ref", el_n0, "bool") : (cgp.eq(slField("ref", el_n0, "kind"), "string") ? cgp.ne(slField("ref", el_n0, "text"), "") : true))) ? true : false) !== true) continue;
     collected_n0.push(el_n0);
   }
-  const r_n0: Value = conformResultToOutType("n0", collected_n0, type$4, true);
+  const r_n0: Value = cf$1("n0", collected_n0, "result");
   return ({ "exitCode": i64$0, "stderr": "", "stdout": (((BigInt((r_n0 as Value[]).length) as bigint) > (i64$0 as bigint)) ? (co$0 = cgp.fold(false, slBind(input, "opts"), (__fa0, __fe0) => cgp.or(() => cgp.and(() => cgp.eq(slField("ref", __fe0, "key"), "includeMeta"), () => (cgp.eq(slField("ref", __fe0, "kind"), "bool") ? slField("ref", __fe0, "bool") : (cgp.eq(slField("ref", __fe0, "kind"), "string") ? cgp.ne(slField("ref", __fe0, "text"), "") : true))), () => __fa0)), (cgp.eq(cgp.cond(() => cgp.fold(false, slBind(input, "opts"), (__fa0, __fe0) => cgp.or(() => cgp.and(() => cgp.eq(slField("ref", __fe0, "key"), "format"), () => (cgp.eq(slField("ref", __fe0, "kind"), "bool") ? slField("ref", __fe0, "bool") : (cgp.eq(slField("ref", __fe0, "kind"), "string") ? cgp.ne(slField("ref", __fe0, "text"), "") : true))), () => __fa0)), () => cgp.fold("", slBind(input, "opts"), (__fa0, __fe0) => ((cgp.eq(slField("ref", __fe0, "key"), "format") && cgp.eq(slField("ref", __fe0, "kind"), "string")) ? slField("ref", __fe0, "text") : __fa0)), () => "yaml"), "json") ? cgp.cond(() => co$0, () => slField("ref", slBind(input, "spec"), "jsonWithMeta"), () => slField("ref", slBind(input, "spec"), "jsonWithoutMeta")) : cgp.cond(() => co$0, () => slField("ref", slBind(input, "spec"), "yamlWithMeta"), () => slField("ref", slBind(input, "spec"), "yamlWithoutMeta")))) : (co$1 = cgp.foldAppend([], slField("ref", slBind(input, "spec"), "sets"), (__fa0, __fe0) => { if (((cgp.len(cgp.foldAppend([], slField("ref", __fe0, "commands"), (__fa1, __fe1) => { if (cgp.cond(() => cgp.fold(false, slBind(input, "ids"), (__fa2, __fe2) => cgp.or(() => ((cgp.eq(__fe2, slField("ref", __fe1, "id")) || cgp.eq(__fe2, cgp.concat([slField("ref", __fe0, "id"), ".", slField("ref", __fe1, "id")]))) || cgp.startsWith(slField("ref", __fe1, "id"), cgp.concat([__fe2, "."]))), () => __fa2)), () => true, () => false) === true) { cgp.arrAppend(__fa1, [[__fe1]]); } })) as bigint) > (i64$0 as bigint)) === true) { cgp.arrAppend(__fa0, [[cgp.concat([slField("ref", __fe0, "key"), "{\n", cgp.join(cgp.arrConcat([slField("ref", __fe0, "before"), [cgp.concat(["      \"commands\": {\n", cgp.join(cgp.foldAppend([], cgp.foldAppend([], slField("ref", __fe0, "commands"), (__fa2, __fe2) => { if (cgp.cond(() => cgp.fold(false, slBind(input, "ids"), (__fa3, __fe3) => cgp.or(() => ((cgp.eq(__fe3, slField("ref", __fe2, "id")) || cgp.eq(__fe3, cgp.concat([slField("ref", __fe0, "id"), ".", slField("ref", __fe2, "id")]))) || cgp.startsWith(slField("ref", __fe2, "id"), cgp.concat([__fe3, "."]))), () => __fa3)), () => true, () => false) === true) { cgp.arrAppend(__fa2, [[__fe2]]); } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[slField("ref", __fe1, "text")]]); }), ",\n"), "\n      }"])], slField("ref", __fe0, "after")]), ",\n"), "\n    }"])]]); } }), cgp.concat([slField("ref", slBind(input, "spec"), "filterHead"), (((cgp.len(co$1) as bigint) > (i64$0 as bigint)) ? cgp.concat(["{\n", cgp.join(co$1, ",\n"), "\n  }"]) : "{}"), slField("ref", slBind(input, "spec"), "filterTail")]))) });
 }
 
@@ -132,14 +2235,11 @@ async function run_extractDocument_async(input: Scope): Promise<Value> {
 }
 
 function run_derivePolicy(input: Scope): Value {
-  // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-  if (Object.prototype.hasOwnProperty.call(input, "def")) input = { ...input, "def": materializeAbsentOpt(input["def"] as Value, type$5) };
-  if (Object.prototype.hasOwnProperty.call(input, "values")) input = { ...input, "values": materializeAbsentOpt(input["values"] as Value, type$6) };
   let co$0: Value, co$1: Value, co$2: Value, co$3: Value, co$4: Value, co$5: Value, co$6: Value, co$7: Value, co$8: Value;
   // ── op 'n0' (expr) ──
-  const r_n0: Value = conformResultToOutType("n0", cgp.foldAppend([({ "effects": slField("ref", slBind(input, "def"), "effects"), "fileReads": [], "fileWrites": [] })], slField("ref", slBind(input, "def"), "options"), (__fa0, __fe0) => { if (cgp.cond(() => slField("ref", __fe0, "isBoolean"), () => cgp.and(() => cgp.eq(((co$0 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "kind")) === null ? "" : co$0), "bool"), () => ((co$1 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "bool")) === null ? false : co$1)), () => cgp.cond(() => slField("ref", __fe0, "repeatable"), () => (cgp.eq(((co$2 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "kind")) === null ? "" : co$2), "strings") && ((cgp.len(((co$3 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "strings")) === null ? [] : co$3)) as bigint) > (i64$0 as bigint))), () => cgp.ne(((co$4 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "kind")) === null ? "" : co$4), ""))) === true) { cgp.arrAppend(__fa0, [[({ "effects": slField("ref", __fe0, "effects"), "fileReads": cgp.foldAppend([], slField("ref", __fe0, "fileReads"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "description": slField("ref", __fe1, "description"), "kind": slField("ref", __fe1, "kind"), "option": slField("ref", __fe1, "option"), "path": cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "string"), "source": slField("ref", __fe1, "source"), "target": slField("ref", __fe1, "target") })]]); }), "fileWrites": cgp.foldAppend([], slField("ref", __fe0, "fileWrites"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "description": slField("ref", __fe1, "description"), "destructive": slField("ref", __fe1, "destructive"), "idempotencyKey": slField("ref", __fe1, "idempotencyKey"), "idempotent": slField("ref", __fe1, "idempotent"), "idempotentNote": slField("ref", __fe1, "idempotentNote"), "kind": slField("ref", __fe1, "kind"), "mode": slField("ref", __fe1, "mode"), "option": slField("ref", __fe1, "option"), "overwrite": slField("ref", __fe1, "overwrite"), "path": cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "string"), "source": slField("ref", __fe1, "source"), "target": slField("ref", __fe1, "target") })]]); }) })]]); } }), type$7, false);
+  const r_n0: Value = cf$4("n0", cgp.foldAppend([({ "effects": slField("ref", slBind(input, "def"), "effects"), "fileReads": [], "fileWrites": [] })], slField("ref", slBind(input, "def"), "options"), (__fa0, __fe0) => { if (cgp.cond(() => slField("ref", __fe0, "isBoolean"), () => cgp.and(() => cgp.eq(((co$0 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "kind")) === null ? "" : co$0), "bool"), () => ((co$1 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "bool")) === null ? false : co$1)), () => cgp.cond(() => slField("ref", __fe0, "repeatable"), () => (cgp.eq(((co$2 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "kind")) === null ? "" : co$2), "strings") && ((cgp.len(((co$3 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "strings")) === null ? [] : co$3)) as bigint) > (i64$0 as bigint))), () => cgp.ne(((co$4 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "kind")) === null ? "" : co$4), ""))) === true) { cgp.arrAppend(__fa0, [[({ "effects": slField("ref", __fe0, "effects"), "fileReads": cgp.foldAppend([], slField("ref", __fe0, "fileReads"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "description": slField("ref", __fe1, "description"), "kind": slField("ref", __fe1, "kind"), "option": slField("ref", __fe1, "option"), "path": cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "string"), "source": slField("ref", __fe1, "source"), "target": slField("ref", __fe1, "target") })]]); }), "fileWrites": cgp.foldAppend([], slField("ref", __fe0, "fileWrites"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "description": slField("ref", __fe1, "description"), "destructive": slField("ref", __fe1, "destructive"), "idempotencyKey": slField("ref", __fe1, "idempotencyKey"), "idempotent": slField("ref", __fe1, "idempotent"), "idempotentNote": slField("ref", __fe1, "idempotentNote"), "kind": slField("ref", __fe1, "kind"), "mode": slField("ref", __fe1, "mode"), "option": slField("ref", __fe1, "option"), "overwrite": slField("ref", __fe1, "overwrite"), "path": cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "string"), "source": slField("ref", __fe1, "source"), "target": slField("ref", __fe1, "target") })]]); }) })]]); } }), "result");
   // ── op 'n1' (expr) ──
-  const r_n1: Value = conformResultToOutType("n1", cgp.fold(({ "confirmation": false, "executionMode": null, "network": [], "reads": [], "riskLevel": "low", "riskRank": i64$0, "sideEffects": [], "writes": [] }), r_n0, (__fa0, __fe0) => ({ "confirmation": cgp.or(() => slField("ref", __fa0, "confirmation"), () => slField("ref", slField("ref", __fe0, "effects"), "confirmation")), "executionMode": ((co$5 = slField("ref", __fa0, "executionMode")) === null ? slField("ref", slField("ref", __fe0, "effects"), "executionMode") : co$5), "network": cgp.arrConcat([slField("ref", __fa0, "network"), slField("ref", slField("ref", __fe0, "effects"), "networkEffects")]), "reads": cgp.arrConcat([slField("ref", __fa0, "reads"), slField("ref", __fe0, "fileReads"), slField("ref", slField("ref", __fe0, "effects"), "reads")]), "riskLevel": (cgp.gt(slField("ref", slField("ref", __fe0, "effects"), "riskRank"), slField("ref", __fa0, "riskRank")) ? slField("ref", slField("ref", __fe0, "effects"), "riskLevel") : slField("ref", __fa0, "riskLevel")), "riskRank": (cgp.gt(slField("ref", slField("ref", __fe0, "effects"), "riskRank"), slField("ref", __fa0, "riskRank")) ? slField("ref", slField("ref", __fe0, "effects"), "riskRank") : slField("ref", __fa0, "riskRank")), "sideEffects": (co$6 = (((((BigInt((slField("ref", __fe0, "fileWrites") as Value[]).length) as bigint) > (i64$0 as bigint)) || ((BigInt((slField("ref", slField("ref", __fe0, "effects"), "writes") as Value[]).length) as bigint) > (i64$0 as bigint))) && (!cgp.includes(slField("ref", __fa0, "sideEffects"), "file_write"))) ? cgp.arrConcat([slField("ref", __fa0, "sideEffects"), ["file_write"]]) : slField("ref", __fa0, "sideEffects")), ((slField("ref", slField("ref", __fe0, "effects"), "network") && (!cgp.includes(co$6, "network"))) ? cgp.arrConcat([co$6, ["network"]]) : co$6)), "writes": cgp.arrConcat([slField("ref", __fa0, "writes"), slField("ref", __fe0, "fileWrites"), slField("ref", slField("ref", __fe0, "effects"), "writes")]) })), type$8, false);
+  const r_n1: Value = cf$13("n1", cgp.fold(({ "confirmation": false, "executionMode": null, "network": [], "reads": [], "riskLevel": "low", "riskRank": i64$0, "sideEffects": [], "writes": [] }), r_n0, (__fa0, __fe0) => ({ "confirmation": cgp.or(() => slField("ref", __fa0, "confirmation"), () => slField("ref", slField("ref", __fe0, "effects"), "confirmation")), "executionMode": ((co$5 = slField("ref", __fa0, "executionMode")) === null ? slField("ref", slField("ref", __fe0, "effects"), "executionMode") : co$5), "network": cgp.arrConcat([slField("ref", __fa0, "network"), slField("ref", slField("ref", __fe0, "effects"), "networkEffects")]), "reads": cgp.arrConcat([slField("ref", __fa0, "reads"), slField("ref", __fe0, "fileReads"), slField("ref", slField("ref", __fe0, "effects"), "reads")]), "riskLevel": (cgp.gt(slField("ref", slField("ref", __fe0, "effects"), "riskRank"), slField("ref", __fa0, "riskRank")) ? slField("ref", slField("ref", __fe0, "effects"), "riskLevel") : slField("ref", __fa0, "riskLevel")), "riskRank": (cgp.gt(slField("ref", slField("ref", __fe0, "effects"), "riskRank"), slField("ref", __fa0, "riskRank")) ? slField("ref", slField("ref", __fe0, "effects"), "riskRank") : slField("ref", __fa0, "riskRank")), "sideEffects": (co$6 = (((((BigInt((slField("ref", __fe0, "fileWrites") as Value[]).length) as bigint) > (i64$0 as bigint)) || ((BigInt((slField("ref", slField("ref", __fe0, "effects"), "writes") as Value[]).length) as bigint) > (i64$0 as bigint))) && (!cgp.includes(slField("ref", __fa0, "sideEffects"), "file_write"))) ? cgp.arrConcat([slField("ref", __fa0, "sideEffects"), ["file_write"]]) : slField("ref", __fa0, "sideEffects")), ((slField("ref", slField("ref", __fe0, "effects"), "network") && (!cgp.includes(co$6, "network"))) ? cgp.arrConcat([co$6, ["network"]]) : co$6)), "writes": cgp.arrConcat([slField("ref", __fa0, "writes"), slField("ref", __fe0, "fileWrites"), slField("ref", slField("ref", __fe0, "effects"), "writes")]) })), "result");
   // ── op 'n2' (map undefined) ──
   const over_n2 = slField("ref", r_n1, "writes");
   if (!Array.isArray(over_n2)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n2': 'over' did not evaluate to an array");
@@ -168,14 +2268,11 @@ async function run_derivePolicy_async(input: Scope): Promise<Value> {
 }
 
 function run_introspect(input: Scope): Value {
-  // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-  if (Object.prototype.hasOwnProperty.call(input, "def")) input = { ...input, "def": materializeAbsentOpt(input["def"] as Value, type$5) };
-  if (Object.prototype.hasOwnProperty.call(input, "values")) input = { ...input, "values": materializeAbsentOpt(input["values"] as Value, type$6) };
   let co$0: Value, co$1: Value, co$2: Value, co$3: Value, co$4: Value, co$5: Value, co$6: Value, co$7: Value, co$8: Value, co$9: Value, co$10: Value, co$11: Value, co$12: Value, co$13: Value;
   // ── op 'n0' (expr) ──
-  const r_n0: Value = conformResultToOutType("n0", cgp.foldAppend([({ "effects": slField("ref", slBind(input, "def"), "effects"), "fileReads": [], "fileWrites": [] })], slField("ref", slBind(input, "def"), "options"), (__fa0, __fe0) => { if (cgp.cond(() => slField("ref", __fe0, "isBoolean"), () => cgp.and(() => cgp.eq(((co$0 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "kind")) === null ? "" : co$0), "bool"), () => ((co$1 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "bool")) === null ? false : co$1)), () => cgp.cond(() => slField("ref", __fe0, "repeatable"), () => (cgp.eq(((co$2 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "kind")) === null ? "" : co$2), "strings") && ((cgp.len(((co$3 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "strings")) === null ? [] : co$3)) as bigint) > (i64$0 as bigint))), () => cgp.ne(((co$4 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "kind")) === null ? "" : co$4), ""))) === true) { cgp.arrAppend(__fa0, [[({ "effects": slField("ref", __fe0, "effects"), "fileReads": cgp.foldAppend([], slField("ref", __fe0, "fileReads"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "description": slField("ref", __fe1, "description"), "kind": slField("ref", __fe1, "kind"), "option": slField("ref", __fe1, "option"), "path": cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "string"), "source": slField("ref", __fe1, "source"), "target": slField("ref", __fe1, "target") })]]); }), "fileWrites": cgp.foldAppend([], slField("ref", __fe0, "fileWrites"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "description": slField("ref", __fe1, "description"), "destructive": slField("ref", __fe1, "destructive"), "idempotencyKey": slField("ref", __fe1, "idempotencyKey"), "idempotent": slField("ref", __fe1, "idempotent"), "idempotentNote": slField("ref", __fe1, "idempotentNote"), "kind": slField("ref", __fe1, "kind"), "mode": slField("ref", __fe1, "mode"), "option": slField("ref", __fe1, "option"), "overwrite": slField("ref", __fe1, "overwrite"), "path": cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "string"), "source": slField("ref", __fe1, "source"), "target": slField("ref", __fe1, "target") })]]); }) })]]); } }), type$7, false);
+  const r_n0: Value = cf$4("n0", cgp.foldAppend([({ "effects": slField("ref", slBind(input, "def"), "effects"), "fileReads": [], "fileWrites": [] })], slField("ref", slBind(input, "def"), "options"), (__fa0, __fe0) => { if (cgp.cond(() => slField("ref", __fe0, "isBoolean"), () => cgp.and(() => cgp.eq(((co$0 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "kind")) === null ? "" : co$0), "bool"), () => ((co$1 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "bool")) === null ? false : co$1)), () => cgp.cond(() => slField("ref", __fe0, "repeatable"), () => (cgp.eq(((co$2 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "kind")) === null ? "" : co$2), "strings") && ((cgp.len(((co$3 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "strings")) === null ? [] : co$3)) as bigint) > (i64$0 as bigint))), () => cgp.ne(((co$4 = cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "kind")) === null ? "" : co$4), ""))) === true) { cgp.arrAppend(__fa0, [[({ "effects": slField("ref", __fe0, "effects"), "fileReads": cgp.foldAppend([], slField("ref", __fe0, "fileReads"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "description": slField("ref", __fe1, "description"), "kind": slField("ref", __fe1, "kind"), "option": slField("ref", __fe1, "option"), "path": cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "string"), "source": slField("ref", __fe1, "source"), "target": slField("ref", __fe1, "target") })]]); }), "fileWrites": cgp.foldAppend([], slField("ref", __fe0, "fileWrites"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "description": slField("ref", __fe1, "description"), "destructive": slField("ref", __fe1, "destructive"), "idempotencyKey": slField("ref", __fe1, "idempotencyKey"), "idempotent": slField("ref", __fe1, "idempotent"), "idempotentNote": slField("ref", __fe1, "idempotentNote"), "kind": slField("ref", __fe1, "kind"), "mode": slField("ref", __fe1, "mode"), "option": slField("ref", __fe1, "option"), "overwrite": slField("ref", __fe1, "overwrite"), "path": cgp.getOpt(cgp.at(slBind(input, "values"), slField("ref", __fe0, "key")), "string"), "source": slField("ref", __fe1, "source"), "target": slField("ref", __fe1, "target") })]]); }) })]]); } }), "result");
   // ── op 'n1' (expr) ──
-  const r_n1: Value = conformResultToOutType("n1", cgp.fold(({ "confirmation": false, "executionMode": null, "network": [], "reads": [], "riskLevel": "low", "riskRank": i64$0, "sideEffects": [], "writes": [] }), r_n0, (__fa0, __fe0) => ({ "confirmation": cgp.or(() => slField("ref", __fa0, "confirmation"), () => slField("ref", slField("ref", __fe0, "effects"), "confirmation")), "executionMode": ((co$5 = slField("ref", __fa0, "executionMode")) === null ? slField("ref", slField("ref", __fe0, "effects"), "executionMode") : co$5), "network": cgp.arrConcat([slField("ref", __fa0, "network"), slField("ref", slField("ref", __fe0, "effects"), "networkEffects")]), "reads": cgp.arrConcat([slField("ref", __fa0, "reads"), slField("ref", __fe0, "fileReads"), slField("ref", slField("ref", __fe0, "effects"), "reads")]), "riskLevel": (cgp.gt(slField("ref", slField("ref", __fe0, "effects"), "riskRank"), slField("ref", __fa0, "riskRank")) ? slField("ref", slField("ref", __fe0, "effects"), "riskLevel") : slField("ref", __fa0, "riskLevel")), "riskRank": (cgp.gt(slField("ref", slField("ref", __fe0, "effects"), "riskRank"), slField("ref", __fa0, "riskRank")) ? slField("ref", slField("ref", __fe0, "effects"), "riskRank") : slField("ref", __fa0, "riskRank")), "sideEffects": (co$6 = (((((BigInt((slField("ref", __fe0, "fileWrites") as Value[]).length) as bigint) > (i64$0 as bigint)) || ((BigInt((slField("ref", slField("ref", __fe0, "effects"), "writes") as Value[]).length) as bigint) > (i64$0 as bigint))) && (!cgp.includes(slField("ref", __fa0, "sideEffects"), "file_write"))) ? cgp.arrConcat([slField("ref", __fa0, "sideEffects"), ["file_write"]]) : slField("ref", __fa0, "sideEffects")), ((slField("ref", slField("ref", __fe0, "effects"), "network") && (!cgp.includes(co$6, "network"))) ? cgp.arrConcat([co$6, ["network"]]) : co$6)), "writes": cgp.arrConcat([slField("ref", __fa0, "writes"), slField("ref", __fe0, "fileWrites"), slField("ref", slField("ref", __fe0, "effects"), "writes")]) })), type$8, false);
+  const r_n1: Value = cf$13("n1", cgp.fold(({ "confirmation": false, "executionMode": null, "network": [], "reads": [], "riskLevel": "low", "riskRank": i64$0, "sideEffects": [], "writes": [] }), r_n0, (__fa0, __fe0) => ({ "confirmation": cgp.or(() => slField("ref", __fa0, "confirmation"), () => slField("ref", slField("ref", __fe0, "effects"), "confirmation")), "executionMode": ((co$5 = slField("ref", __fa0, "executionMode")) === null ? slField("ref", slField("ref", __fe0, "effects"), "executionMode") : co$5), "network": cgp.arrConcat([slField("ref", __fa0, "network"), slField("ref", slField("ref", __fe0, "effects"), "networkEffects")]), "reads": cgp.arrConcat([slField("ref", __fa0, "reads"), slField("ref", __fe0, "fileReads"), slField("ref", slField("ref", __fe0, "effects"), "reads")]), "riskLevel": (cgp.gt(slField("ref", slField("ref", __fe0, "effects"), "riskRank"), slField("ref", __fa0, "riskRank")) ? slField("ref", slField("ref", __fe0, "effects"), "riskLevel") : slField("ref", __fa0, "riskLevel")), "riskRank": (cgp.gt(slField("ref", slField("ref", __fe0, "effects"), "riskRank"), slField("ref", __fa0, "riskRank")) ? slField("ref", slField("ref", __fe0, "effects"), "riskRank") : slField("ref", __fa0, "riskRank")), "sideEffects": (co$6 = (((((BigInt((slField("ref", __fe0, "fileWrites") as Value[]).length) as bigint) > (i64$0 as bigint)) || ((BigInt((slField("ref", slField("ref", __fe0, "effects"), "writes") as Value[]).length) as bigint) > (i64$0 as bigint))) && (!cgp.includes(slField("ref", __fa0, "sideEffects"), "file_write"))) ? cgp.arrConcat([slField("ref", __fa0, "sideEffects"), ["file_write"]]) : slField("ref", __fa0, "sideEffects")), ((slField("ref", slField("ref", __fe0, "effects"), "network") && (!cgp.includes(co$6, "network"))) ? cgp.arrConcat([co$6, ["network"]]) : co$6)), "writes": cgp.arrConcat([slField("ref", __fa0, "writes"), slField("ref", __fe0, "fileWrites"), slField("ref", slField("ref", __fe0, "effects"), "writes")]) })), "result");
   // ── op 'n2' (map undefined) ──
   const over_n2 = slField("ref", r_n1, "writes");
   if (!Array.isArray(over_n2)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n2': 'over' did not evaluate to an array");
@@ -204,9 +2301,6 @@ async function run_introspect_async(input: Scope): Promise<Value> {
 }
 
 function run_resolveExit(input: Scope): Value {
-  // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-  if (Object.prototype.hasOwnProperty.call(input, "exits")) input = { ...input, "exits": materializeAbsentOpt(input["exits"] as Value, type$9) };
-  if (Object.prototype.hasOwnProperty.call(input, "outcome")) input = { ...input, "outcome": materializeAbsentOpt(input["outcome"] as Value, type$10) };
   let co$0: Value, co$1: Value;
   // ── op 'n0' (map undefined) ──
   const over_n0 = slBind(input, "exits");
@@ -217,7 +2311,7 @@ function run_resolveExit(input: Scope): Value {
     if ((cgp.and(() => cgp.eq(slField("ref", el_n0, "code"), slField("ref", slBind(input, "outcome"), "exitCode")), () => slField("ref", el_n0, "stdout")) ? true : false) !== true) continue;
     collected_n0.push(el_n0);
   }
-  const r_n0: Value = conformResultToOutType("n0", collected_n0, type$11, true);
+  const r_n0: Value = cf$14("n0", collected_n0, "result");
   // ── op 'n1' (map undefined) ──
   const over_n1 = slBind(input, "exits");
   if (!Array.isArray(over_n1)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n1': 'over' did not evaluate to an array");
@@ -227,7 +2321,7 @@ function run_resolveExit(input: Scope): Value {
     if ((cgp.and(() => cgp.eq(slField("ref", el_n1, "code"), slField("ref", slBind(input, "outcome"), "exitCode")), () => slField("ref", el_n1, "stderr")) ? true : false) !== true) continue;
     collected_n1.push(el_n1);
   }
-  const r_n1: Value = conformResultToOutType("n1", collected_n1, type$11, true);
+  const r_n1: Value = cf$14("n1", collected_n1, "result");
   // ── op 'n2' (map undefined) ──
   const over_n2 = slBind(input, "exits");
   if (!Array.isArray(over_n2)) throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n2': 'over' did not evaluate to an array");
@@ -237,7 +2331,7 @@ function run_resolveExit(input: Scope): Value {
     if (((cgp.eq(slField("ref", el_n2, "code"), slField("ref", slBind(input, "outcome"), "exitCode")) && cgp.eq(slField("ref", el_n2, "stderrFormat"), "text")) ? true : false) !== true) continue;
     collected_n2.push(el_n2);
   }
-  const r_n2: Value = conformResultToOutType("n2", collected_n2, type$11, true);
+  const r_n2: Value = cf$14("n2", collected_n2, "result");
   return (co$0 = cgp.ne(slField("ref", slBind(input, "outcome"), "errorCode"), ""), (co$1 = ((BigInt((r_n0 as Value[]).length) as bigint) > (i64$0 as bigint)), ({ "exitCode": slField("ref", slBind(input, "outcome"), "exitCode"), "format": (co$0 ? (((BigInt((r_n2 as Value[]).length) as bigint) > (i64$0 as bigint)) ? "text" : "json") : ((co$1 && cgp.ne(slBind(input, "formatOption"), "json")) ? "yaml" : "json")), "stream": (co$0 ? "stderr" : (co$1 ? "stdout" : (((BigInt((r_n1 as Value[]).length) as bigint) > (i64$0 as bigint)) ? "stderr" : "none"))) })));
 }
 
@@ -246,11 +2340,9 @@ async function run_resolveExit_async(input: Scope): Promise<Value> {
 }
 
 function run_parseInvocation(input: Scope): Value {
-  // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-  if (Object.prototype.hasOwnProperty.call(input, "tree")) input = { ...input, "tree": materializeAbsentOpt(input["tree"] as Value, type$12) };
   let co$0: Value, co$1: Value, co$2: Value, co$3: Value, co$4: Value, co$5: Value, co$6: Value, co$7: Value, co$8: Value, co$9: Value, co$10: Value, co$11: Value, co$12: Value, co$13: Value, co$14: Value, co$15: Value, co$16: Value, co$17: Value, co$18: Value, co$19: Value, co$20: Value, co$21: Value, co$22: Value, co$23: Value, co$24: Value, co$25: Value, co$26: Value, co$27: Value, co$28: Value, co$29: Value, co$30: Value, co$31: Value, co$32: Value, co$33: Value, co$34: Value, co$35: Value, co$36: Value, co$37: Value, co$38: Value, co$39: Value, co$40: Value, co$41: Value, co$42: Value, co$43: Value, co$44: Value, co$45: Value, co$46: Value, co$47: Value, co$48: Value, co$49: Value, co$50: Value, co$51: Value, co$52: Value, co$53: Value, co$54: Value, co$55: Value, co$56: Value, co$57: Value, co$58: Value, co$59: Value, co$60: Value, co$61: Value, co$62: Value, co$63: Value, co$64: Value, co$65: Value, co$66: Value, co$67: Value, co$68: Value, co$69: Value, co$70: Value, co$71: Value, co$72: Value, co$73: Value, co$74: Value, co$75: Value, co$76: Value, co$77: Value, co$78: Value, co$79: Value, co$80: Value, co$81: Value, co$82: Value, co$83: Value, co$84: Value, co$85: Value, co$86: Value, co$87: Value, co$88: Value, co$89: Value, co$90: Value, co$91: Value, co$92: Value, co$93: Value, co$94: Value, co$95: Value, co$96: Value, co$97: Value, co$98: Value, co$99: Value, co$100: Value, co$101: Value, co$102: Value, co$103: Value, co$104: Value, co$105: Value, co$106: Value, co$107: Value, co$108: Value, co$109: Value, co$110: Value, co$111: Value, co$112: Value, co$113: Value, co$114: Value, co$115: Value, co$116: Value, co$117: Value, co$118: Value, co$119: Value, co$120: Value, co$121: Value, co$122: Value, co$123: Value, co$124: Value, co$125: Value, co$126: Value, co$127: Value, co$128: Value, co$129: Value, co$130: Value, co$131: Value, co$132: Value, co$133: Value, co$134: Value, co$135: Value, co$136: Value, co$137: Value, co$138: Value, co$139: Value, co$140: Value, co$141: Value, co$142: Value, co$143: Value, co$144: Value, co$145: Value, co$146: Value, co$147: Value, co$148: Value, co$149: Value, co$150: Value, co$151: Value, co$152: Value, co$153: Value, co$154: Value, co$155: Value, co$156: Value, co$157: Value, co$158: Value, co$159: Value, co$160: Value, co$161: Value, co$162: Value, co$163: Value, co$164: Value, co$165: Value, co$166: Value, co$167: Value, co$168: Value, co$169: Value, co$170: Value, co$171: Value, co$172: Value, co$173: Value, co$174: Value, co$175: Value, co$176: Value, co$177: Value, co$178: Value, co$179: Value, co$180: Value, co$181: Value, co$182: Value, co$183: Value, co$184: Value, co$185: Value, co$186: Value, co$187: Value, co$188: Value, co$189: Value, co$190: Value, co$191: Value, co$192: Value, co$193: Value, co$194: Value, co$195: Value, co$196: Value, co$197: Value, co$198: Value, co$199: Value, co$200: Value, co$201: Value, co$202: Value, co$203: Value, co$204: Value, co$205: Value, co$206: Value, co$207: Value, co$208: Value, co$209: Value, co$210: Value, co$211: Value, co$212: Value, co$213: Value, co$214: Value, co$215: Value, co$216: Value, co$217: Value, co$218: Value, co$219: Value, co$220: Value, co$221: Value, co$222: Value, co$223: Value, co$224: Value, co$225: Value, co$226: Value, co$227: Value, co$228: Value, co$229: Value, co$230: Value, co$231: Value, co$232: Value, co$233: Value, co$234: Value, co$235: Value, co$236: Value;
   // ── op 'n0' (expr) ──
-  const r_n0: Value = conformResultToOutType("n0", cgp.fold(({ "ancestors": [], "done": ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": "" }), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": cgp.fold(({ "action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": false, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": false, "llm": false, "name": "", "optionSuggestions": [], "options": [], "path": "" }), slBind(input, "tree"), (__fa1, __fe1) => (cgp.eq(slField("ref", __fe1, "path"), "") ? __fe1 : __fa1)), "operands": [], "path": "", "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": slBind(input, "argv"), "values": cgp.get(cgp.fold(({ "action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": false, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": false, "llm": false, "name": "", "optionSuggestions": [], "options": [], "path": "" }), slBind(input, "tree"), (__fa1, __fe1) => (cgp.eq(slField("ref", __fe1, "path"), "") ? __fe1 : __fa1)), "initial") }), slBind(input, "levels"), (__fa0, __fe0) => (cgp.ne(slField("ref", slField("ref", __fa0, "done"), "kind"), "") ? __fa0 : (co$213 = (co$53 = cgp.fold(({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": slField("ref", __fa0, "unknown"), "stop": false, "toUnknown": false, "unknown": [], "values": slField("ref", __fa0, "values"), "variadic": "" }), cgp.chars(cgp.concat([cgp.join(slField("ref", __fa0, "unknown"), " "), " "])), (__fa1, __fe1) => ((cgp.or(() => slField("ref", __fa1, "stop"), () => cgp.ne(slField("ref", slField("ref", __fa1, "halt"), "kind"), "")) || (cgp.len(slField("ref", __fa1, "queue")) === i64$0)) ? __fa1 : (co$1 = ((co$0 = cgp.at(slField("ref", __fa1, "queue"), i64$0)) === null ? "" : co$0), (co$2 = cgp.get(cgp.fold(({ "items": [], "seen": i64$0 }), slField("ref", __fa1, "queue"), (__fa2, __fe2) => ({ "items": (cgp.ge(slField("ref", __fa2, "seen"), i64$1) ? cgp.arrConcat([slField("ref", __fa2, "items"), [__fe2]]) : slField("ref", __fa2, "items")), "seen": cgp.add(slField("ref", __fa2, "seen"), i64$1) })), "items"), (cgp.eq(co$1, "--") ? ({ "given": slField("ref", __fa1, "given"), "halt": slField("ref", __fa1, "halt"), "operands": cgp.cond(() => slField("ref", __fa1, "toUnknown"), () => slField("ref", __fa1, "operands"), () => cgp.arrConcat([slField("ref", __fa1, "operands"), co$2])), "queue": [], "stop": true, "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": cgp.cond(() => slField("ref", __fa1, "toUnknown"), () => cgp.arrConcat([slField("ref", __fa1, "unknown"), [co$1], co$2]), () => slField("ref", __fa1, "unknown")), "values": slField("ref", __fa1, "values"), "variadic": slField("ref", __fa1, "variadic") }) : ((cgp.ne(slField("ref", __fa1, "variadic"), "") && ((!(((cgp.strLen(co$1) as bigint) > (i64$1 as bigint)) && cgp.startsWith(co$1, "-"))) || ((cgp.startsWith(co$1, "-") && (co$3 = cgp.strSlice(co$1, i64$1, null), (co$4 = cgp.indexOf(cgp.strSlice(co$1, i64$1, null), "e"), (((co$4 as bigint) < (i64$0 as bigint)) ? (co$5 = cgp.indexOf(co$3, "."), (((co$5 as bigint) < (i64$0 as bigint)) ? cgp.and(() => ((cgp.strLen(co$3) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$3), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint))))) : ((co$6 = cgp.strSlice(co$3, i64$0, co$5), cgp.and(() => ((cgp.strLen(co$6) as bigint) >= (i64$0 as bigint)), () => cgp.fold(true, cgp.chars(co$6), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))) && (co$7 = cgp.strSlice(co$3, cgp.add(co$5, i64$1), null), cgp.and(() => ((cgp.strLen(co$7) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$7), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint))))))))) : ((co$8 = cgp.strSlice(co$3, i64$0, co$4), (co$9 = cgp.indexOf(cgp.strSlice(co$3, i64$0, co$4), "."), (((co$9 as bigint) < (i64$0 as bigint)) ? cgp.and(() => ((cgp.strLen(co$8) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$8), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint))))) : ((co$10 = cgp.strSlice(co$8, i64$0, co$9), cgp.and(() => ((cgp.strLen(co$10) as bigint) >= (i64$0 as bigint)), () => cgp.fold(true, cgp.chars(co$10), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))) && (co$11 = cgp.strSlice(co$8, cgp.add(co$9, i64$1), null), cgp.and(() => ((cgp.strLen(co$11) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$11), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))))))) && (co$12 = cgp.strSlice(co$3, cgp.add(co$4, i64$1), null), ((cgp.startsWith(co$12, "+") || cgp.startsWith(co$12, "-")) ? (co$13 = cgp.strSlice(co$12, i64$1, null), cgp.and(() => ((cgp.strLen(co$13) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$13), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))) : cgp.and(() => ((cgp.strLen(co$12) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$12), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))))))))) && cgp.not(slField("ref", slField("ref", __fa0, "node"), "digitShortOption"))))) ? (co$14 = cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && cgp.eq(slField("ref", __fe2, "flags"), slField("ref", __fa1, "variadic"))) ? __fe2 : __fa2)), cgp.cond(() => slField("ref", co$14, "version"), () => ({ "given": slField("ref", __fa1, "given"), "halt": ({ "code": "", "kind": "version", "message": "" }), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": slField("ref", __fa1, "values"), "variadic": slField("ref", __fa1, "variadic") }), () => ({ "given": (cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$14, "key")) ? slField("ref", __fa1, "given") : cgp.arrConcat([slField("ref", __fa1, "given"), [slField("ref", co$14, "key")]])), "halt": slField("ref", __fa1, "halt"), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": (co$16 = (co$15 = cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && cgp.eq(slField("ref", __fe2, "flags"), slField("ref", __fa1, "variadic"))) ? __fe2 : __fa2)), ({ "bool": false, "key": slField("ref", co$15, "key"), "kind": cgp.cond(() => slField("ref", co$15, "variadic"), () => "strings", () => "string"), "strings": cgp.cond(() => slField("ref", co$15, "variadic"), () => (cgp.and(() => cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$15, "key")), () => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => (cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$15, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")), () => __fa2))) ? cgp.arrConcat([cgp.fold([], slField("ref", __fa1, "values"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$15, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")) ? slField("ref", __fe2, "strings") : __fa2)), [co$1]]) : [co$1]), () => []), "text": cgp.cond(() => slField("ref", co$15, "variadic"), () => "", () => co$1) })), cgp.cond(() => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$16, "key")), () => __fa2)), () => cgp.foldAppend([], slField("ref", __fa1, "values"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$16, "key")) ? co$16 : __fe2)]]); }), () => cgp.arrConcat([slField("ref", __fa1, "values"), [co$16]]))), "variadic": slField("ref", __fa1, "variadic") }))) : (((((cgp.strLen(co$1) as bigint) > (i64$1 as bigint)) && cgp.startsWith(co$1, "-")) && cgp.ne(cgp.get(cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$1) || cgp.eq(slField("ref", __fe2, "long"), co$1))) ? __fe2 : __fa2)), "flags"), "")) ? (co$17 = cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$1) || cgp.eq(slField("ref", __fe2, "long"), co$1))) ? __fe2 : __fa2)), (cgp.eq(slField("ref", co$17, "kind"), "value") ? ((cgp.len(co$2) === i64$0) ? ({ "given": slField("ref", __fa1, "given"), "halt": ({ "code": "commander.optionMissingArgument", "kind": "usageError", "message": cgp.concat(["error: option '", slField("ref", co$17, "flags"), "' argument missing"]) }), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": slField("ref", __fa1, "values"), "variadic": "" }) : (co$18 = cgp.get(cgp.fold(({ "items": [], "seen": i64$0 }), co$2, (__fa2, __fe2) => ({ "items": (cgp.ge(slField("ref", __fa2, "seen"), i64$1) ? cgp.arrConcat([slField("ref", __fa2, "items"), [__fe2]]) : slField("ref", __fa2, "items")), "seen": cgp.add(slField("ref", __fa2, "seen"), i64$1) })), "items"), (co$19 = cgp.cond(() => slField("ref", co$17, "variadic"), () => slField("ref", co$17, "flags"), () => ""), cgp.cond(() => slField("ref", co$17, "version"), () => ({ "given": slField("ref", __fa1, "given"), "halt": ({ "code": "", "kind": "version", "message": "" }), "operands": slField("ref", __fa1, "operands"), "queue": co$18, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": slField("ref", __fa1, "values"), "variadic": co$19 }), () => ({ "given": (cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$17, "key")) ? slField("ref", __fa1, "given") : cgp.arrConcat([slField("ref", __fa1, "given"), [slField("ref", co$17, "key")]])), "halt": slField("ref", __fa1, "halt"), "operands": slField("ref", __fa1, "operands"), "queue": co$18, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": (co$22 = (co$21 = ((co$20 = cgp.at(co$2, i64$0)) === null ? "" : co$20), ({ "bool": false, "key": slField("ref", co$17, "key"), "kind": cgp.cond(() => slField("ref", co$17, "variadic"), () => "strings", () => "string"), "strings": cgp.cond(() => slField("ref", co$17, "variadic"), () => (cgp.and(() => cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$17, "key")), () => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => (cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$17, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")), () => __fa2))) ? cgp.arrConcat([cgp.fold([], slField("ref", __fa1, "values"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$17, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")) ? slField("ref", __fe2, "strings") : __fa2)), [co$21]]) : [co$21]), () => []), "text": cgp.cond(() => slField("ref", co$17, "variadic"), () => "", () => co$21) })), cgp.cond(() => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$22, "key")), () => __fa2)), () => cgp.foldAppend([], slField("ref", __fa1, "values"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$22, "key")) ? co$22 : __fe2)]]); }), () => cgp.arrConcat([slField("ref", __fa1, "values"), [co$22]]))), "variadic": co$19 }))))) : (co$23 = cgp.cond(() => slField("ref", co$17, "variadic"), () => slField("ref", co$17, "flags"), () => ""), cgp.cond(() => slField("ref", co$17, "version"), () => ({ "given": slField("ref", __fa1, "given"), "halt": ({ "code": "", "kind": "version", "message": "" }), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": slField("ref", __fa1, "values"), "variadic": co$23 }), () => ({ "given": (cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$17, "key")) ? slField("ref", __fa1, "given") : cgp.arrConcat([slField("ref", __fa1, "given"), [slField("ref", co$17, "key")]])), "halt": slField("ref", __fa1, "halt"), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": (co$24 = cgp.ne(slField("ref", co$17, "kind"), "negate"), cgp.cond(() => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$17, "key")), () => __fa2)), () => cgp.foldAppend([], slField("ref", __fa1, "values"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$17, "key")) ? ({ "bool": co$24, "key": slField("ref", co$17, "key"), "kind": "bool", "strings": [], "text": "" }) : __fe2)]]); }), () => cgp.arrConcat([slField("ref", __fa1, "values"), [({ "bool": co$24, "key": slField("ref", co$17, "key"), "kind": "bool", "strings": [], "text": "" })]]))), "variadic": co$23 }))))) : ((((((cgp.strLen(co$1) as bigint) > (i64$2 as bigint)) && cgp.startsWith(co$1, "-")) && (!cgp.startsWith(co$1, "--"))) && cgp.ne(cgp.get((co$25 = cgp.concat(["-", cgp.strSlice(co$1, i64$1, i64$2)]), cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$25) || cgp.eq(slField("ref", __fe2, "long"), co$25))) ? __fe2 : __fa2))), "flags"), "")) ? (co$27 = (co$26 = cgp.concat(["-", cgp.strSlice(co$1, i64$1, i64$2)]), cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$26) || cgp.eq(slField("ref", __fe2, "long"), co$26))) ? __fe2 : __fa2))), (co$28 = cgp.strSlice(co$1, i64$2, null), (cgp.eq(slField("ref", co$27, "kind"), "value") ? cgp.cond(() => slField("ref", co$27, "version"), () => ({ "given": slField("ref", __fa1, "given"), "halt": ({ "code": "", "kind": "version", "message": "" }), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": slField("ref", __fa1, "values"), "variadic": "" }), () => ({ "given": (cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$27, "key")) ? slField("ref", __fa1, "given") : cgp.arrConcat([slField("ref", __fa1, "given"), [slField("ref", co$27, "key")]])), "halt": slField("ref", __fa1, "halt"), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": (co$29 = cgp.cond(() => slField("ref", co$27, "variadic"), () => "strings", () => "string"), (co$30 = cgp.cond(() => slField("ref", co$27, "variadic"), () => "", () => co$28), (co$31 = cgp.cond(() => slField("ref", co$27, "variadic"), () => (cgp.and(() => cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$27, "key")), () => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => (cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$27, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")), () => __fa2))) ? cgp.arrConcat([cgp.fold([], slField("ref", __fa1, "values"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$27, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")) ? slField("ref", __fe2, "strings") : __fa2)), [co$28]]) : [co$28]), () => []), cgp.cond(() => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$27, "key")), () => __fa2)), () => cgp.foldAppend([], slField("ref", __fa1, "values"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$27, "key")) ? ({ "bool": false, "key": slField("ref", co$27, "key"), "kind": co$29, "strings": co$31, "text": co$30 }) : __fe2)]]); }), () => cgp.arrConcat([slField("ref", __fa1, "values"), [({ "bool": false, "key": slField("ref", co$27, "key"), "kind": co$29, "strings": co$31, "text": co$30 })]]))))), "variadic": "" })) : (co$32 = cgp.arrConcat([[cgp.concat(["-", co$28])], co$2]), cgp.cond(() => slField("ref", co$27, "version"), () => ({ "given": slField("ref", __fa1, "given"), "halt": ({ "code": "", "kind": "version", "message": "" }), "operands": slField("ref", __fa1, "operands"), "queue": co$32, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": slField("ref", __fa1, "values"), "variadic": "" }), () => ({ "given": (cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$27, "key")) ? slField("ref", __fa1, "given") : cgp.arrConcat([slField("ref", __fa1, "given"), [slField("ref", co$27, "key")]])), "halt": slField("ref", __fa1, "halt"), "operands": slField("ref", __fa1, "operands"), "queue": co$32, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": (co$33 = cgp.ne(slField("ref", co$27, "kind"), "negate"), cgp.cond(() => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$27, "key")), () => __fa2)), () => cgp.foldAppend([], slField("ref", __fa1, "values"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$27, "key")) ? ({ "bool": co$33, "key": slField("ref", co$27, "key"), "kind": "bool", "strings": [], "text": "" }) : __fe2)]]); }), () => cgp.arrConcat([slField("ref", __fa1, "values"), [({ "bool": co$33, "key": slField("ref", co$27, "key"), "kind": "bool", "strings": [], "text": "" })]]))), "variadic": "" })))))) : (((cgp.startsWith(co$1, "--") && ((cgp.indexOf(co$1, "=") as bigint) > (i64$2 as bigint))) && cgp.eq(cgp.get((co$34 = cgp.strSlice(co$1, i64$0, cgp.indexOf(co$1, "=")), cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$34) || cgp.eq(slField("ref", __fe2, "long"), co$34))) ? __fe2 : __fa2))), "kind"), "value")) ? (co$36 = (co$35 = cgp.strSlice(co$1, i64$0, cgp.indexOf(co$1, "=")), cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$35) || cgp.eq(slField("ref", __fe2, "long"), co$35))) ? __fe2 : __fa2))), cgp.cond(() => slField("ref", co$36, "version"), () => ({ "given": slField("ref", __fa1, "given"), "halt": ({ "code": "", "kind": "version", "message": "" }), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": slField("ref", __fa1, "values"), "variadic": "" }), () => ({ "given": (cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$36, "key")) ? slField("ref", __fa1, "given") : cgp.arrConcat([slField("ref", __fa1, "given"), [slField("ref", co$36, "key")]])), "halt": slField("ref", __fa1, "halt"), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": (co$40 = (co$38 = (co$37 = cgp.strSlice(co$1, i64$0, cgp.indexOf(co$1, "=")), cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$37) || cgp.eq(slField("ref", __fe2, "long"), co$37))) ? __fe2 : __fa2))), (co$39 = cgp.strSlice(co$1, cgp.add(cgp.indexOf(co$1, "="), i64$1), null), ({ "bool": false, "key": slField("ref", co$38, "key"), "kind": cgp.cond(() => slField("ref", co$38, "variadic"), () => "strings", () => "string"), "strings": cgp.cond(() => slField("ref", co$38, "variadic"), () => (cgp.and(() => cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$38, "key")), () => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => (cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$38, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")), () => __fa2))) ? cgp.arrConcat([cgp.fold([], slField("ref", __fa1, "values"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$38, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")) ? slField("ref", __fe2, "strings") : __fa2)), [co$39]]) : [co$39]), () => []), "text": cgp.cond(() => slField("ref", co$38, "variadic"), () => "", () => co$39) }))), cgp.cond(() => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$40, "key")), () => __fa2)), () => cgp.foldAppend([], slField("ref", __fa1, "values"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$40, "key")) ? co$40 : __fe2)]]); }), () => cgp.arrConcat([slField("ref", __fa1, "values"), [co$40]]))), "variadic": "" }))) : (co$52 = cgp.or(() => slField("ref", __fa1, "toUnknown"), () => ((((cgp.strLen(co$1) as bigint) > (i64$1 as bigint)) && cgp.startsWith(co$1, "-")) && (!((cgp.len(slField("ref", slField("ref", __fa0, "node"), "children")) === i64$0) && ((cgp.startsWith(co$1, "-") && (co$41 = cgp.strSlice(co$1, i64$1, null), (co$42 = cgp.indexOf(cgp.strSlice(co$1, i64$1, null), "e"), (((co$42 as bigint) < (i64$0 as bigint)) ? (co$43 = cgp.indexOf(co$41, "."), (((co$43 as bigint) < (i64$0 as bigint)) ? cgp.and(() => ((cgp.strLen(co$41) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$41), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint))))) : ((co$44 = cgp.strSlice(co$41, i64$0, co$43), cgp.and(() => ((cgp.strLen(co$44) as bigint) >= (i64$0 as bigint)), () => cgp.fold(true, cgp.chars(co$44), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))) && (co$45 = cgp.strSlice(co$41, cgp.add(co$43, i64$1), null), cgp.and(() => ((cgp.strLen(co$45) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$45), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint))))))))) : ((co$46 = cgp.strSlice(co$41, i64$0, co$42), (co$47 = cgp.indexOf(cgp.strSlice(co$41, i64$0, co$42), "."), (((co$47 as bigint) < (i64$0 as bigint)) ? cgp.and(() => ((cgp.strLen(co$46) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$46), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint))))) : ((co$48 = cgp.strSlice(co$46, i64$0, co$47), cgp.and(() => ((cgp.strLen(co$48) as bigint) >= (i64$0 as bigint)), () => cgp.fold(true, cgp.chars(co$48), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))) && (co$49 = cgp.strSlice(co$46, cgp.add(co$47, i64$1), null), cgp.and(() => ((cgp.strLen(co$49) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$49), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))))))) && (co$50 = cgp.strSlice(co$41, cgp.add(co$42, i64$1), null), ((cgp.startsWith(co$50, "+") || cgp.startsWith(co$50, "-")) ? (co$51 = cgp.strSlice(co$50, i64$1, null), cgp.and(() => ((cgp.strLen(co$51) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$51), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))) : cgp.and(() => ((cgp.strLen(co$50) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$50), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))))))))) && cgp.not(slField("ref", slField("ref", __fa0, "node"), "digitShortOption"))))))), ({ "given": slField("ref", __fa1, "given"), "halt": slField("ref", __fa1, "halt"), "operands": (co$52 ? slField("ref", __fa1, "operands") : cgp.arrConcat([slField("ref", __fa1, "operands"), [co$1]])), "queue": co$2, "stop": false, "toUnknown": co$52, "unknown": (co$52 ? cgp.arrConcat([slField("ref", __fa1, "unknown"), [co$1]]) : slField("ref", __fa1, "unknown")), "values": slField("ref", __fa1, "values"), "variadic": "" }))))))))))), ({ "ancestors": slField("ref", __fa0, "ancestors"), "done": ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": "" }), "facts": (co$54 = cgp.arrConcat([slField("ref", __fa0, "operands"), slField("ref", co$53, "operands"), slField("ref", co$53, "unknown")]), (co$56 = cgp.get(cgp.fold(({ "index": i64$0, "items": [] }), slField("ref", slField("ref", __fa0, "node"), "arguments"), (__fa1, __fe1) => ({ "index": cgp.add(slField("ref", __fa1, "index"), i64$1), "items": cgp.arrConcat([slField("ref", __fa1, "items"), [cgp.cond(() => slField("ref", __fe1, "variadic"), () => ({ "kind": "strings", "value": "", "values": cgp.get(cgp.fold(({ "items": [], "seen": i64$0 }), co$54, (__fa2, __fe2) => ({ "items": (cgp.ge(slField("ref", __fa2, "seen"), slField("ref", __fa1, "index")) ? cgp.arrConcat([slField("ref", __fa2, "items"), [__fe2]]) : slField("ref", __fa2, "items")), "seen": cgp.add(slField("ref", __fa2, "seen"), i64$1) })), "items") }), () => (cgp.lt(slField("ref", __fa1, "index"), cgp.len(co$54)) ? ({ "kind": "string", "value": ((co$55 = cgp.at(co$54, slField("ref", __fa1, "index"))) === null ? "" : co$55), "values": [] }) : ({ "kind": "none", "value": "", "values": [] })))]]) })), "items"), ({ "args": co$54, "choice": cgp.fold("", cgp.arrConcat([cgp.foldAppend([], slField("ref", __fa0, "ancestors"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fe2, "node"), "options"), (__fa4, __fe4) => { if (cgp.cond(() => slField("ref", __fe4, "hasChoices"), () => true, () => false) === true) { cgp.arrAppend(__fa4, [[__fe4]]); } }), (__fa3, __fe3) => { cgp.arrAppend(__fa3, [[({ "choices": slField("ref", __fe3, "choices"), "flags": slField("ref", __fe3, "flags"), "given": cgp.fold([], slField("ref", __fe2, "values"), (__fa4, __fe4) => (cgp.eq(slField("ref", __fe4, "key"), slField("ref", __fe3, "key")) ? (cgp.eq(slField("ref", __fe4, "kind"), "bool") ? [cgp.cond(() => slField("ref", __fe4, "bool"), () => "true", () => "false")] : (cgp.eq(slField("ref", __fe4, "kind"), "string") ? [slField("ref", __fe4, "text")] : slField("ref", __fe4, "strings"))) : __fa4)) })]]); })]); }), cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fa0, "node"), "options"), (__fa3, __fe3) => { if (cgp.cond(() => slField("ref", __fe3, "hasChoices"), () => true, () => false) === true) { cgp.arrAppend(__fa3, [[__fe3]]); } }), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[({ "choices": slField("ref", __fe2, "choices"), "flags": slField("ref", __fe2, "flags"), "given": cgp.fold([], slField("ref", co$53, "values"), (__fa3, __fe3) => (cgp.eq(slField("ref", __fe3, "key"), slField("ref", __fe2, "key")) ? (cgp.eq(slField("ref", __fe3, "kind"), "bool") ? [cgp.cond(() => slField("ref", __fe3, "bool"), () => "true", () => "false")] : (cgp.eq(slField("ref", __fe3, "kind"), "string") ? [slField("ref", __fe3, "text")] : slField("ref", __fe3, "strings"))) : __fa3)) })]]); })]), (__fa1, __fe1) => (cgp.ne(__fa1, "") ? __fa1 : cgp.cond(() => cgp.fold(false, slField("ref", __fe1, "given"), (__fa2, __fe2) => cgp.or(() => (!cgp.includes(slField("ref", __fe1, "choices"), __fe2)), () => __fa2)), () => cgp.concat(["error: option '", slField("ref", __fe1, "flags"), "' argument is invalid. Allowed choices are ", cgp.join(slField("ref", __fe1, "choices"), ", "), "."]), () => ""))), "code": (cgp.ne(cgp.get(cgp.fold(({ "index": i64$0, "name": "" }), slField("ref", slField("ref", __fa0, "node"), "arguments"), (__fa1, __fe1) => ({ "index": cgp.add(slField("ref", __fa1, "index"), i64$1), "name": (cgp.ne(slField("ref", __fa1, "name"), "") ? slField("ref", __fa1, "name") : (cgp.and(() => slField("ref", __fe1, "required"), () => cgp.ge(slField("ref", __fa1, "index"), cgp.len(co$54))) ? slField("ref", __fe1, "name") : "")) })), "name"), "") ? "commander.missingArgument" : "commander.excessArguments"), "commandMessage": (co$58 = ((co$57 = cgp.at(co$54, i64$0)) === null ? "" : co$57), (co$82 = (cgp.and(() => (((cgp.strLen(co$58) as bigint) > (i64$0 as bigint)) && (co$59 = cgp.strSlice(co$58, i64$0, i64$1), (((cgp.indexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", co$59) as bigint) >= (i64$0 as bigint)) || (false && (co$59 === "-"))))), () => cgp.fold(true, cgp.chars(co$58), (__fa1, __fe1) => cgp.and(() => __fa1, () => (((cgp.indexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", __fe1) as bigint) >= (i64$0 as bigint)) || (true && (__fe1 === "-")))))) ? (co$60 = cgp.startsWith(co$58, "--"), (co$61 = cgp.chars((cgp.startsWith(co$58, "--") ? cgp.strSlice(co$58, i64$2, null) : co$58)), (co$80 = cgp.foldAppend([], cgp.get(cgp.fold(({ "distance": i64$3, "similar": [] }), cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fa0, "node"), "commandSuggestions"), (__fa4, __fe4) => { cgp.arrAppend(__fa4, [[(co$60 ? cgp.strSlice(__fe4, i64$2, null) : __fe4)]]); }), (__fa3, __fe3) => { if (cgp.cond(() => cgp.fold(false, __fa3, (__fa4, __fe4) => cgp.or(() => cgp.eq(slField("ref", __fe4, "name"), __fe3), () => __fa4)), () => true, () => false) === false) { cgp.arrAppend(__fa3, [[({ "distance": (co$62 = cgp.chars(__fe3), ((cgp.gt(cgp.sub(BigInt((co$61 as Value[]).length), BigInt((co$62 as Value[]).length)), i64$3) || cgp.gt(cgp.sub(BigInt((co$62 as Value[]).length), BigInt((co$61 as Value[]).length)), i64$3)) ? (co$63 = BigInt((co$61 as Value[]).length), (co$64 = BigInt((co$62 as Value[]).length), (((co$63 as bigint) > (co$64 as bigint)) ? co$63 : co$64))) : ((co$65 = cgp.at(cgp.get(cgp.fold(({ "prev": cgp.fold([i64$0], co$61, (__fa5, __fe5) => cgp.arrConcat([__fa5, [cgp.len(__fa5)]])), "prev2": [], "read": i64$0 }), co$62, (__fa4, __fe4) => ({ "prev": cgp.fold([cgp.add(slField("ref", __fa4, "read"), i64$1)], co$61, (__fa5, __fe5) => cgp.arrConcat([__fa5, [(co$70 = (co$67 = cgp.add(((co$66 = cgp.at(slField("ref", __fa4, "prev"), cgp.len(__fa5))) === null ? i64$0 : co$66), i64$1), (co$69 = cgp.add(((co$68 = cgp.at(__fa5, cgp.sub(cgp.len(__fa5), i64$1))) === null ? i64$0 : co$68), i64$1), (cgp.lt(co$67, co$69) ? co$67 : co$69))), (co$77 = (co$72 = cgp.add(((co$71 = cgp.at(slField("ref", __fa4, "prev"), cgp.sub(cgp.len(__fa5), i64$1))) === null ? i64$0 : co$71), ((__fe5 === __fe4) ? i64$0 : i64$1)), (co$76 = ((((((cgp.len(__fa5) as bigint) > (i64$1 as bigint)) && cgp.gt(slField("ref", __fa4, "read"), i64$0)) && cgp.eq(__fe5, ((co$73 = cgp.at(co$62, cgp.sub(slField("ref", __fa4, "read"), i64$1))) === null ? "" : co$73))) && cgp.eq(((co$74 = cgp.at(co$61, cgp.sub(cgp.len(__fa5), i64$2))) === null ? "" : co$74), __fe4)) ? cgp.add(((co$75 = cgp.at(slField("ref", __fa4, "prev2"), cgp.sub(cgp.len(__fa5), i64$2))) === null ? i64$0 : co$75), i64$1) : i64$1000000), (cgp.lt(co$72, co$76) ? co$72 : co$76))), (cgp.lt(co$70, co$77) ? co$70 : co$77)))]])), "prev2": slField("ref", __fa4, "prev"), "read": cgp.add(slField("ref", __fa4, "read"), i64$1) })), "prev"), BigInt((co$61 as Value[]).length))) === null ? i64$0 : co$65))), "length": BigInt((cgp.chars(__fe3) as Value[]).length), "name": __fe3 })]]); } }), (__fa2, __fe2) => ((cgp.gt(slField("ref", __fe2, "length"), i64$1) && cgp.gt(cgp.mul(i64$5, cgp.sub((co$78 = BigInt((co$61 as Value[]).length), (cgp.gt(co$78, slField("ref", __fe2, "length")) ? co$78 : slField("ref", __fe2, "length"))), slField("ref", __fe2, "distance"))), cgp.mul(i64$2, (co$79 = BigInt((co$61 as Value[]).length), (cgp.gt(co$79, slField("ref", __fe2, "length")) ? co$79 : slField("ref", __fe2, "length")))))) ? (cgp.lt(slField("ref", __fe2, "distance"), slField("ref", __fa2, "distance")) ? ({ "distance": slField("ref", __fe2, "distance"), "similar": [slField("ref", __fe2, "name")] }) : (cgp.eq(slField("ref", __fe2, "distance"), slField("ref", __fa2, "distance")) ? ({ "distance": slField("ref", __fa2, "distance"), "similar": cgp.arrConcat([slField("ref", __fa2, "similar"), [slField("ref", __fe2, "name")]]) }) : __fa2)) : __fa2)), "similar"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[(co$60 ? cgp.concat(["--", __fe1]) : __fe1)]]); }), (((cgp.len(co$80) as bigint) > (i64$1 as bigint)) ? cgp.concat(["\n(Did you mean one of ", cgp.join(co$80, ", "), "?)"]) : ((cgp.len(co$80) === i64$1) ? cgp.concat(["\n(Did you mean ", ((co$81 = cgp.at(co$80, i64$0)) === null ? "" : co$81), "?)"]) : ""))))) : ""), ((co$82 !== "") ? cgp.concat(["error: unknown ", "command", " '", co$58, "'", co$82]) : cgp.concat(["error: unknown ", "command"])))), "globals": cgp.foldAppend([], cgp.arrConcat([cgp.foldAppend([], slField("ref", __fa0, "ancestors"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [slField("ref", __fe2, "values")]); }), slField("ref", co$53, "values")]), (__fa1, __fe1) => { if (cgp.cond(() => cgp.fold(false, __fa1, (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "key"), slField("ref", __fe1, "key")), () => __fa2)), () => true, () => false) === false) { cgp.arrAppend(__fa1, [[__fe1]]); } }), "invalid": cgp.fold("", cgp.arrConcat([cgp.foldAppend([], slField("ref", __fa0, "ancestors"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fe2, "node"), "options"), (__fa4, __fe4) => { if (cgp.or(() => cgp.or(() => ((cgp.len(slField("ref", __fe4, "patterns")) as bigint) > (i64$0 as bigint)), () => slField("ref", __fe4, "integer")), () => slField("ref", __fe4, "number")) === true) { cgp.arrAppend(__fa4, [[__fe4]]); } }), (__fa3, __fe3) => { cgp.arrAppend(__fa3, [[({ "choices": [], "exclusiveMaximum": slField("ref", __fe3, "exclusiveMaximum"), "exclusiveMinimum": slField("ref", __fe3, "exclusiveMinimum"), "given": cgp.fold([], slField("ref", __fe2, "values"), (__fa4, __fe4) => (cgp.eq(slField("ref", __fe4, "key"), slField("ref", __fe3, "key")) ? (cgp.eq(slField("ref", __fe4, "kind"), "bool") ? [cgp.cond(() => slField("ref", __fe4, "bool"), () => "true", () => "false")] : (cgp.eq(slField("ref", __fe4, "kind"), "string") ? [slField("ref", __fe4, "text")] : slField("ref", __fe4, "strings"))) : __fa4)), "hasChoices": false, "integer": slField("ref", __fe3, "integer"), "label": cgp.concat(["option '", slField("ref", __fe3, "flags"), "' argument"]), "maximum": slField("ref", __fe3, "maximum"), "minimum": slField("ref", __fe3, "minimum"), "number": slField("ref", __fe3, "number"), "patterns": slField("ref", __fe3, "patterns") })]]); })]); }), cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fa0, "node"), "options"), (__fa3, __fe3) => { if (cgp.or(() => cgp.or(() => ((cgp.len(slField("ref", __fe3, "patterns")) as bigint) > (i64$0 as bigint)), () => slField("ref", __fe3, "integer")), () => slField("ref", __fe3, "number")) === true) { cgp.arrAppend(__fa3, [[__fe3]]); } }), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[({ "choices": [], "exclusiveMaximum": slField("ref", __fe2, "exclusiveMaximum"), "exclusiveMinimum": slField("ref", __fe2, "exclusiveMinimum"), "given": cgp.fold([], slField("ref", co$53, "values"), (__fa3, __fe3) => (cgp.eq(slField("ref", __fe3, "key"), slField("ref", __fe2, "key")) ? (cgp.eq(slField("ref", __fe3, "kind"), "bool") ? [cgp.cond(() => slField("ref", __fe3, "bool"), () => "true", () => "false")] : (cgp.eq(slField("ref", __fe3, "kind"), "string") ? [slField("ref", __fe3, "text")] : slField("ref", __fe3, "strings"))) : __fa3)), "hasChoices": false, "integer": slField("ref", __fe2, "integer"), "label": cgp.concat(["option '", slField("ref", __fe2, "flags"), "' argument"]), "maximum": slField("ref", __fe2, "maximum"), "minimum": slField("ref", __fe2, "minimum"), "number": slField("ref", __fe2, "number"), "patterns": slField("ref", __fe2, "patterns") })]]); }), cgp.get(cgp.fold(({ "checks": [], "index": i64$0 }), slField("ref", slField("ref", __fa0, "node"), "arguments"), (__fa2, __fe2) => ({ "checks": (cgp.or(() => cgp.or(() => cgp.or(() => slField("ref", __fe2, "hasChoices"), () => ((cgp.len(slField("ref", __fe2, "patterns")) as bigint) > (i64$0 as bigint))), () => slField("ref", __fe2, "integer")), () => slField("ref", __fe2, "number")) ? cgp.arrConcat([slField("ref", __fa2, "checks"), [({ "choices": slField("ref", __fe2, "choices"), "exclusiveMaximum": slField("ref", __fe2, "exclusiveMaximum"), "exclusiveMinimum": slField("ref", __fe2, "exclusiveMinimum"), "given": (cgp.eq(((co$83 = cgp.getOpt(cgp.at(co$56, slField("ref", __fa2, "index")), "kind")) === null ? "none" : co$83), "string") ? [((co$84 = cgp.getOpt(cgp.at(co$56, slField("ref", __fa2, "index")), "value")) === null ? "" : co$84)] : ((co$85 = cgp.getOpt(cgp.at(co$56, slField("ref", __fa2, "index")), "values")) === null ? [] : co$85)), "hasChoices": slField("ref", __fe2, "hasChoices"), "integer": slField("ref", __fe2, "integer"), "label": cgp.concat(["argument '", slField("ref", __fe2, "name"), "'"]), "maximum": slField("ref", __fe2, "maximum"), "minimum": slField("ref", __fe2, "minimum"), "number": slField("ref", __fe2, "number"), "patterns": slField("ref", __fe2, "patterns") })]]) : slField("ref", __fa2, "checks")), "index": cgp.add(slField("ref", __fa2, "index"), i64$1) })), "checks")]), (__fa1, __fe1) => (cgp.ne(__fa1, "") ? __fa1 : (cgp.and(() => slField("ref", __fe1, "hasChoices"), () => cgp.fold(false, slField("ref", __fe1, "given"), (__fa2, __fe2) => cgp.or(() => (!cgp.includes(slField("ref", __fe1, "choices"), __fe2)), () => __fa2))) ? cgp.concat(["error: ", slField("ref", __fe1, "label"), " is invalid. Allowed choices are ", cgp.join(slField("ref", __fe1, "choices"), ", "), "."]) : (co$89 = cgp.fold("", slField("ref", __fe1, "patterns"), (__fa2, __fe2) => (cgp.and(() => cgp.eq(__fa2, ""), () => cgp.fold(false, slField("ref", __fe1, "given"), (__fa3, __fe3) => cgp.or(() => (!(co$86 = cgp.chars(__fe3), (co$88 = cgp.fold(({ "found": false, "index": i64$0, "states": ((BigInt((co$86 as Value[]).length) === i64$0) ? slField("ref", __fe2, "firstEmpty") : slField("ref", __fe2, "first")) }), co$86, (__fa4, __fe4) => ({ "found": cgp.or(() => slField("ref", __fa4, "found"), () => cgp.includes(slField("ref", __fa4, "states"), slField("ref", __fe2, "accept"))), "index": cgp.add(slField("ref", __fa4, "index"), i64$1), "states": cgp.foldAppend((co$87 = cgp.eq(cgp.add(slField("ref", __fa4, "index"), i64$1), BigInt((co$86 as Value[]).length)), cgp.get(cgp.fold(({ "index": i64$0, "states": [] }), slField("ref", __fe2, "states"), (__fa6, __fe6) => ({ "index": cgp.add(slField("ref", __fa6, "index"), i64$1), "states": (cgp.and(() => cgp.includes(slField("ref", __fa4, "states"), slField("ref", __fa6, "index")), () => cgp.cond(() => slField("ref", __fe6, "negate"), () => cgp.not(cgp.fold(false, slField("ref", __fe6, "ranges"), (__fa7, __fe7) => cgp.or(() => (cgp.ge(__fe4, slField("ref", __fe7, "lo")) && cgp.le(__fe4, slField("ref", __fe7, "hi"))), () => __fa7))), () => cgp.fold(false, slField("ref", __fe6, "ranges"), (__fa7, __fe7) => cgp.or(() => (cgp.ge(__fe4, slField("ref", __fe7, "lo")) && cgp.le(__fe4, slField("ref", __fe7, "hi"))), () => __fa7)))) ? cgp.foldAppend(slField("ref", __fa6, "states"), (co$87 ? slField("ref", __fe6, "nextAtEnd") : slField("ref", __fe6, "next")), (__fa7, __fe7) => { if (cgp.includes(__fa7, __fe7) === false) { cgp.arrAppend(__fa7, [[__fe7]]); } }) : slField("ref", __fa6, "states")) })), "states")), (cgp.eq(cgp.add(slField("ref", __fa4, "index"), i64$1), BigInt((co$86 as Value[]).length)) ? slField("ref", __fe2, "laterAtEnd") : slField("ref", __fe2, "later")), (__fa5, __fe5) => { if (cgp.includes(__fa5, __fe5) === false) { cgp.arrAppend(__fa5, [[__fe5]]); } }) })), cgp.or(() => slField("ref", co$88, "found"), () => cgp.includes(slField("ref", co$88, "states"), slField("ref", __fe2, "accept")))))), () => __fa3))) ? cgp.concat(["error: ", slField("ref", __fe1, "label"), " is invalid. It must match the pattern '", slField("ref", __fe2, "source"), "'."]) : __fa2)), (cgp.ne(co$89, "") ? co$89 : ((cgp.not(slField("ref", __fe1, "integer")) && cgp.not(slField("ref", __fe1, "number"))) ? "" : cgp.cond(() => cgp.fold(false, slField("ref", __fe1, "given"), (__fa2, __fe2) => cgp.or(() => (!(co$90 = (cgp.startsWith(__fe2, "-") ? cgp.strSlice(__fe2, i64$1, null) : __fe2), (co$91 = (((cgp.indexOf(co$90, "e") as bigint) >= (i64$0 as bigint)) ? cgp.indexOf(co$90, "e") : cgp.indexOf(co$90, "E")), cgp.cond(() => slField("ref", __fe1, "integer"), () => cgp.and(() => ((cgp.strLen(co$90) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$90), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint))))), () => (((co$91 as bigint) < (i64$0 as bigint)) ? (((cgp.indexOf(co$90, ".") as bigint) < (i64$0 as bigint)) ? cgp.and(() => ((cgp.strLen(co$90) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$90), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint))))) : ((co$92 = cgp.strSlice(co$90, i64$0, cgp.indexOf(co$90, ".")), cgp.and(() => ((cgp.strLen(co$92) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$92), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint)))))) && (co$93 = cgp.strSlice(co$90, cgp.add(cgp.indexOf(co$90, "."), i64$1), null), cgp.and(() => ((cgp.strLen(co$93) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$93), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint)))))))) : ((co$94 = cgp.strSlice(co$90, i64$0, co$91), (((cgp.indexOf(co$94, ".") as bigint) < (i64$0 as bigint)) ? cgp.and(() => ((cgp.strLen(co$94) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$94), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint))))) : ((co$95 = cgp.strSlice(co$94, i64$0, cgp.indexOf(co$94, ".")), cgp.and(() => ((cgp.strLen(co$95) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$95), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint)))))) && (co$96 = cgp.strSlice(co$94, cgp.add(cgp.indexOf(co$94, "."), i64$1), null), cgp.and(() => ((cgp.strLen(co$96) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$96), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint))))))))) && (co$97 = cgp.strSlice(co$90, cgp.add(co$91, i64$1), null), ((cgp.startsWith(co$97, "+") || cgp.startsWith(co$97, "-")) ? (co$98 = cgp.strSlice(co$97, i64$1, null), cgp.and(() => ((cgp.strLen(co$98) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$98), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint)))))) : cgp.and(() => ((cgp.strLen(co$97) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$97), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint))))))))))))), () => __fa2)), () => cgp.concat(["error: ", slField("ref", __fe1, "label"), " is invalid. ", cgp.cond(() => slField("ref", __fe1, "integer"), () => "Expected an integer.", () => "Expected a number.")]), () => (co$110 = cgp.foldAppend([], slField("ref", __fe1, "given"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(co$99 = (cgp.startsWith(__fe2, "-") ? cgp.strSlice(__fe2, i64$1, null) : __fe2), (co$100 = (((cgp.indexOf(co$99, "e") as bigint) >= (i64$0 as bigint)) ? cgp.indexOf(co$99, "e") : cgp.indexOf(co$99, "E")), (co$101 = (((co$100 as bigint) < (i64$0 as bigint)) ? co$99 : cgp.strSlice(co$99, i64$0, co$100)), (co$102 = cgp.indexOf(co$101, "."), (co$103 = (((co$102 as bigint) < (i64$0 as bigint)) ? co$101 : cgp.strSlice(co$101, i64$0, co$102)), (co$104 = (((co$102 as bigint) < (i64$0 as bigint)) ? co$101 : cgp.concat([co$103, cgp.strSlice(co$101, cgp.add(co$102, i64$1), null)])), (co$105 = cgp.fold("", cgp.chars(co$104), (__fa3, __fe3) => ((cgp.eq(__fa3, "") && (__fe3 === "0")) ? "" : cgp.concat([__fa3, __fe3]))), (co$106 = cgp.get(cgp.fold(({ "kept": "", "zeros": "" }), cgp.chars(co$105), (__fa3, __fe3) => ((__fe3 === "0") ? ({ "kept": slField("ref", __fa3, "kept"), "zeros": cgp.concat([slField("ref", __fa3, "zeros"), __fe3]) }) : ({ "kept": cgp.concat([slField("ref", __fa3, "kept"), slField("ref", __fa3, "zeros"), __fe3]), "zeros": "" }))), "kept"), ({ "negative": (cgp.startsWith(__fe2, "-") && cgp.ne(co$106, "")), "order": cgp.add(cgp.sub(cgp.strLen(co$103), cgp.sub(cgp.strLen(co$104), cgp.strLen(co$105))), (co$107 = (((co$100 as bigint) < (i64$0 as bigint)) ? "0" : cgp.strSlice(co$99, cgp.add(co$100, i64$1), null)), (co$108 = cgp.fold("", cgp.chars(((cgp.startsWith(co$107, "+") || cgp.startsWith(co$107, "-")) ? cgp.strSlice(co$107, i64$1, null) : co$107)), (__fa3, __fe3) => ((cgp.eq(__fa3, "") && (__fe3 === "0")) ? "" : cgp.concat([__fa3, __fe3]))), (co$109 = (((cgp.strLen(co$108) as bigint) > (i64$9 as bigint)) ? i64$1000000000 : cgp.fold(i64$0, cgp.chars(co$108), (__fa3, __fe3) => cgp.add(cgp.mul(__fa3, i64$10), cgp.indexOf("0123456789", __fe3)))), (cgp.startsWith(co$107, "-") ? cgp.sub(i64$0, co$109) : co$109))))), "significand": co$106 })))))))))]]); }), (co$138 = (co$124 = (co$122 = (co$111 = (cgp.startsWith(slField("ref", __fe1, "minimum"), "-") ? cgp.strSlice(slField("ref", __fe1, "minimum"), i64$1, null) : slField("ref", __fe1, "minimum")), (co$112 = (((cgp.indexOf(co$111, "e") as bigint) >= (i64$0 as bigint)) ? cgp.indexOf(co$111, "e") : cgp.indexOf(co$111, "E")), (co$113 = (((co$112 as bigint) < (i64$0 as bigint)) ? co$111 : cgp.strSlice(co$111, i64$0, co$112)), (co$114 = cgp.indexOf(co$113, "."), (co$115 = (((co$114 as bigint) < (i64$0 as bigint)) ? co$113 : cgp.strSlice(co$113, i64$0, co$114)), (co$116 = (((co$114 as bigint) < (i64$0 as bigint)) ? co$113 : cgp.concat([co$115, cgp.strSlice(co$113, cgp.add(co$114, i64$1), null)])), (co$117 = cgp.fold("", cgp.chars(co$116), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$118 = cgp.get(cgp.fold(({ "kept": "", "zeros": "" }), cgp.chars(co$117), (__fa2, __fe2) => ((__fe2 === "0") ? ({ "kept": slField("ref", __fa2, "kept"), "zeros": cgp.concat([slField("ref", __fa2, "zeros"), __fe2]) }) : ({ "kept": cgp.concat([slField("ref", __fa2, "kept"), slField("ref", __fa2, "zeros"), __fe2]), "zeros": "" }))), "kept"), ({ "negative": (cgp.startsWith(slField("ref", __fe1, "minimum"), "-") && cgp.ne(co$118, "")), "order": cgp.add(cgp.sub(cgp.strLen(co$115), cgp.sub(cgp.strLen(co$116), cgp.strLen(co$117))), (co$119 = (((co$112 as bigint) < (i64$0 as bigint)) ? "0" : cgp.strSlice(co$111, cgp.add(co$112, i64$1), null)), (co$120 = cgp.fold("", cgp.chars(((cgp.startsWith(co$119, "+") || cgp.startsWith(co$119, "-")) ? cgp.strSlice(co$119, i64$1, null) : co$119)), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$121 = (((cgp.strLen(co$120) as bigint) > (i64$9 as bigint)) ? i64$1000000000 : cgp.fold(i64$0, cgp.chars(co$120), (__fa2, __fe2) => cgp.add(cgp.mul(__fa2, i64$10), cgp.indexOf("0123456789", __fe2)))), (cgp.startsWith(co$119, "-") ? cgp.sub(i64$0, co$121) : co$121))))), "significand": co$118 }))))))))), (cgp.and(() => cgp.ne(slField("ref", __fe1, "minimum"), ""), () => cgp.fold(false, co$110, (__fa2, __fe2) => cgp.or(() => cgp.includes([i64$m1], (co$123 = ((cgp.eq(slField("ref", __fe2, "significand"), "") || cgp.eq(slField("ref", co$122, "significand"), "")) ? (cgp.eq(slField("ref", __fe2, "significand"), slField("ref", co$122, "significand")) ? i64$0 : (cgp.eq(slField("ref", __fe2, "significand"), "") ? i64$m1 : i64$1)) : (cgp.ne(slField("ref", __fe2, "order"), slField("ref", co$122, "order")) ? (cgp.lt(slField("ref", __fe2, "order"), slField("ref", co$122, "order")) ? i64$m1 : i64$1) : (cgp.lt(slField("ref", __fe2, "significand"), slField("ref", co$122, "significand")) ? i64$m1 : (cgp.gt(slField("ref", __fe2, "significand"), slField("ref", co$122, "significand")) ? i64$1 : i64$0)))), (cgp.ne(slField("ref", __fe2, "negative"), slField("ref", co$122, "negative")) ? cgp.cond(() => slField("ref", __fe2, "negative"), () => i64$m1, () => i64$1) : cgp.cond(() => slField("ref", __fe2, "negative"), () => cgp.sub(i64$0, co$123), () => co$123)))), () => __fa2))) ? cgp.concat(["error: ", slField("ref", __fe1, "label"), " is invalid. Expected ", "at least ", slField("ref", __fe1, "minimum"), "."]) : "")), ((co$124 !== "") ? co$124 : (co$136 = (co$125 = (cgp.startsWith(slField("ref", __fe1, "exclusiveMinimum"), "-") ? cgp.strSlice(slField("ref", __fe1, "exclusiveMinimum"), i64$1, null) : slField("ref", __fe1, "exclusiveMinimum")), (co$126 = (((cgp.indexOf(co$125, "e") as bigint) >= (i64$0 as bigint)) ? cgp.indexOf(co$125, "e") : cgp.indexOf(co$125, "E")), (co$127 = (((co$126 as bigint) < (i64$0 as bigint)) ? co$125 : cgp.strSlice(co$125, i64$0, co$126)), (co$128 = cgp.indexOf(co$127, "."), (co$129 = (((co$128 as bigint) < (i64$0 as bigint)) ? co$127 : cgp.strSlice(co$127, i64$0, co$128)), (co$130 = (((co$128 as bigint) < (i64$0 as bigint)) ? co$127 : cgp.concat([co$129, cgp.strSlice(co$127, cgp.add(co$128, i64$1), null)])), (co$131 = cgp.fold("", cgp.chars(co$130), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$132 = cgp.get(cgp.fold(({ "kept": "", "zeros": "" }), cgp.chars(co$131), (__fa2, __fe2) => ((__fe2 === "0") ? ({ "kept": slField("ref", __fa2, "kept"), "zeros": cgp.concat([slField("ref", __fa2, "zeros"), __fe2]) }) : ({ "kept": cgp.concat([slField("ref", __fa2, "kept"), slField("ref", __fa2, "zeros"), __fe2]), "zeros": "" }))), "kept"), ({ "negative": (cgp.startsWith(slField("ref", __fe1, "exclusiveMinimum"), "-") && cgp.ne(co$132, "")), "order": cgp.add(cgp.sub(cgp.strLen(co$129), cgp.sub(cgp.strLen(co$130), cgp.strLen(co$131))), (co$133 = (((co$126 as bigint) < (i64$0 as bigint)) ? "0" : cgp.strSlice(co$125, cgp.add(co$126, i64$1), null)), (co$134 = cgp.fold("", cgp.chars(((cgp.startsWith(co$133, "+") || cgp.startsWith(co$133, "-")) ? cgp.strSlice(co$133, i64$1, null) : co$133)), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$135 = (((cgp.strLen(co$134) as bigint) > (i64$9 as bigint)) ? i64$1000000000 : cgp.fold(i64$0, cgp.chars(co$134), (__fa2, __fe2) => cgp.add(cgp.mul(__fa2, i64$10), cgp.indexOf("0123456789", __fe2)))), (cgp.startsWith(co$133, "-") ? cgp.sub(i64$0, co$135) : co$135))))), "significand": co$132 }))))))))), (cgp.and(() => cgp.ne(slField("ref", __fe1, "exclusiveMinimum"), ""), () => cgp.fold(false, co$110, (__fa2, __fe2) => cgp.or(() => cgp.includes([i64$m1, i64$0], (co$137 = ((cgp.eq(slField("ref", __fe2, "significand"), "") || cgp.eq(slField("ref", co$136, "significand"), "")) ? (cgp.eq(slField("ref", __fe2, "significand"), slField("ref", co$136, "significand")) ? i64$0 : (cgp.eq(slField("ref", __fe2, "significand"), "") ? i64$m1 : i64$1)) : (cgp.ne(slField("ref", __fe2, "order"), slField("ref", co$136, "order")) ? (cgp.lt(slField("ref", __fe2, "order"), slField("ref", co$136, "order")) ? i64$m1 : i64$1) : (cgp.lt(slField("ref", __fe2, "significand"), slField("ref", co$136, "significand")) ? i64$m1 : (cgp.gt(slField("ref", __fe2, "significand"), slField("ref", co$136, "significand")) ? i64$1 : i64$0)))), (cgp.ne(slField("ref", __fe2, "negative"), slField("ref", co$136, "negative")) ? cgp.cond(() => slField("ref", __fe2, "negative"), () => i64$m1, () => i64$1) : cgp.cond(() => slField("ref", __fe2, "negative"), () => cgp.sub(i64$0, co$137), () => co$137)))), () => __fa2))) ? cgp.concat(["error: ", slField("ref", __fe1, "label"), " is invalid. Expected ", "more than ", slField("ref", __fe1, "exclusiveMinimum"), "."]) : "")))), ((co$138 !== "") ? co$138 : (co$152 = (co$150 = (co$139 = (cgp.startsWith(slField("ref", __fe1, "maximum"), "-") ? cgp.strSlice(slField("ref", __fe1, "maximum"), i64$1, null) : slField("ref", __fe1, "maximum")), (co$140 = (((cgp.indexOf(co$139, "e") as bigint) >= (i64$0 as bigint)) ? cgp.indexOf(co$139, "e") : cgp.indexOf(co$139, "E")), (co$141 = (((co$140 as bigint) < (i64$0 as bigint)) ? co$139 : cgp.strSlice(co$139, i64$0, co$140)), (co$142 = cgp.indexOf(co$141, "."), (co$143 = (((co$142 as bigint) < (i64$0 as bigint)) ? co$141 : cgp.strSlice(co$141, i64$0, co$142)), (co$144 = (((co$142 as bigint) < (i64$0 as bigint)) ? co$141 : cgp.concat([co$143, cgp.strSlice(co$141, cgp.add(co$142, i64$1), null)])), (co$145 = cgp.fold("", cgp.chars(co$144), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$146 = cgp.get(cgp.fold(({ "kept": "", "zeros": "" }), cgp.chars(co$145), (__fa2, __fe2) => ((__fe2 === "0") ? ({ "kept": slField("ref", __fa2, "kept"), "zeros": cgp.concat([slField("ref", __fa2, "zeros"), __fe2]) }) : ({ "kept": cgp.concat([slField("ref", __fa2, "kept"), slField("ref", __fa2, "zeros"), __fe2]), "zeros": "" }))), "kept"), ({ "negative": (cgp.startsWith(slField("ref", __fe1, "maximum"), "-") && cgp.ne(co$146, "")), "order": cgp.add(cgp.sub(cgp.strLen(co$143), cgp.sub(cgp.strLen(co$144), cgp.strLen(co$145))), (co$147 = (((co$140 as bigint) < (i64$0 as bigint)) ? "0" : cgp.strSlice(co$139, cgp.add(co$140, i64$1), null)), (co$148 = cgp.fold("", cgp.chars(((cgp.startsWith(co$147, "+") || cgp.startsWith(co$147, "-")) ? cgp.strSlice(co$147, i64$1, null) : co$147)), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$149 = (((cgp.strLen(co$148) as bigint) > (i64$9 as bigint)) ? i64$1000000000 : cgp.fold(i64$0, cgp.chars(co$148), (__fa2, __fe2) => cgp.add(cgp.mul(__fa2, i64$10), cgp.indexOf("0123456789", __fe2)))), (cgp.startsWith(co$147, "-") ? cgp.sub(i64$0, co$149) : co$149))))), "significand": co$146 }))))))))), (cgp.and(() => cgp.ne(slField("ref", __fe1, "maximum"), ""), () => cgp.fold(false, co$110, (__fa2, __fe2) => cgp.or(() => cgp.includes([i64$1], (co$151 = ((cgp.eq(slField("ref", __fe2, "significand"), "") || cgp.eq(slField("ref", co$150, "significand"), "")) ? (cgp.eq(slField("ref", __fe2, "significand"), slField("ref", co$150, "significand")) ? i64$0 : (cgp.eq(slField("ref", __fe2, "significand"), "") ? i64$m1 : i64$1)) : (cgp.ne(slField("ref", __fe2, "order"), slField("ref", co$150, "order")) ? (cgp.lt(slField("ref", __fe2, "order"), slField("ref", co$150, "order")) ? i64$m1 : i64$1) : (cgp.lt(slField("ref", __fe2, "significand"), slField("ref", co$150, "significand")) ? i64$m1 : (cgp.gt(slField("ref", __fe2, "significand"), slField("ref", co$150, "significand")) ? i64$1 : i64$0)))), (cgp.ne(slField("ref", __fe2, "negative"), slField("ref", co$150, "negative")) ? cgp.cond(() => slField("ref", __fe2, "negative"), () => i64$m1, () => i64$1) : cgp.cond(() => slField("ref", __fe2, "negative"), () => cgp.sub(i64$0, co$151), () => co$151)))), () => __fa2))) ? cgp.concat(["error: ", slField("ref", __fe1, "label"), " is invalid. Expected ", "at most ", slField("ref", __fe1, "maximum"), "."]) : "")), ((co$152 !== "") ? co$152 : (co$164 = (co$153 = (cgp.startsWith(slField("ref", __fe1, "exclusiveMaximum"), "-") ? cgp.strSlice(slField("ref", __fe1, "exclusiveMaximum"), i64$1, null) : slField("ref", __fe1, "exclusiveMaximum")), (co$154 = (((cgp.indexOf(co$153, "e") as bigint) >= (i64$0 as bigint)) ? cgp.indexOf(co$153, "e") : cgp.indexOf(co$153, "E")), (co$155 = (((co$154 as bigint) < (i64$0 as bigint)) ? co$153 : cgp.strSlice(co$153, i64$0, co$154)), (co$156 = cgp.indexOf(co$155, "."), (co$157 = (((co$156 as bigint) < (i64$0 as bigint)) ? co$155 : cgp.strSlice(co$155, i64$0, co$156)), (co$158 = (((co$156 as bigint) < (i64$0 as bigint)) ? co$155 : cgp.concat([co$157, cgp.strSlice(co$155, cgp.add(co$156, i64$1), null)])), (co$159 = cgp.fold("", cgp.chars(co$158), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$160 = cgp.get(cgp.fold(({ "kept": "", "zeros": "" }), cgp.chars(co$159), (__fa2, __fe2) => ((__fe2 === "0") ? ({ "kept": slField("ref", __fa2, "kept"), "zeros": cgp.concat([slField("ref", __fa2, "zeros"), __fe2]) }) : ({ "kept": cgp.concat([slField("ref", __fa2, "kept"), slField("ref", __fa2, "zeros"), __fe2]), "zeros": "" }))), "kept"), ({ "negative": (cgp.startsWith(slField("ref", __fe1, "exclusiveMaximum"), "-") && cgp.ne(co$160, "")), "order": cgp.add(cgp.sub(cgp.strLen(co$157), cgp.sub(cgp.strLen(co$158), cgp.strLen(co$159))), (co$161 = (((co$154 as bigint) < (i64$0 as bigint)) ? "0" : cgp.strSlice(co$153, cgp.add(co$154, i64$1), null)), (co$162 = cgp.fold("", cgp.chars(((cgp.startsWith(co$161, "+") || cgp.startsWith(co$161, "-")) ? cgp.strSlice(co$161, i64$1, null) : co$161)), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$163 = (((cgp.strLen(co$162) as bigint) > (i64$9 as bigint)) ? i64$1000000000 : cgp.fold(i64$0, cgp.chars(co$162), (__fa2, __fe2) => cgp.add(cgp.mul(__fa2, i64$10), cgp.indexOf("0123456789", __fe2)))), (cgp.startsWith(co$161, "-") ? cgp.sub(i64$0, co$163) : co$163))))), "significand": co$160 }))))))))), (cgp.and(() => cgp.ne(slField("ref", __fe1, "exclusiveMaximum"), ""), () => cgp.fold(false, co$110, (__fa2, __fe2) => cgp.or(() => cgp.includes([i64$0, i64$1], (co$165 = ((cgp.eq(slField("ref", __fe2, "significand"), "") || cgp.eq(slField("ref", co$164, "significand"), "")) ? (cgp.eq(slField("ref", __fe2, "significand"), slField("ref", co$164, "significand")) ? i64$0 : (cgp.eq(slField("ref", __fe2, "significand"), "") ? i64$m1 : i64$1)) : (cgp.ne(slField("ref", __fe2, "order"), slField("ref", co$164, "order")) ? (cgp.lt(slField("ref", __fe2, "order"), slField("ref", co$164, "order")) ? i64$m1 : i64$1) : (cgp.lt(slField("ref", __fe2, "significand"), slField("ref", co$164, "significand")) ? i64$m1 : (cgp.gt(slField("ref", __fe2, "significand"), slField("ref", co$164, "significand")) ? i64$1 : i64$0)))), (cgp.ne(slField("ref", __fe2, "negative"), slField("ref", co$164, "negative")) ? cgp.cond(() => slField("ref", __fe2, "negative"), () => i64$m1, () => i64$1) : cgp.cond(() => slField("ref", __fe2, "negative"), () => cgp.sub(i64$0, co$165), () => co$165)))), () => __fa2))) ? cgp.concat(["error: ", slField("ref", __fe1, "label"), " is invalid. Expected ", "less than ", slField("ref", __fe1, "exclusiveMaximum"), "."]) : "")))))))))))))), "mandatory": cgp.fold("", cgp.arrConcat([[({ "given": slField("ref", co$53, "given"), "node": slField("ref", __fa0, "node"), "values": slField("ref", co$53, "values") })], cgp.fold([], slField("ref", __fa0, "ancestors"), (__fa2, __fe2) => cgp.arrConcat([[__fe2], __fa2]))]), (__fa1, __fe1) => (cgp.ne(__fa1, "") ? __fa1 : cgp.fold("", slField("ref", slField("ref", __fe1, "node"), "options"), (__fa2, __fe2) => (cgp.or(() => (cgp.ne(__fa2, "") || cgp.not(slField("ref", __fe2, "mandatory"))), () => cgp.fold(false, slField("ref", __fe1, "values"), (__fa3, __fe3) => cgp.or(() => cgp.eq(slField("ref", __fe3, "key"), slField("ref", __fe2, "key")), () => __fa3))) ? __fa2 : cgp.concat(["error: required option '", slField("ref", __fe2, "flags"), "' not specified"]))))), "message": (co$166 = cgp.get(cgp.fold(({ "index": i64$0, "name": "" }), slField("ref", slField("ref", __fa0, "node"), "arguments"), (__fa1, __fe1) => ({ "index": cgp.add(slField("ref", __fa1, "index"), i64$1), "name": (cgp.ne(slField("ref", __fa1, "name"), "") ? slField("ref", __fa1, "name") : (cgp.and(() => slField("ref", __fe1, "required"), () => cgp.ge(slField("ref", __fa1, "index"), cgp.len(co$54))) ? slField("ref", __fe1, "name") : "")) })), "name"), (cgp.ne(co$166, "") ? cgp.concat(["error: missing required argument '", co$166, "'"]) : ((cgp.not(cgp.fold(false, slField("ref", slField("ref", __fa0, "node"), "arguments"), (__fa1, __fe1) => cgp.or(() => slField("ref", __fe1, "variadic"), () => __fa1))) && ((cgp.len(co$54) as bigint) > (cgp.len(slField("ref", slField("ref", __fa0, "node"), "arguments")) as bigint))) ? cgp.concat(["error: too many arguments", (cgp.ne(slField("ref", __fa0, "path"), "") ? cgp.concat([" for '", slField("ref", slField("ref", __fa0, "node"), "name"), "'"]) : ""), ". Expected ", cgp.intToStr(cgp.len(slField("ref", slField("ref", __fa0, "node"), "arguments"))), ((cgp.len(slField("ref", slField("ref", __fa0, "node"), "arguments")) === i64$1) ? " argument" : " arguments"), " but got ", cgp.intToStr(cgp.len(co$54)), "."]) : ""))), "ops": cgp.arrConcat([slField("ref", __fa0, "operands"), slField("ref", co$53, "operands")]), "optionMessage": (co$168 = ((co$167 = cgp.at(slField("ref", co$53, "unknown"), i64$0)) === null ? "" : co$167), (co$169 = (((cgp.indexOf(co$168, "=") as bigint) >= (i64$0 as bigint)) ? cgp.strSlice(co$168, i64$0, cgp.indexOf(co$168, "=")) : co$168), (co$170 = (((((cgp.strLen(co$169) as bigint) > (i64$2 as bigint)) && ((cgp.strLen(co$169) as bigint) < (cgp.strLen(co$168) as bigint))) && cgp.startsWith(co$169, "--")) ? cgp.fold("", cgp.arrConcat([[slField("ref", __fa0, "node")], cgp.fold([], slField("ref", __fa0, "ancestors"), (__fa2, __fe2) => cgp.arrConcat([[slField("ref", __fe2, "node")], __fa2]))]), (__fa1, __fe1) => (cgp.ne(__fa1, "") ? __fa1 : (cgp.eq(slField("ref", __fe1, "helpLong"), co$169) ? (cgp.ne(slField("ref", __fe1, "helpShort"), "") ? cgp.concat([slField("ref", __fe1, "helpShort"), ", ", co$169]) : co$169) : (cgp.ne(cgp.get(cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", __fe1, "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$169) || cgp.eq(slField("ref", __fe2, "long"), co$169))) ? __fe2 : __fa2)), "kind"), "value") ? cgp.get(cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", __fe1, "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$169) || cgp.eq(slField("ref", __fe2, "long"), co$169))) ? __fe2 : __fa2)), "flags") : "")))) : ""), (cgp.ne(co$170, "") ? cgp.concat(["error: option '", co$170, "' does not take a value"]) : (co$195 = ((cgp.startsWith(co$169, "--") && (co$171 = cgp.strSlice(co$169, i64$2, null), cgp.and(() => (((cgp.strLen(co$171) as bigint) > (i64$0 as bigint)) && (co$172 = cgp.strSlice(co$171, i64$0, i64$1), (((cgp.indexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", co$172) as bigint) >= (i64$0 as bigint)) || (false && (co$172 === "-"))))), () => cgp.fold(true, cgp.chars(co$171), (__fa1, __fe1) => cgp.and(() => __fa1, () => (((cgp.indexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", __fe1) as bigint) >= (i64$0 as bigint)) || (true && (__fe1 === "-")))))))) ? (co$173 = cgp.startsWith(co$169, "--"), (co$174 = cgp.chars((cgp.startsWith(co$169, "--") ? cgp.strSlice(co$169, i64$2, null) : co$169)), (co$193 = cgp.foldAppend([], cgp.get(cgp.fold(({ "distance": i64$3, "similar": [] }), cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fa0, "node"), "optionSuggestions"), (__fa4, __fe4) => { cgp.arrAppend(__fa4, [[(co$173 ? cgp.strSlice(__fe4, i64$2, null) : __fe4)]]); }), (__fa3, __fe3) => { if (cgp.cond(() => cgp.fold(false, __fa3, (__fa4, __fe4) => cgp.or(() => cgp.eq(slField("ref", __fe4, "name"), __fe3), () => __fa4)), () => true, () => false) === false) { cgp.arrAppend(__fa3, [[({ "distance": (co$175 = cgp.chars(__fe3), ((cgp.gt(cgp.sub(BigInt((co$174 as Value[]).length), BigInt((co$175 as Value[]).length)), i64$3) || cgp.gt(cgp.sub(BigInt((co$175 as Value[]).length), BigInt((co$174 as Value[]).length)), i64$3)) ? (co$176 = BigInt((co$174 as Value[]).length), (co$177 = BigInt((co$175 as Value[]).length), (((co$176 as bigint) > (co$177 as bigint)) ? co$176 : co$177))) : ((co$178 = cgp.at(cgp.get(cgp.fold(({ "prev": cgp.fold([i64$0], co$174, (__fa5, __fe5) => cgp.arrConcat([__fa5, [cgp.len(__fa5)]])), "prev2": [], "read": i64$0 }), co$175, (__fa4, __fe4) => ({ "prev": cgp.fold([cgp.add(slField("ref", __fa4, "read"), i64$1)], co$174, (__fa5, __fe5) => cgp.arrConcat([__fa5, [(co$183 = (co$180 = cgp.add(((co$179 = cgp.at(slField("ref", __fa4, "prev"), cgp.len(__fa5))) === null ? i64$0 : co$179), i64$1), (co$182 = cgp.add(((co$181 = cgp.at(__fa5, cgp.sub(cgp.len(__fa5), i64$1))) === null ? i64$0 : co$181), i64$1), (cgp.lt(co$180, co$182) ? co$180 : co$182))), (co$190 = (co$185 = cgp.add(((co$184 = cgp.at(slField("ref", __fa4, "prev"), cgp.sub(cgp.len(__fa5), i64$1))) === null ? i64$0 : co$184), ((__fe5 === __fe4) ? i64$0 : i64$1)), (co$189 = ((((((cgp.len(__fa5) as bigint) > (i64$1 as bigint)) && cgp.gt(slField("ref", __fa4, "read"), i64$0)) && cgp.eq(__fe5, ((co$186 = cgp.at(co$175, cgp.sub(slField("ref", __fa4, "read"), i64$1))) === null ? "" : co$186))) && cgp.eq(((co$187 = cgp.at(co$174, cgp.sub(cgp.len(__fa5), i64$2))) === null ? "" : co$187), __fe4)) ? cgp.add(((co$188 = cgp.at(slField("ref", __fa4, "prev2"), cgp.sub(cgp.len(__fa5), i64$2))) === null ? i64$0 : co$188), i64$1) : i64$1000000), (cgp.lt(co$185, co$189) ? co$185 : co$189))), (cgp.lt(co$183, co$190) ? co$183 : co$190)))]])), "prev2": slField("ref", __fa4, "prev"), "read": cgp.add(slField("ref", __fa4, "read"), i64$1) })), "prev"), BigInt((co$174 as Value[]).length))) === null ? i64$0 : co$178))), "length": BigInt((cgp.chars(__fe3) as Value[]).length), "name": __fe3 })]]); } }), (__fa2, __fe2) => ((cgp.gt(slField("ref", __fe2, "length"), i64$1) && cgp.gt(cgp.mul(i64$5, cgp.sub((co$191 = BigInt((co$174 as Value[]).length), (cgp.gt(co$191, slField("ref", __fe2, "length")) ? co$191 : slField("ref", __fe2, "length"))), slField("ref", __fe2, "distance"))), cgp.mul(i64$2, (co$192 = BigInt((co$174 as Value[]).length), (cgp.gt(co$192, slField("ref", __fe2, "length")) ? co$192 : slField("ref", __fe2, "length")))))) ? (cgp.lt(slField("ref", __fe2, "distance"), slField("ref", __fa2, "distance")) ? ({ "distance": slField("ref", __fe2, "distance"), "similar": [slField("ref", __fe2, "name")] }) : (cgp.eq(slField("ref", __fe2, "distance"), slField("ref", __fa2, "distance")) ? ({ "distance": slField("ref", __fa2, "distance"), "similar": cgp.arrConcat([slField("ref", __fa2, "similar"), [slField("ref", __fe2, "name")]]) }) : __fa2)) : __fa2)), "similar"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[(co$173 ? cgp.concat(["--", __fe1]) : __fe1)]]); }), (((cgp.len(co$193) as bigint) > (i64$1 as bigint)) ? cgp.concat(["\n(Did you mean one of ", cgp.join(co$193, ", "), "?)"]) : ((cgp.len(co$193) === i64$1) ? cgp.concat(["\n(Did you mean ", ((co$194 = cgp.at(co$193, i64$0)) === null ? "" : co$194), "?)"]) : ""))))) : ""), ((co$195 !== "") ? cgp.concat(["error: unknown ", "option", " '", co$169, "'", co$195]) : cgp.concat(["error: unknown ", "option"]))))))), "processed": co$56, "rest": slField("ref", co$53, "unknown"), "violation": (co$196 = cgp.arrConcat([cgp.foldAppend([], slField("ref", __fa0, "ancestors"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [slField("ref", __fe1, "given")]); }), slField("ref", co$53, "given")]), cgp.fold(({ "code": "", "message": "" }), slField("ref", slField("ref", __fa0, "node"), "constraints"), (__fa1, __fe1) => (cgp.ne(slField("ref", __fa1, "message"), "") ? __fa1 : (co$200 = cgp.foldAppend([], slField("ref", __fe1, "members"), (__fa2, __fe2) => { if ((cgp.lt(slField("ref", __fe2, "argument"), i64$0) ? cgp.includes(co$196, slField("ref", __fe2, "key")) : ((cgp.len((cgp.eq(((co$197 = cgp.getOpt(cgp.at(co$56, slField("ref", __fe2, "argument")), "kind")) === null ? "none" : co$197), "string") ? [((co$198 = cgp.getOpt(cgp.at(co$56, slField("ref", __fe2, "argument")), "value")) === null ? "" : co$198)] : ((co$199 = cgp.getOpt(cgp.at(co$56, slField("ref", __fe2, "argument")), "values")) === null ? [] : co$199))) as bigint) > (i64$0 as bigint))) === true) { cgp.arrAppend(__fa2, [[__fe2]]); } }), (co$204 = cgp.foldAppend([], slField("ref", __fe1, "members"), (__fa2, __fe2) => { if ((!(cgp.lt(slField("ref", __fe2, "argument"), i64$0) ? cgp.includes(co$196, slField("ref", __fe2, "key")) : ((cgp.len((cgp.eq(((co$201 = cgp.getOpt(cgp.at(co$56, slField("ref", __fe2, "argument")), "kind")) === null ? "none" : co$201), "string") ? [((co$202 = cgp.getOpt(cgp.at(co$56, slField("ref", __fe2, "argument")), "value")) === null ? "" : co$202)] : ((co$203 = cgp.getOpt(cgp.at(co$56, slField("ref", __fe2, "argument")), "values")) === null ? [] : co$203))) as bigint) > (i64$0 as bigint)))) === true) { cgp.arrAppend(__fa2, [[__fe2]]); } }), ((cgp.eq(slField("ref", __fe1, "kind"), "mutuallyExclusive") && ((cgp.len(co$200) as bigint) > (i64$1 as bigint))) ? ({ "code": "commander.conflictingOption", "message": cgp.concat(["error: ", (co$206 = ((co$205 = cgp.at(co$200, i64$0)) === null ? ({ "argument": i64$m1, "flags": "", "key": "", "name": "" }) : co$205), (cgp.lt(slField("ref", co$206, "argument"), i64$0) ? cgp.concat(["option '", slField("ref", co$206, "flags"), "'"]) : cgp.concat(["argument '", slField("ref", co$206, "name"), "'"]))), " cannot be used with ", (co$208 = ((co$207 = cgp.at(co$200, i64$1)) === null ? ({ "argument": i64$m1, "flags": "", "key": "", "name": "" }) : co$207), (cgp.lt(slField("ref", co$208, "argument"), i64$0) ? cgp.concat(["option '", slField("ref", co$208, "flags"), "'"]) : cgp.concat(["argument '", slField("ref", co$208, "name"), "'"])))]) }) : ((cgp.eq(slField("ref", __fe1, "kind"), "requiredOneOf") && (cgp.len(co$200) === i64$0)) ? ({ "code": "commander.missingMandatoryOptionValue", "message": cgp.concat(["error: ", cgp.get(cgp.fold(({ "index": i64$0, "text": "" }), slField("ref", __fe1, "members"), (__fa2, __fe2) => ({ "index": cgp.add(slField("ref", __fa2, "index"), i64$1), "text": (cgp.eq(slField("ref", __fa2, "index"), i64$0) ? (cgp.lt(slField("ref", __fe2, "argument"), i64$0) ? cgp.concat(["option '", slField("ref", __fe2, "flags"), "'"]) : cgp.concat(["argument '", slField("ref", __fe2, "name"), "'"])) : cgp.concat([slField("ref", __fa2, "text"), (cgp.eq(slField("ref", __fa2, "index"), cgp.sub(cgp.len(slField("ref", __fe1, "members")), i64$1)) ? " or " : ", "), (cgp.lt(slField("ref", __fe2, "argument"), i64$0) ? cgp.concat(["option '", slField("ref", __fe2, "flags"), "'"]) : cgp.concat(["argument '", slField("ref", __fe2, "name"), "'"]))])) })), "text"), " is required"]) }) : (((cgp.eq(slField("ref", __fe1, "kind"), "requiredTogether") && ((cgp.len(co$200) as bigint) > (i64$0 as bigint))) && ((cgp.len(co$204) as bigint) > (i64$0 as bigint))) ? ({ "code": "commander.missingMandatoryOptionValue", "message": cgp.concat(["error: ", (co$210 = ((co$209 = cgp.at(co$200, i64$0)) === null ? ({ "argument": i64$m1, "flags": "", "key": "", "name": "" }) : co$209), (cgp.lt(slField("ref", co$210, "argument"), i64$0) ? cgp.concat(["option '", slField("ref", co$210, "flags"), "'"]) : cgp.concat(["argument '", slField("ref", co$210, "name"), "'"]))), " cannot be used without ", (co$212 = ((co$211 = cgp.at(co$204, i64$0)) === null ? ({ "argument": i64$m1, "flags": "", "key": "", "name": "" }) : co$211), (cgp.lt(slField("ref", co$212, "argument"), i64$0) ? cgp.concat(["option '", slField("ref", co$212, "flags"), "'"]) : cgp.concat(["argument '", slField("ref", co$212, "name"), "'"])))]) }) : ({ "code": "", "message": "" }))))))))) }))), "node": slField("ref", __fa0, "node"), "operands": slField("ref", __fa0, "operands"), "path": slField("ref", __fa0, "path"), "scan": co$53, "unknown": slField("ref", __fa0, "unknown"), "values": slField("ref", __fa0, "values") })), (cgp.ne(slField("ref", slField("ref", slField("ref", co$213, "scan"), "halt"), "kind"), "") ? ({ "ancestors": slField("ref", co$213, "ancestors"), "done": (cgp.eq(slField("ref", slField("ref", slField("ref", co$213, "scan"), "halt"), "kind"), "version") ? ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "version", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": cgp.concat([slBind(input, "version"), "\n"]) }) : ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": slField("ref", slField("ref", slField("ref", co$213, "scan"), "halt"), "code"), "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", slField("ref", co$213, "scan"), "halt"), "message"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", slField("ref", co$213, "scan"), "halt"), "message"), "\n"]), "stdout": "" })), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": slField("ref", co$213, "node"), "operands": [], "path": slField("ref", co$213, "path"), "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": [], "values": slField("ref", co$213, "values") }) : ((((cgp.len(slField("ref", slField("ref", co$213, "facts"), "ops")) as bigint) > (i64$0 as bigint)) && cgp.ne(cgp.get((co$215 = ((co$214 = cgp.at(slField("ref", slField("ref", co$213, "facts"), "ops"), i64$0)) === null ? "" : co$214), ((co$216 = cgp.at(cgp.foldAppend([], slField("ref", slField("ref", co$213, "node"), "children"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "name"), co$215) === true) { cgp.arrAppend(__fa1, [[__fe1]]); } }), i64$0)) === null ? ({ "name": "", "path": "" }) : co$216)), "path"), "")) ? (co$220 = cgp.get((co$218 = ((co$217 = cgp.at(slField("ref", slField("ref", co$213, "facts"), "ops"), i64$0)) === null ? "" : co$217), ((co$219 = cgp.at(cgp.foldAppend([], slField("ref", slField("ref", co$213, "node"), "children"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "name"), co$218) === true) { cgp.arrAppend(__fa1, [[__fe1]]); } }), i64$0)) === null ? ({ "name": "", "path": "" }) : co$219)), "path"), ({ "ancestors": cgp.arrConcat([slField("ref", co$213, "ancestors"), [({ "given": slField("ref", slField("ref", co$213, "scan"), "given"), "node": slField("ref", co$213, "node"), "values": slField("ref", slField("ref", co$213, "scan"), "values") })]]), "done": ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": "" }), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": cgp.fold(({ "action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": false, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": false, "llm": false, "name": "", "optionSuggestions": [], "options": [], "path": "" }), slBind(input, "tree"), (__fa1, __fe1) => (cgp.eq(slField("ref", __fe1, "path"), co$220) ? __fe1 : __fa1)), "operands": cgp.get(cgp.fold(({ "items": [], "seen": i64$0 }), slField("ref", slField("ref", co$213, "facts"), "ops"), (__fa1, __fe1) => ({ "items": (cgp.ge(slField("ref", __fa1, "seen"), i64$1) ? cgp.arrConcat([slField("ref", __fa1, "items"), [__fe1]]) : slField("ref", __fa1, "items")), "seen": cgp.add(slField("ref", __fa1, "seen"), i64$1) })), "items"), "path": co$220, "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": slField("ref", slField("ref", co$213, "facts"), "rest"), "values": cgp.get(cgp.fold(({ "action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": false, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": false, "llm": false, "name": "", "optionSuggestions": [], "options": [], "path": "" }), slBind(input, "tree"), (__fa1, __fe1) => (cgp.eq(slField("ref", __fe1, "path"), co$220) ? __fe1 : __fa1)), "initial") })) : (((cgp.ne(slField("ref", slField("ref", co$213, "node"), "helpCommand"), "") && ((cgp.len(slField("ref", slField("ref", co$213, "facts"), "ops")) as bigint) > (i64$0 as bigint))) && cgp.eq(((co$221 = cgp.at(slField("ref", slField("ref", co$213, "facts"), "ops"), i64$0)) === null ? "" : co$221), slField("ref", slField("ref", co$213, "node"), "helpCommand"))) ? ({ "ancestors": slField("ref", co$213, "ancestors"), "done": (co$223 = ((co$222 = cgp.at(slField("ref", slField("ref", co$213, "facts"), "ops"), i64$1)) === null ? "" : co$222), (cgp.eq(co$223, "") ? ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": slField("ref", slField("ref", co$213, "node"), "help") }) : (cgp.ne(cgp.get(((co$224 = cgp.at(cgp.foldAppend([], slField("ref", slField("ref", co$213, "node"), "children"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "name"), co$223) === true) { cgp.arrAppend(__fa1, [[__fe1]]); } }), i64$0)) === null ? ({ "name": "", "path": "" }) : co$224), "path"), "") ? ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": cgp.get((co$226 = cgp.get(((co$225 = cgp.at(cgp.foldAppend([], slField("ref", slField("ref", co$213, "node"), "children"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "name"), co$223) === true) { cgp.arrAppend(__fa1, [[__fe1]]); } }), i64$0)) === null ? ({ "name": "", "path": "" }) : co$225), "path"), cgp.fold(({ "action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": false, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": false, "llm": false, "name": "", "optionSuggestions": [], "options": [], "path": "" }), slBind(input, "tree"), (__fa1, __fe1) => (cgp.eq(slField("ref", __fe1, "path"), co$226) ? __fe1 : __fa1))), "help") }) : (co$227 = cgp.strSlice(slField("ref", slField("ref", co$213, "node"), "help"), i64$0, cgp.sub(cgp.strLen(slField("ref", slField("ref", co$213, "node"), "help")), i64$1)), ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.help", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": co$227, "opts": [], "showPrompt": false, "stderr": cgp.concat([co$227, "\n"]), "stdout": "" }))))), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": slField("ref", co$213, "node"), "operands": [], "path": slField("ref", co$213, "path"), "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": [], "values": slField("ref", co$213, "values") }) : (cgp.ne(slField("ref", slField("ref", co$213, "node"), "defaultCommand"), "") ? cgp.cond(() => cgp.fold(false, slField("ref", slField("ref", co$213, "facts"), "rest"), (__fa1, __fe1) => cgp.or(() => ((cgp.ne(slField("ref", slField("ref", co$213, "node"), "helpShort"), "") && cgp.eq(__fe1, slField("ref", slField("ref", co$213, "node"), "helpShort"))) || (cgp.ne(slField("ref", slField("ref", co$213, "node"), "helpLong"), "") && cgp.eq(__fe1, slField("ref", slField("ref", co$213, "node"), "helpLong")))), () => __fa1)), () => ({ "ancestors": slField("ref", co$213, "ancestors"), "done": ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": slField("ref", slField("ref", co$213, "node"), "help") }), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": slField("ref", co$213, "node"), "operands": [], "path": slField("ref", co$213, "path"), "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": [], "values": slField("ref", co$213, "values") }), () => (cgp.ne(cgp.get(((co$228 = cgp.at(cgp.foldAppend([], slField("ref", slField("ref", co$213, "node"), "children"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "name"), slField("ref", slField("ref", co$213, "node"), "defaultCommand")) === true) { cgp.arrAppend(__fa1, [[__fe1]]); } }), i64$0)) === null ? ({ "name": "", "path": "" }) : co$228), "path"), "") ? (co$230 = cgp.get(((co$229 = cgp.at(cgp.foldAppend([], slField("ref", slField("ref", co$213, "node"), "children"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "name"), slField("ref", slField("ref", co$213, "node"), "defaultCommand")) === true) { cgp.arrAppend(__fa1, [[__fe1]]); } }), i64$0)) === null ? ({ "name": "", "path": "" }) : co$229), "path"), ({ "ancestors": cgp.arrConcat([slField("ref", co$213, "ancestors"), [({ "given": slField("ref", slField("ref", co$213, "scan"), "given"), "node": slField("ref", co$213, "node"), "values": slField("ref", slField("ref", co$213, "scan"), "values") })]]), "done": ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": "" }), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": cgp.fold(({ "action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": false, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": false, "llm": false, "name": "", "optionSuggestions": [], "options": [], "path": "" }), slBind(input, "tree"), (__fa1, __fe1) => (cgp.eq(slField("ref", __fe1, "path"), co$230) ? __fe1 : __fa1)), "operands": slField("ref", slField("ref", co$213, "facts"), "ops"), "path": co$230, "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": slField("ref", slField("ref", co$213, "facts"), "rest"), "values": cgp.get(cgp.fold(({ "action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": false, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": false, "llm": false, "name": "", "optionSuggestions": [], "options": [], "path": "" }), slBind(input, "tree"), (__fa1, __fe1) => (cgp.eq(slField("ref", __fe1, "path"), co$230) ? __fe1 : __fa1)), "initial") })) : ({ "ancestors": slField("ref", co$213, "ancestors"), "done": (co$231 = cgp.strSlice(slField("ref", slField("ref", co$213, "node"), "help"), i64$0, cgp.sub(cgp.strLen(slField("ref", slField("ref", co$213, "node"), "help")), i64$1)), ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.help", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": co$231, "opts": [], "showPrompt": false, "stderr": cgp.concat([co$231, "\n"]), "stdout": "" })), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": slField("ref", co$213, "node"), "operands": [], "path": slField("ref", co$213, "path"), "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": [], "values": slField("ref", co$213, "values") }))) : (((((cgp.len(slField("ref", slField("ref", co$213, "node"), "children")) as bigint) > (i64$0 as bigint)) && (cgp.len(slField("ref", slField("ref", co$213, "facts"), "args")) === i64$0)) && cgp.eq(slField("ref", slField("ref", co$213, "node"), "action"), "")) ? ({ "ancestors": slField("ref", co$213, "ancestors"), "done": (co$232 = cgp.strSlice(slField("ref", slField("ref", co$213, "node"), "help"), i64$0, cgp.sub(cgp.strLen(slField("ref", slField("ref", co$213, "node"), "help")), i64$1)), ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.help", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": co$232, "opts": [], "showPrompt": false, "stderr": cgp.concat([co$232, "\n"]), "stdout": "" })), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": slField("ref", co$213, "node"), "operands": [], "path": slField("ref", co$213, "path"), "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": [], "values": slField("ref", co$213, "values") }) : cgp.cond(() => cgp.fold(false, slField("ref", slField("ref", co$213, "facts"), "rest"), (__fa1, __fe1) => cgp.or(() => ((cgp.ne(slField("ref", slField("ref", co$213, "node"), "helpShort"), "") && cgp.eq(__fe1, slField("ref", slField("ref", co$213, "node"), "helpShort"))) || (cgp.ne(slField("ref", slField("ref", co$213, "node"), "helpLong"), "") && cgp.eq(__fe1, slField("ref", slField("ref", co$213, "node"), "helpLong")))), () => __fa1)), () => ({ "ancestors": slField("ref", co$213, "ancestors"), "done": ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": slField("ref", slField("ref", co$213, "node"), "help") }), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": slField("ref", co$213, "node"), "operands": [], "path": slField("ref", co$213, "path"), "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": [], "values": slField("ref", co$213, "values") }), () => ({ "ancestors": slField("ref", co$213, "ancestors"), "done": (cgp.ne(slField("ref", slField("ref", co$213, "node"), "action"), "") ? (((cgp.len(slField("ref", slField("ref", co$213, "facts"), "rest")) as bigint) > (i64$0 as bigint)) ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.unknownOption", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "optionMessage"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "optionMessage"), "\n"]), "stdout": "" }) : (cgp.ne(slField("ref", slField("ref", co$213, "facts"), "message"), "") ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": slField("ref", slField("ref", co$213, "facts"), "code"), "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "message"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "message"), "\n"]), "stdout": "" }) : (cgp.ne(slField("ref", slField("ref", co$213, "facts"), "choice"), "") ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.invalidArgument", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "choice"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "choice"), "\n"]), "stdout": "" }) : (cgp.ne(slField("ref", slField("ref", co$213, "facts"), "invalid"), "") ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.invalidArgument", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "invalid"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "invalid"), "\n"]), "stdout": "" }) : (cgp.and(() => slField("ref", slField("ref", co$213, "node"), "introspect"), () => cgp.fold(false, slField("ref", slField("ref", co$213, "facts"), "globals"), (__fa1, __fe1) => cgp.or(() => cgp.and(() => cgp.eq(slField("ref", __fe1, "key"), "introspect"), () => (cgp.eq(slField("ref", __fe1, "kind"), "bool") ? slField("ref", __fe1, "bool") : (cgp.eq(slField("ref", __fe1, "kind"), "string") ? cgp.ne(slField("ref", __fe1, "text"), "") : true))), () => __fa1))) ? ({ "args": slField("ref", slField("ref", co$213, "facts"), "processed"), "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "", "exitCode": i64$0, "files": [], "globals": slField("ref", slField("ref", co$213, "facts"), "globals"), "kind": "introspect", "message": "", "opts": slField("ref", slField("ref", co$213, "scan"), "values"), "showPrompt": false, "stderr": "", "stdout": "" }) : (cgp.ne(slField("ref", slField("ref", co$213, "facts"), "mandatory"), "") ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.missingMandatoryOptionValue", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "mandatory"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "mandatory"), "\n"]), "stdout": "" }) : (cgp.ne(slField("ref", slField("ref", slField("ref", co$213, "facts"), "violation"), "message"), "") ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": slField("ref", slField("ref", slField("ref", co$213, "facts"), "violation"), "code"), "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", slField("ref", co$213, "facts"), "violation"), "message"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", slField("ref", co$213, "facts"), "violation"), "message"), "\n"]), "stdout": "" }) : (cgp.eq(slField("ref", slField("ref", co$213, "node"), "action"), "extract") ? ({ "args": slField("ref", slField("ref", co$213, "facts"), "processed"), "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "", "exitCode": i64$0, "files": [], "globals": slField("ref", slField("ref", co$213, "facts"), "globals"), "kind": "extract", "message": "", "opts": slField("ref", slField("ref", co$213, "scan"), "values"), "showPrompt": false, "stderr": "", "stdout": "" }) : ({ "args": slField("ref", slField("ref", co$213, "facts"), "processed"), "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "", "exitCode": i64$0, "files": cgp.arrConcat([cgp.foldAppend([], slField("ref", co$213, "ancestors"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fe1, "node"), "options"), (__fa3, __fe3) => { if (cgp.and(() => slField("ref", __fe3, "mustExist"), () => cgp.includes(slField("ref", __fe1, "given"), slField("ref", __fe3, "key"))) === true) { cgp.arrAppend(__fa3, [[__fe3]]); } }), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [cgp.foldAppend([], cgp.fold([], slField("ref", __fe1, "values"), (__fa4, __fe4) => (cgp.eq(slField("ref", __fe4, "key"), slField("ref", __fe2, "key")) ? (cgp.eq(slField("ref", __fe4, "kind"), "bool") ? [cgp.cond(() => slField("ref", __fe4, "bool"), () => "true", () => "false")] : (cgp.eq(slField("ref", __fe4, "kind"), "string") ? [slField("ref", __fe4, "text")] : slField("ref", __fe4, "strings"))) : __fa4)), (__fa3, __fe3) => { cgp.arrAppend(__fa3, [[({ "message": cgp.concat(["error: option '", slField("ref", __fe2, "flags"), "' argument is invalid. It must name a file that exists."]), "path": __fe3 })]]); })]); })]); }), cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", co$213, "node"), "options"), (__fa2, __fe2) => { if (cgp.and(() => slField("ref", __fe2, "mustExist"), () => cgp.includes(slField("ref", slField("ref", co$213, "scan"), "given"), slField("ref", __fe2, "key"))) === true) { cgp.arrAppend(__fa2, [[__fe2]]); } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [cgp.foldAppend([], cgp.fold([], slField("ref", slField("ref", co$213, "scan"), "values"), (__fa3, __fe3) => (cgp.eq(slField("ref", __fe3, "key"), slField("ref", __fe1, "key")) ? (cgp.eq(slField("ref", __fe3, "kind"), "bool") ? [cgp.cond(() => slField("ref", __fe3, "bool"), () => "true", () => "false")] : (cgp.eq(slField("ref", __fe3, "kind"), "string") ? [slField("ref", __fe3, "text")] : slField("ref", __fe3, "strings"))) : __fa3)), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[({ "message": cgp.concat(["error: option '", slField("ref", __fe1, "flags"), "' argument is invalid. It must name a file that exists."]), "path": __fe2 })]]); })]); }), cgp.get(cgp.fold(({ "files": [], "index": i64$0 }), slField("ref", slField("ref", co$213, "node"), "arguments"), (__fa1, __fe1) => ({ "files": cgp.cond(() => slField("ref", __fe1, "mustExist"), () => cgp.arrConcat([slField("ref", __fa1, "files"), cgp.foldAppend([], (cgp.eq(((co$233 = cgp.getOpt(cgp.at(slField("ref", slField("ref", co$213, "facts"), "processed"), slField("ref", __fa1, "index")), "kind")) === null ? "none" : co$233), "string") ? [((co$234 = cgp.getOpt(cgp.at(slField("ref", slField("ref", co$213, "facts"), "processed"), slField("ref", __fa1, "index")), "value")) === null ? "" : co$234)] : ((co$235 = cgp.getOpt(cgp.at(slField("ref", slField("ref", co$213, "facts"), "processed"), slField("ref", __fa1, "index")), "values")) === null ? [] : co$235)), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[({ "message": cgp.concat(["error: argument '", slField("ref", __fe1, "name"), "' is invalid. It must name a file that exists."]), "path": __fe2 })]]); })]), () => slField("ref", __fa1, "files")), "index": cgp.add(slField("ref", __fa1, "index"), i64$1) })), "files")]), "globals": slField("ref", slField("ref", co$213, "facts"), "globals"), "kind": "run", "message": "", "opts": slField("ref", slField("ref", co$213, "scan"), "values"), "showPrompt": cgp.and(() => slField("ref", slField("ref", co$213, "node"), "llm"), () => cgp.fold(false, slField("ref", slField("ref", co$213, "scan"), "values"), (__fa1, __fe1) => cgp.or(() => cgp.and(() => cgp.eq(slField("ref", __fe1, "key"), "showPrompt"), () => (cgp.eq(slField("ref", __fe1, "kind"), "bool") ? slField("ref", __fe1, "bool") : (cgp.eq(slField("ref", __fe1, "kind"), "string") ? cgp.ne(slField("ref", __fe1, "text"), "") : true))), () => __fa1))), "stderr": "", "stdout": "" }))))))))) : (((cgp.len(slField("ref", slField("ref", co$213, "facts"), "ops")) as bigint) > (i64$0 as bigint)) ? (((cgp.len(slField("ref", slField("ref", co$213, "node"), "children")) as bigint) > (i64$0 as bigint)) ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.unknownCommand", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "commandMessage"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "commandMessage"), "\n"]), "stdout": "" }) : (((cgp.len(slField("ref", slField("ref", co$213, "facts"), "rest")) as bigint) > (i64$0 as bigint)) ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.unknownOption", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "optionMessage"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "optionMessage"), "\n"]), "stdout": "" }) : (cgp.ne(slField("ref", slField("ref", co$213, "facts"), "message"), "") ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": slField("ref", slField("ref", co$213, "facts"), "code"), "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "message"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "message"), "\n"]), "stdout": "" }) : ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": "" })))) : (((cgp.len(slField("ref", slField("ref", co$213, "facts"), "rest")) as bigint) > (i64$0 as bigint)) ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.unknownOption", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "optionMessage"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "optionMessage"), "\n"]), "stdout": "" }) : (((cgp.len(slField("ref", slField("ref", co$213, "node"), "children")) as bigint) > (i64$0 as bigint)) ? (co$236 = cgp.strSlice(slField("ref", slField("ref", co$213, "node"), "help"), i64$0, cgp.sub(cgp.strLen(slField("ref", slField("ref", co$213, "node"), "help")), i64$1)), ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.help", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": co$236, "opts": [], "showPrompt": false, "stderr": cgp.concat([co$236, "\n"]), "stdout": "" })) : (cgp.ne(slField("ref", slField("ref", co$213, "facts"), "message"), "") ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": slField("ref", slField("ref", co$213, "facts"), "code"), "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "message"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "message"), "\n"]), "stdout": "" }) : ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": "" })))))), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": slField("ref", co$213, "node"), "operands": [], "path": slField("ref", co$213, "path"), "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": [], "values": slField("ref", co$213, "values") })))))))))), type$13, false);
+  const r_n0: Value = cf$16("n0", cgp.fold(({ "ancestors": [], "done": ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": "" }), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": cgp.fold(({ "action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": false, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": false, "llm": false, "name": "", "optionSuggestions": [], "options": [], "path": "" }), slBind(input, "tree"), (__fa1, __fe1) => (cgp.eq(slField("ref", __fe1, "path"), "") ? __fe1 : __fa1)), "operands": [], "path": "", "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": slBind(input, "argv"), "values": cgp.get(cgp.fold(({ "action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": false, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": false, "llm": false, "name": "", "optionSuggestions": [], "options": [], "path": "" }), slBind(input, "tree"), (__fa1, __fe1) => (cgp.eq(slField("ref", __fe1, "path"), "") ? __fe1 : __fa1)), "initial") }), slBind(input, "levels"), (__fa0, __fe0) => (cgp.ne(slField("ref", slField("ref", __fa0, "done"), "kind"), "") ? __fa0 : (co$213 = (co$53 = cgp.fold(({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": slField("ref", __fa0, "unknown"), "stop": false, "toUnknown": false, "unknown": [], "values": slField("ref", __fa0, "values"), "variadic": "" }), cgp.chars(cgp.concat([cgp.join(slField("ref", __fa0, "unknown"), " "), " "])), (__fa1, __fe1) => ((cgp.or(() => slField("ref", __fa1, "stop"), () => cgp.ne(slField("ref", slField("ref", __fa1, "halt"), "kind"), "")) || (cgp.len(slField("ref", __fa1, "queue")) === i64$0)) ? __fa1 : (co$1 = ((co$0 = cgp.at(slField("ref", __fa1, "queue"), i64$0)) === null ? "" : co$0), (co$2 = cgp.get(cgp.fold(({ "items": [], "seen": i64$0 }), slField("ref", __fa1, "queue"), (__fa2, __fe2) => ({ "items": (cgp.ge(slField("ref", __fa2, "seen"), i64$1) ? cgp.arrConcat([slField("ref", __fa2, "items"), [__fe2]]) : slField("ref", __fa2, "items")), "seen": cgp.add(slField("ref", __fa2, "seen"), i64$1) })), "items"), (cgp.eq(co$1, "--") ? ({ "given": slField("ref", __fa1, "given"), "halt": slField("ref", __fa1, "halt"), "operands": cgp.cond(() => slField("ref", __fa1, "toUnknown"), () => slField("ref", __fa1, "operands"), () => cgp.arrConcat([slField("ref", __fa1, "operands"), co$2])), "queue": [], "stop": true, "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": cgp.cond(() => slField("ref", __fa1, "toUnknown"), () => cgp.arrConcat([slField("ref", __fa1, "unknown"), [co$1], co$2]), () => slField("ref", __fa1, "unknown")), "values": slField("ref", __fa1, "values"), "variadic": slField("ref", __fa1, "variadic") }) : ((cgp.ne(slField("ref", __fa1, "variadic"), "") && ((!(((cgp.strLen(co$1) as bigint) > (i64$1 as bigint)) && cgp.startsWith(co$1, "-"))) || ((cgp.startsWith(co$1, "-") && (co$3 = cgp.strSlice(co$1, i64$1, null), (co$4 = cgp.indexOf(cgp.strSlice(co$1, i64$1, null), "e"), (((co$4 as bigint) < (i64$0 as bigint)) ? (co$5 = cgp.indexOf(co$3, "."), (((co$5 as bigint) < (i64$0 as bigint)) ? cgp.and(() => ((cgp.strLen(co$3) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$3), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint))))) : ((co$6 = cgp.strSlice(co$3, i64$0, co$5), cgp.and(() => ((cgp.strLen(co$6) as bigint) >= (i64$0 as bigint)), () => cgp.fold(true, cgp.chars(co$6), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))) && (co$7 = cgp.strSlice(co$3, cgp.add(co$5, i64$1), null), cgp.and(() => ((cgp.strLen(co$7) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$7), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint))))))))) : ((co$8 = cgp.strSlice(co$3, i64$0, co$4), (co$9 = cgp.indexOf(cgp.strSlice(co$3, i64$0, co$4), "."), (((co$9 as bigint) < (i64$0 as bigint)) ? cgp.and(() => ((cgp.strLen(co$8) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$8), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint))))) : ((co$10 = cgp.strSlice(co$8, i64$0, co$9), cgp.and(() => ((cgp.strLen(co$10) as bigint) >= (i64$0 as bigint)), () => cgp.fold(true, cgp.chars(co$10), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))) && (co$11 = cgp.strSlice(co$8, cgp.add(co$9, i64$1), null), cgp.and(() => ((cgp.strLen(co$11) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$11), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))))))) && (co$12 = cgp.strSlice(co$3, cgp.add(co$4, i64$1), null), ((cgp.startsWith(co$12, "+") || cgp.startsWith(co$12, "-")) ? (co$13 = cgp.strSlice(co$12, i64$1, null), cgp.and(() => ((cgp.strLen(co$13) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$13), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))) : cgp.and(() => ((cgp.strLen(co$12) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$12), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))))))))) && cgp.not(slField("ref", slField("ref", __fa0, "node"), "digitShortOption"))))) ? (co$14 = cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && cgp.eq(slField("ref", __fe2, "flags"), slField("ref", __fa1, "variadic"))) ? __fe2 : __fa2)), cgp.cond(() => slField("ref", co$14, "version"), () => ({ "given": slField("ref", __fa1, "given"), "halt": ({ "code": "", "kind": "version", "message": "" }), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": slField("ref", __fa1, "values"), "variadic": slField("ref", __fa1, "variadic") }), () => ({ "given": (cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$14, "key")) ? slField("ref", __fa1, "given") : cgp.arrConcat([slField("ref", __fa1, "given"), [slField("ref", co$14, "key")]])), "halt": slField("ref", __fa1, "halt"), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": (co$16 = (co$15 = cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && cgp.eq(slField("ref", __fe2, "flags"), slField("ref", __fa1, "variadic"))) ? __fe2 : __fa2)), ({ "bool": false, "key": slField("ref", co$15, "key"), "kind": cgp.cond(() => slField("ref", co$15, "variadic"), () => "strings", () => "string"), "strings": cgp.cond(() => slField("ref", co$15, "variadic"), () => (cgp.and(() => cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$15, "key")), () => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => (cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$15, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")), () => __fa2))) ? cgp.arrConcat([cgp.fold([], slField("ref", __fa1, "values"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$15, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")) ? slField("ref", __fe2, "strings") : __fa2)), [co$1]]) : [co$1]), () => []), "text": cgp.cond(() => slField("ref", co$15, "variadic"), () => "", () => co$1) })), cgp.cond(() => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$16, "key")), () => __fa2)), () => cgp.foldAppend([], slField("ref", __fa1, "values"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$16, "key")) ? co$16 : __fe2)]]); }), () => cgp.arrConcat([slField("ref", __fa1, "values"), [co$16]]))), "variadic": slField("ref", __fa1, "variadic") }))) : (((((cgp.strLen(co$1) as bigint) > (i64$1 as bigint)) && cgp.startsWith(co$1, "-")) && cgp.ne(cgp.get(cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$1) || cgp.eq(slField("ref", __fe2, "long"), co$1))) ? __fe2 : __fa2)), "flags"), "")) ? (co$17 = cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$1) || cgp.eq(slField("ref", __fe2, "long"), co$1))) ? __fe2 : __fa2)), (cgp.eq(slField("ref", co$17, "kind"), "value") ? ((cgp.len(co$2) === i64$0) ? ({ "given": slField("ref", __fa1, "given"), "halt": ({ "code": "commander.optionMissingArgument", "kind": "usageError", "message": cgp.concat(["error: option '", slField("ref", co$17, "flags"), "' argument missing"]) }), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": slField("ref", __fa1, "values"), "variadic": "" }) : (co$18 = cgp.get(cgp.fold(({ "items": [], "seen": i64$0 }), co$2, (__fa2, __fe2) => ({ "items": (cgp.ge(slField("ref", __fa2, "seen"), i64$1) ? cgp.arrConcat([slField("ref", __fa2, "items"), [__fe2]]) : slField("ref", __fa2, "items")), "seen": cgp.add(slField("ref", __fa2, "seen"), i64$1) })), "items"), (co$19 = cgp.cond(() => slField("ref", co$17, "variadic"), () => slField("ref", co$17, "flags"), () => ""), cgp.cond(() => slField("ref", co$17, "version"), () => ({ "given": slField("ref", __fa1, "given"), "halt": ({ "code": "", "kind": "version", "message": "" }), "operands": slField("ref", __fa1, "operands"), "queue": co$18, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": slField("ref", __fa1, "values"), "variadic": co$19 }), () => ({ "given": (cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$17, "key")) ? slField("ref", __fa1, "given") : cgp.arrConcat([slField("ref", __fa1, "given"), [slField("ref", co$17, "key")]])), "halt": slField("ref", __fa1, "halt"), "operands": slField("ref", __fa1, "operands"), "queue": co$18, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": (co$22 = (co$21 = ((co$20 = cgp.at(co$2, i64$0)) === null ? "" : co$20), ({ "bool": false, "key": slField("ref", co$17, "key"), "kind": cgp.cond(() => slField("ref", co$17, "variadic"), () => "strings", () => "string"), "strings": cgp.cond(() => slField("ref", co$17, "variadic"), () => (cgp.and(() => cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$17, "key")), () => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => (cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$17, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")), () => __fa2))) ? cgp.arrConcat([cgp.fold([], slField("ref", __fa1, "values"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$17, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")) ? slField("ref", __fe2, "strings") : __fa2)), [co$21]]) : [co$21]), () => []), "text": cgp.cond(() => slField("ref", co$17, "variadic"), () => "", () => co$21) })), cgp.cond(() => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$22, "key")), () => __fa2)), () => cgp.foldAppend([], slField("ref", __fa1, "values"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$22, "key")) ? co$22 : __fe2)]]); }), () => cgp.arrConcat([slField("ref", __fa1, "values"), [co$22]]))), "variadic": co$19 }))))) : (co$23 = cgp.cond(() => slField("ref", co$17, "variadic"), () => slField("ref", co$17, "flags"), () => ""), cgp.cond(() => slField("ref", co$17, "version"), () => ({ "given": slField("ref", __fa1, "given"), "halt": ({ "code": "", "kind": "version", "message": "" }), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": slField("ref", __fa1, "values"), "variadic": co$23 }), () => ({ "given": (cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$17, "key")) ? slField("ref", __fa1, "given") : cgp.arrConcat([slField("ref", __fa1, "given"), [slField("ref", co$17, "key")]])), "halt": slField("ref", __fa1, "halt"), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": (co$24 = cgp.ne(slField("ref", co$17, "kind"), "negate"), cgp.cond(() => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$17, "key")), () => __fa2)), () => cgp.foldAppend([], slField("ref", __fa1, "values"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$17, "key")) ? ({ "bool": co$24, "key": slField("ref", co$17, "key"), "kind": "bool", "strings": [], "text": "" }) : __fe2)]]); }), () => cgp.arrConcat([slField("ref", __fa1, "values"), [({ "bool": co$24, "key": slField("ref", co$17, "key"), "kind": "bool", "strings": [], "text": "" })]]))), "variadic": co$23 }))))) : ((((((cgp.strLen(co$1) as bigint) > (i64$2 as bigint)) && cgp.startsWith(co$1, "-")) && (!cgp.startsWith(co$1, "--"))) && cgp.ne(cgp.get((co$25 = cgp.concat(["-", cgp.strSlice(co$1, i64$1, i64$2)]), cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$25) || cgp.eq(slField("ref", __fe2, "long"), co$25))) ? __fe2 : __fa2))), "flags"), "")) ? (co$27 = (co$26 = cgp.concat(["-", cgp.strSlice(co$1, i64$1, i64$2)]), cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$26) || cgp.eq(slField("ref", __fe2, "long"), co$26))) ? __fe2 : __fa2))), (co$28 = cgp.strSlice(co$1, i64$2, null), (cgp.eq(slField("ref", co$27, "kind"), "value") ? cgp.cond(() => slField("ref", co$27, "version"), () => ({ "given": slField("ref", __fa1, "given"), "halt": ({ "code": "", "kind": "version", "message": "" }), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": slField("ref", __fa1, "values"), "variadic": "" }), () => ({ "given": (cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$27, "key")) ? slField("ref", __fa1, "given") : cgp.arrConcat([slField("ref", __fa1, "given"), [slField("ref", co$27, "key")]])), "halt": slField("ref", __fa1, "halt"), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": (co$29 = cgp.cond(() => slField("ref", co$27, "variadic"), () => "strings", () => "string"), (co$30 = cgp.cond(() => slField("ref", co$27, "variadic"), () => "", () => co$28), (co$31 = cgp.cond(() => slField("ref", co$27, "variadic"), () => (cgp.and(() => cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$27, "key")), () => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => (cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$27, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")), () => __fa2))) ? cgp.arrConcat([cgp.fold([], slField("ref", __fa1, "values"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$27, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")) ? slField("ref", __fe2, "strings") : __fa2)), [co$28]]) : [co$28]), () => []), cgp.cond(() => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$27, "key")), () => __fa2)), () => cgp.foldAppend([], slField("ref", __fa1, "values"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$27, "key")) ? ({ "bool": false, "key": slField("ref", co$27, "key"), "kind": co$29, "strings": co$31, "text": co$30 }) : __fe2)]]); }), () => cgp.arrConcat([slField("ref", __fa1, "values"), [({ "bool": false, "key": slField("ref", co$27, "key"), "kind": co$29, "strings": co$31, "text": co$30 })]]))))), "variadic": "" })) : (co$32 = cgp.arrConcat([[cgp.concat(["-", co$28])], co$2]), cgp.cond(() => slField("ref", co$27, "version"), () => ({ "given": slField("ref", __fa1, "given"), "halt": ({ "code": "", "kind": "version", "message": "" }), "operands": slField("ref", __fa1, "operands"), "queue": co$32, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": slField("ref", __fa1, "values"), "variadic": "" }), () => ({ "given": (cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$27, "key")) ? slField("ref", __fa1, "given") : cgp.arrConcat([slField("ref", __fa1, "given"), [slField("ref", co$27, "key")]])), "halt": slField("ref", __fa1, "halt"), "operands": slField("ref", __fa1, "operands"), "queue": co$32, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": (co$33 = cgp.ne(slField("ref", co$27, "kind"), "negate"), cgp.cond(() => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$27, "key")), () => __fa2)), () => cgp.foldAppend([], slField("ref", __fa1, "values"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$27, "key")) ? ({ "bool": co$33, "key": slField("ref", co$27, "key"), "kind": "bool", "strings": [], "text": "" }) : __fe2)]]); }), () => cgp.arrConcat([slField("ref", __fa1, "values"), [({ "bool": co$33, "key": slField("ref", co$27, "key"), "kind": "bool", "strings": [], "text": "" })]]))), "variadic": "" })))))) : (((cgp.startsWith(co$1, "--") && ((cgp.indexOf(co$1, "=") as bigint) > (i64$2 as bigint))) && cgp.eq(cgp.get((co$34 = cgp.strSlice(co$1, i64$0, cgp.indexOf(co$1, "=")), cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$34) || cgp.eq(slField("ref", __fe2, "long"), co$34))) ? __fe2 : __fa2))), "kind"), "value")) ? (co$36 = (co$35 = cgp.strSlice(co$1, i64$0, cgp.indexOf(co$1, "=")), cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$35) || cgp.eq(slField("ref", __fe2, "long"), co$35))) ? __fe2 : __fa2))), cgp.cond(() => slField("ref", co$36, "version"), () => ({ "given": slField("ref", __fa1, "given"), "halt": ({ "code": "", "kind": "version", "message": "" }), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": slField("ref", __fa1, "values"), "variadic": "" }), () => ({ "given": (cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$36, "key")) ? slField("ref", __fa1, "given") : cgp.arrConcat([slField("ref", __fa1, "given"), [slField("ref", co$36, "key")]])), "halt": slField("ref", __fa1, "halt"), "operands": slField("ref", __fa1, "operands"), "queue": co$2, "stop": slField("ref", __fa1, "stop"), "toUnknown": slField("ref", __fa1, "toUnknown"), "unknown": slField("ref", __fa1, "unknown"), "values": (co$40 = (co$38 = (co$37 = cgp.strSlice(co$1, i64$0, cgp.indexOf(co$1, "=")), cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", slField("ref", __fa0, "node"), "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$37) || cgp.eq(slField("ref", __fe2, "long"), co$37))) ? __fe2 : __fa2))), (co$39 = cgp.strSlice(co$1, cgp.add(cgp.indexOf(co$1, "="), i64$1), null), ({ "bool": false, "key": slField("ref", co$38, "key"), "kind": cgp.cond(() => slField("ref", co$38, "variadic"), () => "strings", () => "string"), "strings": cgp.cond(() => slField("ref", co$38, "variadic"), () => (cgp.and(() => cgp.includes(slField("ref", __fa1, "given"), slField("ref", co$38, "key")), () => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => (cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$38, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")), () => __fa2))) ? cgp.arrConcat([cgp.fold([], slField("ref", __fa1, "values"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$38, "key")) && cgp.eq(slField("ref", __fe2, "kind"), "strings")) ? slField("ref", __fe2, "strings") : __fa2)), [co$39]]) : [co$39]), () => []), "text": cgp.cond(() => slField("ref", co$38, "variadic"), () => "", () => co$39) }))), cgp.cond(() => cgp.fold(false, slField("ref", __fa1, "values"), (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$40, "key")), () => __fa2)), () => cgp.foldAppend([], slField("ref", __fa1, "values"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.eq(slField("ref", __fe2, "key"), slField("ref", co$40, "key")) ? co$40 : __fe2)]]); }), () => cgp.arrConcat([slField("ref", __fa1, "values"), [co$40]]))), "variadic": "" }))) : (co$52 = cgp.or(() => slField("ref", __fa1, "toUnknown"), () => ((((cgp.strLen(co$1) as bigint) > (i64$1 as bigint)) && cgp.startsWith(co$1, "-")) && (!((cgp.len(slField("ref", slField("ref", __fa0, "node"), "children")) === i64$0) && ((cgp.startsWith(co$1, "-") && (co$41 = cgp.strSlice(co$1, i64$1, null), (co$42 = cgp.indexOf(cgp.strSlice(co$1, i64$1, null), "e"), (((co$42 as bigint) < (i64$0 as bigint)) ? (co$43 = cgp.indexOf(co$41, "."), (((co$43 as bigint) < (i64$0 as bigint)) ? cgp.and(() => ((cgp.strLen(co$41) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$41), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint))))) : ((co$44 = cgp.strSlice(co$41, i64$0, co$43), cgp.and(() => ((cgp.strLen(co$44) as bigint) >= (i64$0 as bigint)), () => cgp.fold(true, cgp.chars(co$44), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))) && (co$45 = cgp.strSlice(co$41, cgp.add(co$43, i64$1), null), cgp.and(() => ((cgp.strLen(co$45) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$45), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint))))))))) : ((co$46 = cgp.strSlice(co$41, i64$0, co$42), (co$47 = cgp.indexOf(cgp.strSlice(co$41, i64$0, co$42), "."), (((co$47 as bigint) < (i64$0 as bigint)) ? cgp.and(() => ((cgp.strLen(co$46) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$46), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint))))) : ((co$48 = cgp.strSlice(co$46, i64$0, co$47), cgp.and(() => ((cgp.strLen(co$48) as bigint) >= (i64$0 as bigint)), () => cgp.fold(true, cgp.chars(co$48), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))) && (co$49 = cgp.strSlice(co$46, cgp.add(co$47, i64$1), null), cgp.and(() => ((cgp.strLen(co$49) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$49), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))))))) && (co$50 = cgp.strSlice(co$41, cgp.add(co$42, i64$1), null), ((cgp.startsWith(co$50, "+") || cgp.startsWith(co$50, "-")) ? (co$51 = cgp.strSlice(co$50, i64$1, null), cgp.and(() => ((cgp.strLen(co$51) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$51), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))) : cgp.and(() => ((cgp.strLen(co$50) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$50), (__fa2, __fe2) => cgp.and(() => __fa2, () => ((cgp.indexOf("0123456789", __fe2) as bigint) >= (i64$0 as bigint)))))))))))) && cgp.not(slField("ref", slField("ref", __fa0, "node"), "digitShortOption"))))))), ({ "given": slField("ref", __fa1, "given"), "halt": slField("ref", __fa1, "halt"), "operands": (co$52 ? slField("ref", __fa1, "operands") : cgp.arrConcat([slField("ref", __fa1, "operands"), [co$1]])), "queue": co$2, "stop": false, "toUnknown": co$52, "unknown": (co$52 ? cgp.arrConcat([slField("ref", __fa1, "unknown"), [co$1]]) : slField("ref", __fa1, "unknown")), "values": slField("ref", __fa1, "values"), "variadic": "" }))))))))))), ({ "ancestors": slField("ref", __fa0, "ancestors"), "done": ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": "" }), "facts": (co$54 = cgp.arrConcat([slField("ref", __fa0, "operands"), slField("ref", co$53, "operands"), slField("ref", co$53, "unknown")]), (co$56 = cgp.get(cgp.fold(({ "index": i64$0, "items": [] }), slField("ref", slField("ref", __fa0, "node"), "arguments"), (__fa1, __fe1) => ({ "index": cgp.add(slField("ref", __fa1, "index"), i64$1), "items": cgp.arrConcat([slField("ref", __fa1, "items"), [cgp.cond(() => slField("ref", __fe1, "variadic"), () => ({ "kind": "strings", "value": "", "values": cgp.get(cgp.fold(({ "items": [], "seen": i64$0 }), co$54, (__fa2, __fe2) => ({ "items": (cgp.ge(slField("ref", __fa2, "seen"), slField("ref", __fa1, "index")) ? cgp.arrConcat([slField("ref", __fa2, "items"), [__fe2]]) : slField("ref", __fa2, "items")), "seen": cgp.add(slField("ref", __fa2, "seen"), i64$1) })), "items") }), () => (cgp.lt(slField("ref", __fa1, "index"), cgp.len(co$54)) ? ({ "kind": "string", "value": ((co$55 = cgp.at(co$54, slField("ref", __fa1, "index"))) === null ? "" : co$55), "values": [] }) : ({ "kind": "none", "value": "", "values": [] })))]]) })), "items"), ({ "args": co$54, "choice": cgp.fold("", cgp.arrConcat([cgp.foldAppend([], slField("ref", __fa0, "ancestors"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fe2, "node"), "options"), (__fa4, __fe4) => { if (cgp.cond(() => slField("ref", __fe4, "hasChoices"), () => true, () => false) === true) { cgp.arrAppend(__fa4, [[__fe4]]); } }), (__fa3, __fe3) => { cgp.arrAppend(__fa3, [[({ "choices": slField("ref", __fe3, "choices"), "flags": slField("ref", __fe3, "flags"), "given": cgp.fold([], slField("ref", __fe2, "values"), (__fa4, __fe4) => (cgp.eq(slField("ref", __fe4, "key"), slField("ref", __fe3, "key")) ? (cgp.eq(slField("ref", __fe4, "kind"), "bool") ? [cgp.cond(() => slField("ref", __fe4, "bool"), () => "true", () => "false")] : (cgp.eq(slField("ref", __fe4, "kind"), "string") ? [slField("ref", __fe4, "text")] : slField("ref", __fe4, "strings"))) : __fa4)) })]]); })]); }), cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fa0, "node"), "options"), (__fa3, __fe3) => { if (cgp.cond(() => slField("ref", __fe3, "hasChoices"), () => true, () => false) === true) { cgp.arrAppend(__fa3, [[__fe3]]); } }), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[({ "choices": slField("ref", __fe2, "choices"), "flags": slField("ref", __fe2, "flags"), "given": cgp.fold([], slField("ref", co$53, "values"), (__fa3, __fe3) => (cgp.eq(slField("ref", __fe3, "key"), slField("ref", __fe2, "key")) ? (cgp.eq(slField("ref", __fe3, "kind"), "bool") ? [cgp.cond(() => slField("ref", __fe3, "bool"), () => "true", () => "false")] : (cgp.eq(slField("ref", __fe3, "kind"), "string") ? [slField("ref", __fe3, "text")] : slField("ref", __fe3, "strings"))) : __fa3)) })]]); })]), (__fa1, __fe1) => (cgp.ne(__fa1, "") ? __fa1 : cgp.cond(() => cgp.fold(false, slField("ref", __fe1, "given"), (__fa2, __fe2) => cgp.or(() => (!cgp.includes(slField("ref", __fe1, "choices"), __fe2)), () => __fa2)), () => cgp.concat(["error: option '", slField("ref", __fe1, "flags"), "' argument is invalid. Allowed choices are ", cgp.join(slField("ref", __fe1, "choices"), ", "), "."]), () => ""))), "code": (cgp.ne(cgp.get(cgp.fold(({ "index": i64$0, "name": "" }), slField("ref", slField("ref", __fa0, "node"), "arguments"), (__fa1, __fe1) => ({ "index": cgp.add(slField("ref", __fa1, "index"), i64$1), "name": (cgp.ne(slField("ref", __fa1, "name"), "") ? slField("ref", __fa1, "name") : (cgp.and(() => slField("ref", __fe1, "required"), () => cgp.ge(slField("ref", __fa1, "index"), cgp.len(co$54))) ? slField("ref", __fe1, "name") : "")) })), "name"), "") ? "commander.missingArgument" : "commander.excessArguments"), "commandMessage": (co$58 = ((co$57 = cgp.at(co$54, i64$0)) === null ? "" : co$57), (co$82 = (cgp.and(() => (((cgp.strLen(co$58) as bigint) > (i64$0 as bigint)) && (co$59 = cgp.strSlice(co$58, i64$0, i64$1), (((cgp.indexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", co$59) as bigint) >= (i64$0 as bigint)) || (false && (co$59 === "-"))))), () => cgp.fold(true, cgp.chars(co$58), (__fa1, __fe1) => cgp.and(() => __fa1, () => (((cgp.indexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", __fe1) as bigint) >= (i64$0 as bigint)) || (true && (__fe1 === "-")))))) ? (co$60 = cgp.startsWith(co$58, "--"), (co$61 = cgp.chars((cgp.startsWith(co$58, "--") ? cgp.strSlice(co$58, i64$2, null) : co$58)), (co$80 = cgp.foldAppend([], cgp.get(cgp.fold(({ "distance": i64$3, "similar": [] }), cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fa0, "node"), "commandSuggestions"), (__fa4, __fe4) => { cgp.arrAppend(__fa4, [[(co$60 ? cgp.strSlice(__fe4, i64$2, null) : __fe4)]]); }), (__fa3, __fe3) => { if (cgp.cond(() => cgp.fold(false, __fa3, (__fa4, __fe4) => cgp.or(() => cgp.eq(slField("ref", __fe4, "name"), __fe3), () => __fa4)), () => true, () => false) === false) { cgp.arrAppend(__fa3, [[({ "distance": (co$62 = cgp.chars(__fe3), ((cgp.gt(cgp.sub(BigInt((co$61 as Value[]).length), BigInt((co$62 as Value[]).length)), i64$3) || cgp.gt(cgp.sub(BigInt((co$62 as Value[]).length), BigInt((co$61 as Value[]).length)), i64$3)) ? (co$63 = BigInt((co$61 as Value[]).length), (co$64 = BigInt((co$62 as Value[]).length), (((co$63 as bigint) > (co$64 as bigint)) ? co$63 : co$64))) : ((co$65 = cgp.at(cgp.get(cgp.fold(({ "prev": cgp.fold([i64$0], co$61, (__fa5, __fe5) => cgp.arrConcat([__fa5, [cgp.len(__fa5)]])), "prev2": [], "read": i64$0 }), co$62, (__fa4, __fe4) => ({ "prev": cgp.fold([cgp.add(slField("ref", __fa4, "read"), i64$1)], co$61, (__fa5, __fe5) => cgp.arrConcat([__fa5, [(co$70 = (co$67 = cgp.add(((co$66 = cgp.at(slField("ref", __fa4, "prev"), cgp.len(__fa5))) === null ? i64$0 : co$66), i64$1), (co$69 = cgp.add(((co$68 = cgp.at(__fa5, cgp.sub(cgp.len(__fa5), i64$1))) === null ? i64$0 : co$68), i64$1), (cgp.lt(co$67, co$69) ? co$67 : co$69))), (co$77 = (co$72 = cgp.add(((co$71 = cgp.at(slField("ref", __fa4, "prev"), cgp.sub(cgp.len(__fa5), i64$1))) === null ? i64$0 : co$71), ((__fe5 === __fe4) ? i64$0 : i64$1)), (co$76 = ((((((cgp.len(__fa5) as bigint) > (i64$1 as bigint)) && cgp.gt(slField("ref", __fa4, "read"), i64$0)) && cgp.eq(__fe5, ((co$73 = cgp.at(co$62, cgp.sub(slField("ref", __fa4, "read"), i64$1))) === null ? "" : co$73))) && cgp.eq(((co$74 = cgp.at(co$61, cgp.sub(cgp.len(__fa5), i64$2))) === null ? "" : co$74), __fe4)) ? cgp.add(((co$75 = cgp.at(slField("ref", __fa4, "prev2"), cgp.sub(cgp.len(__fa5), i64$2))) === null ? i64$0 : co$75), i64$1) : i64$1000000), (cgp.lt(co$72, co$76) ? co$72 : co$76))), (cgp.lt(co$70, co$77) ? co$70 : co$77)))]])), "prev2": slField("ref", __fa4, "prev"), "read": cgp.add(slField("ref", __fa4, "read"), i64$1) })), "prev"), BigInt((co$61 as Value[]).length))) === null ? i64$0 : co$65))), "length": BigInt((cgp.chars(__fe3) as Value[]).length), "name": __fe3 })]]); } }), (__fa2, __fe2) => ((cgp.gt(slField("ref", __fe2, "length"), i64$1) && cgp.gt(cgp.mul(i64$5, cgp.sub((co$78 = BigInt((co$61 as Value[]).length), (cgp.gt(co$78, slField("ref", __fe2, "length")) ? co$78 : slField("ref", __fe2, "length"))), slField("ref", __fe2, "distance"))), cgp.mul(i64$2, (co$79 = BigInt((co$61 as Value[]).length), (cgp.gt(co$79, slField("ref", __fe2, "length")) ? co$79 : slField("ref", __fe2, "length")))))) ? (cgp.lt(slField("ref", __fe2, "distance"), slField("ref", __fa2, "distance")) ? ({ "distance": slField("ref", __fe2, "distance"), "similar": [slField("ref", __fe2, "name")] }) : (cgp.eq(slField("ref", __fe2, "distance"), slField("ref", __fa2, "distance")) ? ({ "distance": slField("ref", __fa2, "distance"), "similar": cgp.arrConcat([slField("ref", __fa2, "similar"), [slField("ref", __fe2, "name")]]) }) : __fa2)) : __fa2)), "similar"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[(co$60 ? cgp.concat(["--", __fe1]) : __fe1)]]); }), (((cgp.len(co$80) as bigint) > (i64$1 as bigint)) ? cgp.concat(["\n(Did you mean one of ", cgp.join(co$80, ", "), "?)"]) : ((cgp.len(co$80) === i64$1) ? cgp.concat(["\n(Did you mean ", ((co$81 = cgp.at(co$80, i64$0)) === null ? "" : co$81), "?)"]) : ""))))) : ""), ((co$82 !== "") ? cgp.concat(["error: unknown ", "command", " '", co$58, "'", co$82]) : cgp.concat(["error: unknown ", "command"])))), "globals": cgp.foldAppend([], cgp.arrConcat([cgp.foldAppend([], slField("ref", __fa0, "ancestors"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [slField("ref", __fe2, "values")]); }), slField("ref", co$53, "values")]), (__fa1, __fe1) => { if (cgp.cond(() => cgp.fold(false, __fa1, (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "key"), slField("ref", __fe1, "key")), () => __fa2)), () => true, () => false) === false) { cgp.arrAppend(__fa1, [[__fe1]]); } }), "invalid": cgp.fold("", cgp.arrConcat([cgp.foldAppend([], slField("ref", __fa0, "ancestors"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fe2, "node"), "options"), (__fa4, __fe4) => { if (cgp.or(() => cgp.or(() => ((cgp.len(slField("ref", __fe4, "patterns")) as bigint) > (i64$0 as bigint)), () => slField("ref", __fe4, "integer")), () => slField("ref", __fe4, "number")) === true) { cgp.arrAppend(__fa4, [[__fe4]]); } }), (__fa3, __fe3) => { cgp.arrAppend(__fa3, [[({ "choices": [], "exclusiveMaximum": slField("ref", __fe3, "exclusiveMaximum"), "exclusiveMinimum": slField("ref", __fe3, "exclusiveMinimum"), "given": cgp.fold([], slField("ref", __fe2, "values"), (__fa4, __fe4) => (cgp.eq(slField("ref", __fe4, "key"), slField("ref", __fe3, "key")) ? (cgp.eq(slField("ref", __fe4, "kind"), "bool") ? [cgp.cond(() => slField("ref", __fe4, "bool"), () => "true", () => "false")] : (cgp.eq(slField("ref", __fe4, "kind"), "string") ? [slField("ref", __fe4, "text")] : slField("ref", __fe4, "strings"))) : __fa4)), "hasChoices": false, "integer": slField("ref", __fe3, "integer"), "label": cgp.concat(["option '", slField("ref", __fe3, "flags"), "' argument"]), "maximum": slField("ref", __fe3, "maximum"), "minimum": slField("ref", __fe3, "minimum"), "number": slField("ref", __fe3, "number"), "patterns": slField("ref", __fe3, "patterns") })]]); })]); }), cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fa0, "node"), "options"), (__fa3, __fe3) => { if (cgp.or(() => cgp.or(() => ((cgp.len(slField("ref", __fe3, "patterns")) as bigint) > (i64$0 as bigint)), () => slField("ref", __fe3, "integer")), () => slField("ref", __fe3, "number")) === true) { cgp.arrAppend(__fa3, [[__fe3]]); } }), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[({ "choices": [], "exclusiveMaximum": slField("ref", __fe2, "exclusiveMaximum"), "exclusiveMinimum": slField("ref", __fe2, "exclusiveMinimum"), "given": cgp.fold([], slField("ref", co$53, "values"), (__fa3, __fe3) => (cgp.eq(slField("ref", __fe3, "key"), slField("ref", __fe2, "key")) ? (cgp.eq(slField("ref", __fe3, "kind"), "bool") ? [cgp.cond(() => slField("ref", __fe3, "bool"), () => "true", () => "false")] : (cgp.eq(slField("ref", __fe3, "kind"), "string") ? [slField("ref", __fe3, "text")] : slField("ref", __fe3, "strings"))) : __fa3)), "hasChoices": false, "integer": slField("ref", __fe2, "integer"), "label": cgp.concat(["option '", slField("ref", __fe2, "flags"), "' argument"]), "maximum": slField("ref", __fe2, "maximum"), "minimum": slField("ref", __fe2, "minimum"), "number": slField("ref", __fe2, "number"), "patterns": slField("ref", __fe2, "patterns") })]]); }), cgp.get(cgp.fold(({ "checks": [], "index": i64$0 }), slField("ref", slField("ref", __fa0, "node"), "arguments"), (__fa2, __fe2) => ({ "checks": (cgp.or(() => cgp.or(() => cgp.or(() => slField("ref", __fe2, "hasChoices"), () => ((cgp.len(slField("ref", __fe2, "patterns")) as bigint) > (i64$0 as bigint))), () => slField("ref", __fe2, "integer")), () => slField("ref", __fe2, "number")) ? cgp.arrConcat([slField("ref", __fa2, "checks"), [({ "choices": slField("ref", __fe2, "choices"), "exclusiveMaximum": slField("ref", __fe2, "exclusiveMaximum"), "exclusiveMinimum": slField("ref", __fe2, "exclusiveMinimum"), "given": (cgp.eq(((co$83 = cgp.getOpt(cgp.at(co$56, slField("ref", __fa2, "index")), "kind")) === null ? "none" : co$83), "string") ? [((co$84 = cgp.getOpt(cgp.at(co$56, slField("ref", __fa2, "index")), "value")) === null ? "" : co$84)] : ((co$85 = cgp.getOpt(cgp.at(co$56, slField("ref", __fa2, "index")), "values")) === null ? [] : co$85)), "hasChoices": slField("ref", __fe2, "hasChoices"), "integer": slField("ref", __fe2, "integer"), "label": cgp.concat(["argument '", slField("ref", __fe2, "name"), "'"]), "maximum": slField("ref", __fe2, "maximum"), "minimum": slField("ref", __fe2, "minimum"), "number": slField("ref", __fe2, "number"), "patterns": slField("ref", __fe2, "patterns") })]]) : slField("ref", __fa2, "checks")), "index": cgp.add(slField("ref", __fa2, "index"), i64$1) })), "checks")]), (__fa1, __fe1) => (cgp.ne(__fa1, "") ? __fa1 : (cgp.and(() => slField("ref", __fe1, "hasChoices"), () => cgp.fold(false, slField("ref", __fe1, "given"), (__fa2, __fe2) => cgp.or(() => (!cgp.includes(slField("ref", __fe1, "choices"), __fe2)), () => __fa2))) ? cgp.concat(["error: ", slField("ref", __fe1, "label"), " is invalid. Allowed choices are ", cgp.join(slField("ref", __fe1, "choices"), ", "), "."]) : (co$89 = cgp.fold("", slField("ref", __fe1, "patterns"), (__fa2, __fe2) => (cgp.and(() => cgp.eq(__fa2, ""), () => cgp.fold(false, slField("ref", __fe1, "given"), (__fa3, __fe3) => cgp.or(() => (!(co$86 = cgp.chars(__fe3), (co$88 = cgp.fold(({ "found": false, "index": i64$0, "states": ((BigInt((co$86 as Value[]).length) === i64$0) ? slField("ref", __fe2, "firstEmpty") : slField("ref", __fe2, "first")) }), co$86, (__fa4, __fe4) => ({ "found": cgp.or(() => slField("ref", __fa4, "found"), () => cgp.includes(slField("ref", __fa4, "states"), slField("ref", __fe2, "accept"))), "index": cgp.add(slField("ref", __fa4, "index"), i64$1), "states": cgp.foldAppend((co$87 = cgp.eq(cgp.add(slField("ref", __fa4, "index"), i64$1), BigInt((co$86 as Value[]).length)), cgp.get(cgp.fold(({ "index": i64$0, "states": [] }), slField("ref", __fe2, "states"), (__fa6, __fe6) => ({ "index": cgp.add(slField("ref", __fa6, "index"), i64$1), "states": (cgp.and(() => cgp.includes(slField("ref", __fa4, "states"), slField("ref", __fa6, "index")), () => cgp.cond(() => slField("ref", __fe6, "negate"), () => cgp.not(cgp.fold(false, slField("ref", __fe6, "ranges"), (__fa7, __fe7) => cgp.or(() => (cgp.ge(__fe4, slField("ref", __fe7, "lo")) && cgp.le(__fe4, slField("ref", __fe7, "hi"))), () => __fa7))), () => cgp.fold(false, slField("ref", __fe6, "ranges"), (__fa7, __fe7) => cgp.or(() => (cgp.ge(__fe4, slField("ref", __fe7, "lo")) && cgp.le(__fe4, slField("ref", __fe7, "hi"))), () => __fa7)))) ? cgp.foldAppend(slField("ref", __fa6, "states"), (co$87 ? slField("ref", __fe6, "nextAtEnd") : slField("ref", __fe6, "next")), (__fa7, __fe7) => { if (cgp.includes(__fa7, __fe7) === false) { cgp.arrAppend(__fa7, [[__fe7]]); } }) : slField("ref", __fa6, "states")) })), "states")), (cgp.eq(cgp.add(slField("ref", __fa4, "index"), i64$1), BigInt((co$86 as Value[]).length)) ? slField("ref", __fe2, "laterAtEnd") : slField("ref", __fe2, "later")), (__fa5, __fe5) => { if (cgp.includes(__fa5, __fe5) === false) { cgp.arrAppend(__fa5, [[__fe5]]); } }) })), cgp.or(() => slField("ref", co$88, "found"), () => cgp.includes(slField("ref", co$88, "states"), slField("ref", __fe2, "accept")))))), () => __fa3))) ? cgp.concat(["error: ", slField("ref", __fe1, "label"), " is invalid. It must match the pattern '", slField("ref", __fe2, "source"), "'."]) : __fa2)), (cgp.ne(co$89, "") ? co$89 : ((cgp.not(slField("ref", __fe1, "integer")) && cgp.not(slField("ref", __fe1, "number"))) ? "" : cgp.cond(() => cgp.fold(false, slField("ref", __fe1, "given"), (__fa2, __fe2) => cgp.or(() => (!(co$90 = (cgp.startsWith(__fe2, "-") ? cgp.strSlice(__fe2, i64$1, null) : __fe2), (co$91 = (((cgp.indexOf(co$90, "e") as bigint) >= (i64$0 as bigint)) ? cgp.indexOf(co$90, "e") : cgp.indexOf(co$90, "E")), cgp.cond(() => slField("ref", __fe1, "integer"), () => cgp.and(() => ((cgp.strLen(co$90) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$90), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint))))), () => (((co$91 as bigint) < (i64$0 as bigint)) ? (((cgp.indexOf(co$90, ".") as bigint) < (i64$0 as bigint)) ? cgp.and(() => ((cgp.strLen(co$90) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$90), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint))))) : ((co$92 = cgp.strSlice(co$90, i64$0, cgp.indexOf(co$90, ".")), cgp.and(() => ((cgp.strLen(co$92) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$92), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint)))))) && (co$93 = cgp.strSlice(co$90, cgp.add(cgp.indexOf(co$90, "."), i64$1), null), cgp.and(() => ((cgp.strLen(co$93) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$93), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint)))))))) : ((co$94 = cgp.strSlice(co$90, i64$0, co$91), (((cgp.indexOf(co$94, ".") as bigint) < (i64$0 as bigint)) ? cgp.and(() => ((cgp.strLen(co$94) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$94), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint))))) : ((co$95 = cgp.strSlice(co$94, i64$0, cgp.indexOf(co$94, ".")), cgp.and(() => ((cgp.strLen(co$95) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$95), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint)))))) && (co$96 = cgp.strSlice(co$94, cgp.add(cgp.indexOf(co$94, "."), i64$1), null), cgp.and(() => ((cgp.strLen(co$96) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$96), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint))))))))) && (co$97 = cgp.strSlice(co$90, cgp.add(co$91, i64$1), null), ((cgp.startsWith(co$97, "+") || cgp.startsWith(co$97, "-")) ? (co$98 = cgp.strSlice(co$97, i64$1, null), cgp.and(() => ((cgp.strLen(co$98) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$98), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint)))))) : cgp.and(() => ((cgp.strLen(co$97) as bigint) >= (i64$1 as bigint)), () => cgp.fold(true, cgp.chars(co$97), (__fa3, __fe3) => cgp.and(() => __fa3, () => ((cgp.indexOf("0123456789", __fe3) as bigint) >= (i64$0 as bigint))))))))))))), () => __fa2)), () => cgp.concat(["error: ", slField("ref", __fe1, "label"), " is invalid. ", cgp.cond(() => slField("ref", __fe1, "integer"), () => "Expected an integer.", () => "Expected a number.")]), () => (co$110 = cgp.foldAppend([], slField("ref", __fe1, "given"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(co$99 = (cgp.startsWith(__fe2, "-") ? cgp.strSlice(__fe2, i64$1, null) : __fe2), (co$100 = (((cgp.indexOf(co$99, "e") as bigint) >= (i64$0 as bigint)) ? cgp.indexOf(co$99, "e") : cgp.indexOf(co$99, "E")), (co$101 = (((co$100 as bigint) < (i64$0 as bigint)) ? co$99 : cgp.strSlice(co$99, i64$0, co$100)), (co$102 = cgp.indexOf(co$101, "."), (co$103 = (((co$102 as bigint) < (i64$0 as bigint)) ? co$101 : cgp.strSlice(co$101, i64$0, co$102)), (co$104 = (((co$102 as bigint) < (i64$0 as bigint)) ? co$101 : cgp.concat([co$103, cgp.strSlice(co$101, cgp.add(co$102, i64$1), null)])), (co$105 = cgp.fold("", cgp.chars(co$104), (__fa3, __fe3) => ((cgp.eq(__fa3, "") && (__fe3 === "0")) ? "" : cgp.concat([__fa3, __fe3]))), (co$106 = cgp.get(cgp.fold(({ "kept": "", "zeros": "" }), cgp.chars(co$105), (__fa3, __fe3) => ((__fe3 === "0") ? ({ "kept": slField("ref", __fa3, "kept"), "zeros": cgp.concat([slField("ref", __fa3, "zeros"), __fe3]) }) : ({ "kept": cgp.concat([slField("ref", __fa3, "kept"), slField("ref", __fa3, "zeros"), __fe3]), "zeros": "" }))), "kept"), ({ "negative": (cgp.startsWith(__fe2, "-") && cgp.ne(co$106, "")), "order": cgp.add(cgp.sub(cgp.strLen(co$103), cgp.sub(cgp.strLen(co$104), cgp.strLen(co$105))), (co$107 = (((co$100 as bigint) < (i64$0 as bigint)) ? "0" : cgp.strSlice(co$99, cgp.add(co$100, i64$1), null)), (co$108 = cgp.fold("", cgp.chars(((cgp.startsWith(co$107, "+") || cgp.startsWith(co$107, "-")) ? cgp.strSlice(co$107, i64$1, null) : co$107)), (__fa3, __fe3) => ((cgp.eq(__fa3, "") && (__fe3 === "0")) ? "" : cgp.concat([__fa3, __fe3]))), (co$109 = (((cgp.strLen(co$108) as bigint) > (i64$9 as bigint)) ? i64$1000000000 : cgp.fold(i64$0, cgp.chars(co$108), (__fa3, __fe3) => cgp.add(cgp.mul(__fa3, i64$10), cgp.indexOf("0123456789", __fe3)))), (cgp.startsWith(co$107, "-") ? cgp.sub(i64$0, co$109) : co$109))))), "significand": co$106 })))))))))]]); }), (co$138 = (co$124 = (co$122 = (co$111 = (cgp.startsWith(slField("ref", __fe1, "minimum"), "-") ? cgp.strSlice(slField("ref", __fe1, "minimum"), i64$1, null) : slField("ref", __fe1, "minimum")), (co$112 = (((cgp.indexOf(co$111, "e") as bigint) >= (i64$0 as bigint)) ? cgp.indexOf(co$111, "e") : cgp.indexOf(co$111, "E")), (co$113 = (((co$112 as bigint) < (i64$0 as bigint)) ? co$111 : cgp.strSlice(co$111, i64$0, co$112)), (co$114 = cgp.indexOf(co$113, "."), (co$115 = (((co$114 as bigint) < (i64$0 as bigint)) ? co$113 : cgp.strSlice(co$113, i64$0, co$114)), (co$116 = (((co$114 as bigint) < (i64$0 as bigint)) ? co$113 : cgp.concat([co$115, cgp.strSlice(co$113, cgp.add(co$114, i64$1), null)])), (co$117 = cgp.fold("", cgp.chars(co$116), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$118 = cgp.get(cgp.fold(({ "kept": "", "zeros": "" }), cgp.chars(co$117), (__fa2, __fe2) => ((__fe2 === "0") ? ({ "kept": slField("ref", __fa2, "kept"), "zeros": cgp.concat([slField("ref", __fa2, "zeros"), __fe2]) }) : ({ "kept": cgp.concat([slField("ref", __fa2, "kept"), slField("ref", __fa2, "zeros"), __fe2]), "zeros": "" }))), "kept"), ({ "negative": (cgp.startsWith(slField("ref", __fe1, "minimum"), "-") && cgp.ne(co$118, "")), "order": cgp.add(cgp.sub(cgp.strLen(co$115), cgp.sub(cgp.strLen(co$116), cgp.strLen(co$117))), (co$119 = (((co$112 as bigint) < (i64$0 as bigint)) ? "0" : cgp.strSlice(co$111, cgp.add(co$112, i64$1), null)), (co$120 = cgp.fold("", cgp.chars(((cgp.startsWith(co$119, "+") || cgp.startsWith(co$119, "-")) ? cgp.strSlice(co$119, i64$1, null) : co$119)), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$121 = (((cgp.strLen(co$120) as bigint) > (i64$9 as bigint)) ? i64$1000000000 : cgp.fold(i64$0, cgp.chars(co$120), (__fa2, __fe2) => cgp.add(cgp.mul(__fa2, i64$10), cgp.indexOf("0123456789", __fe2)))), (cgp.startsWith(co$119, "-") ? cgp.sub(i64$0, co$121) : co$121))))), "significand": co$118 }))))))))), (cgp.and(() => cgp.ne(slField("ref", __fe1, "minimum"), ""), () => cgp.fold(false, co$110, (__fa2, __fe2) => cgp.or(() => cgp.includes([i64$m1], (co$123 = ((cgp.eq(slField("ref", __fe2, "significand"), "") || cgp.eq(slField("ref", co$122, "significand"), "")) ? (cgp.eq(slField("ref", __fe2, "significand"), slField("ref", co$122, "significand")) ? i64$0 : (cgp.eq(slField("ref", __fe2, "significand"), "") ? i64$m1 : i64$1)) : (cgp.ne(slField("ref", __fe2, "order"), slField("ref", co$122, "order")) ? (cgp.lt(slField("ref", __fe2, "order"), slField("ref", co$122, "order")) ? i64$m1 : i64$1) : (cgp.lt(slField("ref", __fe2, "significand"), slField("ref", co$122, "significand")) ? i64$m1 : (cgp.gt(slField("ref", __fe2, "significand"), slField("ref", co$122, "significand")) ? i64$1 : i64$0)))), (cgp.ne(slField("ref", __fe2, "negative"), slField("ref", co$122, "negative")) ? cgp.cond(() => slField("ref", __fe2, "negative"), () => i64$m1, () => i64$1) : cgp.cond(() => slField("ref", __fe2, "negative"), () => cgp.sub(i64$0, co$123), () => co$123)))), () => __fa2))) ? cgp.concat(["error: ", slField("ref", __fe1, "label"), " is invalid. Expected ", "at least ", slField("ref", __fe1, "minimum"), "."]) : "")), ((co$124 !== "") ? co$124 : (co$136 = (co$125 = (cgp.startsWith(slField("ref", __fe1, "exclusiveMinimum"), "-") ? cgp.strSlice(slField("ref", __fe1, "exclusiveMinimum"), i64$1, null) : slField("ref", __fe1, "exclusiveMinimum")), (co$126 = (((cgp.indexOf(co$125, "e") as bigint) >= (i64$0 as bigint)) ? cgp.indexOf(co$125, "e") : cgp.indexOf(co$125, "E")), (co$127 = (((co$126 as bigint) < (i64$0 as bigint)) ? co$125 : cgp.strSlice(co$125, i64$0, co$126)), (co$128 = cgp.indexOf(co$127, "."), (co$129 = (((co$128 as bigint) < (i64$0 as bigint)) ? co$127 : cgp.strSlice(co$127, i64$0, co$128)), (co$130 = (((co$128 as bigint) < (i64$0 as bigint)) ? co$127 : cgp.concat([co$129, cgp.strSlice(co$127, cgp.add(co$128, i64$1), null)])), (co$131 = cgp.fold("", cgp.chars(co$130), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$132 = cgp.get(cgp.fold(({ "kept": "", "zeros": "" }), cgp.chars(co$131), (__fa2, __fe2) => ((__fe2 === "0") ? ({ "kept": slField("ref", __fa2, "kept"), "zeros": cgp.concat([slField("ref", __fa2, "zeros"), __fe2]) }) : ({ "kept": cgp.concat([slField("ref", __fa2, "kept"), slField("ref", __fa2, "zeros"), __fe2]), "zeros": "" }))), "kept"), ({ "negative": (cgp.startsWith(slField("ref", __fe1, "exclusiveMinimum"), "-") && cgp.ne(co$132, "")), "order": cgp.add(cgp.sub(cgp.strLen(co$129), cgp.sub(cgp.strLen(co$130), cgp.strLen(co$131))), (co$133 = (((co$126 as bigint) < (i64$0 as bigint)) ? "0" : cgp.strSlice(co$125, cgp.add(co$126, i64$1), null)), (co$134 = cgp.fold("", cgp.chars(((cgp.startsWith(co$133, "+") || cgp.startsWith(co$133, "-")) ? cgp.strSlice(co$133, i64$1, null) : co$133)), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$135 = (((cgp.strLen(co$134) as bigint) > (i64$9 as bigint)) ? i64$1000000000 : cgp.fold(i64$0, cgp.chars(co$134), (__fa2, __fe2) => cgp.add(cgp.mul(__fa2, i64$10), cgp.indexOf("0123456789", __fe2)))), (cgp.startsWith(co$133, "-") ? cgp.sub(i64$0, co$135) : co$135))))), "significand": co$132 }))))))))), (cgp.and(() => cgp.ne(slField("ref", __fe1, "exclusiveMinimum"), ""), () => cgp.fold(false, co$110, (__fa2, __fe2) => cgp.or(() => cgp.includes([i64$m1, i64$0], (co$137 = ((cgp.eq(slField("ref", __fe2, "significand"), "") || cgp.eq(slField("ref", co$136, "significand"), "")) ? (cgp.eq(slField("ref", __fe2, "significand"), slField("ref", co$136, "significand")) ? i64$0 : (cgp.eq(slField("ref", __fe2, "significand"), "") ? i64$m1 : i64$1)) : (cgp.ne(slField("ref", __fe2, "order"), slField("ref", co$136, "order")) ? (cgp.lt(slField("ref", __fe2, "order"), slField("ref", co$136, "order")) ? i64$m1 : i64$1) : (cgp.lt(slField("ref", __fe2, "significand"), slField("ref", co$136, "significand")) ? i64$m1 : (cgp.gt(slField("ref", __fe2, "significand"), slField("ref", co$136, "significand")) ? i64$1 : i64$0)))), (cgp.ne(slField("ref", __fe2, "negative"), slField("ref", co$136, "negative")) ? cgp.cond(() => slField("ref", __fe2, "negative"), () => i64$m1, () => i64$1) : cgp.cond(() => slField("ref", __fe2, "negative"), () => cgp.sub(i64$0, co$137), () => co$137)))), () => __fa2))) ? cgp.concat(["error: ", slField("ref", __fe1, "label"), " is invalid. Expected ", "more than ", slField("ref", __fe1, "exclusiveMinimum"), "."]) : "")))), ((co$138 !== "") ? co$138 : (co$152 = (co$150 = (co$139 = (cgp.startsWith(slField("ref", __fe1, "maximum"), "-") ? cgp.strSlice(slField("ref", __fe1, "maximum"), i64$1, null) : slField("ref", __fe1, "maximum")), (co$140 = (((cgp.indexOf(co$139, "e") as bigint) >= (i64$0 as bigint)) ? cgp.indexOf(co$139, "e") : cgp.indexOf(co$139, "E")), (co$141 = (((co$140 as bigint) < (i64$0 as bigint)) ? co$139 : cgp.strSlice(co$139, i64$0, co$140)), (co$142 = cgp.indexOf(co$141, "."), (co$143 = (((co$142 as bigint) < (i64$0 as bigint)) ? co$141 : cgp.strSlice(co$141, i64$0, co$142)), (co$144 = (((co$142 as bigint) < (i64$0 as bigint)) ? co$141 : cgp.concat([co$143, cgp.strSlice(co$141, cgp.add(co$142, i64$1), null)])), (co$145 = cgp.fold("", cgp.chars(co$144), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$146 = cgp.get(cgp.fold(({ "kept": "", "zeros": "" }), cgp.chars(co$145), (__fa2, __fe2) => ((__fe2 === "0") ? ({ "kept": slField("ref", __fa2, "kept"), "zeros": cgp.concat([slField("ref", __fa2, "zeros"), __fe2]) }) : ({ "kept": cgp.concat([slField("ref", __fa2, "kept"), slField("ref", __fa2, "zeros"), __fe2]), "zeros": "" }))), "kept"), ({ "negative": (cgp.startsWith(slField("ref", __fe1, "maximum"), "-") && cgp.ne(co$146, "")), "order": cgp.add(cgp.sub(cgp.strLen(co$143), cgp.sub(cgp.strLen(co$144), cgp.strLen(co$145))), (co$147 = (((co$140 as bigint) < (i64$0 as bigint)) ? "0" : cgp.strSlice(co$139, cgp.add(co$140, i64$1), null)), (co$148 = cgp.fold("", cgp.chars(((cgp.startsWith(co$147, "+") || cgp.startsWith(co$147, "-")) ? cgp.strSlice(co$147, i64$1, null) : co$147)), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$149 = (((cgp.strLen(co$148) as bigint) > (i64$9 as bigint)) ? i64$1000000000 : cgp.fold(i64$0, cgp.chars(co$148), (__fa2, __fe2) => cgp.add(cgp.mul(__fa2, i64$10), cgp.indexOf("0123456789", __fe2)))), (cgp.startsWith(co$147, "-") ? cgp.sub(i64$0, co$149) : co$149))))), "significand": co$146 }))))))))), (cgp.and(() => cgp.ne(slField("ref", __fe1, "maximum"), ""), () => cgp.fold(false, co$110, (__fa2, __fe2) => cgp.or(() => cgp.includes([i64$1], (co$151 = ((cgp.eq(slField("ref", __fe2, "significand"), "") || cgp.eq(slField("ref", co$150, "significand"), "")) ? (cgp.eq(slField("ref", __fe2, "significand"), slField("ref", co$150, "significand")) ? i64$0 : (cgp.eq(slField("ref", __fe2, "significand"), "") ? i64$m1 : i64$1)) : (cgp.ne(slField("ref", __fe2, "order"), slField("ref", co$150, "order")) ? (cgp.lt(slField("ref", __fe2, "order"), slField("ref", co$150, "order")) ? i64$m1 : i64$1) : (cgp.lt(slField("ref", __fe2, "significand"), slField("ref", co$150, "significand")) ? i64$m1 : (cgp.gt(slField("ref", __fe2, "significand"), slField("ref", co$150, "significand")) ? i64$1 : i64$0)))), (cgp.ne(slField("ref", __fe2, "negative"), slField("ref", co$150, "negative")) ? cgp.cond(() => slField("ref", __fe2, "negative"), () => i64$m1, () => i64$1) : cgp.cond(() => slField("ref", __fe2, "negative"), () => cgp.sub(i64$0, co$151), () => co$151)))), () => __fa2))) ? cgp.concat(["error: ", slField("ref", __fe1, "label"), " is invalid. Expected ", "at most ", slField("ref", __fe1, "maximum"), "."]) : "")), ((co$152 !== "") ? co$152 : (co$164 = (co$153 = (cgp.startsWith(slField("ref", __fe1, "exclusiveMaximum"), "-") ? cgp.strSlice(slField("ref", __fe1, "exclusiveMaximum"), i64$1, null) : slField("ref", __fe1, "exclusiveMaximum")), (co$154 = (((cgp.indexOf(co$153, "e") as bigint) >= (i64$0 as bigint)) ? cgp.indexOf(co$153, "e") : cgp.indexOf(co$153, "E")), (co$155 = (((co$154 as bigint) < (i64$0 as bigint)) ? co$153 : cgp.strSlice(co$153, i64$0, co$154)), (co$156 = cgp.indexOf(co$155, "."), (co$157 = (((co$156 as bigint) < (i64$0 as bigint)) ? co$155 : cgp.strSlice(co$155, i64$0, co$156)), (co$158 = (((co$156 as bigint) < (i64$0 as bigint)) ? co$155 : cgp.concat([co$157, cgp.strSlice(co$155, cgp.add(co$156, i64$1), null)])), (co$159 = cgp.fold("", cgp.chars(co$158), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$160 = cgp.get(cgp.fold(({ "kept": "", "zeros": "" }), cgp.chars(co$159), (__fa2, __fe2) => ((__fe2 === "0") ? ({ "kept": slField("ref", __fa2, "kept"), "zeros": cgp.concat([slField("ref", __fa2, "zeros"), __fe2]) }) : ({ "kept": cgp.concat([slField("ref", __fa2, "kept"), slField("ref", __fa2, "zeros"), __fe2]), "zeros": "" }))), "kept"), ({ "negative": (cgp.startsWith(slField("ref", __fe1, "exclusiveMaximum"), "-") && cgp.ne(co$160, "")), "order": cgp.add(cgp.sub(cgp.strLen(co$157), cgp.sub(cgp.strLen(co$158), cgp.strLen(co$159))), (co$161 = (((co$154 as bigint) < (i64$0 as bigint)) ? "0" : cgp.strSlice(co$153, cgp.add(co$154, i64$1), null)), (co$162 = cgp.fold("", cgp.chars(((cgp.startsWith(co$161, "+") || cgp.startsWith(co$161, "-")) ? cgp.strSlice(co$161, i64$1, null) : co$161)), (__fa2, __fe2) => ((cgp.eq(__fa2, "") && (__fe2 === "0")) ? "" : cgp.concat([__fa2, __fe2]))), (co$163 = (((cgp.strLen(co$162) as bigint) > (i64$9 as bigint)) ? i64$1000000000 : cgp.fold(i64$0, cgp.chars(co$162), (__fa2, __fe2) => cgp.add(cgp.mul(__fa2, i64$10), cgp.indexOf("0123456789", __fe2)))), (cgp.startsWith(co$161, "-") ? cgp.sub(i64$0, co$163) : co$163))))), "significand": co$160 }))))))))), (cgp.and(() => cgp.ne(slField("ref", __fe1, "exclusiveMaximum"), ""), () => cgp.fold(false, co$110, (__fa2, __fe2) => cgp.or(() => cgp.includes([i64$0, i64$1], (co$165 = ((cgp.eq(slField("ref", __fe2, "significand"), "") || cgp.eq(slField("ref", co$164, "significand"), "")) ? (cgp.eq(slField("ref", __fe2, "significand"), slField("ref", co$164, "significand")) ? i64$0 : (cgp.eq(slField("ref", __fe2, "significand"), "") ? i64$m1 : i64$1)) : (cgp.ne(slField("ref", __fe2, "order"), slField("ref", co$164, "order")) ? (cgp.lt(slField("ref", __fe2, "order"), slField("ref", co$164, "order")) ? i64$m1 : i64$1) : (cgp.lt(slField("ref", __fe2, "significand"), slField("ref", co$164, "significand")) ? i64$m1 : (cgp.gt(slField("ref", __fe2, "significand"), slField("ref", co$164, "significand")) ? i64$1 : i64$0)))), (cgp.ne(slField("ref", __fe2, "negative"), slField("ref", co$164, "negative")) ? cgp.cond(() => slField("ref", __fe2, "negative"), () => i64$m1, () => i64$1) : cgp.cond(() => slField("ref", __fe2, "negative"), () => cgp.sub(i64$0, co$165), () => co$165)))), () => __fa2))) ? cgp.concat(["error: ", slField("ref", __fe1, "label"), " is invalid. Expected ", "less than ", slField("ref", __fe1, "exclusiveMaximum"), "."]) : "")))))))))))))), "mandatory": cgp.fold("", cgp.arrConcat([[({ "given": slField("ref", co$53, "given"), "node": slField("ref", __fa0, "node"), "values": slField("ref", co$53, "values") })], cgp.fold([], slField("ref", __fa0, "ancestors"), (__fa2, __fe2) => cgp.arrConcat([[__fe2], __fa2]))]), (__fa1, __fe1) => (cgp.ne(__fa1, "") ? __fa1 : cgp.fold("", slField("ref", slField("ref", __fe1, "node"), "options"), (__fa2, __fe2) => (cgp.or(() => (cgp.ne(__fa2, "") || cgp.not(slField("ref", __fe2, "mandatory"))), () => cgp.fold(false, slField("ref", __fe1, "values"), (__fa3, __fe3) => cgp.or(() => cgp.eq(slField("ref", __fe3, "key"), slField("ref", __fe2, "key")), () => __fa3))) ? __fa2 : cgp.concat(["error: required option '", slField("ref", __fe2, "flags"), "' not specified"]))))), "message": (co$166 = cgp.get(cgp.fold(({ "index": i64$0, "name": "" }), slField("ref", slField("ref", __fa0, "node"), "arguments"), (__fa1, __fe1) => ({ "index": cgp.add(slField("ref", __fa1, "index"), i64$1), "name": (cgp.ne(slField("ref", __fa1, "name"), "") ? slField("ref", __fa1, "name") : (cgp.and(() => slField("ref", __fe1, "required"), () => cgp.ge(slField("ref", __fa1, "index"), cgp.len(co$54))) ? slField("ref", __fe1, "name") : "")) })), "name"), (cgp.ne(co$166, "") ? cgp.concat(["error: missing required argument '", co$166, "'"]) : ((cgp.not(cgp.fold(false, slField("ref", slField("ref", __fa0, "node"), "arguments"), (__fa1, __fe1) => cgp.or(() => slField("ref", __fe1, "variadic"), () => __fa1))) && ((cgp.len(co$54) as bigint) > (cgp.len(slField("ref", slField("ref", __fa0, "node"), "arguments")) as bigint))) ? cgp.concat(["error: too many arguments", (cgp.ne(slField("ref", __fa0, "path"), "") ? cgp.concat([" for '", slField("ref", slField("ref", __fa0, "node"), "name"), "'"]) : ""), ". Expected ", cgp.intToStr(cgp.len(slField("ref", slField("ref", __fa0, "node"), "arguments"))), ((cgp.len(slField("ref", slField("ref", __fa0, "node"), "arguments")) === i64$1) ? " argument" : " arguments"), " but got ", cgp.intToStr(cgp.len(co$54)), "."]) : ""))), "ops": cgp.arrConcat([slField("ref", __fa0, "operands"), slField("ref", co$53, "operands")]), "optionMessage": (co$168 = ((co$167 = cgp.at(slField("ref", co$53, "unknown"), i64$0)) === null ? "" : co$167), (co$169 = (((cgp.indexOf(co$168, "=") as bigint) >= (i64$0 as bigint)) ? cgp.strSlice(co$168, i64$0, cgp.indexOf(co$168, "=")) : co$168), (co$170 = (((((cgp.strLen(co$169) as bigint) > (i64$2 as bigint)) && ((cgp.strLen(co$169) as bigint) < (cgp.strLen(co$168) as bigint))) && cgp.startsWith(co$169, "--")) ? cgp.fold("", cgp.arrConcat([[slField("ref", __fa0, "node")], cgp.fold([], slField("ref", __fa0, "ancestors"), (__fa2, __fe2) => cgp.arrConcat([[slField("ref", __fe2, "node")], __fa2]))]), (__fa1, __fe1) => (cgp.ne(__fa1, "") ? __fa1 : (cgp.eq(slField("ref", __fe1, "helpLong"), co$169) ? (cgp.ne(slField("ref", __fe1, "helpShort"), "") ? cgp.concat([slField("ref", __fe1, "helpShort"), ", ", co$169]) : co$169) : (cgp.ne(cgp.get(cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", __fe1, "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$169) || cgp.eq(slField("ref", __fe2, "long"), co$169))) ? __fe2 : __fa2)), "kind"), "value") ? cgp.get(cgp.fold(({ "choices": [], "exclusiveMaximum": "", "exclusiveMinimum": "", "flags": "", "hasChoices": false, "integer": false, "key": "", "kind": "", "long": "", "mandatory": false, "maximum": "", "minimum": "", "mustExist": false, "number": false, "patterns": [], "short": "", "variadic": false, "version": false }), slField("ref", __fe1, "options"), (__fa2, __fe2) => ((cgp.eq(slField("ref", __fa2, "flags"), "") && (cgp.eq(slField("ref", __fe2, "short"), co$169) || cgp.eq(slField("ref", __fe2, "long"), co$169))) ? __fe2 : __fa2)), "flags") : "")))) : ""), (cgp.ne(co$170, "") ? cgp.concat(["error: option '", co$170, "' does not take a value"]) : (co$195 = ((cgp.startsWith(co$169, "--") && (co$171 = cgp.strSlice(co$169, i64$2, null), cgp.and(() => (((cgp.strLen(co$171) as bigint) > (i64$0 as bigint)) && (co$172 = cgp.strSlice(co$171, i64$0, i64$1), (((cgp.indexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", co$172) as bigint) >= (i64$0 as bigint)) || (false && (co$172 === "-"))))), () => cgp.fold(true, cgp.chars(co$171), (__fa1, __fe1) => cgp.and(() => __fa1, () => (((cgp.indexOf("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", __fe1) as bigint) >= (i64$0 as bigint)) || (true && (__fe1 === "-")))))))) ? (co$173 = cgp.startsWith(co$169, "--"), (co$174 = cgp.chars((cgp.startsWith(co$169, "--") ? cgp.strSlice(co$169, i64$2, null) : co$169)), (co$193 = cgp.foldAppend([], cgp.get(cgp.fold(({ "distance": i64$3, "similar": [] }), cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fa0, "node"), "optionSuggestions"), (__fa4, __fe4) => { cgp.arrAppend(__fa4, [[(co$173 ? cgp.strSlice(__fe4, i64$2, null) : __fe4)]]); }), (__fa3, __fe3) => { if (cgp.cond(() => cgp.fold(false, __fa3, (__fa4, __fe4) => cgp.or(() => cgp.eq(slField("ref", __fe4, "name"), __fe3), () => __fa4)), () => true, () => false) === false) { cgp.arrAppend(__fa3, [[({ "distance": (co$175 = cgp.chars(__fe3), ((cgp.gt(cgp.sub(BigInt((co$174 as Value[]).length), BigInt((co$175 as Value[]).length)), i64$3) || cgp.gt(cgp.sub(BigInt((co$175 as Value[]).length), BigInt((co$174 as Value[]).length)), i64$3)) ? (co$176 = BigInt((co$174 as Value[]).length), (co$177 = BigInt((co$175 as Value[]).length), (((co$176 as bigint) > (co$177 as bigint)) ? co$176 : co$177))) : ((co$178 = cgp.at(cgp.get(cgp.fold(({ "prev": cgp.fold([i64$0], co$174, (__fa5, __fe5) => cgp.arrConcat([__fa5, [cgp.len(__fa5)]])), "prev2": [], "read": i64$0 }), co$175, (__fa4, __fe4) => ({ "prev": cgp.fold([cgp.add(slField("ref", __fa4, "read"), i64$1)], co$174, (__fa5, __fe5) => cgp.arrConcat([__fa5, [(co$183 = (co$180 = cgp.add(((co$179 = cgp.at(slField("ref", __fa4, "prev"), cgp.len(__fa5))) === null ? i64$0 : co$179), i64$1), (co$182 = cgp.add(((co$181 = cgp.at(__fa5, cgp.sub(cgp.len(__fa5), i64$1))) === null ? i64$0 : co$181), i64$1), (cgp.lt(co$180, co$182) ? co$180 : co$182))), (co$190 = (co$185 = cgp.add(((co$184 = cgp.at(slField("ref", __fa4, "prev"), cgp.sub(cgp.len(__fa5), i64$1))) === null ? i64$0 : co$184), ((__fe5 === __fe4) ? i64$0 : i64$1)), (co$189 = ((((((cgp.len(__fa5) as bigint) > (i64$1 as bigint)) && cgp.gt(slField("ref", __fa4, "read"), i64$0)) && cgp.eq(__fe5, ((co$186 = cgp.at(co$175, cgp.sub(slField("ref", __fa4, "read"), i64$1))) === null ? "" : co$186))) && cgp.eq(((co$187 = cgp.at(co$174, cgp.sub(cgp.len(__fa5), i64$2))) === null ? "" : co$187), __fe4)) ? cgp.add(((co$188 = cgp.at(slField("ref", __fa4, "prev2"), cgp.sub(cgp.len(__fa5), i64$2))) === null ? i64$0 : co$188), i64$1) : i64$1000000), (cgp.lt(co$185, co$189) ? co$185 : co$189))), (cgp.lt(co$183, co$190) ? co$183 : co$190)))]])), "prev2": slField("ref", __fa4, "prev"), "read": cgp.add(slField("ref", __fa4, "read"), i64$1) })), "prev"), BigInt((co$174 as Value[]).length))) === null ? i64$0 : co$178))), "length": BigInt((cgp.chars(__fe3) as Value[]).length), "name": __fe3 })]]); } }), (__fa2, __fe2) => ((cgp.gt(slField("ref", __fe2, "length"), i64$1) && cgp.gt(cgp.mul(i64$5, cgp.sub((co$191 = BigInt((co$174 as Value[]).length), (cgp.gt(co$191, slField("ref", __fe2, "length")) ? co$191 : slField("ref", __fe2, "length"))), slField("ref", __fe2, "distance"))), cgp.mul(i64$2, (co$192 = BigInt((co$174 as Value[]).length), (cgp.gt(co$192, slField("ref", __fe2, "length")) ? co$192 : slField("ref", __fe2, "length")))))) ? (cgp.lt(slField("ref", __fe2, "distance"), slField("ref", __fa2, "distance")) ? ({ "distance": slField("ref", __fe2, "distance"), "similar": [slField("ref", __fe2, "name")] }) : (cgp.eq(slField("ref", __fe2, "distance"), slField("ref", __fa2, "distance")) ? ({ "distance": slField("ref", __fa2, "distance"), "similar": cgp.arrConcat([slField("ref", __fa2, "similar"), [slField("ref", __fe2, "name")]]) }) : __fa2)) : __fa2)), "similar"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[(co$173 ? cgp.concat(["--", __fe1]) : __fe1)]]); }), (((cgp.len(co$193) as bigint) > (i64$1 as bigint)) ? cgp.concat(["\n(Did you mean one of ", cgp.join(co$193, ", "), "?)"]) : ((cgp.len(co$193) === i64$1) ? cgp.concat(["\n(Did you mean ", ((co$194 = cgp.at(co$193, i64$0)) === null ? "" : co$194), "?)"]) : ""))))) : ""), ((co$195 !== "") ? cgp.concat(["error: unknown ", "option", " '", co$169, "'", co$195]) : cgp.concat(["error: unknown ", "option"]))))))), "processed": co$56, "rest": slField("ref", co$53, "unknown"), "violation": (co$196 = cgp.arrConcat([cgp.foldAppend([], slField("ref", __fa0, "ancestors"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [slField("ref", __fe1, "given")]); }), slField("ref", co$53, "given")]), cgp.fold(({ "code": "", "message": "" }), slField("ref", slField("ref", __fa0, "node"), "constraints"), (__fa1, __fe1) => (cgp.ne(slField("ref", __fa1, "message"), "") ? __fa1 : (co$200 = cgp.foldAppend([], slField("ref", __fe1, "members"), (__fa2, __fe2) => { if ((cgp.lt(slField("ref", __fe2, "argument"), i64$0) ? cgp.includes(co$196, slField("ref", __fe2, "key")) : ((cgp.len((cgp.eq(((co$197 = cgp.getOpt(cgp.at(co$56, slField("ref", __fe2, "argument")), "kind")) === null ? "none" : co$197), "string") ? [((co$198 = cgp.getOpt(cgp.at(co$56, slField("ref", __fe2, "argument")), "value")) === null ? "" : co$198)] : ((co$199 = cgp.getOpt(cgp.at(co$56, slField("ref", __fe2, "argument")), "values")) === null ? [] : co$199))) as bigint) > (i64$0 as bigint))) === true) { cgp.arrAppend(__fa2, [[__fe2]]); } }), (co$204 = cgp.foldAppend([], slField("ref", __fe1, "members"), (__fa2, __fe2) => { if ((!(cgp.lt(slField("ref", __fe2, "argument"), i64$0) ? cgp.includes(co$196, slField("ref", __fe2, "key")) : ((cgp.len((cgp.eq(((co$201 = cgp.getOpt(cgp.at(co$56, slField("ref", __fe2, "argument")), "kind")) === null ? "none" : co$201), "string") ? [((co$202 = cgp.getOpt(cgp.at(co$56, slField("ref", __fe2, "argument")), "value")) === null ? "" : co$202)] : ((co$203 = cgp.getOpt(cgp.at(co$56, slField("ref", __fe2, "argument")), "values")) === null ? [] : co$203))) as bigint) > (i64$0 as bigint)))) === true) { cgp.arrAppend(__fa2, [[__fe2]]); } }), ((cgp.eq(slField("ref", __fe1, "kind"), "mutuallyExclusive") && ((cgp.len(co$200) as bigint) > (i64$1 as bigint))) ? ({ "code": "commander.conflictingOption", "message": cgp.concat(["error: ", (co$206 = ((co$205 = cgp.at(co$200, i64$0)) === null ? ({ "argument": i64$m1, "flags": "", "key": "", "name": "" }) : co$205), (cgp.lt(slField("ref", co$206, "argument"), i64$0) ? cgp.concat(["option '", slField("ref", co$206, "flags"), "'"]) : cgp.concat(["argument '", slField("ref", co$206, "name"), "'"]))), " cannot be used with ", (co$208 = ((co$207 = cgp.at(co$200, i64$1)) === null ? ({ "argument": i64$m1, "flags": "", "key": "", "name": "" }) : co$207), (cgp.lt(slField("ref", co$208, "argument"), i64$0) ? cgp.concat(["option '", slField("ref", co$208, "flags"), "'"]) : cgp.concat(["argument '", slField("ref", co$208, "name"), "'"])))]) }) : ((cgp.eq(slField("ref", __fe1, "kind"), "requiredOneOf") && (cgp.len(co$200) === i64$0)) ? ({ "code": "commander.missingMandatoryOptionValue", "message": cgp.concat(["error: ", cgp.get(cgp.fold(({ "index": i64$0, "text": "" }), slField("ref", __fe1, "members"), (__fa2, __fe2) => ({ "index": cgp.add(slField("ref", __fa2, "index"), i64$1), "text": (cgp.eq(slField("ref", __fa2, "index"), i64$0) ? (cgp.lt(slField("ref", __fe2, "argument"), i64$0) ? cgp.concat(["option '", slField("ref", __fe2, "flags"), "'"]) : cgp.concat(["argument '", slField("ref", __fe2, "name"), "'"])) : cgp.concat([slField("ref", __fa2, "text"), (cgp.eq(slField("ref", __fa2, "index"), cgp.sub(cgp.len(slField("ref", __fe1, "members")), i64$1)) ? " or " : ", "), (cgp.lt(slField("ref", __fe2, "argument"), i64$0) ? cgp.concat(["option '", slField("ref", __fe2, "flags"), "'"]) : cgp.concat(["argument '", slField("ref", __fe2, "name"), "'"]))])) })), "text"), " is required"]) }) : (((cgp.eq(slField("ref", __fe1, "kind"), "requiredTogether") && ((cgp.len(co$200) as bigint) > (i64$0 as bigint))) && ((cgp.len(co$204) as bigint) > (i64$0 as bigint))) ? ({ "code": "commander.missingMandatoryOptionValue", "message": cgp.concat(["error: ", (co$210 = ((co$209 = cgp.at(co$200, i64$0)) === null ? ({ "argument": i64$m1, "flags": "", "key": "", "name": "" }) : co$209), (cgp.lt(slField("ref", co$210, "argument"), i64$0) ? cgp.concat(["option '", slField("ref", co$210, "flags"), "'"]) : cgp.concat(["argument '", slField("ref", co$210, "name"), "'"]))), " cannot be used without ", (co$212 = ((co$211 = cgp.at(co$204, i64$0)) === null ? ({ "argument": i64$m1, "flags": "", "key": "", "name": "" }) : co$211), (cgp.lt(slField("ref", co$212, "argument"), i64$0) ? cgp.concat(["option '", slField("ref", co$212, "flags"), "'"]) : cgp.concat(["argument '", slField("ref", co$212, "name"), "'"])))]) }) : ({ "code": "", "message": "" }))))))))) }))), "node": slField("ref", __fa0, "node"), "operands": slField("ref", __fa0, "operands"), "path": slField("ref", __fa0, "path"), "scan": co$53, "unknown": slField("ref", __fa0, "unknown"), "values": slField("ref", __fa0, "values") })), (cgp.ne(slField("ref", slField("ref", slField("ref", co$213, "scan"), "halt"), "kind"), "") ? ({ "ancestors": slField("ref", co$213, "ancestors"), "done": (cgp.eq(slField("ref", slField("ref", slField("ref", co$213, "scan"), "halt"), "kind"), "version") ? ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "version", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": cgp.concat([slBind(input, "version"), "\n"]) }) : ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": slField("ref", slField("ref", slField("ref", co$213, "scan"), "halt"), "code"), "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", slField("ref", co$213, "scan"), "halt"), "message"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", slField("ref", co$213, "scan"), "halt"), "message"), "\n"]), "stdout": "" })), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": slField("ref", co$213, "node"), "operands": [], "path": slField("ref", co$213, "path"), "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": [], "values": slField("ref", co$213, "values") }) : ((((cgp.len(slField("ref", slField("ref", co$213, "facts"), "ops")) as bigint) > (i64$0 as bigint)) && cgp.ne(cgp.get((co$215 = ((co$214 = cgp.at(slField("ref", slField("ref", co$213, "facts"), "ops"), i64$0)) === null ? "" : co$214), ((co$216 = cgp.at(cgp.foldAppend([], slField("ref", slField("ref", co$213, "node"), "children"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "name"), co$215) === true) { cgp.arrAppend(__fa1, [[__fe1]]); } }), i64$0)) === null ? ({ "name": "", "path": "" }) : co$216)), "path"), "")) ? (co$220 = cgp.get((co$218 = ((co$217 = cgp.at(slField("ref", slField("ref", co$213, "facts"), "ops"), i64$0)) === null ? "" : co$217), ((co$219 = cgp.at(cgp.foldAppend([], slField("ref", slField("ref", co$213, "node"), "children"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "name"), co$218) === true) { cgp.arrAppend(__fa1, [[__fe1]]); } }), i64$0)) === null ? ({ "name": "", "path": "" }) : co$219)), "path"), ({ "ancestors": cgp.arrConcat([slField("ref", co$213, "ancestors"), [({ "given": slField("ref", slField("ref", co$213, "scan"), "given"), "node": slField("ref", co$213, "node"), "values": slField("ref", slField("ref", co$213, "scan"), "values") })]]), "done": ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": "" }), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": cgp.fold(({ "action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": false, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": false, "llm": false, "name": "", "optionSuggestions": [], "options": [], "path": "" }), slBind(input, "tree"), (__fa1, __fe1) => (cgp.eq(slField("ref", __fe1, "path"), co$220) ? __fe1 : __fa1)), "operands": cgp.get(cgp.fold(({ "items": [], "seen": i64$0 }), slField("ref", slField("ref", co$213, "facts"), "ops"), (__fa1, __fe1) => ({ "items": (cgp.ge(slField("ref", __fa1, "seen"), i64$1) ? cgp.arrConcat([slField("ref", __fa1, "items"), [__fe1]]) : slField("ref", __fa1, "items")), "seen": cgp.add(slField("ref", __fa1, "seen"), i64$1) })), "items"), "path": co$220, "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": slField("ref", slField("ref", co$213, "facts"), "rest"), "values": cgp.get(cgp.fold(({ "action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": false, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": false, "llm": false, "name": "", "optionSuggestions": [], "options": [], "path": "" }), slBind(input, "tree"), (__fa1, __fe1) => (cgp.eq(slField("ref", __fe1, "path"), co$220) ? __fe1 : __fa1)), "initial") })) : (((cgp.ne(slField("ref", slField("ref", co$213, "node"), "helpCommand"), "") && ((cgp.len(slField("ref", slField("ref", co$213, "facts"), "ops")) as bigint) > (i64$0 as bigint))) && cgp.eq(((co$221 = cgp.at(slField("ref", slField("ref", co$213, "facts"), "ops"), i64$0)) === null ? "" : co$221), slField("ref", slField("ref", co$213, "node"), "helpCommand"))) ? ({ "ancestors": slField("ref", co$213, "ancestors"), "done": (co$223 = ((co$222 = cgp.at(slField("ref", slField("ref", co$213, "facts"), "ops"), i64$1)) === null ? "" : co$222), (cgp.eq(co$223, "") ? ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": slField("ref", slField("ref", co$213, "node"), "help") }) : (cgp.ne(cgp.get(((co$224 = cgp.at(cgp.foldAppend([], slField("ref", slField("ref", co$213, "node"), "children"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "name"), co$223) === true) { cgp.arrAppend(__fa1, [[__fe1]]); } }), i64$0)) === null ? ({ "name": "", "path": "" }) : co$224), "path"), "") ? ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": cgp.get((co$226 = cgp.get(((co$225 = cgp.at(cgp.foldAppend([], slField("ref", slField("ref", co$213, "node"), "children"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "name"), co$223) === true) { cgp.arrAppend(__fa1, [[__fe1]]); } }), i64$0)) === null ? ({ "name": "", "path": "" }) : co$225), "path"), cgp.fold(({ "action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": false, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": false, "llm": false, "name": "", "optionSuggestions": [], "options": [], "path": "" }), slBind(input, "tree"), (__fa1, __fe1) => (cgp.eq(slField("ref", __fe1, "path"), co$226) ? __fe1 : __fa1))), "help") }) : (co$227 = cgp.strSlice(slField("ref", slField("ref", co$213, "node"), "help"), i64$0, cgp.sub(cgp.strLen(slField("ref", slField("ref", co$213, "node"), "help")), i64$1)), ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.help", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": co$227, "opts": [], "showPrompt": false, "stderr": cgp.concat([co$227, "\n"]), "stdout": "" }))))), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": slField("ref", co$213, "node"), "operands": [], "path": slField("ref", co$213, "path"), "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": [], "values": slField("ref", co$213, "values") }) : (cgp.ne(slField("ref", slField("ref", co$213, "node"), "defaultCommand"), "") ? cgp.cond(() => cgp.fold(false, slField("ref", slField("ref", co$213, "facts"), "rest"), (__fa1, __fe1) => cgp.or(() => ((cgp.ne(slField("ref", slField("ref", co$213, "node"), "helpShort"), "") && cgp.eq(__fe1, slField("ref", slField("ref", co$213, "node"), "helpShort"))) || (cgp.ne(slField("ref", slField("ref", co$213, "node"), "helpLong"), "") && cgp.eq(__fe1, slField("ref", slField("ref", co$213, "node"), "helpLong")))), () => __fa1)), () => ({ "ancestors": slField("ref", co$213, "ancestors"), "done": ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": slField("ref", slField("ref", co$213, "node"), "help") }), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": slField("ref", co$213, "node"), "operands": [], "path": slField("ref", co$213, "path"), "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": [], "values": slField("ref", co$213, "values") }), () => (cgp.ne(cgp.get(((co$228 = cgp.at(cgp.foldAppend([], slField("ref", slField("ref", co$213, "node"), "children"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "name"), slField("ref", slField("ref", co$213, "node"), "defaultCommand")) === true) { cgp.arrAppend(__fa1, [[__fe1]]); } }), i64$0)) === null ? ({ "name": "", "path": "" }) : co$228), "path"), "") ? (co$230 = cgp.get(((co$229 = cgp.at(cgp.foldAppend([], slField("ref", slField("ref", co$213, "node"), "children"), (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "name"), slField("ref", slField("ref", co$213, "node"), "defaultCommand")) === true) { cgp.arrAppend(__fa1, [[__fe1]]); } }), i64$0)) === null ? ({ "name": "", "path": "" }) : co$229), "path"), ({ "ancestors": cgp.arrConcat([slField("ref", co$213, "ancestors"), [({ "given": slField("ref", slField("ref", co$213, "scan"), "given"), "node": slField("ref", co$213, "node"), "values": slField("ref", slField("ref", co$213, "scan"), "values") })]]), "done": ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": "" }), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": cgp.fold(({ "action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": false, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": false, "llm": false, "name": "", "optionSuggestions": [], "options": [], "path": "" }), slBind(input, "tree"), (__fa1, __fe1) => (cgp.eq(slField("ref", __fe1, "path"), co$230) ? __fe1 : __fa1)), "operands": slField("ref", slField("ref", co$213, "facts"), "ops"), "path": co$230, "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": slField("ref", slField("ref", co$213, "facts"), "rest"), "values": cgp.get(cgp.fold(({ "action": "", "arguments": [], "children": [], "commandId": "", "commandSuggestions": [], "constraints": [], "defaultCommand": "", "digitShortOption": false, "help": "", "helpCommand": "", "helpLong": "", "helpShort": "", "initial": [], "introspect": false, "llm": false, "name": "", "optionSuggestions": [], "options": [], "path": "" }), slBind(input, "tree"), (__fa1, __fe1) => (cgp.eq(slField("ref", __fe1, "path"), co$230) ? __fe1 : __fa1)), "initial") })) : ({ "ancestors": slField("ref", co$213, "ancestors"), "done": (co$231 = cgp.strSlice(slField("ref", slField("ref", co$213, "node"), "help"), i64$0, cgp.sub(cgp.strLen(slField("ref", slField("ref", co$213, "node"), "help")), i64$1)), ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.help", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": co$231, "opts": [], "showPrompt": false, "stderr": cgp.concat([co$231, "\n"]), "stdout": "" })), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": slField("ref", co$213, "node"), "operands": [], "path": slField("ref", co$213, "path"), "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": [], "values": slField("ref", co$213, "values") }))) : (((((cgp.len(slField("ref", slField("ref", co$213, "node"), "children")) as bigint) > (i64$0 as bigint)) && (cgp.len(slField("ref", slField("ref", co$213, "facts"), "args")) === i64$0)) && cgp.eq(slField("ref", slField("ref", co$213, "node"), "action"), "")) ? ({ "ancestors": slField("ref", co$213, "ancestors"), "done": (co$232 = cgp.strSlice(slField("ref", slField("ref", co$213, "node"), "help"), i64$0, cgp.sub(cgp.strLen(slField("ref", slField("ref", co$213, "node"), "help")), i64$1)), ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.help", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": co$232, "opts": [], "showPrompt": false, "stderr": cgp.concat([co$232, "\n"]), "stdout": "" })), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": slField("ref", co$213, "node"), "operands": [], "path": slField("ref", co$213, "path"), "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": [], "values": slField("ref", co$213, "values") }) : cgp.cond(() => cgp.fold(false, slField("ref", slField("ref", co$213, "facts"), "rest"), (__fa1, __fe1) => cgp.or(() => ((cgp.ne(slField("ref", slField("ref", co$213, "node"), "helpShort"), "") && cgp.eq(__fe1, slField("ref", slField("ref", co$213, "node"), "helpShort"))) || (cgp.ne(slField("ref", slField("ref", co$213, "node"), "helpLong"), "") && cgp.eq(__fe1, slField("ref", slField("ref", co$213, "node"), "helpLong")))), () => __fa1)), () => ({ "ancestors": slField("ref", co$213, "ancestors"), "done": ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "help", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": slField("ref", slField("ref", co$213, "node"), "help") }), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": slField("ref", co$213, "node"), "operands": [], "path": slField("ref", co$213, "path"), "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": [], "values": slField("ref", co$213, "values") }), () => ({ "ancestors": slField("ref", co$213, "ancestors"), "done": (cgp.ne(slField("ref", slField("ref", co$213, "node"), "action"), "") ? (((cgp.len(slField("ref", slField("ref", co$213, "facts"), "rest")) as bigint) > (i64$0 as bigint)) ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.unknownOption", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "optionMessage"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "optionMessage"), "\n"]), "stdout": "" }) : (cgp.ne(slField("ref", slField("ref", co$213, "facts"), "message"), "") ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": slField("ref", slField("ref", co$213, "facts"), "code"), "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "message"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "message"), "\n"]), "stdout": "" }) : (cgp.ne(slField("ref", slField("ref", co$213, "facts"), "choice"), "") ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.invalidArgument", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "choice"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "choice"), "\n"]), "stdout": "" }) : (cgp.ne(slField("ref", slField("ref", co$213, "facts"), "invalid"), "") ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.invalidArgument", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "invalid"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "invalid"), "\n"]), "stdout": "" }) : (cgp.and(() => slField("ref", slField("ref", co$213, "node"), "introspect"), () => cgp.fold(false, slField("ref", slField("ref", co$213, "facts"), "globals"), (__fa1, __fe1) => cgp.or(() => cgp.and(() => cgp.eq(slField("ref", __fe1, "key"), "introspect"), () => (cgp.eq(slField("ref", __fe1, "kind"), "bool") ? slField("ref", __fe1, "bool") : (cgp.eq(slField("ref", __fe1, "kind"), "string") ? cgp.ne(slField("ref", __fe1, "text"), "") : true))), () => __fa1))) ? ({ "args": slField("ref", slField("ref", co$213, "facts"), "processed"), "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "", "exitCode": i64$0, "files": [], "globals": slField("ref", slField("ref", co$213, "facts"), "globals"), "kind": "introspect", "message": "", "opts": slField("ref", slField("ref", co$213, "scan"), "values"), "showPrompt": false, "stderr": "", "stdout": "" }) : (cgp.ne(slField("ref", slField("ref", co$213, "facts"), "mandatory"), "") ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.missingMandatoryOptionValue", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "mandatory"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "mandatory"), "\n"]), "stdout": "" }) : (cgp.ne(slField("ref", slField("ref", slField("ref", co$213, "facts"), "violation"), "message"), "") ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": slField("ref", slField("ref", slField("ref", co$213, "facts"), "violation"), "code"), "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", slField("ref", co$213, "facts"), "violation"), "message"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", slField("ref", co$213, "facts"), "violation"), "message"), "\n"]), "stdout": "" }) : (cgp.eq(slField("ref", slField("ref", co$213, "node"), "action"), "extract") ? ({ "args": slField("ref", slField("ref", co$213, "facts"), "processed"), "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "", "exitCode": i64$0, "files": [], "globals": slField("ref", slField("ref", co$213, "facts"), "globals"), "kind": "extract", "message": "", "opts": slField("ref", slField("ref", co$213, "scan"), "values"), "showPrompt": false, "stderr": "", "stdout": "" }) : ({ "args": slField("ref", slField("ref", co$213, "facts"), "processed"), "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "", "exitCode": i64$0, "files": cgp.arrConcat([cgp.foldAppend([], slField("ref", co$213, "ancestors"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fe1, "node"), "options"), (__fa3, __fe3) => { if (cgp.and(() => slField("ref", __fe3, "mustExist"), () => cgp.includes(slField("ref", __fe1, "given"), slField("ref", __fe3, "key"))) === true) { cgp.arrAppend(__fa3, [[__fe3]]); } }), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [cgp.foldAppend([], cgp.fold([], slField("ref", __fe1, "values"), (__fa4, __fe4) => (cgp.eq(slField("ref", __fe4, "key"), slField("ref", __fe2, "key")) ? (cgp.eq(slField("ref", __fe4, "kind"), "bool") ? [cgp.cond(() => slField("ref", __fe4, "bool"), () => "true", () => "false")] : (cgp.eq(slField("ref", __fe4, "kind"), "string") ? [slField("ref", __fe4, "text")] : slField("ref", __fe4, "strings"))) : __fa4)), (__fa3, __fe3) => { cgp.arrAppend(__fa3, [[({ "message": cgp.concat(["error: option '", slField("ref", __fe2, "flags"), "' argument is invalid. It must name a file that exists."]), "path": __fe3 })]]); })]); })]); }), cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", co$213, "node"), "options"), (__fa2, __fe2) => { if (cgp.and(() => slField("ref", __fe2, "mustExist"), () => cgp.includes(slField("ref", slField("ref", co$213, "scan"), "given"), slField("ref", __fe2, "key"))) === true) { cgp.arrAppend(__fa2, [[__fe2]]); } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [cgp.foldAppend([], cgp.fold([], slField("ref", slField("ref", co$213, "scan"), "values"), (__fa3, __fe3) => (cgp.eq(slField("ref", __fe3, "key"), slField("ref", __fe1, "key")) ? (cgp.eq(slField("ref", __fe3, "kind"), "bool") ? [cgp.cond(() => slField("ref", __fe3, "bool"), () => "true", () => "false")] : (cgp.eq(slField("ref", __fe3, "kind"), "string") ? [slField("ref", __fe3, "text")] : slField("ref", __fe3, "strings"))) : __fa3)), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[({ "message": cgp.concat(["error: option '", slField("ref", __fe1, "flags"), "' argument is invalid. It must name a file that exists."]), "path": __fe2 })]]); })]); }), cgp.get(cgp.fold(({ "files": [], "index": i64$0 }), slField("ref", slField("ref", co$213, "node"), "arguments"), (__fa1, __fe1) => ({ "files": cgp.cond(() => slField("ref", __fe1, "mustExist"), () => cgp.arrConcat([slField("ref", __fa1, "files"), cgp.foldAppend([], (cgp.eq(((co$233 = cgp.getOpt(cgp.at(slField("ref", slField("ref", co$213, "facts"), "processed"), slField("ref", __fa1, "index")), "kind")) === null ? "none" : co$233), "string") ? [((co$234 = cgp.getOpt(cgp.at(slField("ref", slField("ref", co$213, "facts"), "processed"), slField("ref", __fa1, "index")), "value")) === null ? "" : co$234)] : ((co$235 = cgp.getOpt(cgp.at(slField("ref", slField("ref", co$213, "facts"), "processed"), slField("ref", __fa1, "index")), "values")) === null ? [] : co$235)), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[({ "message": cgp.concat(["error: argument '", slField("ref", __fe1, "name"), "' is invalid. It must name a file that exists."]), "path": __fe2 })]]); })]), () => slField("ref", __fa1, "files")), "index": cgp.add(slField("ref", __fa1, "index"), i64$1) })), "files")]), "globals": slField("ref", slField("ref", co$213, "facts"), "globals"), "kind": "run", "message": "", "opts": slField("ref", slField("ref", co$213, "scan"), "values"), "showPrompt": cgp.and(() => slField("ref", slField("ref", co$213, "node"), "llm"), () => cgp.fold(false, slField("ref", slField("ref", co$213, "scan"), "values"), (__fa1, __fe1) => cgp.or(() => cgp.and(() => cgp.eq(slField("ref", __fe1, "key"), "showPrompt"), () => (cgp.eq(slField("ref", __fe1, "kind"), "bool") ? slField("ref", __fe1, "bool") : (cgp.eq(slField("ref", __fe1, "kind"), "string") ? cgp.ne(slField("ref", __fe1, "text"), "") : true))), () => __fa1))), "stderr": "", "stdout": "" }))))))))) : (((cgp.len(slField("ref", slField("ref", co$213, "facts"), "ops")) as bigint) > (i64$0 as bigint)) ? (((cgp.len(slField("ref", slField("ref", co$213, "node"), "children")) as bigint) > (i64$0 as bigint)) ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.unknownCommand", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "commandMessage"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "commandMessage"), "\n"]), "stdout": "" }) : (((cgp.len(slField("ref", slField("ref", co$213, "facts"), "rest")) as bigint) > (i64$0 as bigint)) ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.unknownOption", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "optionMessage"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "optionMessage"), "\n"]), "stdout": "" }) : (cgp.ne(slField("ref", slField("ref", co$213, "facts"), "message"), "") ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": slField("ref", slField("ref", co$213, "facts"), "code"), "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "message"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "message"), "\n"]), "stdout": "" }) : ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": "" })))) : (((cgp.len(slField("ref", slField("ref", co$213, "facts"), "rest")) as bigint) > (i64$0 as bigint)) ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.unknownOption", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "optionMessage"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "optionMessage"), "\n"]), "stdout": "" }) : (((cgp.len(slField("ref", slField("ref", co$213, "node"), "children")) as bigint) > (i64$0 as bigint)) ? (co$236 = cgp.strSlice(slField("ref", slField("ref", co$213, "node"), "help"), i64$0, cgp.sub(cgp.strLen(slField("ref", slField("ref", co$213, "node"), "help")), i64$1)), ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": "commander.help", "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": co$236, "opts": [], "showPrompt": false, "stderr": cgp.concat([co$236, "\n"]), "stdout": "" })) : (cgp.ne(slField("ref", slField("ref", co$213, "facts"), "message"), "") ? ({ "args": [], "commandId": slField("ref", slField("ref", co$213, "node"), "commandId"), "commandName": slField("ref", slField("ref", co$213, "node"), "name"), "errorCode": slField("ref", slField("ref", co$213, "facts"), "code"), "exitCode": i64$1, "files": [], "globals": [], "kind": "usageError", "message": slField("ref", slField("ref", co$213, "facts"), "message"), "opts": [], "showPrompt": false, "stderr": cgp.concat([slField("ref", slField("ref", co$213, "facts"), "message"), "\n"]), "stdout": "" }) : ({ "args": [], "commandId": "", "commandName": "", "errorCode": "", "exitCode": i64$0, "files": [], "globals": [], "kind": "none", "message": "", "opts": [], "showPrompt": false, "stderr": "", "stdout": "" })))))), "facts": ({ "args": [], "choice": "", "code": "", "commandMessage": "", "globals": [], "invalid": "", "mandatory": "", "message": "", "ops": [], "optionMessage": "", "processed": [], "rest": [], "violation": ({ "code": "", "message": "" }) }), "node": slField("ref", co$213, "node"), "operands": [], "path": slField("ref", co$213, "path"), "scan": ({ "given": [], "halt": ({ "code": "", "kind": "", "message": "" }), "operands": [], "queue": [], "stop": false, "toUnknown": false, "unknown": [], "values": [], "variadic": "" }), "unknown": [], "values": slField("ref", co$213, "values") })))))))))), "result");
   return slField("ref", r_n0, "done");
 }
 
@@ -258,70 +2350,262 @@ async function run_parseInvocation_async(input: Scope): Promise<Value> {
   return run_parseInvocation(input);
 }
 
+function in_checkFiles(input: Scope): Scope {
+  // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+  if (Object.prototype.hasOwnProperty.call(input, "inv")) input = { ...input, "inv": materializeAbsentOpt(input["inv"] as Value, type$39) };
+  return input;
+}
+
+function inJson_checkFiles(json: Record<string, unknown>): Scope {
+  const input: Scope = {};
+  for (const k of Object.keys(json)) {
+    const v = json[k];
+    switch (k) {
+      case "inv": input["inv"] = wj$46(v); break;
+      case "present": input["present"] = wj$54(v); break;
+      default:
+        if (k === "__proto__") Object.defineProperty(input, k, { value: v === undefined ? null : (v as Value), writable: true, enumerable: true, configurable: true });
+        else input[k] = v === undefined ? null : (v as Value);
+    }
+  }
+  return input;
+}
+
 function bind_checkFiles(_handlers: Handlers): (input?: Scope) => Value {
   // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
 
-  return (input: Scope = {}) => run_checkFiles({ ...input });
+  return (input: Scope = {}) => run_checkFiles(in_checkFiles({ ...input }));
 }
 
 function bindAsync_checkFiles(_handlers: AsyncHandlers): (input?: Scope) => Promise<Value> {
 
-  return (input: Scope = {}) => run_checkFiles_async({ ...input });
+  return (input: Scope = {}) => run_checkFiles_async(in_checkFiles({ ...input }));
+}
+
+function bindJson_checkFiles(_handlers: Handlers): (input?: Record<string, unknown>) => Value {
+
+  return (input: Record<string, unknown> = {}) => run_checkFiles(inJson_checkFiles(input));
+}
+
+function bindJsonAsync_checkFiles(_handlers: AsyncHandlers): (input?: Record<string, unknown>) => Promise<Value> {
+
+  return (input: Record<string, unknown> = {}) => run_checkFiles_async(inJson_checkFiles(input));
+}
+
+function in_extractDocument(input: Scope): Scope {
+  // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+  if (Object.prototype.hasOwnProperty.call(input, "opts")) input = { ...input, "opts": materializeAbsentOpt(input["opts"] as Value, type$0) };
+  if (Object.prototype.hasOwnProperty.call(input, "spec")) input = { ...input, "spec": materializeAbsentOpt(input["spec"] as Value, type$48) };
+  return input;
+}
+
+function inJson_extractDocument(json: Record<string, unknown>): Scope {
+  const input: Scope = {};
+  for (const k of Object.keys(json)) {
+    const v = json[k];
+    switch (k) {
+      case "ids": input["ids"] = wj$49(v); break;
+      case "opts": input["opts"] = wj$52(v); break;
+      case "spec": input["spec"] = wj$55(v); break;
+      default:
+        if (k === "__proto__") Object.defineProperty(input, k, { value: v === undefined ? null : (v as Value), writable: true, enumerable: true, configurable: true });
+        else input[k] = v === undefined ? null : (v as Value);
+    }
+  }
+  return input;
 }
 
 function bind_extractDocument(_handlers: Handlers): (input?: Scope) => Value {
   // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
 
-  return (input: Scope = {}) => run_extractDocument({ ...input });
+  return (input: Scope = {}) => run_extractDocument(in_extractDocument({ ...input }));
 }
 
 function bindAsync_extractDocument(_handlers: AsyncHandlers): (input?: Scope) => Promise<Value> {
 
-  return (input: Scope = {}) => run_extractDocument_async({ ...input });
+  return (input: Scope = {}) => run_extractDocument_async(in_extractDocument({ ...input }));
+}
+
+function bindJson_extractDocument(_handlers: Handlers): (input?: Record<string, unknown>) => Value {
+
+  return (input: Record<string, unknown> = {}) => run_extractDocument(inJson_extractDocument(input));
+}
+
+function bindJsonAsync_extractDocument(_handlers: AsyncHandlers): (input?: Record<string, unknown>) => Promise<Value> {
+
+  return (input: Record<string, unknown> = {}) => run_extractDocument_async(inJson_extractDocument(input));
+}
+
+function in_derivePolicy(input: Scope): Scope {
+  // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+  if (Object.prototype.hasOwnProperty.call(input, "def")) input = { ...input, "def": materializeAbsentOpt(input["def"] as Value, type$49) };
+  if (Object.prototype.hasOwnProperty.call(input, "values")) input = { ...input, "values": materializeAbsentOpt(input["values"] as Value, type$50) };
+  return input;
+}
+
+function inJson_derivePolicy(json: Record<string, unknown>): Scope {
+  const input: Scope = {};
+  for (const k of Object.keys(json)) {
+    const v = json[k];
+    switch (k) {
+      case "def": input["def"] = wj$60(v); break;
+      case "values": input["values"] = wj$70(v); break;
+      default:
+        if (k === "__proto__") Object.defineProperty(input, k, { value: v === undefined ? null : (v as Value), writable: true, enumerable: true, configurable: true });
+        else input[k] = v === undefined ? null : (v as Value);
+    }
+  }
+  return input;
 }
 
 function bind_derivePolicy(_handlers: Handlers): (input?: Scope) => Value {
   // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
 
-  return (input: Scope = {}) => run_derivePolicy({ ...input });
+  return (input: Scope = {}) => run_derivePolicy(in_derivePolicy({ ...input }));
 }
 
 function bindAsync_derivePolicy(_handlers: AsyncHandlers): (input?: Scope) => Promise<Value> {
 
-  return (input: Scope = {}) => run_derivePolicy_async({ ...input });
+  return (input: Scope = {}) => run_derivePolicy_async(in_derivePolicy({ ...input }));
+}
+
+function bindJson_derivePolicy(_handlers: Handlers): (input?: Record<string, unknown>) => Value {
+
+  return (input: Record<string, unknown> = {}) => run_derivePolicy(inJson_derivePolicy(input));
+}
+
+function bindJsonAsync_derivePolicy(_handlers: AsyncHandlers): (input?: Record<string, unknown>) => Promise<Value> {
+
+  return (input: Record<string, unknown> = {}) => run_derivePolicy_async(inJson_derivePolicy(input));
+}
+
+function in_introspect(input: Scope): Scope {
+  // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+  if (Object.prototype.hasOwnProperty.call(input, "def")) input = { ...input, "def": materializeAbsentOpt(input["def"] as Value, type$49) };
+  if (Object.prototype.hasOwnProperty.call(input, "values")) input = { ...input, "values": materializeAbsentOpt(input["values"] as Value, type$50) };
+  return input;
+}
+
+function inJson_introspect(json: Record<string, unknown>): Scope {
+  const input: Scope = {};
+  for (const k of Object.keys(json)) {
+    const v = json[k];
+    switch (k) {
+      case "def": input["def"] = wj$60(v); break;
+      case "values": input["values"] = wj$70(v); break;
+      default:
+        if (k === "__proto__") Object.defineProperty(input, k, { value: v === undefined ? null : (v as Value), writable: true, enumerable: true, configurable: true });
+        else input[k] = v === undefined ? null : (v as Value);
+    }
+  }
+  return input;
 }
 
 function bind_introspect(_handlers: Handlers): (input?: Scope) => Value {
   // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
 
-  return (input: Scope = {}) => run_introspect({ ...input });
+  return (input: Scope = {}) => run_introspect(in_introspect({ ...input }));
 }
 
 function bindAsync_introspect(_handlers: AsyncHandlers): (input?: Scope) => Promise<Value> {
 
-  return (input: Scope = {}) => run_introspect_async({ ...input });
+  return (input: Scope = {}) => run_introspect_async(in_introspect({ ...input }));
+}
+
+function bindJson_introspect(_handlers: Handlers): (input?: Record<string, unknown>) => Value {
+
+  return (input: Record<string, unknown> = {}) => run_introspect(inJson_introspect(input));
+}
+
+function bindJsonAsync_introspect(_handlers: AsyncHandlers): (input?: Record<string, unknown>) => Promise<Value> {
+
+  return (input: Record<string, unknown> = {}) => run_introspect_async(inJson_introspect(input));
+}
+
+function in_resolveExit(input: Scope): Scope {
+  // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+  if (Object.prototype.hasOwnProperty.call(input, "exits")) input = { ...input, "exits": materializeAbsentOpt(input["exits"] as Value, type$16) };
+  if (Object.prototype.hasOwnProperty.call(input, "outcome")) input = { ...input, "outcome": materializeAbsentOpt(input["outcome"] as Value, type$51) };
+  return input;
+}
+
+function inJson_resolveExit(json: Record<string, unknown>): Scope {
+  const input: Scope = {};
+  for (const k of Object.keys(json)) {
+    const v = json[k];
+    switch (k) {
+      case "exits": input["exits"] = wj$72(v); break;
+      case "outcome": input["outcome"] = wj$74(v); break;
+      default:
+        if (k === "__proto__") Object.defineProperty(input, k, { value: v === undefined ? null : (v as Value), writable: true, enumerable: true, configurable: true });
+        else input[k] = v === undefined ? null : (v as Value);
+    }
+  }
+  return input;
 }
 
 function bind_resolveExit(_handlers: Handlers): (input?: Scope) => Value {
   // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
 
-  return (input: Scope = {}) => run_resolveExit({ ...input });
+  return (input: Scope = {}) => run_resolveExit(in_resolveExit({ ...input }));
 }
 
 function bindAsync_resolveExit(_handlers: AsyncHandlers): (input?: Scope) => Promise<Value> {
 
-  return (input: Scope = {}) => run_resolveExit_async({ ...input });
+  return (input: Scope = {}) => run_resolveExit_async(in_resolveExit({ ...input }));
+}
+
+function bindJson_resolveExit(_handlers: Handlers): (input?: Record<string, unknown>) => Value {
+
+  return (input: Record<string, unknown> = {}) => run_resolveExit(inJson_resolveExit(input));
+}
+
+function bindJsonAsync_resolveExit(_handlers: AsyncHandlers): (input?: Record<string, unknown>) => Promise<Value> {
+
+  return (input: Record<string, unknown> = {}) => run_resolveExit_async(inJson_resolveExit(input));
+}
+
+function in_parseInvocation(input: Scope): Scope {
+  // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+  if (Object.prototype.hasOwnProperty.call(input, "tree")) input = { ...input, "tree": materializeAbsentOpt(input["tree"] as Value, type$52) };
+  return input;
+}
+
+function inJson_parseInvocation(json: Record<string, unknown>): Scope {
+  const input: Scope = {};
+  for (const k of Object.keys(json)) {
+    const v = json[k];
+    switch (k) {
+      case "argv": input["argv"] = wj$49(v); break;
+      case "levels": input["levels"] = wj$75(v); break;
+      case "tree": input["tree"] = wj$76(v); break;
+      default:
+        if (k === "__proto__") Object.defineProperty(input, k, { value: v === undefined ? null : (v as Value), writable: true, enumerable: true, configurable: true });
+        else input[k] = v === undefined ? null : (v as Value);
+    }
+  }
+  return input;
 }
 
 function bind_parseInvocation(_handlers: Handlers): (input?: Scope) => Value {
   // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
 
-  return (input: Scope = {}) => run_parseInvocation({ ...input });
+  return (input: Scope = {}) => run_parseInvocation(in_parseInvocation({ ...input }));
 }
 
 function bindAsync_parseInvocation(_handlers: AsyncHandlers): (input?: Scope) => Promise<Value> {
 
-  return (input: Scope = {}) => run_parseInvocation_async({ ...input });
+  return (input: Scope = {}) => run_parseInvocation_async(in_parseInvocation({ ...input }));
+}
+
+function bindJson_parseInvocation(_handlers: Handlers): (input?: Record<string, unknown>) => Value {
+
+  return (input: Record<string, unknown> = {}) => run_parseInvocation(inJson_parseInvocation(input));
+}
+
+function bindJsonAsync_parseInvocation(_handlers: AsyncHandlers): (input?: Record<string, unknown>) => Promise<Value> {
+
+  return (input: Record<string, unknown> = {}) => run_parseInvocation_async(inJson_parseInvocation(input));
 }
 
 /**
@@ -355,6 +2639,37 @@ export function bindAsync(handlers: AsyncHandlers): Record<string, (input?: Scop
     "introspect": bindAsync_introspect(handlers),
     "resolveExit": bindAsync_resolveExit(handlers),
     "parseInvocation": bindAsync_parseInvocation(handlers),
+  };
+}
+
+/**
+ * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
+ * absent): each input port is converted ONCE by a function generated for its declared type (an int position
+ * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
+ * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
+ * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
+ * Wire conversion of the JSON values gives.
+ */
+export function bindJson(handlers: Handlers): Record<string, (input?: Record<string, unknown>) => Value> {
+  return {
+    "checkFiles": bindJson_checkFiles(handlers),
+    "extractDocument": bindJson_extractDocument(handlers),
+    "derivePolicy": bindJson_derivePolicy(handlers),
+    "introspect": bindJson_introspect(handlers),
+    "resolveExit": bindJson_resolveExit(handlers),
+    "parseInvocation": bindJson_parseInvocation(handlers),
+  };
+}
+
+/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
+export function bindJsonAsync(handlers: AsyncHandlers): Record<string, (input?: Record<string, unknown>) => Promise<Value>> {
+  return {
+    "checkFiles": bindJsonAsync_checkFiles(handlers),
+    "extractDocument": bindJsonAsync_extractDocument(handlers),
+    "derivePolicy": bindJsonAsync_derivePolicy(handlers),
+    "introspect": bindJsonAsync_introspect(handlers),
+    "resolveExit": bindJsonAsync_resolveExit(handlers),
+    "parseInvocation": bindJsonAsync_parseInvocation(handlers),
   };
 }
 

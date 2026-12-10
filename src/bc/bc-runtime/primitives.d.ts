@@ -135,4 +135,5 @@ export declare function mapWithConcurrency<T, R>(items: readonly T[], concurrenc
 export declare function unproducedValue(kind: RelationKind | undefined): Value;
 /** connection relation の未生成 = {items:[],cursor:null}（unproducedValue("connection") の明示版）。 */
 export declare function skipConnection(): Value;
+export { conformScalar, conformShapeFail, conformMissingProp, conformForbiddenKey, intOfJson } from "./behavior.js";
 //# sourceMappingURL=primitives.d.ts.map

@@ -1780,38 +1780,8 @@ function fieldAt(field, seg) {
   return seg === void 0 ? field : typeof seg === "number" ? `${field}[${seg}]` : `${field}.${seg}`;
 }
 function assertConformsToOutType(nodeId, v, t, field, opaque = false, seg) {
-  if (typeof t === "string") {
-    switch (t) {
-      case "string":
-        if (typeof v !== "string")
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected string, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
-        return v;
-      case "int":
-        if (typeof v === "number" && Number.isInteger(v) && v >= -(2 ** 63) && v < 2 ** 63)
-          return BigInt(v);
-        if (typeof v !== "bigint" || v < I64_MIN || v > I64_MAX)
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected int${typeof v === "bigint" ? " within i64 (got a magnitude beyond int64)" : ""}, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
-        return v;
-      case "float":
-        if (typeof v === "bigint")
-          return Number(v);
-        if (typeof v !== "number")
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected float, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
-        return v;
-      case "bool":
-        if (typeof v !== "boolean")
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected bool, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
-        return v;
-      case "null":
-        if (v !== null)
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected null, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
-        return v;
-      case "value":
-        if (opaque)
-          return v;
-        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: 'value' (opaque wire) cannot appear in the output type of a node without the output-passthrough flag (a node needs the explicit output-passthrough flag to carry a 'value' output)`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
-    }
-  }
+  if (typeof t === "string")
+    return conformScalar(nodeId, v, t, field, seg, opaque);
   if ("opt" in t) {
     if (v === null)
       return null;
@@ -1821,23 +1791,23 @@ function assertConformsToOutType(nodeId, v, t, field, opaque = false, seg) {
     field = fieldAt(field, seg);
   if ("arr" in t) {
     if (!Array.isArray(v))
-      conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected arr, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
+      conformShapeFail(nodeId, field, t, v);
     return v.map((el, i) => assertConformsToOutType(nodeId, el, t.arr, field, opaque, i));
   }
   if ("map" in t) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
-      conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected map, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
+      conformShapeFail(nodeId, field, t, v);
     const out2 = {};
     const m = v;
     for (const k of Object.keys(m)) {
       if (k === FORBIDDEN_OBJECT_KEY)
-        throw new ExprFailure("FORBIDDEN_KEY", `node '${nodeId}': ${field}: object key "${FORBIDDEN_OBJECT_KEY}" is forbidden (fail-closed)`);
+        conformForbiddenKey(nodeId, field);
       out2[k] = assertConformsToOutType(nodeId, m[k], t.map, field, opaque, k);
     }
     return out2;
   }
   if (v === null || typeof v !== "object" || Array.isArray(v))
-    conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected obj, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
+    conformShapeFail(nodeId, field, t, v);
   const o = v;
   const out = {};
   for (const k of Object.keys(t.obj)) {
@@ -1847,11 +1817,53 @@ function assertConformsToOutType(nodeId, v, t, field, opaque = false, seg) {
         out[k] = null;
         continue;
       }
-      conformFail("MISSING_PROP", `node '${nodeId}': ${field}: missing property .${k}`, "missingField", nodeId, `${field}.${k}`, ft, void 0);
+      conformMissingProp(nodeId, field, k, ft);
     }
     out[k] = assertConformsToOutType(nodeId, o[k], ft, field, opaque, k);
   }
   return out;
+}
+function conformScalar(nodeId, v, t, field, seg, opaque = false) {
+  switch (t) {
+    case "string":
+      if (typeof v !== "string")
+        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected string, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
+      return v;
+    case "int":
+      if (typeof v === "number" && Number.isInteger(v) && v >= -(2 ** 63) && v < 2 ** 63)
+        return BigInt(v);
+      if (typeof v !== "bigint" || v < I64_MIN || v > I64_MAX)
+        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected int${typeof v === "bigint" ? " within i64 (got a magnitude beyond int64)" : ""}, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
+      return v;
+    case "float":
+      if (typeof v === "bigint")
+        return Number(v);
+      if (typeof v !== "number")
+        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected float, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
+      return v;
+    case "bool":
+      if (typeof v !== "boolean")
+        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected bool, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
+      return v;
+    case "null":
+      if (v !== null)
+        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected null, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
+      return v;
+    case "value":
+      if (opaque)
+        return v;
+      conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: 'value' (opaque wire) cannot appear in the output type of a node without the output-passthrough flag (a node needs the explicit output-passthrough flag to carry a 'value' output)`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
+  }
+}
+function conformShapeFail(nodeId, field, t, v) {
+  const expected = typeof t === "object" && "arr" in t ? "arr" : typeof t === "object" && "map" in t ? "map" : "obj";
+  conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected ${expected}, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
+}
+function conformMissingProp(nodeId, field, k, ft) {
+  conformFail("MISSING_PROP", `node '${nodeId}': ${field}: missing property .${k}`, "missingField", nodeId, `${field}.${k}`, ft, void 0);
+}
+function conformForbiddenKey(nodeId, field) {
+  throw new ExprFailure("FORBIDDEN_KEY", `node '${nodeId}': ${field}: object key "${FORBIDDEN_OBJECT_KEY}" is forbidden (fail-closed)`);
 }
 function checkNodeOutTypeIn(body, idToIndex, opId, v) {
   const idx = idToIndex.get(opId);
@@ -1959,6 +1971,13 @@ function bindUnproduced(results) {
   return (op) => {
     results[op.id] = unproducedValue(op.relationKind);
   };
+}
+function intOfJson(v) {
+  if (v === null || v === void 0)
+    return null;
+  if (typeof v !== "number" || !Number.isSafeInteger(v))
+    throw new Error(`the value ${JSON.stringify(v)} is not an Int (an integer within \xB1(2^53-1))`);
+  return BigInt(v);
 }
 function materializeAbsentOpt(v, t) {
   if (t === void 0 || typeof t === "string" || v === null || typeof v !== "object")
@@ -2882,6 +2901,10 @@ __export(primitives_exports, {
   coalesce: () => coalesce,
   concat: () => concat,
   cond: () => cond,
+  conformForbiddenKey: () => conformForbiddenKey,
+  conformMissingProp: () => conformMissingProp,
+  conformScalar: () => conformScalar,
+  conformShapeFail: () => conformShapeFail,
   div: () => div,
   eq: () => eq,
   flat: () => flat,
@@ -2897,6 +2920,7 @@ __export(primitives_exports, {
   includes: () => includes,
   indexOf: () => indexOf,
   intLit: () => intLit,
+  intOfJson: () => intOfJson,
   intToStr: () => intToStr,
   join: () => join,
   keys: () => keys,

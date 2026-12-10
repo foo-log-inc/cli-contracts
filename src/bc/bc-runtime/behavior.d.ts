@@ -662,6 +662,21 @@ export declare function nodeResultType(n: BodyNode): PortableType | undefined;
  */
 export declare function overIsDeclaredOptArr(over: unknown, body: BodyNode[], inputPorts: Record<string, PortSchema>): boolean;
 /**
+ * conformScalar — {@link assertConformsToOutType} のスカラ（と `value`）の位置の検査と正規化（int の位置の整数値の float は int へ、float の位置の
+ * int は float へ）。位置の名前は `fieldAt(field, seg)` を Failure のときだけ組む。interpreter の検査と、生成した TypeScript の Leaf の結果の
+ * 検査（宣言型ごとに展開した関数。スカラの位置はこの関数を呼ぶ）が共有する 1 か所で、スカラの規則と Failure の文言はここだけにある。
+ */
+export declare function conformScalar(nodeId: string, v: Value, t: PortableScalarType | PortableValueType, field: string, seg: string | number | undefined, opaque?: boolean): Value;
+/**
+ * conformShapeFail — 合成の型（`arr`・`map`・struct）の位置 `field` の値が、その型の形（配列・object）でないときの Failure（TYPE_MISMATCH）。
+ * {@link assertConformsToOutType} と、生成した TypeScript の Leaf の結果の検査が共有する。
+ */
+export declare function conformShapeFail(nodeId: string, field: string, t: PortableType, v: Value): never;
+/** conformMissingProp — struct の位置 `field` で、宣言の required な member `k`（宣言型 `ft`）が欠けたときの Failure（MISSING_PROP）。 */
+export declare function conformMissingProp(nodeId: string, field: string, k: string, ft: PortableType): never;
+/** conformForbiddenKey — `map` の位置 `field` の値が own の key `__proto__` を持つときの Failure（FORBIDDEN_KEY。#319）。 */
+export declare function conformForbiddenKey(nodeId: string, field: string): never;
+/**
  * conformResultToOutType — ノード結果を宣言 `outType` に照らして検査し、正規化した値を返す公開 seam。
  *
  * run_behavior（{@link checkNodeOutTypeIn}）と、生成された straight-line / typed TS モジュールが
@@ -723,6 +738,12 @@ export declare function fanoutDedupDrop(alignedBodies: Value[], spec: FanoutDedu
  * fallback）。stage 内 bounded 並列が必要な consumer は {@link runBehaviorAsync} を使う
  * （観測結果は本関数と byte 一致 — 本関数が規範実装）。
  */
+/**
+ * intOfJson — JSON の値の int の位置の値（生成した TypeScript の JSON の入口 `bindJson` が int の位置で呼ぶ）。JSON の数は int を区別しないので、
+ * int と宣言された位置の数を int（bigint）にする。null と undefined（欠けた値）は null。安全整数（±(2^53-1)）の範囲の外の数と数でない値は
+ * Error（JSON の数の分類の規則 expression-ir.md §2.3 と同じ範囲。文言は ssot-contracts の Wire の変換と同じ）。
+ */
+export declare function intOfJson(v: unknown): Value;
 /**
  * materializeAbsentOpt — 入力の値を宣言型 `t` の struct の形に束縛した値を返す（再帰。`arr`・`map`・`opt` の中の struct も同じ）:
  *   - **キーごと省略された `{opt:T}` の struct member** を `null` に束縛する。「キーの省略」と「null を渡す」は同じ「値が無い」の
