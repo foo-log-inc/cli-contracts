@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.37.8（2026-12-16）
+
+### 修正
+
+- 生成する program（TypeScript・Go・Rust・Python・PHP）は、繰り返しのオプション（`repeatable: true` の値のオプション）を、1 回の指定で値を 1 つだけ取り、繰り返した指定の値を指定の順に配列へ集めるオプションとして解釈する。`--file A --file B <宛先>` の `<宛先>` は位置引数になり、`<宛先> --file A --file B` と同じ結果（`file` は `["A", "B"]`）になる。help と引数の誤りの文言は、オプションを `--file <path>` の形で書く。これまでは繰り返しのオプションを commander の可変長の形（`--file <path...>`）で登録し、次の `-` で始まる語までの後ろの語を全部そのオプションの値として取り込んでいたため、オプションの後ろに置いた位置引数がオプションの値になり、必須の位置引数の欠落（`error: missing required argument`。`onUsageError` が有る場合は終了コード 2）や、可変長の引数・省略可能な引数の取りこぼしになっていた（foo-log-inc/acen#418（acen send の --file が後ろの宛先まで値として取り込み、宛先を後ろに置く形が失敗する））。可変長の形の登録は最初の版（0.1.0）からで、構文解析を behavior（`CliProgram.parseInvocation`）にした 0.37.0 以降は全言語の program が同じ規則で解釈していた。TypeScript の program は生成し直すと、Go・Rust・Python・PHP の program は runtime をこの版にして生成し直すと反映される。可変長の引数（`variadic: true` の argument）と boolean のオプションの解釈は変わらない。
+- cli-contracts 自身の CLI の繰り返しのオプション（`--file`・`--case`・`audit` の `--checks`）も同じく 1 回の指定で値を 1 つ取る。`generate -f a.yaml typescript` の `typescript` は、`--file` の値でなく生成器の名前（位置引数）になる。
+
+### 挙動の変更
+
+- 繰り返しのオプションに 1 回の指定で複数の値を続けて渡していた呼び出し（`--tag x y`）は、2 つ目以降の値が位置引数になる。位置引数を取らないコマンドでは引数の数の誤り（`error: too many arguments`）になる。
+  - 移行: 値ごとにオプションを指定する（`--tag x --tag y`）。
+- 生成する program の command tree（Go・Rust の `OptionSpec`、TypeScript・Python・PHP の option の辞書）の項目 `variadic` を `repeatable` に改名した。生成する program は runtime と同じ版の cli-contracts で生成し直す。
+
 ## 0.37.7（2026-12-09）
 
 ### 修正

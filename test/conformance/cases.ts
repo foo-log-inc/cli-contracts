@@ -55,6 +55,10 @@ export const CASES: ContractCases[] = [
       ["users", "import", "a.csv", "-t", "x", "y"],
       ["users", "import", "-t", "x", "y", "a.csv"],
       ["users", "import", "a.csv", "--tag", "x", "--tag", "y", "-tz"],
+      // A repeatable option takes one value each time it is given: the argument after it is the command's argument,
+      // before or after the option alike.
+      ["users", "import", "--tag", "x", "--tag", "y", "a.csv"],
+      ["users", "import", "a.csv", "--tag", "x", "--tag", "y"],
       ["users", "import", "a.csv", "--no-color"],
       ["users", "import", "a.csv", "--no-color", "--color"],
       ["users", "import", "a.csv", "--no-cache"],

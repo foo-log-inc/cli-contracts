@@ -229,8 +229,8 @@ function rsOptionSpec(o: NodeSpec["options"][number]): string {
     ["mustExist", String(o.mustExist)],
     ["number", String(o.number)],
     ["patterns", rsVec(o.patterns.map(rsPatternSpec))],
+    ["repeatable", String(o.repeatable)],
     ["short", rsString(o.short)],
-    ["variadic", String(o.variadic)],
     ["version", String(o.version)],
   ]);
 }

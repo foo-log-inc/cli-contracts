@@ -402,8 +402,12 @@ export interface OptionSpec {
   key: string;
   /** `flag` sets true, `negate` sets false, `value` takes the next argument. */
   kind: string;
-  /** A value option that collects every value given into a list. */
-  variadic: boolean;
+  /**
+   * A value option the invocation may give more than once (the contract's
+   * `repeatable`): each time it takes the next argument, and its values are
+   * collected into a list in the order given.
+   */
+  repeatable: boolean;
   /** The program's `-V, --version`. */
   version: boolean;
   /** The option has an enum: the values its contract allows are `choices`. */
@@ -559,8 +563,6 @@ interface Scan {
   unknown: string[];
   /** An unknown option was read: the arguments after it are unknown too. */
   toUnknown: boolean;
-  /** The flags of the variadic option that takes the values that follow; "" when none does. */
-  variadic: string;
   values: Entry[];
   /** The keys of the options the invocation gave. */
   given: string[];
@@ -1382,7 +1384,6 @@ export class CliProgram {
         operands: [],
         unknown: [],
         toUnknown: false,
-        variadic: "",
         values: st.values,
         given: [],
         stop: false,
@@ -1411,33 +1412,15 @@ export class CliProgram {
           operands: sc.toUnknown ? sc.operands : [...sc.operands, ...rest],
           unknown: sc.toUnknown ? [...sc.unknown, arg, ...rest] : sc.unknown,
           toUnknown: sc.toUnknown,
-          variadic: sc.variadic,
           values: sc.values,
           given: sc.given,
           stop: true,
           halt: sc.halt,
         }
-      : sc.variadic !== "" && (!this._maybeOption(arg) || this._negativeNumber(node, arg))
-        ? this._emit(sc, this._optionByFlags(node, sc.variadic), this._valueEntry(sc, this._optionByFlags(node, sc.variadic), arg), rest, sc.variadic)
-        : this._plain(
-            node,
-            {
-              queue: sc.queue,
-              operands: sc.operands,
-              unknown: sc.unknown,
-              toUnknown: sc.toUnknown,
-              variadic: "",
-              values: sc.values,
-              given: sc.given,
-              stop: sc.stop,
-              halt: sc.halt,
-            },
-            arg,
-            rest,
-          );
+      : this._plain(node, sc, arg, rest);
   }
 
-  /** Reads an argument that is not a value of a variadic option. */
+  /** Reads an argument other than `--`: an option the command has, or else an argument no option takes. */
   private static _plain(node: NodeSpec, sc: Scan, arg: string, rest: string[]): Scan {
     return this._maybeOption(arg) && this._find(node, arg).flags !== ""
       ? this._known(sc, this._find(node, arg), rest)
@@ -1453,14 +1436,13 @@ export class CliProgram {
             operands: sc.operands,
             unknown: sc.unknown,
             toUnknown: sc.toUnknown,
-            variadic: sc.variadic,
             values: sc.values,
             given: sc.given,
             stop: sc.stop,
             halt: { kind: "usageError", code: "commander.optionMissingArgument", message: "error: option '" + opt.flags + "' argument missing" },
           }
-        : this._emit(sc, opt, this._valueEntry(sc, opt, rest[0] ?? ""), this._drop(rest, 1 as Int), opt.variadic ? opt.flags : "")
-      : this._emit(sc, opt, this._flagEntry(opt), rest, opt.variadic ? opt.flags : "");
+        : this._emit(sc, opt, this._valueEntry(sc, opt, rest[0] ?? ""), this._drop(rest, 1 as Int))
+      : this._emit(sc, opt, this._flagEntry(opt), rest);
   }
 
   /** Reads combined short options (`-abc`): the first one if known. */
@@ -1473,8 +1455,8 @@ export class CliProgram {
   /** A combined short option: its value is the rest of the argument, or else the rest is read as an argument. */
   private static _combined(sc: Scan, opt: OptionSpec, tail: string, rest: string[]): Scan {
     return opt.kind === "value"
-      ? this._emit(sc, opt, this._valueEntry(sc, opt, tail), rest, "")
-      : this._emit(sc, opt, this._flagEntry(opt), ["-" + tail, ...rest], "");
+      ? this._emit(sc, opt, this._valueEntry(sc, opt, tail), rest)
+      : this._emit(sc, opt, this._flagEntry(opt), ["-" + tail, ...rest]);
   }
 
   /** Reads a known long option with its value (`--foo=bar`), or else an argument no option takes. */
@@ -1485,7 +1467,6 @@ export class CliProgram {
           this._find(node, arg.slice(0, arg.indexOf("="))),
           this._valueEntry(sc, this._find(node, arg.slice(0, arg.indexOf("="))), arg.slice(arg.indexOf("=") + 1)),
           rest,
-          "",
         )
       : this._pushed(
           sc,
@@ -1506,7 +1487,6 @@ export class CliProgram {
       operands: toUnknown ? sc.operands : [...sc.operands, arg],
       unknown: toUnknown ? [...sc.unknown, arg] : sc.unknown,
       toUnknown: toUnknown,
-      variadic: "",
       values: sc.values,
       given: sc.given,
       stop: false,
@@ -1515,14 +1495,13 @@ export class CliProgram {
   }
 
   /** An option's value taken (commander's addOption); the program's `--version` ends the parse. */
-  private static _emit(sc: Scan, opt: OptionSpec, entry: Entry, queue: string[], variadic: string): Scan {
+  private static _emit(sc: Scan, opt: OptionSpec, entry: Entry, queue: string[]): Scan {
     return opt.version
       ? {
           queue: queue,
           operands: sc.operands,
           unknown: sc.unknown,
           toUnknown: sc.toUnknown,
-          variadic: variadic,
           values: sc.values,
           given: sc.given,
           stop: sc.stop,
@@ -1533,7 +1512,6 @@ export class CliProgram {
           operands: sc.operands,
           unknown: sc.unknown,
           toUnknown: sc.toUnknown,
-          variadic: variadic,
           values: this._setEntry(sc.values, entry),
           given: sc.given.includes(opt.key) ? sc.given : [...sc.given, opt.key],
           stop: sc.stop,
@@ -1547,16 +1525,16 @@ export class CliProgram {
   }
 
   /**
-   * The value an option takes: a variadic option's value replaces the default
+   * The value an option takes: a repeatable option's value replaces the default
    * and is added to the values given before it.
    */
   private static _valueEntry(sc: Scan, opt: OptionSpec, value: string): Entry {
     return {
       key: opt.key,
-      kind: opt.variadic ? "strings" : "string",
+      kind: opt.repeatable ? "strings" : "string",
       bool: false,
-      text: opt.variadic ? "" : value,
-      strings: opt.variadic
+      text: opt.repeatable ? "" : value,
+      strings: opt.repeatable
         ? sc.given.includes(opt.key) && this._isStrings(sc.values, opt.key)
           ? [...this._stringsOf(sc.values, opt.key), value]
           : [value]
@@ -1605,11 +1583,6 @@ export class CliProgram {
       (found, o) => (found.flags === "" && (o.short === flag || o.long === flag) ? o : found),
       this._noOption(),
     );
-  }
-
-  /** The option with these flags. */
-  private static _optionByFlags(node: NodeSpec, flags: string): OptionSpec {
-    return node.options.reduce<OptionSpec>((found, o) => (found.flags === "" && o.flags === flags ? o : found), this._noOption());
   }
 
   /** The command of the tree at a path. */
@@ -2200,7 +2173,6 @@ export class CliProgram {
       operands: [],
       unknown: [],
       toUnknown: false,
-      variadic: "",
       values: [],
       given: [],
       stop: false,
@@ -2215,7 +2187,7 @@ export class CliProgram {
       long: "",
       key: "",
       kind: "",
-      variadic: false,
+      repeatable: false,
       version: false,
       hasChoices: false,
       choices: [],

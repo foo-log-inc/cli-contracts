@@ -138,7 +138,7 @@ function optionSpec(opt: TreeOption, path: string): OptionSpec {
     long: opt.long ?? "",
     key: opt.key,
     kind: opt.kind,
-    variadic: opt.variadic,
+    repeatable: opt.repeatable,
     version: opt.version,
     hasChoices: opt.choices !== undefined,
     choices: opt.choices ?? [],

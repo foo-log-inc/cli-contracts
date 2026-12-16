@@ -53,6 +53,8 @@ export type OptionRegistration =
       flags: string;
       description?: string;
       defaultValue?: string | boolean | string[];
+      /** A value option the contract declares `repeatable`: each time it is given it takes one value, and its values are collected into an array. */
+      repeatable?: boolean;
     } & ValueRules)
   | ({
       /** An option declared under a `no-` name, which keeps that name as its key. */
@@ -61,6 +63,7 @@ export type OptionRegistration =
       description: string;
       key: string;
       defaultValue?: string | boolean | string[];
+      repeatable?: boolean;
     } & ValueRules);
 
 export interface ArgumentRegistration extends ValueRules {
@@ -174,24 +177,26 @@ export function optionRegistrations(opt: NormalizedOption): OptionRegistration[]
   const description = opt.description ?? "";
   const def = opt.schema?.default;
   // commander keeps a boolean default as given and expects a string for any
-  // other option; an option that takes many values collects them into an
-  // array, which a given value replaces (commander's _collectValue).
+  // other option; a repeatable option's default is the array of its values,
+  // which the first value given replaces (cli-program.ts _valueEntry).
+  const many = optionTakesManyValues(opt);
   const defaultValue =
     def === undefined
       ? undefined
       : typeof def === "boolean"
         ? def
-        : optionTakesManyValues(opt)
+        : many
           ? (Array.isArray(def) ? def : [def]).map(String)
           : String(def);
   // What the program checks of the values of a value option, and of every option it requires.
   const rules: ValueRules = {
-    ...(opt.schema?.type !== "boolean" ? valueRules(opt, optionTakesManyValues(opt)) : {}),
+    ...(opt.schema?.type !== "boolean" ? valueRules(opt, many) : {}),
     ...(opt.required === true ? { mandatory: true } : {}),
   };
+  const repeatable = many ? { repeatable: true } : {};
   const registration: OptionRegistration = noPrefixed
-    ? { kind: "declared", flags, description, key, defaultValue, ...rules }
-    : { kind: "option", flags, description, defaultValue, ...rules };
+    ? { kind: "declared", flags, description, key, defaultValue, ...repeatable, ...rules }
+    : { kind: "option", flags, description, defaultValue, ...repeatable, ...rules };
   return negated === undefined ? [registration] : [registration, { kind: "option", flags: negated }];
 }
 

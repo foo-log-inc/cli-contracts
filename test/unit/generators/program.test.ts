@@ -667,8 +667,8 @@ describe("generateTypeScript program.ts", () => {
       const received: unknown[] = [];
       const handlers = { run: async (opts: unknown) => void received.push(opts) } as unknown as Handlers;
       await run(handlers, ["run", "--target", "a", "--target", "b"]);
-      // A repeatable option takes every value up to the next option, as commander's variadic option does.
-      await run(handlers, ["run", "-t", "x", "y", "--name", "n"]);
+      // A repeatable option takes one value each time it is given; the values are collected in the order given.
+      await run(handlers, ["run", "-t", "x", "--name", "n", "-t", "y"]);
 
       expect(received).toEqual([{ target: ["a", "b"] }, { target: ["x", "y"], name: "n" }]);
     });
@@ -917,7 +917,7 @@ describe("the contract's enum for an option", () => {
       expect([byFlag.stderr, byFlag.exitCode, byFlag.stdout]).toEqual([to, 1, ""]);
       expect([byAlias.stderr, byAlias.exitCode]).toEqual([to, 1]);
       expect([inList.stderr, inList.exitCode]).toEqual([
-        "error: option '--level <level...>' argument is invalid. Allowed choices are low, high.\n",
+        "error: option '--level <level>' argument is invalid. Allowed choices are low, high.\n",
         1,
       ]);
       expect(calls).toEqual([]);
@@ -1615,7 +1615,7 @@ describe("the required options and the integer values the contract declares (#17
       expect([fraction.exitCode, fraction.stderr]).toEqual(invalid("-d, --depth <n>", "Expected an integer."));
       expect([above.exitCode, above.stderr]).toEqual(invalid("--level <n>", "Expected at most 2."));
       expect([negativeBelow.exitCode, negativeBelow.stderr]).toEqual(invalid("--level <n>", "Expected at least -3."));
-      expect([portAbove.exitCode, portAbove.stderr]).toEqual(invalid("--port <n...>", "Expected at most 65535."));
+      expect([portAbove.exitCode, portAbove.stderr]).toEqual(invalid("--port <n>", "Expected at most 65535."));
       expect(below.stderr + word.stderr + fraction.stderr).not.toContain("abc");
       expect(calls).toEqual([]);
     });
@@ -1881,7 +1881,7 @@ describe("the number values the contract declares (#181)", () => {
       const weight = await run(handlers, ["run", "--weight", "5e-1", "--weight", "5.1E-1"]);
       expect([scaleLow.exitCode, scaleLow.stderr]).toEqual(invalid("option '--scale <x>' argument", "Expected more than 0."));
       expect([scaleHigh.exitCode, scaleHigh.stderr]).toEqual(invalid("option '--scale <x>' argument", "Expected less than 1.5."));
-      expect([weight.exitCode, weight.stderr]).toEqual(invalid("option '--weight <w...>' argument", "Expected at most 0.5."));
+      expect([weight.exitCode, weight.stderr]).toEqual(invalid("option '--weight <w>' argument", "Expected at most 0.5."));
 
       // An integer is still read in decimal only.
       const count = await run(handlers, ["run", "--count", "1e2"]);
@@ -1959,8 +1959,8 @@ describe("the number values the contract declares (#181)", () => {
       const word = await run(handlers, ["run", "--weight", "-0.5", "--weight", "x"]);
       const within = await run(handlers, ["run", "--weight", "-0.5", "--weight", "0.25"]);
 
-      expect([above.exitCode, above.stderr]).toEqual(invalid("option '--weight <w...>' argument", "Expected at most 0.5."));
-      expect([word.exitCode, word.stderr]).toEqual(invalid("option '--weight <w...>' argument", "Expected a number."));
+      expect([above.exitCode, above.stderr]).toEqual(invalid("option '--weight <w>' argument", "Expected at most 0.5."));
+      expect([word.exitCode, word.stderr]).toEqual(invalid("option '--weight <w>' argument", "Expected a number."));
       expect(within.exitCode).toBeUndefined();
       expect(calls).toEqual([[undefined, { weight: ["-0.5", "0.25"] }]]);
     });
