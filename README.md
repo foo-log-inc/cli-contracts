@@ -259,7 +259,7 @@ An explicit `path` field can override this when the CLI syntax differs from the 
 | `schema` | No | JSON Schema for the value |
 | `file` | No | File contract if the value is a file path |
 | `effects` | No | Execution effects triggered when the option is active |
-| `repeatable` | No | Can be specified multiple times. The `schema` is that of each value, or an `array` whose `items` are; a command wrapper takes an array of the values (`number[]` for `items: { type: number }`) |
+| `repeatable` | No | Can be specified multiple times, each time with one value (`--tag a --tag b`); the program collects the values in the order given. The `schema` is that of each value, or an `array` whose `items` are; a command wrapper takes an array of the values (`number[]` for `items: { type: number }`) |
 
 ### Exit codes
 
@@ -624,7 +624,7 @@ contract_tests:
 | Option | Default | Description |
 |---|---|---|
 | `--file <file>` | `-f` | Contract file to audit (alternative to positional argument) |
-| `--checks <check...>` | all | Audit dimension(s) to run (`agent-policy`, `responsibility`, `exit-code`, `output-schema`, `breaking-risk`) |
+| `--checks <check>` | all | Audit dimension to run (`agent-policy`, `responsibility`, `exit-code`, `output-schema`, `breaking-risk`); repeat the option for several (`--checks agent-policy --checks exit-code`) |
 | `--adapter <name>` | | LLM adapter (`mock`, `cursor`, `claude`, `openai`, `gemini`) |
 | `--model <name>` | | Model name to pass to the adapter |
 | `--show-prompt` | `false` | Output the constructed prompt without calling the LLM API |

@@ -174,7 +174,7 @@ function goPatternSpec(p: PatternSpec): string {
 }
 
 function goOptionSpec(o: NodeSpec["options"][number]): string {
-  return `{Choices: ${goStrings(o.choices)}, ExclusiveMaximum: ${goString(o.exclusiveMaximum)}, ExclusiveMinimum: ${goString(o.exclusiveMinimum)}, Flags: ${goString(o.flags)}, HasChoices: ${o.hasChoices}, Integer: ${o.integer}, Key: ${goString(o.key)}, Kind: ${goString(o.kind)}, Long: ${goString(o.long)}, Mandatory: ${o.mandatory}, Maximum: ${goString(o.maximum)}, Minimum: ${goString(o.minimum)}, MustExist: ${o.mustExist}, Number: ${o.number}, Patterns: ${goList("PatternSpec", o.patterns.map(goPatternSpec))}, Short: ${goString(o.short)}, Variadic: ${o.variadic}, Version: ${o.version}}`;
+  return `{Choices: ${goStrings(o.choices)}, ExclusiveMaximum: ${goString(o.exclusiveMaximum)}, ExclusiveMinimum: ${goString(o.exclusiveMinimum)}, Flags: ${goString(o.flags)}, HasChoices: ${o.hasChoices}, Integer: ${o.integer}, Key: ${goString(o.key)}, Kind: ${goString(o.kind)}, Long: ${goString(o.long)}, Mandatory: ${o.mandatory}, Maximum: ${goString(o.maximum)}, Minimum: ${goString(o.minimum)}, MustExist: ${o.mustExist}, Number: ${o.number}, Patterns: ${goList("PatternSpec", o.patterns.map(goPatternSpec))}, Repeatable: ${o.repeatable}, Short: ${goString(o.short)}, Version: ${o.version}}`;
 }
 
 function goArgumentSpec(a: NodeSpec["arguments"][number]): string {
