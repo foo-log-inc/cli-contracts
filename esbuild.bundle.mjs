@@ -13,7 +13,7 @@
  */
 
 import { build } from "esbuild";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { sep } from "node:path";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
@@ -149,6 +149,16 @@ const result = await build({
 if (result.errors.length > 0) {
   process.exit(1);
 }
+
+// The command of the package (bin): it starts the bundle with the compile cache of Node.js, so that V8 compiles the
+// bundle once and reuses the code while the bundle is unchanged (module.enableCompileCache; the directory is that of
+// NODE_COMPILE_CACHE, else one below the temporary directory of the OS; NODE_DISABLE_COMPILE_CACHE turns it off).
+// The bundle is one module, which is compiled before any of its code runs, so the cache is enabled before it is imported.
+writeFileSync(
+  "dist/cli-contracts.mjs",
+  ["#!/usr/bin/env node", 'import { enableCompileCache } from "node:module";', "enableCompileCache();", 'await import("./cli-contracts.bundle.mjs");', ""].join("\n"),
+  { mode: 0o755 },
+);
 
 const stat = statSync("dist/cli-contracts.bundle.mjs");
 const sizeKB = (stat.size / 1024).toFixed(1);
