@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.37.10（2026-12-20）
+
+### 追加
+
+- 生成する TypeScript の program の `createProgram` は、handler の代わりに handler の読み込みの関数（`CommandHandlersLoader`。`CommandHandlers` の Promise を返す関数）を受け取る。program は command を実行する時に、1 つの program で 1 回だけ呼ぶ。version・help・引数の誤りだけを書く呼び出しは handler の module を読み込まないので、handler が大きい依存を読み込む CLI の起動の所要が減る（`createProgram(async () => (await import("./handlers.js")).handlers, version)`）。読み込んだ handler の型は、直に渡す handler と同じく `CommandHandlers` で照らされる。読み込みの関数の失敗は、それを呼んだ command の失敗になり、同じ program の後の command も同じ失敗になる（foo-log-inc/cli-contracts#197（自身の CLI の所要が置き換えの前の 0.36.3 に比べ 2.1〜3.7 倍になった））。handler を直に渡す呼び出しは従来どおり動く。Go・Rust・Python・PHP の program は変わらない。
+
+
 ## 0.37.9（2026-12-20）
 
 ### 修正

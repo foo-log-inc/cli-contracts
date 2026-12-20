@@ -212,6 +212,37 @@ describe("generateTypeScript program.ts", () => {
     );
   });
 
+  it("calls a loader of the handlers when it runs a command, once for the program, and not for its version, its help or an invalid argument", async () => {
+    await withProgram(contractOf(command("doctor", "Run diagnostics.") + command("users.list", "List users.")), async ({ createProgram }) => {
+      const calls: string[] = [];
+      let loads = 0;
+      const loader = (async () => {
+        loads += 1;
+        return { doctor: async () => void calls.push("doctor"), usersList: async () => void calls.push("usersList") };
+      }) as unknown as Handlers;
+      const program = createProgram(loader, "1.2.3");
+      const out = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+      const err = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+      const exit = vi.spyOn(process, "exit").mockImplementation((() => undefined) as never);
+      try {
+        for (const argv of [["--version"], ["--help"], ["users", "--help"], ["doctor", "--bogus"], ["frobnicate"]]) {
+          await program.parse(["node", "tool", ...argv]);
+        }
+        expect(loads).toBe(0);
+        expect(calls).toEqual([]);
+
+        await program.parse(["node", "tool", "doctor"]);
+        await program.parse(["node", "tool", "users", "list"]);
+        expect(calls).toEqual(["doctor", "usersList"]);
+        expect(loads).toBe(1);
+      } finally {
+        out.mockRestore();
+        err.mockRestore();
+        exit.mockRestore();
+      }
+    });
+  });
+
   it("nested subcommands under the same parent do not duplicate the parent", async () => {
     await withProgram(
       contractOf(command("providers.list", "List providers.") + command("providers.test", "Test a provider.")),
