@@ -16,7 +16,7 @@ export declare const SPEC_VERSIONS: {
     readonly plan: 1;
     readonly canonical: 2;
     readonly behavior: 6;
-    readonly guard: 4;
+    readonly guard: 5;
     readonly c2: 1;
     readonly provenance: 1;
 };

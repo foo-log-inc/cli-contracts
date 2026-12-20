@@ -3,7 +3,6 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, isAbsolute, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { parse as parseYaml } from "yaml";
 import type { Components, NormalizedContext, NormalizedCommandSet, NormalizedCommand, NormalizedExit, NormalizedOption } from "../generated/contract-types.js";
 import type { JsonSchema } from "../json-schema.js";
 import { camelCase, optionFlags, optionTakesManyValues } from "../option-flags.js";
@@ -17,6 +16,7 @@ import { optionField, schemaType, type TypeExpr } from "./type-model.js";
 import { buildPolicyDefinitions } from "./cli-model.js";
 import { buildRuntimeSpec, handlerOptionSpec, handlerOptionsName, uniqueCommands, type HandlerOptionSpec, type HandlerOptionType, type RuntimeSpec } from "./runtime-spec.js";
 import { BC_RUNTIME_VERSION } from "../package-info.js";
+import { contractDocument } from "../contract-source.js";
 
 export interface TypeScriptGeneratorOptions {
   emitTypes?: boolean;
@@ -997,6 +997,6 @@ function buildContractJson(
   _ctx: NormalizedContext,
   contractYaml: string,
 ): Record<string, unknown> {
-  return parseYaml(contractYaml) as Record<string, unknown>;
+  return contractDocument(contractYaml);
 }
 

@@ -1,4 +1,4 @@
-import { parse as parseYaml } from "yaml";
+import { contractDocument } from "../contract-source.js";
 import type { NormalizedCommand, NormalizedContext, NormalizedOption } from "../generated/contract-types.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { commandIsLlmPowered, commandOptions } from "../program-options.js";
@@ -271,7 +271,7 @@ function entryAt(key: string, value: unknown, depth: number): string {
 // computes it (typescript.ts generateBuiltinExtractCommand), with EXTRACTED_AT
 // for the time.
 function buildExtract(ctx: NormalizedContext, contractYaml: string): ExtractSpec {
-  const doc = parseYaml(contractYaml) as Record<string, unknown>;
+  const doc = contractDocument(contractYaml);
   const executable = ctx.command_sets[0].executable;
   const allFullIds = ctx.command_sets.flatMap((cs) => cs.commands.map((c) => c.full_id));
   const specVersion = doc.cli_contracts ?? "0.1.0";
@@ -356,7 +356,7 @@ export function buildRuntimeSpec(ctx: NormalizedContext, contractYaml?: string):
     ...(model.hasEffects ? { policyDefinitions: buildPolicyDefinitions(ctx) } : {}),
     ...(model.hasExtract && contractYaml !== undefined ? { extract: buildExtract(ctx, contractYaml) } : {}),
     ...(contractYaml !== undefined
-      ? { contract: { yaml: contractYaml, json: JSON.stringify(parseYaml(contractYaml), null, 2) } }
+      ? { contract: { yaml: contractYaml, json: JSON.stringify(contractDocument(contractYaml), null, 2) } }
       : {}),
   };
 }

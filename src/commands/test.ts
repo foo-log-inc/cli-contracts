@@ -3,8 +3,6 @@ import { resolve, join, dirname } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { parse as parseYaml } from "yaml";
-import _Ajv from "ajv";
-const Ajv = _Ajv.default ?? _Ajv;
 import { parseContractFile, resolveRefs } from "../contract-source.js";
 import { normalizeContract } from "../normalizer.js";
 import { optionFlags } from "../option-flags.js";
@@ -253,8 +251,8 @@ async function executeTestCase(
     });
   }
 
-  violations.push(...streamViolations("stdout", stdout, testCase.expect.stdout, doc));
-  violations.push(...streamViolations("stderr", stderr, testCase.expect.stderr, doc));
+  violations.push(...(await streamViolations("stdout", stdout, testCase.expect.stdout, doc)));
+  violations.push(...(await streamViolations("stderr", stderr, testCase.expect.stderr, doc)));
 
   return {
     id: testCase.id,
@@ -265,12 +263,12 @@ async function executeTestCase(
 }
 
 /** How what a stream wrote differs from what the case expects of it (`absent`, `contains`, `matchesSchema`). */
-function streamViolations(
+async function streamViolations(
   stream: "stdout" | "stderr",
   output: string,
   expected: StreamExpectation | undefined,
   doc: CliContractsDocument | undefined,
-): ContractViolation[] {
+): Promise<ContractViolation[]> {
   const violations: ContractViolation[] = [];
   if (!expected) return violations;
   if (expected.absent && output.trim().length > 0) {
@@ -289,7 +287,7 @@ function streamViolations(
     });
   }
   if (expected.matchesSchema && doc) {
-    const schemaViolation = validateAgainstSchema(output, expected.matchesSchema, doc);
+    const schemaViolation = await validateAgainstSchema(output, expected.matchesSchema, doc);
     if (schemaViolation) {
       violations.push({
         type: `${stream}_schema_mismatch`,
@@ -301,11 +299,11 @@ function streamViolations(
   return violations;
 }
 
-function validateAgainstSchema(
+async function validateAgainstSchema(
   output: string,
   schemaRef: string,
   doc: CliContractsDocument,
-): string | null {
+): Promise<string | null> {
   let parsed: unknown;
   try {
     parsed = JSON.parse(output);
@@ -318,6 +316,9 @@ function validateAgainstSchema(
     return `Schema "${schemaRef}" not found`;
   }
 
+  // ajv is loaded only when a case checks a Schema, so the other commands do not load it.
+  const { default: ajvModule } = await import("ajv");
+  const Ajv = ajvModule.default ?? ajvModule;
   const ajv = new Ajv();
   const validate = ajv.compile(schema);
   if (!validate(parsed)) {

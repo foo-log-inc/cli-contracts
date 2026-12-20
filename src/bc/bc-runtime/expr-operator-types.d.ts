@@ -43,12 +43,12 @@
 import type { PortableType } from "./behavior.js";
 /**
  * 結果型ルール — 被演算子に依存する結果型の**宣言的**表現（意味論は resolveOperatorResult に集約）:
- *   - `"arith-join"`   算術 2 項/単項: int×int→int / float×float→float（混在禁止・expression-ir.md §3）。
+ *   - `"arith-join"`  算術 2 項/単項: int×int→int / float×float→float（混在禁止・expression-ir.md §3）。
  *   - `"div-float"`    `div` は常に float（TS セマンティクス・expression-ir.md §3「result is always float」）。
  *   - `"coalesce-join"` `a ?? b`: a の非 null 側の型と b が一致すれば確定、a が opt で b が null なら a の opt（下記規則）。
  *   - `"cond-join"`     `c ? t : e`: t/e 同型なら確定、片側 null なら他方を `{opt}` に（Φ の `: null` else 等）。
  */
-export type OperatorResultRule = "arith-join" | "div-float" | "coalesce-join" | "cond-join" | "first-operand" | "flat-elem" | "indexed-at";
+export type OperatorResultRule = "arith-join" | "div-float" | "coalesce-join" | "cond-join" | "first-operand" | "flat-elem" | "indexed-at" | "map-of-second";
 /** 入力オペランドの型制約（宣言的 SSoT）。型ゲート（type-gate `assertOperandConstraint`）が**全て読む**：
  * 各 operand core（expr-eval.ts）の throw 条件と 1:1 に enforce し、違反は generate 時に `BAD_OPERAND_TYPE`
  * で落とす（宣言はあるが読み手ゼロ＝実行時 `TYPE_MISMATCH` になるだけの穴を残さない — #263/#268/#269）。 */
@@ -79,6 +79,12 @@ export declare function operatorSignature(op: string): OperatorSignature | undef
  * （type-gate.ts と同一意味論だが、operator 結果ルールの SSoT 側に置く — 結果型決定は 1 箇所に集約）。
  */
 export declare function sameType(a: PortableType, b: PortableType): boolean;
+/**
+ * restAssignable — 型 `m` の値を、残りの member の型 `rest` の位置に置けるか（TS の「property の型は string の index signature の型に代入
+ * できる」の可搬型での規則。docs/scp-ir-architecture.md §5.2）。型の同一性、`rest` が `value`、または `rest = opt(U)` で `m` が `null`・
+ * `opt(V)`（V が U に代入できる）・U に代入できる型。guard（5 言語）が `{obj, rest}` の宣言済みの各 member に適用する唯一の規則。
+ */
+export declare function restAssignable(m: PortableType, rest: PortableType): boolean;
 /**
  * resolveOperatorResult — 宣言シグネチャの `result`（固定型 or ルール）に、解決済みオペランド型
  * （`operandTypes`）を適用して operator ノードの結果 `PortableType` を返す。決定できないときは

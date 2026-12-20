@@ -63,6 +63,7 @@ export type PortableType = PortableScalarType | PortableValueType | {
 } | {
     obj: Record<string, PortableType>;
     name?: string;
+    rest?: PortableType;
 };
 /**
  * Portable Type Notation — PortableType の正準表記（scp-error.md）。
@@ -363,6 +364,13 @@ export declare function nodeWirePassthrough(n: unknown): boolean;
  */
 export declare function mapTransformExpr(m: MapNode["map"]): unknown | undefined;
 /**
+ * forEachPortExpr — port の record（port の名前 → 式）の各値を式として訪れる。port の名前は式の演算子ではないため、
+ * record 自体を式として読まない（名前が `ref`・`obj`・`fold` などの演算子の名前と一致する 1 個の port の record が、
+ * 演算子の節として誤読されることを防ぐ）。**port の record の走査はこの 1 関数**（builder の参照の検証と依存の集計・
+ * lowering の依存の集計・straight-line の読み取りの解析・type-gate の型の付与・typed の束縛の型の収集が共有する）。
+ */
+export declare function forEachPortExpr(ports: unknown, visit: (expr: unknown, name: string) => void): void;
+/**
  * nodeConstructsValue — body ノードが結果を**式から構成する**か（`expr` ノード・純式 map・Φ 合流の `cond` ノード）。ワイヤを跨がない
  * （leaf の戻り値ではない）ので de-box も出力ワイヤ透過の形規則も無く、宣言型の `value` 位置は入力側の不透明値（下流の port が 1 回 box する）
  * である。`cond` ノードの結果は選ばれた側の式（`then` / `else`）の値で、leaf の結果を参照する場合もその leaf の node が格納した値を読む。
@@ -539,6 +547,8 @@ export declare function portableTypeOfInputPort(schema: PortSchema): PortableTyp
  *     （不在は 1 つの `null` で、`{opt:{opt:T}}` は `{opt:T}` と同じ値の集合 — 二重に包むと `??`・比較・`Wire.*` の被演算子の型が T に戻らない）。
  * scalar / arr / map へのフィールドアクセスは解決不能（{obj} だけが静的キー field を持つ）。
  */
+/** optOf — 値が無いこと（null）も取る型: `t` が既に `opt` ならそのまま、他は `{opt: t}`（`opt(opt(T))` を作らない）。 */
+export declare function optOf(t: PortableType): PortableType;
 export declare function descend(t: PortableType, field: string): PortableType | undefined;
 /**
  * isSkipSource — node `n` **自身**が未生成を起こし得るか（`continue` policy / null になり得る `bindField`）。
@@ -553,15 +563,16 @@ export declare function unproducibleNodeIds(comp: Component): ReadonlySet<string
  */
 export declare function refPathKey(path: readonly string[]): string;
 /**
- * narrowedNonNullPaths — gate/guard の条件が TRUE のとき NON-NULL を保証する ref PATH の集合。制御 gate
- * （`when` → gate 内ノードは `if` 成立時のみ実行）と map の要素 guard（`when` 成立要素のみ keep）が課す
- * 非 null 証明を、条件式から抽出する。認識するのは条件が保証する null-presence 連言だけ:
- * `{ne:[<ref>, null]}`（左右どちらの順でも）と、それらの `{and:[…]}`（`and` が真＝各連言が真）。その他の形は
- * 何も寄与しない（保守的 — 未証明 ref は fail-closed のまま）。ref 抽出は {@link bareRefPath}、鍵は
- * {@link refPathKey}（2 つ目の綴りを作らない）。
+ * narrowedNonNullPaths — 条件 `cond` の値が `when`（既定 TRUE）のとき NON-NULL を保証する ref PATH の集合。制御 gate
+ * （`when` → gate 内ノードは `if` 成立時のみ実行）と map の要素 guard（`when` 成立要素のみ keep）が課す非 null 証明（TRUE）と、
+ * 式の `cond` の採られた分岐（then は TRUE・else は FALSE — issue 472）が課す非 null 証明を、条件式から抽出する。認識するのは
+ * 条件の値が保証する null-presence だけ: TRUE では `{ne:[<ref>, null]}` とそれらの `{and:[…]}`、FALSE では `{eq:[<ref>, null]}` と
+ * それらの `{or:[…]}`（左右どちらの順でも）、`{not:[c]}` は c を逆の値で読む（`args === null ? … : …` の gate は
+ * `not(eq(args, null))`）。その他の形は何も寄与しない（保守的 — 未証明 ref は fail-closed のまま）。ref 抽出は
+ * {@link bareRefPath}、鍵は {@link refPathKey}（2 つ目の綴りを作らない）。
  * 共有の束縛の演算子 `let`（`const ok = x !== null; if (ok && …)` の `ok`）は、束縛の参照を束縛する値として読む（共有しても絞り込みが失われない）。
  */
-export declare function narrowedNonNullPaths(cond: unknown): ReadonlySet<string>;
+export declare function narrowedNonNullPaths(cond: unknown, when?: boolean): ReadonlySet<string>;
 /**
  * nodeNarrowedPaths — THIS ノードの port を lower/型付けする scope で NON-NULL が**証明済み**の ref path 集合。
  * 証明源は「port 評価の前に runtime が既に行う skip/keep」の 3 機構と 1:1（plan.ts preflightOp / behavior.ts
@@ -662,6 +673,21 @@ export declare function nodeResultType(n: BodyNode): PortableType | undefined;
  */
 export declare function overIsDeclaredOptArr(over: unknown, body: BodyNode[], inputPorts: Record<string, PortSchema>): boolean;
 /**
+ * conformScalar — {@link assertConformsToOutType} のスカラ（と `value`）の位置の検査と正規化（int の位置の整数値の float は int へ、float の位置の
+ * int は float へ）。位置の名前は `fieldAt(field, seg)` を Failure のときだけ組む。interpreter の検査と、生成した TypeScript の Leaf の結果の
+ * 検査（宣言型ごとに展開した関数。スカラの位置はこの関数を呼ぶ）が共有する 1 か所で、スカラの規則と Failure の文言はここだけにある。
+ */
+export declare function conformScalar(nodeId: string, v: Value, t: PortableScalarType | PortableValueType, field: string, seg: string | number | undefined, opaque?: boolean): Value;
+/**
+ * conformShapeFail — 合成の型（`arr`・`map`・struct）の位置 `field` の値が、その型の形（配列・object）でないときの Failure（TYPE_MISMATCH）。
+ * {@link assertConformsToOutType} と、生成した TypeScript の Leaf の結果の検査が共有する。
+ */
+export declare function conformShapeFail(nodeId: string, field: string, t: PortableType, v: Value): never;
+/** conformMissingProp — struct の位置 `field` で、宣言の required な member `k`（宣言型 `ft`）が欠けたときの Failure（MISSING_PROP）。 */
+export declare function conformMissingProp(nodeId: string, field: string, k: string, ft: PortableType): never;
+/** conformForbiddenKey — `map` の位置 `field` の値が own の key `__proto__` を持つときの Failure（FORBIDDEN_KEY。#319）。 */
+export declare function conformForbiddenKey(nodeId: string, field: string): never;
+/**
  * conformResultToOutType — ノード結果を宣言 `outType` に照らして検査し、正規化した値を返す公開 seam。
  *
  * run_behavior（{@link checkNodeOutTypeIn}）と、生成された straight-line / typed TS モジュールが
@@ -723,6 +749,20 @@ export declare function fanoutDedupDrop(alignedBodies: Value[], spec: FanoutDedu
  * fallback）。stage 内 bounded 並列が必要な consumer は {@link runBehaviorAsync} を使う
  * （観測結果は本関数と byte 一致 — 本関数が規範実装）。
  */
+/**
+ * INT_OF_JSON_MESSAGE — {@link intOfJson} の誤りの文言（`<head><JSON.stringify(v)><tail>`）の唯一の定義。go・rust の Wire の入口
+ * （`bc generate --wire-entry`、generator/emit-shared-debox.ts）も、この文言を数の JS の書き方と組み合わせて出力する。
+ */
+export declare const INT_OF_JSON_MESSAGE: {
+    readonly head: "the value ";
+    readonly tail: " is not an Int (an integer within ±(2^53-1))";
+};
+/**
+ * intOfJson — JSON の値の int の位置の値（生成した TypeScript の JSON の入口 `bindJson` が int の位置で呼ぶ）。JSON の数は int を区別しないので、
+ * int と宣言された位置の数を int（bigint）にする。null と undefined（欠けた値）は null。安全整数（±(2^53-1)）の範囲の外の数と数でない値は
+ * Error（JSON の数の分類の規則 expression-ir.md §2.3 と同じ範囲。文言は ssot-contracts の Wire の変換と同じ — {@link INT_OF_JSON_MESSAGE}）。
+ */
+export declare function intOfJson(v: unknown): Value;
 /**
  * materializeAbsentOpt — 入力の値を宣言型 `t` の struct の形に束縛した値を返す（再帰。`arr`・`map`・`opt` の中の struct も同じ）:
  *   - **キーごと省略された `{opt:T}` の struct member** を `null` に束縛する。「キーの省略」と「null を渡す」は同じ「値が無い」の
