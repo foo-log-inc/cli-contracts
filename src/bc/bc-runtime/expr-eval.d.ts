@@ -18,7 +18,7 @@ export type Value = bigint | number | string | boolean | null | Value[] | {
     [k: string]: Value;
 };
 export type Scope = Record<string, Value>;
-export type FailureCode = "INT_OVERFLOW" | "NAN_OR_INF" | "MOD_ZERO" | "PRECISION_LOSS" | "TYPE_MISMATCH" | "NULL_REF" | "MISSING_PROP" | "UNKNOWN_BINDING" | "UNKNOWN_OP" | "INVALID_NODE" | "INVALID_LITERAL" | "FORBIDDEN_KEY";
+export type FailureCode = "INT_OVERFLOW" | "NAN_OR_INF" | "MOD_ZERO" | "PRECISION_LOSS" | "TYPE_MISMATCH" | "NULL_REF" | "MISSING_PROP" | "UNKNOWN_BINDING" | "UNKNOWN_OP" | "INVALID_NODE" | "INVALID_LITERAL" | "FORBIDDEN_KEY" | "DECLARED_FAILURE";
 export declare class ExprFailure extends Error {
     code: FailureCode;
     /**
@@ -152,6 +152,11 @@ export declare function foldAppendCore(init: Value, over: Value, step: (acc: Val
 export declare function arrAppendCore(acc: Value, parts: Value[]): void;
 /** bool ゲート（短絡系の native 制御フローが使う）。 */
 export declare function requireBoolCore(v: Value, ctx: string): boolean;
+/**
+ * failIf（宣言した失敗。expression-ir.md §3）: 条件 `c`（strict な bool）が真なら DECLARED_FAILURE（メッセージは理由 `reason` そのまま）で
+ * 失敗し、偽なら rest の値（rest は偽の時だけ評価する）。
+ */
+export declare function failIfCore(c: Value, reason: string, rest: () => Value): Value;
 /** obj 構築（キー順・__proto__ は値評価前に FORBIDDEN_KEY）。entries は [key, 遅延評価 thunk]。 */
 export declare function makeObjCore(entries: Array<[string, () => Value]>): Value;
 /** {int:"…"} リテラル。 */

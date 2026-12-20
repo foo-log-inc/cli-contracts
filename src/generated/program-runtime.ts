@@ -10,6 +10,7 @@
 // invocation names exist, runs the handler, exits).
 
 import { existsSync } from "node:fs";
+import * as nodeModule from "node:module";
 import { bind } from "./bc/cli-program.js";
 import type { Entry, ExtractSpec, Invocation, NodeSpec } from "./bc/cli-program.js";
 
@@ -121,6 +122,10 @@ async function carryOut(inv: Invocation, hooks: ProgramHooks): Promise<void> {
       hooks.introspect!(inv.commandId, record(inv.globals));
       return;
     default: {
+      // The handlers are loaded when a command runs (a CommandHandlersLoader imports their modules): with the compile cache of
+      // Node.js, V8 compiles those modules once and reuses the code while they are unchanged (NODE_DISABLE_COMPILE_CACHE turns it off).
+      // The cache is used on a Node.js that has it (22.1 and later); an earlier one runs the handlers without it.
+      (nodeModule as { enableCompileCache?: () => unknown }).enableCompileCache?.();
       const result = await hooks.command(inv.commandId, args, record(inv.opts), record(inv.globals));
       if (inv.showPrompt && typeof result === "string") process.stdout.write(result + "\n");
     }
