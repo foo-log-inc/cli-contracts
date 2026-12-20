@@ -1348,6 +1348,16 @@ repo/
       users.import.success.yaml
 ```
 
+## Comparing the CPU time with the previous release
+
+Before a release, compare the CPU time (user + sys) of this CLI with the version published on npm. `npm run cpu:compare` builds the bundle and runs `cli-cpu-compare/compare.sh` of the shared tools repository (foo-log-inc/tools), whose path is given in `CLI_CPU_COMPARE`, on this CLI with this repository's `cli-contract.yaml`. It runs `--version`, `validate`, `generate typescript -n` and `docs -n` alternately on the published version and on the working tree, 11 times each, and reports the median of each command and the ratio of the medians. A ratio above 1.1 is marked ✗ with its values; the comparison never stops a release (its exit code is 0).
+
+```bash
+CLI_CPU_COMPARE=<path of foo-log-inc/tools>/cli-cpu-compare/compare.sh npm run cpu:compare
+```
+
+The published version is installed from the npm registry, so the command needs access to it. It is not part of CI.
+
 ## Status
 
 CLI Contracts is currently pre-1.0. The current contract format version is `0.1.0`.
