@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.37.11（2026-12-20）
+
+### 変更
+
+- cli-contracts の CLI（bin）は、Node.js の compile cache（`module.enableCompileCache`）を使う。bin を 4 行の入口 `dist/cli-contracts.mjs` にし、cache を有効にしてから bundle（`dist/cli-contracts.bundle.mjs`）を読み込む。同じ bundle の 2 回目以降の実行は、V8 が compile した結果を使う。cache の置き場は `NODE_COMPILE_CACHE`、無ければ OS の一時のディレクトリの下で、`NODE_DISABLE_COMPILE_CACHE` で止まる（Node.js の仕様）。bundle を直接実行する呼び出しは従来どおり動く（cache は使わない）。
+- 生成する TypeScript の program は、command の handler を実行する直前に compile cache を有効にする。`CommandHandlersLoader` で読み込む handler の module とその依存が cache の対象になる。version・help・引数の誤りでは有効にしない。compile cache の無い Node.js（22.1 より前）では、従来どおり cache なしで動く。TypeScript の program は生成し直すと反映される。Go・Rust・Python・PHP の program は変わらない。
+- 依存の ssot-contracts を 0.21.17、behavior-contracts を 0.13.25 にした（完全固定）。契約の検査の behavior（`src/generated/behaviors/`）と behavior-contracts の実行時の写し（`src/bc/bc-runtime/`）を作り直した。生成する program の behavior（`bc/cli-program.ts`）は変わらず、`runtimeImport` で読む runtime の要件（`^0.13.23`）も変わらない。
+- 上の結果、cli-contracts 自身の CLI の 1 回の実行の CPU 時間（user+sys。同じ入力の交互 11 回の中央値、cache は 2 回目以降の実行）は、0.37.10 に比べ `--version` 53→39 ms、`validate` 187→172 ms、`generate typescript -n` 239→220 ms、`docs -n` 270→247 ms になった。出力・診断・終了コードは変わらない。
+
 ## 0.37.10（2026-12-20）
 
 ### 追加
