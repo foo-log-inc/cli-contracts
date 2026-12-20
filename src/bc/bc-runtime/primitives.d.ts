@@ -64,6 +64,8 @@ export declare function not(a: Value): Value;
 export declare function coalesce(a: Thunk, b: Thunk): Value;
 /** 条件（strict bool。採用側 thunk のみ評価）。 */
 export declare function cond(c: Thunk, then: Thunk, els: Thunk): Value;
+/** 宣言した失敗（条件が真なら DECLARED_FAILURE〔メッセージは理由〕。偽なら rest thunk の値。理由は生成物の文字列リテラル）。 */
+export declare function failIf(c: Thunk, reason: string, rest: Thunk): Value;
 /** 配列長（配列のみ）。 */
 export declare function len(a: Value): Value;
 /** 文字列・配列・Record の value operator（code point 単位。意味論は expr-eval.ts の value-core）。 */

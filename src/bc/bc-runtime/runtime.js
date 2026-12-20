@@ -618,6 +618,11 @@ function arrAppendCore(acc, parts) {
 function requireBoolCore(v, ctx) {
   return requireBool(v, ctx);
 }
+function failIfCore(c, reason, rest) {
+  if (requireBool(c, "failIf"))
+    fail("DECLARED_FAILURE", reason);
+  return rest();
+}
 function makeObjCore(entries) {
   const out = {};
   for (const [k, thunk] of entries) {
@@ -780,6 +785,11 @@ function evaluate(node, scope = {}) {
         fail("INVALID_NODE", "cond expects [c, t, e]");
       const c = requireBool(evaluate(arg[0], scope), "cond");
       return evaluate(c ? arg[1] : arg[2], scope);
+    }
+    case "failIf": {
+      if (!Array.isArray(arg) || arg.length !== 3 || typeof arg[1] !== "string")
+        fail("INVALID_NODE", "failIf expects [c, <string-literal reason>, rest]");
+      return failIfCore(evaluate(arg[0], scope), arg[1], () => evaluate(arg[2], scope));
     }
     // ── その他 ──
     case "len":
@@ -2499,6 +2509,7 @@ var PORTABLE_EXPR_OPERATORS = /* @__PURE__ */ new Set([
   "not",
   "coalesce",
   "cond",
+  "failIf",
   "len",
   "strLen",
   "startsWith",
@@ -2841,6 +2852,14 @@ function assertPortableExpr(node, path) {
       assertPortableExpr(args[0], `${path}.reTest[0]`);
       return;
     }
+    if (op === "failIf") {
+      const args = node[op];
+      if (!Array.isArray(args) || args.length !== 3 || typeof args[1] !== "string")
+        throw new PortabilityError(path, `Portability Guard: failIf expects [<bool expression>, <string-literal reason>, <expression>] at ${path}`);
+      assertPortableExpr(args[0], `${path}.failIf[0]`);
+      assertPortableExpr(args[2], `${path}.failIf[2]`);
+      return;
+    }
     assertPortableExpr(node[op], `${path}.${op}`);
     return;
   }
@@ -2950,6 +2969,7 @@ __export(primitives_exports, {
   conformShapeFail: () => conformShapeFail,
   div: () => div,
   eq: () => eq,
+  failIf: () => failIf,
   flat: () => flat,
   floatLit: () => floatLit,
   floor: () => floor,
@@ -3079,6 +3099,9 @@ function coalesce(a, b) {
 }
 function cond(c, then, els) {
   return requireBoolCore(c(), "cond") ? then() : els();
+}
+function failIf(c, reason, rest) {
+  return failIfCore(c(), reason, rest);
 }
 function len(a) {
   return lenCore(a);
