@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.37.9（2026-12-20）
+
+### 修正
+
+- cli-contracts 自身の CLI の 1 回の実行の CPU 時間（user+sys）を減らした。同じ入力の交互 11 回の中央値で、0.37.8 に比べ `--version` 144→65 ms、`validate` 409→225 ms、`generate typescript` 611→365 ms、`docs` 593→319 ms（foo-log-inc/cli-contracts#197（自身の CLI の所要が置き換えの前の 0.36.3 に比べ 2.1〜3.7 倍になった））。出力・診断・終了コードは変わらない。
+  - 依存の ssot-contracts を 0.21.13、behavior-contracts を 0.13.23 にした（完全固定）。ssot-contracts は起動の時に自身の契約を解析せず、同じ文書を解析し直さない。behavior-contracts が生成するコードは、式を JavaScript の演算子と局所の変数で評価し、path を名前で引く評価をしない。behavior（`src/bc/` と各言語の runtime の生成物）と契約の検査の behavior（`src/generated/behaviors/`）を、この版で生成し直した。言語の runtime の生成物で変わったのは Rust（`rust/cli_contracts_runtime/src/cli_program.rs`）だけである。
+  - `contracts/`・`schemas/` の文書と `renderers/` の Renderer Contract を、build の時に `ssot-contracts compile-behaviors --documents` で解析し、Contract の解決の記録と precompile したテンプレートとともに `src/generated/behaviors/documents.js` に置く（`npm run behaviors:generate`。`npm run behaviors:check` が生成し直した結果との差分を報告する）。実行の時はこれを使い、文書の解析・Contract の形式の検査・解決・テンプレートの compile をしない。テンプレートと Behavior の source は従来どおり本文で渡す。
+  - `parseContractFile`・`parseContractString` が文書を読む時の構造の検査を、`validateContract` と同じ検査（文書・command・artifact slot の Instance を文書のディレクトリで検査）にし、同じ文書を同じ場所で続けて検査する `validateContract` はその結果を使う。構造の誤りとして報告する違反は従来どおり cli.document の Schema と invariant の code の無い違反だけである。
+  - 生成器が program に埋め込む契約の本文（`contractYaml`）の解析を、1 回の生成で 1 回にした（これまでは TypeScript で 3 回、Go・Rust・Python・PHP で 2 回）。
+  - `test` の `matchesSchema` の検査に使う ajv を、その検査の時だけ読み込む。
+
+### 挙動の変更
+
+- 生成する TypeScript の program の behavior（`bc/cli-program.ts`）を behavior-contracts 0.13.23 で生成する。生成器の option `runtimeImport` で runtime を別の module から読む場合、その module の behavior-contracts は 0.13.23 以降（`^0.13.23`）でなければならない。0.13.15〜0.13.22 の環境では生成が失敗し、何も書かない。
+  - 移行: 利用者の behavior-contracts（または runtime を再 export する ssot-contracts の版が依存する behavior-contracts）を 0.13.23 以降にする。runtime の写しを生成する既定の場合は変更不要。
+- 生成する TypeScript の program は、生成し直すと新しい behavior で引数を解釈する（結果は変わらない）。
+
+
 ## 0.37.8（2026-12-16）
 
 ### 修正

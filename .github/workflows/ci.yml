@@ -48,6 +48,10 @@ jobs:
         # src/generated/contract-types.ts is generated from contracts/ and schemas/ by `ssot-contracts types`;
         # this fails when it differs from what the Contracts produce.
         run: npm run types:check
+      - name: Verify the compiled Behaviors and documents of the Contracts are up to date
+        # src/generated/behaviors/ (the Behaviors and documents.js) is generated from contracts/, schemas/ and renderers/ by
+        # `ssot-contracts compile-behaviors`; this fails when a module differs from a fresh generation.
+        run: npm run behaviors:check
       - name: Verify contract version matches the package version
         run: node dist/cli.js version-sync --check
       - name: Verify the language runtimes' versions match the package version

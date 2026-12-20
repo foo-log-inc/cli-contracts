@@ -13,6 +13,10 @@
  * the relative paths that it names (`extends`, `$ref`) are read from the directory of that file, like those of a file of the disk.
  * The Behaviors of the Contracts run from the module that `ssot-contracts compile-behaviors` generates from
  * them (src/generated/behaviors/), so a check needs neither typescript nor the generator of behavior-contracts.
+ * The same command (`npm run behaviors:generate`) writes documents.js beside them: the documents of contracts/, schemas/ and
+ * renderers/ parsed at build time, the resolutions of the Contracts and the precompiled templates of the Renderer Contracts, so a run
+ * neither parses those documents nor resolves the Contracts nor compiles the templates again. The files that are not documents
+ * (the templates and the source of the Behaviors) are read as texts.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -23,7 +27,6 @@ import {
   directorySource,
   generate,
   memorySource,
-  parseYaml,
   resolveInstance,
   ResolveError as SsotResolveError,
   resolveSchemaRefs,
@@ -34,6 +37,7 @@ import type { CliContractsConfig, CliContractsDocument } from "./generated/contr
 import type { MarkdownGeneratorOptions, NormalizedContext } from "./generated/contract-types.js";
 import type { Diagnostic, ValidateResult } from "./generated/types.js";
 import { compiledBehaviors } from "./generated/behaviors/index.js";
+import { documents, resolutions, templates } from "./generated/behaviors/documents.js";
 import type { CustomEntry } from "./custom-templates.js";
 import { cliHelpers } from "./render-helpers.js";
 
@@ -73,14 +77,19 @@ function contractSources(): Record<string, string> {
 
 const BINDINGS_FILE = "contracts/bindings.yaml";
 
-let sources: Record<string, string> | undefined;
+let sources: Record<string, unknown> | undefined;
 let bindings: Config["instances"] | undefined;
 
-function staticParts(): { files: Record<string, string>; bindings: Config["instances"] } {
+/**
+ * The files of contracts/, schemas/ and renderers/ as ssot-contracts reads them: a document as the value that documents.js holds
+ * for it, any other file (a template, the source of the Behaviors) as its text; and the bindings of contracts/bindings.yaml.
+ */
+function staticParts(): { files: Record<string, unknown>; bindings: Config["instances"] } {
   if (sources === undefined || bindings === undefined) {
-    sources = contractSources();
-    const [document] = parseYaml(sources[BINDINGS_FILE] ?? "", BINDINGS_FILE) as [{ instances: Config["instances"] }];
-    bindings = document.instances;
+    sources = { ...contractSources(), ...documents };
+    const document = sources[BINDINGS_FILE];
+    if (!isRecord(document) || !Array.isArray(document.instances)) throw new Error(`documents.js holds no list of instances for ${BINDINGS_FILE}`);
+    bindings = document.instances as Config["instances"];
   }
   return { files: sources, bindings };
 }
@@ -117,6 +126,7 @@ function sourceAt(file: string, instances: Config["instances"], content?: unknow
   const source = directorySource(root, {
     config: { contracts: [`${MOUNT}/contracts`], instances: instances.map((b) => ({ ...b, paths: [below] })) },
     mounts: { [MOUNT]: { files: staticParts().files }, ...(content === undefined ? {} : { [below]: { file: content } }) },
+    resolutions,
   });
   const path = source.resolve(".", below);
   // `file` is below the root by construction (the root is the root of its file system).
@@ -129,28 +139,69 @@ const CHECKED_KINDS = new Set(["schema", "invariant"]);
 const CHECKED_KINDS_WITH_RELATIONS = new Set([...CHECKED_KINDS, "relation"]);
 
 /**
- * The violations by `value` of the Contracts that the bindings `instances` bind, `value` read as the file `file` (an absolute path). The kinds
- * are those of `kinds`. The invariants are not run on a value that has a violation of the Schema with the severity error.
+ * A violation that a check found, with the kind of ssot-contracts and the Contract (`<id>@<version>`) of the Instance it is of. A failure of the
+ * value itself (a value outside the JSON data model) has neither.
  */
-async function violationsOf(instances: Config["instances"], value: unknown, file: string, kinds: ReadonlySet<string>): Promise<ContractViolation[]> {
+interface CheckedViolation extends ContractViolation {
+  kind?: string;
+  contract?: string;
+}
+
+/** The last check that checkOf ran: the value (the object and its JSON text), the bindings and the file it was read as, and the violations. */
+let lastCheck: { value: object; json: string; key: string; violations: Promise<CheckedViolation[]> } | undefined;
+
+/**
+ * The violations of every kind by `value` of the Contracts that the bindings `instances` bind, `value` read as the file `file` (an absolute
+ * path). The invariants are not run on a value that has a violation of the Schema with the severity error. A value that is checked again
+ * unchanged (the same object with the same JSON text) with the same bindings as the same file is checked once: a document that readDocument
+ * checked is checked again by validateContract at the same place.
+ */
+function checkOf(instances: Config["instances"], value: Record<string, unknown>, file: string): Promise<CheckedViolation[]> {
+  const key = JSON.stringify([instances, file]);
+  const json = JSON.stringify(value);
+  if (lastCheck !== undefined && lastCheck.value === value && lastCheck.json === json && lastCheck.key === key) return lastCheck.violations;
+  const violations = (async (): Promise<CheckedViolation[]> => {
+    // The value is checked as it is given: a document is composed when it is read (readDocument), not when it is checked.
+    const { source } = sourceAt(file, instances.map(({ compose: _, ...b }) => b), value);
+    try {
+      const report = await validate(source, {}, { behaviors: compiledBehaviors });
+      return report.violations.map((v) => ({
+        path: v.path ?? "",
+        message: v.reason,
+        ...(v.code === undefined ? {} : { code: v.code }),
+        severity: v.severity,
+        kind: v.kind,
+        contract: v.contract,
+      }));
+    } catch (error) {
+      // A value outside the JSON data model (a number that is not finite) is a failure of the value; any other error is of the contracts.
+      if (error instanceof SsotResolveError && error.errors.every((e) => e.code === "not-json-compatible")) {
+        return error.errors.map((e) => ({ path: "", message: e.message, severity: "error" as const }));
+      }
+      throw error;
+    }
+  })();
+  lastCheck = { value, json, key, violations };
+  return violations;
+}
+
+/**
+ * The violations by `value` of the Contracts that the bindings `instances` bind, `value` read as the file `file` (an absolute path). The kinds
+ * are those of `kinds`, and the Contracts those of `contracts` (`<id>@<version>`) when it is given. A failure of the value itself is always one.
+ */
+async function violationsOf(
+  instances: Config["instances"],
+  value: unknown,
+  file: string,
+  kinds: ReadonlySet<string>,
+  contracts?: ReadonlySet<string>,
+): Promise<ContractViolation[]> {
   // An Instance of ssot-contracts is an object; any other value is a violation of the type that every Schema declares.
   if (!isRecord(value)) return [{ path: "", message: `Expected an object, received ${value === null ? "null" : Array.isArray(value) ? "array" : typeof value}`, severity: "error" }];
-
-  // The value is checked as it is given: a document is composed when it is read (readDocument), not when it is checked.
-  const { source } = sourceAt(file, instances.map(({ compose: _, ...b }) => b), value);
-  try {
-    const report = await validate(source, {}, { behaviors: compiledBehaviors });
-    // The IDs of the Instances are not checked against anything: only the Schema decides what is a structural failure.
-    return report.violations
-      .filter((v) => kinds.has(v.kind))
-      .map((v) => ({ path: v.path ?? "", message: v.reason, ...(v.code === undefined ? {} : { code: v.code }), severity: v.severity }));
-  } catch (error) {
-    // A value outside the JSON data model (a number that is not finite) is a failure of the value; any other error is of the contracts.
-    if (error instanceof SsotResolveError && error.errors.every((e) => e.code === "not-json-compatible")) {
-      return error.errors.map((e) => ({ path: "", message: e.message, severity: "error" as const }));
-    }
-    throw error;
-  }
+  // The IDs of the Instances are not checked against anything: only the Schema decides what is a structural failure.
+  return (await checkOf(instances, value, file))
+    .filter((v) => v.kind === undefined || (kinds.has(v.kind) && (contracts === undefined || contracts.has(v.contract ?? ""))))
+    .map(({ kind: _, contract: __, ...v }) => v);
 }
 
 /**
@@ -229,6 +280,25 @@ const DOCUMENT_CONTRACT = "cli.document";
 const LOCAL_DOCUMENT_CONTRACT = "cli.document-local";
 /** The Contracts of the parts of a document that the Relations of the document refer to: its commands and its artifact slots. */
 const ELEMENT_CONTRACTS = ["cli.command", "cli.slot"] as const;
+
+/** The bindings that a document is checked with (validateContract): of the Contract of the document `documentContract`, of its commands and of its slots. */
+function documentInstances(documentContract: string): Config["instances"] {
+  return [documentContract, ...ELEMENT_CONTRACTS].flatMap(bindingsOf);
+}
+
+/**
+ * The text of a structural failure of the document `value`, read as a file of the directory `directory`, or `undefined` when it has none: the
+ * violations without a code of the Schema and of the invariants of cli.document. The document is checked as validateContract checks it, so the
+ * check that validateContract runs next on the same document at the same place is this one.
+ */
+async function documentStructureFailure(value: unknown, directory: string): Promise<string | undefined> {
+  const contracts = new Set(bindingsOf(DOCUMENT_CONTRACT).map((b) => b.contract));
+  const violations = (await violationsOf(documentInstances(DOCUMENT_CONTRACT), value, resolve(directory, INPUT_FILE), CHECKED_KINDS, contracts)).filter(
+    (v) => v.code === undefined,
+  );
+  return violations.length === 0 ? undefined : failureText(violations);
+}
+
 /** The errors of ssot-contracts that say the document is not an object: a failure of the type that the Schema of the document declares. */
 const NOT_AN_OBJECT = new Set(["instance-not-object", "no-instance"]);
 
@@ -266,7 +336,7 @@ async function readDocument(file: string, text?: string): Promise<{ document: Cl
     return { message: `Invalid YAML: a contract is one YAML document; the file holds ${resolved.documents.length}` };
   }
   const [{ value, bases }] = resolved.documents;
-  const failure = await structureFailure(DOCUMENT_CONTRACT, value);
+  const failure = await documentStructureFailure(value, dirname(file));
   if (failure !== undefined) return { message: failure };
   // The value satisfies the Schema of the document, which the type is generated from.
   return { document: value as unknown as CliContractsDocument, bases };
@@ -337,7 +407,7 @@ export async function validateContract(
   options: { basePath?: string; resolveExternalRefs?: boolean } = {},
 ): Promise<ValidateResult> {
   const documentContract = options.resolveExternalRefs === false ? LOCAL_DOCUMENT_CONTRACT : DOCUMENT_CONTRACT;
-  const instances = [documentContract, ...ELEMENT_CONTRACTS].flatMap(bindingsOf);
+  const instances = documentInstances(documentContract);
   const violations = await violationsOf(instances, doc, resolve(options.basePath ?? ".", INPUT_FILE), CHECKED_KINDS_WITH_RELATIONS);
   const diagnostics: Diagnostic[] = violations.map((v) => diagnosticOf({ ...v, code: v.code ?? STRUCTURE_RULE }));
   const errors = diagnostics.filter((d) => d.severity === "error");
@@ -402,9 +472,8 @@ export async function validateXAgent(xAgent: unknown, basePath: string): Promise
  * the keys the Schema knows for that kind of object.
  */
 export function knownKeys(name: string): Set<string> {
-  const text = staticParts().files["schemas/cli-contract.schema.json"];
-  const schema = JSON.parse(text ?? "") as { $defs?: Record<string, { properties?: Record<string, unknown> }> };
-  const properties = schema.$defs?.[name]?.properties;
+  const schema = staticParts().files["schemas/cli-contract.schema.json"] as { $defs?: Record<string, { properties?: Record<string, unknown> }> } | undefined;
+  const properties = schema?.$defs?.[name]?.properties;
   if (properties === undefined) throw new Error(`schemas/cli-contract.schema.json has no definition "${name}" with properties`);
   return new Set(Object.keys(properties));
 }
@@ -442,8 +511,9 @@ async function renderInstance(
     config: { contracts: ["contracts"], instances, generate: generateBindings(instances[0]!.contract) },
     // A value built in memory (the normalized contract) keeps a key whose value is absent as `undefined`, which is not a JSON value.
     files: { ...staticParts().files, ...files, [INSTANCE_FILE]: JSON.parse(JSON.stringify(value)) },
+    resolutions,
   });
-  const report = await generate(source, {}, runtime);
+  const report = await generate(source, {}, { ...runtime, templates });
   const written = source.files();
   return report.files.map((file) => ({ path: file.path, content: written[file.path] as string }));
 }

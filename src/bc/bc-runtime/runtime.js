@@ -4,7 +4,7 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// node_modules/behavior-contracts/dist/spec-versions.js
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/spec-versions.js
 var SPEC_VERSIONS = {
   expression: 2,
   // v2: obj の __proto__ own key を FORBIDDEN_KEY に（fail-closed）
@@ -14,8 +14,8 @@ var SPEC_VERSIONS = {
   // v2: obj 値の __proto__ own key を FORBIDDEN_KEY に（fail-closed）
   behavior: 6,
   // v6: de-box は宣言型に対して total — wire に在っても宣言 outType が名指さないキーはノード結果から落ちる（従来は interpreter だけが保持し typed-native は保持できず、同じ IR・同じデータで言語族ごとに返るキー集合が割れていた）。v5 は二つの変更を運んだ: (a) map ノードの Element Error Policy Kind（error|skip）+ Failure が運ぶ構造化 detail（scp-error.md）; (b) DECLARED optional なポートの OMITTED キーは null に束縛される。
-  guard: 4,
-  // 不透明ワイヤ契約の 5 言語一致（#205）: 型記法が `value`（bc#156）と `{map:T}` を全言語で受理し、node の `wirePassthrough` と `outType` は同値（flag ⇔ `value`/`{arr:"value"}`）、component の `outputType` は `value` を含めない（§D4b）。v3 = map elementPolicy 閉集合（error|skip）+ batched map での skip 宣言 reject、v2 = assertCompiled + UNTYPED_NODE + operator 型シグネチャ SSoT の accept/reject
+  guard: 5,
+  // v5: 型記法の obj が残りの member の型 `rest` を持てる（宣言済みの各 member は rest に代入できること — 5 言語の guard が検査）。v4: 不透明ワイヤ契約の 5 言語一致（#205）: 型記法が `value`（bc#156）と `{map:T}` を全言語で受理し、node の `wirePassthrough` と `outType` は同値（flag ⇔ `value`/`{arr:"value"}`）、component の `outputType` は `value` を含めない（§D4b）。v3 = map elementPolicy 閉集合（error|skip）+ batched map での skip 宣言 reject、v2 = assertCompiled + UNTYPED_NODE + operator 型シグネチャ SSoT の accept/reject
   c2: 1,
   // 初版（bc#28: c2-catalog-swap — catalog-swap 実行 + IR 構造一致の 5 言語 pin）
   provenance: 1
@@ -23,8 +23,9 @@ var SPEC_VERSIONS = {
 };
 var ENVELOPE_SPEC_VERSION = "1.1";
 
-// node_modules/behavior-contracts/dist/regex-dialect.js
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/regex-dialect.js
 var REGEX_MAX_REPEAT = 1e3;
+var REGEX_MAX_DEPTH = 200;
 var RegexDialectError = class extends Error {
   constructor(message) {
     super(message);
@@ -142,6 +143,8 @@ function assertCanonicalRegex(p) {
     i++;
   };
   const parseAlt = (depth) => {
+    if (depth > REGEX_MAX_DEPTH)
+      bad(`groups are nested more than ${REGEX_MAX_DEPTH} deep`);
     let maxProduct = 1;
     for (; ; ) {
       for (; ; ) {
@@ -218,7 +221,7 @@ function compiledCanonicalRegex(p) {
   return re;
 }
 
-// node_modules/behavior-contracts/dist/expr-eval.js
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/expr-eval.js
 var ExprFailure = class extends Error {
   code;
   /**
@@ -420,6 +423,9 @@ function wireTypeCore(v) {
     return "string";
   return Array.isArray(v) ? "array" : "object";
 }
+function wireOfCore(v) {
+  return v;
+}
 function wireStrCore(v) {
   return typeof v === "string" ? v : null;
 }
@@ -505,6 +511,20 @@ function joinCore(a, sep) {
 }
 function keysCore(m) {
   return Object.keys(requireObject(m, "keys")).sort(cmpCodePoints);
+}
+function fromEntriesCore(ks, vs) {
+  const keys2 = requireArray(ks, "fromEntries keys");
+  const values = requireArray(vs, "fromEntries values");
+  if (keys2.length !== values.length)
+    fail("TYPE_MISMATCH", `fromEntries: ${keys2.length} key(s) for ${values.length} value(s) (the two arrays must have the same length)`);
+  const out = {};
+  for (let i = 0; i < keys2.length; i++) {
+    const k = requireString(keys2[i], "fromEntries key");
+    if (k === FORBIDDEN_OBJECT_KEY || k.startsWith("\0"))
+      fail("FORBIDDEN_KEY", `fromEntries key ${JSON.stringify(k)} is forbidden (fail-closed)`);
+    out[k] = values[i];
+  }
+  return out;
 }
 function sortStrCore(a) {
   return requireArray(a, "sortStr").map((e) => requireString(e, "sortStr element")).sort();
@@ -787,6 +807,8 @@ function evaluate(node, scope = {}) {
       return wireFloatCore(evaluate(argUnary(op, arg), scope));
     case "wireArr":
       return wireArrCore(evaluate(argUnary(op, arg), scope));
+    case "wireOf":
+      return wireOfCore(evaluate(argUnary(op, arg), scope));
     case "startsWith": {
       const [a, b] = evalBinary(op, arg, scope);
       return startsWithCore(a, b);
@@ -824,6 +846,10 @@ function evaluate(node, scope = {}) {
     }
     case "keys":
       return keysCore(evaluate(argUnary(op, arg), scope));
+    case "fromEntries": {
+      const [a, b] = evalBinary(op, arg, scope);
+      return fromEntriesCore(a, b);
+    }
     case "sortStr":
       return sortStrCore(evaluate(argUnary(op, arg), scope));
     case "at": {
@@ -935,7 +961,7 @@ function encodeValue(v) {
   );
 }
 
-// node_modules/behavior-contracts/dist/canonical.js
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/canonical.js
 var CanonicalFailure = class extends Error {
   code;
   constructor(code, message) {
@@ -1063,11 +1089,12 @@ function isPlainObject2(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 function guardKeys(keys2) {
-  if (keys2.includes(FORBIDDEN_OBJECT_KEY))
-    fail2("FORBIDDEN_KEY", `object key "${FORBIDDEN_OBJECT_KEY}" is forbidden (fail-closed)`);
+  const k = keys2.find((key) => key === FORBIDDEN_OBJECT_KEY || key.startsWith("\0"));
+  if (k !== void 0)
+    fail2("FORBIDDEN_KEY", `object key ${JSON.stringify(k)} is forbidden (fail-closed)`);
 }
 
-// node_modules/behavior-contracts/dist/template.js
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/template.js
 var TemplateFailure = class extends Error {
   code;
   constructor(code, message) {
@@ -1112,7 +1139,7 @@ function resolvePartial(template, params) {
   });
 }
 
-// node_modules/behavior-contracts/dist/plan.js
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/plan.js
 var POLICY_KINDS = ["fail", "retry", "continue"];
 var ELEMENT_POLICY_KINDS = ["error", "skip"];
 var ERROR_KINDS = ["typeMismatch", "missingField", "overflow"];
@@ -1316,7 +1343,7 @@ function finalTree(states, ops) {
   return tree;
 }
 
-// node_modules/behavior-contracts/dist/envelope.js
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/envelope.js
 var EnvelopeFailure = class extends Error {
   code;
   constructor(code, message) {
@@ -1353,7 +1380,7 @@ function validateEnvelope(envelope, supported, opts = {}) {
     fail5("UNSUPPORTED_MINOR", `${label}: version ${raw} has minor ${got.minor} > supported minor ${want.minor}`);
 }
 
-// node_modules/behavior-contracts/dist/generator/fingerprint.js
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/generator/fingerprint.js
 var FingerprintFailure = class extends Error {
   code;
   constructor(code, message) {
@@ -1413,7 +1440,7 @@ function fingerprintComponentGraph(doc) {
   return "fnv1a64:" + fnv1a64(utf8Bytes(s));
 }
 
-// node_modules/behavior-contracts/dist/provenance.js
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/provenance.js
 var COMPILED2 = /* @__PURE__ */ Symbol("behavior-contracts/COMPILED");
 var DECLARATION = /* @__PURE__ */ Symbol("behavior-contracts/DECLARATION");
 var ProvenanceError = class extends Error {
@@ -1465,7 +1492,7 @@ function fingerprintComponentGraph2(ir) {
   return fingerprintComponentGraph(ir);
 }
 
-// node_modules/behavior-contracts/dist/behavior.js
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/behavior.js
 function portableTypeNotation(t) {
   if (typeof t === "string")
     return t;
@@ -1476,7 +1503,7 @@ function portableTypeNotation(t) {
   if ("map" in t)
     return `map(${portableTypeNotation(t.map)})`;
   const parts = Object.entries(t.obj).map(([k, v]) => `${k}:${portableTypeNotation(v)}`);
-  return `obj{${parts.join(",")}}`;
+  return `obj{${parts.join(",")}}${t.rest !== void 0 ? `&map(${portableTypeNotation(t.rest)})` : ""}`;
 }
 function nodeWirePassthrough(n) {
   return n !== null && typeof n === "object" && n.wirePassthrough === true;
@@ -1504,7 +1531,7 @@ function portableTypeHasValue(t) {
     return portableTypeHasValue(t.arr);
   if ("map" in t)
     return portableTypeHasValue(t.map);
-  return Object.values(t.obj).some(portableTypeHasValue);
+  return Object.values(t.obj).some(portableTypeHasValue) || t.rest !== void 0 && portableTypeHasValue(t.rest);
 }
 var BehaviorFailure = class extends Error {
   code;
@@ -1625,7 +1652,7 @@ function descend(t, field) {
   if (typeof t === "string")
     return void 0;
   if ("obj" in t)
-    return t.obj[field];
+    return Object.hasOwn(t.obj, field) ? t.obj[field] : void 0;
   if ("opt" in t) {
     const inner = descend(t.opt, field);
     return inner === void 0 || typeof inner === "object" && "opt" in inner ? inner : { opt: inner };
@@ -1757,75 +1784,102 @@ function conformFail(code, message, kind, nodeId, field, expected, actual) {
   }
   throw new ExprFailure(code, message, detail);
 }
-function assertConformsToOutType(nodeId, v, t, field, opaque = false) {
-  if (typeof t === "string") {
-    switch (t) {
-      case "string":
-        if (typeof v !== "string")
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected string, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
-        return v;
-      case "int":
-        if (typeof v === "number" && Number.isInteger(v) && v >= -(2 ** 63) && v < 2 ** 63)
-          return BigInt(v);
-        if (typeof v !== "bigint" || v < I64_MIN || v > I64_MAX)
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected int${typeof v === "bigint" ? " within i64 (got a magnitude beyond int64)" : ""}, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
-        return v;
-      case "float":
-        if (typeof v === "bigint")
-          return Number(v);
-        if (typeof v !== "number")
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected float, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
-        return v;
-      case "bool":
-        if (typeof v !== "boolean")
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected bool, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
-        return v;
-      case "null":
-        if (v !== null)
-          conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected null, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
-        return v;
-      case "value":
-        if (opaque)
-          return v;
-        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: 'value' (opaque wire) cannot appear in the output type of a node without the output-passthrough flag (a node needs the explicit output-passthrough flag to carry a 'value' output)`, "typeMismatch", nodeId, field, t, v);
-    }
-  }
+function fieldAt(field, seg) {
+  return seg === void 0 ? field : typeof seg === "number" ? `${field}[${seg}]` : `${field}.${seg}`;
+}
+function assertConformsToOutType(nodeId, v, t, field, opaque = false, seg) {
+  if (typeof t === "string")
+    return conformScalar(nodeId, v, t, field, seg, opaque);
   if ("opt" in t) {
     if (v === null)
       return null;
-    return assertConformsToOutType(nodeId, v, t.opt, field, opaque);
+    return assertConformsToOutType(nodeId, v, t.opt, field, opaque, seg);
   }
+  if (seg !== void 0)
+    field = fieldAt(field, seg);
   if ("arr" in t) {
     if (!Array.isArray(v))
-      conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected arr, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
-    return v.map((el, i) => assertConformsToOutType(nodeId, el, t.arr, `${field}[${i}]`, opaque));
+      conformShapeFail(nodeId, field, t, v);
+    return v.map((el, i) => assertConformsToOutType(nodeId, el, t.arr, field, opaque, i));
   }
   if ("map" in t) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
-      conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected map, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
+      conformShapeFail(nodeId, field, t, v);
     const out2 = {};
-    for (const [k, mv] of Object.entries(v)) {
+    const m = v;
+    for (const k of Object.keys(m)) {
       if (k === FORBIDDEN_OBJECT_KEY)
-        throw new ExprFailure("FORBIDDEN_KEY", `node '${nodeId}': ${field}: object key "${FORBIDDEN_OBJECT_KEY}" is forbidden (fail-closed)`);
-      out2[k] = assertConformsToOutType(nodeId, mv, t.map, `${field}.${k}`, opaque);
+        conformForbiddenKey(nodeId, field);
+      out2[k] = assertConformsToOutType(nodeId, m[k], t.map, field, opaque, k);
     }
     return out2;
   }
   if (v === null || typeof v !== "object" || Array.isArray(v))
-    conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected obj, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
+    conformShapeFail(nodeId, field, t, v);
   const o = v;
   const out = {};
-  for (const [k, ft] of Object.entries(t.obj)) {
+  for (const k of Object.keys(t.obj)) {
+    const ft = t.obj[k];
     if (!Object.prototype.hasOwnProperty.call(o, k)) {
       if (typeof ft === "object" && "opt" in ft) {
         out[k] = null;
         continue;
       }
-      conformFail("MISSING_PROP", `node '${nodeId}': ${field}: missing property .${k}`, "missingField", nodeId, `${field}.${k}`, ft, void 0);
+      conformMissingProp(nodeId, field, k, ft);
     }
-    out[k] = assertConformsToOutType(nodeId, o[k], ft, `${field}.${k}`, opaque);
+    out[k] = assertConformsToOutType(nodeId, o[k], ft, field, opaque, k);
   }
+  if (t.rest !== void 0)
+    for (const k of Object.keys(o)) {
+      if (Object.prototype.hasOwnProperty.call(t.obj, k))
+        continue;
+      if (k === FORBIDDEN_OBJECT_KEY)
+        conformForbiddenKey(nodeId, field);
+      out[k] = assertConformsToOutType(nodeId, o[k], t.rest, field, opaque, k);
+    }
   return out;
+}
+function conformScalar(nodeId, v, t, field, seg, opaque = false) {
+  switch (t) {
+    case "string":
+      if (typeof v !== "string")
+        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected string, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
+      return v;
+    case "int":
+      if (typeof v === "number" && Number.isInteger(v) && v >= -(2 ** 63) && v < 2 ** 63)
+        return BigInt(v);
+      if (typeof v !== "bigint" || v < I64_MIN || v > I64_MAX)
+        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected int${typeof v === "bigint" ? " within i64 (got a magnitude beyond int64)" : ""}, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
+      return v;
+    case "float":
+      if (typeof v === "bigint")
+        return Number(v);
+      if (typeof v !== "number")
+        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected float, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
+      return v;
+    case "bool":
+      if (typeof v !== "boolean")
+        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected bool, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
+      return v;
+    case "null":
+      if (v !== null)
+        conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: expected null, got ${wireTypeName(v)}`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
+      return v;
+    case "value":
+      if (opaque)
+        return v;
+      conformFail("TYPE_MISMATCH", `node '${nodeId}': ${fieldAt(field, seg)}: 'value' (opaque wire) cannot appear in the output type of a node without the output-passthrough flag (a node needs the explicit output-passthrough flag to carry a 'value' output)`, "typeMismatch", nodeId, fieldAt(field, seg), t, v);
+  }
+}
+function conformShapeFail(nodeId, field, t, v) {
+  const expected = typeof t === "object" && "arr" in t ? "arr" : typeof t === "object" && "map" in t ? "map" : "obj";
+  conformFail("TYPE_MISMATCH", `node '${nodeId}': ${field}: expected ${expected}, got ${wireTypeName(v)}`, "typeMismatch", nodeId, field, t, v);
+}
+function conformMissingProp(nodeId, field, k, ft) {
+  conformFail("MISSING_PROP", `node '${nodeId}': ${field}: missing property .${k}`, "missingField", nodeId, `${field}.${k}`, ft, void 0);
+}
+function conformForbiddenKey(nodeId, field) {
+  throw new ExprFailure("FORBIDDEN_KEY", `node '${nodeId}': ${field}: object key "${FORBIDDEN_OBJECT_KEY}" is forbidden (fail-closed)`);
 }
 function checkNodeOutTypeIn(body, idToIndex, opId, v) {
   const idx = idToIndex.get(opId);
@@ -1934,6 +1988,14 @@ function bindUnproduced(results) {
     results[op.id] = unproducedValue(op.relationKind);
   };
 }
+var INT_OF_JSON_MESSAGE = { head: "the value ", tail: " is not an Int (an integer within \xB1(2^53-1))" };
+function intOfJson(v) {
+  if (v === null || v === void 0)
+    return null;
+  if (typeof v !== "number" || !Number.isSafeInteger(v))
+    throw new Error(`${INT_OF_JSON_MESSAGE.head}${JSON.stringify(v)}${INT_OF_JSON_MESSAGE.tail}`);
+  return BigInt(v);
+}
 function materializeAbsentOpt(v, t) {
   if (t === void 0 || typeof t === "string" || v === null || typeof v !== "object")
     return v;
@@ -1943,14 +2005,31 @@ function materializeAbsentOpt(v, t) {
     return Array.isArray(v) ? v.map((e) => materializeAbsentOpt(e, t.arr)) : v;
   if (Array.isArray(v))
     return v;
+  const out = {};
   const o = v;
-  if ("map" in t)
-    return Object.fromEntries(Object.entries(o).map(([k, mv]) => [k, materializeAbsentOpt(mv, t.map)]));
-  const entries = Object.entries(o).filter(([k]) => Object.hasOwn(t.obj, k)).map(([k, mv]) => [k, materializeAbsentOpt(mv, t.obj[k])]);
-  for (const [k, ft] of Object.entries(t.obj))
+  if ("map" in t) {
+    for (const k of Object.keys(o))
+      setOwnData(out, k, materializeAbsentOpt(o[k], t.map));
+    return out;
+  }
+  for (const k of Object.keys(o)) {
+    if (Object.hasOwn(t.obj, k))
+      setOwnData(out, k, materializeAbsentOpt(o[k], t.obj[k]));
+    else if (t.rest !== void 0)
+      setOwnData(out, k, materializeAbsentOpt(o[k], t.rest));
+  }
+  for (const k of Object.keys(t.obj)) {
+    const ft = t.obj[k];
     if (!Object.hasOwn(o, k) && typeof ft === "object" && "opt" in ft)
-      entries.push([k, null]);
-  return Object.fromEntries(entries);
+      setOwnData(out, k, null);
+  }
+  return out;
+}
+function setOwnData(o, k, v) {
+  if (k === FORBIDDEN_OBJECT_KEY)
+    Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
+  else
+    o[k] = v;
 }
 function bindInputScope(comp, input) {
   const scope = {};
@@ -2176,7 +2255,204 @@ async function runBehaviorAsync(ir, handlers, input = {}, entry) {
   return evaluate(comp.output, baseScope());
 }
 
-// node_modules/behavior-contracts/dist/guard.js
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/expr-operator-types.js
+var RESULT_RULES = /* @__PURE__ */ new Set([
+  "arith-join",
+  "div-float",
+  "coalesce-join",
+  "cond-join",
+  "first-operand",
+  "flat-elem",
+  "indexed-at",
+  "map-of-second"
+]);
+function isResultRule(r) {
+  return typeof r === "string" && RESULT_RULES.has(r);
+}
+var OPERATOR_TYPE_SIGNATURES = /* @__PURE__ */ Object.freeze({
+  // 文字列連結（n-ary, min 2）: 全 string → string。
+  concat: { arity: "variadic", operands: "string", result: "string" },
+  // 算術 2 項: int×int→int / float×float→float（混在禁止。被演算子の制約 numeric-same が compile の時に拒否する）。
+  add: { arity: "binary", operands: "numeric-same", result: "arith-join" },
+  sub: { arity: "binary", operands: "numeric-same", result: "arith-join" },
+  mul: { arity: "binary", operands: "numeric-same", result: "arith-join" },
+  mod: { arity: "binary", operands: "numeric-same", result: "arith-join" },
+  // 除算: 常に float（TS セマンティクス）。
+  div: { arity: "binary", operands: "numeric", result: "div-float" },
+  // 単項マイナス: int→int / float→float。
+  neg: { arity: "unary", operands: "numeric", result: "arith-join" },
+  // 等価 2 項: 同型 → bool。
+  eq: { arity: "binary", operands: "same", result: "bool" },
+  ne: { arity: "binary", operands: "same", result: "bool" },
+  // 順序比較 2 項: 同じ型の int/float/string → bool（混在は被演算子の制約 ordered が compile の時に拒否する）。
+  lt: { arity: "binary", operands: "ordered", result: "bool" },
+  le: { arity: "binary", operands: "ordered", result: "bool" },
+  gt: { arity: "binary", operands: "ordered", result: "bool" },
+  ge: { arity: "binary", operands: "ordered", result: "bool" },
+  // 論理 2 項/単項: bool → bool（truthiness 禁止）。
+  and: { arity: "binary", operands: "bool", result: "bool" },
+  or: { arity: "binary", operands: "bool", result: "bool" },
+  not: { arity: "unary", operands: "bool", result: "bool" },
+  // 既定値 `??`: 非 null 側 join。
+  coalesce: { arity: "binary", operands: "any", result: "coalesce-join" },
+  // 長さ: 配列 → int。
+  len: { arity: "unary", operands: "arr", result: "int" },
+  // 文字列（code point 単位 — expression-ir.md §3.2）。
+  strLen: { arity: "unary", operands: "string", result: "int" },
+  chars: { arity: "unary", operands: "string", result: { arr: "string" } },
+  // 整数 → 10 進の文字列（float は対象外 — expression-ir.md §3.2）。
+  intToStr: { arity: "unary", operands: "int", result: "string" },
+  // float → 整数へ丸めた int（floor は負の無限大の方向、round は最も近い整数で中間は正の無限大の方向 — expression-ir.md §3.2）。
+  floor: { arity: "unary", operands: "float", result: "int" },
+  round: { arity: "unary", operands: "float", result: "int" },
+  // 不透明な値（`value`）の型の判定・絞り込み（expression-ir.md §3.2）。`opt` の結果は、型が合わないときの null。
+  wireType: { arity: "unary", operands: "value", result: "string" },
+  wireStr: { arity: "unary", operands: "value", result: { opt: "string" } },
+  wireBool: { arity: "unary", operands: "value", result: { opt: "bool" } },
+  wireInt: { arity: "unary", operands: "value", result: { opt: "int" } },
+  wireFloat: { arity: "unary", operands: "value", result: { opt: "float" } },
+  // 配列なら要素が不透明な値の配列（要素の型は読まない）。
+  wireArr: { arity: "unary", operands: "value", result: { opt: { arr: "value" } } },
+  // 値から不透明な値を作る（値はそのまま。宣言型が value の位置に文書の値と既定の値を同じように置く）。
+  wireOf: { arity: "unary", operands: "any", result: "value" },
+  startsWith: { arity: "binary", operands: "string", result: "bool" },
+  indexOf: { arity: "binary", operands: "string", result: "int" },
+  strSlice: { arity: "ternary", operands: ["string", "int", "int-or-null"], result: "string" },
+  // 第 2 被演算子は正準形の pattern の文字列リテラル（guard が検査する）。
+  reTest: { arity: "binary", operands: "string", result: "bool" },
+  // 配列・Record。
+  arrConcat: { arity: "variadic", operands: "arr-same", result: "first-operand" },
+  flat: { arity: "unary", operands: ["arr-arr"], result: "flat-elem" },
+  includes: { arity: "binary", operands: ["arr-scalar", "elem-of-first"], result: "bool" },
+  join: { arity: "binary", operands: ["arr-string", "string"], result: "string" },
+  keys: { arity: "unary", operands: ["map"], result: { arr: "string" } },
+  // key の配列と値の配列 → map<V>（V は値の配列の要素の型）。
+  fromEntries: { arity: "binary", operands: ["arr-string", "arr"], result: "map-of-second" },
+  sortStr: { arity: "unary", operands: ["arr-string"], result: { arr: "string" } },
+  at: { arity: "binary", operands: ["map-or-arr", "key-of-first"], result: "indexed-at" }
+});
+function isValueOperator(op) {
+  return Object.hasOwn(OPERATOR_TYPE_SIGNATURES, op);
+}
+function operatorSignature(op) {
+  return OPERATOR_TYPE_SIGNATURES[op];
+}
+function sameType(a, b) {
+  if (typeof a === "string" || typeof b === "string")
+    return a === b;
+  if ("opt" in a && "opt" in b)
+    return sameType(a.opt, b.opt);
+  if ("arr" in a && "arr" in b)
+    return sameType(a.arr, b.arr);
+  if ("map" in a && "map" in b)
+    return sameType(a.map, b.map);
+  if ("obj" in a && "obj" in b) {
+    const ka = Object.keys(a.obj);
+    const kb = Object.keys(b.obj);
+    if (ka.length !== kb.length)
+      return false;
+    for (const k of ka) {
+      if (!(k in b.obj))
+        return false;
+      if (!sameType(a.obj[k], b.obj[k]))
+        return false;
+    }
+    if (a.rest === void 0 !== (b.rest === void 0))
+      return false;
+    return a.rest === void 0 || sameType(a.rest, b.rest);
+  }
+  return false;
+}
+function restAssignable(m, rest) {
+  if (sameType(m, rest) || rest === "value")
+    return true;
+  if (typeof rest === "object" && "opt" in rest) {
+    if (m === "null")
+      return true;
+    if (typeof m === "object" && "opt" in m)
+      return restAssignable(m.opt, rest.opt);
+    return restAssignable(m, rest.opt);
+  }
+  return false;
+}
+function resolveOperatorResult(sig, operandTypes) {
+  if (!isResultRule(sig.result))
+    return sig.result;
+  switch (sig.result) {
+    case "div-float":
+      return "float";
+    // TS セマンティクス: 除算は常に float。
+    case "arith-join": {
+      if (operandTypes.length === 0)
+        return void 0;
+      if (operandTypes.every((t) => t === "int"))
+        return "int";
+      if (operandTypes.every((t) => t === "float"))
+        return "float";
+      return void 0;
+    }
+    case "coalesce-join": {
+      if (operandTypes.length !== 2)
+        return void 0;
+      const [a, b] = operandTypes;
+      const aIsOpt = typeof a === "object" && "opt" in a;
+      if (aIsOpt && b === "null")
+        return a;
+      const aBase = aIsOpt ? a.opt : a;
+      if (sameType(aBase, b))
+        return b;
+      if (sameType(a, b))
+        return b;
+      return void 0;
+    }
+    case "cond-join": {
+      if (operandTypes.length !== 2)
+        return void 0;
+      const [thenT, elseT] = operandTypes;
+      if (sameType(thenT, elseT))
+        return thenT;
+      if (elseT === "null")
+        return { opt: thenT };
+      if (thenT === "null")
+        return { opt: elseT };
+      return void 0;
+    }
+    case "first-operand": {
+      if (operandTypes.length < 2)
+        return void 0;
+      const [first, ...rest] = operandTypes;
+      if (typeof first !== "object" || !("arr" in first))
+        return void 0;
+      return rest.every((t) => sameType(t, first)) ? first : void 0;
+    }
+    case "flat-elem": {
+      const [a] = operandTypes;
+      if (operandTypes.length !== 1 || typeof a !== "object" || !("arr" in a))
+        return void 0;
+      const inner = a.arr;
+      return typeof inner === "object" && "arr" in inner ? inner : void 0;
+    }
+    case "indexed-at": {
+      const [c] = operandTypes;
+      if (operandTypes.length !== 2 || typeof c !== "object")
+        return void 0;
+      const v = "map" in c ? c.map : "arr" in c ? c.arr : "obj" in c ? c.rest : void 0;
+      if (v === void 0)
+        return void 0;
+      return typeof v === "object" && "opt" in v ? v : { opt: v };
+    }
+    case "map-of-second": {
+      const [, v] = operandTypes;
+      if (operandTypes.length !== 2 || typeof v !== "object" || !("arr" in v))
+        return void 0;
+      return { map: v.arr };
+    }
+    default:
+      return void 0;
+  }
+}
+
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/guard.js
 var ELEMENT_POLICY_KINDS2 = /* @__PURE__ */ new Set(ELEMENT_POLICY_KINDS);
 var PortabilityError = class extends Error {
   path;
@@ -2235,6 +2511,7 @@ var PORTABLE_EXPR_OPERATORS = /* @__PURE__ */ new Set([
   "includes",
   "join",
   "keys",
+  "fromEntries",
   "sortStr",
   "at",
   "fold",
@@ -2249,7 +2526,8 @@ var PORTABLE_EXPR_OPERATORS = /* @__PURE__ */ new Set([
   "wireBool",
   "wireInt",
   "wireFloat",
-  "wireArr"
+  "wireArr",
+  "wireOf"
 ]);
 var PORTABLE_SCALAR_TYPES = /* @__PURE__ */ new Set([
   "string",
@@ -2291,8 +2569,8 @@ function assertPortableTypeNotation(node, path) {
   }
   if (kind === "obj") {
     for (const k of keys2)
-      if (k !== "obj" && k !== "name")
-        throw new PortabilityError(`${path}`, `Portability Guard: {obj} type allows only 'obj' and optional 'name', got '${k}' (fail-closed) at ${path}`);
+      if (k !== "obj" && k !== "name" && k !== "rest")
+        throw new PortabilityError(`${path}`, `Portability Guard: {obj} type allows only 'obj' and optional 'name' / 'rest', got '${k}' (fail-closed) at ${path}`);
     if (rec.name !== void 0)
       assertNominalName(rec.name, `${path}.name`);
     if (!arg || typeof arg !== "object" || Array.isArray(arg))
@@ -2301,6 +2579,12 @@ function assertPortableTypeNotation(node, path) {
       if (k === FORBIDDEN_OBJECT_KEY)
         throw new PortabilityError(`${path}.obj`, `Portability Guard: object type key "${FORBIDDEN_OBJECT_KEY}" is forbidden (fail-closed) at ${path}.obj`);
       assertPortableTypeNotation(v, `${path}.obj.${k}`);
+    }
+    if (keys2.includes("rest")) {
+      assertPortableTypeNotation(rec.rest, `${path}.rest`);
+      for (const [k, v] of Object.entries(arg))
+        if (!restAssignable(v, rec.rest))
+          throw new PortabilityError(`${path}.obj.${k}`, `Portability Guard: member '${k}' of type ${portableTypeNotation(v)} is not assignable to the rest type ${portableTypeNotation(rec.rest)} (fail-closed) at ${path}.obj.${k}`);
     }
     return;
   }
@@ -2497,8 +2781,8 @@ function assertPortableExpr(node, path) {
       if (!arg || typeof arg !== "object" || Array.isArray(arg))
         throw new PortabilityError(`${path}.obj`, `Portability Guard: {obj: ...} expects an object (at ${path}.obj)`);
       for (const [k, v] of Object.entries(arg)) {
-        if (k === FORBIDDEN_OBJECT_KEY)
-          throw new PortabilityError(`${path}.obj`, `Portability Guard: object key "${FORBIDDEN_OBJECT_KEY}" is forbidden (fail-closed) at ${path}.obj`);
+        if (k === FORBIDDEN_OBJECT_KEY || k.startsWith("\0"))
+          throw new PortabilityError(`${path}.obj`, `Portability Guard: object key ${JSON.stringify(k)} is forbidden (fail-closed) at ${path}.obj`);
         assertPortableExpr(v, `${path}.obj.${k}`);
       }
       return;
@@ -2564,179 +2848,7 @@ function assertPortableExpr(node, path) {
     assertPortableExpr(v, `${path}.${k}`);
 }
 
-// node_modules/behavior-contracts/dist/expr-operator-types.js
-var RESULT_RULES = /* @__PURE__ */ new Set([
-  "arith-join",
-  "div-float",
-  "coalesce-join",
-  "cond-join",
-  "first-operand",
-  "flat-elem",
-  "indexed-at"
-]);
-function isResultRule(r) {
-  return typeof r === "string" && RESULT_RULES.has(r);
-}
-var OPERATOR_TYPE_SIGNATURES = /* @__PURE__ */ Object.freeze({
-  // 文字列連結（n-ary, min 2）: 全 string → string。
-  concat: { arity: "variadic", operands: "string", result: "string" },
-  // 算術 2 項: int×int→int / float×float→float（混在禁止。被演算子の制約 numeric-same が compile の時に拒否する）。
-  add: { arity: "binary", operands: "numeric-same", result: "arith-join" },
-  sub: { arity: "binary", operands: "numeric-same", result: "arith-join" },
-  mul: { arity: "binary", operands: "numeric-same", result: "arith-join" },
-  mod: { arity: "binary", operands: "numeric-same", result: "arith-join" },
-  // 除算: 常に float（TS セマンティクス）。
-  div: { arity: "binary", operands: "numeric", result: "div-float" },
-  // 単項マイナス: int→int / float→float。
-  neg: { arity: "unary", operands: "numeric", result: "arith-join" },
-  // 等価 2 項: 同型 → bool。
-  eq: { arity: "binary", operands: "same", result: "bool" },
-  ne: { arity: "binary", operands: "same", result: "bool" },
-  // 順序比較 2 項: 同じ型の int/float/string → bool（混在は被演算子の制約 ordered が compile の時に拒否する）。
-  lt: { arity: "binary", operands: "ordered", result: "bool" },
-  le: { arity: "binary", operands: "ordered", result: "bool" },
-  gt: { arity: "binary", operands: "ordered", result: "bool" },
-  ge: { arity: "binary", operands: "ordered", result: "bool" },
-  // 論理 2 項/単項: bool → bool（truthiness 禁止）。
-  and: { arity: "binary", operands: "bool", result: "bool" },
-  or: { arity: "binary", operands: "bool", result: "bool" },
-  not: { arity: "unary", operands: "bool", result: "bool" },
-  // 既定値 `??`: 非 null 側 join。
-  coalesce: { arity: "binary", operands: "any", result: "coalesce-join" },
-  // 長さ: 配列 → int。
-  len: { arity: "unary", operands: "arr", result: "int" },
-  // 文字列（code point 単位 — expression-ir.md §3.2）。
-  strLen: { arity: "unary", operands: "string", result: "int" },
-  chars: { arity: "unary", operands: "string", result: { arr: "string" } },
-  // 整数 → 10 進の文字列（float は対象外 — expression-ir.md §3.2）。
-  intToStr: { arity: "unary", operands: "int", result: "string" },
-  // float → 整数へ丸めた int（floor は負の無限大の方向、round は最も近い整数で中間は正の無限大の方向 — expression-ir.md §3.2）。
-  floor: { arity: "unary", operands: "float", result: "int" },
-  round: { arity: "unary", operands: "float", result: "int" },
-  // 不透明な値（`value`）の型の判定・絞り込み（expression-ir.md §3.2）。`opt` の結果は、型が合わないときの null。
-  wireType: { arity: "unary", operands: "value", result: "string" },
-  wireStr: { arity: "unary", operands: "value", result: { opt: "string" } },
-  wireBool: { arity: "unary", operands: "value", result: { opt: "bool" } },
-  wireInt: { arity: "unary", operands: "value", result: { opt: "int" } },
-  wireFloat: { arity: "unary", operands: "value", result: { opt: "float" } },
-  // 配列なら要素が不透明な値の配列（要素の型は読まない）。
-  wireArr: { arity: "unary", operands: "value", result: { opt: { arr: "value" } } },
-  startsWith: { arity: "binary", operands: "string", result: "bool" },
-  indexOf: { arity: "binary", operands: "string", result: "int" },
-  strSlice: { arity: "ternary", operands: ["string", "int", "int-or-null"], result: "string" },
-  // 第 2 被演算子は正準形の pattern の文字列リテラル（guard が検査する）。
-  reTest: { arity: "binary", operands: "string", result: "bool" },
-  // 配列・Record。
-  arrConcat: { arity: "variadic", operands: "arr-same", result: "first-operand" },
-  flat: { arity: "unary", operands: ["arr-arr"], result: "flat-elem" },
-  includes: { arity: "binary", operands: ["arr-scalar", "elem-of-first"], result: "bool" },
-  join: { arity: "binary", operands: ["arr-string", "string"], result: "string" },
-  keys: { arity: "unary", operands: ["map"], result: { arr: "string" } },
-  sortStr: { arity: "unary", operands: ["arr-string"], result: { arr: "string" } },
-  at: { arity: "binary", operands: ["map-or-arr", "key-of-first"], result: "indexed-at" }
-});
-function isValueOperator(op) {
-  return Object.hasOwn(OPERATOR_TYPE_SIGNATURES, op);
-}
-function operatorSignature(op) {
-  return OPERATOR_TYPE_SIGNATURES[op];
-}
-function sameType(a, b) {
-  if (typeof a === "string" || typeof b === "string")
-    return a === b;
-  if ("opt" in a && "opt" in b)
-    return sameType(a.opt, b.opt);
-  if ("arr" in a && "arr" in b)
-    return sameType(a.arr, b.arr);
-  if ("map" in a && "map" in b)
-    return sameType(a.map, b.map);
-  if ("obj" in a && "obj" in b) {
-    const ka = Object.keys(a.obj);
-    const kb = Object.keys(b.obj);
-    if (ka.length !== kb.length)
-      return false;
-    for (const k of ka) {
-      if (!(k in b.obj))
-        return false;
-      if (!sameType(a.obj[k], b.obj[k]))
-        return false;
-    }
-    return true;
-  }
-  return false;
-}
-function resolveOperatorResult(sig, operandTypes) {
-  if (!isResultRule(sig.result))
-    return sig.result;
-  switch (sig.result) {
-    case "div-float":
-      return "float";
-    // TS セマンティクス: 除算は常に float。
-    case "arith-join": {
-      if (operandTypes.length === 0)
-        return void 0;
-      if (operandTypes.every((t) => t === "int"))
-        return "int";
-      if (operandTypes.every((t) => t === "float"))
-        return "float";
-      return void 0;
-    }
-    case "coalesce-join": {
-      if (operandTypes.length !== 2)
-        return void 0;
-      const [a, b] = operandTypes;
-      const aIsOpt = typeof a === "object" && "opt" in a;
-      if (aIsOpt && b === "null")
-        return a;
-      const aBase = aIsOpt ? a.opt : a;
-      if (sameType(aBase, b))
-        return b;
-      if (sameType(a, b))
-        return b;
-      return void 0;
-    }
-    case "cond-join": {
-      if (operandTypes.length !== 2)
-        return void 0;
-      const [thenT, elseT] = operandTypes;
-      if (sameType(thenT, elseT))
-        return thenT;
-      if (elseT === "null")
-        return { opt: thenT };
-      if (thenT === "null")
-        return { opt: elseT };
-      return void 0;
-    }
-    case "first-operand": {
-      if (operandTypes.length < 2)
-        return void 0;
-      const [first, ...rest] = operandTypes;
-      if (typeof first !== "object" || !("arr" in first))
-        return void 0;
-      return rest.every((t) => sameType(t, first)) ? first : void 0;
-    }
-    case "flat-elem": {
-      const [a] = operandTypes;
-      if (operandTypes.length !== 1 || typeof a !== "object" || !("arr" in a))
-        return void 0;
-      const inner = a.arr;
-      return typeof inner === "object" && "arr" in inner ? inner : void 0;
-    }
-    case "indexed-at": {
-      const [c] = operandTypes;
-      if (operandTypes.length !== 2 || typeof c !== "object")
-        return void 0;
-      const v = "map" in c ? c.map : "arr" in c ? c.arr : void 0;
-      if (v === void 0)
-        return void 0;
-      return typeof v === "object" && "opt" in v ? v : { opt: v };
-    }
-    default:
-      return void 0;
-  }
-}
-
-// node_modules/behavior-contracts/dist/type-gate.js
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/type-gate.js
 var UntypedNodeError = class extends Error {
   code;
   constructor(message) {
@@ -2762,7 +2874,7 @@ var NodeTypeError = class extends Error {
   }
 };
 
-// node_modules/behavior-contracts/dist/codec.js
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/codec.js
 function decodeValue(x) {
   if (x === null)
     return null;
@@ -2788,8 +2900,8 @@ function decodeValue(x) {
     }
     const out = {};
     for (const k of keys2) {
-      if (k === FORBIDDEN_OBJECT_KEY)
-        throw new ExprFailure("FORBIDDEN_KEY", `object key "${FORBIDDEN_OBJECT_KEY}" is forbidden (fail-closed)`);
+      if (k === FORBIDDEN_OBJECT_KEY || k.startsWith("\0"))
+        throw new ExprFailure("FORBIDDEN_KEY", `object key ${JSON.stringify(k)} is forbidden (fail-closed)`);
       out[k] = decodeValue(o[k]);
     }
     return out;
@@ -2819,7 +2931,7 @@ function deepEquals(a, b) {
   return ka.every((k) => deepEquals(a[k], b[k]));
 }
 
-// node_modules/behavior-contracts/dist/primitives.js
+// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/primitives.js
 var primitives_exports = {};
 __export(primitives_exports, {
   add: () => add,
@@ -2832,6 +2944,10 @@ __export(primitives_exports, {
   coalesce: () => coalesce,
   concat: () => concat,
   cond: () => cond,
+  conformForbiddenKey: () => conformForbiddenKey,
+  conformMissingProp: () => conformMissingProp,
+  conformScalar: () => conformScalar,
+  conformShapeFail: () => conformShapeFail,
   div: () => div,
   eq: () => eq,
   flat: () => flat,
@@ -2839,6 +2955,7 @@ __export(primitives_exports, {
   floor: () => floor,
   fold: () => fold,
   foldAppend: () => foldAppend,
+  fromEntries: () => fromEntries,
   ge: () => ge,
   get: () => get,
   getOpt: () => getOpt,
@@ -2846,6 +2963,7 @@ __export(primitives_exports, {
   includes: () => includes,
   indexOf: () => indexOf,
   intLit: () => intLit,
+  intOfJson: () => intOfJson,
   intToStr: () => intToStr,
   join: () => join,
   keys: () => keys,
@@ -2862,6 +2980,8 @@ __export(primitives_exports, {
   obj: () => obj,
   or: () => or,
   reTest: () => reTest,
+  reTestPrepare: () => reTestPrepare,
+  reTestPrepared: () => reTestPrepared,
   ref: () => ref,
   refOpt: () => refOpt,
   round: () => round,
@@ -2876,6 +2996,7 @@ __export(primitives_exports, {
   wireBool: () => wireBool,
   wireFloat: () => wireFloat,
   wireInt: () => wireInt,
+  wireOf: () => wireOf,
   wireStr: () => wireStr,
   wireType: () => wireType
 });
@@ -2992,6 +3113,9 @@ function wireFloat(a) {
 function wireArr(a) {
   return wireArrCore(a);
 }
+function wireOf(a) {
+  return wireOfCore(a);
+}
 function chars(a) {
   return charsCore(a);
 }
@@ -3007,6 +3131,20 @@ function strSlice(s, start, end) {
 function reTest(s, pattern) {
   return reTestCore(s, reTestPattern(pattern));
 }
+function reTestPrepare(pattern) {
+  try {
+    return { pattern: reTestPattern(pattern), failure: null };
+  } catch (e) {
+    if (e instanceof ExprFailure)
+      return { pattern: null, failure: e };
+    throw e;
+  }
+}
+function reTestPrepared(s, prepared) {
+  if (prepared.pattern === null)
+    throw prepared.failure;
+  return reTestCore(s, prepared.pattern);
+}
 function arrConcat(parts) {
   return arrConcatCore(parts);
 }
@@ -3021,6 +3159,9 @@ function join(a, sep) {
 }
 function keys(m) {
   return keysCore(m);
+}
+function fromEntries(ks, vs) {
+  return fromEntriesCore(ks, vs);
 }
 function sortStr(a) {
   return sortStrCore(a);

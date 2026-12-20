@@ -267,11 +267,23 @@ function entryAt(key: string, value: unknown, depth: number): string {
   return `${"  ".repeat(depth)}${JSON.stringify(key)}: ${jsonAt(value, depth)}`;
 }
 
+/** The last contract text that contractDocument parsed, and its document. */
+let parsedContract: { yaml: string; document: Record<string, unknown> } | undefined;
+
+/**
+ * The document of the contract text that a generated program embeds (`contractYaml`), parsed once for every place
+ * that reads it (the extract output, the embedded JSON). The document is shared, so a caller does not change it.
+ */
+export function contractDocument(contractYaml: string): Record<string, unknown> {
+  if (parsedContract?.yaml !== contractYaml) parsedContract = { yaml: contractYaml, document: parseYaml(contractYaml) as Record<string, unknown> };
+  return parsedContract.document;
+}
+
 // The extract output, computed as the TypeScript program's extract action
 // computes it (typescript.ts generateBuiltinExtractCommand), with EXTRACTED_AT
 // for the time.
 function buildExtract(ctx: NormalizedContext, contractYaml: string): ExtractSpec {
-  const doc = parseYaml(contractYaml) as Record<string, unknown>;
+  const doc = contractDocument(contractYaml);
   const executable = ctx.command_sets[0].executable;
   const allFullIds = ctx.command_sets.flatMap((cs) => cs.commands.map((c) => c.full_id));
   const specVersion = doc.cli_contracts ?? "0.1.0";
@@ -356,7 +368,7 @@ export function buildRuntimeSpec(ctx: NormalizedContext, contractYaml?: string):
     ...(model.hasEffects ? { policyDefinitions: buildPolicyDefinitions(ctx) } : {}),
     ...(model.hasExtract && contractYaml !== undefined ? { extract: buildExtract(ctx, contractYaml) } : {}),
     ...(contractYaml !== undefined
-      ? { contract: { yaml: contractYaml, json: JSON.stringify(parseYaml(contractYaml), null, 2) } }
+      ? { contract: { yaml: contractYaml, json: JSON.stringify(contractDocument(contractYaml), null, 2) } }
       : {}),
   };
 }
