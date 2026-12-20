@@ -632,6 +632,12 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
   }
   lines.push("}");
   lines.push("");
+  lines.push("/**");
+  lines.push(" * Gives the handlers when the program runs a command, so a program that only writes its version, its help or an");
+  lines.push(" * invalid-argument error does not load the modules of its handlers (`async () => (await import(\"./handlers.js\")).handlers`).");
+  lines.push(" */");
+  lines.push("export type CommandHandlersLoader = () => Promise<CommandHandlers>;");
+  lines.push("");
 
   lines.push("export interface ProgramOptions {");
   lines.push("  /**");
@@ -674,16 +680,23 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
     lines.push("");
   }
 
+  lines.push("/**");
+  lines.push(" * Creates the program. `handlers` are the handlers, or a loader that gives them: the loader is called when the program");
+  lines.push(" * runs a command, once for the program (a failure of the loader is that of the command, and of every later one).");
+  lines.push(" */");
   lines.push("export function createProgram(");
-  lines.push("  handlers: CommandHandlers,");
+  lines.push("  handlers: CommandHandlers | CommandHandlersLoader,");
   lines.push("  version: string,");
   lines.push("  options: ProgramOptions = {},");
   lines.push("): Program {");
+  lines.push("  let loaded: Promise<CommandHandlers> | undefined;");
+  lines.push("  const handlersOf = (): Promise<CommandHandlers> => (loaded ??= typeof handlers === \"function\" ? handlers() : Promise.resolve(handlers));");
   lines.push("  return createProgramRuntime(COMMAND_TREE, PARSE_LEVELS, version, {");
   lines.push("    exitCodes: EXIT_CODES,");
   // Underscore keeps an unread parameter out of the way of the consumer's noUnusedParameters.
   const argsParam = commands.some((cmd) => cmd.arguments.length > 0) ? "args" : "_args";
-  lines.push(`    command: (commandId, ${argsParam}, opts, globals) => {`);
+  lines.push(`    command: async (commandId, ${argsParam}, opts, globals) => {`);
+  lines.push("      const handlers = await handlersOf();");
   lines.push("      switch (commandId) {");
   for (const cmd of commands) {
     const key = toCamelCase(cmd.id);

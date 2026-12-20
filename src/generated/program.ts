@@ -61,6 +61,12 @@ export interface CommandHandlers {
   agents: (options: AgentsHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean }) => Promise<void>;
 }
 
+/**
+ * Gives the handlers when the program runs a command, so a program that only writes its version, its help or an
+ * invalid-argument error does not load the modules of its handlers (`async () => (await import("./handlers.js")).handlers`).
+ */
+export type CommandHandlersLoader = () => Promise<CommandHandlers>;
+
 export interface ProgramOptions {
   /**
    * Ends an invocation whose arguments the program rejects (an unknown option,
@@ -3563,14 +3569,21 @@ export const DECLARED_EXITS: Readonly<Record<string, ReadonlyArray<{ code: numbe
   "agents": [{"code":0,"stdout":true,"stderr":false,"stderrFormat":""},{"code":1,"stdout":false,"stderr":true,"stderrFormat":"text"},{"code":2,"stdout":false,"stderr":true,"stderrFormat":"json"}],
 };
 
+/**
+ * Creates the program. `handlers` are the handlers, or a loader that gives them: the loader is called when the program
+ * runs a command, once for the program (a failure of the loader is that of the command, and of every later one).
+ */
 export function createProgram(
-  handlers: CommandHandlers,
+  handlers: CommandHandlers | CommandHandlersLoader,
   version: string,
   options: ProgramOptions = {},
 ): Program {
+  let loaded: Promise<CommandHandlers> | undefined;
+  const handlersOf = (): Promise<CommandHandlers> => (loaded ??= typeof handlers === "function" ? handlers() : Promise.resolve(handlers));
   return createProgramRuntime(COMMAND_TREE, PARSE_LEVELS, version, {
     exitCodes: EXIT_CODES,
-    command: (commandId, args, opts, globals) => {
+    command: async (commandId, args, opts, globals) => {
+      const handlers = await handlersOf();
       switch (commandId) {
         case "init":
           return handlers.init(opts as Parameters<CommandHandlers["init"]>[0], globals as Parameters<CommandHandlers["init"]>[1]);
