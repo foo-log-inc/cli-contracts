@@ -27,6 +27,7 @@ import {
   directorySource,
   generate,
   memorySource,
+  readDocumentsOf,
   resolveInstance,
   ResolveError as SsotResolveError,
   resolveSchemaRefs,
@@ -313,6 +314,25 @@ interface ReadFailure {
   cause?: Error;
 }
 
+/** The file that readDocument read last: the source it was read from and its path as the source spells it. */
+let lastRead: { source: SpecSource; path: string } | undefined;
+
+/** The last contract text that contractDocument gave the document of, and the document. */
+let parsedContract: { yaml: string; document: Record<string, unknown> } | undefined;
+
+/**
+ * The document of the text of a contract as it is written (its `extends` not composed), which a generated program embeds. When `contractYaml`
+ * is the text of the file that readDocument read last, it is the document that ssot-contracts parsed for that file (`readDocumentsOf`, which
+ * gives the document of a text it read without parsing it again); any other text is parsed. The document is shared, so a caller does not change it.
+ */
+export function contractDocument(contractYaml: string): Record<string, unknown> {
+  if (parsedContract?.yaml !== contractYaml) {
+    const read = lastRead !== undefined && lastRead.source.readText(lastRead.path) === contractYaml ? readDocumentsOf(lastRead.source, lastRead.path)[0] : undefined;
+    parsedContract = { yaml: contractYaml, document: (read ?? parseYamlText(contractYaml)) as Record<string, unknown> };
+  }
+  return parsedContract.document;
+}
+
 /**
  * The document of the file `file` (an absolute path) composed with the documents its `extends` names (ssot-contracts `resolveInstance` with
  * the `compose` of the binding of cli.document), and checked against the Schema of the document. `text`, when given, is read at the place of
@@ -335,6 +355,7 @@ async function readDocument(file: string, text?: string): Promise<{ document: Cl
   if (resolved.documents.length !== 1) {
     return { message: `Invalid YAML: a contract is one YAML document; the file holds ${resolved.documents.length}` };
   }
+  lastRead = { source, path };
   const [{ value, bases }] = resolved.documents;
   const failure = await documentStructureFailure(value, dirname(file));
   if (failure !== undefined) return { message: failure };

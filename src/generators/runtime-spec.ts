@@ -1,4 +1,4 @@
-import { parse as parseYaml } from "yaml";
+import { contractDocument } from "../contract-source.js";
 import type { NormalizedCommand, NormalizedContext, NormalizedOption } from "../generated/contract-types.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { commandIsLlmPowered, commandOptions } from "../program-options.js";
@@ -265,18 +265,6 @@ function jsonAt(value: unknown, depth: number): string {
 /** An object entry at a depth: indent, key and value. */
 function entryAt(key: string, value: unknown, depth: number): string {
   return `${"  ".repeat(depth)}${JSON.stringify(key)}: ${jsonAt(value, depth)}`;
-}
-
-/** The last contract text that contractDocument parsed, and its document. */
-let parsedContract: { yaml: string; document: Record<string, unknown> } | undefined;
-
-/**
- * The document of the contract text that a generated program embeds (`contractYaml`), parsed once for every place
- * that reads it (the extract output, the embedded JSON). The document is shared, so a caller does not change it.
- */
-export function contractDocument(contractYaml: string): Record<string, unknown> {
-  if (parsedContract?.yaml !== contractYaml) parsedContract = { yaml: contractYaml, document: parseYaml(contractYaml) as Record<string, unknown> };
-  return parsedContract.document;
 }
 
 // The extract output, computed as the TypeScript program's extract action

@@ -14,8 +14,9 @@ import {
 } from "../program-options.js";
 import { optionField, schemaType, type TypeExpr } from "./type-model.js";
 import { buildPolicyDefinitions } from "./cli-model.js";
-import { buildRuntimeSpec, contractDocument, handlerOptionSpec, handlerOptionsName, uniqueCommands, type HandlerOptionSpec, type HandlerOptionType, type RuntimeSpec } from "./runtime-spec.js";
+import { buildRuntimeSpec, handlerOptionSpec, handlerOptionsName, uniqueCommands, type HandlerOptionSpec, type HandlerOptionType, type RuntimeSpec } from "./runtime-spec.js";
 import { BC_RUNTIME_VERSION } from "../package-info.js";
+import { contractDocument } from "../contract-source.js";
 
 export interface TypeScriptGeneratorOptions {
   emitTypes?: boolean;

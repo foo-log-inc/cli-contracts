@@ -4,7 +4,7 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/spec-versions.js
+// node_modules/behavior-contracts/dist/spec-versions.js
 var SPEC_VERSIONS = {
   expression: 2,
   // v2: obj の __proto__ own key を FORBIDDEN_KEY に（fail-closed）
@@ -23,7 +23,7 @@ var SPEC_VERSIONS = {
 };
 var ENVELOPE_SPEC_VERSION = "1.1";
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/regex-dialect.js
+// node_modules/behavior-contracts/dist/regex-dialect.js
 var REGEX_MAX_REPEAT = 1e3;
 var REGEX_MAX_DEPTH = 200;
 var RegexDialectError = class extends Error {
@@ -221,7 +221,7 @@ function compiledCanonicalRegex(p) {
   return re;
 }
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/expr-eval.js
+// node_modules/behavior-contracts/dist/expr-eval.js
 var ExprFailure = class extends Error {
   code;
   /**
@@ -961,7 +961,7 @@ function encodeValue(v) {
   );
 }
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/canonical.js
+// node_modules/behavior-contracts/dist/canonical.js
 var CanonicalFailure = class extends Error {
   code;
   constructor(code, message) {
@@ -1094,7 +1094,7 @@ function guardKeys(keys2) {
     fail2("FORBIDDEN_KEY", `object key ${JSON.stringify(k)} is forbidden (fail-closed)`);
 }
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/template.js
+// node_modules/behavior-contracts/dist/template.js
 var TemplateFailure = class extends Error {
   code;
   constructor(code, message) {
@@ -1139,7 +1139,7 @@ function resolvePartial(template, params) {
   });
 }
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/plan.js
+// node_modules/behavior-contracts/dist/plan.js
 var POLICY_KINDS = ["fail", "retry", "continue"];
 var ELEMENT_POLICY_KINDS = ["error", "skip"];
 var ERROR_KINDS = ["typeMismatch", "missingField", "overflow"];
@@ -1343,7 +1343,7 @@ function finalTree(states, ops) {
   return tree;
 }
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/envelope.js
+// node_modules/behavior-contracts/dist/envelope.js
 var EnvelopeFailure = class extends Error {
   code;
   constructor(code, message) {
@@ -1380,7 +1380,7 @@ function validateEnvelope(envelope, supported, opts = {}) {
     fail5("UNSUPPORTED_MINOR", `${label}: version ${raw} has minor ${got.minor} > supported minor ${want.minor}`);
 }
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/generator/fingerprint.js
+// node_modules/behavior-contracts/dist/generator/fingerprint.js
 var FingerprintFailure = class extends Error {
   code;
   constructor(code, message) {
@@ -1440,7 +1440,7 @@ function fingerprintComponentGraph(doc) {
   return "fnv1a64:" + fnv1a64(utf8Bytes(s));
 }
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/provenance.js
+// node_modules/behavior-contracts/dist/provenance.js
 var COMPILED2 = /* @__PURE__ */ Symbol("behavior-contracts/COMPILED");
 var DECLARATION = /* @__PURE__ */ Symbol("behavior-contracts/DECLARATION");
 var ProvenanceError = class extends Error {
@@ -1492,7 +1492,7 @@ function fingerprintComponentGraph2(ir) {
   return fingerprintComponentGraph(ir);
 }
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/behavior.js
+// node_modules/behavior-contracts/dist/behavior.js
 function portableTypeNotation(t) {
   if (typeof t === "string")
     return t;
@@ -2255,7 +2255,7 @@ async function runBehaviorAsync(ir, handlers, input = {}, entry) {
   return evaluate(comp.output, baseScope());
 }
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/expr-operator-types.js
+// node_modules/behavior-contracts/dist/expr-operator-types.js
 var RESULT_RULES = /* @__PURE__ */ new Set([
   "arith-join",
   "div-float",
@@ -2452,7 +2452,7 @@ function resolveOperatorResult(sig, operandTypes) {
   }
 }
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/guard.js
+// node_modules/behavior-contracts/dist/guard.js
 var ELEMENT_POLICY_KINDS2 = /* @__PURE__ */ new Set(ELEMENT_POLICY_KINDS);
 var PortabilityError = class extends Error {
   path;
@@ -2848,7 +2848,7 @@ function assertPortableExpr(node, path) {
     assertPortableExpr(v, `${path}.${k}`);
 }
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/type-gate.js
+// node_modules/behavior-contracts/dist/type-gate.js
 var UntypedNodeError = class extends Error {
   code;
   constructor(message) {
@@ -2874,7 +2874,7 @@ var NodeTypeError = class extends Error {
   }
 };
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/codec.js
+// node_modules/behavior-contracts/dist/codec.js
 function decodeValue(x) {
   if (x === null)
     return null;
@@ -2931,7 +2931,7 @@ function deepEquals(a, b) {
   return ka.every((k) => deepEquals(a[k], b[k]));
 }
 
-// ../../../Users/ogawa/Work/my-libs/.worktrees/cli-contracts/clistartup/node_modules/behavior-contracts/dist/primitives.js
+// node_modules/behavior-contracts/dist/primitives.js
 var primitives_exports = {};
 __export(primitives_exports, {
   add: () => add,
