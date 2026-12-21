@@ -20,6 +20,9 @@ import { type RelationKind } from "./plan.js";
 export type Expr = unknown;
 /** 遅延評価される被演算子（短絡 and/or/cond/coalesce 用）。 */
 export type Thunk = () => Value;
+export declare function slBind(scope: Scope, head: string): Value;
+export declare function slField(op: "ref" | "refOpt", cur: Value, seg: string): Value;
+export declare function slCat(...parts: Value[]): string;
 /** 参照（native scope walk。中間 null は NULL_REF）。path は静的 string[]。 */
 export declare function ref(path: string[], scope: Scope): Value;
 /** null 安全参照（中間 null は null 伝播）。 */
