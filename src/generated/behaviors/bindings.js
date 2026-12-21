@@ -129,6 +129,8 @@ const K5 = {"id":"cli.slot","version":"1.0.0"};
 const K6 = {"id":"cli.config","version":"1.0.0"};
 const K7 = {"id":"cli.reference-view","version":"1.0.0"};
 const K8 = [{ index: 0, contract: {"id":"cli.document","version":"1.0.0"}, scope: "document", members: [], split: b0 }, { index: 1, contract: {"id":"cli.document-local","version":"1.0.0"}, scope: "document", members: [], split: b1 }, { index: 2, contract: {"id":"cli.command","version":"1.0.0"}, scope: "document", select: "/command_sets/*/commands/*", members: ["$commandSet","$name"], split: b2 }, { index: 3, contract: {"id":"cli.slot","version":"1.0.0"}, scope: "document", select: "/artifact_slots/*", members: [], split: b3 }, { index: 4, contract: {"id":"cli.config","version":"1.0.0"}, scope: "global", members: [], split: b4 }, { index: 5, contract: {"id":"cli.reference-view","version":"1.0.0"}, scope: "global", members: [], split: b5 }];
+import { ResolveError } from "ssot-contracts/resolve-error";
+export { ResolveError };
 export const composeDocuments = (() => {
 const patternSteps = new WeakMap();
 const specDocumentReader = source => path => source.readDocuments(path);
@@ -916,14 +918,6 @@ const entry = function entry(code, message, path) {
 };
 const fail = function fail(code, message, path) {
     throw new ResolveError([entry(code, message, path)]);
-};
-const ResolveError = class ResolveError extends Error {
-    errors;
-    constructor(errors) {
-        super(errors.map((e) => `${e.code}: ${e.message}`).join("\n"));
-        this.name = "ResolveError";
-        this.errors = errors;
-    }
 };
 const directoryOf = function relationDirectory(path) {
     if (path.length === 0)

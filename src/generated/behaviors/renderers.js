@@ -8,7 +8,7 @@ import { validate as validate1 } from "./renderer-input-1.js";
 const config1 = JSON.parse("{\"template\":{\"$ref\":\"template.hbs\"}}");
 import { validate as validate2 } from "./renderer-input-2.js";
 const config2 = JSON.parse("{}");
-import { checkInput, renderEngine, loadHandlebarsEngine, requireResources, jsonEngine } from "ssot-contracts/render/compiled";
+import { checkInput, renderEngine, createHandlebarsEngine, requireResources, jsonEngine } from "ssot-contracts/render/compiled";
 
 function renderer(render) {
   return { render,
@@ -22,8 +22,8 @@ function renderer(render) {
   };
 }
 
-export async function createRenderers(options = {}) {
-  const handlebarsEngine = await loadHandlebarsEngine({ helpers: options.helpers, templates });
+export function createRenderersSync(options = {}) {
+  const handlebarsEngine = createHandlebarsEngine({ helpers: options.helpers, templates });
   function render0(value, request) {
     const input = renderContext(value, request?.values, "cli-reference", "cli-reference");
     checkInput(validate0(input));
@@ -51,4 +51,8 @@ export async function createRenderers(options = {}) {
     ["custom"]: renderer(render1),
     ["option-lists"]: renderer(render2),
   };
+}
+
+export async function createRenderers(options = {}) {
+  return createRenderersSync(options);
 }

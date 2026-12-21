@@ -3021,6 +3021,9 @@ __export(primitives_exports, {
   refOpt: () => refOpt,
   round: () => round,
   skipConnection: () => skipConnection,
+  slBind: () => slBind,
+  slCat: () => slCat,
+  slField: () => slField,
   sortStr: () => sortStr,
   startsWith: () => startsWith,
   strLen: () => strLen,
@@ -3035,6 +3038,40 @@ __export(primitives_exports, {
   wireStr: () => wireStr,
   wireType: () => wireType
 });
+function slTypeName(v) {
+  if (v === null)
+    return "null";
+  if (typeof v === "bigint")
+    return "int";
+  if (typeof v === "number")
+    return "float";
+  if (Array.isArray(v))
+    return "arr";
+  return typeof v;
+}
+function slBind(scope, head) {
+  if (!Object.prototype.hasOwnProperty.call(scope, head))
+    throw new ExprFailure("UNKNOWN_BINDING", `unknown binding: ${head}`);
+  return scope[head];
+}
+function slField(op, cur, seg) {
+  if (cur === null) {
+    if (op === "refOpt")
+      return null;
+    throw new ExprFailure("NULL_REF", `null intermediate at .${seg}\uFF08?. \u3092\u4F7F\u3046\uFF09`);
+  }
+  if (typeof cur !== "object" || Array.isArray(cur))
+    throw new ExprFailure("TYPE_MISMATCH", `cannot access .${seg} on ${slTypeName(cur)}`);
+  if (!Object.prototype.hasOwnProperty.call(cur, seg))
+    throw new ExprFailure("MISSING_PROP", `missing property .${seg}`);
+  return cur[seg];
+}
+function slCat(...parts) {
+  for (const p of parts)
+    if (typeof p !== "string")
+      throw new ExprFailure("TYPE_MISMATCH", `concat: string \u306E\u307F\uFF08got ${slTypeName(p)}\u3002\u6570\u5024\u306E\u6697\u9ED9 toString \u306F\u5B58\u5728\u3057\u306A\u3044\uFF09`);
+  return parts.join("");
+}
 function ref(path, scope) {
   return refCore(path, scope, false);
 }

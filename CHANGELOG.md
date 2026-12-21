@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.37.13（2026-12-21）
+
+### 変更
+
+- ssot-contracts 0.21.23 と behavior-contracts 0.13.28 で検査コードを再生成し、型変換と標準処理を共有する。
+- TypeScript の生成物では、参照と文字列結合の共通処理を同梱の runtime に移した。既定の構成では再生成だけで更新できる。runtimeImport で behavior-contracts を指定する場合は 0.13.28 に更新する。
+
 ## 0.37.12（2026-12-21）
 
 ### 変更

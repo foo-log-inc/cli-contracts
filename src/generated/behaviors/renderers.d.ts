@@ -9,8 +9,11 @@ export interface Renderer {
   renderOperation(run: OperationRun, index: number, name: string, path: string, options?: RenderOptions): Promise<RenderResult>;
   sync(source: SpecSource, path: string, input: unknown, options?: RenderOutput & RenderOptions): ReturnType<typeof syncRendered>;
 }
-export declare function createRenderers(options?: { helpers?: Readonly<Record<string, Helper>>; operations?: RunOperation }): Promise<{
+type RendererOptions = { helpers?: Readonly<Record<string, Helper>>; operations?: RunOperation };
+type Renderers = {
   readonly "cli-reference": Renderer;
   readonly "custom": Renderer;
   readonly "option-lists": Renderer;
-}>;
+};
+export declare function createRenderersSync(options?: RendererOptions): Renderers;
+export declare function createRenderers(options?: RendererOptions): Promise<Renderers>;
