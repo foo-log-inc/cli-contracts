@@ -13,7 +13,9 @@
  */
 
 import { build } from "esbuild";
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import ts from "typescript";
+import { buildCli } from "./bundle/build.mjs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { sep } from "node:path";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
@@ -30,15 +32,10 @@ const externalSdks = [
   "agent-contracts-runtime",
 ];
 
-const resolveRuntimeDynamicImports = {
-  name: "resolve-runtime-dynamic-imports",
-  setup(_build) {},
-};
-
 /**
  * Plugin: inline build-time constants.
  *
- * - src/index.ts: replaces createRequire + package.json read with a constant.
+ * - src/package-info.ts: replaces createRequire + package.json read with a constant.
  * - src/cli.ts: strips the source shebang (banner provides it).
  * - src/generators/typescript.ts: inlines the policy-leaf.ts,
  *   program-runtime.ts and src/bc/ content so the generate command works without the
@@ -47,16 +44,10 @@ const resolveRuntimeDynamicImports = {
 const inlineBuildTimeConstants = {
   name: "inline-build-time-constants",
   setup(build) {
-    build.onLoad({ filter: /src[\\/]index\.ts$/ }, async (args) => {
-      let contents = readFileSync(args.path, "utf8");
-
-      contents = contents.replace(
-        /import { createRequire } from "node:module";\n\nconst require = createRequire\(import\.meta\.url\);\nconst pkg = require\("\.\.\/package\.json"\) as \{ version: string \};\n\nexport const VERSION: string = pkg\.version;/,
-        `export const VERSION: string = ${JSON.stringify(pkg.version)};`,
-      );
-
-      return { contents, loader: "ts" };
-    });
+    build.onLoad({ filter: /src[\\/]package-info\.ts$/ }, () => ({
+      contents: `export const VERSION = ${JSON.stringify(pkg.version)};
+        export const BC_RUNTIME_VERSION = ${JSON.stringify(pkg.dependencies["behavior-contracts"])};`,
+    }));
 
     build.onLoad({ filter: /src[\\/]cli\.ts$/ }, async (args) => {
       let contents = readFileSync(args.path, "utf8");
@@ -114,11 +105,9 @@ const inlineBuildTimeConstants = {
   },
 };
 
-const result = await build({
+await buildCli({
+  build, ts, bin: pkg.bin["cli-contracts"],
   entryPoints: ["src/cli.ts"],
-  bundle: true,
-  format: "esm",
-  platform: "node",
   target: "node22",
   outfile: "dist/cli-contracts.bundle.mjs",
   minify,
@@ -129,36 +118,10 @@ const result = await build({
   mainFields: ["module", "main"],
   conditions: ["import", "node"],
 
-  banner: {
-    js: [
-      "#!/usr/bin/env node",
-      "import { createRequire as __banner_createRequire } from 'module';",
-      "const require = __banner_createRequire(import.meta.url);",
-      "import { fileURLToPath as __banner_fileURLToPath } from 'url';",
-      "import { dirname as __banner_dirname } from 'path';",
-      "const __filename = __banner_fileURLToPath(import.meta.url);",
-      "const __dirname = __banner_dirname(__filename);",
-    ].join("\n"),
-  },
-
-  plugins: [resolveRuntimeDynamicImports, inlineBuildTimeConstants],
+  plugins: [inlineBuildTimeConstants],
 
   logLevel: "info",
 });
-
-if (result.errors.length > 0) {
-  process.exit(1);
-}
-
-// The command of the package (bin): it starts the bundle with the compile cache of Node.js, so that V8 compiles the
-// bundle once and reuses the code while the bundle is unchanged (module.enableCompileCache; the directory is that of
-// NODE_COMPILE_CACHE, else one below the temporary directory of the OS; NODE_DISABLE_COMPILE_CACHE turns it off).
-// The bundle is one module, which is compiled before any of its code runs, so the cache is enabled before it is imported.
-writeFileSync(
-  "dist/cli-contracts.mjs",
-  ["#!/usr/bin/env node", 'import { enableCompileCache } from "node:module";', "enableCompileCache();", 'await import("./cli-contracts.bundle.mjs");', ""].join("\n"),
-  { mode: 0o755 },
-);
 
 const stat = statSync("dist/cli-contracts.bundle.mjs");
 const sizeKB = (stat.size / 1024).toFixed(1);

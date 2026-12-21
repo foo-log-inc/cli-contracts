@@ -17,12 +17,14 @@
       "import": "./dist/agent.js",
       "types": "./dist/agent.d.ts"
     },
+    "./bundle": "./bundle/build.mjs",
     "./policy": {
       "import": "./dist/policy.js",
       "types": "./dist/policy.d.ts"
     }
   },
   "files": [
+    "bundle/*.mjs",
     "dist/cli-contracts.mjs",
     "dist/cli-contracts.bundle.mjs",
     "dist/cli-contracts.bundle.mjs.map",

@@ -460,4 +460,4 @@ const program = createProgram(handlers, VERSION, {
     return error.exitCode;
   },
 });
-void program.parse();
+export const completion = program.parse();

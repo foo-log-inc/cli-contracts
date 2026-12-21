@@ -10,7 +10,6 @@
 // invocation names exist, runs the handler, exits).
 
 import { existsSync } from "node:fs";
-import * as nodeModule from "node:module";
 import { bind } from "./bc/cli-program.js";
 import type { Entry, ExtractSpec, Invocation, NodeSpec } from "./bc/cli-program.js";
 
@@ -30,6 +29,8 @@ export interface UsageCommand {
 
 /** An argument as a handler receives it: a string, undefined for an optional one not given, a list for a variadic one. */
 export type ProcessedArgument = string | string[] | undefined;
+
+declare const __cliCommand: (() => void) | undefined;
 
 export interface ProgramHooks {
   /** The exit codes each contract command declares, by command id. */
@@ -122,10 +123,8 @@ async function carryOut(inv: Invocation, hooks: ProgramHooks): Promise<void> {
       hooks.introspect!(inv.commandId, record(inv.globals));
       return;
     default: {
-      // The handlers are loaded when a command runs (a CommandHandlersLoader imports their modules): with the compile cache of
-      // Node.js, V8 compiles those modules once and reuses the code while they are unchanged (NODE_DISABLE_COMPILE_CACHE turns it off).
-      // The cache is used on a Node.js that has it (22.1 and later); an earlier one runs the handlers without it.
-      (nodeModule as { enableCompileCache?: () => unknown }).enableCompileCache?.();
+      // 共通 bin から起動した場合だけ、通常コマンドの実行を知らせる。
+      if (typeof __cliCommand === "function") __cliCommand();
       const result = await hooks.command(inv.commandId, args, record(inv.opts), record(inv.globals));
       if (inv.showPrompt && typeof result === "string") process.stdout.write(result + "\n");
     }
