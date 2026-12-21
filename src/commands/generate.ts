@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
-import { parseContractFile, resolveRefs, validateContract } from "../contract-source.js";
+import { readContractSource, resolveRefs, validateContract } from "../contract-source.js";
 import { normalizeContract } from "../normalizer.js";
 import { runGenerators, type GenerateSource } from "../generators/index.js";
 import type { GenerateResult } from "../generated/types.js";
@@ -61,15 +60,15 @@ export async function readSources(contractFiles: readonly string[]): Promise<Gen
   const sources: GenerateSource[] = [];
   for (const file of contractFiles) {
     const filePath = resolve(file);
-    let doc = await parseContractFile(filePath);
-    const validation = await validateContract(doc, { basePath: dirname(filePath) });
+    const { document, yaml } = readContractSource(filePath);
+    const validation = await validateContract(document, { basePath: dirname(filePath) });
 
     if (!validation.valid) {
       return { validationFailed: true, result: validation };
     }
 
-    doc = resolveRefs(doc, { basePath: dirname(filePath) });
-    sources.push({ file, ctx: await normalizeContract(doc), contractYaml: readFileSync(filePath, "utf-8") });
+    const doc = resolveRefs(document, { basePath: dirname(filePath) });
+    sources.push({ file, ctx: await normalizeContract(doc), contractYaml: yaml });
   }
   return sources;
 }

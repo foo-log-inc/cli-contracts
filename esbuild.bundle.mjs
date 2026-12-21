@@ -14,7 +14,8 @@
 
 import { build } from "esbuild";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { sep } from "node:path";
+import { resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const minify = process.argv.includes("--minify");
@@ -30,15 +31,10 @@ const externalSdks = [
   "agent-contracts-runtime",
 ];
 
-const resolveRuntimeDynamicImports = {
-  name: "resolve-runtime-dynamic-imports",
-  setup(_build) {},
-};
-
 /**
  * Plugin: inline build-time constants.
  *
- * - src/index.ts: replaces createRequire + package.json read with a constant.
+ * - src/package-info.ts: replaces createRequire + package.json read with a constant.
  * - src/cli.ts: strips the source shebang (banner provides it).
  * - src/generators/typescript.ts: inlines the policy-leaf.ts,
  *   program-runtime.ts and src/bc/ content so the generate command works without the
@@ -47,16 +43,15 @@ const resolveRuntimeDynamicImports = {
 const inlineBuildTimeConstants = {
   name: "inline-build-time-constants",
   setup(build) {
-    build.onLoad({ filter: /src[\\/]index\.ts$/ }, async (args) => {
-      let contents = readFileSync(args.path, "utf8");
+    build.onLoad({ filter: /src[\\/]package-info\.ts$/ }, () => ({
+      contents: `export const VERSION = ${JSON.stringify(pkg.version)};
+        export const BC_RUNTIME_VERSION = ${JSON.stringify(pkg.dependencies["behavior-contracts"])};`,
+    }));
 
-      contents = contents.replace(
-        /import { createRequire } from "node:module";\n\nconst require = createRequire\(import\.meta\.url\);\nconst pkg = require\("\.\.\/package\.json"\) as \{ version: string \};\n\nexport const VERSION: string = pkg\.version;/,
-        `export const VERSION: string = ${JSON.stringify(pkg.version)};`,
-      );
-
-      return { contents, loader: "ts" };
-    });
+    // 自己生成した CLI と生成器が共有する同一の Behavior を一度だけ含める。
+    build.onResolve({ filter: /^\.\/bc\/cli-program\.js$/ }, args =>
+      args.resolveDir.endsWith("/src/generated") ? { path: resolve("src/bc/cli-program.ts") } : undefined,
+    );
 
     build.onLoad({ filter: /src[\\/]cli\.ts$/ }, async (args) => {
       let contents = readFileSync(args.path, "utf8");
@@ -74,29 +69,6 @@ const inlineBuildTimeConstants = {
         )
         .map((path) => [path, readFileSync(`src/${path}`, "utf8")]),
     );
-    // The files contractSources() reads (src/contract-source.ts): the Contracts, the bindings, the Schemas and the Renderer Contracts with their templates.
-    const contractSources = Object.fromEntries(
-      ["contracts", "schemas", "renderers"].flatMap((dir) =>
-        readdirSync(dir, { recursive: true, encoding: "utf-8" })
-          .map((path) => path.split(sep).join("/"))
-          .filter((path) => statSync(`${dir}/${path}`).isFile())
-          .sort()
-          .map((path) => [`${dir}/${path}`, readFileSync(`${dir}/${path}`, "utf8")]),
-      ),
-    );
-    build.onLoad({ filter: /src[\\/]contract-source\.ts$/ }, async (args) => {
-      let contents = readFileSync(args.path, "utf8");
-
-      const replaced = contents.replace(
-        /\/\/ <contract-sources>[^\n]*\n[\s\S]*?\/\/ <\/contract-sources>/,
-        // A function, so that a `$` in the files is not read as a replacement pattern.
-        () => `function contractSources(): Record<string, string> {\n  return ${JSON.stringify(contractSources)};\n}`,
-      );
-      if (replaced === contents) throw new Error("esbuild.bundle.mjs: contract-sources in contract-source.ts was not found");
-      contents = replaced;
-
-      return { contents, loader: "ts" };
-    });
 
     build.onLoad({ filter: /generators[\\/]typescript\.ts$/ }, async (args) => {
       let contents = readFileSync(args.path, "utf8");
@@ -117,6 +89,8 @@ const inlineBuildTimeConstants = {
 const result = await build({
   entryPoints: ["src/cli.ts"],
   bundle: true,
+  alias: { "ssot-contracts/check": fileURLToPath(new URL("./yaml.js", import.meta.resolve("ssot-contracts/check"))) },
+  metafile: process.argv.includes("--metafile"),
   format: "esm",
   platform: "node",
   target: "node22",
@@ -141,7 +115,7 @@ const result = await build({
     ].join("\n"),
   },
 
-  plugins: [resolveRuntimeDynamicImports, inlineBuildTimeConstants],
+  plugins: [inlineBuildTimeConstants],
 
   logLevel: "info",
 });
@@ -160,6 +134,7 @@ writeFileSync(
   { mode: 0o755 },
 );
 
+if (result.metafile) writeFileSync("dist/meta.json", JSON.stringify(result.metafile));
 const stat = statSync("dist/cli-contracts.bundle.mjs");
 const sizeKB = (stat.size / 1024).toFixed(1);
 const sizeMB = (stat.size / 1024 / 1024).toFixed(2);

@@ -385,6 +385,12 @@ function requireObject(v, ctx) {
     fail("TYPE_MISMATCH", `${ctx}: object (map) expected, got ${typeName(v)}`);
   return v;
 }
+function codePointCore(s) {
+  const cp = requireString(s, "codePoint").codePointAt(0);
+  if (cp === void 0)
+    fail("TYPE_MISMATCH", "codePoint: non-empty string expected");
+  return BigInt(cp);
+}
 function strLenCore(s) {
   let n = 0n;
   for (const _ of requireString(s, "strLen"))
@@ -550,8 +556,11 @@ function getCore(e, key, optional) {
     fail("TYPE_MISMATCH", `cannot access .${key} on ${typeName(e)}`);
   return Object.hasOwn(e, key) ? e[key] : null;
 }
+function foldItems(over) {
+  return over === null ? [] : requireArray(over, "fold over");
+}
 function foldCore(init, over, step) {
-  const xs = over === null ? [] : requireArray(over, "fold over");
+  const xs = foldItems(over);
   let acc = init;
   for (const e of xs)
     acc = step(acc, e);
@@ -602,7 +611,7 @@ function foldStepAppendKind(step, acc, as) {
   return kind(step);
 }
 function foldAppendCore(init, over, step) {
-  const xs = over === null ? [] : requireArray(over, "fold over");
+  const xs = foldItems(over);
   const acc = Array.isArray(init) ? [...init] : init;
   for (const e of xs)
     step(acc, e);
@@ -795,6 +804,8 @@ function evaluate(node, scope = {}) {
     case "len":
       return lenCore(evaluate(argUnary(op, arg), scope));
     // ── 文字列・配列・Record（expression-ir.md §3.2。被演算子は左から右に評価し、構造の検査は評価に先立つ）──
+    case "codePoint":
+      return codePointCore(evaluate(argUnary(op, arg), scope));
     case "strLen":
       return strLenCore(evaluate(argUnary(op, arg), scope));
     case "intToStr":
@@ -2308,6 +2319,7 @@ var OPERATOR_TYPE_SIGNATURES = /* @__PURE__ */ Object.freeze({
   // 長さ: 配列 → int。
   len: { arity: "unary", operands: "arr", result: "int" },
   // 文字列（code point 単位 — expression-ir.md §3.2）。
+  codePoint: { arity: "unary", operands: "string", result: "int" },
   strLen: { arity: "unary", operands: "string", result: "int" },
   chars: { arity: "unary", operands: "string", result: { arr: "string" } },
   // 整数 → 10 進の文字列（float は対象外 — expression-ir.md §3.2）。
@@ -2512,6 +2524,7 @@ var PORTABLE_EXPR_OPERATORS = /* @__PURE__ */ new Set([
   "failIf",
   "len",
   "strLen",
+  "codePoint",
   "startsWith",
   "indexOf",
   "strSlice",
@@ -2961,6 +2974,7 @@ __export(primitives_exports, {
   at: () => at,
   chars: () => chars,
   coalesce: () => coalesce,
+  codePoint: () => codePoint,
   concat: () => concat,
   cond: () => cond,
   conformForbiddenKey: () => conformForbiddenKey,
@@ -2975,6 +2989,7 @@ __export(primitives_exports, {
   floor: () => floor,
   fold: () => fold,
   foldAppend: () => foldAppend,
+  foldItems: () => foldItems,
   fromEntries: () => fromEntries,
   ge: () => ge,
   get: () => get,
@@ -3108,6 +3123,9 @@ function len(a) {
 }
 function strLen(a) {
   return strLenCore(a);
+}
+function codePoint(a) {
+  return codePointCore(a);
 }
 function intToStr(a) {
   return intToStrCore(a);

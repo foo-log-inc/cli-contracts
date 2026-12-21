@@ -90,7 +90,7 @@ describe("an entry without each", () => {
     const dir = templateDirectory(`name: m\nentrypoints:\n  - template: t.hbs\n    output: t.txt\n`, { "t.hbs": "{{anchor info.title}}" });
     const { generator } = await run(dir);
     expect(generator.status).toBe("failed");
-    expect(generator.error).toMatch(/anchor/);
+    expect(generator.error).toContain('Missing helper: "anchor"');
   });
 });
 
