@@ -1,11 +1,5 @@
-# The configuration of the ssot-contracts command line (`npm run types:generate`, `npm run types:check`, and
-# `npm run behaviors:generate` (`ssot-contracts compile-behaviors --out src/generated/behaviors --documents --embed ...`), which
-# generates the Behaviors of contracts/ that src/contract-source.ts runs, and documents.js: the documents of contracts/, schemas/ and
-# the Renderer Contracts of renderers/ parsed at build time, the resolutions of the Contracts and the precompiled templates, which
-# src/contract-source.ts gives to every run; `npm run behaviors:check` reports a module that differs from a fresh generation, and a
-# check with Behaviors that do not match the Contracts fails with behaviors-stale).
-# The structure of the documents is checked through src/contract-source.ts, which gives ssot-contracts the files of
-# contracts/ and schemas/ as a memory source, so no binding is declared here.
+# types と利用者の設定では対象ファイルを指定しない。
+# scripts/compile-behaviors.mjs が生成時だけ contracts/bindings.yaml を取り込む。
 contracts:
   - contracts
 instances: []

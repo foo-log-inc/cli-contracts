@@ -7,6 +7,25 @@ export interface CliCommandElement {
 
 export type CliContractsDocumentLocal = CliContractsDocument;
 
+export interface SchemaTable {
+  schema?: unknown;
+  units?: string[];
+  prefix?: string;
+  name?: string;
+  keyword?: string;
+  parentKind?: string;
+  kind?: string;
+  ref?: string;
+  nested?: boolean;
+  arrayObject?: boolean;
+  record?: boolean;
+  enumeration?: string[];
+  format?: string;
+  minimum?: string;
+  maximum?: string;
+  suffix?: string;
+}
+
 export type CliSlotElement = Record<string, unknown>;
 
 export interface Argument {

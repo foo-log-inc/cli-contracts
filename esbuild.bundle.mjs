@@ -15,8 +15,9 @@
 import { build } from "esbuild";
 import ts from "typescript";
 import { buildCli } from "./bundle/build.mjs";
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { sep } from "node:path";
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const minify = process.argv.includes("--minify");
@@ -49,6 +50,11 @@ const inlineBuildTimeConstants = {
         export const BC_RUNTIME_VERSION = ${JSON.stringify(pkg.dependencies["behavior-contracts"])};`,
     }));
 
+    // 自己生成した CLI と生成器が共有する同一の Behavior を一度だけ含める。
+    build.onResolve({ filter: /^\.\/bc\/cli-program\.js$/ }, args =>
+      args.resolveDir.endsWith("/src/generated") ? { path: resolve("src/bc/cli-program.ts") } : undefined,
+    );
+
     build.onLoad({ filter: /src[\\/]cli\.ts$/ }, async (args) => {
       let contents = readFileSync(args.path, "utf8");
       contents = contents.replace(/^#!.*\n/, "");
@@ -65,29 +71,6 @@ const inlineBuildTimeConstants = {
         )
         .map((path) => [path, readFileSync(`src/${path}`, "utf8")]),
     );
-    // The files contractSources() reads (src/contract-source.ts): the Contracts, the bindings, the Schemas and the Renderer Contracts with their templates.
-    const contractSources = Object.fromEntries(
-      ["contracts", "schemas", "renderers"].flatMap((dir) =>
-        readdirSync(dir, { recursive: true, encoding: "utf-8" })
-          .map((path) => path.split(sep).join("/"))
-          .filter((path) => statSync(`${dir}/${path}`).isFile())
-          .sort()
-          .map((path) => [`${dir}/${path}`, readFileSync(`${dir}/${path}`, "utf8")]),
-      ),
-    );
-    build.onLoad({ filter: /src[\\/]contract-source\.ts$/ }, async (args) => {
-      let contents = readFileSync(args.path, "utf8");
-
-      const replaced = contents.replace(
-        /\/\/ <contract-sources>[^\n]*\n[\s\S]*?\/\/ <\/contract-sources>/,
-        // A function, so that a `$` in the files is not read as a replacement pattern.
-        () => `function contractSources(): Record<string, string> {\n  return ${JSON.stringify(contractSources)};\n}`,
-      );
-      if (replaced === contents) throw new Error("esbuild.bundle.mjs: contract-sources in contract-source.ts was not found");
-      contents = replaced;
-
-      return { contents, loader: "ts" };
-    });
 
     build.onLoad({ filter: /generators[\\/]typescript\.ts$/ }, async (args) => {
       let contents = readFileSync(args.path, "utf8");
@@ -105,9 +88,11 @@ const inlineBuildTimeConstants = {
   },
 };
 
-await buildCli({
+const result = await buildCli({
   build, ts, bin: pkg.bin["cli-contracts"],
   entryPoints: ["src/cli.ts"],
+  alias: { "ssot-contracts/check": fileURLToPath(new URL("./yaml.js", import.meta.resolve("ssot-contracts/check"))) },
+  metafile: process.argv.includes("--metafile"),
   target: "node22",
   outfile: "dist/cli-contracts.bundle.mjs",
   minify,
@@ -123,6 +108,7 @@ await buildCli({
   logLevel: "info",
 });
 
+if (result.metafile) writeFileSync("dist/meta.json", JSON.stringify(result.metafile));
 const stat = statSync("dist/cli-contracts.bundle.mjs");
 const sizeKB = (stat.size / 1024).toFixed(1);
 const sizeMB = (stat.size / 1024 / 1024).toFixed(2);

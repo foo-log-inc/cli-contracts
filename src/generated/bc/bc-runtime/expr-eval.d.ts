@@ -62,6 +62,8 @@ export declare function eqNeCore(op: "eq" | "ne", a: Value, b: Value): Value;
 export declare function compareCore(op: "lt" | "le" | "gt" | "ge", a: Value, b: Value): Value;
 /** len（配列のみ）。 */
 export declare function lenCore(a: Value): Value;
+/** 文字列の先頭の Unicode code point。 */
+export declare function codePointCore(s: Value): Value;
 /** strLen — code point の数。 */
 export declare function strLenCore(s: Value): Value;
 /** intToStr — 整数の 10 進の文字列（負は `-` のみ。float は対象外で TYPE_MISMATCH。expression-ir.md §3.2）。 */
@@ -122,6 +124,8 @@ export declare function atCore(c: Value, k: Value): Value;
  * getOpt は null。e が object でなければ `TYPE_MISMATCH`。欄・キーが無ければ null（map は opt<V>。struct は型検査が欄の存在を保証する）。
  */
 export declare function getCore(e: Value, key: string, optional: boolean): Value;
+/** fold の入力の規則を interpreter と生成したループで共有する。 */
+export declare function foldItems(over: Value): Value[];
 /**
  * fold — init を初期の累積値とし、over の要素ごとに step で累積値を更新する（束縛は step の中だけ。意味論は expression-ir.md §3.3）。
  * over が null なら空の反復、配列でなければ TYPE_MISMATCH。評価の順は init → over → 各要素の step（呼び側が init・over を
