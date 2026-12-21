@@ -1404,55 +1404,14 @@ def resolve_exit(exits, formatOption, outcome):
     outcome = in4
     t_n0 = None
     produced_n0 = False
-    t_n1 = None
-    produced_n1 = False
-    t_n2 = None
-    produced_n2 = False
-    # map 'n0' (pure expression)
-    over_n0 = exits
-    col_n0 = []
-    for e_n0 in over_n0:
-        if (not ((e_n0["code"] == outcome["exitCode"]) and e_n0["stdout"])):
-            continue
-        col_n0.append(e_n0)
-    t_n0 = col_n0
+    # expr 'n0'
+    x1 = {"stderr": False, "stdout": False, "text": False}
+    for x2 in exits:
+        x1 = (x1 if (x2["code"] != outcome["exitCode"]) else {"stderr": (x1["stderr"] or x2["stderr"]), "stdout": (x1["stdout"] or x2["stdout"]), "text": (x1["text"] or (x2["stderrFormat"] == "text"))})
+    t_n0 = x1
     produced_n0 = True
-    # map 'n1' (pure expression)
-    over_n1 = exits
-    col_n1 = []
-    for e_n1 in over_n1:
-        if (not ((e_n1["code"] == outcome["exitCode"]) and e_n1["stderr"])):
-            continue
-        col_n1.append(e_n1)
-    t_n1 = col_n1
-    produced_n1 = True
-    # map 'n2' (pure expression)
-    over_n2 = exits
-    col_n2 = []
-    for e_n2 in over_n2:
-        if (not ((e_n2["code"] == outcome["exitCode"]) and (e_n2["stderrFormat"] == "text"))):
-            continue
-        col_n2.append(e_n2)
-    t_n2 = col_n2
-    produced_n2 = True
-    x1 = (outcome["errorCode"] != "")
-    x2 = _bc_len(t_n0)
-    x3 = (x2 > 0)
-    if x1:
-        x4 = _bc_len(t_n2)
-        x5 = ("text" if (x4 > 0) else "json")
-    else:
-        x5 = ("yaml" if (x3 and (formatOption != "json")) else "json")
-    if x1:
-        x8 = "stderr"
-    else:
-        if x3:
-            x7 = "stdout"
-        else:
-            x6 = _bc_len(t_n1)
-            x7 = ("stderr" if (x6 > 0) else "none")
-        x8 = x7
-    return {"exitCode": outcome["exitCode"], "format": x5, "stream": x8}
+    x3 = (outcome["errorCode"] != "")
+    return {"exitCode": outcome["exitCode"], "format": (("text" if t_n0["text"] else "json") if x3 else ("yaml" if (t_n0["stdout"] and (formatOption != "json")) else "json")), "stream": ("stderr" if x3 else ("stdout" if t_n0["stdout"] else ("stderr" if t_n0["stderr"] else "none")))}
 
 
 def parse_invocation(tree, levels, version, argv):

@@ -366,6 +366,12 @@ export interface DeclaredExit {
   stderrFormat: string;
 }
 
+interface ExitFlags {
+  stdout: boolean;
+  stderr: boolean;
+  text: boolean;
+}
+
 /** What a handler ended with: the exit code and, for a failure, the error's code and message. */
 export interface HandlerOutcome {
   exitCode: Int;
@@ -1291,11 +1297,16 @@ export class CliProgram {
   @behavior
   static resolveExit(exits: DeclaredExit[], formatOption: string, outcome: HandlerOutcome): ResolvedExit {
     const failed: boolean = outcome.errorCode !== "";
-    const toStdout: boolean = exits.some((e) => e.code === outcome.exitCode && e.stdout);
-    const toStderr: boolean = exits.some((e) => e.code === outcome.exitCode && e.stderr);
-    const stream: string = failed ? "stderr" : toStdout ? "stdout" : toStderr ? "stderr" : "none";
-    const textFailure: boolean = exits.some((e) => e.code === outcome.exitCode && e.stderrFormat === "text");
-    const format: string = failed ? (textFailure ? "text" : "json") : toStdout && formatOption !== "json" ? "yaml" : "json";
+    const flags: ExitFlags = exits.reduce<ExitFlags>(
+      (acc, e) => e.code !== outcome.exitCode ? acc : {
+        stdout: acc.stdout || e.stdout,
+        stderr: acc.stderr || e.stderr,
+        text: acc.text || e.stderrFormat === "text",
+      },
+      { stdout: false, stderr: false, text: false },
+    );
+    const stream: string = failed ? "stderr" : flags.stdout ? "stdout" : flags.stderr ? "stderr" : "none";
+    const format: string = failed ? (flags.text ? "text" : "json") : flags.stdout && formatOption !== "json" ? "yaml" : "json";
     return { stream, format, exitCode: outcome.exitCode };
   }
 

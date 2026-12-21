@@ -1823,64 +1823,15 @@ namespace {
             $outcome = $in4;
             $t_n0 = null;
             $produced_n0 = false;
-            $t_n1 = null;
-            $produced_n1 = false;
-            $t_n2 = null;
-            $produced_n2 = false;
-            // map 'n0' (pure expression)
-            $over_n0 = $exits;
-            $col_n0 = [];
-            foreach ($over_n0 as $e_n0) {
-                if ((!(($e_n0->code === $outcome->exitCode) && $e_n0->stdout))) {
-                    continue;
-                }
-                $col_n0[] = $e_n0;
+            // expr 'n0'
+            $x1 = (object) ["stderr" => false, "stdout" => false, "text" => false];
+            foreach ($exits as $x2) {
+                $x1 = (($x2->code !== $outcome->exitCode) ? $x1 : (object) ["stderr" => ($x1->stderr || $x2->stderr), "stdout" => ($x1->stdout || $x2->stdout), "text" => ($x1->text || ($x2->stderrFormat === "text"))]);
             }
-            $t_n0 = $col_n0;
+            $t_n0 = $x1;
             $produced_n0 = true;
-            // map 'n1' (pure expression)
-            $over_n1 = $exits;
-            $col_n1 = [];
-            foreach ($over_n1 as $e_n1) {
-                if ((!(($e_n1->code === $outcome->exitCode) && $e_n1->stderr))) {
-                    continue;
-                }
-                $col_n1[] = $e_n1;
-            }
-            $t_n1 = $col_n1;
-            $produced_n1 = true;
-            // map 'n2' (pure expression)
-            $over_n2 = $exits;
-            $col_n2 = [];
-            foreach ($over_n2 as $e_n2) {
-                if ((!(($e_n2->code === $outcome->exitCode) && ($e_n2->stderrFormat === "text")))) {
-                    continue;
-                }
-                $col_n2[] = $e_n2;
-            }
-            $t_n2 = $col_n2;
-            $produced_n2 = true;
-            $x1 = ($outcome->errorCode !== "");
-            $x2 = \count($t_n0);
-            $x3 = ($x2 > 0);
-            if ($x1) {
-                $x4 = \count($t_n2);
-                $x5 = (($x4 > 0) ? "text" : "json");
-            } else {
-                $x5 = (($x3 && ($formatOption !== "json")) ? "yaml" : "json");
-            }
-            if ($x1) {
-                $x8 = "stderr";
-            } else {
-                if ($x3) {
-                    $x7 = "stdout";
-                } else {
-                    $x6 = \count($t_n1);
-                    $x7 = (($x6 > 0) ? "stderr" : "none");
-                }
-                $x8 = $x7;
-            }
-            return (object) ["exitCode" => $outcome->exitCode, "format" => $x5, "stream" => $x8];
+            $x3 = ($outcome->errorCode !== "");
+            return (object) ["exitCode" => $outcome->exitCode, "format" => ($x3 ? ($t_n0->text ? "text" : "json") : (($t_n0->stdout && ($formatOption !== "json")) ? "yaml" : "json")), "stream" => ($x3 ? "stderr" : ($t_n0->stdout ? "stdout" : ($t_n0->stderr ? "stderr" : "none")))];
         }
 
         public static function parseInvocation(mixed $tree, mixed $levels, mixed $version, mixed $argv): mixed

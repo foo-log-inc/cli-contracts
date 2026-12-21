@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { stringify as yamlStringify } from "yaml";
+import { formatOutput } from "../output.js";
 import { resolveContractFile } from "../contract-source.js";
 
 export interface ResolveCommandOptions {
@@ -22,10 +22,7 @@ export async function runResolve(
   const result = await resolveContractFile(filePath);
   const format = options.format ?? "yaml";
 
-  const output =
-    format === "json"
-      ? JSON.stringify(result.document, null, 2) + "\n"
-      : yamlStringify(result.document, { lineWidth: 120 });
+  const output = formatOutput(result.document, format);
 
   return {
     document: result.document,

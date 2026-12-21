@@ -45,7 +45,6 @@ export { UntypedNodeError, ExprTypeError, NodeTypeError } from "./type-gate.js";
 export { OPERATOR_TYPE_SIGNATURES, operatorSignature, resolveOperatorResult, isValueOperator, } from "./expr-operator-types.js";
 export type { OperatorSignature, OperatorResultRule, OperandConstraint } from "./expr-operator-types.js";
 export { decodeValue, deepEquals } from "./codec.js";
+export * from "./primitives.js";
 export * as codegenPrimitives from "./primitives.js";
-export { mapWithConcurrency, unproducedValue, skipConnection, } from "./primitives.js";
-export type { Expr } from "./primitives.js";
 //# sourceMappingURL=runtime.d.ts.map

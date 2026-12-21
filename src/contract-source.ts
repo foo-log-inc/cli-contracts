@@ -2,8 +2,7 @@
 import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, parse as parsePath, resolve } from "node:path";
-import { parse as parseYamlText } from "yaml";
-import { parseYaml } from "ssot-contracts/check";
+import { parseYaml } from "ssot-contracts/yaml";
 import { bindingTable, composeDocuments, type BindingError, type BindingRow } from "./generated/behaviors/bindings.js";
 import { prepareOperations, relationResolve, type RelationInstance } from "./generated/behaviors/relations.js";
 import { validators, resolveSchemaRefs } from "./generated/behaviors/index.js";
@@ -184,9 +183,26 @@ export interface ResolveResult {
   basePaths: string[];
 }
 
+/** 設定・テンプレート定義・テストケース・埋め込み契約は空でない 1 文書に限る。 */
+export function parseSingleDocument(content: string, file: string): unknown {
+  let documents: unknown[];
+  try {
+    documents = parseYaml(content, file);
+  } catch (error) {
+    throw new ParseError(`Invalid YAML: ${reasons(inputErrors(error))}`, file, error as Error);
+  }
+  if (documents.length !== 1 || documents[0] === null) {
+    throw new ParseError("Invalid YAML: expected one non-empty document", file);
+  }
+  return documents[0];
+}
+
 let parsedContract: { yaml: string; document: Record<string, unknown> } | undefined;
 export function contractDocument(contractYaml: string): Record<string, unknown> {
-  if (parsedContract?.yaml !== contractYaml) parsedContract = { yaml: contractYaml, document: parseYamlText(contractYaml) };
+  if (parsedContract?.yaml !== contractYaml) {
+    const document = parseSingleDocument(contractYaml, "<string>") as Record<string, unknown>;
+    parsedContract = { yaml: contractYaml, document };
+  }
   return parsedContract.document;
 }
 
@@ -266,15 +282,7 @@ export async function parseConfigFile(filePath: string): Promise<CliContractsCon
 
 /** The configuration of a text, checked against the Schema of the configuration. Throws `ParseError`. */
 export async function parseConfigString(content: string, filePath = "<string>"): Promise<CliContractsConfig> {
-  let raw: unknown;
-  let aliased = false;
-  try {
-    raw = parseYamlText(content, { onAnchor: (_, count) => { if (count > 1) aliased = true; } });
-  } catch (err) {
-    throw new ParseError(`Invalid YAML: ${(err as Error).message}`, filePath, err as Error);
-  }
-  // YAML の別名が循環する場合は従来の JSON の診断を返す。
-  if (aliased) JSON.stringify(raw);
+  const raw = parseSingleDocument(content, filePath);
   const failure = await structureFailure("cli.config", raw);
   if (failure !== undefined) throw new ParseError(failure, filePath);
   return raw as CliContractsConfig;

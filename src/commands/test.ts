@@ -2,8 +2,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { parse as parseYaml } from "yaml";
-import { parseContractFile, resolveRefs } from "../contract-source.js";
+import { parseContractFile, parseSingleDocument, resolveRefs } from "../contract-source.js";
 import { normalizeContract } from "../normalizer.js";
 import { optionFlags } from "../option-flags.js";
 import { programCommand } from "../program-options.js";
@@ -135,8 +134,9 @@ async function loadTestCases(casesDir: string): Promise<ContractTestCase[]> {
 
   const cases: ContractTestCase[] = [];
   for (const file of files.filter((f) => f.endsWith(".yaml") || f.endsWith(".yml"))) {
-    const content = await readFile(join(casesDir, file), "utf-8");
-    const testCase = parseYaml(content) as ContractTestCase;
+    const path = join(casesDir, file);
+    const content = await readFile(path, "utf-8");
+    const testCase = parseSingleDocument(content, path) as ContractTestCase;
     cases.push(testCase);
   }
   return cases;

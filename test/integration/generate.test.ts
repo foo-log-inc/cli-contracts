@@ -222,6 +222,14 @@ describe("runGenerate with several contract files", () => {
   const contracts = [resolve(FIXTURES, "valid-contract.yaml"), resolve(FIXTURES, "minimal-contract.yaml")];
   const configOf = (generators: Record<string, GeneratorConfig>): CliContractsConfig => ({ version: "0.1.0", generators });
 
+  it.each(["", "entrypoints: []\n---\nentrypoints: []"])("空または複数文書のテンプレート定義を拒否する (%s)", async (text) => {
+    const manifest = join(tmpDir, "generator.yaml");
+    await writeFile(manifest, text);
+    const sets = { enabled: true, output: join(tmpDir, "out"), templates: tmpDir };
+    const result = await runGenerate([contracts[0]], { config: configOf({ sets }) });
+    expect(result.generators[0]).toMatchObject({ status: "failed", files: [], error: expect.stringContaining(manifest) });
+  });
+
   it("runs each generator on every contract file", async () => {
     // A template that writes one file per command set, named after it.
     const templates = join(tmpDir, "templates");

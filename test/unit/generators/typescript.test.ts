@@ -537,7 +537,7 @@ components:
         "  empty: ~",
         "  defaults: &defaults { retries: 1 }",
         "  merged:",
-        "    <<: *defaults",
+        '    "<<": *defaults',
         "",
       ].join("\n");
     const doc = await parseContractString(contractYaml, "inline.yaml");
@@ -554,6 +554,10 @@ components:
       empty: null,
       defaults: { retries: 1 },
       merged: { "<<": { retries: 1 } },
+    });
+    await expect(parseContractString(contractYaml.replace('"<<"', "<<"), "inline.yaml")).rejects.toMatchObject({
+      name: "ParseError",
+      cause: { errors: [{ code: "yaml-error" }] },
     });
   });
 
