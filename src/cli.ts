@@ -21,4 +21,4 @@ const program = createProgram(async () => (await import("./cli-handlers.js")).ha
     return error.exitCode;
   },
 });
-void program.parse();
+export const completion = program.parse();
