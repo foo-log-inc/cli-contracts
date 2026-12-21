@@ -3,7 +3,7 @@ import { build } from "esbuild";
 import ts from "typescript";
 import { execFile, spawnSync } from "node:child_process";
 import { promisify } from "node:util";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -47,6 +47,20 @@ function run(cache: string, op = "test", entry = bin, disabled = false) {
   });
   return { status, stdout, stderr };
 }
+
+it("win32 では cache を作らず単独の ESM と同じ結果を返す", () => {
+  const cache = mkdtempSync(join(root, "win32-"));
+  const preload = join(root, "win32.mjs");
+  writeFileSync(preload, 'Object.defineProperty(process, "platform", { value: "win32" });');
+  const direct = run(cache, "test", outfile);
+  expect(direct.status).toBe(0);
+  const { status, stdout, stderr } = spawnSync(process.execPath,
+    ["--import", pathToFileURL(preload).href, bin, "test", pathToFileURL(plugin).href], {
+      cwd: tmpdir(), encoding: "utf8", env: { ...process.env, XDG_CACHE_HOME: cache, NODE_DISABLE_COMPILE_CACHE: "0" },
+    });
+  expect({ status, stdout, stderr }).toEqual(direct);
+  expect(files(cache)).toEqual([]);
+});
 
 describe.skipIf(process.platform === "win32")("共通 bin", () => {
   it("単独の ESM と初回・再利用で、別 cwd から SDK と file URL の同じモジュールを読む", () => {
@@ -119,7 +133,7 @@ describe.skipIf(process.platform === "win32")("共通 bin", () => {
     vi.stubEnv("XDG_CACHE_HOME", link);
     try {
       const target = cacheDirectory("app");
-      expect(target).toBeTruthy();
+      expect(target).toBe(realpathSync(join(parent, "app")));
       const check = (path: string, mode: number, uid = process.getuid!()) =>
         cacheDirectory("app", (p: string) => p === path ? { mode, uid, isDirectory: () => true } : statSync(p));
       for (const mode of [0o720, 0o702]) {
