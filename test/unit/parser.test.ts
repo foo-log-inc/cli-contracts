@@ -98,6 +98,16 @@ info:
 });
 
 describe("parseConfigString", () => {
+  it("非有限数を出現順に文書全体の構造エラーとして返す", async () => {
+    await expect(parseConfigString("x: .inf\ny: .nan", "test.yaml")).rejects.toThrow(
+      "test.yaml: Schema validation failed:\n  (root): the number at '/x' is not finite\n  (root): the number at '/y' is not finite",
+    );
+  });
+
+  it("別名の循環では JSON の診断を返す", async () => {
+    await expect(parseConfigString("x: &x [*x]")).rejects.toThrow("Converting circular structure to JSON");
+  });
+
   it("parses valid config YAML", async () => {
     const yaml = `
 version: 0.1.0

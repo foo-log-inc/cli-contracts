@@ -1,0 +1,94 @@
+id: cli.schema-table
+version: 1.0.0
+typeName: SchemaTable
+authority: |
+  CLI リファレンスの Schema 表。走査順と property の列挙は Std に従い、
+  表示する行、パスと型名を各訪問の親の状態から決める。
+schema:
+  type: object
+  properties:
+    schema: {}
+    units: { type: array, items: { type: string } }
+    prefix: { type: string }
+    name: { type: string }
+    keyword: { type: string }
+    parentKind: { type: string }
+    kind: { type: string }
+    ref: { type: string }
+    nested: { type: boolean }
+    arrayObject: { type: boolean }
+    record: { type: boolean }
+    enumeration: { type: array, items: { type: string } }
+    format: { type: string }
+    minimum: { type: string }
+    maximum: { type: string }
+    suffix: { type: string }
+behaviors:
+  visits:
+    kind: operation
+    description: Schema を先行順で一度走査する。
+    source: |
+      @behavior static visits(self: Self): SchemaVisit[] {
+        return Std.walkSchema(self.schema);
+      }
+  properties:
+    kind: operation
+    description: 宣言順に親の properties を得る。
+    source: |
+      @behavior static properties(self: Self): SchemaProperty[] {
+        return Std.schemaProperties(self.schema);
+      }
+  jsonInline:
+    kind: operation
+    description: 値を一行の JSON にする。
+    source: |
+      @behavior static jsonInline(self: Self): string {
+        return Std.jsonText(self.schema);
+      }
+  anchor:
+    kind: operation
+    description: 章見出しのリンク先を得る。
+    source: |
+      @behavior static anchor(self: Self): string {
+        return (self.units ?? []).map(c => /[a-z0-9-]/.test(c) ? c : "-").join("");
+      }
+  refName:
+    kind: operation
+    description: 参照先の最後の要素を得る。
+    source: |
+      @behavior static refName(self: Self): string {
+        return [...(self.ref ?? "")].reduce((name: string, c) => c === "/" ? "" : name + c, "");
+      }
+  row:
+    kind: operation
+    description: properties の行と items を介して展開する経路を選ぶ。
+    source: |
+      @behavior static row(self: Self): { show: boolean; path: string; children: string } {
+        const prefix = self.prefix ?? "";
+        const show = self.keyword === "properties" && self.parentKind === "object";
+        const item = self.keyword === "items" && self.parentKind === "array";
+        const path = item ? prefix + "[]" : (prefix === "" ? "" : prefix + ".") + (self.name ?? "");
+        const children = (self.keyword === "" || show || item) && self.nested === true ? "object" :
+          (self.keyword === "" || show) && self.arrayObject === true ? "array" : "";
+        return { show: show, path: self.keyword === "" ? "" : path, children: children };
+      }
+  displayType:
+    kind: operation
+    description: 参照名、列挙、制約、配列の次元を型名に含める。
+    source: |
+      @behavior static displayType(self: Self): string {
+        const values = self.enumeration ?? [];
+        const constraints: string[] = [
+          self.format === null ? "" : "format: " + (self.format ?? ""),
+          self.minimum === null ? "" : "min: " + (self.minimum ?? ""),
+          self.maximum === null ? "" : "max: " + (self.maximum ?? ""),
+        ].filter(c => c !== "");
+        const kind = self.kind ?? "any";
+        const type = (self.ref ?? "") !== "" ? this.refName(self) :
+          self.nested === true && (self.suffix === "" || self.suffix === "[]") ? "object" :
+          self.enumeration !== null ? (values.length <= 5 ? values.join(" \\| ") : "enum(" + String(values.length as Int) + " values)") :
+          kind === "array" ? "array" :
+          kind === "object" ? (self.record === true ? "Record<string, any>" : "object") :
+          constraints.length === 0 ? kind : kind + " (" + constraints.join(", ") + ")";
+        return type + (self.suffix ?? "");
+      }

@@ -1,6 +1,6 @@
 {
   "name": "cli-contracts",
-  "version": "0.37.11",
+  "version": "0.37.12",
   "description": "Contract-first specification and toolchain for command line interfaces",
   "type": "module",
   "main": "dist/index.js",
@@ -17,12 +17,14 @@
       "import": "./dist/agent.js",
       "types": "./dist/agent.d.ts"
     },
+    "./bundle": "./bundle/build.mjs",
     "./policy": {
       "import": "./dist/policy.js",
       "types": "./dist/policy.d.ts"
     }
   },
   "files": [
+    "bundle/*.mjs",
     "dist/cli-contracts.mjs",
     "dist/cli-contracts.bundle.mjs",
     "dist/cli-contracts.bundle.mjs.map",
@@ -48,7 +50,7 @@
     "generate:check": "node dist/cli.js generate --dry-run",
     "types:generate": "ssot-contracts types --out src/generated/contract-types.ts",
     "types:check": "ssot-contracts types --out src/generated/contract-types.ts --check",
-    "behaviors:generate": "ssot-contracts compile-behaviors --out src/generated/behaviors --documents --embed 'renderers/*.yaml' --embed contracts/bindings.yaml",
+    "behaviors:generate": "node scripts/compile-behaviors.mjs",
     "behaviors:check": "npm run behaviors:generate -- --check",
     "prebuild": "npm run generate --silent 2>/dev/null || true",
     "test": "vitest run",
@@ -93,10 +95,10 @@
     "url": "https://github.com/foo-log-inc/cli-contracts/issues"
   },
   "dependencies": {
-    "behavior-contracts": "0.13.25",
+    "behavior-contracts": "0.13.27",
     "commander": "^14.0.3",
     "handlebars": "^4.7.10",
-    "ssot-contracts": "0.21.17",
+    "ssot-contracts": "0.21.21",
     "yaml": "^2.9.1"
   },
   "devDependencies": {

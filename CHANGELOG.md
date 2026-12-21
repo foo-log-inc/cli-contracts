@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.37.12（2026-12-21）
+
+### 変更
+
+- CLI の文書の合成・分割、Relation の解決、検査、参照展開と描画に、契約から生成したコードを使う。文書ごとに一度だけ合成し、読み込みと検査で診断を共有する。Schema の表は `Std.walkSchema` で一度走査し、親の添字から行を組み立てる。
+- ssot-contracts を 0.21.21、behavior-contracts を 0.13.27 に固定した。TypeScript の生成時に `runtimeImport` を指定する場合は、参照先の behavior-contracts を `^0.13.27` に更新する。既定では生成器が runtime を同梱するため、利用側での依存の追加は不要。
+
 ## 0.37.11（2026-12-20）
 
 ### 変更

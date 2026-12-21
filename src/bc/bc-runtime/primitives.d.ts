@@ -70,6 +70,7 @@ export declare function failIf(c: Thunk, reason: string, rest: Thunk): Value;
 export declare function len(a: Value): Value;
 /** 文字列・配列・Record の value operator（code point 単位。意味論は expr-eval.ts の value-core）。 */
 export declare function strLen(a: Value): Value;
+export declare function codePoint(a: Value): Value;
 /** 整数の 10 進の文字列（expression-ir.md §3.2）。 */
 export declare function intToStr(a: Value): Value;
 export declare function floor(a: Value): Value;
@@ -112,6 +113,7 @@ export declare function at(c: Value, k: Value): Value;
 /** get / getOpt — 計算式の欄の参照。`key` は欄の名前の文字列リテラル。 */
 export declare function get(e: Value, key: string): Value;
 export declare function getOpt(e: Value, key: string): Value;
+export { foldItems } from "./expr-eval.js";
 /** fold — init・over は評価済みの値（評価の順は init → over）。step は (累積値, 要素) から次の累積値を返す（生成コードは束縛を足した scope で式を評価する）。 */
 export declare function fold(init: Value, over: Value, step: (acc: Value, e: Value) => Value): Value;
 /** foldAppend — step が累積値の配列に後ろから足す fold（foldStepAppendKind が "append"）。step は {@link arrAppend} で累積値に足す。 */
