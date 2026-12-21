@@ -210,9 +210,9 @@ import { contractChecks as module7 } from "./cli.schema-table@1.0.0.js";
 import { contractChecks as module8 } from "./cli.slot@1.0.0.js";
 
 export const compiledBehaviors = {
-  "cli.document@1.0.0": { digest: "sha256:564261503fd589ef06b8244632bb9d8d72c248259e70feb97db563da2502e691", load: () => import("./cli.document@1.0.0.js") },
-  "cli.document-local@1.0.0": { digest: "sha256:b8a5bdf63076f0b0ddb51b72ffe8982a1249aa97c9bc9d895ddf84309b302342", load: () => import("./cli.document-local@1.0.0.js") },
-  "cli.schema-table@1.0.0": { digest: "sha256:3d480ab6a2a8bbb4086faef6bad8e1a1e13c3685bcd71da33e82d9c9c0d7e930", load: () => import("./cli.schema-table@1.0.0.js") },
+  "cli.document@1.0.0": { digest: "sha256:7a2db2641ed7259c397f7a943aeced534e19cb77268c1bb541edd863a528748b", load: () => import("./cli.document@1.0.0.js") },
+  "cli.document-local@1.0.0": { digest: "sha256:6336d65def9a337c7482d750b2ed2101dd01fc352d0f711f526561db6c9ee702", load: () => import("./cli.document-local@1.0.0.js") },
+  "cli.schema-table@1.0.0": { digest: "sha256:69e498a982491ce31133289519c712ee9f8f2f0a49191bc28a7cbeb495dafa80", load: () => import("./cli.schema-table@1.0.0.js") },
 };
 
 export const validators = {

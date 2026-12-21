@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { readFile, writeFile } from "node:fs/promises";
-import * as yaml from "yaml";
+import { stringifyYaml } from "ssot-contracts/yaml";
 import { buildSuggestContext } from "../auditor/context-builder.js";
 import { runAudit } from "../auditor/auditor.js";
 import { InvalidArgsError } from "./invalid-args.js";
@@ -68,7 +68,7 @@ export async function runSuggest(
 
   if (options.output) {
     const content = options.reportFormat === "yaml"
-      ? formatYamlOutput(output)
+      ? stringifyYaml(output)
       : options.reportFormat === "text"
         ? formatTextOutput(output)
         : JSON.stringify(output, null, 2);
@@ -90,8 +90,4 @@ function formatTextOutput(result: Record<string, unknown>): string {
     }
   }
   return lines.join("\n") + "\n";
-}
-
-function formatYamlOutput(result: Record<string, unknown>): string {
-  return yaml.stringify(result);
 }

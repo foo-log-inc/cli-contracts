@@ -1,6 +1,6 @@
 import { writeFile, access, mkdir } from "node:fs/promises";
 import { resolve, join } from "node:path";
-import { stringify as stringifyYaml } from "yaml";
+import { stringifyYaml } from "ssot-contracts/yaml";
 import { buildDefaultConfig } from "../config.js";
 
 export interface InitOptions {

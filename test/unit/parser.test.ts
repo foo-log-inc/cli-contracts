@@ -98,14 +98,20 @@ info:
 });
 
 describe("parseConfigString", () => {
-  it("非有限数を出現順に文書全体の構造エラーとして返す", async () => {
-    await expect(parseConfigString("x: .inf\ny: .nan", "test.yaml")).rejects.toThrow(
-      "test.yaml: Schema validation failed:\n  (root): the number at '/x' is not finite\n  (root): the number at '/y' is not finite",
-    );
+  it.each([
+    ["x: .inf\ny: .nan", 1],
+    ["x: 1\ny: .nan", 2],
+    ["x: &x [*x]", 1],
+  ])("非有限数と循環参照の code と行を保持する (%s)", async (text, line) => {
+    await expect(parseConfigString(text, "test.yaml")).rejects.toMatchObject({
+      name: "ParseError",
+      filePath: "test.yaml",
+      cause: { errors: [{ code: "not-json-compatible", path: `test.yaml:${line}` }] },
+    });
   });
 
-  it("別名の循環では JSON の診断を返す", async () => {
-    await expect(parseConfigString("x: &x [*x]")).rejects.toThrow("Converting circular structure to JSON");
+  it.each(["", "# comment", "---\n", "a: 1\n---\nb: 2", "a: 1\n---\n"])("空文書と複数文書を拒否する (%s)", async (text) => {
+    await expect(parseConfigString(text)).rejects.toThrow("expected one non-empty document");
   });
 
   it("parses valid config YAML", async () => {

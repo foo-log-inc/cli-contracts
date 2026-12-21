@@ -376,9 +376,8 @@ export const handlers: CommandHandlers = {
       if (typeof ret === "string") return ret;
 
       const { result, exitCode } = ret;
-      const yaml = options.reportFormat === "yaml" ? await import("yaml") : undefined;
       finish("suggest", parentOpts, { exitCode }, () =>
-        yaml ? yaml.stringify(result) + "\n" : report(result, options.reportFormat),
+        options.reportFormat === "yaml" ? formatOutput(result, "yaml") : report(result, options.reportFormat),
       );
     } catch (err) {
       await failed("suggest", parentOpts, err);
@@ -401,10 +400,7 @@ export const handlers: CommandHandlers = {
   async agents(_options, parentOpts) {
     try {
       const { resolvedDsl } = await import("./generated/dsl/dsl-data.js");
-      const YAML = await import("yaml");
-      finish("agents", parentOpts, { exitCode: 0 }, (format) =>
-        format === "json" ? JSON.stringify(resolvedDsl, null, 2) + "\n" : YAML.stringify(resolvedDsl, { lineWidth: 120 }) + "\n",
-      );
+      finish("agents", parentOpts, { exitCode: 0 }, (format) => formatOutput(resolvedDsl, format));
     } catch (err) {
       fail("agents", parentOpts, 1, "UNEXPECTED", `Failed to output DSL: ${(err as Error).message}`);
     }
