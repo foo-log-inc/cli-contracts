@@ -394,6 +394,31 @@ export const CASES: ContractCases[] = [
       ["copy", "a.txt"],
     ],
   },
+  {
+    contract: "overlap.yaml",
+    argv: [
+      ["-h"],
+      ["send", "-h", "local"],
+      ["send", "--help"],
+      ["--format", "before", "-a", "one", "send"],
+      ["send", "--format", "after", "-a", "two"],
+      ["--format", "before", "-a", "one", "send", "--format", "after", "-a", "two"],
+      ["extract", "--help"],
+      ["--format", "before", "-a", "one", "extract", "--all"],
+      ["extract", "-a", "--format", "json"],
+      ["--format", "before", "extract", "-a", "--format", "json"],
+    ],
+  },
+  {
+    contract: "hosted.yaml",
+    argv: [
+      ["--help"],
+      ["list", "--help"],
+      ["-h", "before", "list"],
+      ["list", "-h", "after"],
+      ["-h", "before", "list", "-h", "after"],
+    ],
+  },
 ];
 
 /**

@@ -795,7 +795,10 @@ const program = createProgram(handlers, "1.0.0", {
 各言語で共通に受理する呼び出しでは、同じコマンドの handler に渡す引数と option、契約の検査、終了値、出力先を揃える。明示した反復値には既定値を混ぜない。構文、help と version の体裁、構文エラーの診断文は各ライブラリに従う。公開 API で種類を区別できない構文エラーの code は `commander.usageError` になる。
 
 - help は `prog cmd --help` で表示する。Python と PHP には `prog help cmd` の疑似コマンドがない。空の path のコマンドは名前を省略して呼ぶ。TypeScript だけが隠し名も受理する。ほかの言語で `fmt format a.go` と書くと `format` も位置引数になる。
-- 子の option は `fmt version-info --width 48` のように子の後に置く。親子に同名の option があり `fmt --width 48 version-info` と書くと、Go は子の `width` に値を渡し、Rust はエラーになる。Go と Rust は親だけの `--check` を子の前に置いた `fmt --check version-info` も拒否する。global option は子の前後で指定できる。
+- 子の option は `fmt version-info --width 48` のように子の後に置く。親子に同名の option があり `fmt --width 48 version-info` と書くと、Go は子の `width` に値を渡し、Rust はエラーになる。
+- 親だけの option を子の前に置いた `fmt --check version-info` は、Go と Rust ではエラーになる。TypeScript、Python、PHP は親の `format` を実行し、`version-info` を位置引数として渡す。
+- global option は子の前後で指定できる。組み込みの `extract` と名前または別名が重なる場合、その global option は `extract` の前に置く。例えば `prog --format text extract --format json` では、親に `text`、`extract` に `json` が渡る。
+- 契約が `-h` を使うコマンドでは、help は `--help` で表示する。global option が `-h` を使う場合は全コマンドに適用する。
 - Go では pflag が `--color=false` や `--verbose=1` を受理する。共通の構文では値を取らない flag に `=` を付けない。
 - 負数を含む option は `--limit=-5`、負の指数表記は `--weight=-5E-1` のように渡す。PHP は空白で区切った負数を、Python は空白で区切った負の指数表記を拒否する場合がある。Rust で負数を許すのは数値型の宣言だけで、指数表記の受理は clap に従う。文字列の位置引数が `-` で始まるときは `users remove -- -1 x` のように `--` を置く。
 

@@ -171,7 +171,7 @@ function registrations(model: ProgramModel): Pick<RuntimeSpec, "nodes" | "global
     if (parent >= 0) commands[parent]!.hasChildren = true;
     byPath.set(key, node);
     nodes.push(emptyNode(name));
-    commands.push({ node, parent, name, path, description, action: "", commandId: "", hasChildren: false });
+    commands.push({ node, parent, name, path, description, action: "", commandId: "", hasChildren: false, longHelp: false });
     return node;
   }
   function option(node: number, reg: OptionModel, target: NodeSpec): void {
@@ -180,7 +180,7 @@ function registrations(model: ProgramModel): Pick<RuntimeSpec, "nodes" | "global
     const kind = opt.required ? "value" : reg.kind !== "declared" && opt.negate ? "negate" : "flag";
     const description = reg.description ?? "";
     const suffix = reg.defaultValue === undefined ? "" : " (default: " + JSON.stringify(reg.defaultValue) + ")";
-    options.push({ node, global: target === global, key, flags: reg.flags, short: opt.short ?? "", long: opt.long ?? "",
+    options.push({ node, global: target === global, shadowedAt: -1, key, flags: reg.flags, short: opt.short ?? "", long: opt.long ?? "",
       kind, numeric: !!(reg.integer || reg.number), repeatable: reg.repeatable === true, description: description + suffix });
     if (reg.defaultValue !== undefined) target.initial.push(entryOf(key, reg.defaultValue));
     if (reg.mandatory || reg.mustExist || reg.choices || reg.pattern !== undefined || reg.integer || reg.number) {
@@ -190,9 +190,11 @@ function registrations(model: ProgramModel): Pick<RuntimeSpec, "nodes" | "global
   add([], model.executable, model.description);
   const short = "-" + PROGRAM_VERSION_OPTION.alias;
   const long = PROGRAM_VERSION_OPTION.long;
-  options.push({node: 0, global: true, key: "version", flags: short + ", " + long, short, long,
+  options.push({node: 0, global: true, shadowedAt: -1, key: "version", flags: short + ", " + long, short, long,
     kind: "version", numeric: false, repeatable: false, description: "output the version number"});
   for (const reg of model.globalOptions) option(0, reg, global);
+  const globals = options.slice();
+  const globalHelp = globals.some(o => o.short === "-h");
   for (const step of model.steps) {
     const path = step.kind === "extract" ? [step.name] : step.path;
     const node = add(path, path.at(-1) ?? model.executable, step.description ?? "");
@@ -206,11 +208,23 @@ function registrations(model: ProgramModel): Pick<RuntimeSpec, "nodes" | "global
     spec.llm = step.kind === "command" && step.action.llm;
     spec.introspect = step.kind === "command" && step.action.introspect;
     spec.constraints = step.constraints.map(constraintSpec);
+    const first = options.length;
     for (const reg of step.options) option(node, reg, spec);
+    // 宣言したコマンドとの重複は assertProgramOptions が扱う。組み込みだけは子の綴りを優先する。
+    if (step.kind === "extract") {
+      const local = new Set(options.slice(first).flatMap(o => [o.short, o.long]).filter(Boolean));
+      const keys = new Set(globals.filter(o => local.has(o.short) || local.has(o.long)).map(o => o.key));
+      for (const o of globals) if (keys.has(o.key)) o.shadowedAt = node;
+    }
     for (const arg of step.arguments) {
       args.push({node, numeric: !!(arg.integer || arg.number), name: arg.name, description: arg.description, required: arg.required, variadic: arg.variadic});
       spec.arguments.push(argumentSpec(arg, path.join(" ")));
     }
+  }
+  if (globalHelp) {
+    for (const c of commands) c.longHelp = true;
+  } else {
+    for (const o of options) if (o.short === "-h") commands[o.node]!.longHelp = true;
   }
   return { registrations: {commands, options, args}, nodes, global };
 }

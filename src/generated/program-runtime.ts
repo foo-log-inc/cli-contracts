@@ -118,6 +118,7 @@ function withFiles(inv: Invocation): Invocation {
 }
 
 export interface RuntimeInput {
+  positional: boolean;
   commands: CommandRegistration[];
   options: OptionRegistration[];
   args: ArgumentRegistration[];
@@ -138,6 +139,9 @@ function parseCommand(input: RuntimeInput, version: string, argv: string[]): Par
   const root = new Command().showSuggestionAfterError(false);
   const commands: Command[] = [];
   const receivers: Command[] = [];
+  // 衝突時は commander に子の名前で親の解析を止めさせ、子で受け付けた global を区別する。
+  const { positional } = input;
+  const inherited = new Map<Command, Set<string>>();
   let output = "";
   let active = 0;
   const parsed: ParsedCommand = { node: 0, kind: "none", args: [], opts: [], globals: [], errorCode: "", message: "" };
@@ -148,10 +152,11 @@ function parseCommand(input: RuntimeInput, version: string, argv: string[]): Par
     getOutHasColors: () => false, getErrHasColors: () => false,
   });
   const parser = bindParser({
-    AddCommand({ node, parent, name, description, action, hasChildren, commandId }) {
+    AddCommand({ node, parent, name, description, action, hasChildren, commandId, longHelp }) {
       const command = parent < 0 ? root.name(name) : commands[parent]!.command(name);
       commands.push(command);
       command.description(description);
+      if (longHelp) command.helpOption("--help");
       const exit = (error: CommanderError): never => { active = node; throw error; };
       command.exitOverride(exit);
       // 親自身の option と子の option の同名衝突を避ける。
@@ -159,6 +164,7 @@ function parseCommand(input: RuntimeInput, version: string, argv: string[]): Par
       const receiver = hidden
         ? command.command(parent < 0 ? commandId.split(".").at(-1)! : name, { isDefault: true, hidden: true }).exitOverride(exit)
         : command;
+      if (hidden && longHelp) receiver.helpOption("--help");
       if (hidden && parent >= 0) command.configureHelp({
         visibleOptions: cmd => new Help().visibleOptions(cmd === command ? receiver : cmd),
       });
@@ -172,22 +178,45 @@ function parseCommand(input: RuntimeInput, version: string, argv: string[]): Par
         }));
         parsed.opts = entries(receiver);
         parsed.globals = entries(root);
+        if (positional) {
+          let child = receiver;
+          while (child.parent && child.parent !== root) child = child.parent;
+          const keys = inherited.get(child);
+          if (keys) {
+            const supplied = entries(child).filter(e => keys.has(e.key));
+            if (receiver === child) parsed.opts = parsed.opts.filter(e => !keys.has(e.key));
+            parsed.globals = parsed.globals.filter(e => !supplied.some(v => v.key === e.key)).concat(supplied);
+          }
+        }
       });
     },
-    AddOption({node, global, flags, description, kind, repeatable}) {
+    AddOption({node, global, flags, description, kind, repeatable, key, shadowedAt}) {
       const target = global ? root : receivers[node]!;
+      const children = positional && global ? root.commands.filter(c => c !== commands[shadowedAt]) : [];
       if (kind === "version") {
         target.version(version, flags, description);
+        for (const child of children) {
+          child.version(version, flags, description);
+          child.options.at(-1)!.hideHelp();
+        }
         return;
       }
-      const option = new Option(flags, description);
-      // 宣言名 no-* と既定値 true の否定形を区別する。
-      option.negate = kind === "negate";
-      if (repeatable) option.argParser<string[]>((value, prior = []) => {
-        prior.push(value);
-        return prior;
-      });
-      target.addOption(option);
+      function makeOption() {
+        const option = new Option(flags, description);
+        // 宣言名 no-* と既定値 true の否定形を区別する。
+        option.negate = kind === "negate";
+        if (repeatable) option.argParser<string[]>((value, prior = []) => {
+          prior.push(value);
+          return prior;
+        });
+        return option;
+      }
+      target.addOption(makeOption());
+      for (const child of children) {
+        child.addOption(makeOption().hideHelp());
+        if (!inherited.has(child)) inherited.set(child, new Set());
+        inherited.get(child)!.add(key);
+      }
     },
     AddArgument({node, name, required, variadic, description}) {
       const token = variadic ? name + "..." : name;
@@ -221,6 +250,7 @@ function parseCommand(input: RuntimeInput, version: string, argv: string[]): Par
     },
   });
   parser.registerCommands(input.commands);
+  if (positional) root.enablePositionalOptions();
   parser.registerOptions(input.options);
   parser.registerArguments(input.args);
   return parser.parse(argv, version);

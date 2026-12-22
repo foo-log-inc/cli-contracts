@@ -23,7 +23,11 @@ function outcome(plain: Vector, custom: Vector) {
   const { stdout, stderr, exitCode } = plain;
   if (custom.exitCode !== exitCode || custom.stdout !== stdout || custom.stderr !== stderr || stderr) fail("出力または終了値が不一致");
   if (stdout.startsWith(HANDLER_PREFIX)) return { exitCode, handler: stdout.slice(HANDLER_PREFIX.length) };
-  if (exitCode === 0 && usage.test(stdout)) return { help: true };
+  if (exitCode === 0 && usage.test(stdout)) {
+    const longHelp = plain.contract === "hosted.yaml" || (plain.contract === "overlap.yaml" && plain.argv[0] === "send");
+    if (longHelp && (!stdout.includes("--help") || /-h,?\s+--help/.test(stdout))) fail("契約の -h と help の別名が衝突");
+    return { help: true };
+  }
   if (exitCode === 0 && stdout.trim().split(/\s+/).at(-1) === PROGRAM_VERSION) return { version: true };
   return { exitCode, stdout };
 }

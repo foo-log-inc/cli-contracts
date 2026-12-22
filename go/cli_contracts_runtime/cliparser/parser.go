@@ -60,6 +60,9 @@ func Leaf_AddCommand(ctx context.Context, payload WireRow) (WireValue, error) {
 		SilenceErrors: true, SilenceUsage: true, DisableSuggestions: true,
 		CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
 	}
+	if in.ProbeBool("longHelp").Got {
+		cmd.Flags().Bool("help", false, "help for "+cmd.Name())
+	}
 	c := &command{cmd: cmd, action: in.ProbeString("action").Got != "", opts: make(map[string]Entry)}
 	p.indexes[cmd] = node
 	p.commands = append(p.commands, c)
@@ -78,8 +81,15 @@ func Leaf_AddOption(ctx context.Context, payload WireRow) (WireValue, error) {
 	node := in.ProbeInt("node").Got
 	c := p.commands[node]
 	flags, values := c.cmd.Flags(), c.opts
+	shadowed := in.ProbeInt("shadowedAt").Got
 	if in.ProbeBool("global").Got {
-		flags, values = c.cmd.PersistentFlags(), p.globals
+		values = p.globals
+		if shadowed < 0 {
+			flags = c.cmd.PersistentFlags()
+		} else {
+			// 子と衝突する flag は親で消費してから子に渡す。
+			c.cmd.TraverseChildren = true
+		}
 	}
 	name := strings.TrimPrefix(in.ProbeString("long").Got, "--")
 	short := strings.TrimPrefix(in.ProbeString("short").Got, "-")
@@ -107,6 +117,13 @@ func Leaf_AddOption(ctx context.Context, payload WireRow) (WireValue, error) {
 			values[key] = Entry{Key: key, Kind: "bool", Bool: b != (kind == "negate")}
 			return nil
 		})
+	}
+	if shadowed >= 0 {
+		for _, child := range c.cmd.Commands() {
+			if p.indexes[child] != shadowed {
+				child.PersistentFlags().AddFlag(flags.Lookup(name))
+			}
+		}
 	}
 	return registered(node), nil
 }

@@ -15,9 +15,12 @@ class _Stop(Exception):
 
 
 class _Parser(argparse.ArgumentParser):
-    def __init__(self, *, command, **kwargs):
+    def __init__(self, *, command, add_help=True, **kwargs):
         super().__init__(**kwargs, description=command["description"], allow_abbrev=False,
+                         add_help=add_help and not command["longHelp"],
                          argument_default=argparse.SUPPRESS, exit_on_error=False)
+        if add_help and command["longHelp"]:
+            self.add_argument("--help", action="help", help="show this help message and exit")
         self.node = command["node"]
         self.action = command["action"]
         self.positions = []
@@ -28,6 +31,7 @@ class _Parser(argparse.ArgumentParser):
             if self.action:
                 # 子と既定コマンドが共存する階層では global option だけを先に解決する。
                 self.prefix = _Parser(prog=self.prog, command={**command, "hasChildren": False}, add_help=False)
+                self.has_shadowed = False
                 self.operands = _Parser(prog=self.prog, command={**command, "hasChildren": False})
                 self.operands.print_help = self.print_help
 
@@ -41,6 +45,8 @@ class _Parser(argparse.ArgumentParser):
         try:
             if self.prefix is not None:
                 namespace, args = self.prefix.parse_known_args(args, namespace)
+                if self.has_shadowed:
+                    args.extend(vars(namespace).pop("remaining", ()))
                 if not args or args[0] not in self.children.choices:
                     return self.operands.parse_known_args(args, namespace)
             return super().parse_known_args(args, namespace)
@@ -102,11 +108,17 @@ def leaf_AddOption(payload):
     else:
         kwargs.update(action="store_false" if o["kind"] == "negate" else "store_true")
     for command in commands if o["global"] else [commands[o["node"]]]:
+        if command.node == o["shadowedAt"]:
+            continue
         command.add_argument(*flags, **kwargs)
         if command.prefix is not None:
             command.operands.add_argument(*flags, **kwargs)
             if o["global"]:
                 command.prefix.add_argument(*flags, **kwargs)
+                if o["shadowedAt"] >= 0 and not command.has_shadowed:
+                    # 子の名前以降にある同名の option を親が先に消費しないようにする。
+                    command.prefix.add_argument("remaining", nargs=argparse.REMAINDER)
+                    command.has_shadowed = True
     return {"node": o["node"]}
 
 

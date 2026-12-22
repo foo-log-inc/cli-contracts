@@ -14,12 +14,16 @@ export interface CommandRegistration {
   action: string;
   commandId: string;
   hasChildren: boolean;
+  /** 契約に -h があるため help は --help のみ。 */
+  longHelp: boolean;
 }
 
 export interface OptionRegistration {
   node: Int;
   /** root の global option と、空 path で実行するコマンドの option を区別する。 */
   global: boolean;
+  /** 同じ綴りを優先する組み込みコマンドの node。衝突なしは -1。 */
+  shadowedAt: Int;
   key: string;
   flags: string;
   short: string;

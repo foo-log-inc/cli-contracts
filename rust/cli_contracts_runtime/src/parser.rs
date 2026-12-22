@@ -35,6 +35,7 @@ struct Node {
 pub struct Parser {
     root: Command,
     nodes: Vec<Node>,
+    has_shadowed: bool,
 }
 
 // BC の同期呼び出しにはレシーバーがない。所有権は呼び出しの間だけ移す。
@@ -102,10 +103,18 @@ pub fn leaf_AddCommand(input: WireRow) -> Reply {
     register(input, "command", |p, node, r| {
         let name = string(r.take("name").unwrap());
         let action = !string(r.take("action").unwrap()).is_empty();
-        let cmd = Command::new(name.clone())
+        let mut cmd = Command::new(name.clone())
             .about(string(r.take("description").unwrap()))
             .args_override_self(true)
             .disable_version_flag(true);
+        if r.take("longHelp").unwrap().bool_or_none().unwrap() {
+            cmd = cmd.disable_help_flag(true).arg(
+                Arg::new("help")
+                    .long("help")
+                    .action(ArgAction::Help)
+                    .help("Print help"),
+            );
+        }
         if node == 0 {
             p.root = cmd.no_binary_name(true);
         } else {
@@ -157,11 +166,22 @@ pub fn leaf_AddOption(input: WireRow) -> Reply {
         if let Some(s) = long.strip_prefix("--") {
             arg = arg.long(s.to_owned());
         }
-        *cmd = mem::take(cmd).arg(
-            arg.global(global)
-                .allow_negative_numbers(r.take("numeric").unwrap().bool_or_none().unwrap())
-                .help(string(r.take("description").unwrap())),
-        );
+        let shadowed = r.take("shadowedAt").unwrap().int_or_none().unwrap();
+        arg = arg
+            .allow_negative_numbers(r.take("numeric").unwrap().bool_or_none().unwrap())
+            .help(string(r.take("description").unwrap()));
+        if shadowed >= 0 {
+            p.has_shadowed = true;
+            let skip = &p.nodes[shadowed as usize].path[0];
+            for child in p.root.get_subcommands_mut() {
+                if child.get_name() != skip {
+                    *child = mem::take(child).arg(arg.clone().global(true));
+                }
+            }
+            p.root = mem::take(&mut p.root).arg(arg);
+        } else {
+            *cmd = mem::take(cmd).arg(arg.global(global));
+        }
     })
 }
 
@@ -248,34 +268,40 @@ impl Output {
                 } else {
                     &mut self.opts
                 };
-                let single = matches!(arg.get_action(), ArgAction::Set);
-                dst.push(row([
-                    ("key", text(&id[2..])),
-                    (
-                        "kind",
-                        text(if many {
-                            "strings"
-                        } else if single {
-                            "string"
-                        } else {
-                            "bool"
-                        }),
-                    ),
-                    ("bool", V::Bool(!many && !single && m.get_flag(id))),
-                    (
-                        "text",
-                        text(if single {
-                            m.get_one::<String>(id).unwrap().as_str()
-                        } else {
-                            ""
-                        }),
-                    ),
-                    ("strings", if many { values(m, id) } else { list(vec![]) }),
-                ]));
+                dst.push(option_entry(arg, m));
             }
         }
         self
     }
+}
+
+fn option_entry(arg: &Arg, m: &ArgMatches) -> V {
+    let id = arg.get_id().as_str();
+    let many = matches!(arg.get_action(), ArgAction::Append);
+    let single = matches!(arg.get_action(), ArgAction::Set);
+    row([
+        ("key", text(&id[2..])),
+        (
+            "kind",
+            text(if many {
+                "strings"
+            } else if single {
+                "string"
+            } else {
+                "bool"
+            }),
+        ),
+        ("bool", V::Bool(!many && !single && m.get_flag(id))),
+        (
+            "text",
+            text(if single {
+                m.get_one::<String>(id).unwrap().as_str()
+            } else {
+                ""
+            }),
+        ),
+        ("strings", if many { values(m, id) } else { list(vec![]) }),
+    ])
 }
 
 #[allow(non_snake_case)]
@@ -323,6 +349,19 @@ pub fn leaf_Parse(mut input: WireRow) -> Reply {
             }
             out.node = p.nodes[out.node].children[name];
             m = child;
+        }
+        if p.has_shadowed && out.node != 0 {
+            // 衝突のため自動伝播しない global は、子で上書きされていない親の明示値を残す。
+            for arg in p.root.get_arguments().filter(|a| !a.is_global_set()) {
+                let id = arg.get_id().as_str();
+                if id.starts_with('g')
+                    && matches.value_source(id) == Some(ValueSource::CommandLine)
+                    && !(m.try_contains_id(id).is_ok()
+                        && m.value_source(id) == Some(ValueSource::CommandLine))
+                {
+                    out.globals.push(option_entry(arg, &matches));
+                }
+            }
         }
         let action = p.nodes[out.node].action;
         let cmd = p.command(out.node);

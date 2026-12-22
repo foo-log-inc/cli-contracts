@@ -60,6 +60,9 @@ namespace {
                         if (\property_exists($in2, "hasChildren")) {
                             $in3->hasChildren = $in2->hasChildren;
                         }
+                        if (\property_exists($in2, "longHelp")) {
+                            $in3->longHelp = $in2->longHelp;
+                        }
                         if (\property_exists($in2, "name")) {
                             $in3->name = $in2->name;
                         }
@@ -153,6 +156,9 @@ namespace {
                         }
                         if (\property_exists($in2, "repeatable")) {
                             $in3->repeatable = $in2->repeatable;
+                        }
+                        if (\property_exists($in2, "shadowedAt")) {
+                            $in3->shadowedAt = $in2->shadowedAt;
                         }
                         if (\property_exists($in2, "short")) {
                             $in3->short = $in2->short;

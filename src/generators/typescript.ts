@@ -647,6 +647,7 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
 
   const {commands: registrations, args, options} = spec.registrations;
   const input = {
+    positional: options.some(o => o.shadowedAt >= 0),
     commands: registrations,
     args: args.map(({ numeric, ...arg }) => arg),
     options: options.map(({ short, long, numeric, ...option }) => option),

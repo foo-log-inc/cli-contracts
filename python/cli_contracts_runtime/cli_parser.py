@@ -123,6 +123,8 @@ def register_commands(commands):
                     in3["description"] = in2["description"]
                 if ("hasChildren" in in2):
                     in3["hasChildren"] = in2["hasChildren"]
+                if ("longHelp" in in2):
+                    in3["longHelp"] = in2["longHelp"]
                 if ("name" in in2):
                     in3["name"] = in2["name"]
                 if ("node" in in2):
@@ -193,6 +195,8 @@ def register_options(options):
                     in3["numeric"] = in2["numeric"]
                 if ("repeatable" in in2):
                     in3["repeatable"] = in2["repeatable"]
+                if ("shadowedAt" in in2):
+                    in3["shadowedAt"] = in2["shadowedAt"]
                 if ("short" in in2):
                     in3["short"] = in2["short"]
             in1.append(in3)

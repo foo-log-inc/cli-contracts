@@ -8732,5 +8732,389 @@
     "exitCode": 0,
     "stdout": "HANDLER {\"command\":\"copy\",\"args\":[[\"a.txt\"]],\"opts\":{},\"globals\":{}}\n",
     "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "-h"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: overlap [options] [command]\n\nOptions:\n  -V, --version                    output the version number\n  --format <value>\n  -a, --account <value>\n  -h, --help                       display help for command\n\nCommands:\n  send [options]                   Send a message.\n  extract [options] [commands...]  Extract contract specification for this CLI\n                                   tool.\n  help [command]                   display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "send",
+      "-h",
+      "local"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{\"host\":\"local\"},\"globals\":{\"host\":\"local\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "send",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: overlap send [options]\n\nSend a message.\n\nOptions:\n  -h, --host <value>\n  --help              display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "--format",
+      "before",
+      "-a",
+      "one",
+      "send"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{},\"globals\":{\"account\":\"one\",\"format\":\"before\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "send",
+      "--format",
+      "after",
+      "-a",
+      "two"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{},\"globals\":{\"account\":\"two\",\"format\":\"after\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "--format",
+      "before",
+      "-a",
+      "one",
+      "send",
+      "--format",
+      "after",
+      "-a",
+      "two"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{},\"globals\":{\"account\":\"two\",\"format\":\"after\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "extract",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: overlap extract [options] [commands...]\n\nExtract contract specification for this CLI tool.\n\nArguments:\n  commands               Command IDs to extract. Use dot notation.\n\nOptions:\n  -a, --all              Extract all commands. (default: false)\n  --include-meta         Include extraction metadata. (default: true)\n  --no-include-meta\n  -F, --format <format>  Output format (yaml or json). (default: \"yaml\")\n  -h, --help             display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "--format",
+      "before",
+      "-a",
+      "one",
+      "extract",
+      "--all"
+    ],
+    "exitCode": 0,
+    "stdout": "# overlap extract\n# source: embedded\n# type: cli-contracts/command-extract\n---\nsource: embedded\ntype: cli-contracts/command-extract\nextractedAt: <TIME>\nspec_version: 0.1.0\ncommands:\n  - overlap.send\n---\ncli_contracts: 0.1.0\ninfo:\n  title: overlap\n  version: 1.0.0\ncommand_sets:\n  overlap:\n    executable: overlap\n    global_options:\n      - name: format\n        schema:\n          type: string\n      - name: account\n        aliases: [a]\n        schema:\n          type: string\n    commands:\n      send:\n        summary: Send a message.\n        options:\n          - name: host\n            aliases: [h]\n            schema:\n              type: string\n        exits:\n          '0':\n            description: Sent.\n\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "extract",
+      "-a",
+      "--format",
+      "json"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"_meta\": {\n    \"source\": \"embedded\",\n    \"type\": \"cli-contracts/extract\",\n    \"extractedAt\": \"<TIME>\",\n    \"specVersion\": \"0.1.0\",\n    \"commands\": [\n      \"overlap.send\"\n    ]\n  },\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"overlap\",\n    \"version\": \"1.0.0\"\n  },\n  \"command_sets\": {\n    \"overlap\": {\n      \"executable\": \"overlap\",\n      \"global_options\": [\n        {\n          \"name\": \"format\",\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        },\n        {\n          \"name\": \"account\",\n          \"aliases\": [\n            \"a\"\n          ],\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        }\n      ],\n      \"commands\": {\n        \"send\": {\n          \"summary\": \"Send a message.\",\n          \"options\": [\n            {\n              \"name\": \"host\",\n              \"aliases\": [\n                \"h\"\n              ],\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Sent.\"\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "--format",
+      "before",
+      "extract",
+      "-a",
+      "--format",
+      "json"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"_meta\": {\n    \"source\": \"embedded\",\n    \"type\": \"cli-contracts/extract\",\n    \"extractedAt\": \"<TIME>\",\n    \"specVersion\": \"0.1.0\",\n    \"commands\": [\n      \"overlap.send\"\n    ]\n  },\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"overlap\",\n    \"version\": \"1.0.0\"\n  },\n  \"command_sets\": {\n    \"overlap\": {\n      \"executable\": \"overlap\",\n      \"global_options\": [\n        {\n          \"name\": \"format\",\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        },\n        {\n          \"name\": \"account\",\n          \"aliases\": [\n            \"a\"\n          ],\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        }\n      ],\n      \"commands\": {\n        \"send\": {\n          \"summary\": \"Send a message.\",\n          \"options\": [\n            {\n              \"name\": \"host\",\n              \"aliases\": [\n                \"h\"\n              ],\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Sent.\"\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "-h"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: overlap [options] [command]\n\nOptions:\n  -V, --version                    output the version number\n  --format <value>\n  -a, --account <value>\n  -h, --help                       display help for command\n\nCommands:\n  send [options]                   Send a message.\n  extract [options] [commands...]  Extract contract specification for this CLI\n                                   tool.\n  help [command]                   display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "send",
+      "-h",
+      "local"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{\"host\":\"local\"},\"globals\":{\"host\":\"local\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "send",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: overlap send [options]\n\nSend a message.\n\nOptions:\n  -h, --host <value>\n  --help              display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "--format",
+      "before",
+      "-a",
+      "one",
+      "send"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{},\"globals\":{\"account\":\"one\",\"format\":\"before\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "send",
+      "--format",
+      "after",
+      "-a",
+      "two"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{},\"globals\":{\"account\":\"two\",\"format\":\"after\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "--format",
+      "before",
+      "-a",
+      "one",
+      "send",
+      "--format",
+      "after",
+      "-a",
+      "two"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{},\"globals\":{\"account\":\"two\",\"format\":\"after\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "extract",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: overlap extract [options] [commands...]\n\nExtract contract specification for this CLI tool.\n\nArguments:\n  commands               Command IDs to extract. Use dot notation.\n\nOptions:\n  -a, --all              Extract all commands. (default: false)\n  --include-meta         Include extraction metadata. (default: true)\n  --no-include-meta\n  -F, --format <format>  Output format (yaml or json). (default: \"yaml\")\n  -h, --help             display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "--format",
+      "before",
+      "-a",
+      "one",
+      "extract",
+      "--all"
+    ],
+    "exitCode": 0,
+    "stdout": "# overlap extract\n# source: embedded\n# type: cli-contracts/command-extract\n---\nsource: embedded\ntype: cli-contracts/command-extract\nextractedAt: <TIME>\nspec_version: 0.1.0\ncommands:\n  - overlap.send\n---\ncli_contracts: 0.1.0\ninfo:\n  title: overlap\n  version: 1.0.0\ncommand_sets:\n  overlap:\n    executable: overlap\n    global_options:\n      - name: format\n        schema:\n          type: string\n      - name: account\n        aliases: [a]\n        schema:\n          type: string\n    commands:\n      send:\n        summary: Send a message.\n        options:\n          - name: host\n            aliases: [h]\n            schema:\n              type: string\n        exits:\n          '0':\n            description: Sent.\n\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "extract",
+      "-a",
+      "--format",
+      "json"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"_meta\": {\n    \"source\": \"embedded\",\n    \"type\": \"cli-contracts/extract\",\n    \"extractedAt\": \"<TIME>\",\n    \"specVersion\": \"0.1.0\",\n    \"commands\": [\n      \"overlap.send\"\n    ]\n  },\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"overlap\",\n    \"version\": \"1.0.0\"\n  },\n  \"command_sets\": {\n    \"overlap\": {\n      \"executable\": \"overlap\",\n      \"global_options\": [\n        {\n          \"name\": \"format\",\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        },\n        {\n          \"name\": \"account\",\n          \"aliases\": [\n            \"a\"\n          ],\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        }\n      ],\n      \"commands\": {\n        \"send\": {\n          \"summary\": \"Send a message.\",\n          \"options\": [\n            {\n              \"name\": \"host\",\n              \"aliases\": [\n                \"h\"\n              ],\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Sent.\"\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "--format",
+      "before",
+      "extract",
+      "-a",
+      "--format",
+      "json"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"_meta\": {\n    \"source\": \"embedded\",\n    \"type\": \"cli-contracts/extract\",\n    \"extractedAt\": \"<TIME>\",\n    \"specVersion\": \"0.1.0\",\n    \"commands\": [\n      \"overlap.send\"\n    ]\n  },\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"overlap\",\n    \"version\": \"1.0.0\"\n  },\n  \"command_sets\": {\n    \"overlap\": {\n      \"executable\": \"overlap\",\n      \"global_options\": [\n        {\n          \"name\": \"format\",\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        },\n        {\n          \"name\": \"account\",\n          \"aliases\": [\n            \"a\"\n          ],\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        }\n      ],\n      \"commands\": {\n        \"send\": {\n          \"summary\": \"Send a message.\",\n          \"options\": [\n            {\n              \"name\": \"host\",\n              \"aliases\": [\n                \"h\"\n              ],\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Sent.\"\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "plain",
+    "argv": [
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: hosted [options] [command]\n\nOptions:\n  -V, --version                    output the version number\n  -h, --host <value>\n  --help                           display help for command\n\nCommands:\n  list                             List hosts.\n  extract [options] [commands...]  Extract contract specification for this CLI\n                                   tool.\n  help [command]                   display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "plain",
+    "argv": [
+      "list",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: hosted list [options]\n\nList hosts.\n\nOptions:\n  --help  display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "plain",
+    "argv": [
+      "-h",
+      "before",
+      "list"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"list\",\"args\":[],\"opts\":{},\"globals\":{\"host\":\"before\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "plain",
+    "argv": [
+      "list",
+      "-h",
+      "after"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"list\",\"args\":[],\"opts\":{},\"globals\":{\"host\":\"after\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "plain",
+    "argv": [
+      "-h",
+      "before",
+      "list",
+      "-h",
+      "after"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"list\",\"args\":[],\"opts\":{},\"globals\":{\"host\":\"after\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "usage",
+    "argv": [
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: hosted [options] [command]\n\nOptions:\n  -V, --version                    output the version number\n  -h, --host <value>\n  --help                           display help for command\n\nCommands:\n  list                             List hosts.\n  extract [options] [commands...]  Extract contract specification for this CLI\n                                   tool.\n  help [command]                   display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "usage",
+    "argv": [
+      "list",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: hosted list [options]\n\nList hosts.\n\nOptions:\n  --help  display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "usage",
+    "argv": [
+      "-h",
+      "before",
+      "list"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"list\",\"args\":[],\"opts\":{},\"globals\":{\"host\":\"before\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "usage",
+    "argv": [
+      "list",
+      "-h",
+      "after"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"list\",\"args\":[],\"opts\":{},\"globals\":{\"host\":\"after\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "usage",
+    "argv": [
+      "-h",
+      "before",
+      "list",
+      "-h",
+      "after"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"list\",\"args\":[],\"opts\":{},\"globals\":{\"host\":\"after\"}}\n",
+    "stderr": ""
   }
 ]

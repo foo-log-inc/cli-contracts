@@ -24,6 +24,7 @@ final class Parser
     private array $children = [];
     private array $options = [];
     private array $globals = [];
+    private array $shadowed = [];
 
     public function __construct(\stdClass $registrations)
     {
@@ -57,7 +58,7 @@ final class Parser
         $c = $payload['command'];
         $p->commands[$c->node] = $c;
         $p->definitions[$c->node] = new InputDefinition([
-            new InputOption('help', 'h', InputOption::VALUE_NONE, 'Display help'),
+            new InputOption('help', $c->longHelp ? null : 'h', InputOption::VALUE_NONE, 'Display help'),
         ]);
         if ($c->parent >= 0) {
             $p->children[$c->parent][$c->name] = $c->node;
@@ -80,6 +81,10 @@ final class Parser
             $p->globals[$name] = $o;
         }
         foreach ($o->global ? $p->definitions : [$o->node => $p->definitions[$o->node]] as $node => $definition) {
+            if ($node === $o->shadowedAt) {
+                $p->shadowed[$node][] = $name;
+                continue;
+            }
             // 肯定形と否定形を同じ option として登録し、両方がある場合の順序も Symfony に任せる。
             if ($o->kind === 'negate' && $definition->hasOption(substr($name, 3))) {
                 $options = $definition->getOptions();
@@ -139,11 +144,12 @@ final class Parser
             'kind' => 'action', 'node' => 0, 'args' => [], 'opts' => [], 'globals' => [],
             'errorCode' => '', 'message' => '',
         ];
-        $input = new class($payload['argv'], $p->definitions, $p->children, $p->globals) extends ArgvInput {
+        $input = new class($payload['argv'], $p->definitions, $p->children, $p->globals, $p->shadowed) extends ArgvInput {
             public int $node = 0;
             private bool $atPath = true;
+            public array $parentOptions = [];
 
-            public function __construct(array $argv, private array $definitions, private array $children, private array $globals)
+            public function __construct(array $argv, private array $definitions, private array $children, private array $globals, private array $shadowed)
             {
                 parent::__construct(['cli', ...$argv]);
             }
@@ -175,6 +181,13 @@ final class Parser
                     $name = is_array($first) ? $first[0] : $first;
                     if ($more && is_string($name) && isset($this->children[$this->node][$name])) {
                         $this->node = $this->children[$this->node][$name];
+                        // 親から引き継がない値は、子の同名オプションとは分けて保持する。
+                        foreach ($this->shadowed[$this->node] ?? [] as $key) {
+                            if (isset($this->options[$key])) {
+                                $this->parentOptions[$key] = $this->options[$key];
+                                unset($this->options[$key]);
+                            }
+                        }
                         $this->arguments = [];
                         $this->definition = $this->current();
                         $this->atPath = true;
@@ -218,15 +231,22 @@ final class Parser
                 'value' => is_string($value) ? $value : '', 'values' => is_array($value) ? $value : [],
             ];
         }
+        foreach ($input->parentOptions as $name => $value) {
+            $result->globals[] = self::entry($p->globals[$name], $value);
+        }
         foreach ($options as $name => $value) {
             $o = $p->options[$node][$name];
-            $entry = (object) [
-                'key' => $o->key, 'kind' => is_bool($value) ? 'bool' : (is_array($value) ? 'strings' : 'string'),
-                'bool' => $o->kind !== 'negate' && $value === true,
-                'text' => is_string($value) ? $value : '', 'strings' => is_array($value) ? $value : [],
-            ];
-            $result->{$o->global ? 'globals' : 'opts'}[] = $entry;
+            $result->{$o->global ? 'globals' : 'opts'}[] = self::entry($o, $value);
         }
         return $result;
+    }
+
+    private static function entry(\stdClass $o, mixed $value): \stdClass
+    {
+        return (object) [
+            'key' => $o->key, 'kind' => is_bool($value) ? 'bool' : (is_array($value) ? 'strings' : 'string'),
+            'bool' => $o->kind !== 'negate' && $value === true,
+            'text' => is_string($value) ? $value : '', 'strings' => is_array($value) ? $value : [],
+        ];
     }
 }

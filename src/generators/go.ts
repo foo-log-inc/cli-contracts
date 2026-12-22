@@ -223,11 +223,11 @@ function generateProgram(spec: RuntimeSpec, pkg: string): string {
   lines.push("func registrations() parser.Registrations {", "\treturn parser.Registrations{");
   lines.push("\t\tCommands: []parser.CommandRegistration{");
   for (const c of spec.registrations.commands) {
-    lines.push(`\t\t\t{Node: ${c.node}, Parent: ${c.parent}, Name: ${goString(c.name)}, Description: ${goString(c.description)}, Action: ${goString(c.action)}, HasChildren: ${c.hasChildren}},`);
+    lines.push(`\t\t\t{Node: ${c.node}, Parent: ${c.parent}, Name: ${goString(c.name)}, Description: ${goString(c.description)}, Action: ${goString(c.action)}, HasChildren: ${c.hasChildren}, LongHelp: ${c.longHelp}},`);
   }
   lines.push("\t\t},", "\t\tOptions: []parser.OptionRegistration{");
   for (const o of spec.registrations.options) {
-    lines.push(`\t\t\t{Node: ${o.node}, Global: ${o.global}, Key: ${goString(o.key)}, Short: ${goString(o.short)}, Long: ${goString(o.long)}, Kind: ${goString(o.kind)}, Numeric: ${o.numeric}, Repeatable: ${o.repeatable}, Description: ${goString(o.description)}},`);
+    lines.push(`\t\t\t{Node: ${o.node}, Global: ${o.global}, ShadowedAt: ${o.shadowedAt}, Key: ${goString(o.key)}, Short: ${goString(o.short)}, Long: ${goString(o.long)}, Kind: ${goString(o.kind)}, Numeric: ${o.numeric}, Repeatable: ${o.repeatable}, Description: ${goString(o.description)}},`);
   }
   lines.push("\t\t},", "\t\tArgs: []parser.ArgumentRegistration{");
   for (const a of spec.registrations.args) {

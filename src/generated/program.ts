@@ -82,6 +82,7 @@ export interface ProgramOptions {
 }
 
 const INPUT: RuntimeInput = {
+  "positional": false,
   "commands": [
     {
       "node": 0,
@@ -91,7 +92,8 @@ const INPUT: RuntimeInput = {
       "description": "Contract-first specification and toolchain for CLI interfaces.",
       "action": "",
       "commandId": "",
-      "hasChildren": true
+      "hasChildren": true,
+      "longHelp": false
     },
     {
       "node": 1,
@@ -103,7 +105,8 @@ const INPUT: RuntimeInput = {
       "description": "Initialize a contract file or project layout.",
       "action": "command",
       "commandId": "init",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 2,
@@ -115,7 +118,8 @@ const INPUT: RuntimeInput = {
       "description": "Synchronize info.version with the package version.",
       "action": "command",
       "commandId": "version-sync",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 3,
@@ -127,7 +131,8 @@ const INPUT: RuntimeInput = {
       "description": "Validate contract files.",
       "action": "command",
       "commandId": "validate",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 4,
@@ -139,7 +144,8 @@ const INPUT: RuntimeInput = {
       "description": "Resolve extends chain and dump merged contract.",
       "action": "command",
       "commandId": "resolve",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 5,
@@ -151,7 +157,8 @@ const INPUT: RuntimeInput = {
       "description": "Run code generators.",
       "action": "command",
       "commandId": "generate",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 6,
@@ -163,7 +170,8 @@ const INPUT: RuntimeInput = {
       "description": "Generate Markdown documentation.",
       "action": "command",
       "commandId": "docs",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 7,
@@ -175,7 +183,8 @@ const INPUT: RuntimeInput = {
       "description": "Run contract tests.",
       "action": "command",
       "commandId": "test",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 8,
@@ -187,7 +196,8 @@ const INPUT: RuntimeInput = {
       "description": "Compare contract versions and detect breaking changes.",
       "action": "command",
       "commandId": "diff",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 9,
@@ -199,7 +209,8 @@ const INPUT: RuntimeInput = {
       "description": "Detect missing or inconsistent x-agent policies via LLM.",
       "action": "command",
       "commandId": "propose-agent-policy",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 10,
@@ -211,7 +222,8 @@ const INPUT: RuntimeInput = {
       "description": "Semantic audit of CLI contract design quality.",
       "action": "command",
       "commandId": "audit",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 11,
@@ -223,7 +235,8 @@ const INPUT: RuntimeInput = {
       "description": "Extract a subset of the contract for specific commands.",
       "action": "command",
       "commandId": "extract",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 12,
@@ -235,7 +248,8 @@ const INPUT: RuntimeInput = {
       "description": "Propose contract test cases via LLM analysis.",
       "action": "command",
       "commandId": "propose-tests",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 13,
@@ -247,7 +261,8 @@ const INPUT: RuntimeInput = {
       "description": "Explain contract diff in human- and agent-readable form.",
       "action": "command",
       "commandId": "explain-diff",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 14,
@@ -259,7 +274,8 @@ const INPUT: RuntimeInput = {
       "description": "Check LLM command conformance against the reference specification.",
       "action": "command",
       "commandId": "check-reference",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 15,
@@ -271,7 +287,8 @@ const INPUT: RuntimeInput = {
       "description": "Generate a contract draft from existing CLI sources.",
       "action": "command",
       "commandId": "suggest",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 16,
@@ -283,7 +300,8 @@ const INPUT: RuntimeInput = {
       "description": "Generate esbuild bundle config for a cli-contracts project via LLM.",
       "action": "command",
       "commandId": "bundle",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     },
     {
       "node": 17,
@@ -295,7 +313,8 @@ const INPUT: RuntimeInput = {
       "description": "Output the full resolved agent DSL as structured data.",
       "action": "command",
       "commandId": "agents",
-      "hasChildren": false
+      "hasChildren": false,
+      "longHelp": false
     }
   ],
   "args": [
@@ -374,6 +393,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 0,
       "global": true,
+      "shadowedAt": -1,
       "key": "version",
       "flags": "-V, --version",
       "kind": "version",
@@ -383,6 +403,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 0,
       "global": true,
+      "shadowedAt": -1,
       "key": "config",
       "flags": "-c, --config <file>",
       "kind": "value",
@@ -392,6 +413,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 0,
       "global": true,
+      "shadowedAt": -1,
       "key": "verbose",
       "flags": "-v, --verbose",
       "kind": "flag",
@@ -401,6 +423,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 0,
       "global": true,
+      "shadowedAt": -1,
       "key": "format",
       "flags": "-F, --format <format>",
       "kind": "value",
@@ -410,6 +433,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 0,
       "global": true,
+      "shadowedAt": -1,
       "key": "quiet",
       "flags": "-q, --quiet",
       "kind": "flag",
@@ -419,6 +443,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 0,
       "global": true,
+      "shadowedAt": -1,
       "key": "introspect",
       "flags": "--introspect",
       "kind": "flag",
@@ -428,6 +453,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 1,
       "global": false,
+      "shadowedAt": -1,
       "key": "name",
       "flags": "-n, --name <name>",
       "kind": "value",
@@ -437,6 +463,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 1,
       "global": false,
+      "shadowedAt": -1,
       "key": "multiCommandSet",
       "flags": "-m, --multi-command-set",
       "kind": "flag",
@@ -446,6 +473,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 1,
       "global": false,
+      "shadowedAt": -1,
       "key": "output",
       "flags": "-o, --output <dir>",
       "kind": "value",
@@ -455,6 +483,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 1,
       "global": false,
+      "shadowedAt": -1,
       "key": "withConfig",
       "flags": "--with-config",
       "kind": "flag",
@@ -464,6 +493,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 2,
       "global": false,
+      "shadowedAt": -1,
       "key": "file",
       "flags": "-f, --file <file>",
       "kind": "value",
@@ -473,6 +503,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 2,
       "global": false,
+      "shadowedAt": -1,
       "key": "packageFile",
       "flags": "--package-file <path>",
       "kind": "value",
@@ -482,6 +513,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 2,
       "global": false,
+      "shadowedAt": -1,
       "key": "check",
       "flags": "--check",
       "kind": "flag",
@@ -491,6 +523,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 3,
       "global": false,
+      "shadowedAt": -1,
       "key": "file",
       "flags": "-f, --file <file>",
       "kind": "value",
@@ -500,6 +533,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 3,
       "global": false,
+      "shadowedAt": -1,
       "key": "strict",
       "flags": "--strict",
       "kind": "flag",
@@ -509,6 +543,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 3,
       "global": false,
+      "shadowedAt": -1,
       "key": "resolveRefs",
       "flags": "--resolve-refs",
       "kind": "flag",
@@ -518,6 +553,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 3,
       "global": false,
+      "shadowedAt": -1,
       "key": "resolveRefs",
       "flags": "--no-resolve-refs",
       "kind": "negate",
@@ -527,6 +563,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 4,
       "global": false,
+      "shadowedAt": -1,
       "key": "file",
       "flags": "-f, --file <file>",
       "kind": "value",
@@ -536,6 +573,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 5,
       "global": false,
+      "shadowedAt": -1,
       "key": "file",
       "flags": "-f, --file <file>",
       "kind": "value",
@@ -545,6 +583,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 5,
       "global": false,
+      "shadowedAt": -1,
       "key": "output",
       "flags": "-o, --output <dir>",
       "kind": "value",
@@ -554,6 +593,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 5,
       "global": false,
+      "shadowedAt": -1,
       "key": "dryRun",
       "flags": "-n, --dry-run",
       "kind": "flag",
@@ -563,6 +603,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 5,
       "global": false,
+      "shadowedAt": -1,
       "key": "clean",
       "flags": "--clean",
       "kind": "flag",
@@ -572,6 +613,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 6,
       "global": false,
+      "shadowedAt": -1,
       "key": "file",
       "flags": "-f, --file <file>",
       "kind": "value",
@@ -581,6 +623,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 6,
       "global": false,
+      "shadowedAt": -1,
       "key": "output",
       "flags": "-o, --output <file>",
       "kind": "value",
@@ -590,6 +633,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 6,
       "global": false,
+      "shadowedAt": -1,
       "key": "dryRun",
       "flags": "-n, --dry-run",
       "kind": "flag",
@@ -599,6 +643,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 7,
       "global": false,
+      "shadowedAt": -1,
       "key": "profile",
       "flags": "-p, --profile <name>",
       "kind": "value",
@@ -608,6 +653,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 7,
       "global": false,
+      "shadowedAt": -1,
       "key": "case",
       "flags": "--case <id>",
       "kind": "value",
@@ -617,6 +663,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 7,
       "global": false,
+      "shadowedAt": -1,
       "key": "casesDir",
       "flags": "--cases-dir <dir>",
       "kind": "value",
@@ -626,6 +673,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 7,
       "global": false,
+      "shadowedAt": -1,
       "key": "timeout",
       "flags": "-t, --timeout <ms>",
       "kind": "value",
@@ -635,6 +683,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 7,
       "global": false,
+      "shadowedAt": -1,
       "key": "bail",
       "flags": "--bail",
       "kind": "flag",
@@ -644,6 +693,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 8,
       "global": false,
+      "shadowedAt": -1,
       "key": "breakingOnly",
       "flags": "--breaking-only",
       "kind": "flag",
@@ -653,6 +703,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 9,
       "global": false,
+      "shadowedAt": -1,
       "key": "file",
       "flags": "-f, --file <file>",
       "kind": "value",
@@ -662,6 +713,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 9,
       "global": false,
+      "shadowedAt": -1,
       "key": "adapter",
       "flags": "--adapter <name>",
       "kind": "value",
@@ -671,6 +723,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 9,
       "global": false,
+      "shadowedAt": -1,
       "key": "model",
       "flags": "--model <name>",
       "kind": "value",
@@ -680,6 +733,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 9,
       "global": false,
+      "shadowedAt": -1,
       "key": "showPrompt",
       "flags": "--show-prompt",
       "kind": "flag",
@@ -689,6 +743,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 9,
       "global": false,
+      "shadowedAt": -1,
       "key": "failOn",
       "flags": "--fail-on <level>",
       "kind": "value",
@@ -698,6 +753,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 9,
       "global": false,
+      "shadowedAt": -1,
       "key": "output",
       "flags": "-o, --output <file>",
       "kind": "value",
@@ -707,6 +763,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 9,
       "global": false,
+      "shadowedAt": -1,
       "key": "reportFormat",
       "flags": "--report-format <fmt>",
       "kind": "value",
@@ -716,6 +773,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 9,
       "global": false,
+      "shadowedAt": -1,
       "key": "logFile",
       "flags": "-l, --log-file <value>",
       "kind": "value",
@@ -725,6 +783,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 10,
       "global": false,
+      "shadowedAt": -1,
       "key": "file",
       "flags": "-f, --file <file>",
       "kind": "value",
@@ -734,6 +793,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 10,
       "global": false,
+      "shadowedAt": -1,
       "key": "checks",
       "flags": "--checks <check>",
       "kind": "value",
@@ -743,6 +803,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 10,
       "global": false,
+      "shadowedAt": -1,
       "key": "adapter",
       "flags": "--adapter <name>",
       "kind": "value",
@@ -752,6 +813,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 10,
       "global": false,
+      "shadowedAt": -1,
       "key": "model",
       "flags": "--model <name>",
       "kind": "value",
@@ -761,6 +823,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 10,
       "global": false,
+      "shadowedAt": -1,
       "key": "showPrompt",
       "flags": "--show-prompt",
       "kind": "flag",
@@ -770,6 +833,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 10,
       "global": false,
+      "shadowedAt": -1,
       "key": "failOn",
       "flags": "--fail-on <level>",
       "kind": "value",
@@ -779,6 +843,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 10,
       "global": false,
+      "shadowedAt": -1,
       "key": "output",
       "flags": "-o, --output <file>",
       "kind": "value",
@@ -788,6 +853,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 10,
       "global": false,
+      "shadowedAt": -1,
       "key": "reportFormat",
       "flags": "--report-format <fmt>",
       "kind": "value",
@@ -797,6 +863,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 10,
       "global": false,
+      "shadowedAt": -1,
       "key": "logFile",
       "flags": "-l, --log-file <value>",
       "kind": "value",
@@ -806,6 +873,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 11,
       "global": false,
+      "shadowedAt": -1,
       "key": "file",
       "flags": "-f, --file <file>",
       "kind": "value",
@@ -815,6 +883,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 11,
       "global": false,
+      "shadowedAt": -1,
       "key": "all",
       "flags": "-a, --all",
       "kind": "flag",
@@ -824,6 +893,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 11,
       "global": false,
+      "shadowedAt": -1,
       "key": "includeMeta",
       "flags": "--include-meta",
       "kind": "flag",
@@ -833,6 +903,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 11,
       "global": false,
+      "shadowedAt": -1,
       "key": "includeMeta",
       "flags": "--no-include-meta",
       "kind": "negate",
@@ -842,6 +913,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 12,
       "global": false,
+      "shadowedAt": -1,
       "key": "file",
       "flags": "-f, --file <file>",
       "kind": "value",
@@ -851,6 +923,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 12,
       "global": false,
+      "shadowedAt": -1,
       "key": "adapter",
       "flags": "--adapter <name>",
       "kind": "value",
@@ -860,6 +933,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 12,
       "global": false,
+      "shadowedAt": -1,
       "key": "model",
       "flags": "--model <name>",
       "kind": "value",
@@ -869,6 +943,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 12,
       "global": false,
+      "shadowedAt": -1,
       "key": "showPrompt",
       "flags": "--show-prompt",
       "kind": "flag",
@@ -878,6 +953,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 12,
       "global": false,
+      "shadowedAt": -1,
       "key": "failOn",
       "flags": "--fail-on <level>",
       "kind": "value",
@@ -887,6 +963,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 12,
       "global": false,
+      "shadowedAt": -1,
       "key": "output",
       "flags": "-o, --output <file>",
       "kind": "value",
@@ -896,6 +973,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 12,
       "global": false,
+      "shadowedAt": -1,
       "key": "reportFormat",
       "flags": "--report-format <fmt>",
       "kind": "value",
@@ -905,6 +983,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 12,
       "global": false,
+      "shadowedAt": -1,
       "key": "logFile",
       "flags": "-l, --log-file <value>",
       "kind": "value",
@@ -914,6 +993,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 13,
       "global": false,
+      "shadowedAt": -1,
       "key": "base",
       "flags": "--base <ref>",
       "kind": "value",
@@ -923,6 +1003,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 13,
       "global": false,
+      "shadowedAt": -1,
       "key": "head",
       "flags": "--head <ref>",
       "kind": "value",
@@ -932,6 +1013,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 13,
       "global": false,
+      "shadowedAt": -1,
       "key": "contractPath",
       "flags": "-p, --contract-path <path>",
       "kind": "value",
@@ -941,6 +1023,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 13,
       "global": false,
+      "shadowedAt": -1,
       "key": "adapter",
       "flags": "--adapter <name>",
       "kind": "value",
@@ -950,6 +1033,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 13,
       "global": false,
+      "shadowedAt": -1,
       "key": "model",
       "flags": "--model <name>",
       "kind": "value",
@@ -959,6 +1043,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 13,
       "global": false,
+      "shadowedAt": -1,
       "key": "showPrompt",
       "flags": "--show-prompt",
       "kind": "flag",
@@ -968,6 +1053,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 13,
       "global": false,
+      "shadowedAt": -1,
       "key": "failOn",
       "flags": "--fail-on <level>",
       "kind": "value",
@@ -977,6 +1063,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 13,
       "global": false,
+      "shadowedAt": -1,
       "key": "output",
       "flags": "-o, --output <file>",
       "kind": "value",
@@ -986,6 +1073,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 13,
       "global": false,
+      "shadowedAt": -1,
       "key": "reportFormat",
       "flags": "--report-format <fmt>",
       "kind": "value",
@@ -995,6 +1083,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 13,
       "global": false,
+      "shadowedAt": -1,
       "key": "logFile",
       "flags": "-l, --log-file <value>",
       "kind": "value",
@@ -1004,6 +1093,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 14,
       "global": false,
+      "shadowedAt": -1,
       "key": "file",
       "flags": "-f, --file <file>",
       "kind": "value",
@@ -1013,6 +1103,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 14,
       "global": false,
+      "shadowedAt": -1,
       "key": "adapter",
       "flags": "--adapter <name>",
       "kind": "value",
@@ -1022,6 +1113,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 14,
       "global": false,
+      "shadowedAt": -1,
       "key": "model",
       "flags": "--model <name>",
       "kind": "value",
@@ -1031,6 +1123,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 14,
       "global": false,
+      "shadowedAt": -1,
       "key": "showPrompt",
       "flags": "--show-prompt",
       "kind": "flag",
@@ -1040,6 +1133,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 14,
       "global": false,
+      "shadowedAt": -1,
       "key": "failOn",
       "flags": "--fail-on <level>",
       "kind": "value",
@@ -1049,6 +1143,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 14,
       "global": false,
+      "shadowedAt": -1,
       "key": "output",
       "flags": "-o, --output <file>",
       "kind": "value",
@@ -1058,6 +1153,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 14,
       "global": false,
+      "shadowedAt": -1,
       "key": "scope",
       "flags": "--scope <scope>",
       "kind": "value",
@@ -1067,6 +1163,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 14,
       "global": false,
+      "shadowedAt": -1,
       "key": "reportFormat",
       "flags": "--report-format <fmt>",
       "kind": "value",
@@ -1076,6 +1173,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 14,
       "global": false,
+      "shadowedAt": -1,
       "key": "logFile",
       "flags": "-l, --log-file <value>",
       "kind": "value",
@@ -1085,6 +1183,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 15,
       "global": false,
+      "shadowedAt": -1,
       "key": "fromReadme",
       "flags": "--from-readme <file>",
       "kind": "value",
@@ -1094,6 +1193,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 15,
       "global": false,
+      "shadowedAt": -1,
       "key": "fromHelp",
       "flags": "--from-help <file>",
       "kind": "value",
@@ -1103,6 +1203,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 15,
       "global": false,
+      "shadowedAt": -1,
       "key": "fromSource",
       "flags": "--from-source <file>",
       "kind": "value",
@@ -1112,6 +1213,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 15,
       "global": false,
+      "shadowedAt": -1,
       "key": "adapter",
       "flags": "--adapter <name>",
       "kind": "value",
@@ -1121,6 +1223,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 15,
       "global": false,
+      "shadowedAt": -1,
       "key": "model",
       "flags": "--model <name>",
       "kind": "value",
@@ -1130,6 +1233,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 15,
       "global": false,
+      "shadowedAt": -1,
       "key": "showPrompt",
       "flags": "--show-prompt",
       "kind": "flag",
@@ -1139,6 +1243,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 15,
       "global": false,
+      "shadowedAt": -1,
       "key": "failOn",
       "flags": "--fail-on <level>",
       "kind": "value",
@@ -1148,6 +1253,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 15,
       "global": false,
+      "shadowedAt": -1,
       "key": "output",
       "flags": "-o, --output <file>",
       "kind": "value",
@@ -1157,6 +1263,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 15,
       "global": false,
+      "shadowedAt": -1,
       "key": "reportFormat",
       "flags": "--report-format <fmt>",
       "kind": "value",
@@ -1166,6 +1273,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 15,
       "global": false,
+      "shadowedAt": -1,
       "key": "logFile",
       "flags": "-l, --log-file <value>",
       "kind": "value",
@@ -1175,6 +1283,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 16,
       "global": false,
+      "shadowedAt": -1,
       "key": "projectDir",
       "flags": "-d, --project-dir <dir>",
       "kind": "value",
@@ -1184,6 +1293,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 16,
       "global": false,
+      "shadowedAt": -1,
       "key": "adapter",
       "flags": "--adapter <name>",
       "kind": "value",
@@ -1193,6 +1303,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 16,
       "global": false,
+      "shadowedAt": -1,
       "key": "model",
       "flags": "--model <name>",
       "kind": "value",
@@ -1202,6 +1313,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 16,
       "global": false,
+      "shadowedAt": -1,
       "key": "showPrompt",
       "flags": "--show-prompt",
       "kind": "flag",
@@ -1211,6 +1323,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 16,
       "global": false,
+      "shadowedAt": -1,
       "key": "failOn",
       "flags": "--fail-on <level>",
       "kind": "value",
@@ -1220,6 +1333,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 16,
       "global": false,
+      "shadowedAt": -1,
       "key": "output",
       "flags": "-o, --output <file>",
       "kind": "value",
@@ -1229,6 +1343,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 16,
       "global": false,
+      "shadowedAt": -1,
       "key": "reportFormat",
       "flags": "--report-format <fmt>",
       "kind": "value",
@@ -1238,6 +1353,7 @@ const INPUT: RuntimeInput = {
     {
       "node": 16,
       "global": false,
+      "shadowedAt": -1,
       "key": "logFile",
       "flags": "-l, --log-file <value>",
       "kind": "value",

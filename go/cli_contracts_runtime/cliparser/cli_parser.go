@@ -125,6 +125,7 @@ type CommandRegistration struct {
 	CommandId   string   // "commandId"
 	Description string   // "description"
 	HasChildren bool     // "hasChildren"
+	LongHelp    bool     // "longHelp"
 	Name        string   // "name"
 	Node        int64    // "node"
 	Parent      int64    // "parent"
@@ -141,6 +142,7 @@ type OptionRegistration struct {
 	Node        int64  // "node"
 	Numeric     bool   // "numeric"
 	Repeatable  bool   // "repeatable"
+	ShadowedAt  int64  // "shadowedAt"
 	Short       string // "short"
 }
 
@@ -603,7 +605,7 @@ func RegisterCommands(ctx context.Context, commands []CommandRegistration) ([]Re
 	t_n0 = make([]Registered, 0, len(over_n0))
 	for mk_n0 := range over_n0 {
 		oel_n0 := over_n0[mk_n0]
-		ep_n0 := WireRowOfFields([]WireField{WireField{Key: "command", Val: WireRowOf([]WireField{{Key: "action", Val: WireStr(oel_n0.Action)}, {Key: "commandId", Val: WireStr(oel_n0.CommandId)}, {Key: "description", Val: WireStr(oel_n0.Description)}, {Key: "hasChildren", Val: WireBool(oel_n0.HasChildren)}, {Key: "name", Val: WireStr(oel_n0.Name)}, {Key: "node", Val: WireInt(oel_n0.Node)}, {Key: "parent", Val: WireInt(oel_n0.Parent)}, {Key: "path", Val: func() WireValue {
+		ep_n0 := WireRowOfFields([]WireField{WireField{Key: "command", Val: WireRowOf([]WireField{{Key: "action", Val: WireStr(oel_n0.Action)}, {Key: "commandId", Val: WireStr(oel_n0.CommandId)}, {Key: "description", Val: WireStr(oel_n0.Description)}, {Key: "hasChildren", Val: WireBool(oel_n0.HasChildren)}, {Key: "longHelp", Val: WireBool(oel_n0.LongHelp)}, {Key: "name", Val: WireStr(oel_n0.Name)}, {Key: "node", Val: WireInt(oel_n0.Node)}, {Key: "parent", Val: WireInt(oel_n0.Parent)}, {Key: "path", Val: func() WireValue {
 			it1 := []WireValue{}
 			for _, e1 := range oel_n0.Path {
 				it1 = append(it1, WireStr(e1))
@@ -664,7 +666,7 @@ func RegisterOptions(ctx context.Context, options []OptionRegistration) ([]Regis
 	t_n0 = make([]Registered, 0, len(over_n0))
 	for mk_n0 := range over_n0 {
 		oel_n0 := over_n0[mk_n0]
-		ep_n0 := WireRowOfFields([]WireField{WireField{Key: "option", Val: WireRowOf([]WireField{{Key: "description", Val: WireStr(oel_n0.Description)}, {Key: "flags", Val: WireStr(oel_n0.Flags)}, {Key: "global", Val: WireBool(oel_n0.Global)}, {Key: "key", Val: WireStr(oel_n0.Key)}, {Key: "kind", Val: WireStr(oel_n0.Kind)}, {Key: "long", Val: WireStr(oel_n0.Long)}, {Key: "node", Val: WireInt(oel_n0.Node)}, {Key: "numeric", Val: WireBool(oel_n0.Numeric)}, {Key: "repeatable", Val: WireBool(oel_n0.Repeatable)}, {Key: "short", Val: WireStr(oel_n0.Short)}})}})
+		ep_n0 := WireRowOfFields([]WireField{WireField{Key: "option", Val: WireRowOf([]WireField{{Key: "description", Val: WireStr(oel_n0.Description)}, {Key: "flags", Val: WireStr(oel_n0.Flags)}, {Key: "global", Val: WireBool(oel_n0.Global)}, {Key: "key", Val: WireStr(oel_n0.Key)}, {Key: "kind", Val: WireStr(oel_n0.Kind)}, {Key: "long", Val: WireStr(oel_n0.Long)}, {Key: "node", Val: WireInt(oel_n0.Node)}, {Key: "numeric", Val: WireBool(oel_n0.Numeric)}, {Key: "repeatable", Val: WireBool(oel_n0.Repeatable)}, {Key: "shadowedAt", Val: WireInt(oel_n0.ShadowedAt)}, {Key: "short", Val: WireStr(oel_n0.Short)}})}})
 		mo_n0, mo_n0Err := Leaf_AddOption(ctx, ep_n0)
 		if mo_n0Err != nil {
 			return nil, opFailed("n0", "fail", mo_n0Err)

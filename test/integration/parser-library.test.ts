@@ -10,7 +10,8 @@ async function program() {
   const ctx = await normalizeContract(await parseContractFile(file));
   const { nodes, global, registrations } = buildRuntimeSpec(ctx);
   const command = vi.fn(async (..._args: unknown[]) => undefined);
-  const runtime = createProgramRuntime({ ...registrations, nodes, global }, "1.0.0", { command, exitCodes: {} });
+  const positional = registrations.options.some(o => o.shadowedAt >= 0);
+  const runtime = createProgramRuntime({ ...registrations, nodes, global, positional }, "1.0.0", { command, exitCodes: {} });
   return { command, run: (...args: string[]) => runtime.parse(["node", "fmt", ...args]) };
 }
 

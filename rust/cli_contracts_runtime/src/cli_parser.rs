@@ -208,6 +208,7 @@ pub struct CommandRegistration {
     pub commandId: String, // "commandId"
     pub description: String, // "description"
     pub hasChildren: bool, // "hasChildren"
+    pub longHelp: bool, // "longHelp"
     pub name: String, // "name"
     pub node: i64, // "node"
     pub parent: i64, // "parent"
@@ -227,6 +228,7 @@ pub struct OptionRegistration {
     pub node: i64, // "node"
     pub numeric: bool, // "numeric"
     pub repeatable: bool, // "repeatable"
+    pub shadowedAt: i64, // "shadowedAt"
     pub short: String, // "short"
 }
 
@@ -591,7 +593,7 @@ pub fn registerCommands(
         let over_n0 = &commands;
         let mut built_n0: Vec<Registered> = Vec::with_capacity(over_n0.len());
         for oel_n0 in over_n0.iter() {
-            let ep_n0 = WireRow { entries: vec![(Cow::Borrowed("command"), WireValue::Row(WireRow { entries: vec![(Cow::Borrowed("action"), WireValue::Str(oel_n0.action.clone().into())), (Cow::Borrowed("commandId"), WireValue::Str(oel_n0.commandId.clone().into())), (Cow::Borrowed("description"), WireValue::Str(oel_n0.description.clone().into())), (Cow::Borrowed("hasChildren"), WireValue::Bool(oel_n0.hasChildren)), (Cow::Borrowed("name"), WireValue::Str(oel_n0.name.clone().into())), (Cow::Borrowed("node"), WireValue::Int(oel_n0.node)), (Cow::Borrowed("parent"), WireValue::Int(oel_n0.parent)), (Cow::Borrowed("path"), WireValue::List(WireList { items: oel_n0.path.iter().map(|e1| WireValue::Str(e1.clone().into())).collect() }))] }))] };
+            let ep_n0 = WireRow { entries: vec![(Cow::Borrowed("command"), WireValue::Row(WireRow { entries: vec![(Cow::Borrowed("action"), WireValue::Str(oel_n0.action.clone().into())), (Cow::Borrowed("commandId"), WireValue::Str(oel_n0.commandId.clone().into())), (Cow::Borrowed("description"), WireValue::Str(oel_n0.description.clone().into())), (Cow::Borrowed("hasChildren"), WireValue::Bool(oel_n0.hasChildren)), (Cow::Borrowed("longHelp"), WireValue::Bool(oel_n0.longHelp)), (Cow::Borrowed("name"), WireValue::Str(oel_n0.name.clone().into())), (Cow::Borrowed("node"), WireValue::Int(oel_n0.node)), (Cow::Borrowed("parent"), WireValue::Int(oel_n0.parent)), (Cow::Borrowed("path"), WireValue::List(WireList { items: oel_n0.path.iter().map(|e1| WireValue::Str(e1.clone().into())).collect() }))] }))] };
             let er_n0 = match leaf_AddCommand(ep_n0) {
                 Ok(r) => r,
                 Err(e) => return Err(op_failed("n0", "fail", e)),
@@ -642,7 +644,7 @@ pub fn registerOptions(
         let over_n0 = &options;
         let mut built_n0: Vec<Registered> = Vec::with_capacity(over_n0.len());
         for oel_n0 in over_n0.iter() {
-            let ep_n0 = WireRow { entries: vec![(Cow::Borrowed("option"), WireValue::Row(WireRow { entries: vec![(Cow::Borrowed("description"), WireValue::Str(oel_n0.description.clone().into())), (Cow::Borrowed("flags"), WireValue::Str(oel_n0.flags.clone().into())), (Cow::Borrowed("global"), WireValue::Bool(oel_n0.global)), (Cow::Borrowed("key"), WireValue::Str(oel_n0.key.clone().into())), (Cow::Borrowed("kind"), WireValue::Str(oel_n0.kind.clone().into())), (Cow::Borrowed("long"), WireValue::Str(oel_n0.long.clone().into())), (Cow::Borrowed("node"), WireValue::Int(oel_n0.node)), (Cow::Borrowed("numeric"), WireValue::Bool(oel_n0.numeric)), (Cow::Borrowed("repeatable"), WireValue::Bool(oel_n0.repeatable)), (Cow::Borrowed("short"), WireValue::Str(oel_n0.short.clone().into()))] }))] };
+            let ep_n0 = WireRow { entries: vec![(Cow::Borrowed("option"), WireValue::Row(WireRow { entries: vec![(Cow::Borrowed("description"), WireValue::Str(oel_n0.description.clone().into())), (Cow::Borrowed("flags"), WireValue::Str(oel_n0.flags.clone().into())), (Cow::Borrowed("global"), WireValue::Bool(oel_n0.global)), (Cow::Borrowed("key"), WireValue::Str(oel_n0.key.clone().into())), (Cow::Borrowed("kind"), WireValue::Str(oel_n0.kind.clone().into())), (Cow::Borrowed("long"), WireValue::Str(oel_n0.long.clone().into())), (Cow::Borrowed("node"), WireValue::Int(oel_n0.node)), (Cow::Borrowed("numeric"), WireValue::Bool(oel_n0.numeric)), (Cow::Borrowed("repeatable"), WireValue::Bool(oel_n0.repeatable)), (Cow::Borrowed("shadowedAt"), WireValue::Int(oel_n0.shadowedAt)), (Cow::Borrowed("short"), WireValue::Str(oel_n0.short.clone().into()))] }))] };
             let er_n0 = match leaf_AddOption(ep_n0) {
                 Ok(r) => r,
                 Err(e) => return Err(op_failed("n0", "fail", e)),
