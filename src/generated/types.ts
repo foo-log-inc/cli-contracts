@@ -107,16 +107,12 @@ export type TestExitResult =
   | { exitCode: 6; stdout: { total: number; passed: number; failed: number; skipped: number; durationMs?: number; cases: { id: string; status: "passed" | "failed" | "skipped"; durationMs?: number; violations?: { type: "exit_code_mismatch" | "stdout_schema_mismatch" | "stderr_schema_mismatch" | "stdout_format_mismatch" | "stderr_format_mismatch" | "file_missing" | "file_schema_mismatch"; message: string; expected?: unknown; actual?: unknown }[] }[] } };
 
 export interface DiffArgs {
-  old?: string;
-  new?: string;
+  old: string;
+  new: string;
 }
 
 export interface DiffOptions {
-  base?: string;
-  head?: string;
-  contractPath?: string;
   breakingOnly?: boolean;
-  text?: boolean;
 }
 
 export type DiffExitCode = 0 | 1 | 2 | 7;
@@ -133,7 +129,7 @@ export interface ProposeAgentPolicyArgs {
 
 export interface ProposeAgentPolicyOptions {
   file?: string;
-  adapter?: "mock" | "claude" | "openai" | "gemini";
+  adapter?: "mock" | "claude" | "openai";
   model?: string;
   showPrompt?: boolean;
   failOn?: "warning" | "error" | "critical";
@@ -160,7 +156,7 @@ export interface AuditArgs {
 export interface AuditOptions {
   file?: string;
   checks?: ("agent-policy" | "responsibility" | "exit-code" | "output-schema" | "breaking-risk")[];
-  adapter?: "mock" | "claude" | "openai" | "gemini";
+  adapter?: "mock" | "claude" | "openai";
   model?: string;
   showPrompt?: boolean;
   failOn?: "warning" | "error" | "critical";
@@ -205,7 +201,7 @@ export interface ProposeTestsArgs {
 
 export interface ProposeTestsOptions {
   file?: string;
-  adapter?: "mock" | "claude" | "openai" | "gemini";
+  adapter?: "mock" | "claude" | "openai";
   model?: string;
   showPrompt?: boolean;
   failOn?: "warning" | "error" | "critical";
@@ -234,7 +230,7 @@ export interface ExplainDiffOptions {
   base?: string;
   head?: string;
   contractPath?: string;
-  adapter?: "mock" | "claude" | "openai" | "gemini";
+  adapter?: "mock" | "claude" | "openai";
   model?: string;
   showPrompt?: boolean;
   failOn?: "warning" | "error" | "critical";
@@ -260,7 +256,7 @@ export interface CheckReferenceArgs {
 
 export interface CheckReferenceOptions {
   file?: string;
-  adapter?: "mock" | "claude" | "openai" | "gemini";
+  adapter?: "mock" | "claude" | "openai";
   model?: string;
   showPrompt?: boolean;
   failOn?: "warning" | "error" | "critical";
@@ -285,7 +281,7 @@ export interface SuggestOptions {
   fromReadme?: string;
   fromHelp?: string;
   fromSource?: string;
-  adapter?: "mock" | "claude" | "openai" | "gemini";
+  adapter?: "mock" | "claude" | "openai";
   model?: string;
   showPrompt?: boolean;
   failOn?: "warning" | "error" | "critical";
@@ -307,7 +303,7 @@ export type SuggestExitResult =
 
 export interface BundleOptions {
   projectDir?: string;
-  adapter?: "mock" | "claude" | "openai" | "gemini";
+  adapter?: "mock" | "claude" | "openai";
   model?: string;
   showPrompt?: boolean;
   failOn?: "warning" | "error" | "critical";

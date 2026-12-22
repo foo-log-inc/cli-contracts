@@ -262,11 +262,7 @@ export async function cliContractsDiff(
   if (args.new !== undefined) positionals.push(String(args.new));
   const optionArgv: string[] = [];
   if (options) {
-    if (options.base !== undefined) optionArgv.push(...optionArgs("--base", String(options.base)));
-    if (options.head !== undefined) optionArgv.push(...optionArgs("--head", String(options.head)));
-    if (options.contractPath !== undefined) optionArgv.push(...optionArgs("--contract-path", String(options.contractPath)));
     if (options.breakingOnly) optionArgv.push("--breaking-only");
-    if (options.text) optionArgv.push("--text");
   }
 
   return runCli(executable, commandArgs(["diff"], positionals, optionArgv), exec);

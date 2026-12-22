@@ -74,7 +74,7 @@ npx cli-contracts diff old.yaml new.yaml
 npx cli-contracts generate --introspect
 
 # Audit contract design quality (requires agent-contracts-runtime)
-npx cli-contracts audit cli-contract.yaml --adapter gemini
+npx cli-contracts audit cli-contract.yaml --adapter openai
 
 # Check LLM command conformance against the reference specification
 npx cli-contracts check-reference path/to/cli-contract.yaml --adapter openai
@@ -588,16 +588,12 @@ contract_tests:
 
 | Argument | Description |
 |---|---|
-| `[old]` | Path to the old contract file (can be omitted when using `--base`/`--head`) |
-| `[new]` | Path to the new contract file (can be omitted when using `--base`/`--head`) |
+| `<old>` | Path to the old contract file |
+| `<new>` | Path to the new contract file |
 
 | Option | Alias | Default | Description |
 |---|---|---|---|
-| `--base <ref>` | | | Git ref for the base version (e.g. `main`, `v1.0.0`) |
-| `--head <ref>` | | | Git ref for the head version (e.g. `HEAD`, `feature-branch`) |
-| `--contract-path <path>` | `-p` | `cli-contract.yaml` | Contract file path within the repository (used with `--base`/`--head`) |
 | `--breaking-only` | | `false` | Only report breaking changes |
-| `--text` | | `false` | Output human-readable text instead of structured data. Disables schema-conformant output |
 
 ### propose-agent-policy
 
@@ -608,7 +604,7 @@ contract_tests:
 | Option | Default | Description |
 |---|---|---|
 | `--file <file>` | `-f` | Contract file to analyze (alternative to positional argument) |
-| `--adapter <name>` | | LLM adapter (`mock`, `cursor`, `claude`, `openai`, `gemini`) |
+| `--adapter <name>` | | LLM adapter (`mock`, `claude`, `openai`) |
 | `--model <name>` | | Model name to pass to the adapter |
 | `--show-prompt` | `false` | Output the constructed prompt without calling the LLM API |
 | `--fail-on <level>` | `error` | Minimum severity that causes a non-zero exit (`warning`, `error`, `critical`) |
@@ -625,7 +621,7 @@ contract_tests:
 |---|---|---|
 | `--file <file>` | `-f` | Contract file to audit (alternative to positional argument) |
 | `--checks <check>` | all | Audit dimension to run (`agent-policy`, `responsibility`, `exit-code`, `output-schema`, `breaking-risk`); repeat the option for several (`--checks agent-policy --checks exit-code`) |
-| `--adapter <name>` | | LLM adapter (`mock`, `cursor`, `claude`, `openai`, `gemini`) |
+| `--adapter <name>` | | LLM adapter (`mock`, `claude`, `openai`) |
 | `--model <name>` | | Model name to pass to the adapter |
 | `--show-prompt` | `false` | Output the constructed prompt without calling the LLM API |
 | `--fail-on <level>` | `error` | Minimum severity that causes a non-zero exit |
@@ -641,7 +637,7 @@ contract_tests:
 | Option | Default | Description |
 |---|---|---|
 | `--file <file>` | `-f` | Contract file to analyze (alternative to positional argument) |
-| `--adapter <name>` | | LLM adapter (`mock`, `cursor`, `claude`, `openai`, `gemini`) |
+| `--adapter <name>` | | LLM adapter (`mock`, `claude`, `openai`) |
 | `--model <name>` | | Model name to pass to the adapter |
 | `--show-prompt` | `false` | Output the constructed prompt without calling the LLM API |
 | `--fail-on <level>` | `error` | Minimum severity that causes a non-zero exit |
@@ -660,7 +656,7 @@ contract_tests:
 | `--base <ref>` | | Git ref for the base version |
 | `--head <ref>` | | Git ref for the head version |
 | `--contract-path <path>` | `cli-contract.yaml` | Contract file path within the repository (used with `--base`/`--head`) |
-| `--adapter <name>` | | LLM adapter (`mock`, `cursor`, `claude`, `openai`, `gemini`) |
+| `--adapter <name>` | | LLM adapter (`mock`, `claude`, `openai`) |
 | `--model <name>` | | Model name to pass to the adapter |
 | `--show-prompt` | `false` | Output the constructed prompt without calling the LLM API |
 | `--fail-on <level>` | `error` | Minimum severity that causes a non-zero exit |
@@ -676,7 +672,7 @@ At least one `--from-*` option is required.
 | `--from-readme <file>` | | Path to a README file to extract CLI information from |
 | `--from-help <file>` | | Path to a file containing `--help` output |
 | `--from-source <file>` | | Path to CLI source code file |
-| `--adapter <name>` | | LLM adapter (`mock`, `cursor`, `claude`, `openai`, `gemini`) |
+| `--adapter <name>` | | LLM adapter (`mock`, `claude`, `openai`) |
 | `--model <name>` | | Model name to pass to the adapter |
 | `--show-prompt` | `false` | Output the constructed prompt without calling the LLM API |
 | `--fail-on <level>` | `error` | Minimum severity that causes a non-zero exit (`warning`, `error`, `critical`) |
@@ -694,7 +690,7 @@ Verifies whether LLM-powered commands in a target `cli-contract.yaml` conform to
 | Option | Default | Description |
 |---|---|---|
 | `--file <file>` / `-f` | | Contract file to check (alternative to positional argument) |
-| `--adapter <name>` | | LLM adapter (`mock`, `cursor`, `claude`, `openai`, `gemini`) |
+| `--adapter <name>` | | LLM adapter (`mock`, `claude`, `openai`) |
 | `--model <name>` | | Model name to pass to the adapter |
 | `--show-prompt` | `false` | Output the constructed prompt without calling the LLM API |
 | `--fail-on <level>` | `error` | Minimum severity that causes a non-zero exit (`warning`, `error`, `critical`) |
@@ -919,14 +915,19 @@ cli-contracts test --profile local
 cli-contracts diff old.yaml new.yaml
 ```
 
-Detects breaking changes including:
+Compares the two contracts as they are after their `$ref` are resolved, and reports these changes as breaking (exit code 7):
 
 - Removed commands or command sets
-- Changed executable names
+- Changed command paths or executable names
 - Removed or reordered arguments
-- Added required arguments or options
-- Removed options or exit codes
-- Incompatible schema changes
+- Added required arguments or options, and arguments or options that became required
+- Variadic arguments that are no longer variadic
+- Removed options (global options included), removed aliases, a removed `--no-<name>`, and repeatable options that are no longer repeatable
+- Removed exit codes
+- Removed `stdout` or `stderr` declarations of an exit, and changed formats
+- Incompatible schema changes: the schema of an argument or an option no longer accepts a value it accepted, or the schema of an output allows a value it did not
+
+A schema accepts every value another accepts when its `type` includes theirs (`number` includes `integer`), its `enum` or `const` includes theirs, it requires no property they do not, its `minimum` and `maximum` are no narrower, `additionalProperties: false` stays only when theirs is, and the schemas of the properties both declare and of `items` do the same. Another keyword that restricts values (`pattern`, `format`, `oneOf`, …) must be the same; `description`, `title`, `examples` and `default` are not compared. Added commands, command sets, exit codes and optional arguments or options are reported as non-breaking.
 
 ## Programmatic API
 
@@ -1186,7 +1187,7 @@ Six commands use LLM integration via `agent-contracts-runtime` (optional peer de
 
 ```bash
 # Propose x-agent policies for commands missing them
-cli-contracts propose-agent-policy cli-contract.yaml --adapter gemini
+cli-contracts propose-agent-policy cli-contract.yaml --adapter openai
 
 # Audit contract design quality
 cli-contracts audit cli-contract.yaml --checks agent-policy --adapter claude
@@ -1195,7 +1196,7 @@ cli-contracts audit cli-contract.yaml --checks agent-policy --adapter claude
 cli-contracts propose-tests cli-contract.yaml --adapter openai --report-format yaml
 
 # Explain a diff between contract versions
-cli-contracts explain-diff old.yaml new.yaml --adapter gemini
+cli-contracts explain-diff old.yaml new.yaml --adapter openai
 
 # Check LLM command conformance against the reference specification
 cli-contracts check-reference path/to/cli-contract.yaml --adapter openai
@@ -1211,7 +1212,7 @@ These commands share a common option interface:
 
 | Option | Description |
 |---|---|
-| `--adapter <name>` | LLM adapter: `mock`, `claude`, `openai`, `gemini` |
+| `--adapter <name>` | LLM adapter: `mock`, `claude`, `openai` |
 | `--model <name>` | Model name to pass to the adapter |
 | `--show-prompt` | Output the constructed prompt without calling the LLM API |
 | `--fail-on <level>` | Minimum severity that causes a non-zero exit (`warning`, `error`, `critical`) |
@@ -1235,7 +1236,6 @@ Required environment variables depend on the chosen adapter:
 
 | Adapter | Environment Variable |
 |---|---|
-| `gemini` | `GEMINI_API_KEY` |
 | `openai` | `OPENAI_API_KEY` |
 | `claude` | `ANTHROPIC_API_KEY` |
 

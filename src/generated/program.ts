@@ -21,7 +21,7 @@ export type DocsHandlerOptions = { file?: string[]; output?: string; dryRun: boo
 /** The options the program passes to the test handler, keyed as the program keys them. */
 export type TestHandlerOptions = { profile?: string; case?: string[]; casesDir?: string; timeout?: string; bail: boolean };
 /** The options the program passes to the diff handler, keyed as the program keys them. */
-export type DiffHandlerOptions = { base?: string; head?: string; contractPath: string; breakingOnly: boolean; text: boolean };
+export type DiffHandlerOptions = { breakingOnly: boolean };
 /** The options the program passes to the propose-agent-policy handler, keyed as the program keys them. */
 export type ProposeAgentPolicyHandlerOptions = { file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string };
 /** The options the program passes to the audit handler, keyed as the program keys them. */
@@ -49,7 +49,7 @@ export interface CommandHandlers {
   generate: (generators: string[], options: GenerateHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string[]; output?: string; dryRun: boolean; clean: boolean }) => Promise<void>;
   docs: (options: DocsHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string[]; output?: string; dryRun: boolean }) => Promise<void>;
   test: (options: TestHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; profile?: string; case?: string[]; casesDir?: string; timeout?: string; bail: boolean }) => Promise<void>;
-  diff: (old: string | undefined, newArg: string | undefined, options: DiffHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; base?: string; head?: string; contractPath: string; breakingOnly: boolean; text: boolean }) => Promise<void>;
+  diff: (old: string, newArg: string, options: DiffHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; breakingOnly: boolean }) => Promise<void>;
   proposeAgentPolicy: (contract: string | undefined, options: ProposeAgentPolicyHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
   audit: (contract: string | undefined, options: AuditHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; checks?: string[]; adapter?: string; model?: string; showPrompt: boolean; failOn: string; output?: string; reportFormat: string; logFile?: string }) => Promise<void | string>;
   extract: (commands: string[], options: ExtractHandlerOptions, parentOpts: { config: string; verbose: boolean; format: string; quiet: boolean; introspect?: boolean; file?: string; all: boolean; includeMeta: boolean }) => Promise<void>;
@@ -320,7 +320,7 @@ const COMMAND_TREE: NodeSpec[] = [
     "commandId": "",
     "llm": false,
     "introspect": false,
-    "help": "Usage: cli-contracts [options] [command]\n\nContract-first specification and toolchain for CLI interfaces.\n\nOptions:\n  -V, --version                              output the version number\n  -c, --config <file>                        Path to cli-contracts.config.yaml. (default: \"cli-contracts.config.yaml\")\n  -v, --verbose                              Enable verbose output. (default: false)\n  -F, --format <format>                      Output format for structured results (core commands only). Overrides the per-exit declared format at runtime; exit format declarations represent the default when this option is not explicitly set. Does NOT apply to LLM-powered commands which use --report-format instead. Precedence: core commands use --format; LLM commands use --report-format; --format is ignored by LLM commands. (default: \"yaml\")\n  -q, --quiet                                Suppress informational/verbose output only. Does NOT suppress the primary structured stdout (schema guarantees remain valid). Only affects supplementary human-readable messages. (default: false)\n  --introspect                               Output derived policy as JSON without executing the command\n  -h, --help                                 display help for command\n\nCommands:\n  init [options]                             Initialize a contract file or project layout.\n  version-sync [options]                     Synchronize info.version with the package version.\n  validate [options]                         Validate contract files.\n  resolve [options]                          Resolve extends chain and dump merged contract.\n  generate [options] [generators...]         Run code generators.\n  docs [options]                             Generate Markdown documentation.\n  test [options]                             Run contract tests.\n  diff [options] [old] [new]                 Compare contract versions and detect breaking changes.\n  propose-agent-policy [options] [contract]  Detect missing or inconsistent x-agent policies via LLM.\n  audit [options] [contract]                 Semantic audit of CLI contract design quality.\n  extract [options] [commands...]            Extract a subset of the contract for specific commands.\n  propose-tests [options] [contract]         Propose contract test cases via LLM analysis.\n  explain-diff [options] [old] [new]         Explain contract diff in human- and agent-readable form.\n  check-reference [options] [contract]       Check LLM command conformance against the reference specification.\n  suggest [options]                          Generate a contract draft from existing CLI sources.\n  bundle [options]                           Generate esbuild bundle config for a cli-contracts project via LLM.\n  agents                                     Output the full resolved agent DSL as structured data.\n  help [command]                             display help for command\n",
+    "help": "Usage: cli-contracts [options] [command]\n\nContract-first specification and toolchain for CLI interfaces.\n\nOptions:\n  -V, --version                              output the version number\n  -c, --config <file>                        Path to cli-contracts.config.yaml. (default: \"cli-contracts.config.yaml\")\n  -v, --verbose                              Enable verbose output. (default: false)\n  -F, --format <format>                      Output format for structured results (core commands only). Overrides the per-exit declared format at runtime; exit format declarations represent the default when this option is not explicitly set. Does NOT apply to LLM-powered commands which use --report-format instead. Precedence: core commands use --format; LLM commands use --report-format; --format is ignored by LLM commands. (default: \"yaml\")\n  -q, --quiet                                Suppress informational/verbose output only. Does NOT suppress the primary structured stdout (schema guarantees remain valid). Only affects supplementary human-readable messages. (default: false)\n  --introspect                               Output derived policy as JSON without executing the command\n  -h, --help                                 display help for command\n\nCommands:\n  init [options]                             Initialize a contract file or project layout.\n  version-sync [options]                     Synchronize info.version with the package version.\n  validate [options]                         Validate contract files.\n  resolve [options]                          Resolve extends chain and dump merged contract.\n  generate [options] [generators...]         Run code generators.\n  docs [options]                             Generate Markdown documentation.\n  test [options]                             Run contract tests.\n  diff [options] <old> <new>                 Compare contract versions and detect breaking changes.\n  propose-agent-policy [options] [contract]  Detect missing or inconsistent x-agent policies via LLM.\n  audit [options] [contract]                 Semantic audit of CLI contract design quality.\n  extract [options] [commands...]            Extract a subset of the contract for specific commands.\n  propose-tests [options] [contract]         Propose contract test cases via LLM analysis.\n  explain-diff [options] [old] [new]         Explain contract diff in human- and agent-readable form.\n  check-reference [options] [contract]       Check LLM command conformance against the reference specification.\n  suggest [options]                          Generate a contract draft from existing CLI sources.\n  bundle [options]                           Generate esbuild bundle config for a cli-contracts project via LLM.\n  agents                                     Output the full resolved agent DSL as structured data.\n  help [command]                             display help for command\n",
     "optionSuggestions": [
       "--config",
       "--format",
@@ -1178,66 +1178,6 @@ const COMMAND_TREE: NodeSpec[] = [
     "name": "diff",
     "options": [
       {
-        "flags": "--base <ref>",
-        "short": "",
-        "long": "--base",
-        "key": "base",
-        "kind": "value",
-        "repeatable": false,
-        "version": false,
-        "hasChoices": false,
-        "choices": [],
-        "patterns": [],
-        "mustExist": false,
-        "integer": false,
-        "number": false,
-        "minimum": "",
-        "maximum": "",
-        "exclusiveMinimum": "",
-        "exclusiveMaximum": "",
-        "mandatory": false
-      },
-      {
-        "flags": "--head <ref>",
-        "short": "",
-        "long": "--head",
-        "key": "head",
-        "kind": "value",
-        "repeatable": false,
-        "version": false,
-        "hasChoices": false,
-        "choices": [],
-        "patterns": [],
-        "mustExist": false,
-        "integer": false,
-        "number": false,
-        "minimum": "",
-        "maximum": "",
-        "exclusiveMinimum": "",
-        "exclusiveMaximum": "",
-        "mandatory": false
-      },
-      {
-        "flags": "-p, --contract-path <path>",
-        "short": "-p",
-        "long": "--contract-path",
-        "key": "contractPath",
-        "kind": "value",
-        "repeatable": false,
-        "version": false,
-        "hasChoices": false,
-        "choices": [],
-        "patterns": [],
-        "mustExist": false,
-        "integer": false,
-        "number": false,
-        "minimum": "",
-        "maximum": "",
-        "exclusiveMinimum": "",
-        "exclusiveMaximum": "",
-        "mandatory": false
-      },
-      {
         "flags": "--breaking-only",
         "short": "",
         "long": "--breaking-only",
@@ -1256,45 +1196,11 @@ const COMMAND_TREE: NodeSpec[] = [
         "exclusiveMinimum": "",
         "exclusiveMaximum": "",
         "mandatory": false
-      },
-      {
-        "flags": "--text",
-        "short": "",
-        "long": "--text",
-        "key": "text",
-        "kind": "flag",
-        "repeatable": false,
-        "version": false,
-        "hasChoices": false,
-        "choices": [],
-        "patterns": [],
-        "mustExist": false,
-        "integer": false,
-        "number": false,
-        "minimum": "",
-        "maximum": "",
-        "exclusiveMinimum": "",
-        "exclusiveMaximum": "",
-        "mandatory": false
       }
     ],
     "initial": [
       {
-        "key": "contractPath",
-        "kind": "string",
-        "bool": false,
-        "text": "cli-contract.yaml",
-        "strings": []
-      },
-      {
         "key": "breakingOnly",
-        "kind": "bool",
-        "bool": false,
-        "text": "",
-        "strings": []
-      },
-      {
-        "key": "text",
         "kind": "bool",
         "bool": false,
         "text": "",
@@ -1304,7 +1210,7 @@ const COMMAND_TREE: NodeSpec[] = [
     "arguments": [
       {
         "name": "old",
-        "required": false,
+        "required": true,
         "variadic": false,
         "hasChoices": false,
         "choices": [],
@@ -1319,7 +1225,7 @@ const COMMAND_TREE: NodeSpec[] = [
       },
       {
         "name": "new",
-        "required": false,
+        "required": true,
         "variadic": false,
         "hasChoices": false,
         "choices": [],
@@ -1342,19 +1248,15 @@ const COMMAND_TREE: NodeSpec[] = [
     "commandId": "diff",
     "llm": false,
     "introspect": true,
-    "help": "Usage: cli-contracts diff [options] [old] [new]\n\nCompare contract versions and detect breaking changes.\n\nArguments:\n  old                         Path to the old (base) contract file. Can be\n                              omitted when using --base/--head.\n  new                         Path to the new (head) contract file. Can be\n                              omitted when using --base/--head.\n\nOptions:\n  --base <ref>                Git ref for the base version (e.g. main, v1.0.0).\n  --head <ref>                Git ref for the head version (e.g. HEAD,\n                              feature-branch).\n  -p, --contract-path <path>  Contract file path within the repository (used\n                              with --base/--head). (default:\n                              \"cli-contract.yaml\")\n  --breaking-only             Only report breaking changes. (default: false)\n  --text                      Output human-readable text summary instead of\n                              structured data. When active, stdout is plain text\n                              and does not conform to the DiffResult schema.\n                              Agents should avoid this option for parsing.\n                              (default: false)\n  -h, --help                  display help for command\n",
+    "help": "Usage: cli-contracts diff [options] <old> <new>\n\nCompare contract versions and detect breaking changes.\n\nArguments:\n  old              Path to the old (base) contract file.\n  new              Path to the new (head) contract file.\n\nOptions:\n  --breaking-only  Only report breaking changes. (default: false)\n  -h, --help       display help for command\n",
     "optionSuggestions": [
-      "--base",
       "--breaking-only",
       "--config",
-      "--contract-path",
       "--format",
-      "--head",
       "--help",
       "--help",
       "--introspect",
       "--quiet",
-      "--text",
       "--verbose",
       "--version"
     ],
@@ -1398,8 +1300,7 @@ const COMMAND_TREE: NodeSpec[] = [
         "choices": [
           "mock",
           "claude",
-          "openai",
-          "gemini"
+          "openai"
         ],
         "patterns": [],
         "mustExist": false,
@@ -1692,8 +1593,7 @@ const COMMAND_TREE: NodeSpec[] = [
         "choices": [
           "mock",
           "claude",
-          "openai",
-          "gemini"
+          "openai"
         ],
         "patterns": [],
         "mustExist": false,
@@ -2107,8 +2007,7 @@ const COMMAND_TREE: NodeSpec[] = [
         "choices": [
           "mock",
           "claude",
-          "openai",
-          "gemini"
+          "openai"
         ],
         "patterns": [],
         "mustExist": false,
@@ -2415,8 +2314,7 @@ const COMMAND_TREE: NodeSpec[] = [
         "choices": [
           "mock",
           "claude",
-          "openai",
-          "gemini"
+          "openai"
         ],
         "patterns": [],
         "mustExist": false,
@@ -2689,8 +2587,7 @@ const COMMAND_TREE: NodeSpec[] = [
         "choices": [
           "mock",
           "claude",
-          "openai",
-          "gemini"
+          "openai"
         ],
         "patterns": [],
         "mustExist": false,
@@ -3029,8 +2926,7 @@ const COMMAND_TREE: NodeSpec[] = [
         "choices": [
           "mock",
           "claude",
-          "openai",
-          "gemini"
+          "openai"
         ],
         "patterns": [],
         "mustExist": false,
@@ -3289,8 +3185,7 @@ const COMMAND_TREE: NodeSpec[] = [
         "choices": [
           "mock",
           "claude",
-          "openai",
-          "gemini"
+          "openai"
         ],
         "patterns": [],
         "mustExist": false,
@@ -3600,7 +3495,7 @@ export function createProgram(
         case "test":
           return handlers.test(opts as Parameters<CommandHandlers["test"]>[0], globals as Parameters<CommandHandlers["test"]>[1]);
         case "diff":
-          return handlers.diff(args[0] as string | undefined, args[1] as string | undefined, opts as Parameters<CommandHandlers["diff"]>[2], globals as Parameters<CommandHandlers["diff"]>[3]);
+          return handlers.diff(args[0] as string, args[1] as string, opts as Parameters<CommandHandlers["diff"]>[2], globals as Parameters<CommandHandlers["diff"]>[3]);
         case "propose-agent-policy":
           return handlers.proposeAgentPolicy(args[0] as string | undefined, opts as Parameters<CommandHandlers["proposeAgentPolicy"]>[1], globals as Parameters<CommandHandlers["proposeAgentPolicy"]>[2]);
         case "audit":
