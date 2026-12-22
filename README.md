@@ -784,7 +784,7 @@ const program = createProgram(handlers, "1.0.0", {
 });
 ```
 
-#### 0.37 系からの移行
+#### 0.37.18 以前からの移行
 
 1. TypeScript で `emitProgram: true` の場合、生成先のプロジェクトの実行時依存に `commander`（`^14.0.3 || ^15.0.0`）を加える。ほかの言語では生成器と対応する版の runtime に更新する。Rust は 1.85 以上を使用する。
 2. 既存の設定で `cli-contracts generate` を実行し、プログラムと runtime の生成ファイルをまとめて更新する。TypeScript の `runtimeImport` は互換用に受け取り、生成には使わない。設定から削除できる。
