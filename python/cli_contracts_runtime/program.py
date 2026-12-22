@@ -16,7 +16,7 @@ from .jsonvalue import stringify
 
 @dataclass
 class UsageError:
-    """An invocation the program rejects. ``code`` is commander's code for the error."""
+    """引数の解析または契約の検査で返すエラー。未分類の構文エラーは commander.usageError。"""
 
     code: str
     message: str
@@ -34,11 +34,7 @@ class Command:
 
 @dataclass
 class Invocation:
-    """What a command's handler receives: the argument values (a string, None
-    for an optional argument not given, a list for a variadic one), the
-    command's own option values (commander's ``opts()``) and those of the
-    command and its ancestors, an ancestor's value replacing the command's
-    (``optsWithGlobals()``)."""
+    """ハンドラーに渡す位置引数、コマンド固有のオプション、グローバル値を優先して統合したオプション。"""
 
     args: List[Any]
     opts: Dict[str, Any]
