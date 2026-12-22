@@ -1,12 +1,12 @@
 # cli-contracts-runtime
 
-The runtime for the Python programs and command wrappers that [cli-contracts](https://github.com/foo-log-inc/cli-contracts) generates from a CLI contract (`templates: builtin:python`). A generated program holds its command tree and handler protocol; this package parses an invocation over the tree by the same rules as the TypeScript program generated from the same contract (which uses commander), and writes the same help, errors, `--introspect` policy and `extract` output.
+[cli-contracts](https://github.com/foo-log-inc/cli-contracts) の `builtin:python` が生成するプログラムとコマンドの wrapper 用のパッケージ。Python 3.10 以上の標準ライブラリ `argparse` で引数を解析する。生成器と対応する版に更新し、プログラムを再生成する。
 
 ```bash
 pip install cli-contracts-runtime
 ```
 
-Python 3.10 or later. The package uses the standard library only.
+ヘルプは `prog cmd --help` で表示する。`help` という疑似コマンドは登録しない。負の指数表記は `--weight=-5E-1` のように `=` で渡す。ハイフンで始まる位置引数は `--` の後に置く。
 
 ## Usage
 

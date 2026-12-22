@@ -153,15 +153,13 @@ function goExtractSpec(x: ExtractSpec): string {
   return `${CLIPROGRAM}.ExtractSpec{FilterHead: ${goString(x.filterHead)}, FilterTail: ${goString(x.filterTail)}, JsonWithMeta: ${goString(x.jsonWithMeta)}, JsonWithoutMeta: ${goString(x.jsonWithoutMeta)}, Sets: ${goList("ExtractSet", sets)}, YamlWithMeta: ${goString(x.yamlWithMeta)}, YamlWithoutMeta: ${goString(x.yamlWithoutMeta)}}`;
 }
 
-// The Go literals of the command tree the CliProgram.parseInvocation behavior
-// takes (src/behaviors/cli-program.ts), in the types `bc generate` emits into
-// the cliprogram package. A node is on one line, which gofmt leaves as it is.
+// 契約の検査と引数解析の登録列を各パッケージの生成型に合わせる。
 
 function goEntry(e: Entry): string {
   return `{Bool: ${e.bool}, Key: ${goString(e.key)}, Kind: ${goString(e.kind)}, Strings: ${goStrings(e.strings)}, Text: ${goString(e.text)}}`;
 }
 
-function goInts(items: bigint[]): string {
+function goInts(items: number[]): string {
   return `[]int64{${items.join(", ")}}`;
 }
 
@@ -174,7 +172,7 @@ function goPatternSpec(p: PatternSpec): string {
 }
 
 function goOptionSpec(o: NodeSpec["options"][number]): string {
-  return `{Choices: ${goStrings(o.choices)}, ExclusiveMaximum: ${goString(o.exclusiveMaximum)}, ExclusiveMinimum: ${goString(o.exclusiveMinimum)}, Flags: ${goString(o.flags)}, HasChoices: ${o.hasChoices}, Integer: ${o.integer}, Key: ${goString(o.key)}, Kind: ${goString(o.kind)}, Long: ${goString(o.long)}, Mandatory: ${o.mandatory}, Maximum: ${goString(o.maximum)}, Minimum: ${goString(o.minimum)}, MustExist: ${o.mustExist}, Number: ${o.number}, Patterns: ${goList("PatternSpec", o.patterns.map(goPatternSpec))}, Repeatable: ${o.repeatable}, Short: ${goString(o.short)}, Version: ${o.version}}`;
+  return `{Choices: ${goStrings(o.choices)}, ExclusiveMaximum: ${goString(o.exclusiveMaximum)}, ExclusiveMinimum: ${goString(o.exclusiveMinimum)}, Flags: ${goString(o.flags)}, HasChoices: ${o.hasChoices}, Integer: ${o.integer}, Key: ${goString(o.key)}, Mandatory: ${o.mandatory}, Maximum: ${goString(o.maximum)}, Minimum: ${goString(o.minimum)}, MustExist: ${o.mustExist}, Number: ${o.number}, Patterns: ${goList("PatternSpec", o.patterns.map(goPatternSpec))}}`;
 }
 
 function goArgumentSpec(a: NodeSpec["arguments"][number]): string {
@@ -187,8 +185,7 @@ function goConstraintSpec(c: NodeSpec["constraints"][number]): string {
 }
 
 function goNodeSpec(n: NodeSpec): string {
-  const children = n.children.map((c) => `{Name: ${goString(c.name)}, Path: ${goString(c.path)}}`);
-  return `{Action: ${goString(n.action)}, Arguments: ${goList("ArgumentSpec", n.arguments.map(goArgumentSpec))}, Children: ${goList("ChildSpec", children)}, CommandId: ${goString(n.commandId)}, CommandSuggestions: ${goStrings(n.commandSuggestions)}, Constraints: ${goList("ConstraintSpec", n.constraints.map(goConstraintSpec))}, DefaultCommand: ${goString(n.defaultCommand)}, DigitShortOption: ${n.digitShortOption}, Help: ${goString(n.help)}, HelpCommand: ${goString(n.helpCommand)}, HelpLong: ${goString(n.helpLong)}, HelpShort: ${goString(n.helpShort)}, Initial: ${goList("Entry", n.initial.map(goEntry))}, Introspect: ${n.introspect}, Llm: ${n.llm}, Name: ${goString(n.name)}, OptionSuggestions: ${goStrings(n.optionSuggestions)}, Options: ${goList("OptionSpec", n.options.map(goOptionSpec))}, Path: ${goString(n.path)}}`;
+  return `{Action: ${goString(n.action)}, Arguments: ${goList("ArgumentSpec", n.arguments.map(goArgumentSpec))}, CommandId: ${goString(n.commandId)}, Constraints: ${goList("ConstraintSpec", n.constraints.map(goConstraintSpec))}, Initial: ${goList("Entry", n.initial.map(goEntry))}, Introspect: ${n.introspect}, Llm: ${n.llm}, Name: ${goString(n.name)}, Options: ${goList("OptionSpec", n.options.map(goOptionSpec))}}`;
 }
 
 function generateProgram(spec: RuntimeSpec, pkg: string): string {
@@ -197,6 +194,7 @@ function generateProgram(spec: RuntimeSpec, pkg: string): string {
     `package ${pkg}`,
     "",
     `import rt ${goString(GO_RUNTIME_IMPORT)}`,
+    `import parser ${goString(GO_RUNTIME_IMPORT + "/cliparser")}`,
     `import ${CLIPROGRAM} ${goString(GO_CLIPROGRAM_IMPORT)}`,
   ];
   lines.push("");
@@ -218,14 +216,24 @@ function generateProgram(spec: RuntimeSpec, pkg: string): string {
   lines.push("// NewProgram creates the program. version is what --version writes.");
   lines.push("func NewProgram(handlers CommandHandlers, version string, options rt.ProgramOptions) *rt.Program {");
   lines.push(
-    `\treturn rt.NewProgram(commandNodes(), parseLevels, commandHandlers(handlers), version, options, ${spec.policyDefinitions ? "commandDefinitions()" : "nil"}, ${spec.extract ? "&extractSpec" : "nil"})`,
+    `\treturn rt.NewProgram(commandNodes(), ${CLIPROGRAM}.NodeSpec${goNodeSpec(spec.global)}, registrations(), commandHandlers(handlers), version, options, ${spec.policyDefinitions ? "commandDefinitions()" : "nil"}, ${spec.extract ? "&extractSpec" : "nil"})`,
   );
   lines.push("}", "");
 
-  lines.push("// parseLevels are the steps of the parse of the command tree.");
-  lines.push(`var parseLevels = []int64{${spec.levels.join(", ")}}`, "");
-
-  lines.push("// commandNodes is the command tree, as commander builds it for the contract.");
+  lines.push("func registrations() parser.Registrations {", "\treturn parser.Registrations{");
+  lines.push("\t\tCommands: []parser.CommandRegistration{");
+  for (const c of spec.registrations.commands) {
+    lines.push(`\t\t\t{Node: ${c.node}, Parent: ${c.parent}, Name: ${goString(c.name)}, Description: ${goString(c.description)}, Action: ${goString(c.action)}, HasChildren: ${c.hasChildren}, LongHelp: ${c.longHelp}},`);
+  }
+  lines.push("\t\t},", "\t\tOptions: []parser.OptionRegistration{");
+  for (const o of spec.registrations.options) {
+    lines.push(`\t\t\t{Node: ${o.node}, Global: ${o.global}, ShadowedAt: ${o.shadowedAt}, Key: ${goString(o.key)}, Short: ${goString(o.short)}, Long: ${goString(o.long)}, Kind: ${goString(o.kind)}, Numeric: ${o.numeric}, Repeatable: ${o.repeatable}, Description: ${goString(o.description)}},`);
+  }
+  lines.push("\t\t},", "\t\tArgs: []parser.ArgumentRegistration{");
+  for (const a of spec.registrations.args) {
+    lines.push(`\t\t\t{Node: ${a.node}, Numeric: ${a.numeric}, Name: ${goString(a.name)}, Required: ${a.required}, Variadic: ${a.variadic}, Description: ${goString(a.description)}},`);
+  }
+  lines.push("\t\t},", "\t}", "}", "");
   lines.push(`func commandNodes() []${CLIPROGRAM}.NodeSpec {`);
   lines.push(`\treturn []${CLIPROGRAM}.NodeSpec{`);
   for (const node of spec.nodes) lines.push(`\t\t${goNodeSpec(node)},`);

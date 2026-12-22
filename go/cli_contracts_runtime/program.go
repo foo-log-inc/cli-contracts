@@ -7,24 +7,16 @@ import (
 	"strings"
 	"time"
 
+	"github.com/foo-log-inc/cli-contracts/go/cli_contracts_runtime/cliparser"
 	"github.com/foo-log-inc/cli-contracts/go/cli_contracts_runtime/cliprogram"
 )
-
-// The program's side of the CliProgram behaviors (cli-contracts
-// src/behaviors/cli-program.ts), generated into the cliprogram package. How an
-// invocation comes out is the ParseInvocation behavior, which follows the rules
-// of commander 14 over the command tree the generated program passes in; the
-// TypeScript program generated from the same contract is commander itself, and
-// test/conformance compares the two. This file gives the behaviors their inputs
-// and carries out what they return: it writes the text, runs the handler and
-// exits. It also finds whether the files the invocation names exist.
 
 // UsageError is an invocation the program rejects: an unknown option or
 // command, an option without its value, a missing or an excess argument, a
 // value outside the contract's enum or that does not match its pattern, a
 // broken constraint, a file that must exist and does not, no subcommand of a
 // command that has subcommands (code commander.help, the command's help as
-// the message). Code is commander's code for the error.
+// the message). 分類できない構文エラーの Code は commander.usageError。
 type UsageError struct {
 	Code     string
 	Message  string
@@ -88,9 +80,9 @@ type Handler func(inv *Invocation) Outcome
 
 // Program is a generated program.
 type Program struct {
-	// Nodes is the command tree, and Levels the steps of the parse over it.
-	Nodes  []cliprogram.NodeSpec
-	Levels []int64
+	Nodes         []cliprogram.NodeSpec
+	Global        cliprogram.NodeSpec
+	Registrations cliparser.Registrations
 	// Handlers run the contract's commands, by command id.
 	Handlers map[string]Handler
 	Version  string
@@ -102,8 +94,8 @@ type Program struct {
 }
 
 // NewProgram returns the program.
-func NewProgram(nodes []cliprogram.NodeSpec, levels []int64, handlers map[string]Handler, version string, options ProgramOptions, policy map[string]cliprogram.PolicyDef, extract *cliprogram.ExtractSpec) *Program {
-	return &Program{Nodes: nodes, Levels: levels, Handlers: handlers, Version: version, Options: options, Policy: policy, Extract: extract}
+func NewProgram(nodes []cliprogram.NodeSpec, global cliprogram.NodeSpec, registrations cliparser.Registrations, handlers map[string]Handler, version string, options ProgramOptions, policy map[string]cliprogram.PolicyDef, extract *cliprogram.ExtractSpec) *Program {
+	return &Program{Nodes: nodes, Global: global, Registrations: registrations, Handlers: handlers, Version: version, Options: options, Policy: policy, Extract: extract}
 }
 
 // Main runs the program with the process's arguments and exits with its exit code.
@@ -113,7 +105,22 @@ func (p *Program) Main() {
 
 // Run parses an invocation, runs what it names and returns the exit code.
 func (p *Program) Run(argv []string, stdout, stderr io.Writer) int {
-	inv, err := cliprogram.ParseInvocation(context.Background(), p.Nodes, p.Levels, p.Version, argv)
+	parsed, err := p.Registrations.Read(argv, p.Version)
+	if err != nil {
+		panic(err)
+	}
+	args := make([]cliprogram.Argument, len(parsed.Args))
+	for i, arg := range parsed.Args {
+		args[i] = cliprogram.Argument(arg)
+	}
+	entries := func(values []cliparser.Entry) []cliprogram.Entry {
+		out := make([]cliprogram.Entry, len(values))
+		for i, e := range values {
+			out[i] = cliprogram.Entry(e)
+		}
+		return out
+	}
+	inv, err := cliprogram.ResolveInvocation(context.Background(), p.Nodes[parsed.Node], p.Global, parsed.Kind, args, entries(parsed.Opts), entries(parsed.Globals), parsed.ErrorCode, parsed.Message)
 	if err != nil {
 		panic(err) // the behavior is total over its input
 	}
