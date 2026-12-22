@@ -425,11 +425,10 @@ export function compilePattern(source: string): PatternSpec {
     return [...found].sort((a, b) => a - b);
   };
 
-  const char = (cp: number): string => String.fromCodePoint(cp);
   const states: PatternState[] = reads.map((at) => {
     const node = nodes[at] as Extract<NfaNode, { kind: "read" }>;
     return {
-      ranges: node.ranges.map(([lo, hi]): CharRange => ({ lo: char(lo), hi: char(hi) })),
+      ranges: node.ranges.map(([lo, hi]): CharRange => ({ lo, hi })),
       negate: node.negate,
       next: closure(node.out, false, false),
       nextAtEnd: closure(node.out, false, true),

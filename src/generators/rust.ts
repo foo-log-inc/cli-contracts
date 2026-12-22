@@ -194,7 +194,7 @@ function rsPatternSpec(p: PatternSpec): string {
       ["negate", String(s.negate)],
       ["next", rsInts(s.next)],
       ["nextAtEnd", rsInts(s.nextAtEnd)],
-      ["ranges", rsVec(s.ranges.map((r) => rsStruct("CharRange", [["hi", rsString(r.hi)], ["lo", rsString(r.lo)]])))],
+      ["ranges", rsVec(s.ranges.map((r) => rsStruct("CharRange", [["hi", String(r.hi)], ["lo", String(r.lo)]])))],
     ]),
   );
   return rsStruct("PatternSpec", [

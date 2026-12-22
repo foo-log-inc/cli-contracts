@@ -600,7 +600,7 @@ export { Pure$Direct as CliContractsDocumentLocal };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:f8df0dc66abe6a996f5941464f601e9308d8773437da2322505238d9c2d0c93f";
+export const digest = "sha256:15c62b96aaf6a1f9ba037c1bc9e7219646da88fd517b66901154a10480ba2ea9";
 
 export const className = "CliContractsDocumentLocal";
 

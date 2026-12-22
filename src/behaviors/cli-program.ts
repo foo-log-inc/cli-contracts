@@ -24,8 +24,8 @@ export interface ChoiceCheck {
 
 /** The code points from `lo` to `hi` (each one code point), both included. */
 export interface CharRange {
-  lo: string;
-  hi: string;
+  lo: Int;
+  hi: Int;
 }
 
 /** A state of the automaton of a pattern: it reads one code point. */
@@ -80,22 +80,20 @@ interface ValueCheck {
   given: string[];
 }
 
-/**
- * The magnitude of a number: its significant digits, without leading and
- * trailing zeros ("" for zero), the position of its point before the first of
- * them (the number is 0.<significand> times 10 to the power of `order`), and
- * whether the number is below zero.
- */
+/** 値は 0.<significand> × 10^order。先頭のゼロを除き、ゼロは符号なしの空列で表す。 */
 interface Magnitude {
+  valid: boolean;
+  negative: boolean;
   significand: string;
   order: Int;
-  negative: boolean;
 }
 
-/** The digits read so far: those kept, and the zeros read after them (kept once a digit other than zero follows). */
-interface Trimmed {
-  kept: string;
-  zeros: string;
+interface Decimal {
+  phase: string;
+  digits: string;
+  order: Int;
+  exponent: Int;
+  minusExponent: boolean;
 }
 
 /** A name a constraint lists: an option (`argument` is -1) or the argument at the position `argument`. */
@@ -562,9 +560,7 @@ export class CliProgram {
   private static _numericMessage(c: ValueCheck): string {
     return !c.integer && !c.number
       ? ""
-      : c.given.some((v) => !this._decimal(v.startsWith("-") ? v.slice(1) : v, c.integer))
-        ? "error: " + c.label + " is invalid. " + (c.integer ? "Expected an integer." : "Expected a number.")
-        : this._rangeMessage(c, c.given.map((v) => this._magnitude(v)));
+      : this._rangeMessage(c, c.given.map((v) => this._magnitude(v, c.integer)));
   }
 
   /**
@@ -573,16 +569,18 @@ export class CliProgram {
    * does. Each value (`values`) and each bound is read once.
    */
   private static _rangeMessage(c: ValueCheck, values: Magnitude[]): string {
-    return this._orElse(
-      this._orElse(
-        this._boundMessage(c.label, values, c.minimum, [-1 as Int], "at least "),
-        this._boundMessage(c.label, values, c.exclusiveMinimum, [-1 as Int, 0 as Int], "more than "),
-      ),
-      this._orElse(
-        this._boundMessage(c.label, values, c.maximum, [1 as Int], "at most "),
-        this._boundMessage(c.label, values, c.exclusiveMaximum, [0 as Int, 1 as Int], "less than "),
-      ),
-    );
+    return values.some((v) => !v.valid)
+      ? "error: " + c.label + " is invalid. " + (c.integer ? "Expected an integer." : "Expected a number.")
+      : this._orElse(
+          this._orElse(
+            c.minimum === "" ? "" : this._boundMessage(c.label, values, c.minimum, [-1 as Int], "at least "),
+            c.exclusiveMinimum === "" ? "" : this._boundMessage(c.label, values, c.exclusiveMinimum, [-1 as Int, 0 as Int], "more than "),
+          ),
+          this._orElse(
+            c.maximum === "" ? "" : this._boundMessage(c.label, values, c.maximum, [1 as Int], "at most "),
+            c.exclusiveMaximum === "" ? "" : this._boundMessage(c.label, values, c.exclusiveMaximum, [0 as Int, 1 as Int], "less than "),
+          ),
+        );
   }
 
   /**
@@ -591,98 +589,71 @@ export class CliProgram {
    * `breaks`; "" otherwise.
    */
   private static _boundMessage(label: string, values: Magnitude[], bound: string, breaks: Int[], expected: string): string {
-    const b: Magnitude = this._magnitude(bound);
-    return bound !== "" && values.some((x) => breaks.includes(this._compareNumbers(x, b)))
+    // cli-model の境界値は指数と不要な先頭ゼロのない十進表記。非負整数は桁列をそのまま使う。
+    const b: Magnitude = bound.startsWith("-") || bound.indexOf(".") >= 0
+      ? this._magnitude(bound, false)
+      : { valid: true, negative: false, significand: bound === "0" ? "" : bound, order: [...bound].length as Int };
+    return values.some((x) => breaks.includes(this._compareNumbers(x, b)))
       ? "error: " + label + " is invalid. Expected " + expected + bound + "."
       : "";
   }
 
-  /**
-   * The text without its sign is an integer in decimal (`[0-9]+`), or, unless
-   * `integer`, a number as JSON writes one: digits with an optional fraction
-   * (`[0-9]+(\.[0-9]+)?`; the integer digits may begin with zeros, as an
-   * integer's) and an optional exponent (`[eE][+-]?[0-9]+`).
-   */
-  private static _decimal(s: string, integer: boolean): boolean {
-    const at: Int = this._exponentAt(s);
-    return integer
-      ? this._digits(s, 1 as Int)
-      : at < 0
-        ? this._fixed(s)
-        : this._fixed(s.slice(0, at)) && this._exponent(s.slice(at + 1));
+  /** 符号、整数部、小数部、指数を一度に読み、各部が数字で終わったときだけ受理する。 */
+  private static _magnitude(v: string, integer: boolean): Magnitude {
+    const n: Decimal = [...v].reduce<Decimal>(
+      (s, ch) => s.phase === "invalid" ? s : this._readDecimal(s, ch, ch.codePointAt(0) as Int, integer),
+      { phase: "start", digits: "", order: 0 as Int, exponent: 0 as Int, minusExponent: false },
+    );
+    return {
+      valid: n.phase === "whole" || n.phase === "fraction" || n.phase === "exponent",
+      negative: n.digits !== "" && v.startsWith("-"),
+      significand: n.digits,
+      order: (n.minusExponent ? n.order - n.exponent : n.order + n.exponent) as Int,
+    };
   }
 
-  /** `[0-9]+(\.[0-9]+)?`. */
-  private static _fixed(s: string): boolean {
-    return s.indexOf(".") < 0
-      ? this._digits(s, 1 as Int)
-      : this._digits(s.slice(0, s.indexOf(".")), 1 as Int) && this._digits(s.slice(s.indexOf(".") + 1), 1 as Int);
-  }
-
-  /** The position of the first `e` of a number's text, else of its first `E`; -1 when it has neither. */
-  private static _exponentAt(s: string): Int {
-    return (s.indexOf("e") >= 0 ? s.indexOf("e") : s.indexOf("E")) as Int;
+  private static _readDecimal(s: Decimal, ch: string, point: Int, integer: boolean): Decimal {
+    const p: string = s.phase;
+    const numeric: boolean = "0123456789".indexOf(ch) >= 0;
+    const fraction: boolean = p === "dot" || p === "fraction";
+    const power: boolean = p === "e" || p === "sign" || p === "exponent";
+    // 整数部では先頭ゼロを除く桁数を加え、小数部では先頭ゼロの数を引く。
+    const leadingZero: boolean = s.digits === "" && ch === "0";
+    // 先頭のゼロを除いて10桁以上の指数は、従来どおり絶対値を 10^9 に丸める。
+    return {
+      phase: numeric ? (power ? "exponent" : fraction ? "fraction" : "whole")
+        : p === "start" && ch === "-" ? "minus"
+        : !integer && p === "whole" && ch === "." ? "dot"
+        : !integer && (p === "whole" || p === "fraction") && (ch === "e" || ch === "E") ? "e"
+        : p === "e" && (ch === "+" || ch === "-") ? "sign" : "invalid",
+      digits: numeric && !power && !leadingZero ? s.digits + ch : s.digits,
+      order: (!numeric || power || fraction !== leadingZero ? s.order : fraction ? s.order - 1 : s.order + 1) as Int,
+      exponent: (numeric && power ? (s.exponent >= 100000000 ? 1000000000 : s.exponent * 10 + (point - 48)) : s.exponent) as Int,
+      minusExponent: s.minusExponent || (p === "e" && ch === "-"),
+    };
   }
 
   /** The order of two numbers, as their magnitudes: -1 when `x` is less than `y`, 0 when equal, 1 when greater. */
   private static _compareNumbers(x: Magnitude, y: Magnitude): Int {
-    const byMagnitude: Int =
-      x.significand === "" || y.significand === ""
-        ? x.significand === y.significand
-          ? (0 as Int)
-          : x.significand === ""
-            ? (-1 as Int)
-            : (1 as Int)
-        : x.order !== y.order
-          ? x.order < y.order
-            ? (-1 as Int)
-            : (1 as Int)
-          : x.significand < y.significand
-            ? (-1 as Int)
-            : x.significand > y.significand
-              ? (1 as Int)
-              : (0 as Int);
-    return x.negative !== y.negative ? (x.negative ? (-1 as Int) : (1 as Int)) : x.negative ? ((0 - byMagnitude) as Int) : byMagnitude;
+    const order: Int = x.significand === "" ? (y.significand === "" ? (0 as Int) : (-1 as Int))
+      : y.significand === "" ? (1 as Int)
+      : x.order < y.order ? (-1 as Int)
+      : x.order > y.order ? (1 as Int)
+      : x.significand === y.significand ? (0 as Int)
+      : this._compareDigits([...x.significand], [...y.significand]);
+    return x.negative !== y.negative ? (x.negative ? (-1 as Int) : (1 as Int)) : x.negative ? ((0 - order) as Int) : order;
   }
 
-  /**
-   * A number (`-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?`) as its magnitude: its
-   * digits without leading and trailing zeros (so that two numbers of the same
-   * order compare as texts), the order its integer digits and its exponent give,
-   * and whether it is below zero (`-0`, `-0.0` and `-0e5` are zero).
-   */
-  private static _magnitude(v: string): Magnitude {
-    const body: string = v.startsWith("-") ? v.slice(1) : v;
-    const at: Int = this._exponentAt(body);
-    const mantissa: string = at < 0 ? body : body.slice(0, at);
-    const dot: Int = mantissa.indexOf(".") as Int;
-    const whole: string = dot < 0 ? mantissa : mantissa.slice(0, dot);
-    const all: string = dot < 0 ? mantissa : whole + mantissa.slice(dot + 1);
-    const significant: string = [...all].reduce<string>((acc, ch) => (acc === "" && ch === "0" ? "" : acc + ch), "");
-    const significand: string = [...significant].reduce<Trimmed>(
-      (acc, ch) => (ch === "0" ? { kept: acc.kept, zeros: acc.zeros + ch } : { kept: acc.kept + acc.zeros + ch, zeros: "" }),
-      { kept: "", zeros: "" },
-    ).kept;
-    const order: Int = (whole.length - (all.length - significant.length) + this._exponentValue(at < 0 ? "0" : body.slice(at + 1))) as Int;
-    return { significand, order, negative: v.startsWith("-") && significand !== "" };
-  }
-
-  /**
-   * An exponent (`[+-]?[0-9]+`) as an integer. One of 10 digits or more (its
-   * leading zeros aside) is read as 1000000000 with its sign: such a number is
-   * above or below every bound and every number of fewer digits than that, as
-   * a value given on a command line is, so the order of the two is kept.
-   */
-  private static _exponentValue(x: string): Int {
-    const digits: string = [...(x.startsWith("+") || x.startsWith("-") ? x.slice(1) : x)].reduce<string>(
-      (acc, ch) => (acc === "" && ch === "0" ? "" : acc + ch),
-      "",
-    );
-    const value: Int =
-      digits.length > 9
-        ? (1000000000 as Int)
-        : [...digits].reduce<Int>((n, ch) => (n * 10 + "0123456789".indexOf(ch)) as Int, 0 as Int);
-    return (x.startsWith("-") ? 0 - value : value) as Int;
+  /** 仮数の桁を左から比較し、短い方の末尾をゼロ（U+0030）で補う。 */
+  private static _compareDigits(x: string[], y: string[]): Int {
+    const diff: Int = (x.length >= y.length ? x : y).reduce<{ index: Int; diff: Int }>(
+      (r, _) => r.diff !== 0 ? r : {
+        index: (r.index + 1) as Int,
+        diff: (this._point(x[r.index] ?? "0") - this._point(y[r.index] ?? "0")) as Int,
+      },
+      { index: 0 as Int, diff: 0 as Int },
+    ).diff;
+    return diff < 0 ? (-1 as Int) : diff > 0 ? (1 as Int) : (0 as Int);
   }
 
   /** The message of the first option of a command the invocation must give and that has no value; "" when none. */
@@ -702,23 +673,24 @@ export class CliProgram {
    * before each of them and at the end.
    */
   private static _matches(p: PatternSpec, value: string): boolean {
-    const chars: string[] = [...value];
+    const chars: Int[] = [...value].map((c) => c.codePointAt(0) as Int);
+    const last: Int = (chars.length - 1) as Int;
     const end: Run = chars.reduce<Run>(
       (run, c) => ({
         index: (run.index + 1) as Int,
         found: run.found || run.states.includes(p.accept),
         states: this._union(
-          this._step(p, run.states, c, run.index + 1 === chars.length),
-          run.index + 1 === chars.length ? p.laterAtEnd : p.later,
+          this._step(p, run.states, c, run.index === last),
+          run.index === last ? p.laterAtEnd : p.later,
         ),
       }),
-      { index: 0 as Int, found: false, states: chars.length === 0 ? p.firstEmpty : p.first },
+      { index: 0 as Int, found: false, states: last < 0 ? p.firstEmpty : p.first },
     );
     return end.found || end.states.includes(p.accept);
   }
 
   /** The states the automaton reaches from `states` by reading the code point `c`; `atEnd` when `c` is the value's last. */
-  private static _step(p: PatternSpec, states: Int[], c: string, atEnd: boolean): Int[] {
+  private static _step(p: PatternSpec, states: Int[], c: Int, atEnd: boolean): Int[] {
     return p.states.reduce<Stepped>(
       (acc, s) => ({
         index: (acc.index + 1) as Int,
@@ -729,8 +701,12 @@ export class CliProgram {
   }
 
   /** Whether a state of an automaton reads the code point `c`. */
-  private static _reads(s: PatternState, c: string): boolean {
-    return s.negate ? !s.ranges.some((r) => c >= r.lo && c <= r.hi) : s.ranges.some((r) => c >= r.lo && c <= r.hi);
+  private static _reads(s: PatternState, point: Int): boolean {
+    return s.negate !== s.ranges.some((r) => point >= r.lo && point <= r.hi);
+  }
+
+  private static _point(c: string): Int {
+    return [...c].reduce<Int>((_, ch) => ch.codePointAt(0) as Int, 0 as Int);
   }
 
   /** The states of `a`, and those of `b` that `a` does not hold. */
@@ -1102,15 +1078,6 @@ export class CliProgram {
   /** The option values hold a true value (JavaScript's truthiness) for the key. */
   private static _truthy(values: Entry[], key: string): boolean {
     return values.some((x) => x.key === key && (x.kind === "bool" ? x.bool : x.kind === "string" ? x.text !== "" : true));
-  }
-
-  private static _exponent(x: string): boolean {
-    return x.startsWith("+") || x.startsWith("-") ? this._digits(x.slice(1), 1 as Int) : this._digits(x, 1 as Int);
-  }
-
-  /** The text is digits only, and at least `least` of them. */
-  private static _digits(s: string, least: Int): boolean {
-    return s.length >= least && [...s].reduce<boolean>((all, c) => all && "0123456789".indexOf(c) >= 0, true);
   }
 
   /** The values of the arguments an invocation gave, keyed `<name>` as the policy definitions key the arguments. */

@@ -1,6 +1,6 @@
 [package]
 name = "cli_contracts_runtime"
-version = "0.37.19"
+version = "0.37.20"
 edition.workspace = true
 rust-version = "1.85"
 license.workspace = true
