@@ -251,10 +251,6 @@ export const handlers: CommandHandlers = {
 
   async diff(old, newArg, options, parentOpts) {
     try {
-      if (!old || !newArg) {
-        fail("diff", parentOpts, 2, "INVALID_ARGS", "Both old and new contract files are required");
-        return;
-      }
       const { runDiff } = await import("./commands/diff.js");
       const result = await runDiff(old, newArg, {
         breakingOnly: options.breakingOnly,

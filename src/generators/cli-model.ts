@@ -1,9 +1,11 @@
+import { isDeepStrictEqual } from "node:util";
 import type { Argument, Constraints, Group, JsonSchema, NormalizedCommand, NormalizedContext, NormalizedOption } from "../generated/contract-types.js";
 import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { policyDef } from "../policy-definition.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { requiredOneOfGroups } from "../constraints.js";
 import {
+  BUILTIN_EXTRACT_ARGUMENT,
   BUILTIN_EXTRACT_COMMAND,
   commandIsLlmPowered,
   commandOptions,
@@ -158,7 +160,7 @@ export function buildPolicyDefinitions(ctx: NormalizedContext): Array<[string, P
   return ctx.command_sets.flatMap((cs) =>
     cs.commands.map((cmd): [string, PolicyDef] => [
       cmd.id,
-      policyDef(cmd.id, { effects: cmd.effects, options: cmd.all_options, env: cs.env }),
+      policyDef(cmd.id, { effects: cmd.effects, options: cmd.all_options, arguments: cmd.arguments, env: cs.env }),
     ]),
   );
 }
@@ -307,12 +309,71 @@ function constraintRegistrations(
   ];
 }
 
+/** The option the program prints its version with (commander's `-V, --version`). */
+export const PROGRAM_VERSION_OPTION = { alias: "V", long: "--version" } as const;
+
+/**
+ * Throws when the contract declares an option the program cannot register as
+ * declared: an option of a command that uses the flags of the program's
+ * version or of a global option the program registers (those of the first
+ * command set, and --introspect in a contract with effects), a global option
+ * of a later command set that the first command set (whose global options are
+ * the program's) does not declare the same way, or an option with more than
+ * one alias (the program registers one).
+ */
+function assertProgramOptions(ctx: NormalizedContext): void {
+  const fail = (message: string): never => {
+    throw new Error(`Cannot generate the program: ${message}`);
+  };
+  const oneAlias = (opt: NormalizedOption, where: string): void => {
+    const aliases = opt.aliases ?? [];
+    if (aliases.length > 1) {
+      fail(`${where} has ${aliases.length} aliases (${aliases.map((a) => `-${a}`).join(", ")}), and the program registers one: keep one alias`);
+    }
+  };
+  // The program's version, and the global options it registers (those of the first command set, and --introspect).
+  const programOptions = [
+    { use: "to print its version", aliases: [PROGRAM_VERSION_OPTION.alias], spellings: [PROGRAM_VERSION_OPTION.long] },
+    ...registeredGlobalOptions(ctx).map((g) => ({ use: `as the global option "${g.name}"`, aliases: g.aliases ?? [], spellings: g.spellings })),
+  ];
+  const [first, ...later] = ctx.command_sets;
+  for (const cs of ctx.command_sets) {
+    for (const opt of cs.global_options) oneAlias(opt, `the global option "${opt.name}" of the command set "${cs.id}"`);
+    for (const cmd of cs.commands) {
+      for (const opt of cmd.options) {
+        const where = `the option "${opt.name}" of the command "${cmd.full_id}"`;
+        for (const own of programOptions) {
+          const used = [
+            ...(opt.aliases ?? []).filter((a) => own.aliases.includes(a)).map((a) => `-${a}`),
+            ...opt.spellings.filter((s) => own.spellings.includes(s)),
+          ];
+          if (used.length > 0) fail(`${where} uses ${used.join(", ")}, which the program uses ${own.use}: rename the option, or change its alias`);
+        }
+        oneAlias(opt, where);
+      }
+    }
+  }
+  // The description of an option does not change how the program reads it.
+  const parsed = ({ description: _description, ...opt }: NormalizedOption): Omit<NormalizedOption, "description"> => opt;
+  for (const cs of later) {
+    for (const opt of cs.global_options) {
+      if (!first!.global_options.some((g) => isDeepStrictEqual(parsed(g), parsed(opt)))) {
+        fail(
+          `the global option "${opt.name}" of the command set "${cs.id}" is not declared the same way (apart from its description) among the global options of the first command set "${first!.id}", ` +
+            `which are the program's global options: declare it the same way there, or declare it as an option of the commands of "${cs.id}"`,
+        );
+      }
+    }
+  }
+}
+
 /**
  * The program generated from a contract. With `withExtract`, the program gets
  * the built-in extract command unless the contract declares one.
  */
 export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean): ProgramModel {
   const hasEffects = contextHasEffects(ctx);
+  assertProgramOptions(ctx);
   const hasExtract = withExtract && hasBuiltinExtract(ctx);
   // The program takes its name and global options from the first command set.
   const primaryCs = ctx.command_sets[0];
@@ -381,7 +442,7 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
 
   if (hasExtract) {
     const extractArguments: ArgumentRegistration[] = [
-      { name: "commands", required: false, variadic: true, description: "Command IDs to extract. Use dot notation." },
+      { name: BUILTIN_EXTRACT_ARGUMENT, required: false, variadic: true, description: "Command IDs to extract. Use dot notation." },
     ];
     steps.push({
       kind: "extract",

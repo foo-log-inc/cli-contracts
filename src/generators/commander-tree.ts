@@ -1,6 +1,7 @@
 import { Argument, Command, Help, Option } from "commander";
 import {
   HELP_WIDTH,
+  PROGRAM_VERSION_OPTION,
   type ArgumentRegistration,
   type CommandStep,
   type ConstraintRegistration,
@@ -180,7 +181,7 @@ function replay(model: ProgramModel, version: string): { program: Command; actio
     getOutHasColors: () => false,
     getErrHasColors: () => false,
   });
-  program.name(model.executable).version(version, "-V, --version").description(model.description);
+  program.name(model.executable).version(version, `-${PROGRAM_VERSION_OPTION.alias}, ${PROGRAM_VERSION_OPTION.long}`).description(model.description);
   for (const reg of model.globalOptions) addOption(program, reg);
 
   const actions = new Map<Command, TreeAction>();

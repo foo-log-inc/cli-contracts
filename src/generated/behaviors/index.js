@@ -210,8 +210,8 @@ import { contractChecks as module7 } from "./cli.schema-table@1.0.0.js";
 import { contractChecks as module8 } from "./cli.slot@1.0.0.js";
 
 export const compiledBehaviors = {
-  "cli.document@1.0.0": { digest: "sha256:7d8c3c4dcf004e8dd44e3a5a7da2d8a98d737b260602568a7724af0940f97c52", load: () => import("./cli.document@1.0.0.js") },
-  "cli.document-local@1.0.0": { digest: "sha256:24d2011d7058298204e0202b624bef553298dc20258d4e012f93f6fe4d59e668", load: () => import("./cli.document-local@1.0.0.js") },
+  "cli.document@1.0.0": { digest: "sha256:defe6810a6d2af435ddcd60b5d886f2ce1a0c825b8684410e991f0a8a253ae6f", load: () => import("./cli.document@1.0.0.js") },
+  "cli.document-local@1.0.0": { digest: "sha256:a69576bba658672e68638f65c0b42eb70c660e79ecfc95432e670d1cd91b70dc", load: () => import("./cli.document-local@1.0.0.js") },
   "cli.schema-table@1.0.0": { digest: "sha256:784512f218c7f67ebce7fc55e8c7b364c8738d7a6ce0c3ae03b19f45bfff7f66", load: () => import("./cli.schema-table@1.0.0.js") },
 };
 

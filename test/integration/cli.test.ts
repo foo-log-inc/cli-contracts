@@ -537,7 +537,7 @@ command_sets:
       expect([own.exitCode, own.stdout, own.stderr]).toEqual([
         2,
         "",
-        `{\n  "code": "INVALID_ARGS",\n  "message": "error: option '--adapter <name>' argument is invalid. Allowed choices are mock, claude, openai, gemini."\n}\n`,
+        `{\n  "code": "INVALID_ARGS",\n  "message": "error: option '--adapter <name>' argument is invalid. Allowed choices are mock, claude, openai."\n}\n`,
       ]);
       // The last value of an option given twice is the one it has.
       expect(twice.exitCode).toBe(2);

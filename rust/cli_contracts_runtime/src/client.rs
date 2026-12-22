@@ -68,6 +68,38 @@ pub fn exec_with(executable: &str, args: &[String], options: &ExecOptions) -> Ex
     }
 }
 
+/// Whether a CLI's parser may read a value as an option: two characters or
+/// more, beginning with `-`.
+fn maybe_option(value: &str) -> bool {
+    value.len() > 1 && value.starts_with('-')
+}
+
+/// An option's flag and one value: `--name=value` when the value may be read
+/// as an option, `--name value` otherwise.
+pub fn option_args(flag: &str, value: String) -> Vec<String> {
+    if maybe_option(&value) {
+        vec![format!("{flag}={value}")]
+    } else {
+        vec![flag.to_string(), value]
+    }
+}
+
+/// The command's path, its positional arguments and its options. When a
+/// positional argument may be read as an option, the options come first and
+/// the positional arguments after `--`.
+pub fn command_args(path: &[&str], positionals: Vec<String>, options: Vec<String>) -> Vec<String> {
+    let mut args: Vec<String> = path.iter().map(|p| p.to_string()).collect();
+    if positionals.iter().any(|p| maybe_option(p)) {
+        args.extend(options);
+        args.push("--".to_string());
+        args.extend(positionals);
+    } else {
+        args.extend(positionals);
+        args.extend(options);
+    }
+    args
+}
+
 /// Writes a number as JavaScript's `String(n)` does (Number::toString: the
 /// shortest digits that read back as the number, in fixed notation from 1e-7
 /// up to 1e21 and exponential notation outside).

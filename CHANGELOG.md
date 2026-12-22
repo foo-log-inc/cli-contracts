@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.37.16（2026-12-22）
+
+### 挙動の変更
+
+- これまで成功していた `validate` または program の生成が失敗する契約がある（foo-log-inc/cli-contracts#219（program が宣言どおりに解釈しない option の宣言を validate か program の生成の誤りにする））。
+  - `validate`: command の option が、同じ command set の global option の alias・long flag（`--<name>`、既定が true の boolean の `--no-<name>`）を使う契約は `global-option-overlap` の誤りになる。
+  - program の生成: command の option が `--version`・`-V`、または program が登録する global option（1 つ目の command set の global option と、effects を宣言した契約の `--introspect`）の alias・long flag を使う契約、2 つ目以降の command set の global option が 1 つ目の command set に description を除いて同じ定義で無い契約、alias が 2 件以上の option を持つ契約は、program の生成が誤りになる。誤りの文に対象と直し方を書く。TypeScript の `emitProgram: false`・docs・custom の生成、`validate`・`diff` は成功する。Go・Rust・Python・PHP の生成器は program を必ず生成するため失敗する。
+- `diff` の `--base`・`--head`・`--contract-path`・`--text` を削除し、old と new を必須にした。`diff` は README の「Breaking Change Detection」の変更を全て検出するため、これまで終了コード 0 だった比較が 7 になる場合がある（foo-log-inc/cli-contracts#221（diff の破壊的変更の検出と、契約・README に記載した option・adapter を実装と一致させる））。
+- LLM の command の `--adapter` から `gemini` を、環境変数の宣言から `GEMINI_API_KEY` を削除した（依存の agent-contracts-runtime の adapter は `mock`・`claude`・`openai`）。README の表の `cursor` も削除した（同上）。
+- 生成するラッパー（TypeScript・Go・Python・PHP・Rust）と `test` は、2 文字以上で `-` から始まる値がある呼び出しだけ、option を `--name=値`、位置引数を `--` の後に置く。該当する値の無い呼び出しの引数は変わらない。`--name=値` や `--` を受け付けない CLI に該当する値を渡す呼び出しは失敗する（foo-log-inc/cli-contracts#218（生成ラッパーと test が CLI を契約どおりに呼び出す））。
+
+### 修正
+
+- 生成するラッパーと `test` が、呼び出し側の値を値のまま CLI に渡すようにした。TypeScript のラッパーと `test` は、CLI の出力を全て受け取り、stdin を読む CLI でも終わるようにした（foo-log-inc/cli-contracts#218（生成ラッパーと test が CLI を契約どおりに呼び出す））。
+- command の option と global option が同じ flag を使う契約、program が登録しない宣言（`--version` 等と重なる option、2 つ目以降の command set の global option、2 件目以降の alias）を持つ契約で、program が宣言と異なる解釈をしていた（foo-log-inc/cli-contracts#219（program が宣言どおりに解釈しない option の宣言を validate か program の生成の誤りにする））。
+- command の失敗・名前の不一致を正しく判定する（foo-log-inc/cli-contracts#220（command が失敗・不一致を正しく判定する））。
+  - `test` は、起動できない・signal で終わる・時間内に終わらない CLI の case を失敗にする。配列の値は要素ごとに渡し、repeatable の option は値ごとに flag を付ける。
+  - `test` は、case の `args` を command の引数の宣言の並び（生成した program が読む順）で渡す。command が宣言していない引数の名前は、宣言していない option と同じく誤りにする。
+  - `generate` の未知の生成器名、`test` の未知の `--profile`・`--case` は終了コード 2、`extract` の一致しない command ID は終了コード 8 になる（これまでは 0）。
+  - `version-sync` は info.version を YAML として読んだ値（引用符・行末の comment を除く）で比べる。
+  - `generate --clean` は、全生成器の描画の後、書き込みの前に出力を 1 回だけ削除する。同じ出力先の生成器のファイルが消えなくなった。
+- `diff` が、path の変更、引数の順序の変更、任意から必須への変更、alias・`--no-<name>` の削除、互換性の無い schema の変更などを検出していなかった（foo-log-inc/cli-contracts#221（diff の破壊的変更の検出と、契約・README に記載した option・adapter を実装と一致させる））。
+- 生成する PHP の doc comment が、契約の任意の文字列に対して構文として正しくなるようにした。生成する program の `--introspect` の policy が、file.mode を宣言した引数の読み書きを含んでいなかった。引数の読み書きは `source` が `argument:<name>` の項目になり、`active_options` には含めない。全言語の program に反映するには生成し直す（foo-log-inc/cli-contracts#222（生成する PHP の型注釈と policy に契約の内容を正しく反映する））。
+
 ## 0.37.15（2026-12-22）
 
 ### 破壊的変更

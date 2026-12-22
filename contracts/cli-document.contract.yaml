@@ -92,6 +92,11 @@ behaviors:
     code: duplicate-option-alias
     description: The aliases of the options of a list (the global options of a command set, the options of a command) are different.
     sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.duplicateOptionAlias
+  globalOptionOverlap:
+    kind: invariant
+    code: global-option-overlap
+    description: An option of a command uses no alias and no long flag (--<name>, and --no-<name> for a boolean whose default is true) of a global option of its command set.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.globalOptionOverlap
   xagentEffectsContradiction:
     kind: invariant
     code: xagent-effects-contradiction

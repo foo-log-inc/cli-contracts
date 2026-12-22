@@ -4,8 +4,10 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { parseContractFile, parseSingleDocument, resolveRefs } from "../contract-source.js";
 import { normalizeContract } from "../normalizer.js";
+import { commandArgs, optionArgs } from "../cli-argv.js";
 import { optionFlags } from "../option-flags.js";
 import { programCommand } from "../program-options.js";
+import { InvalidArgsError } from "./invalid-args.js";
 import type { CliContractsDocument, ExecutionProfile, NormalizedContext } from "../generated/contract-types.js";
 
 const execFileAsync = promisify(execFile);
@@ -78,8 +80,15 @@ export async function runContractTests(
   options: TestOptions = {},
 ): Promise<TestResult> {
   const startTime = Date.now();
+  if (options.profile !== undefined && !Object.hasOwn(options.executionProfiles ?? {}, options.profile)) {
+    throw new InvalidArgsError("INVALID_ARGS", `The config declares no execution profile ${JSON.stringify(options.profile)}`);
+  }
   const casesDir = resolve(options.casesDir ?? "tests/cli-contracts");
   const cases = await loadTestCases(casesDir);
+  const unknownCases = (options.caseIds ?? []).filter((id) => !cases.some((c) => c.id === id));
+  if (unknownCases.length > 0) {
+    throw new InvalidArgsError("INVALID_ARGS", `No test case in ${casesDir} has the ID ${unknownCases.map((id) => JSON.stringify(id)).join(", ")}`);
+  }
 
   const filteredCases = options.caseIds
     ? cases.filter((c) => options.caseIds!.includes(c.id))
@@ -189,11 +198,23 @@ async function executeTestCase(
       `Test case "${testCase.id}": command "${testCase.command}" is not declared for ${testCase.commandSet}`,
     );
   }
-  const allArgs = [...baseArgs, ...command.path];
+  const positionals: string[] = [];
+  const optionArgv: string[] = [];
+
+  // An array (a variadic argument, a repeatable option) is given one item at a time.
+  const items = (val: unknown): string[] => (Array.isArray(val) ? val : [val]).map(String);
 
   if (testCase.args) {
-    for (const val of Object.values(testCase.args)) {
-      allArgs.push(String(val));
+    for (const key of Object.keys(testCase.args)) {
+      if (!command.arguments.some((a) => a.name === key)) {
+        throw new Error(
+          `Test case "${testCase.id}": argument "${key}" is not declared for ${testCase.commandSet}.${testCase.command}`,
+        );
+      }
+    }
+    // The arguments in the order the command declares them, as the generated program reads them.
+    for (const { name } of command.arguments) {
+      if (Object.hasOwn(testCase.args, name)) positionals.push(...items(testCase.args[name]));
     }
   }
 
@@ -207,42 +228,57 @@ async function executeTestCase(
       }
       const { long, negated } = optionFlags(definition);
       if (definition.schema?.type === "boolean") {
-        if (val) allArgs.push(long);
-        else if (negated) allArgs.push(negated);
+        if (val) optionArgv.push(long);
+        else if (negated) optionArgv.push(negated);
       } else {
-        allArgs.push(long, String(val));
+        for (const item of items(val)) optionArgv.push(...optionArgs(long, item));
       }
     }
   }
+  const allArgs = [...baseArgs, ...commandArgs(command.path, positionals, optionArgv)];
 
   let stdout = "";
   let stderr = "";
-  let exitCode: number;
+  let exitCode: number | undefined;
+  /** Why the command has no exit code: it could not be started, did not end in time, or was ended by a signal. */
+  let noExit: string | undefined;
+  const timeoutMs = options.timeoutMs ?? 30000;
 
   try {
     const running = execFileAsync(executable, allArgs, {
-      timeout: options.timeoutMs ?? 30000,
+      timeout: timeoutMs,
       env: { ...process.env, ...options.env },
+      maxBuffer: Infinity,
     });
-    if (testCase.stdin !== undefined) {
-      const input = running.child.stdin!;
-      // The command may end without reading all of its input (EPIPE): what the
-      // case checks is how it ended and what it wrote.
-      input.on("error", () => {});
-      input.end(testCase.stdin);
-    }
+    // The case's stdin, or none: the command reads it to its end. The command
+    // may end without reading all of its input (EPIPE): what the case checks is
+    // how it ended and what it wrote.
+    const input = running.child.stdin!;
+    input.on("error", () => {});
+    input.end(testCase.stdin);
     const result = await running;
     stdout = result.stdout;
     stderr = result.stderr;
-    exitCode = 0;
+    // A command that ends with an exit code once the timeout asked it to end did not end in time.
+    if (running.child.killed) noExit = `did not end within ${timeoutMs} ms`;
+    else exitCode = 0;
   } catch (err: unknown) {
-    const e = err as { code?: number | string; stdout?: string; stderr?: string };
+    const e = err as { code?: number | string | null; signal?: string | null; killed?: boolean; message?: string; stdout?: string; stderr?: string };
     stdout = e.stdout ?? "";
     stderr = e.stderr ?? "";
-    exitCode = typeof e.code === "number" ? e.code : 1;
+    if (e.killed) noExit = `did not end within ${timeoutMs} ms`;
+    else if (typeof e.code === "number") exitCode = e.code;
+    else if (e.signal) noExit = `was ended by the signal ${e.signal}`;
+    else noExit = `could not be started (${typeof e.code === "string" ? e.code : e.message})`;
   }
 
-  if (exitCode !== testCase.expect.exitCode) {
+  if (noExit !== undefined) {
+    violations.push({
+      type: "exit_code_mismatch",
+      message: `Expected exit code ${testCase.expect.exitCode}, but the command ${noExit}`,
+      expected: testCase.expect.exitCode,
+    });
+  } else if (exitCode !== testCase.expect.exitCode) {
     violations.push({
       type: "exit_code_mismatch",
       message: `Expected exit code ${testCase.expect.exitCode}, got ${exitCode}`,

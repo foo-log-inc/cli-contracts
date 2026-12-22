@@ -1174,12 +1174,15 @@ export class CliProgram {
     return this._derive(def, values);
   }
 
-  /** The policy a command derives, with the names of the options that are active (`--introspect`). */
+  /**
+   * The policy a command derives, with the names of the options that are active (`--introspect`).
+   * The definitions keyed `<name>` are the command's arguments, which are not options.
+   */
   @behavior
   static introspect(commandId: string, def: PolicyDef, values: Record<string, OptionValue>): Introspection {
     return {
       command: commandId,
-      activeOptions: def.options.reduce<string[]>((acc, o) => (this._active(o, values) ? [...acc, o.name] : acc), []),
+      activeOptions: def.options.reduce<string[]>((acc, o) => (!o.key.startsWith("<") && this._active(o, values) ? [...acc, o.name] : acc), []),
       policy: this._derive(def, values),
     };
   }
@@ -1729,7 +1732,15 @@ export class CliProgram {
             : st.facts.invalid !== ""
               ? this._usage(st.node, "commander.invalidArgument", st.facts.invalid)
               : st.node.introspect && this._truthy(st.facts.globals, "introspect")
-                ? this._invocation("introspect", st.node, st.facts.processed, st.scan.values, st.facts.globals, false, [])
+                ? this._invocation(
+                    "introspect",
+                    st.node,
+                    st.facts.processed,
+                    st.scan.values,
+                    [...st.facts.globals, ...this._argumentValues(st.node, st.facts.processed)],
+                    false,
+                    [],
+                  )
                 : st.facts.mandatory !== ""
                   ? this._usage(st.node, "commander.missingMandatoryOptionValue", st.facts.mandatory)
                   : st.facts.violation.message !== ""
@@ -1746,6 +1757,29 @@ export class CliProgram {
           : st.node.children.length > 0
             ? this._helpError(st.node)
             : this._ended(st);
+  }
+
+  /** The values of the arguments an invocation gave, keyed `<name>` as the policy definitions key the arguments. */
+  private static _argumentValues(node: NodeSpec, args: Argument[]): Entry[] {
+    return node.arguments.reduce<{ index: Int; items: Entry[] }>(
+      (acc, a) => ({
+        index: (acc.index + 1) as Int,
+        items:
+          (args[acc.index]?.kind ?? "none") === "none"
+            ? acc.items
+            : [
+                ...acc.items,
+                {
+                  key: "<" + a.name + ">",
+                  kind: args[acc.index]?.kind ?? "none",
+                  bool: false,
+                  text: args[acc.index]?.value ?? "",
+                  strings: args[acc.index]?.values ?? [],
+                },
+              ],
+      }),
+      { index: 0 as Int, items: [] },
+    ).items;
   }
 
   /** A command without an action ends: the error of its arguments, else nothing to run. */

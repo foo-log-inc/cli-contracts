@@ -103,3 +103,24 @@ def arg_string(value: object) -> str:
     if isinstance(value, (list, tuple)):
         return ",".join("" if item is None else arg_string(item) for item in value)
     return "[object Object]"
+
+
+def _maybe_option(value: str) -> bool:
+    """Whether a CLI's parser may read a value as an option: two characters or
+    more, beginning with ``-``."""
+    return len(value) > 1 and value.startswith("-")
+
+
+def option_args(flag: str, value: str) -> List[str]:
+    """An option's flag and one value: ``--name=value`` when the value may be
+    read as an option, ``--name value`` otherwise."""
+    return [f"{flag}={value}"] if _maybe_option(value) else [flag, value]
+
+
+def command_args(path: List[str], positionals: List[str], options: List[str]) -> List[str]:
+    """The command's path, its positional arguments and its options. When a
+    positional argument may be read as an option, the options come first and
+    the positional arguments after ``--``."""
+    if any(_maybe_option(p) for p in positionals):
+        return [*path, *options, "--", *positionals]
+    return [*path, *positionals, *options]

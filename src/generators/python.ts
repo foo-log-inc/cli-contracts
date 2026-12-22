@@ -310,28 +310,28 @@ function generatePythonCommands(model: TypeModel): string {
     params.push("exec_options: Optional[rt.ExecOptions] = None");
     lines.push("", `def ${pythonSnake(cmd.fullId)}(${params.join(", ")}) -> rt.ExecResult:`);
     lines.push(`    """Runs ${cmd.id} with the arguments and options given, as exec_options sets."""`);
-    lines.push(`    cmd_args: List[str] = [${cmd.path.map(pythonString).join(", ")}]`);
+    lines.push("    positionals: List[str] = []", "    option_argv: List[str] = []");
     for (const arg of cmd.arguments) {
       const key = pythonString(arg.name);
-      if (arg.variadic) lines.push(`    if args.get(${key}) is not None:`, `        cmd_args.extend(args[${key}])`);
-      else lines.push(`    if ${key} in args:`, `        cmd_args.append(rt.arg_string(args[${key}]))`);
+      if (arg.variadic) lines.push(`    if args.get(${key}) is not None:`, `        positionals.extend(args[${key}])`);
+      else lines.push(`    if ${key} in args:`, `        positionals.append(rt.arg_string(args[${key}]))`);
     }
     if (cmd.options.length > 0) {
       lines.push("    if options:");
       for (const opt of cmd.options) {
         const key = pythonString(opt.name);
         if (opt.negated !== undefined) {
-          lines.push(`        if ${key} in options:`, `            cmd_args.append(${pythonString(opt.long)} if options[${key}] else ${pythonString(opt.negated)})`);
+          lines.push(`        if ${key} in options:`, `            option_argv.append(${pythonString(opt.long)} if options[${key}] else ${pythonString(opt.negated)})`);
         } else if (opt.boolean) {
-          lines.push(`        if options.get(${key}):`, `            cmd_args.append(${pythonString(opt.long)})`);
+          lines.push(`        if options.get(${key}):`, `            option_argv.append(${pythonString(opt.long)})`);
         } else if (opt.repeatable) {
-          lines.push(`        for v in options.get(${key}) or []:`, `            cmd_args.extend([${pythonString(opt.long)}, rt.arg_string(v)])`);
+          lines.push(`        for v in options.get(${key}) or []:`, `            option_argv.extend(rt.option_args(${pythonString(opt.long)}, rt.arg_string(v)))`);
         } else {
-          lines.push(`        if ${key} in options:`, `            cmd_args.extend([${pythonString(opt.long)}, rt.arg_string(options[${key}])])`);
+          lines.push(`        if ${key} in options:`, `            option_argv.extend(rt.option_args(${pythonString(opt.long)}, rt.arg_string(options[${key}])))`);
         }
       }
     }
-    lines.push("    return rt.exec_cli(executable, cmd_args, exec_options)", "");
+    lines.push(`    return rt.exec_cli(executable, rt.command_args([${cmd.path.map(pythonString).join(", ")}], positionals, option_argv), exec_options)`, "");
   }
   return lines.join("\n");
 }

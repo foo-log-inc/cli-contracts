@@ -2,7 +2,7 @@
 
 Contract definition for the cli-contracts command line tool itself. This is a self-referential contract: cli-contracts defines its own interface using the CLI Contracts specification.
 
-**Version:** 0.37.15
+**Version:** 0.37.16
 
 ## Table of Contents
 
@@ -46,7 +46,6 @@ Contract-first specification and toolchain for CLI interfaces.
 
 | Variable | Description |
 |---|---|
-| `GEMINI_API_KEY` | API key for the Gemini adapter (required when --adapter=gemini). |
 | `OPENAI_API_KEY` | API key for the OpenAI adapter (required when --adapter=openai). |
 | `ANTHROPIC_API_KEY` | API key for the Claude adapter (required when --adapter=claude). |
 
@@ -1033,7 +1032,7 @@ cli-contracts generate custom-go
 | `--file` | -f | No |  | Contract file(s) to use as input. |
 | `--output` | -o | No |  | Override output directory. |
 | `--dry-run` | -n | No | `false` | Show what would be generated without writing files. |
-| `--clean` |  | No | `false` | Remove output directory before generating. |
+| `--clean` |  | No | `false` | Remove the output of the generators that run, once, before any of them writes. |
 
 #### Exit Codes
 
@@ -1774,8 +1773,8 @@ cli-contracts test --case users.import.success
 
 | Option | Aliases | Required | Default | Description |
 |---|---|---|---|---|
-| `--profile` | -p | No |  | Execution profile to use. |
-| `--case` |  | No |  | Run a specific test case by ID. |
+| `--profile` | -p | No |  | Execution profile to use. A profile the config does not declare ends the command with exit code 2. |
+| `--case` |  | No |  | Run a specific test case by ID. An ID that no test case has ends the command with exit code 2. |
 | `--cases-dir` |  | No |  | Directory containing test case YAML files. |
 | `--timeout` | -t | No |  | Timeout per test case in milliseconds. Without it, contract_tests.timeout_ms of the config, else 30000. |
 | `--bail` |  | No | `false` | Stop on first failure. |
@@ -1941,7 +1940,7 @@ cli-contracts test --case users.import.success
 
   </details>
 
-**Exit 2:** Invalid arguments or missing profile.
+**Exit 2:** Invalid arguments, an execution profile the config does not declare, or a test case ID that no test case has.
 
 - **stderr:** format=`json`
 
@@ -2221,39 +2220,32 @@ cli-contracts test --case users.import.success
 
 Compare contract versions and detect breaking changes.
 
-Compares two contract files (or git revisions) and reports additions, removals, modifications, and breaking changes. At least one input pair must be provided: either positional arguments (old new) or --base/--head options.
+Compares two contract files and reports additions, removals, modifications, and breaking changes.
 
 **Usage:**
 
 ```
 cli-contracts diff old.yaml new.yaml
 ```
-```
-cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
-```
 
 #### Arguments
 
 | Name | Required | Description |
 |---|---|---|
-| `old` | No | Path to the old (base) contract file. Can be omitted when using --base/--head. |
-| `new` | No | Path to the new (head) contract file. Can be omitted when using --base/--head. |
+| `old` | Yes | Path to the old (base) contract file. |
+| `new` | Yes | Path to the new (head) contract file. |
 
 #### Options
 
 | Option | Aliases | Required | Default | Description |
 |---|---|---|---|---|
-| `--base` |  | No |  | Git ref for the base version (e.g. main, v1.0.0). |
-| `--head` |  | No |  | Git ref for the head version (e.g. HEAD, feature-branch). |
-| `--contract-path` | -p | No | `"cli-contract.yaml"` | Contract file path within the repository (used with --base/--head). |
 | `--breaking-only` |  | No | `false` | Only report breaking changes. |
-| `--text` |  | No | `false` | Output human-readable text summary instead of structured data. When active, stdout is plain text and does not conform to the DiffResult schema. Agents should avoid this option for parsing. |
 
 #### Exit Codes
 
 **Exit 0:** No breaking changes detected (may include non-breaking changes).
 
-- **stdout:** format=`{options.text ? "text" : globalOptions.format}`
+- **stdout:** format=`{globalOptions.format}`
 
   | Property | Type | Required | Description |
   |---|---|---|---|
@@ -2404,7 +2396,7 @@ cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
 
 **Exit 7:** Breaking changes detected.
 
-- **stdout:** format=`{options.text ? "text" : globalOptions.format}`
+- **stdout:** format=`{globalOptions.format}`
 
   | Property | Type | Required | Description |
   |---|---|---|---|
@@ -2496,7 +2488,7 @@ cli-contracts propose-agent-policy cli-contract.yaml
 cli-contracts propose-agent-policy --file cli-contract.yaml --adapter mock --show-prompt
 ```
 ```
-cli-contracts propose-agent-policy --file cli-contract.yaml --adapter gemini --format json
+cli-contracts propose-agent-policy --file cli-contract.yaml --adapter openai --format json
 ```
 
 #### Arguments
@@ -4306,7 +4298,7 @@ Analyzes CLI contract definitions and proposes test cases covering normal, error
 cli-contracts propose-tests cli-contract.yaml
 ```
 ```
-cli-contracts propose-tests --file cli-contract.yaml --adapter gemini
+cli-contracts propose-tests --file cli-contract.yaml --adapter openai
 ```
 ```
 cli-contracts propose-tests --file cli-contract.yaml --show-prompt
@@ -4995,7 +4987,7 @@ Takes a diff result (from cli-contracts diff) and generates human-friendly expla
 cli-contracts explain-diff old.yaml new.yaml
 ```
 ```
-cli-contracts explain-diff --base main --head HEAD --adapter gemini
+cli-contracts explain-diff --base main --head HEAD --adapter openai
 ```
 ```
 cli-contracts explain-diff old.yaml new.yaml --show-prompt
@@ -6377,7 +6369,7 @@ cli-contracts suggest --from-help help.txt
 cli-contracts suggest --from-source src/cli.ts
 ```
 ```
-cli-contracts suggest --from-readme README.md --adapter gemini
+cli-contracts suggest --from-readme README.md --adapter openai
 ```
 
 #### Options

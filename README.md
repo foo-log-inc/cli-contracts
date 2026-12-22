@@ -74,7 +74,7 @@ npx cli-contracts diff old.yaml new.yaml
 npx cli-contracts generate --introspect
 
 # Audit contract design quality (requires agent-contracts-runtime)
-npx cli-contracts audit cli-contract.yaml --adapter gemini
+npx cli-contracts audit cli-contract.yaml --adapter openai
 
 # Check LLM command conformance against the reference specification
 npx cli-contracts check-reference path/to/cli-contract.yaml --adapter openai
@@ -201,7 +201,7 @@ components:
 | `executable` | No | User-facing executable name. Defaults to the command set key |
 | `summary` | No | Short description |
 | `commands` | Yes | Map of commands keyed by stable command ID |
-| `global_options` | No | Options accepted by all commands in this set |
+| `global_options` | No | Options accepted by all commands in this set. An option of a command uses none of their aliases and long flags (`validate` reports it as `global-option-overlap`) |
 | `env` | No | Public environment variables (part of the interface) |
 | `x-stdin` | No | Declares stdin policy for the command set (e.g. no command reads from stdin) |
 
@@ -252,7 +252,7 @@ An explicit `path` field can override this when the CLI syntax differs from the 
 | Field | Required | Description |
 |---|:---:|---|
 | `name` | Yes | Long option name without `--` |
-| `aliases` | No | Short aliases without `-` |
+| `aliases` | No | Short aliases without `-`. A generated program registers one alias of an option (see [Generators](#generators)) |
 | `required` | No | Whether the option is required: a generated program rejects an invocation that leaves it out, unless it has a default (see [Generators](#generators)) |
 | `value_name` | No | Display name for the value |
 | `description` | No | Description |
@@ -558,14 +558,14 @@ contract_tests:
 
 | Argument | Description |
 |---|---|
-| `[generators...]` | Generator name(s) to run. If omitted, all enabled generators run |
+| `[generators...]` | Generator name(s) to run. If omitted, all enabled generators run. A name the config does not declare ends the command with exit code 2 |
 
 | Option | Alias | Default | Description |
 |---|---|---|---|
 | `--file <files...>` | `-f` | config input | Contract file(s) |
 | `--output <dir>` | `-o` | | Override output directory |
 | `--dry-run` | `-n` | `false` | Show what would be generated |
-| `--clean` | | `false` | Remove output before generating |
+| `--clean` | | `false` | Remove the output of the generators that run, once, before any of them writes |
 
 ### docs
 
@@ -578,8 +578,8 @@ contract_tests:
 
 | Option | Alias | Default | Description |
 |---|---|---|---|
-| `--profile <name>` | `-p` | | Execution profile to use |
-| `--case <ids...>` | | | Run specific test case(s) by ID |
+| `--profile <name>` | `-p` | | Execution profile to use. A profile the config does not declare ends the command with exit code 2 |
+| `--case <ids...>` | | | Run specific test case(s) by ID. An ID that no test case has ends the command with exit code 2 |
 | `--cases-dir <dir>` | | | Test case directory |
 | `--timeout <ms>` | `-t` | `contract_tests.timeout_ms` of the config, else `30000` | Timeout per test case |
 | `--bail` | | `false` | Stop on first failure |
@@ -588,16 +588,12 @@ contract_tests:
 
 | Argument | Description |
 |---|---|
-| `[old]` | Path to the old contract file (can be omitted when using `--base`/`--head`) |
-| `[new]` | Path to the new contract file (can be omitted when using `--base`/`--head`) |
+| `<old>` | Path to the old contract file |
+| `<new>` | Path to the new contract file |
 
 | Option | Alias | Default | Description |
 |---|---|---|---|
-| `--base <ref>` | | | Git ref for the base version (e.g. `main`, `v1.0.0`) |
-| `--head <ref>` | | | Git ref for the head version (e.g. `HEAD`, `feature-branch`) |
-| `--contract-path <path>` | `-p` | `cli-contract.yaml` | Contract file path within the repository (used with `--base`/`--head`) |
 | `--breaking-only` | | `false` | Only report breaking changes |
-| `--text` | | `false` | Output human-readable text instead of structured data. Disables schema-conformant output |
 
 ### propose-agent-policy
 
@@ -608,7 +604,7 @@ contract_tests:
 | Option | Default | Description |
 |---|---|---|
 | `--file <file>` | `-f` | Contract file to analyze (alternative to positional argument) |
-| `--adapter <name>` | | LLM adapter (`mock`, `cursor`, `claude`, `openai`, `gemini`) |
+| `--adapter <name>` | | LLM adapter (`mock`, `claude`, `openai`) |
 | `--model <name>` | | Model name to pass to the adapter |
 | `--show-prompt` | `false` | Output the constructed prompt without calling the LLM API |
 | `--fail-on <level>` | `error` | Minimum severity that causes a non-zero exit (`warning`, `error`, `critical`) |
@@ -625,7 +621,7 @@ contract_tests:
 |---|---|---|
 | `--file <file>` | `-f` | Contract file to audit (alternative to positional argument) |
 | `--checks <check>` | all | Audit dimension to run (`agent-policy`, `responsibility`, `exit-code`, `output-schema`, `breaking-risk`); repeat the option for several (`--checks agent-policy --checks exit-code`) |
-| `--adapter <name>` | | LLM adapter (`mock`, `cursor`, `claude`, `openai`, `gemini`) |
+| `--adapter <name>` | | LLM adapter (`mock`, `claude`, `openai`) |
 | `--model <name>` | | Model name to pass to the adapter |
 | `--show-prompt` | `false` | Output the constructed prompt without calling the LLM API |
 | `--fail-on <level>` | `error` | Minimum severity that causes a non-zero exit |
@@ -641,7 +637,7 @@ contract_tests:
 | Option | Default | Description |
 |---|---|---|
 | `--file <file>` | `-f` | Contract file to analyze (alternative to positional argument) |
-| `--adapter <name>` | | LLM adapter (`mock`, `cursor`, `claude`, `openai`, `gemini`) |
+| `--adapter <name>` | | LLM adapter (`mock`, `claude`, `openai`) |
 | `--model <name>` | | Model name to pass to the adapter |
 | `--show-prompt` | `false` | Output the constructed prompt without calling the LLM API |
 | `--fail-on <level>` | `error` | Minimum severity that causes a non-zero exit |
@@ -660,7 +656,7 @@ contract_tests:
 | `--base <ref>` | | Git ref for the base version |
 | `--head <ref>` | | Git ref for the head version |
 | `--contract-path <path>` | `cli-contract.yaml` | Contract file path within the repository (used with `--base`/`--head`) |
-| `--adapter <name>` | | LLM adapter (`mock`, `cursor`, `claude`, `openai`, `gemini`) |
+| `--adapter <name>` | | LLM adapter (`mock`, `claude`, `openai`) |
 | `--model <name>` | | Model name to pass to the adapter |
 | `--show-prompt` | `false` | Output the constructed prompt without calling the LLM API |
 | `--fail-on <level>` | `error` | Minimum severity that causes a non-zero exit |
@@ -676,7 +672,7 @@ At least one `--from-*` option is required.
 | `--from-readme <file>` | | Path to a README file to extract CLI information from |
 | `--from-help <file>` | | Path to a file containing `--help` output |
 | `--from-source <file>` | | Path to CLI source code file |
-| `--adapter <name>` | | LLM adapter (`mock`, `cursor`, `claude`, `openai`, `gemini`) |
+| `--adapter <name>` | | LLM adapter (`mock`, `claude`, `openai`) |
 | `--model <name>` | | Model name to pass to the adapter |
 | `--show-prompt` | `false` | Output the constructed prompt without calling the LLM API |
 | `--fail-on <level>` | `error` | Minimum severity that causes a non-zero exit (`warning`, `error`, `critical`) |
@@ -694,7 +690,7 @@ Verifies whether LLM-powered commands in a target `cli-contract.yaml` conform to
 | Option | Default | Description |
 |---|---|---|
 | `--file <file>` / `-f` | | Contract file to check (alternative to positional argument) |
-| `--adapter <name>` | | LLM adapter (`mock`, `cursor`, `claude`, `openai`, `gemini`) |
+| `--adapter <name>` | | LLM adapter (`mock`, `claude`, `openai`) |
 | `--model <name>` | | Model name to pass to the adapter |
 | `--show-prompt` | `false` | Output the constructed prompt without calling the LLM API |
 | `--fail-on <level>` | `error` | Minimum severity that causes a non-zero exit (`warning`, `error`, `critical`) |
@@ -745,6 +741,8 @@ export type UsersImportExitResult =
 
 A command wrapper in `commands.ts` runs the CLI with the command's arguments and options and returns its exit code with what it wrote to stdout and stderr. Its last parameter (optional) sets how the CLI runs: `cwd`, the working directory of the CLI's process (this process's when absent), and `stdio`, `pipe` (the default) or `inherit`. With `inherit`, the CLI reads and writes this process's stdin, stdout and stderr, and the wrapper returns its exit code only (`{ exitCode }`). A CLI that cannot be started, or is ended by a signal, has the exit code 1, with either `stdio`. The command wrappers of the other languages take the same options (see [Go, Rust, Python and PHP](#go-rust-python-and-php-builtingo-builtinrust-builtinpython-builtinphp)).
 
+The wrappers of every language run the CLI with the command's path, its arguments and its options (`--name value`, given once per value for a repeatable option). A value of two characters or more that begins with `-` is given so that the CLI reads it as a value: an option's value as `--name=value`, and when an argument is such a value, the options come before the arguments and the arguments after `--`. A call without such a value runs the CLI with the same arguments as before; a CLI that does not accept `--name=value` or `--` fails a call with such a value. The TypeScript wrapper keeps the whole of what the CLI writes, and with `pipe` closes the CLI's stdin.
+
 ```typescript
 import { microContractsGenerate } from "./generated/commands.js";
 
@@ -767,7 +765,9 @@ await program.parse();
 
 `createProgram` also takes a loader of the handlers (`CommandHandlersLoader`, a function that returns a promise of the `CommandHandlers`) in place of the handlers. The program calls it when it runs a command, once for the program, so an invocation that only writes the version, the help or an invalid-argument error does not load the modules of the handlers: `createProgram(async () => (await import("./handlers.js")).handlers, "1.0.0")`. The handlers the loader gives are typed by `CommandHandlers` as the handlers given directly are. A failure of the loader is the failure of the command that called it, and of every later command of the same program.
 
-The program passes each option to the handler as given, with its default when the invocation does not give it. It rejects an invocation that leaves out a `required` option (of the command or of its command set's global options) before the handler runs, as commander rejects a missing mandatory option (`error: required option '<flags>' not specified`, code `commander.missingMandatoryOptionValue`); a default gives the option its value. The handler's option type therefore marks a `required` option, and one with a default, as present, and any other option as possibly absent. Only the TypeScript handler's type marks this; the handlers of the other languages keep a `required` option optional in their type (`*string` in Go, `Option<String>` in Rust), and receive a value for it because the program rejects an invocation without it before the handler runs. The type of the options a handler receives is named `<Command>HandlerOptions` in every language (`DeployAppHandlerOptions` for the command `deploy-app`: a type alias exported by `program.ts` and `index.ts` in TypeScript, a struct in Go and Rust, a `TypedDict` in Python, a PHPStan type alias of `CommandHandlers` in PHP). Each option is a string as given, a boolean, or the strings of a repeatable option, whatever the type of its schema; the client's `<Command>Options` (types.ts) is another type, of the values a caller gives the command wrapper (a number for a `number` schema). The handler's second parameter (`parentOpts`) holds the option values of the command and its ancestors: the global options of the command set and the command's own options, typed by the same rule (`global_options: [{ name: root, schema: { type: string, default: "." } }]` gives `parentOpts.root` the type `string`). A global option's value replaces that of a command's option of the same key; a command set without global options, and a command without options, give `Record<string, never>`.
+The program passes each option to the handler as given, with its default when the invocation does not give it. It rejects an invocation that leaves out a `required` option (of the command or of its command set's global options) before the handler runs, as commander rejects a missing mandatory option (`error: required option '<flags>' not specified`, code `commander.missingMandatoryOptionValue`); a default gives the option its value. The handler's option type therefore marks a `required` option, and one with a default, as present, and any other option as possibly absent. Only the TypeScript handler's type marks this; the handlers of the other languages keep a `required` option optional in their type (`*string` in Go, `Option<String>` in Rust), and receive a value for it because the program rejects an invocation without it before the handler runs. The type of the options a handler receives is named `<Command>HandlerOptions` in every language (`DeployAppHandlerOptions` for the command `deploy-app`: a type alias exported by `program.ts` and `index.ts` in TypeScript, a struct in Go and Rust, a `TypedDict` in Python, a PHPStan type alias of `CommandHandlers` in PHP). Each option is a string as given, a boolean, or the strings of a repeatable option, whatever the type of its schema; the client's `<Command>Options` (types.ts) is another type, of the values a caller gives the command wrapper (a number for a `number` schema). The handler's second parameter (`parentOpts`) holds the option values of the command and its ancestors: the global options of the command set and the command's own options, typed by the same rule (`global_options: [{ name: root, schema: { type: string, default: "." } }]` gives `parentOpts.root` the type `string`). A command set without global options, and a command without options, give `Record<string, never>`.
+
+Generating a program fails, with an error that names the option and how to change it, when the contract declares an option the program could not register as declared: an option of a command that uses `--version` or `-V` (the program prints its version with them), or an alias or a long flag of a global option the program registers (the global options of the first command set, and `--introspect` in a contract that declares effects); a global option of a command set after the first that the first command set does not declare the same way apart from its description (the program's global options are those of the first command set); or an option with more than one alias. `validate`, `diff` and the generations without a program (TypeScript with `emitProgram: false`, docs, custom templates) accept these contracts; the Go, Rust, Python and PHP generators always generate a program, so they fail.
 
 Arguments the program rejects before any handler runs (an unknown option, an option without its value, a missing argument, a value outside the enum the contract declares for an option or an argument, a value that does not match the `pattern` of its schema, a value of an `integer` schema that is not an integer in decimal (`-?[0-9]+`) or of a `number` schema that is not a number as JSON writes one (`-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?`, as `80.5`, `1e2` and `5E-1`; the integer digits may begin with zeros, as an integer's; not a sign `+`, spaces, `0x`, `.5`, `5.`, `Infinity` or the empty text), or that is below its `minimum`, at or below its `exclusiveMinimum`, above its `maximum` or at or above its `exclusiveMaximum`, a `required` option left out, an invocation that breaks the command's [constraints](#constraints), the built-in `extract` command given neither a command ID nor `--all` (`error: argument 'commands' or option '-a, --all' is required`, code `commander.missingMandatoryOptionValue`, as a `requiredOneOf` of a command), a file that must exist and does not ([File contracts](#file-contracts)), no subcommand of a command that has subcommands) end with the program's message and exit 1, unless `createProgram` is given `onUsageError`. For an option that takes many values or a variadic argument, the `enum`, `pattern`, `type: integer`, `type: number`, `minimum`, `maximum`, `exclusiveMinimum` and `exclusiveMaximum` of the schema's `items` (else of the schema) apply to each value. An integer or a number is compared with its bounds exactly, whatever its number of digits and its exponent (a bound written with an exponent, `1e-7`, is the number it is); a `minimum` or `maximum` of an integer that is not an integer allows the integers on its side of it (`maximum: 2.5` allows 2). The message of an integer or a number names the bound and not the value (`error: option '-d, --depth <n>' argument is invalid. Expected at least 1.`, `Expected at most 5.`, `Expected more than 0.`, `Expected less than 1.5.`, `Expected an integer.`, `Expected a number.`; code `commander.invalidArgument`). A pattern is matched as ECMA-262 matches it with the `u` flag (`RegExp.prototype.test`: a part of the value matches unless the pattern is anchored with `^` and `$`), by the same automaton in every language; generating a program fails for a pattern that uses a back reference, a lookahead or lookbehind, `\b` or `\B`, or `\p{…}`. The message of an unknown command or option names it only when a known one is suggested for it (`error: unknown option '--key-fil'` and `(Did you mean --key-file?)`), and then only when it is in the form of a name (ASCII letters, digits and `-`; for an option, a long option without what follows `=`). Otherwise the message is `error: unknown command` or `error: unknown option`, without the word, which may be a value given in the wrong place (a private key in PEM given as an argument is read as an option). An option of the command or of its ancestors that takes no value (a boolean option, its `--no-` form, `--help`, `--version`) given a value after `=` is named by its flags as one that takes no value, without the value (`--strict=true` gives `error: option '-s, --strict' does not take a value`, code `commander.unknownOption`). The messages of a value outside an enum, of a value that does not match a pattern or is not an integer or a number in its range, and of a file that does not exist do not repeat the value, which may be a secret given in the wrong place. These messages therefore differ from commander's, which repeat the value. It receives the error (`code`, `exitCode`, `message`) and the command it arose in (`name()` and `exitCodes`, the exit codes the contract declares for the command), writes what the contract declares for invalid arguments, and returns the exit code; the program then writes nothing of its own. A command that has subcommands, invoked without one, is rejected with the code `commander.help` and its help as the message (without a handler, the program writes that help to stderr). Help and version asked for are not errors and keep their own exits. `program.parse()` returns a promise that settles once the handler has run.
 
@@ -878,8 +878,8 @@ Contract tests verify that a real CLI implementation conforms to the contract by
 
 Each test case:
 
-- Invokes the real command via an execution profile
-- Asserts the exit code
+- Invokes the real command via an execution profile, with its arguments and options given as the command wrappers give them, and the case's `stdin` (or an empty stdin)
+- Asserts the exit code: a CLI that cannot be started, is ended by a signal, or does not end within the timeout fails the case
 - Validates stdout/stderr against JSON Schema when a schema is declared
 - Checks file outputs for existence, media type, and schema when file contracts are declared
 - Supports `absent: true` to assert that a stream produces no output
@@ -915,14 +915,19 @@ cli-contracts test --profile local
 cli-contracts diff old.yaml new.yaml
 ```
 
-Detects breaking changes including:
+Compares the two contracts as they are after their `$ref` are resolved, and reports these changes as breaking (exit code 7):
 
 - Removed commands or command sets
-- Changed executable names
+- Changed command paths or executable names
 - Removed or reordered arguments
-- Added required arguments or options
-- Removed options or exit codes
-- Incompatible schema changes
+- Added required arguments or options, and arguments or options that became required
+- Variadic arguments that are no longer variadic
+- Removed options (global options included), removed aliases, a removed `--no-<name>`, and repeatable options that are no longer repeatable
+- Removed exit codes
+- Removed `stdout` or `stderr` declarations of an exit, and changed formats
+- Incompatible schema changes: the schema of an argument or an option no longer accepts a value it accepted, or the schema of an output allows a value it did not
+
+A schema accepts every value another accepts when its `type` includes theirs (`number` includes `integer`), its `enum` or `const` includes theirs, it requires no property they do not, its `minimum` and `maximum` are no narrower, `additionalProperties: false` stays only when theirs is (`additionalProperties: true` is the same as none), and the schemas of the properties both declare and of `items` do the same. Another keyword that restricts values (`pattern`, `format`, `oneOf`, …) must be the same; `description`, `title`, `examples` and `default` are not compared. Added commands, command sets, exit codes and optional arguments or options are reported as non-breaking.
 
 ## Programmatic API
 
@@ -1047,6 +1052,7 @@ Policy derivation rules:
 - `risk_level` = `max(command.risk_level, ...active_options.risk_level)`
 - `requires_confirmation` = `true` when the command or any active option asks for confirmation; each asks by its own `requires_confirmation`, or by its own `risk_level >= high` when it does not declare one (an explicit `false` lowers only its own part)
 - `side_effects` = union of `file_write` (from writes/file.mode) and `network` (from network effects)
+- `reads` and `writes` list the files of the options given and of the arguments given whose `file.mode` reads or writes (the `source` of an argument's is `argument:<name>`); `active_options` lists options only
 - `idempotent` = `true` only if all semantic writes AND all network effects are explicitly `idempotent: true`; implicitly `true` for read-only commands
 
 ### `x-agent`: Supplementary Agent Metadata
@@ -1182,7 +1188,7 @@ Six commands use LLM integration via `agent-contracts-runtime` (optional peer de
 
 ```bash
 # Propose x-agent policies for commands missing them
-cli-contracts propose-agent-policy cli-contract.yaml --adapter gemini
+cli-contracts propose-agent-policy cli-contract.yaml --adapter openai
 
 # Audit contract design quality
 cli-contracts audit cli-contract.yaml --checks agent-policy --adapter claude
@@ -1191,7 +1197,7 @@ cli-contracts audit cli-contract.yaml --checks agent-policy --adapter claude
 cli-contracts propose-tests cli-contract.yaml --adapter openai --report-format yaml
 
 # Explain a diff between contract versions
-cli-contracts explain-diff old.yaml new.yaml --adapter gemini
+cli-contracts explain-diff old.yaml new.yaml --adapter openai
 
 # Check LLM command conformance against the reference specification
 cli-contracts check-reference path/to/cli-contract.yaml --adapter openai
@@ -1207,7 +1213,7 @@ These commands share a common option interface:
 
 | Option | Description |
 |---|---|
-| `--adapter <name>` | LLM adapter: `mock`, `claude`, `openai`, `gemini` |
+| `--adapter <name>` | LLM adapter: `mock`, `claude`, `openai` |
 | `--model <name>` | Model name to pass to the adapter |
 | `--show-prompt` | Output the constructed prompt without calling the LLM API |
 | `--fail-on <level>` | Minimum severity that causes a non-zero exit (`warning`, `error`, `critical`) |
@@ -1231,7 +1237,6 @@ Required environment variables depend on the chosen adapter:
 
 | Adapter | Environment Variable |
 |---|---|
-| `gemini` | `GEMINI_API_KEY` |
 | `openai` | `OPENAI_API_KEY` |
 | `claude` | `ANTHROPIC_API_KEY` |
 

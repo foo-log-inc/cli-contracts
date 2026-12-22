@@ -2,7 +2,7 @@ cli_contracts: 0.1.0
 
 info:
   title: CLI Contracts CLI
-  version: 0.37.15
+  version: 0.37.16
   description: >-
     Contract definition for the cli-contracts command line tool itself.
     This is a self-referential contract: cli-contracts defines its own interface
@@ -41,11 +41,6 @@ command_sets:
       or positional arguments. Pipeline composition is not supported.
 
     env:
-      GEMINI_API_KEY:
-        description: API key for the Gemini adapter (required when --adapter=gemini).
-        required: false
-        sensitive: true
-        requiredWhen: '{options.adapter} == "gemini"'
       OPENAI_API_KEY:
         description: API key for the OpenAI adapter (required when --adapter=openai).
         required: false
@@ -474,7 +469,7 @@ command_sets:
               default: false
 
           - name: clean
-            description: Remove output directory before generating.
+            description: Remove the output of the generators that run, once, before any of them writes.
             schema:
               type: boolean
               default: false
@@ -655,13 +650,13 @@ command_sets:
         options:
           - name: profile
             aliases: [p]
-            description: Execution profile to use.
+            description: Execution profile to use. A profile the config does not declare ends the command with exit code 2.
             value_name: name
             schema:
               type: string
 
           - name: case
-            description: Run a specific test case by ID.
+            description: Run a specific test case by ID. An ID that no test case has ends the command with exit code 2.
             value_name: id
             repeatable: true
             schema:
@@ -704,7 +699,7 @@ command_sets:
                 $ref: '#/components/schemas/Error'
 
           '2':
-            description: Invalid arguments or missing profile.
+            description: Invalid arguments, an execution profile the config does not declare, or a test case ID that no test case has.
             stderr:
               format: json
               schema:
@@ -731,21 +726,16 @@ command_sets:
       diff:
         summary: Compare contract versions and detect breaking changes.
         description: >-
-          Compares two contract files (or git revisions) and reports
-          additions, removals, modifications, and breaking changes.
-          At least one input pair must be provided: either positional
-          arguments (old new) or --base/--head options.
+          Compares two contract files and reports additions, removals,
+          modifications, and breaking changes.
         usage:
           - cli-contracts diff old.yaml new.yaml
-          - cli-contracts diff --base main --head HEAD --contract-path cli-contract.yaml
 
         arguments:
           - name: old
             index: 0
-            required: false
-            description: >-
-              Path to the old (base) contract file.
-              Can be omitted when using --base/--head.
+            required: true
+            description: Path to the old (base) contract file.
             schema:
               type: string
             file:
@@ -756,10 +746,8 @@ command_sets:
 
           - name: new
             index: 1
-            required: false
-            description: >-
-              Path to the new (head) contract file.
-              Can be omitted when using --base/--head.
+            required: true
+            description: Path to the new (head) contract file.
             schema:
               type: string
             file:
@@ -769,51 +757,19 @@ command_sets:
               encoding: utf-8
 
         options:
-          - name: base
-            description: Git ref for the base version (e.g. main, v1.0.0).
-            value_name: ref
-            schema:
-              type: string
-
-          - name: head
-            description: Git ref for the head version (e.g. HEAD, feature-branch).
-            value_name: ref
-            schema:
-              type: string
-
-          - name: contract-path
-            aliases: [p]
-            description: Contract file path within the repository (used with --base/--head).
-            value_name: path
-            schema:
-              type: string
-              default: cli-contract.yaml
-
           - name: breaking-only
             description: Only report breaking changes.
             schema:
               type: boolean
               default: false
 
-          - name: text
-            description: >-
-              Output human-readable text summary instead of structured data.
-              When active, stdout is plain text and does not conform to the
-              DiffResult schema. Agents should avoid this option for parsing.
-            schema:
-              type: boolean
-              default: false
-            x-agent:
-              disablesStructuredOutput: true
-
         exits:
           '0':
             description: No breaking changes detected (may include non-breaking changes).
             stdout:
-              format: '{options.text ? "text" : globalOptions.format}'
+              format: '{globalOptions.format}'
               schema:
                 $ref: '#/components/schemas/DiffResult'
-              schemaNote: Schema applies only when --text is not set.
 
           '1':
             description: Unexpected error.
@@ -832,10 +788,9 @@ command_sets:
           '7':
             description: Breaking changes detected.
             stdout:
-              format: '{options.text ? "text" : globalOptions.format}'
+              format: '{globalOptions.format}'
               schema:
                 $ref: '#/components/schemas/DiffResult'
-              schemaNote: Schema applies only when --text is not set.
 
       # ── propose-agent-policy ─────────────────────────────
       propose-agent-policy:
@@ -850,7 +805,7 @@ command_sets:
         usage:
           - cli-contracts propose-agent-policy cli-contract.yaml
           - cli-contracts propose-agent-policy --file cli-contract.yaml --adapter mock --show-prompt
-          - cli-contracts propose-agent-policy --file cli-contract.yaml --adapter gemini --format json
+          - cli-contracts propose-agent-policy --file cli-contract.yaml --adapter openai --format json
 
         arguments:
           - name: contract
@@ -887,7 +842,7 @@ command_sets:
             value_name: name
             schema:
               type: string
-              enum: [mock, claude, openai, gemini]
+              enum: [mock, claude, openai]
 
           - name: model
             description: Model name to pass to the adapter.
@@ -941,7 +896,7 @@ command_sets:
             - audit-report
           network:
             description: "LLM API calls to configured provider"
-            requires_secrets: [GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY]
+            requires_secrets: [OPENAI_API_KEY, ANTHROPIC_API_KEY]
             idempotent: true
 
         x-agent:
@@ -1062,7 +1017,7 @@ command_sets:
             value_name: name
             schema:
               type: string
-              enum: [mock, claude, openai, gemini]
+              enum: [mock, claude, openai]
 
           - name: model
             description: Model name to pass to the adapter.
@@ -1116,7 +1071,7 @@ command_sets:
             - audit-report
           network:
             description: "LLM API calls to configured provider"
-            requires_secrets: [GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY]
+            requires_secrets: [OPENAI_API_KEY, ANTHROPIC_API_KEY]
             idempotent: true
 
         x-agent:
@@ -1281,7 +1236,7 @@ command_sets:
           with coverage-oriented findings.
         usage:
           - cli-contracts propose-tests cli-contract.yaml
-          - cli-contracts propose-tests --file cli-contract.yaml --adapter gemini
+          - cli-contracts propose-tests --file cli-contract.yaml --adapter openai
           - cli-contracts propose-tests --file cli-contract.yaml --show-prompt
 
         arguments:
@@ -1319,7 +1274,7 @@ command_sets:
             value_name: name
             schema:
               type: string
-              enum: [mock, claude, openai, gemini]
+              enum: [mock, claude, openai]
 
           - name: model
             description: Model name to pass to the adapter.
@@ -1373,7 +1328,7 @@ command_sets:
             - audit-report
           network:
             description: "LLM API calls to configured provider"
-            requires_secrets: [GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY]
+            requires_secrets: [OPENAI_API_KEY, ANTHROPIC_API_KEY]
             idempotent: true
 
         x-agent:
@@ -1449,7 +1404,7 @@ command_sets:
           arguments (old new) or --base/--head options.
         usage:
           - cli-contracts explain-diff old.yaml new.yaml
-          - cli-contracts explain-diff --base main --head HEAD --adapter gemini
+          - cli-contracts explain-diff --base main --head HEAD --adapter openai
           - cli-contracts explain-diff old.yaml new.yaml --show-prompt
 
         arguments:
@@ -1503,7 +1458,7 @@ command_sets:
             value_name: name
             schema:
               type: string
-              enum: [mock, claude, openai, gemini]
+              enum: [mock, claude, openai]
 
           - name: model
             description: Model name to pass to the adapter.
@@ -1557,7 +1512,7 @@ command_sets:
             - audit-report
           network:
             description: "LLM API calls to configured provider"
-            requires_secrets: [GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY]
+            requires_secrets: [OPENAI_API_KEY, ANTHROPIC_API_KEY]
             idempotent: true
 
         x-agent:
@@ -1673,7 +1628,7 @@ command_sets:
             value_name: name
             schema:
               type: string
-              enum: [mock, claude, openai, gemini]
+              enum: [mock, claude, openai]
 
           - name: model
             description: Model name to pass to the adapter.
@@ -1739,7 +1694,7 @@ command_sets:
             - audit-report
           network:
             description: "LLM API calls to configured provider"
-            requires_secrets: [GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY]
+            requires_secrets: [OPENAI_API_KEY, ANTHROPIC_API_KEY]
             idempotent: true
 
         x-agent:
@@ -1816,7 +1771,7 @@ command_sets:
           - cli-contracts suggest --from-readme README.md
           - cli-contracts suggest --from-help help.txt
           - cli-contracts suggest --from-source src/cli.ts
-          - cli-contracts suggest --from-readme README.md --adapter gemini
+          - cli-contracts suggest --from-readme README.md --adapter openai
 
         constraints:
           requiredOneOf: [from-readme, from-help, from-source]
@@ -1857,7 +1812,7 @@ command_sets:
             value_name: name
             schema:
               type: string
-              enum: [mock, claude, openai, gemini]
+              enum: [mock, claude, openai]
 
           - name: model
             description: Model name to pass to the adapter.
@@ -1912,7 +1867,7 @@ command_sets:
             - audit-report
           network:
             description: "LLM API calls to configured provider"
-            requires_secrets: [GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY]
+            requires_secrets: [OPENAI_API_KEY, ANTHROPIC_API_KEY]
             idempotent: true
 
         x-agent:
@@ -2009,7 +1964,7 @@ command_sets:
             value_name: name
             schema:
               type: string
-              enum: [mock, claude, openai, gemini]
+              enum: [mock, claude, openai]
 
           - name: model
             description: Model name to pass to the adapter.
@@ -2065,7 +2020,7 @@ command_sets:
             - audit-report
           network:
             description: "LLM API calls to configured provider"
-            requires_secrets: [GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY]
+            requires_secrets: [OPENAI_API_KEY, ANTHROPIC_API_KEY]
             idempotent: true
 
         x-agent:

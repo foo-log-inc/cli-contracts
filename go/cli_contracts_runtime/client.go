@@ -171,3 +171,32 @@ func ArgString(v any) string {
 	}
 	return "[object Object]"
 }
+
+// maybeOption reports whether a CLI's parser may read a value as an option:
+// two characters or more, beginning with "-".
+func maybeOption(v string) bool {
+	return len(v) > 1 && strings.HasPrefix(v, "-")
+}
+
+// OptionArgs is an option's flag and one value: "--name=value" when the value
+// may be read as an option, "--name value" otherwise.
+func OptionArgs(flag, value string) []string {
+	if maybeOption(value) {
+		return []string{flag + "=" + value}
+	}
+	return []string{flag, value}
+}
+
+// CommandArgs is the command's path, its positional arguments and its
+// options. When a positional argument may be read as an option, the options
+// come first and the positional arguments after "--".
+func CommandArgs(path, positionals, options []string) []string {
+	args := append([]string{}, path...)
+	for _, p := range positionals {
+		if maybeOption(p) {
+			args = append(append(args, options...), "--")
+			return append(args, positionals...)
+		}
+	}
+	return append(append(args, positionals...), options...)
+}
