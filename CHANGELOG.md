@@ -1,6 +1,6 @@
 # Changelog
 
-## 未リリース
+## 0.37.19（2026-12-22）
 
 ### 破壊的変更
 
@@ -12,7 +12,12 @@
 ### 修正
 
 - global option と組み込みの `extract` で名前や別名が重なる場合、`extract` の後では子の option を優先する。親の `-a` が値を取る場合も `extract -a --format json` は全コマンドを JSON で返す。
+- 組み込みの `extract` と別名だけが重なる global option（例 `-F, --fmt`）は、長い名前も `extract` の前に置く。TypeScript では `extract other --fmt x` は `commander.unknownOption` になるため、`--fmt x extract other` と指定する。
 - global option が `-h` を使う場合、子コマンドの help にも `--help` だけを表示し、`-h` を help の別名として表示しない。
+
+### 内部変更
+
+- ssot-contracts を 0.21.27 に更新し、CLI 文書と JSON Schema の表を生成する契約を TypeScript で直接実行できるようにした。ssot-contracts は behavior-contracts 0.13.30 を使用し、Go・Rust・Python・PHP の runtime 生成には引き続き 0.13.29 を使用する。TypeScript の runtime は宣言から直接実行用のコードを生成する。
 
 ## 0.37.18（2026-12-22）
 
