@@ -343,24 +343,31 @@ export function resolveRefs(doc: CliContractsDocument, options: { basePath?: str
   }
 }
 
-/** The place of the x-agent of the one command of the document that commandXAgentDiagnostics builds. */
-const XAGENT_PATH = "/command_sets/x/commands/x/x-agent";
+/** The place of the x-agent of the command `c<i>` of the document that commandXAgentDiagnostics builds. */
+const xAgentPath = (i: number): string => `/command_sets/x/commands/c${i}/x-agent`;
 
 /**
- * The diagnostics of the x-agent `xAgent` given to the command `command` (a command that satisfies the Schema of a command), at
- * `basePath`: the diagnostics of foo.log.contracts.cli.document at the x-agent of the one command of a document of its own, which is
- * `command` with `xAgent` as its x-agent (the rules that the Schema declares for an x-agent, xagent-invalid-type and xagent-schema-error,
- * else the invariants of an x-agent of that command, which read its effects and the effects of its options).
+ * The diagnostics of the x-agent `xAgent` given to each command of `commands` (commands that satisfy the Schema of a command), at
+ * `basePath`, in the order of `commands`: the diagnostics of foo.log.contracts.cli.document at the x-agent of each command of one
+ * document, which holds each command with `xAgent` as its x-agent (the rules that the Schema declares for an x-agent,
+ * xagent-invalid-type and xagent-schema-error, else the invariants of an x-agent of that command, which read its effects and the
+ * effects of its options). The document is checked once for all the commands.
  */
-export async function commandXAgentDiagnostics(command: object, xAgent: unknown, basePath: string): Promise<Diagnostic[]> {
+export async function commandXAgentDiagnostics(
+  commands: readonly object[], xAgent: unknown, basePath: string,
+): Promise<Diagnostic[][]> {
   const document = {
     cli_contracts: "1.0",
     info: { title: "x-agent", version: "1.0.0" },
-    command_sets: { x: { commands: { x: { ...command, "x-agent": xAgent } } } },
+    command_sets: { x: { commands: Object.fromEntries(commands.map((command, i) => [`c${i}`, { ...command, "x-agent": xAgent }])) } },
   };
-  return (await contractDiagnostics(documentRow.contract.id, document))
-    .filter((d) => d.path === XAGENT_PATH || d.path.startsWith(`${XAGENT_PATH}/`))
-    .map((d) => ({ ...d, path: `${basePath}/x-agent${d.path.slice(XAGENT_PATH.length)}` }));
+  const diagnostics = await contractDiagnostics(documentRow.contract.id, document);
+  return commands.map((_, i) => {
+    const path = xAgentPath(i);
+    return diagnostics
+      .filter((d) => d.path === path || d.path.startsWith(`${path}/`))
+      .map((d) => ({ ...d, path: `${basePath}/x-agent${d.path.slice(path.length)}` }));
+  });
 }
 
 /**
@@ -368,7 +375,7 @@ export async function commandXAgentDiagnostics(command: object, xAgent: unknown,
  * which satisfies the Schema of the document apart from the x-agent.
  */
 export async function validateXAgent(xAgent: unknown, basePath: string): Promise<Diagnostic[]> {
-  return commandXAgentDiagnostics({ summary: "x-agent", exits: {} }, xAgent, basePath);
+  return (await commandXAgentDiagnostics([{ summary: "x-agent", exits: {} }], xAgent, basePath))[0];
 }
 
 /**

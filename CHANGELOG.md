@@ -19,7 +19,7 @@
 ### 文書
 
 - README の引数の `index` と、schemas/cli-contract.schema.json の `index` の説明を実装に合わせた。生成する program とラッパーは引数を `arguments` の並びで扱い、`index` を使わない。生成物は変わらない（foo-log-inc/cli-contracts#223（引数の index の指定を生成する program とラッパーが使わず、README の記載と一致しない））。
-- README の `diff` の schema の比較の説明に、`additionalProperties` が schema の場合、片方にだけある property をその schema で照合することを書いた（foo-log-inc/cli-contracts#221（diff の破壊的変更の検出と、契約・README に記載した option・adapter を実装と一致させる））。
+- README の `diff` の schema の比較の説明に、`additionalProperties` が schema の場合、片方にだけある property をその schema で照合することを書いた（foo-log-inc/cli-contracts#221（diff が README の破壊的変更を検出し、契約と README の option・adapter の宣言を実装と一致させる））。
 
 ## 0.37.16（2026-12-22）
 

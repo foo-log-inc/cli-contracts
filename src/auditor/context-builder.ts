@@ -185,16 +185,17 @@ const REFERENCE_XAGENT_RECOMMENDED: Record<string, unknown> = {
 const XAGENT_DEPRECATED_FIELD = "xagent-deprecated-field";
 
 /**
- * The recommended members of an x-agent of the command `cmd`, apart from those that the validator reports as deprecated for it (rule
- * xagent-deprecated-field: the effects of the command or of its options replace them): the diagnostics of an x-agent with every
- * recommended member, given to the command.
+ * The recommended members of an x-agent of each command of `cmds`, in their order, apart from those that the validator reports as
+ * deprecated for it (rule xagent-deprecated-field: the effects of the command or of its options replace them): the diagnostics of an
+ * x-agent with every recommended member, given to each command, checked once for all the commands.
  */
-async function recommendedXAgentMembers(cmd: Record<string, unknown>): Promise<string[]> {
-  const diagnostics = await commandXAgentDiagnostics(cmd, REFERENCE_XAGENT_RECOMMENDED, "");
-  const failure = diagnostics.find((d) => d.severity === "error");
-  if (failure !== undefined) throw new Error(`the x-agent with the recommended members is invalid: ${failure.path}: ${failure.message}`);
-  const deprecated = new Set(diagnostics.filter((d) => d.rule === XAGENT_DEPRECATED_FIELD).map((d) => d.path.slice("/x-agent/".length)));
-  return Object.keys(REFERENCE_XAGENT_RECOMMENDED).filter((k) => !deprecated.has(k));
+async function recommendedXAgentMembers(cmds: readonly Record<string, unknown>[]): Promise<string[][]> {
+  return (await commandXAgentDiagnostics(cmds, REFERENCE_XAGENT_RECOMMENDED, "")).map((diagnostics) => {
+    const failure = diagnostics.find((d) => d.severity === "error");
+    if (failure !== undefined) throw new Error(`the x-agent with the recommended members is invalid: ${failure.path}: ${failure.message}`);
+    const deprecated = new Set(diagnostics.filter((d) => d.rule === XAGENT_DEPRECATED_FIELD).map((d) => d.path.slice("/x-agent/".length)));
+    return Object.keys(REFERENCE_XAGENT_RECOMMENDED).filter((k) => !deprecated.has(k));
+  });
 }
 
 interface CommandPreAnalysis {
@@ -284,14 +285,10 @@ export async function buildReferenceCheckContext(
   sections.push("# CLI Contract: Reference Conformance Check");
   sections.push(`## Info\n- Title: ${doc.info.title}\n- Version: ${doc.info.version}`);
 
-  const analyses: CommandPreAnalysis[] = [];
-
-  for (const [setId, cs] of Object.entries(doc.command_sets)) {
-    for (const [cmdId, cmd] of Object.entries(cs.commands)) {
-      const cmdRecord = cmd as unknown as Record<string, unknown>;
-      analyses.push(analyzeCommand(cmdId, setId, cmdRecord, await recommendedXAgentMembers(cmdRecord)));
-    }
-  }
+  const commands = Object.entries(doc.command_sets).flatMap(([setId, cs]) =>
+    Object.entries(cs.commands).map(([cmdId, cmd]) => ({ setId, cmdId, cmd: cmd as unknown as Record<string, unknown> })));
+  const recommended = await recommendedXAgentMembers(commands.map((c) => c.cmd));
+  const analyses: CommandPreAnalysis[] = commands.map((c, i) => analyzeCommand(c.cmdId, c.setId, c.cmd, recommended[i]));
 
   sections.push(`## Total Commands: ${analyses.length}`);
 
