@@ -44,7 +44,7 @@ command_sets:
 async function generated() {
   const ctx = await normalizeContract(await parseContractString(CONTRACT));
   return {
-    typescript: generateTypeScript(ctx),
+    typescript: await generateTypeScript(ctx),
     go: generateGo(ctx, { package: "gen" }),
     rust: generateRust(ctx),
     python: generatePython(ctx),

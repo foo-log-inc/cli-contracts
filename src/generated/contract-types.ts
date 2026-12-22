@@ -28,6 +28,57 @@ export interface SchemaTable {
 
 export type CliSlotElement = Record<string, unknown>;
 
+export interface TsArgument {
+  $tsPath: string;
+  required?: boolean;
+  variadic?: boolean;
+}
+
+export interface TsCommand {
+  $tsPath: string;
+}
+
+export interface TsExit {
+  $tsPath: string;
+  exit_code: number;
+  stdout?: {
+    required?: boolean;
+  };
+  stderr?: {
+    required?: boolean;
+  };
+}
+
+export interface TsOption {
+  $tsPath: string;
+  required?: boolean;
+  repeatable?: boolean;
+  schema?: {
+    type?: string;
+  };
+}
+
+export interface TsSchemaNode {
+  $tsPath: string;
+  type?: string;
+  $ref?: string;
+  required?: string[];
+  enum?: unknown[];
+  oneOf?: unknown[];
+  anyOf?: unknown[];
+  allOf?: unknown[];
+  properties?: {
+    [key: string]: unknown;
+  };
+  items?: unknown;
+}
+
+export interface TsTypes {
+  info: {
+    title: string;
+  };
+}
+
 export interface Argument {
   name: string;
   index?: number;

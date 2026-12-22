@@ -1,0 +1,46 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: foo.log.contracts.ts-types
+description: >-
+  The TypeScript types of a normalized document (types.ts of the TypeScript generator): for each command, the interfaces of its
+  arguments and options and the types of its exit codes and of its result, then the declaration of each component. The input is
+  the output of the operation declarations of the Contract foo.log.contracts.ts.types, with the names of the types of each command
+  (prefix) and the keys of the fields of its arguments and options, which src/generators/typescript.ts derives.
+input:
+  type: object
+  required: [commands, components]
+  properties:
+    commands:
+      type: array
+      items:
+        type: object
+        required: [prefix, arguments, options, exits]
+        properties:
+          prefix: { type: string }
+          arguments: { type: array, items: &field { type: object, required: [key, optional, ts], properties: { key: { type: string }, optional: { type: boolean }, ts: { type: string } } } }
+          options: { type: array, items: *field }
+          exits:
+            type: array
+            items:
+              type: object
+              required: [code, stdout, stderr]
+              properties:
+                code: { type: integer }
+                stdout: &output { oneOf: [{ type: "null" }, { type: object, required: [optional, ts], properties: { optional: { type: boolean }, ts: { type: string } } }] }
+                stderr: *output
+    components:
+      type: array
+      items:
+        type: object
+        required: [name, interface, extends, fields, ts]
+        properties:
+          name: { type: string }
+          interface: { type: boolean }
+          extends: { type: string }
+          fields: { type: array, items: *field }
+          ts: { type: string }
+renderer:
+  engine: handlebars
+  template: { $ref: ts-types/types.hbs }
+output:
+  mediaType: text/x-typescript

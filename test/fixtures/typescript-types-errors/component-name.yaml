@@ -1,0 +1,18 @@
+cli_contracts: 0.1.0
+info:
+  title: Component name
+  version: 0.1.0
+command_sets:
+  s:
+    commands:
+      run:
+        summary: Run.
+        options:
+          - name: value
+            schema: { $ref: '#/components/schemas/Good' }
+        exits:
+          '0': { description: Success. }
+components:
+  schemas:
+    Good: { type: string }
+    my-type: { type: string }

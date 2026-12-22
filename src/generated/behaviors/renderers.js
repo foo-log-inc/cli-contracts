@@ -2,12 +2,15 @@
 import { renderContext, syncRendered } from "ssot-contracts/renderer-bindings";
 import { templates } from "./templates.js";
 import { validate as validate0 } from "./renderer-input-0.js";
-const resources0 = { ["cli-reference/main.hbs"]: templates.entries[5].text, ["cli-reference/command-set.hbs"]: templates.entries[1].text, ["cli-reference/command.hbs"]: templates.entries[2].text, ["cli-reference/options-table.hbs"]: templates.entries[8].text, ["cli-reference/output-contract.hbs"]: templates.entries[4].text, ["cli-reference/schema.hbs"]: templates.entries[3].text, ["cli-reference/schema-table.hbs"]: templates.entries[7].text, ["cli-reference/schema-details.hbs"]: templates.entries[0].text, ["cli-reference/yaml-like.hbs"]: templates.entries[6].text };
+const resources0 = { ["cli-reference/main.hbs"]: templates.entries[6].text, ["cli-reference/command-set.hbs"]: templates.entries[1].text, ["cli-reference/command.hbs"]: templates.entries[2].text, ["cli-reference/options-table.hbs"]: templates.entries[9].text, ["cli-reference/output-contract.hbs"]: templates.entries[4].text, ["cli-reference/schema.hbs"]: templates.entries[3].text, ["cli-reference/schema-table.hbs"]: templates.entries[8].text, ["cli-reference/schema-details.hbs"]: templates.entries[0].text, ["cli-reference/yaml-like.hbs"]: templates.entries[7].text };
 const config0 = JSON.parse("{\"template\":{\"$ref\":\"cli-reference/main.hbs\"},\"partials\":{\"command-set\":{\"$ref\":\"cli-reference/command-set.hbs\"},\"command\":{\"$ref\":\"cli-reference/command.hbs\"},\"options-table\":{\"$ref\":\"cli-reference/options-table.hbs\"},\"output-contract\":{\"$ref\":\"cli-reference/output-contract.hbs\"},\"schema\":{\"$ref\":\"cli-reference/schema.hbs\"},\"schema-table\":{\"$ref\":\"cli-reference/schema-table.hbs\"},\"schema-details\":{\"$ref\":\"cli-reference/schema-details.hbs\"},\"yaml-like\":{\"$ref\":\"cli-reference/yaml-like.hbs\"}}}");
 import { validate as validate1 } from "./renderer-input-1.js";
 const config1 = JSON.parse("{\"template\":{\"$ref\":\"template.hbs\"}}");
 import { validate as validate2 } from "./renderer-input-2.js";
 const config2 = JSON.parse("{}");
+import { validate as validate3 } from "./renderer-input-3.js";
+const resources3 = { ["ts-types/types.hbs"]: templates.entries[5].text };
+const config3 = JSON.parse("{\"template\":{\"$ref\":\"ts-types/types.hbs\"}}");
 import { checkInput, renderEngine, createHandlebarsEngine, requireResources, jsonEngine } from "ssot-contracts/render/compiled";
 
 function renderer(render) {
@@ -46,10 +49,18 @@ export function createRenderersSync(options = {}) {
     return renderEngine(jsonEngine, { input, config: config2, mediaType: "application/json",
       resources: resources === undefined ? {} : resources, helpers: {} });
   }
+  function render3(value, request) {
+    const input = renderContext(value, request?.values, "foo.log.contracts.ts-types", "foo.log.contracts.ts-types");
+    checkInput(validate3(input));
+    const resources = request?.resources;
+    return renderEngine(handlebarsEngine, { input, config: config3, mediaType: "text/x-typescript",
+      resources: resources === undefined ? resources3 : { ...resources3, ...resources }, helpers: {} });
+  }
   return {
     ["foo.log.contracts.cli-reference"]: renderer(render0),
     ["foo.log.contracts.custom"]: renderer(render1),
     ["foo.log.contracts.option-lists"]: renderer(render2),
+    ["foo.log.contracts.ts-types"]: renderer(render3),
   };
 }
 

@@ -14,6 +14,7 @@ type Renderers = {
   readonly "foo.log.contracts.cli-reference": Renderer;
   readonly "foo.log.contracts.custom": Renderer;
   readonly "foo.log.contracts.option-lists": Renderer;
+  readonly "foo.log.contracts.ts-types": Renderer;
 };
 export declare function createRenderersSync(options?: RendererOptions): Renderers;
 export declare function createRenderers(options?: RendererOptions): Promise<Renderers>;

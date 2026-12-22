@@ -1,0 +1,141 @@
+id: foo.log.contracts.ts.schema
+version: 1.0.0
+typeName: TsSchemaNode
+
+authority: |
+  An object under a JSON Schema of a normalized document (the reference view: the Schema of a component, of an argument, of
+  an option or of the output of an exit), from which the TypeScript types of the document (types.ts) are written. The binding
+  of contracts/bindings.yaml makes each object under those places an Instance whose member $tsPath is its position: the names of
+  the members from the root of the document, each after the separator U+001F (the document is normalized: no name holds
+  U+001F, and no object has a member whose name starts with `$ts`, the names the bindings add). An Instance is a Schema
+  when its position is a Schema; the Relations resolve only from such a position, and an object that is not a Schema
+  (a map of properties, a value of an enum or a default) is an Instance that nothing asks for.
+
+  The Relations name the parent Schema of a Schema by its position (properties, items, additionalProperties, oneOf, anyOf,
+  allOf), and the argument, the option, the exit or the document whose Schema it is. The operation expr is the TypeScript type
+  of the Schema, from the outputs of its children (the inverse Relations with `with`); declaration is the declaration of a
+  component. A keyword with a value of another type than the Schema of a JSON Schema gives it is dropped with a warning: the
+  type is then written as if the keyword were absent.
+
+schema:
+  type: object
+  required: [$tsPath]
+  properties:
+    $tsPath: { type: string }
+    type: { type: string, x-ssot-violation: { severity: warning, drop: true } }
+    $ref: { type: string, x-ssot-violation: { severity: warning, drop: true } }
+    required:
+      type: array
+      items: { type: string, x-ssot-violation: { severity: warning, drop: true } }
+      x-ssot-violation: { keyword: type, severity: warning, drop: true }
+    enum: { type: array, items: {}, x-ssot-violation: { severity: warning, drop: true } }
+    oneOf: { type: array, items: {}, x-ssot-violation: { severity: warning, drop: true } }
+    anyOf: { type: array, items: {}, x-ssot-violation: { severity: warning, drop: true } }
+    allOf: { type: array, items: {}, x-ssot-violation: { severity: warning, drop: true } }
+    properties: { type: object, additionalProperties: {}, x-ssot-violation: { severity: warning, drop: true } }
+    items: {}
+
+relations:
+  propertyOf:
+    target: foo.log.contracts.ts.schema
+    via: /$tsPath
+    cardinality: one
+    optional: true
+    when: { value: { type: string, pattern: "\x1Fproperties\x1F[^\x1F]+$" } }
+    id: { pattern: "^(.*)\x1Fproperties\x1F[^\x1F]+$", group: 1 }
+  itemsOf:
+    target: foo.log.contracts.ts.schema
+    via: /$tsPath
+    cardinality: one
+    optional: true
+    when: { value: { type: string, pattern: "\x1Fitems$" } }
+    id: { pattern: "^(.*)\x1Fitems$", group: 1 }
+  valuesOf:
+    target: foo.log.contracts.ts.schema
+    via: /$tsPath
+    cardinality: one
+    optional: true
+    when: { value: { type: string, pattern: "\x1FadditionalProperties$" } }
+    id: { pattern: "^(.*)\x1FadditionalProperties$", group: 1 }
+  oneOfMember:
+    target: foo.log.contracts.ts.schema
+    via: /$tsPath
+    cardinality: one
+    optional: true
+    when: { value: { type: string, pattern: "\x1FoneOf\x1F[0-9]+$" } }
+    id: { pattern: "^(.*)\x1FoneOf\x1F[0-9]+$", group: 1 }
+  anyOfMember:
+    target: foo.log.contracts.ts.schema
+    via: /$tsPath
+    cardinality: one
+    optional: true
+    when: { value: { type: string, pattern: "\x1FanyOf\x1F[0-9]+$" } }
+    id: { pattern: "^(.*)\x1FanyOf\x1F[0-9]+$", group: 1 }
+  allOfMember:
+    target: foo.log.contracts.ts.schema
+    via: /$tsPath
+    cardinality: one
+    optional: true
+    when: { value: { type: string, pattern: "\x1FallOf\x1F[0-9]+$" } }
+    id: { pattern: "^(.*)\x1FallOf\x1F[0-9]+$", group: 1 }
+  argumentOf:
+    target: foo.log.contracts.ts.argument
+    via: /$tsPath
+    cardinality: one
+    optional: true
+    when: { value: { type: string, pattern: "^\x1Fcommand_sets\x1F[0-9]+\x1Fcommands\x1F[0-9]+\x1Farguments\x1F[0-9]+\x1Fschema$" } }
+    id: { pattern: "^(.*)\x1Fschema$", group: 1 }
+  optionOf:
+    target: foo.log.contracts.ts.option
+    via: /$tsPath
+    cardinality: one
+    optional: true
+    when: { value: { type: string, pattern: "^\x1Fcommand_sets\x1F[0-9]+\x1Fcommands\x1F[0-9]+\x1Foptions\x1F[0-9]+\x1Fschema$" } }
+    id: { pattern: "^(.*)\x1Fschema$", group: 1 }
+  stdoutOf:
+    target: foo.log.contracts.ts.exit
+    via: /$tsPath
+    cardinality: one
+    optional: true
+    when: { value: { type: string, pattern: "^\x1Fcommand_sets\x1F[0-9]+\x1Fcommands\x1F[0-9]+\x1Fexits\x1F[0-9]+\x1Fstdout\x1Fschema$" } }
+    id: { pattern: "^(.*)\x1Fstdout\x1Fschema$", group: 1 }
+  stderrOf:
+    target: foo.log.contracts.ts.exit
+    via: /$tsPath
+    cardinality: one
+    optional: true
+    when: { value: { type: string, pattern: "^\x1Fcommand_sets\x1F[0-9]+\x1Fcommands\x1F[0-9]+\x1Fexits\x1F[0-9]+\x1Fstderr\x1Fschema$" } }
+    id: { pattern: "^(.*)\x1Fstderr\x1Fschema$", group: 1 }
+  componentOf:
+    target: foo.log.contracts.ts.types
+    from: document
+    via: /info/title
+    cardinality: one
+    severity: none
+    when: { instance: { properties: { $tsPath: { pattern: "^\x1Fcomponents\x1Fschemas\x1F[^\x1F]+$" } } } }
+
+inverseRelations:
+  properties: { source: foo.log.contracts.ts.schema, relation: propertyOf, with: [expr, name] }
+  items: { source: foo.log.contracts.ts.schema, relation: itemsOf, with: [expr] }
+  values: { source: foo.log.contracts.ts.schema, relation: valuesOf, with: [expr] }
+  oneOf: { source: foo.log.contracts.ts.schema, relation: oneOfMember, with: [expr, name] }
+  anyOf: { source: foo.log.contracts.ts.schema, relation: anyOfMember, with: [expr, name] }
+  allOf: { source: foo.log.contracts.ts.schema, relation: allOfMember, with: [expr, name] }
+
+behaviors:
+  name:
+    kind: operation
+    description: The name of the member at the position of the Schema (the last name of its path; an index for a member of an array).
+    sourceRef: ./behaviors/ts-types.ts#TsSchemaNode.name
+  literals:
+    kind: operation
+    description: The values of the enum of the Schema as TypeScript literals separated by "|".
+    sourceRef: ./behaviors/ts-types.ts#TsSchemaNode.literals
+  expr:
+    kind: operation
+    description: The TypeScript type of the Schema, the names of the components it references, and its properties as fields.
+    sourceRef: ./behaviors/ts-types.ts#TsSchemaNode.expr
+  declaration:
+    kind: operation
+    description: The declaration of the Schema as a component of types.ts (an interface or a type alias).
+    sourceRef: ./behaviors/ts-types.ts#TsSchemaNode.declaration

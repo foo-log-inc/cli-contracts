@@ -12,7 +12,7 @@ describe("policy.ts generation", () => {
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
     expect(output).toHaveProperty("policy.ts");
   });
 
@@ -21,7 +21,7 @@ describe("policy.ts generation", () => {
       resolve(FIXTURES, "valid-contract.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
     expect(output).not.toHaveProperty("policy.ts");
   });
 
@@ -30,7 +30,7 @@ describe("policy.ts generation", () => {
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
     const policy = output["policy.ts"];
     expect(policy).toContain("commandDefinitions");
     expect(policy).toContain("deriveCommandPolicy");
@@ -41,7 +41,7 @@ describe("policy.ts generation", () => {
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
     const policy = output["policy.ts"];
     expect(policy).toContain('"build"');
     expect(policy).toContain('"lint"');
@@ -52,7 +52,7 @@ describe("policy.ts generation", () => {
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
     expect(output["index.ts"]).toContain("deriveCommandPolicy");
     expect(output["index.ts"]).toContain("commandDefinitions");
   });
@@ -62,7 +62,7 @@ describe("policy.ts generation", () => {
       resolve(FIXTURES, "valid-contract.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
     expect(output["index.ts"]).not.toContain("deriveCommandPolicy");
   });
 });
@@ -73,7 +73,7 @@ describe("--introspect in program.ts", () => {
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
     const program = output["program.ts"];
     expect(program).toContain("--introspect");
     expect(program).toContain("deriveCommandPolicy");
@@ -84,7 +84,7 @@ describe("--introspect in program.ts", () => {
       resolve(FIXTURES, "valid-contract.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
     const program = output["program.ts"];
     expect(program).not.toContain("--introspect");
   });
@@ -94,7 +94,7 @@ describe("--introspect in program.ts", () => {
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
     const program = output["program.ts"];
     // The program hands the policy of the command to the runtime, which calls it for --introspect.
     expect(program).toContain("introspect: (commandId, globals) => {");
@@ -106,7 +106,7 @@ describe("--introspect in program.ts", () => {
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
     const program = output["program.ts"];
     expect(program).toContain('import { deriveCommandPolicy } from "./policy.js"');
   });

@@ -352,6 +352,10 @@ export function stdSchemaProperties(schema) {
     }));
 }
 
+export function stdMemberNames(value) {
+    return typeof value === "object" && value !== null && !Array.isArray(value) ? Object.keys(value) : [];
+}
+
 export function stdJsonText(value) {
     return JSON.stringify(value);
 }

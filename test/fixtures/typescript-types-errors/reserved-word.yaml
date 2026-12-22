@@ -1,0 +1,28 @@
+cli_contracts: 0.1.0
+info:
+  title: Reserved word
+  version: 0.1.0
+command_sets:
+  s:
+    commands:
+      run:
+        summary: Run.
+        exits:
+          '0': { description: Success. }
+components:
+  schemas:
+    Holder:
+      type: object
+      properties:
+        bad-one: { type: string }
+        bad-two: { type: string }
+        out-put: { type: string }
+        err-or: { type: string }
+        first-bad: { type: string }
+        second-bad: { type: string }
+        bad-ref: { type: string }
+        class: { type: string }
+    Ok:
+      type: object
+      properties:
+        v: { $ref: '#/components/schemas/Holder/properties/class' }

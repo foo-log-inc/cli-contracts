@@ -1,0 +1,38 @@
+id: foo.log.contracts.ts.option
+version: 1.0.0
+typeName: TsOption
+
+authority: |
+  An option of a command of a normalized document, from which the field of the options of the command in types.ts is
+  written. The binding of contracts/bindings.yaml adds its position as the member $tsPath (as foo.log.contracts.ts.schema
+  writes it). The Relation command gives the option to its command; the inverse Relation schema is its Schema. An option
+  that takes many values (repeatable, and not a boolean) has an array as its type.
+
+schema:
+  type: object
+  required: [$tsPath]
+  properties:
+    $tsPath: { type: string }
+    required: { type: boolean, x-ssot-violation: { severity: warning, drop: true } }
+    repeatable: { type: boolean, x-ssot-violation: { severity: warning, drop: true } }
+    schema:
+      type: object
+      properties:
+        type: { type: string, x-ssot-violation: { severity: warning, drop: true } }
+      x-ssot-violation: { severity: warning, drop: true }
+
+relations:
+  command:
+    target: foo.log.contracts.ts.command
+    via: /$tsPath
+    cardinality: one
+    id: { pattern: "^(.*)\x1Foptions\x1F[0-9]+$", group: 1 }
+
+inverseRelations:
+  schema: { source: foo.log.contracts.ts.schema, relation: optionOf, with: [expr] }
+
+behaviors:
+  field:
+    kind: operation
+    description: The field of the option (whether it is optional, its TypeScript type, and the components the type references).
+    sourceRef: ./behaviors/ts-types.ts#TsOption.field

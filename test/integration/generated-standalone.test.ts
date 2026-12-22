@@ -39,9 +39,9 @@ async function compileStandalone(dir: string): Promise<StandaloneCompilation> {
   );
   // The policy derivation is the behaviors under bc/, called through policy-leaf.ts.
   const policyFiles = Object.fromEntries(
-    Object.entries(generateTypeScript(ctx)).filter(([path]) => path === "policy.ts" || path === "policy-leaf.ts" || path.startsWith("bc/")),
+    Object.entries(await generateTypeScript(ctx)).filter(([path]) => path === "policy.ts" || path === "policy-leaf.ts" || path.startsWith("bc/")),
   );
-  const typesOutput = generateTypeScript(ctx, {
+  const typesOutput = await generateTypeScript(ctx, {
     emitTypes: true,
     emitClient: false,
     emitValidators: false,
@@ -133,7 +133,7 @@ describe("generated code standalone compilation", () => {
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     for (const [filename, content] of Object.entries(output)) {
       const lines = content.split("\n");
@@ -151,7 +151,7 @@ describe("generated code standalone compilation", () => {
       resolve(FIXTURES, "valid-contract-with-effects.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     expect(output).toHaveProperty("policy.ts");
     expect(output).toHaveProperty("policy-leaf.ts");
@@ -168,7 +168,7 @@ describe("generated code standalone compilation", () => {
       resolve(FIXTURES, "valid-contract.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     expect(output).not.toHaveProperty("policy.ts");
   });
@@ -179,7 +179,7 @@ describe("generated code standalone compilation", () => {
     const contractYaml = largeContractYaml(commandCount);
     await writeFile(contractPath, contractYaml, "utf-8");
     const ctx = await normalizeContract(await parseContractFile(contractPath));
-    const output = generateTypeScript(ctx, { contractYaml });
+    const output = await generateTypeScript(ctx, { contractYaml });
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
@@ -252,7 +252,7 @@ components:
 `;
     const contractPath = join(tmpDir, "cli-contract.yaml");
     await writeFile(contractPath, contractYaml, "utf-8");
-    const output = generateTypeScript(await normalizeContract(await parseContractFile(contractPath)), { contractYaml });
+    const output = await generateTypeScript(await normalizeContract(await parseContractFile(contractPath)), { contractYaml });
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
@@ -328,7 +328,7 @@ command_sets:
 `;
     const contractPath = join(tmpDir, "cli-contract.yaml");
     await writeFile(contractPath, contractYaml, "utf-8");
-    const output = generateTypeScript(await normalizeContract(await parseContractFile(contractPath)), { contractYaml });
+    const output = await generateTypeScript(await normalizeContract(await parseContractFile(contractPath)), { contractYaml });
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
     writeGenerated(srcDir, output);
@@ -384,7 +384,7 @@ command_sets:
   it("generated extract leaves out its metadata with --no-include-meta", async () => {
     const contractYaml = await readFile(resolve(FIXTURES, "minimal-contract.yaml"), "utf-8");
     const ctx = await normalizeContract(await parseContractFile(resolve(FIXTURES, "minimal-contract.yaml")));
-    const output = generateTypeScript(ctx, { contractYaml });
+    const output = await generateTypeScript(ctx, { contractYaml });
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });
@@ -440,7 +440,7 @@ command_sets:
             description: OK.
 `;
     const ctx = await normalizeContract(await parseContractString(contractYaml));
-    const output = generateTypeScript(ctx, { contractYaml });
+    const output = await generateTypeScript(ctx, { contractYaml });
 
     const srcDir = join(tmpDir, "src");
     await mkdir(srcDir, { recursive: true });

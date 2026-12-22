@@ -34,6 +34,15 @@ export declare const binding2: BindingSplit;
 export declare const binding3: BindingSplit;
 export declare const binding4: BindingSplit;
 export declare const binding5: BindingSplit;
+export declare const binding6: BindingSplit;
+export declare const binding7: BindingSplit;
+export declare const binding8: BindingSplit;
+export declare const binding9: BindingSplit;
+export declare const binding10: BindingSplit;
+export declare const binding11: BindingSplit;
+export declare const binding12: BindingSplit;
+export declare const binding13: BindingSplit;
+export declare const binding14: BindingSplit;
 export declare function bindingTable(): readonly BindingRow[];
 
 export { ResolveError } from "ssot-contracts/resolve-error";

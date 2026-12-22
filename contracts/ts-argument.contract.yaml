@@ -1,0 +1,32 @@
+id: foo.log.contracts.ts.argument
+version: 1.0.0
+typeName: TsArgument
+
+authority: |
+  An argument of a command of a normalized document, from which the field of the arguments of the command in types.ts is
+  written. The binding of contracts/bindings.yaml adds its position as the member $tsPath (as foo.log.contracts.ts.schema
+  writes it). The Relation command gives the argument to its command; the inverse Relation schema is its Schema.
+
+schema:
+  type: object
+  required: [$tsPath]
+  properties:
+    $tsPath: { type: string }
+    required: { type: boolean, x-ssot-violation: { severity: warning, drop: true } }
+    variadic: { type: boolean, x-ssot-violation: { severity: warning, drop: true } }
+
+relations:
+  command:
+    target: foo.log.contracts.ts.command
+    via: /$tsPath
+    cardinality: one
+    id: { pattern: "^(.*)\x1Farguments\x1F[0-9]+$", group: 1 }
+
+inverseRelations:
+  schema: { source: foo.log.contracts.ts.schema, relation: argumentOf, with: [expr] }
+
+behaviors:
+  field:
+    kind: operation
+    description: The field of the argument (whether it is optional, its TypeScript type, and the components the type references).
+    sourceRef: ./behaviors/ts-types.ts#TsArgument.field

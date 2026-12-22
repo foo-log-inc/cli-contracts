@@ -395,6 +395,7 @@ export interface RenderedFile {
 }
 
 let reference: ReturnType<typeof createRenderers> | undefined;
+// The Renderers without the helpers of the reference (the user's templates and types.ts).
 let custom: ReturnType<typeof createRenderers> | undefined;
 
 // NormalizedContext の省略可能な値を、従来と同じ JSON の入力にする。
@@ -500,4 +501,61 @@ export async function optionSpellings(doc: CliContractsDocument): Promise<Option
   const listKey = (commandSet: string, command?: string): string => JSON.stringify(command === undefined ? [commandSet] : [commandSet, command]);
   const byList = new Map(lists.map((list) => [listKey(list.set, list.global ? undefined : list.command), list.options.map((o) => o.spellings)]));
   return { of: (commandSet, command) => byList.get(listKey(commandSet, command)) ?? [] };
+}
+
+/** A field of a type of types.ts: whether it is optional, its TypeScript type, and the components the type references in the order it writes them. */
+export interface TypeField {
+  optional: boolean;
+  ts: string;
+  refs: string[];
+}
+
+/**
+ * The declarations of the TypeScript types (types.ts) of a normalized document: the output of the operation declarations of the
+ * Contract foo.log.contracts.ts.types. The commands and the components are in the order the document writes them; the names of the
+ * types of a command and of the fields of its arguments and options are derived from the document by the generator.
+ */
+export interface TypeDeclarations {
+  commands: {
+    arguments: TypeField[];
+    options: TypeField[];
+    exits: { code: number; stdout: TypeField | null; stderr: TypeField | null }[];
+  }[];
+  components: {
+    name: string;
+    interface: boolean;
+    extends: string;
+    fields: (TypeField & { key: string })[];
+    ts: string;
+    refs: string[];
+  }[];
+}
+
+// The document is the first Instance (the operation runs on it); the other bindings make its commands, arguments, options, exits and
+// the objects under their Schemas and the components the Instances that the Relations resolve.
+const typeRows = [binding("foo.log.contracts.ts.types"), ...bindingTable().filter(row => row.contract.id.startsWith("foo.log.contracts.ts.") && row.contract.id !== "foo.log.contracts.ts.types")];
+
+/** The declarations of the TypeScript types of the normalized document `ctx`. */
+export async function typeDeclarations(ctx: NormalizedContext): Promise<TypeDeclarations> {
+  const instances = instancesOf(typeRows, renderInput(ctx) as unknown as Record<string, unknown>, resolve(INPUT_FILE));
+  return await prepareOperations(instances, source).operation(0, "declarations") as TypeDeclarations;
+}
+
+/** The input of the Renderer Contract foo.log.contracts.ts-types: the declarations with the names of the types and the keys of the fields. */
+export interface TypesInput {
+  commands: {
+    prefix: string;
+    arguments: (TypeField & { key: string })[];
+    options: (TypeField & { key: string })[];
+    exits: TypeDeclarations["commands"][number]["exits"];
+  }[];
+  components: TypeDeclarations["components"];
+}
+
+/** types.ts: the output of the Renderer Contract foo.log.contracts.ts-types. */
+export async function renderTypes(input: TypesInput): Promise<string> {
+  const renderers = await (custom ??= import("./generated/behaviors/renderers.js").then(({ createRenderers }) => createRenderers()));
+  try {
+    return renderers["foo.log.contracts.ts-types"].render(input).content;
+  } catch (error) { renderError(error); }
 }

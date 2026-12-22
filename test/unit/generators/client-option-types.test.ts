@@ -48,7 +48,7 @@ command_sets:
 describe("the client's type of a repeatable option whose schema is an array (#189)", () => {
   it("is an array of the schema's items, as that of a repeatable option whose schema is of each value, in every language", async () => {
     const ctx = await normalizeContract(await parseContractString(CONTRACT));
-    const ts = generateTypeScript(ctx)["types.ts"]!;
+    const ts = (await generateTypeScript(ctx))["types.ts"]!;
     const go = generateGo(ctx, { package: "gen" })["types.go"]!;
     const rust = generateRust(ctx)["types.rs"]!;
     const python = generatePython(ctx)["types.py"]!;

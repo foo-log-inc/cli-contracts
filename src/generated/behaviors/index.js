@@ -208,11 +208,23 @@ import { contractChecks as module5 } from "./foo.log.contracts.cli.memory-ref@1.
 import { contractChecks as module6 } from "./foo.log.contracts.cli.reference-view@1.0.0.js";
 import { contractChecks as module7 } from "./foo.log.contracts.cli.schema-table@1.0.0.js";
 import { contractChecks as module8 } from "./foo.log.contracts.cli.slot@1.0.0.js";
+import { contractChecks as module9 } from "./foo.log.contracts.ts.argument@1.0.0.js";
+import { contractChecks as module10 } from "./foo.log.contracts.ts.command@1.0.0.js";
+import { contractChecks as module11 } from "./foo.log.contracts.ts.exit@1.0.0.js";
+import { contractChecks as module12 } from "./foo.log.contracts.ts.option@1.0.0.js";
+import { contractChecks as module13 } from "./foo.log.contracts.ts.schema@1.0.0.js";
+import { contractChecks as module14 } from "./foo.log.contracts.ts.types@1.0.0.js";
 
 export const compiledBehaviors = {
   "foo.log.contracts.cli.document@1.0.0": { digest: "sha256:5df9ea56b9c4e16f24cc571897831fec219dc4e23cf62ccc63575baad591f169", load: () => import("./foo.log.contracts.cli.document@1.0.0.js") },
   "foo.log.contracts.cli.document-local@1.0.0": { digest: "sha256:9f9c1a18fd2cc5dac5800bd41b5d79a31217516870d6967ff39753db81c24047", load: () => import("./foo.log.contracts.cli.document-local@1.0.0.js") },
   "foo.log.contracts.cli.schema-table@1.0.0": { digest: "sha256:d13d1b7e58663ab22a59fcee57f140dd090d0087b3e2dafe1c6e18268bb306ab", load: () => import("./foo.log.contracts.cli.schema-table@1.0.0.js") },
+  "foo.log.contracts.ts.argument@1.0.0": { digest: "sha256:b4edfb008b3852b67bfbc29bb9d60b30381a5d240ae4a0569555488d8c9e9587", load: () => import("./foo.log.contracts.ts.argument@1.0.0.js") },
+  "foo.log.contracts.ts.command@1.0.0": { digest: "sha256:120e11c81f15c879726db566ed3d5c2d08a05abeb87a4282c298c472fab05fc5", load: () => import("./foo.log.contracts.ts.command@1.0.0.js") },
+  "foo.log.contracts.ts.exit@1.0.0": { digest: "sha256:0bd12f00926686d1d8e86a7b28b1f8cb76af3e4da7d8c23603b49e1b3923450f", load: () => import("./foo.log.contracts.ts.exit@1.0.0.js") },
+  "foo.log.contracts.ts.option@1.0.0": { digest: "sha256:a179b116988d71b9b4d45a23dc386e4b0075016a7e1dfb8dbda8010f80475320", load: () => import("./foo.log.contracts.ts.option@1.0.0.js") },
+  "foo.log.contracts.ts.schema@1.0.0": { digest: "sha256:f38e74c69bfcc99371c15527c80bf83ad44ca980af5c72e75b5329f2737810bb", load: () => import("./foo.log.contracts.ts.schema@1.0.0.js") },
+  "foo.log.contracts.ts.types@1.0.0": { digest: "sha256:9995905e2a22aeb081e7329df09ef958ad97e3449c1ac8e8ef32ae9c0294efb8", load: () => import("./foo.log.contracts.ts.types@1.0.0.js") },
 };
 
 export const validators = {
@@ -225,6 +237,12 @@ export const validators = {
   get "foo.log.contracts.cli.reference-view@1.0.0"() { return module6().validate; },
   get "foo.log.contracts.cli.schema-table@1.0.0"() { return module7().validate; },
   get "foo.log.contracts.cli.slot@1.0.0"() { return module8().validate; },
+  get "foo.log.contracts.ts.argument@1.0.0"() { return module9().validate; },
+  get "foo.log.contracts.ts.command@1.0.0"() { return module10().validate; },
+  get "foo.log.contracts.ts.exit@1.0.0"() { return module11().validate; },
+  get "foo.log.contracts.ts.option@1.0.0"() { return module12().validate; },
+  get "foo.log.contracts.ts.schema@1.0.0"() { return module13().validate; },
+  get "foo.log.contracts.ts.types@1.0.0"() { return module14().validate; },
 };
 
 export const valueCheckers = {
@@ -237,4 +255,10 @@ export const valueCheckers = {
   get "foo.log.contracts.cli.reference-view@1.0.0"() { return module6().checkValue; },
   get "foo.log.contracts.cli.schema-table@1.0.0"() { return module7().checkValue; },
   get "foo.log.contracts.cli.slot@1.0.0"() { return module8().checkValue; },
+  get "foo.log.contracts.ts.argument@1.0.0"() { return module9().checkValue; },
+  get "foo.log.contracts.ts.command@1.0.0"() { return module10().checkValue; },
+  get "foo.log.contracts.ts.exit@1.0.0"() { return module11().checkValue; },
+  get "foo.log.contracts.ts.option@1.0.0"() { return module12().checkValue; },
+  get "foo.log.contracts.ts.schema@1.0.0"() { return module13().checkValue; },
+  get "foo.log.contracts.ts.types@1.0.0"() { return module14().checkValue; },
 };

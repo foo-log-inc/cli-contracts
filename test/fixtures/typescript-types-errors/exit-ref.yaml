@@ -1,0 +1,32 @@
+cli_contracts: 0.1.0
+info:
+  title: Exit reference
+  version: 0.1.0
+command_sets:
+  s:
+    commands:
+      run:
+        summary: Run.
+        options:
+          - name: value
+            schema: { type: string }
+        exits:
+          '0':
+            description: Success.
+            stdout: { format: json, schema: { $ref: '#/components/schemas/Holder/properties/out-put' } }
+          '1':
+            description: Failure.
+            stderr: { format: json, schema: { oneOf: [{ $ref: '#/components/schemas/Holder/properties/err-or' }] } }
+components:
+  schemas:
+    Holder:
+      type: object
+      properties:
+        bad-one: { type: string }
+        bad-two: { type: string }
+        out-put: { type: string }
+        err-or: { type: string }
+        first-bad: { type: string }
+        second-bad: { type: string }
+        bad-ref: { type: string }
+        class: { type: string }

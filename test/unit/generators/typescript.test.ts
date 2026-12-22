@@ -16,7 +16,7 @@ describe("generateTypeScript", () => {
       resolve(FIXTURES, "valid-contract.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     expect(output).toHaveProperty("index.ts");
     expect(output).toHaveProperty("types.ts");
@@ -29,7 +29,7 @@ describe("generateTypeScript", () => {
       resolve(FIXTURES, "valid-contract.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     expect(output["index.ts"]).toContain('export * from "./types.js"');
     expect(output["index.ts"]).toContain('export * from "./commands.js"');
@@ -61,7 +61,7 @@ command_sets:
             description: OK.
 `);
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("export interface UsersImportArgs");
     expect(output["types.ts"]).toContain("input: string");
@@ -93,7 +93,7 @@ command_sets:
             description: OK.
 `);
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("export interface UsersListOptions");
     expect(output["types.ts"]).toContain('format?: "json" | "csv"');
@@ -120,7 +120,7 @@ command_sets:
             description: Partial.
 `);
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("export type UsersImportExitCode = 0 | 2 | 10;");
   });
@@ -157,7 +157,7 @@ components:
       type: object
 `);
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("export type UsersImportExitResult =");
     expect(output["types.ts"]).toContain("exitCode: 0; stdout: Result");
@@ -169,7 +169,7 @@ components:
       resolve(FIXTURES, "valid-contract.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("export interface UserList");
     expect(output["types.ts"]).toContain("export interface ImportResult");
@@ -197,7 +197,7 @@ command_sets:
             description: OK.
 `);
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     expect(output["commands.ts"]).toContain("export async function fooUsersList");
     expect(output["commands.ts"]).toContain('["users","list"]');
@@ -228,7 +228,7 @@ command_sets:
           '0':
             description: OK.
 `);
-    const output = generateTypeScript(await normalizeContract(doc));
+    const output = await generateTypeScript(await normalizeContract(doc));
     const dir = await mkdtemp(join(tmpdir(), "cli-contracts-client-"));
     try {
       await writeFile(join(dir, "commands.ts"), output["commands.ts"], "utf-8");
@@ -266,7 +266,7 @@ command_sets:
       resolve(FIXTURES, "valid-contract.yaml"),
     );
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     expect(output["schemas.ts"]).toContain("export const schemas =");
     expect(output["schemas.ts"]).toContain("UserList:");
@@ -290,7 +290,7 @@ command_sets:
             description: OK.
 `);
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     // The runtimes and the arguments of the command wrappers are copies of src/*-runtime.ts and src/cli-argv.ts, marked as copies. The files
     // under bc/ are what `bc generate` emitted and the runtime it imports.
@@ -323,7 +323,7 @@ command_sets:
             description: OK.
 `);
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("files: string[]");
   });
@@ -344,7 +344,7 @@ command_sets:
             description: OK.
 `);
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx, { emitTypes: false });
+    const output = await generateTypeScript(ctx, { emitTypes: false });
 
     expect(output["types.ts"]).toContain("types generation disabled");
   });
@@ -391,7 +391,7 @@ components:
               type: string
 `);
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
     const types = output["types.ts"];
 
     expect(types).toContain("export interface ExtendedResult extends BaseResult {");
@@ -433,7 +433,7 @@ components:
         - $ref: '#/components/schemas/B'
 `);
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("export type Combined = A & B;");
   });
@@ -476,7 +476,7 @@ components:
           type: object
           additionalProperties: true
 `);
-    const output = generateTypeScript(await normalizeContract(doc));
+    const output = await generateTypeScript(await normalizeContract(doc));
 
     expect(output["types.ts"]).toContain("typed: Record<string, string>;");
     expect(output["types.ts"]).toContain("nested: Record<string, { n: number }>;");
@@ -521,7 +521,7 @@ components:
           type: string
 `);
     const ctx = await normalizeContract(doc);
-    const output = generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx);
 
     expect(output["types.ts"]).toContain("Base & { extra?: string }");
   });
@@ -542,7 +542,7 @@ components:
         "",
       ].join("\n");
     const doc = await parseContractString(contractYaml, "inline.yaml");
-    const output = generateTypeScript(await normalizeContract(doc), { contractYaml });
+    const output = await generateTypeScript(await normalizeContract(doc), { contractYaml });
 
     const literal = /export const CONTRACT_JSON_STR: string = (".*");/.exec(output["contract.ts"]);
     expect(literal).not.toBeNull();
@@ -588,14 +588,14 @@ components:
     const badSchemaName = await contract("Bad Name", "run");
     const badCommandId = await contract("Good", "run now");
     const goodNames = await contract("Good", "db.run-now_x");
-    expect(() => generateTypeScript(badSchemaName)).toThrow(
+    await expect(generateTypeScript(badSchemaName)).rejects.toThrow(
       /"Bad Name" is not a TypeScript identifier/,
     );
-    expect(() => generateTypeScript(badCommandId)).toThrow(
+    await expect(generateTypeScript(badCommandId)).rejects.toThrow(
       /"run now" is not a TypeScript identifier/,
     );
     // Letters, digits and the separators . _ - keep generating.
-    expect(() => generateTypeScript(goodNames)).not.toThrow();
+    await expect(generateTypeScript(goodNames)).resolves.toBeDefined();
   });
 });
 
@@ -628,7 +628,7 @@ command_sets:
                   enum: [ok, warn]
 `),
   );
-  const output = generateTypeScript(ctx);
+  const output = await generateTypeScript(ctx);
 
   it("types a repeatable option as an array of its values and gives each value with the flag", () => {
     expect(output["types.ts"]).toContain('rule?: ("strict" | "loose")[];');
@@ -665,7 +665,7 @@ command_sets:
 
   /** Bundles the generated commands.ts in a temporary folder with a CLI that writes its working directory and arguments and exits 3; runs `body` and removes the folder. */
   async function withClient(body: (dir: string, bundle: string, cli: string) => Promise<void>): Promise<void> {
-    const output = generateTypeScript(await normalizeContract(await parseContractString(CONTRACT)));
+    const output = await generateTypeScript(await normalizeContract(await parseContractString(CONTRACT)));
     const dir = await mkdtemp(join(tmpdir(), "cli-contracts-client-exec-"));
     try {
       await writeFile(join(dir, "commands.ts"), output["commands.ts"]!, "utf-8");

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.37.19（2026-12-22）
+
+### 挙動の変更
+
+- Programmatic API の `generateTypeScript` は、生成したファイルの `Promise` を返す。利用者は `await generateTypeScript(ctx)` で受け取る。生成する TypeScript の識別子にできない名前の誤りは、同期の例外ではなく `Promise` の reject になる。生成物と誤りの文言は変わらない（foo-log-inc/cli-contracts#202（src/generators の emitter を behaviors と Renderer Contract に移す設計と、最初の 1 つの写像の置き換え））。
+- TypeScript の生成器の types.ts を、パッケージに加えた Contract `foo.log.contracts.ts.types`・`foo.log.contracts.ts.command`・`foo.log.contracts.ts.argument`・`foo.log.contracts.ts.option`・`foo.log.contracts.ts.exit`・`foo.log.contracts.ts.schema` の operation と、Renderer Contract `foo.log.contracts.ts-types` で生成する。生成物は変わらない（foo-log-inc/cli-contracts#202（src/generators の emitter を behaviors と Renderer Contract に移す設計と、最初の 1 つの写像の置き換え））。
+
 ## 0.37.18（2026-12-22）
 
 ### 破壊的変更

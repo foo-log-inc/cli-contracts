@@ -8,7 +8,7 @@ src/generators の emitter を、ssot-contracts の binding・Relation・operati
 |------|------|
 | R | Renderer Contract に移す。生成物の文字列を組み立てる処理。 |
 | 節 | 型式（`TypeExpr`）の木の節ごとの Instance に移し、子の出力を Relation の `with` で受ける。 |
-| 写像 | 最初に置き換える写像。JSON Schema の木の節ごとの TypeScript の型式の導出（typescript.ts の型の生成）と、その入力（type-model.ts の `schemaType`・`optionField`）。 |
+| 写像 | JSON Schema の木の節ごとの TypeScript の型式の導出の入力（type-model.ts の `refName`・`schemaType`・`optionField`）。typescript.ts の types.ts の生成は、節の Instance・Relation の `with`・operation と Renderer Contract に置き換えた（typescript.ts の表の前文）。この 3 関数は go・rust・python・php の型の生成が使う。 |
 | op | operation に移す。契約から値を導く処理（出力の文字列を作らない）。 |
 | 残す | behaviors に移さずに残す。理由を下の区分で示す。 |
 | 対象外 | 移行の対象にしない。program の引数の解析（`CliProgram.parseInvocation`・program-runtime・各言語の runtime の解析）は、各言語の既存の CLI ライブラリに置き換える予定であり、その入力（命令の木・pattern の automaton・値の規則）だけを作る処理はその置き換えで扱う。 |
@@ -182,48 +182,42 @@ src/generators の emitter を、ssot-contracts の binding・Relation・operati
 | generateRustSchemas | 648 | R | |
 | rustLiteral | 660 | 残す | (c) |
 
-### typescript.ts（38 件）
+### typescript.ts（29 件）
+
+types.ts の型の導出（写像）は、Contract foo.log.contracts.ts.*（contracts/ts-*.contract.yaml、behavior は contracts/behaviors/ts-types.ts）の
+operation と Renderer Contract foo.log.contracts.ts-types（renderers/ts-types.renderer.yaml）が行う。
 
 | 関数 | 行 | 扱い | 区分・備考 |
 |------|----|------|-----------|
-| generateTypeScript | 43 | 残す | (a) runtime の写しを読み込む |
-| generateIndex | 96 | R | |
-| generateTypes | 120 | 写像 | |
-| generateCommandTypes | 140 | 写像 | |
-| buildExitResultVariant | 188 | 写像 | |
-| resolveOutputType | 210 | 写像 | |
-| generateCommands | 222 | R | |
-| generateCommandFunction | 295 | R | |
-| generateSchemas | 358 | R | schema の JSON の字下げ（WireValue の文字列化）は (d) として残す |
-| generateSchemaType | 388 | 写像 | |
-| generateAllOfSchemaType | 420 | 写像 | |
-| jsonSchemaToTs | 472 | 写像 | |
-| isCompound | 477 | 写像 | |
-| typeToTs | 484 | 写像 | |
-| refToTypeName | 514 | 写像 | |
-| toPascalCase | 522 | 残す | (g) |
-| toCamelCase | 527 | 残す | (g) |
-| propertyName | 535 | 残す | (e) |
-| propertyAccess | 540 | 残す | (e) |
-| safeIdentifier | 554 | 残す | (e) |
-| identifier | 567 | 残す | (e) |
-| commandTypeName | 575 | 残す | (e)(g) |
-| tsLiteral | 585 | 残す | (c)(d) |
-| generateProgram | 606 | R | |
-| buildHandlerSignature | 743 | R | |
-| handlerOptionsType | 770 | R | |
-| handlerOptionField | 780 | R | |
-| handlerGlobalFields | 791 | op | 祖先の option の値を重ねる導出 |
-| runtimeSources | 813 | 残す | (a) |
-| importingRuntime | 836 | 残す | (a) |
-| enclosingPackage | 845 | 残す | (a) |
-| runtimePackage | 863 | 残す | (a) |
-| reexportedRuntime | 917 | 残す | (a) 子の Node.js の処理を起動する |
-| versionNumbers | 934 | 残す | (a)(e) |
-| checkRuntimeImport | 945 | 残す | (a) |
-| generatePolicyModule | 964 | R | |
-| generateContractModule | 998 | R | |
-| buildContractJson | 1016 | 残す | (b) YAML の処理系 |
+| generateTypeScript | 41 | 残す | (a) runtime の写しを読み込む |
+| generateIndex | 94 | R | |
+| generateTypes | 124 | 残す | (e)(g) 型の名前・field の鍵の導出と識別子の検査を、operation の出力の順に呼ぶ |
+| generateCommands | 156 | R | |
+| generateCommandFunction | 229 | R | |
+| generateSchemas | 292 | R | schema の JSON の字下げ（WireValue の文字列化）は (d) として残す |
+| toPascalCase | 324 | 残す | (g) |
+| toCamelCase | 329 | 残す | (g) |
+| propertyName | 337 | 残す | (e) 同じ規則を Contract foo.log.contracts.ts.schema の operation expr も持つ。commands.ts・schemas.ts の移行で 1 か所にする |
+| propertyAccess | 342 | 残す | (e) |
+| safeIdentifier | 356 | 残す | (e) |
+| identifier | 369 | 残す | (e) |
+| commandTypeName | 377 | 残す | (e)(g) |
+| tsLiteral | 387 | 残す | (c)(d) |
+| generateProgram | 408 | R | |
+| buildHandlerSignature | 545 | R | |
+| handlerOptionsType | 572 | R | |
+| handlerOptionField | 582 | R | |
+| handlerGlobalFields | 593 | op | 祖先の option の値を重ねる導出 |
+| runtimeSources | 615 | 残す | (a) |
+| importingRuntime | 638 | 残す | (a) |
+| enclosingPackage | 647 | 残す | (a) |
+| runtimePackage | 665 | 残す | (a) |
+| reexportedRuntime | 719 | 残す | (a) 子の Node.js の処理を起動する |
+| versionNumbers | 736 | 残す | (a)(e) |
+| checkRuntimeImport | 747 | 残す | (a) |
+| generatePolicyModule | 766 | R | |
+| generateContractModule | 800 | R | |
+| buildContractJson | 818 | 残す | (b) YAML の処理系 |
 
 ### cli-model.ts（10 件）
 
@@ -322,13 +316,13 @@ src/generators の emitter を、ssot-contracts の binding・Relation・operati
 | php.ts | 28 | 17 | 2 | 0 | 0 | 9 | 0 |
 | python.ts | 21 | 13 | 1 | 0 | 0 | 7 | 0 |
 | rust.ts | 41 | 24 | 3 | 0 | 0 | 7 | 7 |
-| typescript.ts | 38 | 10 | 0 | 10 | 1 | 17 | 0 |
+| typescript.ts | 29 | 10 | 0 | 0 | 1 | 18 | 0 |
 | cli-model.ts | 10 | 0 | 0 | 0 | 1 | 0 | 9 |
 | commander-tree.ts | 13 | 0 | 0 | 0 | 0 | 0 | 13 |
 | type-model.ts | 8 | 0 | 4 | 3 | 0 | 1 | 0 |
 | pattern.ts | 8 | 0 | 0 | 0 | 0 | 0 | 8 |
 | runtime-spec.ts | 21 | 1 | 0 | 0 | 4 | 4 | 12 |
-| 計 | 227 | 88 | 13 | 13 | 6 | 51 | 56 |
+| 計 | 218 | 88 | 13 | 3 | 6 | 52 | 56 |
 
 ## 残す処理の表
 
@@ -340,9 +334,9 @@ behaviors に移さずに残す処理（上の表の「残す」）を、理由�
 | (b) | go.ts: generateGo／php.ts: generatePhp／python.ts: generatePython／rust.ts: generateRust／typescript.ts: buildContractJson／runtime-spec.ts: jsonAt・entryAt・buildExtract・buildRuntimeSpec |
 | (c) | go.ts: goLiteral／php.ts: phpPlain・phpLiteral／python.ts: pythonPlain・pythonJsonValue／rust.ts: rustLiteral／typescript.ts: tsLiteral |
 | (d) | php.ts: phpPlain／python.ts: pythonPlain・pythonLiteralValue・pythonJsonValue／typescript.ts: tsLiteral・generateSchemas の schema の字下げ／runtime-spec.ts: jsonAt・entryAt・buildExtract |
-| (e) | go.ts: goIdentifier・goExported・goParam／php.ts: phpIdentifier・phpMethod・phpVariable・phpDocLiteral・phpDocKey・generatePhp／python.ts: pythonIdentifier・pythonSnake・pythonType／rust.ts: rustIdentifier・rustSnake・rustType・rustVariants／typescript.ts: propertyName・propertyAccess・safeIdentifier・identifier・commandTypeName・versionNumbers |
+| (e) | go.ts: goIdentifier・goExported・goParam／php.ts: phpIdentifier・phpMethod・phpVariable・phpDocLiteral・phpDocKey・generatePhp／python.ts: pythonIdentifier・pythonSnake・pythonType／rust.ts: rustIdentifier・rustSnake・rustType・rustVariants／typescript.ts: generateTypes・propertyName・propertyAccess・safeIdentifier・identifier・commandTypeName・versionNumbers |
 | (f) | rust.ts: rustVariants／type-model.ts: Namer |
-| (g) | go.ts: goExported・goParam・goFields／php.ts: phpMethod・phpVariable・phpString／python.ts: pythonSnake・pythonType／rust.ts: rustSnake・rustType・rustString／typescript.ts: toPascalCase・toCamelCase・commandTypeName／type-model.ts: Namer |
+| (g) | go.ts: goExported・goParam・goFields／php.ts: phpMethod・phpVariable・phpString／python.ts: pythonSnake・pythonType／rust.ts: rustSnake・rustType・rustString／typescript.ts: generateTypes・toPascalCase・toCamelCase・commandTypeName／type-model.ts: Namer |
 | (h) | 該当なし |
 | (i) | 該当なし |
 

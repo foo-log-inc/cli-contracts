@@ -1,0 +1,28 @@
+id: foo.log.contracts.ts.types
+version: 1.0.0
+typeName: TsTypes
+identity: /info/title
+
+authority: |
+  A normalized document as the source of its TypeScript types (types.ts): the declarations of its commands and of its
+  components in the order the document writes them, which the Renderer Contract foo.log.contracts.ts-types writes.
+
+schema:
+  type: object
+  required: [info]
+  properties:
+    info:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string }
+
+inverseRelations:
+  commands: { source: foo.log.contracts.ts.command, relation: document, with: [declaration] }
+  components: { source: foo.log.contracts.ts.schema, relation: componentOf, with: [declaration] }
+
+behaviors:
+  declarations:
+    kind: operation
+    description: The declarations of the commands and of the components of the document.
+    sourceRef: ./behaviors/ts-types.ts#TsTypes.declarations

@@ -85,7 +85,7 @@ export async function runTypeScript(contracts: ConformanceContract[], workDir: s
   for (const c of contracts) {
     const dir = join(workDir, c.name);
     mkdirSync(join(dir, "gen"), { recursive: true });
-    writeGenerated(join(dir, "gen"), generateTypeScript(c.ctx, { contractYaml: c.yaml }));
+    writeGenerated(join(dir, "gen"), await generateTypeScript(c.ctx, { contractYaml: c.yaml }));
     for (const variant of VARIANTS) {
       const entry = join(dir, `main-${variant}.ts`);
       const script = join(dir, `main-${variant}.cjs`);
@@ -105,7 +105,7 @@ export async function runTypeScriptClient(contracts: ConformanceContract[], work
   const calls: string[] = [];
   for (const c of contracts) {
     mkdirSync(join(dir, c.name), { recursive: true });
-    writeGenerated(join(dir, c.name), generateTypeScript(c.ctx, { contractYaml: c.yaml }));
+    writeGenerated(join(dir, c.name), await generateTypeScript(c.ctx, { contractYaml: c.yaml }));
     imports.push(`import * as ${c.name} from "./${c.name}/commands.js";`);
   }
   for (const k of CLIENT_CASES) {

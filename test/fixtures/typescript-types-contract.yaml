@@ -1,0 +1,178 @@
+cli_contracts: 0.1.0
+info:
+  title: TypeScript types CLI
+  version: 0.1.0
+  description: Every kind of schema the TypeScript types are written from, and names that are quoted or written in Unicode.
+command_sets:
+  types:
+    summary: Commands whose arguments, options and outputs use every kind of schema.
+    commands:
+      kinds:
+        summary: Arguments and options of every kind.
+        arguments:
+          - name: target-file
+            required: true
+            schema: { type: string }
+          - name: count
+            schema: { type: integer }
+          - name: ratio
+            schema: { type: number }
+          - name: choice
+            schema: { enum: [a, b, 1, true, null] }
+          - name: single
+            schema: { enum: [only] }
+          - name: anything
+            schema: {}
+          - name: described
+            schema: { description: no type }
+          - name: nullable
+            schema: { type: [string, "null"] }
+          - name: rest
+            variadic: true
+        options:
+          - name: flag
+            schema: { type: boolean }
+          - name: tag
+            repeatable: true
+            schema: { type: string }
+          - name: tags
+            repeatable: true
+            schema: { type: array, items: { type: string } }
+          - name: mode
+            repeatable: true
+            schema: { enum: [fast, slow] }
+          - name: level
+            schema: { oneOf: [{ type: string }, { type: integer }] }
+          - name: either
+            schema: { anyOf: [{ $ref: '#/components/schemas/Thing' }, { type: boolean }] }
+          - name: both
+            schema: { allOf: [{ $ref: '#/components/schemas/Thing' }, { type: object, properties: { extra: { type: string } } }] }
+          - name: list
+            schema: { type: array, items: { oneOf: [{ type: string }, { type: number }] } }
+          - name: bare-list
+            schema: { type: array }
+          - name: map
+            schema: { type: object, additionalProperties: { type: integer } }
+          - name: free-map
+            schema: { type: object, additionalProperties: true }
+          - name: empty-object
+            schema: { type: object, properties: {} }
+          - name: nested
+            schema:
+              type: object
+              required: [a/b, items]
+              properties:
+                a/b: { type: string }
+                items: { type: array, items: { type: string } }
+                my-prop: { type: object, properties: { x: { type: boolean } } }
+                "123": { type: number }
+                名前: { type: string }
+                ünïcode: { enum: [x] }
+          - name: ref
+            schema: { $ref: '#/components/schemas/Thing' }
+          - name: boolean-schemas
+            schema: { type: object, properties: { yes: true, "no": false, plain: { type: string } } }
+          - name: boolean-members
+            schema: { oneOf: [true, { type: string }, false] }
+          - name: boolean-any
+            schema: { anyOf: [{ type: integer }, true] }
+          - name: boolean-all
+            schema: { allOf: [true, { type: object, properties: { k: { type: string } } }] }
+          - name: boolean-items
+            repeatable: true
+            schema: { type: array, items: true }
+          - name: no-schema
+          - name: dry-run
+            schema: { type: boolean, default: true }
+        exits:
+          '0':
+            description: Success.
+            stdout:
+              format: json
+              schema: { $ref: '#/components/schemas/Thing' }
+          '1':
+            description: Failure.
+            stderr:
+              format: text
+              required: false
+              schema: { type: string }
+          '2':
+            description: Both streams.
+            stdout:
+              format: json
+              required: false
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Thing' } }
+                  a/b: { enum: [1, 2] }
+            stderr:
+              format: json
+              schema: { oneOf: [{ type: string }, { $ref: '#/components/schemas/Thing' }] }
+          '3':
+            description: No output.
+      plain:
+        summary: A command without arguments or options.
+        exits:
+          '0':
+            description: Success.
+components:
+  schemas:
+    Thing:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        items: { type: array, items: { type: integer } }
+        a/b: { type: boolean }
+        "x-y": { $ref: '#/components/schemas/Other' }
+    Other:
+      type: string
+    Names:
+      type: object
+      properties:
+        日本語: { type: string }
+        Ñandú: { type: integer }
+        with space: { type: string }
+    Items:
+      type: array
+      items: { oneOf: [{ type: string }, { type: integer }] }
+    Choice:
+      enum: [one, 2, false]
+    Union:
+      oneOf: [{ $ref: '#/components/schemas/Thing' }, { type: string }]
+    AnyUnion:
+      anyOf: [{ type: integer }, { type: boolean }]
+    Merged:
+      allOf:
+        - $ref: '#/components/schemas/Thing'
+        - type: object
+          required: [extra]
+          properties:
+            extra: { type: string }
+            shared: { type: integer }
+        - type: object
+          properties:
+            shared: { type: string }
+            more: { type: boolean }
+        - type: string
+    BasesOnly:
+      allOf:
+        - $ref: '#/components/schemas/Thing'
+        - $ref: '#/components/schemas/Other'
+    EmptyAllOf:
+      allOf: []
+    Free:
+      type: object
+    Empty:
+      type: object
+      properties: {}
+    Nothing: {}
+    Ref:
+      $ref: '#/components/schemas/Other'
+    Café:
+      type: string
+    BooleanMembers:
+      allOf: [true, { type: object, properties: { k: true } }, { $ref: '#/components/schemas/Other' }]
+    BooleanOnly:
+      allOf: [false]

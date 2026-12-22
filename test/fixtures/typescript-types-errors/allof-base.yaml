@@ -1,0 +1,30 @@
+cli_contracts: 0.1.0
+info:
+  title: allOf base
+  version: 0.1.0
+command_sets:
+  s:
+    commands:
+      run:
+        summary: Run.
+        exits:
+          '0': { description: Success. }
+components:
+  schemas:
+    Holder:
+      type: object
+      properties:
+        bad-one: { type: string }
+        bad-two: { type: string }
+        out-put: { type: string }
+        err-or: { type: string }
+        first-bad: { type: string }
+        second-bad: { type: string }
+        bad-ref: { type: string }
+        class: { type: string }
+    Merged:
+      allOf:
+        - type: object
+          properties:
+            a: { $ref: '#/components/schemas/Holder/properties/first-bad' }
+        - $ref: '#/components/schemas/Holder/properties/second-bad'

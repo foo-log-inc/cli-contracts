@@ -207,7 +207,7 @@ command_sets:
     const { parseContractString } = await import("../../src/contract-source.js");
     const { generateTypeScript } = await import("../../src/generators/typescript.js");
     const { writeGenerated } = await import("../helpers/write-generated.js");
-    writeGenerated(tmpDir, generateTypeScript(await normalizeContract(await parseContractString(CONTRACT))));
+    writeGenerated(tmpDir, await generateTypeScript(await normalizeContract(await parseContractString(CONTRACT))));
     writeGenerated(tmpDir, { "consumer.ts": consumer });
     return typecheck(await collectTsFiles(tmpDir));
   }
@@ -274,7 +274,7 @@ command_sets:
     const { parseContractString } = await import("../../src/contract-source.js");
     const { generateTypeScript } = await import("../../src/generators/typescript.js");
     const { writeGenerated } = await import("../helpers/write-generated.js");
-    writeGenerated(tmpDir, generateTypeScript(await normalizeContract(await parseContractString(CONTRACT))));
+    writeGenerated(tmpDir, await generateTypeScript(await normalizeContract(await parseContractString(CONTRACT))));
     writeGenerated(tmpDir, {
       "consumer.ts": `import type { CommandHandlers } from "./program.js";
 export const handlers: CommandHandlers = {
@@ -332,7 +332,7 @@ command_sets:
           '0':
             description: OK.
 `;
-    writeGenerated(tmpDir, generateTypeScript(await normalizeContract(await parseContractString(contract))));
+    writeGenerated(tmpDir, await generateTypeScript(await normalizeContract(await parseContractString(contract))));
     writeGenerated(tmpDir, {
       "consumer.ts": `import { microContractsGenerate } from "./commands.js";
 export async function run(projectRoot: string): Promise<number> {

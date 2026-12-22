@@ -1,0 +1,32 @@
+cli_contracts: 0.1.0
+info:
+  title: Option reference after argument
+  version: 0.1.0
+command_sets:
+  s:
+    commands:
+      run:
+        summary: Run.
+        arguments:
+          - name: input
+            variadic: true
+            schema: { $ref: '#/components/schemas/Holder/properties/bad-one' }
+        options:
+          - name: value
+            repeatable: true
+            schema: { oneOf: [{ type: string }, { $ref: '#/components/schemas/Holder/properties/bad-two' }] }
+        exits:
+          '0': { description: Success. }
+components:
+  schemas:
+    Holder:
+      type: object
+      properties:
+        bad-one: { type: string }
+        bad-two: { type: string }
+        out-put: { type: string }
+        err-or: { type: string }
+        first-bad: { type: string }
+        second-bad: { type: string }
+        bad-ref: { type: string }
+        class: { type: string }

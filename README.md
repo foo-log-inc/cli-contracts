@@ -949,9 +949,11 @@ if (validation.valid) {
   const ctx = await normalizeContract(resolved);
 
   const markdown = await generateMarkdown(ctx);
-  const typescript = generateTypeScript(ctx);
+  const typescript = await generateTypeScript(ctx);
 }
 ```
+
+`generateTypeScript` returns a `Promise` of the generated files (file name → text). The `Promise` is rejected when a name that the generated source declares or references is not a TypeScript identifier.
 
 The document types (`CliContractsDocument`, `Command`, `Option`, ...) are exported as TypeScript types. To validate a raw object, use `parseContractString` or `validateContract`, or validate against `schemas/cli-contract.schema.json`. `validateContract` reports a violation of the structure of the document (one that `parseContractString` reports as `Schema validation failed`) as an error of the rule `schema-error` at its JSON Pointer, and does not check the semantic rules of such a document.
 

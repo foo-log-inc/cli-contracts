@@ -68,8 +68,8 @@ describe("runtimeImport: the behaviors import the runtime of the consumer's beha
 
   it("generates no copy of the runtime, and the behaviors import the module runtimeImport names", async () => {
     const ctx = await normalizeContract(await parseContractString(CONTRACT));
-    const copied = generateTypeScript(ctx);
-    const output = generateTypeScript(ctx, { runtimeImport: "behavior-contracts/runtime" });
+    const copied = await generateTypeScript(ctx);
+    const output = await generateTypeScript(ctx, { runtimeImport: "behavior-contracts/runtime" });
 
     expect(Object.keys(copied).filter((p) => p.startsWith("bc/bc-runtime/")).length).toBeGreaterThan(0);
     expect(Object.keys(output).filter((p) => p.startsWith("bc/bc-runtime/"))).toEqual([]);

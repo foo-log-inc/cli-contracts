@@ -1,0 +1,29 @@
+id: foo.log.contracts.ts.command
+version: 1.0.0
+typeName: TsCommand
+
+authority: |
+  A command of a normalized document, from which the types of the command in types.ts are written (its arguments, its
+  options, its exit codes and the variants of its result). The binding of contracts/bindings.yaml adds its position as the
+  member $tsPath (as foo.log.contracts.ts.schema writes it). The inverse Relations are its arguments, its options and its exits
+  in the order the document writes them; the Relation document gives the command to the document.
+
+schema:
+  type: object
+  required: [$tsPath]
+  properties:
+    $tsPath: { type: string }
+
+relations:
+  document: { target: foo.log.contracts.ts.types, from: document, via: /info/title, cardinality: one, severity: none }
+
+inverseRelations:
+  arguments: { source: foo.log.contracts.ts.argument, relation: command, with: [field] }
+  options: { source: foo.log.contracts.ts.option, relation: command, with: [field] }
+  exits: { source: foo.log.contracts.ts.exit, relation: command, with: [variant] }
+
+behaviors:
+  declaration:
+    kind: operation
+    description: The types of the command, and the components they reference in the order the types are written.
+    sourceRef: ./behaviors/ts-types.ts#TsCommand.declaration

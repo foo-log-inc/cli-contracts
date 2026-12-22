@@ -1,0 +1,41 @@
+id: foo.log.contracts.ts.exit
+version: 1.0.0
+typeName: TsExit
+
+authority: |
+  An exit of a command of a normalized document, from which the variant of the result of the command in types.ts is
+  written. The binding of contracts/bindings.yaml adds its position as the member $tsPath (as foo.log.contracts.ts.schema
+  writes it). The Relation command gives the exit to its command; the inverse Relations stdout and stderr are the Schemas
+  of its outputs.
+
+schema:
+  type: object
+  required: [$tsPath, exit_code]
+  properties:
+    $tsPath: { type: string }
+    exit_code: { type: integer }
+    stdout:
+      type: object
+      properties:
+        required: { type: boolean, x-ssot-violation: { severity: warning, drop: true } }
+    stderr:
+      type: object
+      properties:
+        required: { type: boolean, x-ssot-violation: { severity: warning, drop: true } }
+
+relations:
+  command:
+    target: foo.log.contracts.ts.command
+    via: /$tsPath
+    cardinality: one
+    id: { pattern: "^(.*)\x1Fexits\x1F[0-9]+$", group: 1 }
+
+inverseRelations:
+  stdout: { source: foo.log.contracts.ts.schema, relation: stdoutOf, with: [expr] }
+  stderr: { source: foo.log.contracts.ts.schema, relation: stderrOf, with: [expr] }
+
+behaviors:
+  variant:
+    kind: operation
+    description: The variant of the result of the command for the exit (its code and the types of its outputs).
+    sourceRef: ./behaviors/ts-types.ts#TsExit.variant
