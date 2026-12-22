@@ -1,0 +1,15 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: foo.log.contracts.custom
+input:
+  allOf:
+    - $ref: foo.log.contracts.cli.reference-view
+    - type: object
+      properties:
+        options: { type: object }
+      required: [options]
+renderer:
+  engine: handlebars
+  template: { $ref: template.hbs }
+output:
+  mediaType: text/html

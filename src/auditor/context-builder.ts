@@ -1,4 +1,4 @@
-import * as yaml from "yaml";
+import { stringifyYaml } from "ssot-contracts/yaml";
 import type { CliContractsDocument } from "../generated/contract-types.js";
 import type { DiffResult } from "../generated/types.js";
 import { commandXAgentDiagnostics, optionSpellings } from "../contract-source.js";
@@ -39,7 +39,7 @@ export async function buildPolicyAuditContext(
 
       const xAgent = (cmd as unknown as Record<string, unknown>)["x-agent"];
       if (xAgent) {
-        lines.push(`- Current x-agent policy:\n\`\`\`yaml\n${yaml.stringify(xAgent)}\`\`\``);
+        lines.push(`- Current x-agent policy:\n\`\`\`yaml\n${stringifyYaml(xAgent)}\`\`\``);
       } else {
         lines.push("- x-agent: (none — policy missing)");
       }
@@ -64,7 +64,7 @@ export function buildDesignAuditContext(
     sections.push(`## Requested Checks\n${checks.map((c) => `- ${c}`).join("\n")}`);
   }
 
-  sections.push("## Full Contract\n```yaml\n" + yaml.stringify(doc) + "```");
+  sections.push("## Full Contract\n```yaml\n" + stringifyYaml(doc) + "```");
 
   return sections.join("\n\n");
 }
@@ -120,7 +120,7 @@ export async function buildTestProposalContext(
 
       const xAgent = (cmd as unknown as Record<string, unknown>)["x-agent"];
       if (xAgent) {
-        lines.push(`- x-agent:\n\`\`\`yaml\n${yaml.stringify(xAgent)}\`\`\``);
+        lines.push(`- x-agent:\n\`\`\`yaml\n${stringifyYaml(xAgent)}\`\`\``);
       }
 
       sections.push(lines.join("\n"));
@@ -334,7 +334,7 @@ export async function buildReferenceCheckContext(
 
   sections.push(
     "## Full Contract (for semantic evaluation)\n```yaml\n" +
-    yaml.stringify(doc) + "```",
+    stringifyYaml(doc) + "```",
   );
 
   return sections.join("\n\n");

@@ -23,7 +23,10 @@ export interface OptionFlags {
 /** The prefix of a name that commander reads as negating the rest of the flag. */
 const COMMANDER_NEGATION_PREFIX = "no-";
 
-/** Whether commander collects the option's values into an array (`<name...>`). */
+/**
+ * Whether the option's values are collected into an array: a value option the
+ * contract declares `repeatable`, given once per value (`--tag a --tag b`).
+ */
 export function optionTakesManyValues(opt: Option): boolean {
   return opt.schema?.type !== "boolean" && opt.repeatable === true;
 }
@@ -37,11 +40,7 @@ export function optionFlags(opt: NormalizedOption): OptionFlags {
   if (long === undefined) throw new Error(`option "${opt.name}" has no spelling`);
   const isBoolean = opt.schema?.type === "boolean";
   const valueName = opt.value_name ?? "value";
-  const longWithValue = isBoolean
-    ? long
-    : optionTakesManyValues(opt)
-      ? `${long} <${valueName}...>`
-      : `${long} <${valueName}>`;
+  const longWithValue = isBoolean ? long : `${long} <${valueName}>`;
   const alias = opt.aliases?.[0];
   const flags = alias === undefined ? longWithValue : `-${alias}, ${longWithValue}`;
   const key = camelCase(opt.name);

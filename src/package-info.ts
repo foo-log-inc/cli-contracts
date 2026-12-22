@@ -1,11 +1,9 @@
 import { createRequire } from "node:module";
 
-// <package-json> (esbuild.bundle.mjs replaces what is between these markers with the values of package.json)
 // cli-contracts' own package.json, read from the folder above this module's
-// (src/ when run from source, dist/ when built).
+// (src/ when run from source, dist/ when built or bundled).
 const require = createRequire(import.meta.url);
 const pkg = require("../package.json") as { version: string; dependencies: Record<string, string> };
-// </package-json>
 
 export const VERSION: string = pkg.version;
 

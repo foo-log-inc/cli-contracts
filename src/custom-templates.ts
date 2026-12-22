@@ -5,7 +5,7 @@
  */
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { parse as parseYaml } from "yaml";
+import { parseSingleDocument } from "./contract-source.js";
 
 /** One entry of `entrypoints` of generator.yaml, as it is written. */
 interface ManifestEntrypoint {
@@ -68,7 +68,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /** The entries of generator.yaml in `templateDir`, each with the text of its template. */
 export async function loadCustomEntries(templateDir: string): Promise<CustomEntry[]> {
   const manifestPath = resolve(templateDir, "generator.yaml");
-  const manifest: unknown = parseYaml(await readFile(manifestPath, "utf-8"));
+  const manifest: unknown = parseSingleDocument(await readFile(manifestPath, "utf-8"), manifestPath);
   if (!isRecord(manifest) || !Array.isArray(manifest.entrypoints)) {
     throw new Error(`${manifestPath}: entrypoints must be a list`);
   }

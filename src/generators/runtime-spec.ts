@@ -1,4 +1,4 @@
-import { parse as parseYaml } from "yaml";
+import { contractDocument } from "../contract-source.js";
 import type { NormalizedCommand, NormalizedContext, NormalizedOption } from "../generated/contract-types.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { commandIsLlmPowered, commandOptions } from "../program-options.js";
@@ -138,7 +138,7 @@ function optionSpec(opt: TreeOption, path: string): OptionSpec {
     long: opt.long ?? "",
     key: opt.key,
     kind: opt.kind,
-    variadic: opt.variadic,
+    repeatable: opt.repeatable,
     version: opt.version,
     hasChoices: opt.choices !== undefined,
     choices: opt.choices ?? [],
@@ -267,40 +267,11 @@ function entryAt(key: string, value: unknown, depth: number): string {
   return `${"  ".repeat(depth)}${JSON.stringify(key)}: ${jsonAt(value, depth)}`;
 }
 
-/** The values of the texts of contract files: those that useContractValues gives, and the last text that contractValue parsed (`parsedText`). */
-const contractValues = new Map<string, Record<string, unknown>>();
-let parsedText: string | undefined;
-
-/**
- * Gives contractValue the values of the texts of the contract files that a run of generate read (the text of each file, and its one document as
- * ssot-contracts parsed it when it read the file), instead of those of the run before: contractValue does not parse these texts again.
- */
-export function useContractValues(values: Iterable<readonly [string, Record<string, unknown>]>): void {
-  contractValues.clear();
-  parsedText = undefined;
-  for (const [text, value] of values) contractValues.set(text, value);
-}
-
-/**
- * The value of the text of a contract file as it is written (`contractYaml`, which a generated program embeds for extract): the value that
- * useContractValues gave for the text, else the text parsed, once for the last text. The generators of the program (the extract output and the
- * JSON of the contract, of each language) read the same text more than once in a run. The callers read the value and do not change it.
- */
-export function contractValue(contractYaml: string): Record<string, unknown> {
-  let value = contractValues.get(contractYaml);
-  if (value === undefined) {
-    if (parsedText !== undefined) contractValues.delete(parsedText);
-    contractValues.set(contractYaml, (value = parseYaml(contractYaml) as Record<string, unknown>));
-    parsedText = contractYaml;
-  }
-  return value;
-}
-
 // The extract output, computed as the TypeScript program's extract action
 // computes it (typescript.ts generateBuiltinExtractCommand), with EXTRACTED_AT
 // for the time.
 function buildExtract(ctx: NormalizedContext, contractYaml: string): ExtractSpec {
-  const doc = contractValue(contractYaml);
+  const doc = contractDocument(contractYaml);
   const executable = ctx.command_sets[0].executable;
   const allFullIds = ctx.command_sets.flatMap((cs) => cs.commands.map((c) => c.full_id));
   const specVersion = doc.cli_contracts ?? "0.1.0";
@@ -385,7 +356,7 @@ export function buildRuntimeSpec(ctx: NormalizedContext, contractYaml?: string):
     ...(model.hasEffects ? { policyDefinitions: buildPolicyDefinitions(ctx) } : {}),
     ...(model.hasExtract && contractYaml !== undefined ? { extract: buildExtract(ctx, contractYaml) } : {}),
     ...(contractYaml !== undefined
-      ? { contract: { yaml: contractYaml, json: JSON.stringify(contractValue(contractYaml), null, 2) } }
+      ? { contract: { yaml: contractYaml, json: JSON.stringify(contractDocument(contractYaml), null, 2) } }
       : {}),
   };
 }

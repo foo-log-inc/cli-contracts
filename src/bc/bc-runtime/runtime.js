@@ -14,8 +14,8 @@ var SPEC_VERSIONS = {
   // v2: obj 値の __proto__ own key を FORBIDDEN_KEY に（fail-closed）
   behavior: 6,
   // v6: de-box は宣言型に対して total — wire に在っても宣言 outType が名指さないキーはノード結果から落ちる（従来は interpreter だけが保持し typed-native は保持できず、同じ IR・同じデータで言語族ごとに返るキー集合が割れていた）。v5 は二つの変更を運んだ: (a) map ノードの Element Error Policy Kind（error|skip）+ Failure が運ぶ構造化 detail（scp-error.md）; (b) DECLARED optional なポートの OMITTED キーは null に束縛される。
-  guard: 4,
-  // 不透明ワイヤ契約の 5 言語一致（#205）: 型記法が `value`（bc#156）と `{map:T}` を全言語で受理し、node の `wirePassthrough` と `outType` は同値（flag ⇔ `value`/`{arr:"value"}`）、component の `outputType` は `value` を含めない（§D4b）。v3 = map elementPolicy 閉集合（error|skip）+ batched map での skip 宣言 reject、v2 = assertCompiled + UNTYPED_NODE + operator 型シグネチャ SSoT の accept/reject
+  guard: 5,
+  // v5: 型記法の obj が残りの member の型 `rest` を持てる（宣言済みの各 member は rest に代入できること — 5 言語の guard が検査）。v4: 不透明ワイヤ契約の 5 言語一致（#205）: 型記法が `value`（bc#156）と `{map:T}` を全言語で受理し、node の `wirePassthrough` と `outType` は同値（flag ⇔ `value`/`{arr:"value"}`）、component の `outputType` は `value` を含めない（§D4b）。v3 = map elementPolicy 閉集合（error|skip）+ batched map での skip 宣言 reject、v2 = assertCompiled + UNTYPED_NODE + operator 型シグネチャ SSoT の accept/reject
   c2: 1,
   // 初版（bc#28: c2-catalog-swap — catalog-swap 実行 + IR 構造一致の 5 言語 pin）
   provenance: 1
@@ -25,6 +25,7 @@ var ENVELOPE_SPEC_VERSION = "1.1";
 
 // node_modules/behavior-contracts/dist/regex-dialect.js
 var REGEX_MAX_REPEAT = 1e3;
+var REGEX_MAX_DEPTH = 200;
 var RegexDialectError = class extends Error {
   constructor(message) {
     super(message);
@@ -142,6 +143,8 @@ function assertCanonicalRegex(p) {
     i++;
   };
   const parseAlt = (depth) => {
+    if (depth > REGEX_MAX_DEPTH)
+      bad(`groups are nested more than ${REGEX_MAX_DEPTH} deep`);
     let maxProduct = 1;
     for (; ; ) {
       for (; ; ) {
@@ -382,6 +385,12 @@ function requireObject(v, ctx) {
     fail("TYPE_MISMATCH", `${ctx}: object (map) expected, got ${typeName(v)}`);
   return v;
 }
+function codePointCore(s) {
+  const cp = requireString(s, "codePoint").codePointAt(0);
+  if (cp === void 0)
+    fail("TYPE_MISMATCH", "codePoint: non-empty string expected");
+  return BigInt(cp);
+}
 function strLenCore(s) {
   let n = 0n;
   for (const _ of requireString(s, "strLen"))
@@ -547,8 +556,11 @@ function getCore(e, key, optional) {
     fail("TYPE_MISMATCH", `cannot access .${key} on ${typeName(e)}`);
   return Object.hasOwn(e, key) ? e[key] : null;
 }
+function foldItems(over) {
+  return over === null ? [] : requireArray(over, "fold over");
+}
 function foldCore(init, over, step) {
-  const xs = over === null ? [] : requireArray(over, "fold over");
+  const xs = foldItems(over);
   let acc = init;
   for (const e of xs)
     acc = step(acc, e);
@@ -599,7 +611,7 @@ function foldStepAppendKind(step, acc, as) {
   return kind(step);
 }
 function foldAppendCore(init, over, step) {
-  const xs = over === null ? [] : requireArray(over, "fold over");
+  const xs = foldItems(over);
   const acc = Array.isArray(init) ? [...init] : init;
   for (const e of xs)
     step(acc, e);
@@ -614,6 +626,11 @@ function arrAppendCore(acc, parts) {
 }
 function requireBoolCore(v, ctx) {
   return requireBool(v, ctx);
+}
+function failIfCore(c, reason, rest) {
+  if (requireBool(c, "failIf"))
+    fail("DECLARED_FAILURE", reason);
+  return rest();
 }
 function makeObjCore(entries) {
   const out = {};
@@ -778,10 +795,17 @@ function evaluate(node, scope = {}) {
       const c = requireBool(evaluate(arg[0], scope), "cond");
       return evaluate(c ? arg[1] : arg[2], scope);
     }
+    case "failIf": {
+      if (!Array.isArray(arg) || arg.length !== 3 || typeof arg[1] !== "string")
+        fail("INVALID_NODE", "failIf expects [c, <string-literal reason>, rest]");
+      return failIfCore(evaluate(arg[0], scope), arg[1], () => evaluate(arg[2], scope));
+    }
     // ── その他 ──
     case "len":
       return lenCore(evaluate(argUnary(op, arg), scope));
     // ── 文字列・配列・Record（expression-ir.md §3.2。被演算子は左から右に評価し、構造の検査は評価に先立つ）──
+    case "codePoint":
+      return codePointCore(evaluate(argUnary(op, arg), scope));
     case "strLen":
       return strLenCore(evaluate(argUnary(op, arg), scope));
     case "intToStr":
@@ -1500,7 +1524,7 @@ function portableTypeNotation(t) {
   if ("map" in t)
     return `map(${portableTypeNotation(t.map)})`;
   const parts = Object.entries(t.obj).map(([k, v]) => `${k}:${portableTypeNotation(v)}`);
-  return `obj{${parts.join(",")}}`;
+  return `obj{${parts.join(",")}}${t.rest !== void 0 ? `&map(${portableTypeNotation(t.rest)})` : ""}`;
 }
 function nodeWirePassthrough(n) {
   return n !== null && typeof n === "object" && n.wirePassthrough === true;
@@ -1528,7 +1552,7 @@ function portableTypeHasValue(t) {
     return portableTypeHasValue(t.arr);
   if ("map" in t)
     return portableTypeHasValue(t.map);
-  return Object.values(t.obj).some(portableTypeHasValue);
+  return Object.values(t.obj).some(portableTypeHasValue) || t.rest !== void 0 && portableTypeHasValue(t.rest);
 }
 var BehaviorFailure = class extends Error {
   code;
@@ -1649,7 +1673,7 @@ function descend(t, field) {
   if (typeof t === "string")
     return void 0;
   if ("obj" in t)
-    return t.obj[field];
+    return Object.hasOwn(t.obj, field) ? t.obj[field] : void 0;
   if ("opt" in t) {
     const inner = descend(t.opt, field);
     return inner === void 0 || typeof inner === "object" && "opt" in inner ? inner : { opt: inner };
@@ -1826,6 +1850,14 @@ function assertConformsToOutType(nodeId, v, t, field, opaque = false, seg) {
     }
     out[k] = assertConformsToOutType(nodeId, o[k], ft, field, opaque, k);
   }
+  if (t.rest !== void 0)
+    for (const k of Object.keys(o)) {
+      if (Object.prototype.hasOwnProperty.call(t.obj, k))
+        continue;
+      if (k === FORBIDDEN_OBJECT_KEY)
+        conformForbiddenKey(nodeId, field);
+      out[k] = assertConformsToOutType(nodeId, o[k], t.rest, field, opaque, k);
+    }
   return out;
 }
 function conformScalar(nodeId, v, t, field, seg, opaque = false) {
@@ -1977,11 +2009,12 @@ function bindUnproduced(results) {
     results[op.id] = unproducedValue(op.relationKind);
   };
 }
+var INT_OF_JSON_MESSAGE = { head: "the value ", tail: " is not an Int (an integer within \xB1(2^53-1))" };
 function intOfJson(v) {
   if (v === null || v === void 0)
     return null;
   if (typeof v !== "number" || !Number.isSafeInteger(v))
-    throw new Error(`the value ${JSON.stringify(v)} is not an Int (an integer within \xB1(2^53-1))`);
+    throw new Error(`${INT_OF_JSON_MESSAGE.head}${JSON.stringify(v)}${INT_OF_JSON_MESSAGE.tail}`);
   return BigInt(v);
 }
 function materializeAbsentOpt(v, t) {
@@ -2000,9 +2033,12 @@ function materializeAbsentOpt(v, t) {
       setOwnData(out, k, materializeAbsentOpt(o[k], t.map));
     return out;
   }
-  for (const k of Object.keys(o))
+  for (const k of Object.keys(o)) {
     if (Object.hasOwn(t.obj, k))
       setOwnData(out, k, materializeAbsentOpt(o[k], t.obj[k]));
+    else if (t.rest !== void 0)
+      setOwnData(out, k, materializeAbsentOpt(o[k], t.rest));
+  }
   for (const k of Object.keys(t.obj)) {
     const ft = t.obj[k];
     if (!Object.hasOwn(o, k) && typeof ft === "object" && "opt" in ft)
@@ -2240,6 +2276,204 @@ async function runBehaviorAsync(ir, handlers, input = {}, entry) {
   return evaluate(comp.output, baseScope());
 }
 
+// node_modules/behavior-contracts/dist/expr-operator-types.js
+var RESULT_RULES = /* @__PURE__ */ new Set([
+  "arith-join",
+  "div-float",
+  "coalesce-join",
+  "cond-join",
+  "first-operand",
+  "flat-elem",
+  "indexed-at",
+  "map-of-second"
+]);
+function isResultRule(r) {
+  return typeof r === "string" && RESULT_RULES.has(r);
+}
+var OPERATOR_TYPE_SIGNATURES = /* @__PURE__ */ Object.freeze({
+  // 文字列連結（n-ary, min 2）: 全 string → string。
+  concat: { arity: "variadic", operands: "string", result: "string" },
+  // 算術 2 項: int×int→int / float×float→float（混在禁止。被演算子の制約 numeric-same が compile の時に拒否する）。
+  add: { arity: "binary", operands: "numeric-same", result: "arith-join" },
+  sub: { arity: "binary", operands: "numeric-same", result: "arith-join" },
+  mul: { arity: "binary", operands: "numeric-same", result: "arith-join" },
+  mod: { arity: "binary", operands: "numeric-same", result: "arith-join" },
+  // 除算: 常に float（TS セマンティクス）。
+  div: { arity: "binary", operands: "numeric", result: "div-float" },
+  // 単項マイナス: int→int / float→float。
+  neg: { arity: "unary", operands: "numeric", result: "arith-join" },
+  // 等価 2 項: 同型 → bool。
+  eq: { arity: "binary", operands: "same", result: "bool" },
+  ne: { arity: "binary", operands: "same", result: "bool" },
+  // 順序比較 2 項: 同じ型の int/float/string → bool（混在は被演算子の制約 ordered が compile の時に拒否する）。
+  lt: { arity: "binary", operands: "ordered", result: "bool" },
+  le: { arity: "binary", operands: "ordered", result: "bool" },
+  gt: { arity: "binary", operands: "ordered", result: "bool" },
+  ge: { arity: "binary", operands: "ordered", result: "bool" },
+  // 論理 2 項/単項: bool → bool（truthiness 禁止）。
+  and: { arity: "binary", operands: "bool", result: "bool" },
+  or: { arity: "binary", operands: "bool", result: "bool" },
+  not: { arity: "unary", operands: "bool", result: "bool" },
+  // 既定値 `??`: 非 null 側 join。
+  coalesce: { arity: "binary", operands: "any", result: "coalesce-join" },
+  // 長さ: 配列 → int。
+  len: { arity: "unary", operands: "arr", result: "int" },
+  // 文字列（code point 単位 — expression-ir.md §3.2）。
+  codePoint: { arity: "unary", operands: "string", result: "int" },
+  strLen: { arity: "unary", operands: "string", result: "int" },
+  chars: { arity: "unary", operands: "string", result: { arr: "string" } },
+  // 整数 → 10 進の文字列（float は対象外 — expression-ir.md §3.2）。
+  intToStr: { arity: "unary", operands: "int", result: "string" },
+  // float → 整数へ丸めた int（floor は負の無限大の方向、round は最も近い整数で中間は正の無限大の方向 — expression-ir.md §3.2）。
+  floor: { arity: "unary", operands: "float", result: "int" },
+  round: { arity: "unary", operands: "float", result: "int" },
+  // 不透明な値（`value`）の型の判定・絞り込み（expression-ir.md §3.2）。`opt` の結果は、型が合わないときの null。
+  wireType: { arity: "unary", operands: "value", result: "string" },
+  wireStr: { arity: "unary", operands: "value", result: { opt: "string" } },
+  wireBool: { arity: "unary", operands: "value", result: { opt: "bool" } },
+  wireInt: { arity: "unary", operands: "value", result: { opt: "int" } },
+  wireFloat: { arity: "unary", operands: "value", result: { opt: "float" } },
+  // 配列なら要素が不透明な値の配列（要素の型は読まない）。
+  wireArr: { arity: "unary", operands: "value", result: { opt: { arr: "value" } } },
+  // 値から不透明な値を作る（値はそのまま。宣言型が value の位置に文書の値と既定の値を同じように置く）。
+  wireOf: { arity: "unary", operands: "any", result: "value" },
+  startsWith: { arity: "binary", operands: "string", result: "bool" },
+  indexOf: { arity: "binary", operands: "string", result: "int" },
+  strSlice: { arity: "ternary", operands: ["string", "int", "int-or-null"], result: "string" },
+  // 第 2 被演算子は正準形の pattern の文字列リテラル（guard が検査する）。
+  reTest: { arity: "binary", operands: "string", result: "bool" },
+  // 配列・Record。
+  arrConcat: { arity: "variadic", operands: "arr-same", result: "first-operand" },
+  flat: { arity: "unary", operands: ["arr-arr"], result: "flat-elem" },
+  includes: { arity: "binary", operands: ["arr-scalar", "elem-of-first"], result: "bool" },
+  join: { arity: "binary", operands: ["arr-string", "string"], result: "string" },
+  keys: { arity: "unary", operands: ["map"], result: { arr: "string" } },
+  // key の配列と値の配列 → map<V>（V は値の配列の要素の型）。
+  fromEntries: { arity: "binary", operands: ["arr-string", "arr"], result: "map-of-second" },
+  sortStr: { arity: "unary", operands: ["arr-string"], result: { arr: "string" } },
+  at: { arity: "binary", operands: ["map-or-arr", "key-of-first"], result: "indexed-at" }
+});
+function isValueOperator(op) {
+  return Object.hasOwn(OPERATOR_TYPE_SIGNATURES, op);
+}
+function operatorSignature(op) {
+  return OPERATOR_TYPE_SIGNATURES[op];
+}
+function sameType(a, b) {
+  if (typeof a === "string" || typeof b === "string")
+    return a === b;
+  if ("opt" in a && "opt" in b)
+    return sameType(a.opt, b.opt);
+  if ("arr" in a && "arr" in b)
+    return sameType(a.arr, b.arr);
+  if ("map" in a && "map" in b)
+    return sameType(a.map, b.map);
+  if ("obj" in a && "obj" in b) {
+    const ka = Object.keys(a.obj);
+    const kb = Object.keys(b.obj);
+    if (ka.length !== kb.length)
+      return false;
+    for (const k of ka) {
+      if (!(k in b.obj))
+        return false;
+      if (!sameType(a.obj[k], b.obj[k]))
+        return false;
+    }
+    if (a.rest === void 0 !== (b.rest === void 0))
+      return false;
+    return a.rest === void 0 || sameType(a.rest, b.rest);
+  }
+  return false;
+}
+function restAssignable(m, rest) {
+  if (sameType(m, rest) || rest === "value")
+    return true;
+  if (typeof rest === "object" && "opt" in rest) {
+    if (m === "null")
+      return true;
+    if (typeof m === "object" && "opt" in m)
+      return restAssignable(m.opt, rest.opt);
+    return restAssignable(m, rest.opt);
+  }
+  return false;
+}
+function resolveOperatorResult(sig, operandTypes) {
+  if (!isResultRule(sig.result))
+    return sig.result;
+  switch (sig.result) {
+    case "div-float":
+      return "float";
+    // TS セマンティクス: 除算は常に float。
+    case "arith-join": {
+      if (operandTypes.length === 0)
+        return void 0;
+      if (operandTypes.every((t) => t === "int"))
+        return "int";
+      if (operandTypes.every((t) => t === "float"))
+        return "float";
+      return void 0;
+    }
+    case "coalesce-join": {
+      if (operandTypes.length !== 2)
+        return void 0;
+      const [a, b] = operandTypes;
+      const aIsOpt = typeof a === "object" && "opt" in a;
+      if (aIsOpt && b === "null")
+        return a;
+      const aBase = aIsOpt ? a.opt : a;
+      if (sameType(aBase, b))
+        return b;
+      if (sameType(a, b))
+        return b;
+      return void 0;
+    }
+    case "cond-join": {
+      if (operandTypes.length !== 2)
+        return void 0;
+      const [thenT, elseT] = operandTypes;
+      if (sameType(thenT, elseT))
+        return thenT;
+      if (elseT === "null")
+        return { opt: thenT };
+      if (thenT === "null")
+        return { opt: elseT };
+      return void 0;
+    }
+    case "first-operand": {
+      if (operandTypes.length < 2)
+        return void 0;
+      const [first, ...rest] = operandTypes;
+      if (typeof first !== "object" || !("arr" in first))
+        return void 0;
+      return rest.every((t) => sameType(t, first)) ? first : void 0;
+    }
+    case "flat-elem": {
+      const [a] = operandTypes;
+      if (operandTypes.length !== 1 || typeof a !== "object" || !("arr" in a))
+        return void 0;
+      const inner = a.arr;
+      return typeof inner === "object" && "arr" in inner ? inner : void 0;
+    }
+    case "indexed-at": {
+      const [c] = operandTypes;
+      if (operandTypes.length !== 2 || typeof c !== "object")
+        return void 0;
+      const v = "map" in c ? c.map : "arr" in c ? c.arr : "obj" in c ? c.rest : void 0;
+      if (v === void 0)
+        return void 0;
+      return typeof v === "object" && "opt" in v ? v : { opt: v };
+    }
+    case "map-of-second": {
+      const [, v] = operandTypes;
+      if (operandTypes.length !== 2 || typeof v !== "object" || !("arr" in v))
+        return void 0;
+      return { map: v.arr };
+    }
+    default:
+      return void 0;
+  }
+}
+
 // node_modules/behavior-contracts/dist/guard.js
 var ELEMENT_POLICY_KINDS2 = /* @__PURE__ */ new Set(ELEMENT_POLICY_KINDS);
 var PortabilityError = class extends Error {
@@ -2287,8 +2521,10 @@ var PORTABLE_EXPR_OPERATORS = /* @__PURE__ */ new Set([
   "not",
   "coalesce",
   "cond",
+  "failIf",
   "len",
   "strLen",
+  "codePoint",
   "startsWith",
   "indexOf",
   "strSlice",
@@ -2357,8 +2593,8 @@ function assertPortableTypeNotation(node, path) {
   }
   if (kind === "obj") {
     for (const k of keys2)
-      if (k !== "obj" && k !== "name")
-        throw new PortabilityError(`${path}`, `Portability Guard: {obj} type allows only 'obj' and optional 'name', got '${k}' (fail-closed) at ${path}`);
+      if (k !== "obj" && k !== "name" && k !== "rest")
+        throw new PortabilityError(`${path}`, `Portability Guard: {obj} type allows only 'obj' and optional 'name' / 'rest', got '${k}' (fail-closed) at ${path}`);
     if (rec.name !== void 0)
       assertNominalName(rec.name, `${path}.name`);
     if (!arg || typeof arg !== "object" || Array.isArray(arg))
@@ -2367,6 +2603,12 @@ function assertPortableTypeNotation(node, path) {
       if (k === FORBIDDEN_OBJECT_KEY)
         throw new PortabilityError(`${path}.obj`, `Portability Guard: object type key "${FORBIDDEN_OBJECT_KEY}" is forbidden (fail-closed) at ${path}.obj`);
       assertPortableTypeNotation(v, `${path}.obj.${k}`);
+    }
+    if (keys2.includes("rest")) {
+      assertPortableTypeNotation(rec.rest, `${path}.rest`);
+      for (const [k, v] of Object.entries(arg))
+        if (!restAssignable(v, rec.rest))
+          throw new PortabilityError(`${path}.obj.${k}`, `Portability Guard: member '${k}' of type ${portableTypeNotation(v)} is not assignable to the rest type ${portableTypeNotation(rec.rest)} (fail-closed) at ${path}.obj.${k}`);
     }
     return;
   }
@@ -2623,194 +2865,19 @@ function assertPortableExpr(node, path) {
       assertPortableExpr(args[0], `${path}.reTest[0]`);
       return;
     }
+    if (op === "failIf") {
+      const args = node[op];
+      if (!Array.isArray(args) || args.length !== 3 || typeof args[1] !== "string")
+        throw new PortabilityError(path, `Portability Guard: failIf expects [<bool expression>, <string-literal reason>, <expression>] at ${path}`);
+      assertPortableExpr(args[0], `${path}.failIf[0]`);
+      assertPortableExpr(args[2], `${path}.failIf[2]`);
+      return;
+    }
     assertPortableExpr(node[op], `${path}.${op}`);
     return;
   }
   for (const [k, v] of Object.entries(node))
     assertPortableExpr(v, `${path}.${k}`);
-}
-
-// node_modules/behavior-contracts/dist/expr-operator-types.js
-var RESULT_RULES = /* @__PURE__ */ new Set([
-  "arith-join",
-  "div-float",
-  "coalesce-join",
-  "cond-join",
-  "first-operand",
-  "flat-elem",
-  "indexed-at",
-  "map-of-second"
-]);
-function isResultRule(r) {
-  return typeof r === "string" && RESULT_RULES.has(r);
-}
-var OPERATOR_TYPE_SIGNATURES = /* @__PURE__ */ Object.freeze({
-  // 文字列連結（n-ary, min 2）: 全 string → string。
-  concat: { arity: "variadic", operands: "string", result: "string" },
-  // 算術 2 項: int×int→int / float×float→float（混在禁止。被演算子の制約 numeric-same が compile の時に拒否する）。
-  add: { arity: "binary", operands: "numeric-same", result: "arith-join" },
-  sub: { arity: "binary", operands: "numeric-same", result: "arith-join" },
-  mul: { arity: "binary", operands: "numeric-same", result: "arith-join" },
-  mod: { arity: "binary", operands: "numeric-same", result: "arith-join" },
-  // 除算: 常に float（TS セマンティクス）。
-  div: { arity: "binary", operands: "numeric", result: "div-float" },
-  // 単項マイナス: int→int / float→float。
-  neg: { arity: "unary", operands: "numeric", result: "arith-join" },
-  // 等価 2 項: 同型 → bool。
-  eq: { arity: "binary", operands: "same", result: "bool" },
-  ne: { arity: "binary", operands: "same", result: "bool" },
-  // 順序比較 2 項: 同じ型の int/float/string → bool（混在は被演算子の制約 ordered が compile の時に拒否する）。
-  lt: { arity: "binary", operands: "ordered", result: "bool" },
-  le: { arity: "binary", operands: "ordered", result: "bool" },
-  gt: { arity: "binary", operands: "ordered", result: "bool" },
-  ge: { arity: "binary", operands: "ordered", result: "bool" },
-  // 論理 2 項/単項: bool → bool（truthiness 禁止）。
-  and: { arity: "binary", operands: "bool", result: "bool" },
-  or: { arity: "binary", operands: "bool", result: "bool" },
-  not: { arity: "unary", operands: "bool", result: "bool" },
-  // 既定値 `??`: 非 null 側 join。
-  coalesce: { arity: "binary", operands: "any", result: "coalesce-join" },
-  // 長さ: 配列 → int。
-  len: { arity: "unary", operands: "arr", result: "int" },
-  // 文字列（code point 単位 — expression-ir.md §3.2）。
-  strLen: { arity: "unary", operands: "string", result: "int" },
-  chars: { arity: "unary", operands: "string", result: { arr: "string" } },
-  // 整数 → 10 進の文字列（float は対象外 — expression-ir.md §3.2）。
-  intToStr: { arity: "unary", operands: "int", result: "string" },
-  // float → 整数へ丸めた int（floor は負の無限大の方向、round は最も近い整数で中間は正の無限大の方向 — expression-ir.md §3.2）。
-  floor: { arity: "unary", operands: "float", result: "int" },
-  round: { arity: "unary", operands: "float", result: "int" },
-  // 不透明な値（`value`）の型の判定・絞り込み（expression-ir.md §3.2）。`opt` の結果は、型が合わないときの null。
-  wireType: { arity: "unary", operands: "value", result: "string" },
-  wireStr: { arity: "unary", operands: "value", result: { opt: "string" } },
-  wireBool: { arity: "unary", operands: "value", result: { opt: "bool" } },
-  wireInt: { arity: "unary", operands: "value", result: { opt: "int" } },
-  wireFloat: { arity: "unary", operands: "value", result: { opt: "float" } },
-  // 配列なら要素が不透明な値の配列（要素の型は読まない）。
-  wireArr: { arity: "unary", operands: "value", result: { opt: { arr: "value" } } },
-  // 値から不透明な値を作る（値はそのまま。宣言型が value の位置に文書の値と既定の値を同じように置く）。
-  wireOf: { arity: "unary", operands: "any", result: "value" },
-  startsWith: { arity: "binary", operands: "string", result: "bool" },
-  indexOf: { arity: "binary", operands: "string", result: "int" },
-  strSlice: { arity: "ternary", operands: ["string", "int", "int-or-null"], result: "string" },
-  // 第 2 被演算子は正準形の pattern の文字列リテラル（guard が検査する）。
-  reTest: { arity: "binary", operands: "string", result: "bool" },
-  // 配列・Record。
-  arrConcat: { arity: "variadic", operands: "arr-same", result: "first-operand" },
-  flat: { arity: "unary", operands: ["arr-arr"], result: "flat-elem" },
-  includes: { arity: "binary", operands: ["arr-scalar", "elem-of-first"], result: "bool" },
-  join: { arity: "binary", operands: ["arr-string", "string"], result: "string" },
-  keys: { arity: "unary", operands: ["map"], result: { arr: "string" } },
-  // key の配列と値の配列 → map<V>（V は値の配列の要素の型）。
-  fromEntries: { arity: "binary", operands: ["arr-string", "arr"], result: "map-of-second" },
-  sortStr: { arity: "unary", operands: ["arr-string"], result: { arr: "string" } },
-  at: { arity: "binary", operands: ["map-or-arr", "key-of-first"], result: "indexed-at" }
-});
-function isValueOperator(op) {
-  return Object.hasOwn(OPERATOR_TYPE_SIGNATURES, op);
-}
-function operatorSignature(op) {
-  return OPERATOR_TYPE_SIGNATURES[op];
-}
-function sameType(a, b) {
-  if (typeof a === "string" || typeof b === "string")
-    return a === b;
-  if ("opt" in a && "opt" in b)
-    return sameType(a.opt, b.opt);
-  if ("arr" in a && "arr" in b)
-    return sameType(a.arr, b.arr);
-  if ("map" in a && "map" in b)
-    return sameType(a.map, b.map);
-  if ("obj" in a && "obj" in b) {
-    const ka = Object.keys(a.obj);
-    const kb = Object.keys(b.obj);
-    if (ka.length !== kb.length)
-      return false;
-    for (const k of ka) {
-      if (!(k in b.obj))
-        return false;
-      if (!sameType(a.obj[k], b.obj[k]))
-        return false;
-    }
-    return true;
-  }
-  return false;
-}
-function resolveOperatorResult(sig, operandTypes) {
-  if (!isResultRule(sig.result))
-    return sig.result;
-  switch (sig.result) {
-    case "div-float":
-      return "float";
-    // TS セマンティクス: 除算は常に float。
-    case "arith-join": {
-      if (operandTypes.length === 0)
-        return void 0;
-      if (operandTypes.every((t) => t === "int"))
-        return "int";
-      if (operandTypes.every((t) => t === "float"))
-        return "float";
-      return void 0;
-    }
-    case "coalesce-join": {
-      if (operandTypes.length !== 2)
-        return void 0;
-      const [a, b] = operandTypes;
-      const aIsOpt = typeof a === "object" && "opt" in a;
-      if (aIsOpt && b === "null")
-        return a;
-      const aBase = aIsOpt ? a.opt : a;
-      if (sameType(aBase, b))
-        return b;
-      if (sameType(a, b))
-        return b;
-      return void 0;
-    }
-    case "cond-join": {
-      if (operandTypes.length !== 2)
-        return void 0;
-      const [thenT, elseT] = operandTypes;
-      if (sameType(thenT, elseT))
-        return thenT;
-      if (elseT === "null")
-        return { opt: thenT };
-      if (thenT === "null")
-        return { opt: elseT };
-      return void 0;
-    }
-    case "first-operand": {
-      if (operandTypes.length < 2)
-        return void 0;
-      const [first, ...rest] = operandTypes;
-      if (typeof first !== "object" || !("arr" in first))
-        return void 0;
-      return rest.every((t) => sameType(t, first)) ? first : void 0;
-    }
-    case "flat-elem": {
-      const [a] = operandTypes;
-      if (operandTypes.length !== 1 || typeof a !== "object" || !("arr" in a))
-        return void 0;
-      const inner = a.arr;
-      return typeof inner === "object" && "arr" in inner ? inner : void 0;
-    }
-    case "indexed-at": {
-      const [c] = operandTypes;
-      if (operandTypes.length !== 2 || typeof c !== "object")
-        return void 0;
-      const v = "map" in c ? c.map : "arr" in c ? c.arr : void 0;
-      if (v === void 0)
-        return void 0;
-      return typeof v === "object" && "opt" in v ? v : { opt: v };
-    }
-    case "map-of-second": {
-      const [, v] = operandTypes;
-      if (operandTypes.length !== 2 || typeof v !== "object" || !("arr" in v))
-        return void 0;
-      return { map: v.arr };
-    }
-    default:
-      return void 0;
-  }
 }
 
 // node_modules/behavior-contracts/dist/type-gate.js
@@ -2907,6 +2974,7 @@ __export(primitives_exports, {
   at: () => at,
   chars: () => chars,
   coalesce: () => coalesce,
+  codePoint: () => codePoint,
   concat: () => concat,
   cond: () => cond,
   conformForbiddenKey: () => conformForbiddenKey,
@@ -2915,11 +2983,13 @@ __export(primitives_exports, {
   conformShapeFail: () => conformShapeFail,
   div: () => div,
   eq: () => eq,
+  failIf: () => failIf,
   flat: () => flat,
   floatLit: () => floatLit,
   floor: () => floor,
   fold: () => fold,
   foldAppend: () => foldAppend,
+  foldItems: () => foldItems,
   fromEntries: () => fromEntries,
   ge: () => ge,
   get: () => get,
@@ -2951,6 +3021,9 @@ __export(primitives_exports, {
   refOpt: () => refOpt,
   round: () => round,
   skipConnection: () => skipConnection,
+  slBind: () => slBind,
+  slCat: () => slCat,
+  slField: () => slField,
   sortStr: () => sortStr,
   startsWith: () => startsWith,
   strLen: () => strLen,
@@ -2965,6 +3038,40 @@ __export(primitives_exports, {
   wireStr: () => wireStr,
   wireType: () => wireType
 });
+function slTypeName(v) {
+  if (v === null)
+    return "null";
+  if (typeof v === "bigint")
+    return "int";
+  if (typeof v === "number")
+    return "float";
+  if (Array.isArray(v))
+    return "arr";
+  return typeof v;
+}
+function slBind(scope, head) {
+  if (!Object.prototype.hasOwnProperty.call(scope, head))
+    throw new ExprFailure("UNKNOWN_BINDING", `unknown binding: ${head}`);
+  return scope[head];
+}
+function slField(op, cur, seg) {
+  if (cur === null) {
+    if (op === "refOpt")
+      return null;
+    throw new ExprFailure("NULL_REF", `null intermediate at .${seg}\uFF08?. \u3092\u4F7F\u3046\uFF09`);
+  }
+  if (typeof cur !== "object" || Array.isArray(cur))
+    throw new ExprFailure("TYPE_MISMATCH", `cannot access .${seg} on ${slTypeName(cur)}`);
+  if (!Object.prototype.hasOwnProperty.call(cur, seg))
+    throw new ExprFailure("MISSING_PROP", `missing property .${seg}`);
+  return cur[seg];
+}
+function slCat(...parts) {
+  for (const p of parts)
+    if (typeof p !== "string")
+      throw new ExprFailure("TYPE_MISMATCH", `concat: string \u306E\u307F\uFF08got ${slTypeName(p)}\u3002\u6570\u5024\u306E\u6697\u9ED9 toString \u306F\u5B58\u5728\u3057\u306A\u3044\uFF09`);
+  return parts.join("");
+}
 function ref(path, scope) {
   return refCore(path, scope, false);
 }
@@ -3045,11 +3152,17 @@ function coalesce(a, b) {
 function cond(c, then, els) {
   return requireBoolCore(c(), "cond") ? then() : els();
 }
+function failIf(c, reason, rest) {
+  return failIfCore(c(), reason, rest);
+}
 function len(a) {
   return lenCore(a);
 }
 function strLen(a) {
   return strLenCore(a);
+}
+function codePoint(a) {
+  return codePointCore(a);
 }
 function intToStr(a) {
   return intToStrCore(a);
@@ -3195,37 +3308,105 @@ export {
   SPEC_VERSIONS,
   TemplateFailure,
   UntypedNodeError,
+  add,
+  and,
+  arr,
+  arrAppend,
+  arrConcat,
   assertCompiled,
   assertPortable,
   assertPortableComponentGraph,
   assertPortableTypeNotation,
+  at,
   canonicalJson,
   canonicalValue,
+  chars,
   cmpCodePoints,
+  coalesce,
+  codePoint,
   primitives_exports as codegenPrimitives,
+  concat,
+  cond,
+  conformForbiddenKey,
+  conformMissingProp,
   conformResultToOutType,
+  conformScalar,
+  conformShapeFail,
   decodeValue,
   deepEquals,
+  div,
   encodeValue,
+  eq,
   evaluate as evaluateExpression,
+  failIf,
   fanoutDedupDrop,
   finalTree,
   fingerprintComponentGraph2 as fingerprintComponentGraph,
+  flat,
+  floatLit,
+  floor,
+  fold,
+  foldAppend,
+  foldItems,
+  fromEntries,
+  ge,
+  get,
+  getOpt,
+  gt,
+  includes,
+  indexOf,
+  intLit,
+  intOfJson,
+  intToStr,
   isValueOperator,
+  join,
+  keys,
+  le,
+  len,
   loadCompiledIR,
+  lt,
   mapWithConcurrency,
   materializeAbsentOpt,
+  mod,
+  mul,
+  ne,
+  neg,
+  not,
+  numberLit,
+  obj,
   operatorSignature,
+  or,
   portableTypeNotation,
   pyFloatRepr,
+  reTest,
+  reTestPrepare,
+  reTestPrepared,
+  ref,
+  refOpt,
   renderTemplate,
   resolveOperatorResult,
   resolvePartial,
+  round,
   runBehavior,
   runBehaviorAsync,
   runPlan,
   runPlanAsync,
   skipConnection,
+  slBind,
+  slCat,
+  slField,
+  sortStr,
+  startsWith,
+  strLen,
+  strSlice,
+  sub,
   unproducedValue2 as unproducedValue,
-  validateEnvelope
+  validateEnvelope,
+  wireArr,
+  wireBool,
+  wireFloat,
+  wireInt,
+  wireOf,
+  wireStr,
+  wireType
 };

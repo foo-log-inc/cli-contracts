@@ -1,6 +1,7 @@
 import { Argument, Command, Help, Option } from "commander";
 import {
   HELP_WIDTH,
+  PROGRAM_VERSION_OPTION,
   type ArgumentRegistration,
   type CommandStep,
   type ConstraintRegistration,
@@ -43,8 +44,8 @@ export interface TreeOption extends TreeValueRules {
   key: string;
   /** `flag`: sets true. `negate`: sets false. `value`: takes the next argument. */
   kind: "flag" | "negate" | "value";
-  /** A value option that collects every value given into an array. */
-  variadic: boolean;
+  /** A value option given once per value (the contract's `repeatable`): its values are collected into an array. */
+  repeatable: boolean;
   /** The program's `-V, --version`. */
   version: boolean;
   /** The invocation must give the option (the contract's `required`); a default gives it. */
@@ -125,12 +126,18 @@ function readRules(holder: Option | Argument): TreeValueRules {
   };
 }
 
+// The options the contract declares repeatable. commander registers each with
+// one value (`--tag <tag>`); the parse collects the values given into an array.
+const repeatableOptions = new WeakSet<Option>();
+
 // The constraints of a contract command or of the built-in extract command, by the commander command that runs it.
 const constraintsOf = new WeakMap<Command, ConstraintRegistration[]>();
 
 function addOption(cmd: Command, reg: OptionRegistration): void {
   addRegistration(cmd, reg);
-  rulesOf.set(cmd.options[cmd.options.length - 1]!, reg);
+  const opt = cmd.options[cmd.options.length - 1]!;
+  rulesOf.set(opt, reg);
+  if (reg.repeatable === true) repeatableOptions.add(opt);
 }
 
 function addRegistration(cmd: Command, reg: OptionRegistration): void {
@@ -174,7 +181,7 @@ function replay(model: ProgramModel, version: string): { program: Command; actio
     getOutHasColors: () => false,
     getErrHasColors: () => false,
   });
-  program.name(model.executable).version(version, "-V, --version").description(model.description);
+  program.name(model.executable).version(version, `-${PROGRAM_VERSION_OPTION.alias}, ${PROGRAM_VERSION_OPTION.long}`).description(model.description);
   for (const reg of model.globalOptions) addOption(program, reg);
 
   const actions = new Map<Command, TreeAction>();
@@ -259,7 +266,7 @@ function readOption(cmd: Command, opt: Option): TreeOption {
     name: opt.name(),
     key: opt.attributeName(),
     kind: opt.required ? "value" : opt.negate ? "negate" : "flag",
-    variadic: opt.variadic,
+    repeatable: repeatableOptions.has(opt),
     version,
     mandatory: rulesOf.get(opt)?.mandatory === true,
     ...readRules(opt),

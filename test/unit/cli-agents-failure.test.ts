@@ -2,9 +2,9 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 
 // The agents command writes the resolved DSL; the contract declares its exit 1 with stderr
 // in text format, so a failure to write it must end with exit 1 and a plain text line on stderr.
-vi.mock("yaml", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("yaml")>()),
-  stringify: () => {
+vi.mock("ssot-contracts/yaml", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("ssot-contracts/yaml")>()),
+  stringifyYaml: () => {
     throw new Error("cannot stringify the DSL");
   },
 }));

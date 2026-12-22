@@ -174,7 +174,7 @@ function goPatternSpec(p: PatternSpec): string {
 }
 
 function goOptionSpec(o: NodeSpec["options"][number]): string {
-  return `{Choices: ${goStrings(o.choices)}, ExclusiveMaximum: ${goString(o.exclusiveMaximum)}, ExclusiveMinimum: ${goString(o.exclusiveMinimum)}, Flags: ${goString(o.flags)}, HasChoices: ${o.hasChoices}, Integer: ${o.integer}, Key: ${goString(o.key)}, Kind: ${goString(o.kind)}, Long: ${goString(o.long)}, Mandatory: ${o.mandatory}, Maximum: ${goString(o.maximum)}, Minimum: ${goString(o.minimum)}, MustExist: ${o.mustExist}, Number: ${o.number}, Patterns: ${goList("PatternSpec", o.patterns.map(goPatternSpec))}, Short: ${goString(o.short)}, Variadic: ${o.variadic}, Version: ${o.version}}`;
+  return `{Choices: ${goStrings(o.choices)}, ExclusiveMaximum: ${goString(o.exclusiveMaximum)}, ExclusiveMinimum: ${goString(o.exclusiveMinimum)}, Flags: ${goString(o.flags)}, HasChoices: ${o.hasChoices}, Integer: ${o.integer}, Key: ${goString(o.key)}, Kind: ${goString(o.kind)}, Long: ${goString(o.long)}, Mandatory: ${o.mandatory}, Maximum: ${goString(o.maximum)}, Minimum: ${goString(o.minimum)}, MustExist: ${o.mustExist}, Number: ${o.number}, Patterns: ${goList("PatternSpec", o.patterns.map(goPatternSpec))}, Repeatable: ${o.repeatable}, Short: ${goString(o.short)}, Version: ${o.version}}`;
 }
 
 function goArgumentSpec(a: NodeSpec["arguments"][number]): string {
@@ -431,36 +431,38 @@ function generateGoCommands(model: TypeModel, pkg: string): string {
     params.push("execOptions ...rt.ExecOptions");
     lines.push(`// ${funcName} runs ${cmd.id} with the arguments and options given, as execOptions sets (its first, when given).`);
     lines.push(`func ${funcName}(${params.join(", ")}) rt.ExecResult {`);
-    lines.push(`\tcmdArgs := ${goStrings(cmd.path)}`);
+    if (cmd.arguments.length > 0) lines.push("\tvar positionals []string");
     for (const arg of cmd.arguments) {
       const field = `args.${goExported(arg.name)}`;
-      if (arg.variadic) lines.push(`\tcmdArgs = append(cmdArgs, ${field}...)`);
+      if (arg.variadic) lines.push(`\tpositionals = append(positionals, ${field}...)`);
       else if (arg.optional) {
         const value = goFieldType(arg.type, true, decls) === goType(arg.type, decls) ? field : `*${field}`;
-        lines.push(`\tif ${field} != nil {\n\t\tcmdArgs = append(cmdArgs, ${goArgString(arg.type, value, decls)})\n\t}`);
+        lines.push(`\tif ${field} != nil {\n\t\tpositionals = append(positionals, ${goArgString(arg.type, value, decls)})\n\t}`);
       }
-      else lines.push(`\tcmdArgs = append(cmdArgs, ${goArgString(arg.type, field, decls)})`);
+      else lines.push(`\tpositionals = append(positionals, ${goArgString(arg.type, field, decls)})`);
     }
     if (cmd.options.length > 0) {
-      lines.push("\tif options != nil {");
+      lines.push("\tvar optionArgv []string", "\tif options != nil {");
       for (const opt of cmd.options) {
         const field = `options.${goExported(opt.name)}`;
         const long = goString(opt.long);
         if (opt.negated !== undefined) {
-          lines.push(`\t\tif ${field} != nil {\n\t\t\tif *${field} {\n\t\t\t\tcmdArgs = append(cmdArgs, ${long})\n\t\t\t} else {\n\t\t\t\tcmdArgs = append(cmdArgs, ${goString(opt.negated)})\n\t\t\t}\n\t\t}`);
+          lines.push(`\t\tif ${field} != nil {\n\t\t\tif *${field} {\n\t\t\t\toptionArgv = append(optionArgv, ${long})\n\t\t\t} else {\n\t\t\t\toptionArgv = append(optionArgv, ${goString(opt.negated)})\n\t\t\t}\n\t\t}`);
         } else if (opt.boolean) {
-          lines.push(`\t\tif ${field} != nil && *${field} {\n\t\t\tcmdArgs = append(cmdArgs, ${long})\n\t\t}`);
+          lines.push(`\t\tif ${field} != nil && *${field} {\n\t\t\toptionArgv = append(optionArgv, ${long})\n\t\t}`);
         } else if (opt.repeatable && opt.type.kind === "array") {
-          lines.push(`\t\tfor _, v := range ${field} {\n\t\t\tcmdArgs = append(cmdArgs, ${long}, ${goArgString(opt.type.items, "v", decls)})\n\t\t}`);
+          lines.push(`\t\tfor _, v := range ${field} {\n\t\t\toptionArgv = append(optionArgv, rt.OptionArgs(${long}, ${goArgString(opt.type.items, "v", decls)})...)\n\t\t}`);
         } else {
           const nilable = goFieldType(opt.type, true, decls) === goType(opt.type, decls);
           const value = nilable ? field : `*${field}`;
-          lines.push(`\t\tif ${field} != nil {\n\t\t\tcmdArgs = append(cmdArgs, ${long}, ${goArgString(opt.type, value, decls)})\n\t\t}`);
+          lines.push(`\t\tif ${field} != nil {\n\t\t\toptionArgv = append(optionArgv, rt.OptionArgs(${long}, ${goArgString(opt.type, value, decls)})...)\n\t\t}`);
         }
       }
       lines.push("\t}");
     }
-    lines.push("\treturn rt.Exec(executable, cmdArgs, execOptions...)", "}", "");
+    const positionals = cmd.arguments.length > 0 ? "positionals" : "nil";
+    const optionArgv = cmd.options.length > 0 ? "optionArgv" : "nil";
+    lines.push(`\treturn rt.Exec(executable, rt.CommandArgs(${goStrings(cmd.path)}, ${positionals}, ${optionArgv}), execOptions...)`, "}", "");
   }
   return lines.join("\n");
 }

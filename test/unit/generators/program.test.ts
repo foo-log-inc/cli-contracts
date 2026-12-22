@@ -212,6 +212,37 @@ describe("generateTypeScript program.ts", () => {
     );
   });
 
+  it("calls a loader of the handlers when it runs a command, once for the program, and not for its version, its help or an invalid argument", async () => {
+    await withProgram(contractOf(command("doctor", "Run diagnostics.") + command("users.list", "List users.")), async ({ createProgram }) => {
+      const calls: string[] = [];
+      let loads = 0;
+      const loader = (async () => {
+        loads += 1;
+        return { doctor: async () => void calls.push("doctor"), usersList: async () => void calls.push("usersList") };
+      }) as unknown as Handlers;
+      const program = createProgram(loader, "1.2.3");
+      const out = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+      const err = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+      const exit = vi.spyOn(process, "exit").mockImplementation((() => undefined) as never);
+      try {
+        for (const argv of [["--version"], ["--help"], ["users", "--help"], ["doctor", "--bogus"], ["frobnicate"]]) {
+          await program.parse(["node", "tool", ...argv]);
+        }
+        expect(loads).toBe(0);
+        expect(calls).toEqual([]);
+
+        await program.parse(["node", "tool", "doctor"]);
+        await program.parse(["node", "tool", "users", "list"]);
+        expect(calls).toEqual(["doctor", "usersList"]);
+        expect(loads).toBe(1);
+      } finally {
+        out.mockRestore();
+        err.mockRestore();
+        exit.mockRestore();
+      }
+    });
+  });
+
   it("nested subcommands under the same parent do not duplicate the parent", async () => {
     await withProgram(
       contractOf(command("providers.list", "List providers.") + command("providers.test", "Test a provider.")),
@@ -667,8 +698,8 @@ describe("generateTypeScript program.ts", () => {
       const received: unknown[] = [];
       const handlers = { run: async (opts: unknown) => void received.push(opts) } as unknown as Handlers;
       await run(handlers, ["run", "--target", "a", "--target", "b"]);
-      // A repeatable option takes every value up to the next option, as commander's variadic option does.
-      await run(handlers, ["run", "-t", "x", "y", "--name", "n"]);
+      // A repeatable option takes one value each time it is given; the values are collected in the order given.
+      await run(handlers, ["run", "-t", "x", "--name", "n", "-t", "y"]);
 
       expect(received).toEqual([{ target: ["a", "b"] }, { target: ["x", "y"], name: "n" }]);
     });
@@ -917,7 +948,7 @@ describe("the contract's enum for an option", () => {
       expect([byFlag.stderr, byFlag.exitCode, byFlag.stdout]).toEqual([to, 1, ""]);
       expect([byAlias.stderr, byAlias.exitCode]).toEqual([to, 1]);
       expect([inList.stderr, inList.exitCode]).toEqual([
-        "error: option '--level <level...>' argument is invalid. Allowed choices are low, high.\n",
+        "error: option '--level <level>' argument is invalid. Allowed choices are low, high.\n",
         1,
       ]);
       expect(calls).toEqual([]);
@@ -1615,7 +1646,7 @@ describe("the required options and the integer values the contract declares (#17
       expect([fraction.exitCode, fraction.stderr]).toEqual(invalid("-d, --depth <n>", "Expected an integer."));
       expect([above.exitCode, above.stderr]).toEqual(invalid("--level <n>", "Expected at most 2."));
       expect([negativeBelow.exitCode, negativeBelow.stderr]).toEqual(invalid("--level <n>", "Expected at least -3."));
-      expect([portAbove.exitCode, portAbove.stderr]).toEqual(invalid("--port <n...>", "Expected at most 65535."));
+      expect([portAbove.exitCode, portAbove.stderr]).toEqual(invalid("--port <n>", "Expected at most 65535."));
       expect(below.stderr + word.stderr + fraction.stderr).not.toContain("abc");
       expect(calls).toEqual([]);
     });
@@ -1881,7 +1912,7 @@ describe("the number values the contract declares (#181)", () => {
       const weight = await run(handlers, ["run", "--weight", "5e-1", "--weight", "5.1E-1"]);
       expect([scaleLow.exitCode, scaleLow.stderr]).toEqual(invalid("option '--scale <x>' argument", "Expected more than 0."));
       expect([scaleHigh.exitCode, scaleHigh.stderr]).toEqual(invalid("option '--scale <x>' argument", "Expected less than 1.5."));
-      expect([weight.exitCode, weight.stderr]).toEqual(invalid("option '--weight <w...>' argument", "Expected at most 0.5."));
+      expect([weight.exitCode, weight.stderr]).toEqual(invalid("option '--weight <w>' argument", "Expected at most 0.5."));
 
       // An integer is still read in decimal only.
       const count = await run(handlers, ["run", "--count", "1e2"]);
@@ -1959,8 +1990,8 @@ describe("the number values the contract declares (#181)", () => {
       const word = await run(handlers, ["run", "--weight", "-0.5", "--weight", "x"]);
       const within = await run(handlers, ["run", "--weight", "-0.5", "--weight", "0.25"]);
 
-      expect([above.exitCode, above.stderr]).toEqual(invalid("option '--weight <w...>' argument", "Expected at most 0.5."));
-      expect([word.exitCode, word.stderr]).toEqual(invalid("option '--weight <w...>' argument", "Expected a number."));
+      expect([above.exitCode, above.stderr]).toEqual(invalid("option '--weight <w>' argument", "Expected at most 0.5."));
+      expect([word.exitCode, word.stderr]).toEqual(invalid("option '--weight <w>' argument", "Expected a number."));
       expect(within.exitCode).toBeUndefined();
       expect(calls).toEqual([[undefined, { weight: ["-0.5", "0.25"] }]]);
     });
@@ -2261,10 +2292,6 @@ describe("the second parameter of a handler (#178)", () => {
             required: true
             schema:
               type: string
-          - name: root
-            value_name: dir
-            schema:
-              type: string
 `,
     ),
     `    global_options:
@@ -2285,19 +2312,17 @@ describe("the second parameter of a handler (#178)", () => {
 
   it("is typed from the global options and the command's own options, as the program fills it", async () => {
     expect(handlerOptionsInlined(await programOf(contract))).toContain(
-      "build: (options: { out: string; root?: string }, parentOpts: { root: string; verbose?: boolean; profile?: string; out: string }) => Promise<void>",
+      "build: (options: { out: string }, parentOpts: { root: string; verbose?: boolean; profile?: string; out: string }) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
       const received: unknown[] = [];
       const handlers = { build: async (_opts: unknown, parentOpts: unknown) => void received.push(parentOpts) } as unknown as Handlers;
       await run(handlers, ["build", "--out", "dist"]);
-      await run(handlers, ["--root", "/r", "--verbose", "build", "--out", "dist", "--root", "/own"]);
+      await run(handlers, ["--root", "/r", "--verbose", "build", "--out", "dist"]);
 
-      // A global option's value (its default included) replaces the command's option of the same key; as commander
-      // does, the program reads a global option anywhere in the invocation, so the last `--root` is the global one.
       expect(received).toEqual([
         { root: ".", out: "dist" },
-        { root: "/own", verbose: true, out: "dist" },
+        { root: "/r", verbose: true, out: "dist" },
       ]);
     });
   });

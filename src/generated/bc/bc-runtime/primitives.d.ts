@@ -20,6 +20,9 @@ import { type RelationKind } from "./plan.js";
 export type Expr = unknown;
 /** 遅延評価される被演算子（短絡 and/or/cond/coalesce 用）。 */
 export type Thunk = () => Value;
+export declare function slBind(scope: Scope, head: string): Value;
+export declare function slField(op: "ref" | "refOpt", cur: Value, seg: string): Value;
+export declare function slCat(...parts: Value[]): string;
 /** 参照（native scope walk。中間 null は NULL_REF）。path は静的 string[]。 */
 export declare function ref(path: string[], scope: Scope): Value;
 /** null 安全参照（中間 null は null 伝播）。 */
@@ -64,10 +67,13 @@ export declare function not(a: Value): Value;
 export declare function coalesce(a: Thunk, b: Thunk): Value;
 /** 条件（strict bool。採用側 thunk のみ評価）。 */
 export declare function cond(c: Thunk, then: Thunk, els: Thunk): Value;
+/** 宣言した失敗（条件が真なら DECLARED_FAILURE〔メッセージは理由〕。偽なら rest thunk の値。理由は生成物の文字列リテラル）。 */
+export declare function failIf(c: Thunk, reason: string, rest: Thunk): Value;
 /** 配列長（配列のみ）。 */
 export declare function len(a: Value): Value;
 /** 文字列・配列・Record の value operator（code point 単位。意味論は expr-eval.ts の value-core）。 */
 export declare function strLen(a: Value): Value;
+export declare function codePoint(a: Value): Value;
 /** 整数の 10 進の文字列（expression-ir.md §3.2）。 */
 export declare function intToStr(a: Value): Value;
 export declare function floor(a: Value): Value;
@@ -110,6 +116,7 @@ export declare function at(c: Value, k: Value): Value;
 /** get / getOpt — 計算式の欄の参照。`key` は欄の名前の文字列リテラル。 */
 export declare function get(e: Value, key: string): Value;
 export declare function getOpt(e: Value, key: string): Value;
+export { foldItems } from "./expr-eval.js";
 /** fold — init・over は評価済みの値（評価の順は init → over）。step は (累積値, 要素) から次の累積値を返す（生成コードは束縛を足した scope で式を評価する）。 */
 export declare function fold(init: Value, over: Value, step: (acc: Value, e: Value) => Value): Value;
 /** foldAppend — step が累積値の配列に後ろから足す fold（foldStepAppendKind が "append"）。step は {@link arrAppend} で累積値に足す。 */

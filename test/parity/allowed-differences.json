@@ -1,5 +1,11 @@
 [
   {
+    "rule": "ssot-contracts@0.21.24/docs/config.md#L42",
+    "input": "parseContractString__5b815f08",
+    "expect": { "kind": "throw", "name": "ParseError" },
+    "reason": "引用しない << を通常のキーとして受理していた入力は YAML の構文エラーになる。通常のキーとして使うには \"<<\" と書く。"
+  },
+  {
     "rule": "D-7",
     "input": "parseContractString__37066b5d",
     "expect": {

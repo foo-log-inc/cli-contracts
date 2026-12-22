@@ -80,6 +80,12 @@ export declare function operatorSignature(op: string): OperatorSignature | undef
  */
 export declare function sameType(a: PortableType, b: PortableType): boolean;
 /**
+ * restAssignable — 型 `m` の値を、残りの member の型 `rest` の位置に置けるか（TS の「property の型は string の index signature の型に代入
+ * できる」の可搬型での規則。docs/scp-ir-architecture.md §5.2）。型の同一性、`rest` が `value`、または `rest = opt(U)` で `m` が `null`・
+ * `opt(V)`（V が U に代入できる）・U に代入できる型。guard（5 言語）が `{obj, rest}` の宣言済みの各 member に適用する唯一の規則。
+ */
+export declare function restAssignable(m: PortableType, rest: PortableType): boolean;
+/**
  * resolveOperatorResult — 宣言シグネチャの `result`（固定型 or ルール）に、解決済みオペランド型
  * （`operandTypes`）を適用して operator ノードの結果 `PortableType` を返す。決定できないときは
  * `undefined`（呼び側が `UNTYPED_NODE` にする）。**operator 結果型の意味論はここ 1 箇所だけ**。

@@ -4,6 +4,7 @@ import { promisify } from "node:util";
 import { mkdir, mkdtemp, rm, readFile, writeFile, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { parseYaml } from "ssot-contracts/yaml";
 import {
   LARGE_CONTRACT_COMMAND_SET,
   largeContractYaml,
@@ -301,6 +302,10 @@ command_sets:
       expect(JSON.parse(jsonNoMeta.stdout)).not.toHaveProperty("_meta");
       expect(yaml.stdout).toContain("extractedAt:");
       expect(yamlNoMeta.stdout).toMatch(/^cli_contracts: 0\.1\.0\n/);
+      const { _meta, ...contract } = JSON.parse(json.stdout);
+      expect(contract).toEqual(JSON.parse(jsonNoMeta.stdout));
+      expect(parseYaml(yaml.stdout)).toEqual([{ ..._meta, extractedAt: expect.any(String) }, contract]);
+      expect(parseYaml(yamlNoMeta.stdout)).toEqual([contract]);
     }, 30000);
   });
 
@@ -483,16 +488,20 @@ command_sets:
   });
 
   // ── --format on resolve and agents ─────────────────────
-  describe("--format json on resolve and agents", () => {
-    it("prints JSON", async () => {
-      const [resolved, agents] = await Promise.all([
+  describe("--format on resolve and agents", () => {
+    it("YAML と JSON が同じ値を返す", async () => {
+      const [resolved, agents, resolvedYaml, agentsYaml] = await Promise.all([
         // No leading global --format: the flag comes after the command name.
         runCli(["resolve", "-f", resolve(FIXTURES, "minimal-contract.yaml"), "--format", "json"], { format: "" as "json" }),
         runCli(["agents", "-F", "json"], { format: "" as "json" }),
+        runCli(["resolve", "-f", resolve(FIXTURES, "minimal-contract.yaml")], { format: "yaml" }),
+        runCli(["agents"], { format: "yaml" }),
       ]);
 
       expect(JSON.parse(resolved.stdout)).toHaveProperty("cli_contracts");
       expect(JSON.parse(agents.stdout)).toHaveProperty("agents");
+      expect(parseYaml(resolvedYaml.stdout)).toEqual([JSON.parse(resolved.stdout)]);
+      expect(parseYaml(agentsYaml.stdout)).toEqual([JSON.parse(agents.stdout)]);
     }, 30000);
   });
 
@@ -528,7 +537,7 @@ command_sets:
       expect([own.exitCode, own.stdout, own.stderr]).toEqual([
         2,
         "",
-        `{\n  "code": "INVALID_ARGS",\n  "message": "error: option '--adapter <name>' argument is invalid. Allowed choices are mock, claude, openai, gemini."\n}\n`,
+        `{\n  "code": "INVALID_ARGS",\n  "message": "error: option '--adapter <name>' argument is invalid. Allowed choices are mock, claude, openai."\n}\n`,
       ]);
       // The last value of an option given twice is the one it has.
       expect(twice.exitCode).toBe(2);

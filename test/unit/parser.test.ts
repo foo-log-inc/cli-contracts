@@ -98,6 +98,22 @@ info:
 });
 
 describe("parseConfigString", () => {
+  it.each([
+    ["x: .inf\ny: .nan", 1],
+    ["x: 1\ny: .nan", 2],
+    ["x: &x [*x]", 1],
+  ])("非有限数と循環参照の code と行を保持する (%s)", async (text, line) => {
+    await expect(parseConfigString(text, "test.yaml")).rejects.toMatchObject({
+      name: "ParseError",
+      filePath: "test.yaml",
+      cause: { errors: [{ code: "not-json-compatible", path: `test.yaml:${line}` }] },
+    });
+  });
+
+  it.each(["", "# comment", "---\n", "a: 1\n---\nb: 2", "a: 1\n---\n"])("空文書と複数文書を拒否する (%s)", async (text) => {
+    await expect(parseConfigString(text)).rejects.toThrow("expected one non-empty document");
+  });
+
   it("parses valid config YAML", async () => {
     const yaml = `
 version: 0.1.0

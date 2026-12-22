@@ -4,11 +4,6 @@ import type { GeneratorOutput, GenerateResult } from "../generated/types.js";
 import type { GeneratorConfig, NormalizedContext } from "../generated/contract-types.js";
 import { generateMarkdown, renderCustomTemplates } from "../contract-source.js";
 import { loadCustomEntries } from "../custom-templates.js";
-import { checkRuntimeImport, generateTypeScript } from "./typescript.js";
-import { generateGo } from "./go.js";
-import { generateRust } from "./rust.js";
-import { generatePython } from "./python.js";
-import { generatePhp } from "./php.js";
 
 /** A contract a generator runs on: the file it was read from, its normalized context, and its text (the language generators embed it). */
 export interface GenerateSource {
@@ -30,7 +25,9 @@ export async function runGenerators(
   dryRun = false,
   clean = false,
 ): Promise<GenerateResult> {
-  const results: GeneratorOutput[] = [];
+  // Every generator renders first; --clean then removes the output of those
+  // that rendered, once, before any of them writes (generators may share an output).
+  const outcomes: ({ name: string; result: GeneratorOutput } | { name: string; output: string; files: GeneratedFile[] })[] = [];
 
   for (const [name, config] of Object.entries(generators)) {
     if (filterNames && filterNames.length > 0 && !filterNames.includes(name)) {
@@ -38,7 +35,7 @@ export async function runGenerators(
     }
 
     if (!config.enabled) {
-      results.push({ name, status: "skipped", files: [] });
+      outcomes.push({ name, result: { name, status: "skipped", files: [] } });
       continue;
     }
 
@@ -52,24 +49,36 @@ export async function runGenerators(
         rendered.push(await renderGenerator(config, source.ctx, output, source.contractYaml));
       }
       assertNoConflict(sources, rendered);
-
-      if (clean && !dryRun) {
-        await rm(output, { recursive: true, force: true });
-      }
-
-      const files = await writeFiles(rendered.flat(), dryRun);
-      results.push({ name, status: "success", files });
+      outcomes.push({ name, output, files: rendered.flat() });
     } catch (err) {
-      results.push({
-        name,
-        status: "failed",
-        files: [],
-        error: (err as Error).message,
-      });
+      outcomes.push({ name, result: failedGenerator(name, err) });
+    }
+  }
+
+  if (clean && !dryRun) {
+    for (const output of new Set(outcomes.flatMap((o) => ("output" in o ? [o.output] : [])))) {
+      await rm(output, { recursive: true, force: true });
+    }
+  }
+
+  const results: GeneratorOutput[] = [];
+  for (const outcome of outcomes) {
+    if ("result" in outcome) {
+      results.push(outcome.result);
+      continue;
+    }
+    try {
+      results.push({ name: outcome.name, status: "success", files: await writeFiles(outcome.files, dryRun) });
+    } catch (err) {
+      results.push(failedGenerator(outcome.name, err));
     }
   }
 
   return { generators: results };
+}
+
+function failedGenerator(name: string, err: unknown): GeneratorOutput {
+  return { name, status: "failed", files: [], error: (err as Error).message };
 }
 
 /** A file a generator writes: its absolute path and its text. */
@@ -115,7 +124,7 @@ async function renderGenerator(
 
   const language = LANGUAGE_GENERATORS[templates];
   if (language) {
-    return under(outputPath, Object.entries(language(ctx, options, contractYaml)));
+    return under(outputPath, Object.entries(await language(ctx, options, contractYaml)));
   }
 
   const rendered = await renderCustomTemplates(ctx, await loadCustomEntries(templates), options);
@@ -138,14 +147,16 @@ function requiredOption(options: Record<string, unknown>, name: string, template
 /** The generators of the languages whose programs run on a cli-contracts runtime. */
 const LANGUAGE_GENERATORS: Record<
   string,
-  (ctx: NormalizedContext, options: Record<string, unknown>, contractYaml?: string) => Record<string, string>
+  (ctx: NormalizedContext, options: Record<string, unknown>, contractYaml?: string) => Promise<Record<string, string>>
 > = {
-  "builtin:go": (ctx, options, contractYaml) =>
-    generateGo(ctx, { package: requiredOption(options, "package", "builtin:go"), contractYaml }),
-  "builtin:rust": (ctx, _options, contractYaml) => generateRust(ctx, { contractYaml }),
-  "builtin:python": (ctx, _options, contractYaml) => generatePython(ctx, { contractYaml }),
-  "builtin:php": (ctx, options, contractYaml) =>
-    generatePhp(ctx, { namespace: requiredOption(options, "namespace", "builtin:php"), contractYaml }),
+  "builtin:go": async (ctx, options, contractYaml) =>
+    (await import("./go.js")).generateGo(ctx, { package: requiredOption(options, "package", "builtin:go"), contractYaml }),
+  "builtin:rust": async (ctx, _options, contractYaml) =>
+    (await import("./rust.js")).generateRust(ctx, { contractYaml }),
+  "builtin:python": async (ctx, _options, contractYaml) =>
+    (await import("./python.js")).generatePython(ctx, { contractYaml }),
+  "builtin:php": async (ctx, options, contractYaml) =>
+    (await import("./php.js")).generatePhp(ctx, { namespace: requiredOption(options, "namespace", "builtin:php"), contractYaml }),
 };
 
 /** Writes each file of `files` in their order, unless `dryRun`, and returns their paths in that order. */
@@ -169,6 +180,7 @@ async function renderTypeScript(
   if (runtimeImport !== undefined && (typeof runtimeImport !== "string" || runtimeImport === "")) {
     throw new Error("builtin:typescript options.runtimeImport must be a module specifier");
   }
+  const { checkRuntimeImport, generateTypeScript } = await import("./typescript.js");
   // The consumer's behavior-contracts is checked before anything is generated.
   if (runtimeImport !== undefined) await checkRuntimeImport(runtimeImport, outputPath);
   return generateTypeScript(ctx, {

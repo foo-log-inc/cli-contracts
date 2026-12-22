@@ -81,6 +81,12 @@ describe("runContractTests", () => {
     });
   };
 
+  it.each(["---\n", "id: a\n---\nid: b"])("空または複数のテストケースをファイル名付きで拒否する (%s)", async (text) => {
+    const filePath = join(dir, "cases", "invalid.yaml");
+    await writeFile(filePath, text);
+    await expect(run("a")).rejects.toMatchObject({ name: "ParseError", filePath });
+  });
+
   it("spells each option as the contract declares it, false for a default-true boolean as --no-<name>", async () => {
     await writeFile(join(dir, "cases", "spelled.yaml"), `id: spelled
 commandSet: tool

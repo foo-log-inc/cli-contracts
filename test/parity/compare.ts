@@ -42,7 +42,7 @@ export interface CompareResult {
 }
 
 export interface AllowedDifference {
-  /** 差を許す規則の ID（設計の 5 章の D-1 から D-16）。 */
+  /** 差を許す規則の ID（設計の 5 章の D-1 から D-16、または依存先の仕様の該当箇所）。 */
   rule: string;
   /** 項目の ID（baseline の id、redo の id、negctl の id）。 */
   input: string;

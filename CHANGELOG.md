@@ -1,5 +1,105 @@
 # Changelog
 
+## 0.37.16（2026-12-22）
+
+### 挙動の変更
+
+- これまで成功していた `validate` または program の生成が失敗する契約がある（foo-log-inc/cli-contracts#219（program が宣言どおりに解釈しない option の宣言を validate か program の生成の誤りにする））。
+  - `validate`: command の option が、同じ command set の global option の alias・long flag（`--<name>`、既定が true の boolean の `--no-<name>`）を使う契約は `global-option-overlap` の誤りになる。
+  - program の生成: command の option が `--version`・`-V`、または program が登録する global option（1 つ目の command set の global option と、effects を宣言した契約の `--introspect`）の alias・long flag を使う契約、2 つ目以降の command set の global option が 1 つ目の command set に description を除いて同じ定義で無い契約、alias が 2 件以上の option を持つ契約は、program の生成が誤りになる。誤りの文に対象と直し方を書く。TypeScript の `emitProgram: false`・docs・custom の生成、`validate`・`diff` は成功する。Go・Rust・Python・PHP の生成器は program を必ず生成するため失敗する。
+- `diff` の `--base`・`--head`・`--contract-path`・`--text` を削除し、old と new を必須にした。`diff` は README の「Breaking Change Detection」の変更を全て検出するため、これまで終了コード 0 だった比較が 7 になる場合がある（foo-log-inc/cli-contracts#221（diff の破壊的変更の検出と、契約・README に記載した option・adapter を実装と一致させる））。
+- LLM の command の `--adapter` から `gemini` を、環境変数の宣言から `GEMINI_API_KEY` を削除した（依存の agent-contracts-runtime の adapter は `mock`・`claude`・`openai`）。README の表の `cursor` も削除した（同上）。
+- 生成するラッパー（TypeScript・Go・Python・PHP・Rust）と `test` は、2 文字以上で `-` から始まる値がある呼び出しだけ、option を `--name=値`、位置引数を `--` の後に置く。該当する値の無い呼び出しの引数は変わらない。`--name=値` や `--` を受け付けない CLI に該当する値を渡す呼び出しは失敗する（foo-log-inc/cli-contracts#218（生成ラッパーと test が CLI を契約どおりに呼び出す））。
+
+### 修正
+
+- 生成するラッパーと `test` が、呼び出し側の値を値のまま CLI に渡すようにした。TypeScript のラッパーと `test` は、CLI の出力を全て受け取り、stdin を読む CLI でも終わるようにした（foo-log-inc/cli-contracts#218（生成ラッパーと test が CLI を契約どおりに呼び出す））。
+- command の option と global option が同じ flag を使う契約、program が登録しない宣言（`--version` 等と重なる option、2 つ目以降の command set の global option、2 件目以降の alias）を持つ契約で、program が宣言と異なる解釈をしていた（foo-log-inc/cli-contracts#219（program が宣言どおりに解釈しない option の宣言を validate か program の生成の誤りにする））。
+- command の失敗・名前の不一致を正しく判定する（foo-log-inc/cli-contracts#220（command が失敗・不一致を正しく判定する））。
+  - `test` は、起動できない・signal で終わる・時間内に終わらない CLI の case を失敗にする。配列の値は要素ごとに渡し、repeatable の option は値ごとに flag を付ける。
+  - `test` は、case の `args` を command の引数の宣言の並び（生成した program が読む順）で渡す。command が宣言していない引数の名前は、宣言していない option と同じく誤りにする。
+  - `generate` の未知の生成器名、`test` の未知の `--profile`・`--case` は終了コード 2、`extract` の一致しない command ID は終了コード 8 になる（これまでは 0）。
+  - `version-sync` は info.version を YAML として読んだ値（引用符・行末の comment を除く）で比べる。
+  - `generate --clean` は、全生成器の描画の後、書き込みの前に出力を 1 回だけ削除する。同じ出力先の生成器のファイルが消えなくなった。
+- `diff` が、path の変更、引数の順序の変更、任意から必須への変更、alias・`--no-<name>` の削除、互換性の無い schema の変更などを検出していなかった（foo-log-inc/cli-contracts#221（diff の破壊的変更の検出と、契約・README に記載した option・adapter を実装と一致させる））。
+- 生成する PHP の doc comment が、契約の任意の文字列に対して構文として正しくなるようにした。生成する program の `--introspect` の policy が、file.mode を宣言した引数の読み書きを含んでいなかった。引数の読み書きは `source` が `argument:<name>` の項目になり、`active_options` には含めない。全言語の program に反映するには生成し直す（foo-log-inc/cli-contracts#222（生成する PHP の型注釈と policy に契約の内容を正しく反映する））。
+
+## 0.37.15（2026-12-22）
+
+### 破壊的変更
+
+- ssot-contracts を 0.21.25 に更新した。YAML の読み込み時に、整数表記の値が ±(2^53−1) の範囲を超える場合は、暗黙に丸めず `not-json-compatible` で拒否する。
+- YAML の書き出し時に、同じ範囲を超える整数値の `number` は指数表記になる。例えば `100000000000000000000` は `1e+20` になる。
+
+## 0.37.14（2026-12-22）
+
+### 変更
+
+- YAML の読み書きを ssot-contracts 0.21.24 に統一した。`yaml` パッケージはテストでのみ使用する。設定、テンプレート定義、テストケース、埋め込み契約は空でない文書を 1 つだけ受け付ける。非有限数と循環参照は `not-json-compatible` と行番号で報告する。
+- 引用しない YAML の merge key `<<` は構文エラーになる。通常のキーには `"<<"` を使い、合成が必要な場合は入力前に展開する。
+- behavior-contracts 0.13.29 で各言語のコードを再生成した。`resolveExit` は終了コードに一致する出力先と形式を 1 回の走査で決める。TypeScript の `runtimeImport` で behavior-contracts を指定する場合は `^0.13.29` が必要になる。既定の構成では再生成で更新できる。
+
+## 0.37.13（2026-12-21）
+
+### 変更
+
+- ssot-contracts 0.21.23 と behavior-contracts 0.13.28 で検査コードを再生成し、型変換と標準処理を共有する。
+- TypeScript の生成物では、参照と文字列結合の共通処理を同梱の runtime に移した。既定の構成では再生成だけで更新できる。runtimeImport で behavior-contracts を指定する場合は 0.13.28 に更新する。
+
+## 0.37.12（2026-12-21）
+
+### 変更
+
+- CLI の文書の合成・分割、Relation の解決、検査、参照展開と描画に、契約から生成したコードを使う。文書ごとに一度だけ合成し、読み込みと検査で診断を共有する。Schema の表は `Std.walkSchema` で一度走査し、親の添字から行を組み立てる。
+- ssot-contracts を 0.21.21、behavior-contracts を 0.13.27 に固定した。TypeScript の生成時に `runtimeImport` を指定する場合は、参照先の behavior-contracts を `^0.13.27` に更新する。既定では生成器が runtime を同梱するため、利用側での依存の追加は不要。
+
+## 0.37.11（2026-12-20）
+
+### 変更
+
+- cli-contracts の CLI（bin）は、Node.js の compile cache（`module.enableCompileCache`）を使う。bin を 4 行の入口 `dist/cli-contracts.mjs` にし、cache を有効にしてから bundle（`dist/cli-contracts.bundle.mjs`）を読み込む。同じ bundle の 2 回目以降の実行は、V8 が compile した結果を使う。cache の置き場は `NODE_COMPILE_CACHE`、無ければ OS の一時のディレクトリの下で、`NODE_DISABLE_COMPILE_CACHE` で止まる（Node.js の仕様）。bundle を直接実行する呼び出しは従来どおり動く（cache は使わない）。
+- 生成する TypeScript の program は、command の handler を実行する直前に compile cache を有効にする。`CommandHandlersLoader` で読み込む handler の module とその依存が cache の対象になる。version・help・引数の誤りでは有効にしない。compile cache の無い Node.js（22.1 より前）では、従来どおり cache なしで動く。TypeScript の program は生成し直すと反映される。Go・Rust・Python・PHP の program は変わらない。
+- 依存の ssot-contracts を 0.21.17、behavior-contracts を 0.13.25 にした（完全固定）。契約の検査の behavior（`src/generated/behaviors/`）と behavior-contracts の実行時の写し（`src/bc/bc-runtime/`）を作り直した。生成する program の behavior（`bc/cli-program.ts`）は変わらず、`runtimeImport` で読む runtime の要件（`^0.13.23`）も変わらない。
+- 上の結果、cli-contracts 自身の CLI の 1 回の実行の CPU 時間（user+sys。同じ入力の交互 11 回の中央値、cache は 2 回目以降の実行）は、0.37.10 に比べ `--version` 53→39 ms、`validate` 187→172 ms、`generate typescript -n` 239→220 ms、`docs -n` 270→247 ms になった。出力・診断・終了コードは変わらない。
+
+## 0.37.10（2026-12-20）
+
+### 追加
+
+- 生成する TypeScript の program の `createProgram` は、handler の代わりに handler の読み込みの関数（`CommandHandlersLoader`。`CommandHandlers` の Promise を返す関数）を受け取る。program は command を実行する時に、1 つの program で 1 回だけ呼ぶ。version・help・引数の誤りだけを書く呼び出しは handler の module を読み込まないので、handler が大きい依存を読み込む CLI の起動の所要が減る（`createProgram(async () => (await import("./handlers.js")).handlers, version)`）。読み込んだ handler の型は、直に渡す handler と同じく `CommandHandlers` で照らされる。読み込みの関数の失敗は、それを呼んだ command の失敗になり、同じ program の後の command も同じ失敗になる（foo-log-inc/cli-contracts#197（自身の CLI の所要が置き換えの前の 0.36.3 に比べ 2.1〜3.7 倍になった））。handler を直に渡す呼び出しは従来どおり動く。Go・Rust・Python・PHP の program は変わらない。
+
+
+## 0.37.9（2026-12-20）
+
+### 修正
+
+- cli-contracts 自身の CLI の 1 回の実行の CPU 時間（user+sys）を減らした。同じ入力の交互 11 回の中央値で、0.37.8 に比べ `--version` 134→62 ms、`validate` 392→212 ms、`generate typescript` 549→279 ms、`docs` 544→294 ms（foo-log-inc/cli-contracts#197（自身の CLI の所要が置き換えの前の 0.36.3 に比べ 2.1〜3.7 倍になった））。出力・診断・終了コードは変わらない。
+  - 依存の ssot-contracts を 0.21.13、behavior-contracts を 0.13.23 にした（完全固定）。ssot-contracts は起動の時に自身の契約を解析せず、同じ文書を解析し直さない。behavior-contracts が生成するコードは、式を JavaScript の演算子と局所の変数で評価し、path を名前で引く評価をしない。behavior（`src/bc/` と各言語の runtime の生成物）と契約の検査の behavior（`src/generated/behaviors/`）を、この版で生成し直した。言語の runtime の生成物で変わったのは Rust（`rust/cli_contracts_runtime/src/cli_program.rs`）だけである。
+  - `contracts/`・`schemas/` の文書と `renderers/` の Renderer Contract を、build の時に `ssot-contracts compile-behaviors --documents` で解析し、Contract の解決の記録と precompile したテンプレートとともに `src/generated/behaviors/documents.js` に置く（`npm run behaviors:generate`。`npm run behaviors:check` が生成し直した結果との差分を報告する）。実行の時はこれを使い、文書の解析・Contract の形式の検査・解決・テンプレートの compile をしない。テンプレートと Behavior の source は従来どおり本文で渡す。
+  - `parseContractFile`・`parseContractString` が文書を読む時の構造の検査を、`validateContract` と同じ検査（文書・command・artifact slot の Instance を文書のディレクトリで検査）にし、同じ文書を同じ場所で続けて検査する `validateContract` はその結果を使う。構造の誤りとして報告する違反は従来どおり cli.document の Schema と invariant の code の無い違反だけである。
+  - 生成器が program に埋め込む契約の本文（`contractYaml`）は、CLI が読んだファイルの本文と同じ場合は ssot-contracts が読んだ時の文書を使い、解析し直さない（`readDocumentsOf`）。ほかの本文は 1 回の生成で 1 回だけ解析する（これまでは TypeScript で 3 回、Go・Rust・Python・PHP で 2 回）。
+  - `test` の `matchesSchema` の検査に使う ajv を、その検査の時だけ読み込む。
+
+### 挙動の変更
+
+- 生成する TypeScript の program の behavior（`bc/cli-program.ts`）を behavior-contracts 0.13.23 で生成する。生成器の option `runtimeImport` で runtime を別の module から読む場合、その module の behavior-contracts は 0.13.23 以降（`^0.13.23`）でなければならない。0.13.15〜0.13.22 の環境では生成が失敗し、何も書かない。
+  - 移行: 利用者の behavior-contracts（または runtime を再 export する ssot-contracts の版が依存する behavior-contracts）を 0.13.23 以降にする。runtime の写しを生成する既定の場合は変更不要。
+- 生成する TypeScript の program は、生成し直すと新しい behavior で引数を解釈する（結果は変わらない）。
+
+
+## 0.37.8（2026-12-16）
+
+### 修正
+
+- 生成する program（TypeScript・Go・Rust・Python・PHP）は、繰り返しのオプション（`repeatable: true` の値のオプション）を、1 回の指定で値を 1 つだけ取り、繰り返した指定の値を指定の順に配列へ集めるオプションとして解釈する。`--file A --file B <宛先>` の `<宛先>` は位置引数になり、`<宛先> --file A --file B` と同じ結果（`file` は `["A", "B"]`）になる。help と引数の誤りの文言は、オプションを `--file <path>` の形で書く。これまでは繰り返しのオプションを commander の可変長の形（`--file <path...>`）で登録し、次の `-` で始まる語までの後ろの語を全部そのオプションの値として取り込んでいたため、オプションの後ろに置いた位置引数がオプションの値になり、必須の位置引数の欠落（`error: missing required argument`。`onUsageError` が有る場合は終了コード 2）や、可変長の引数・省略可能な引数の取りこぼしになっていた（foo-log-inc/acen#418（acen send の --file が後ろの宛先まで値として取り込み、宛先を後ろに置く形が失敗する））。可変長の形の登録は最初の版（0.1.0）からで、構文解析を behavior（`CliProgram.parseInvocation`）にした 0.37.0 以降は全言語の program が同じ規則で解釈していた。TypeScript の program は生成し直すと、Go・Rust・Python・PHP の program は runtime をこの版にして生成し直すと反映される。可変長の引数（`variadic: true` の argument）と boolean のオプションの解釈は変わらない。
+- cli-contracts 自身の CLI の繰り返しのオプション（`--file`・`--case`・`audit` の `--checks`）も同じく 1 回の指定で値を 1 つ取る。`generate -f a.yaml typescript` の `typescript` は、`--file` の値でなく生成器の名前（位置引数）になる。
+
+### 挙動の変更
+
+- 繰り返しのオプションに 1 回の指定で複数の値を続けて渡していた呼び出し（`--tag x y`）は、2 つ目以降の値が位置引数になる。位置引数を取らないコマンドでは引数の数の誤り（`error: too many arguments`）になる。
+  - 移行: 値ごとにオプションを指定する（`--tag x --tag y`）。
+- 生成する program の command tree（Go・Rust の `OptionSpec`、TypeScript・Python・PHP の option の辞書）の項目 `variadic` を `repeatable` に改名した。生成する program は runtime と同じ版の cli-contracts で生成し直す。
+
 ## 0.37.7（2026-12-09）
 
 ### 修正

@@ -27,7 +27,7 @@
  * `Object.keys`（列挙可能な文字列キー）しか見ないため、token は正準化・fingerprint・直列化に
  * **一切現れない**。既存の goldens・fingerprint・5 言語境界 self-check は byte-for-byte 不変。
  */
-import type { Catalog, ComponentGraphIR as ComponentGraphIRShape } from "./behavior.js";
+import type { Catalog, ComponentGraphIR as ComponentGraphIRShape, PortableType } from "./behavior.js";
 import type { ComponentGraphIR } from "./ir-handle.js";
 /**
  * DeclarationMeta — compile 済み handle に随伴する**宣言由来メタの全体**（IR に載らない事実の唯一の
@@ -38,10 +38,19 @@ import type { ComponentGraphIR } from "./ir-handle.js";
  *   - `entryPortOrder` — component 名 → **authored な引数順**の input port 名列（#192 規則 1: 生成
  *     エントリは authored シグネチャの 1:1 写像 ＝ 引数はそのままの位置引数）。IR の `inputPorts` は
  *     canonical 正規化でキーが code-point 順に並び替わるため、**宣言順は IR からは復元できない**。
+ *   - `exportedTypes` — `--from` のモジュールが export する interface・type の別名（export の名前と PortableType、
+ *     export の順）。`bc generate --exported-types` の指定時だけ reader が読み、native の emitter が Behavior の
+ *     シグネチャから到達するかに関係なく各言語の型として出力する。指定の無い compile では無い（`undefined`）。
  */
 export interface DeclarationMeta {
     readonly leafCatalog: Catalog;
     readonly entryPortOrder: Readonly<Record<string, readonly string[]>>;
+    readonly exportedTypes?: readonly ExportedTypeDecl[];
+}
+/** {@link DeclarationMeta.exportedTypes} の 1 件（export の名前と、その型の PortableType）。 */
+export interface ExportedTypeDecl {
+    readonly name: string;
+    readonly type: PortableType;
 }
 /**
  * {@link DeclarationMeta} のフィールド閉集合（値の runtime-enumerable SoT）。宣言由来メタは
@@ -49,7 +58,7 @@ export interface DeclarationMeta {
  * 片端しか無いものは #210 と同じ死んだ能力になるので、両端をゲート（ast-equivalence.test.ts /
  * cli-from-ts.test.ts の `[completeness]`）が実測で照合する。
  */
-export declare const DECLARATION_META_KEYS: readonly ["leafCatalog", "entryPortOrder"];
+export declare const DECLARATION_META_KEYS: readonly ["leafCatalog", "entryPortOrder", "exportedTypes"];
 /**
  * NON_COMPILED_IR — 出自ゲート（run/generate/fingerprint 入口）の fail-closed 失敗。
  * un-tokened / hand-built / tampered IR を拒否する（0.8.0 end-state = fail-closed）。

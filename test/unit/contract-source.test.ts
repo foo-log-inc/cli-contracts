@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { contractDiagnostics, contractViolations, knownKeys, structureFailure, validateXAgent } from "../../src/contract-source.js";
+import { contractDiagnostics, contractViolations, parseContractString, knownKeys, structureFailure, validateXAgent } from "../../src/contract-source.js";
 
 const document = (command: Record<string, unknown> = {}) => ({
   cli_contracts: "0.1.0",
@@ -145,4 +145,11 @@ describe("knownKeys", () => {
   it("fails for a definition that does not exist", () => {
     expect(() => knownKeys("NoSuchDefinition")).toThrow(/no definition/);
   });
+});
+
+it("文書に追加されるメンバーの衝突は選択された binding の位置で報告する", async () => {
+  const input = JSON.stringify(document({ $name: "conflict" }));
+  await expect(parseContractString(input)).rejects.toThrow(
+    "member-conflict: the object at '/command_sets/tool/commands/run' already has the member '$name' that the binding #/instances/1 adds",
+  );
 });

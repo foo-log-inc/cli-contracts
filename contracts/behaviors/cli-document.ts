@@ -541,6 +541,45 @@ export class CliContractsDocument {
       : { valid: false, reason: "", items: items };
   }
 
+  @behavior static globalOptionOverlap(self: Self): VerdictWithItems {
+    const lists = this.optionLists(self);
+    // A global option is an option of every command of its command set, so an option of a command cannot use its alias or a long flag.
+    const nested: VerdictItem[][] = lists
+      .filter((l) => !l.global)
+      .map(
+        (l) =>
+          l.options.reduce(
+            (a: { i: Int; items: VerdictItem[] }, o) => ({
+              i: (a.i + 1) as Int,
+              items: [
+                ...a.items,
+                ...lists
+                  .filter((g) => g.global && g.set === l.set)
+                  .map((g) => g.options)
+                  .flat()
+                  .map((g) => ({
+                    global: g.name,
+                    used: [
+                      ...o.aliases.filter((x) => g.aliases.includes(x)).map((x) => "-" + x),
+                      ...o.spellings.filter((x) => g.spellings.includes(x)),
+                    ],
+                  }))
+                  .filter((u) => u.used.length > 0)
+                  .map((u) => ({
+                    path: `${l.base}/${a.i as Int}`,
+                    reason: `Option "${o.name}" of the command "${l.command}" uses ${u.used.join(", ")}, which the global option "${u.global}" of the command set "${l.set}" uses; a global option is an option of every command of the command set: rename the option of the command, or remove it and use the global option`,
+                  })),
+              ],
+            }),
+            { i: 0 as Int, items: [] as VerdictItem[] },
+          ).items,
+      );
+    const items: VerdictItem[] = nested.flat();
+    return items.length === 0
+      ? { valid: true, reason: "", items: [] as VerdictItem[] }
+      : { valid: false, reason: "", items: items };
+  }
+
   @behavior static xagentEffectsContradiction(self: Self): VerdictWithItems {
     const sets = this.commandSets(self);
     // The risk level of the x-agent is below the highest risk level of the effects of the command and of its options (the levels in

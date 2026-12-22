@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { parseYaml } from "ssot-contracts/yaml";
 import type { VersionSyncFile, VersionSyncResult } from "../generated/types.js";
 
 export interface VersionSyncOptions {
@@ -63,7 +64,9 @@ export function applyContractVersion(
     const match = /^(\s+)version:[ \t]*(.*)$/.exec(line);
     if (!match) continue;
 
-    const current = match[2]!.trim();
+    // The value of the scalar as YAML reads it (quoted, or followed by a comment).
+    const value = parseYaml(match[2]!, "info.version")[0];
+    const current = value === null || value === undefined ? "" : String(value);
     if (current === version) return { current, content };
     lines[i] = `${match[1]}version: ${version}`;
     return { current, content: lines.join("\n") };

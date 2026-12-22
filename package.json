@@ -1,12 +1,12 @@
 {
   "name": "cli-contracts",
-  "version": "0.37.7",
+  "version": "0.37.16",
   "description": "Contract-first specification and toolchain for command line interfaces",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "cli-contracts": "dist/cli-contracts.bundle.mjs"
+    "cli-contracts": "dist/cli-contracts.mjs"
   },
   "exports": {
     ".": {
@@ -17,14 +17,17 @@
       "import": "./dist/agent.js",
       "types": "./dist/agent.d.ts"
     },
+    "./bundle": "./bundle/build.mjs",
     "./policy": {
       "import": "./dist/policy.js",
       "types": "./dist/policy.d.ts"
     }
   },
   "files": [
+    "bundle/*.mjs",
+    "dist/cli-contracts.mjs",
     "dist/cli-contracts.bundle.mjs",
-    "dist/bundle",
+    "dist/cli-contracts.bundle.mjs.map",
     "dist/**/*.js",
     "dist/**/*.d.ts",
     "dist/**/*.d.ts.map",
@@ -47,15 +50,15 @@
     "generate:check": "node dist/cli.js generate --dry-run",
     "types:generate": "ssot-contracts types --out src/generated/contract-types.ts",
     "types:check": "ssot-contracts types --out src/generated/contract-types.ts --check",
-    "behaviors:generate": "ssot-contracts compile-behaviors --out src/generated/behaviors --documents --embed contracts/bindings.yaml --embed 'renderers/*.yaml'",
-    "behaviors:check": "ssot-contracts compile-behaviors --out src/generated/behaviors --documents --embed contracts/bindings.yaml --embed 'renderers/*.yaml' --check",
+    "behaviors:generate": "node scripts/compile-behaviors.mjs",
+    "behaviors:check": "npm run behaviors:generate -- --check",
     "prebuild": "npm run generate --silent 2>/dev/null || true",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "bundle": "node esbuild.bundle.mjs",
     "bundle:min": "node esbuild.bundle.mjs --minify",
-    "perf:compare": "npm run bundle:min && node scripts/perf-compare.mjs",
+    "cpu:compare": "npm run bundle:min && bash \"${CLI_CPU_COMPARE:?set CLI_CPU_COMPARE to the path of cli-cpu-compare/compare.sh of foo-log-inc/tools}\" --package cli-contracts --bin cli-contracts --head . --case --version --case 'validate -f cli-contract.yaml' --case 'generate typescript -f cli-contract.yaml -n' --case 'docs -f cli-contract.yaml -n'",
     "prepublishOnly": "npm run clean && npm run build && npm run bundle:min && npm test",
     "test:ci": "vitest run",
     "audit:signatures": "npx --yes npm@11.19.1 audit signatures",
@@ -92,11 +95,10 @@
     "url": "https://github.com/foo-log-inc/cli-contracts/issues"
   },
   "dependencies": {
-    "behavior-contracts": "0.13.19",
+    "behavior-contracts": "0.13.29",
     "commander": "^14.0.3",
     "handlebars": "^4.7.10",
-    "ssot-contracts": "0.21.11",
-    "yaml": "^2.9.1"
+    "ssot-contracts": "0.21.25"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
@@ -106,7 +108,8 @@
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "yaml": "^2.9.1"
   },
   "engines": {
     "node": ">=22.5.0"

@@ -1,5 +1,5 @@
 # The binding of each Contract to the part of a document it checks (the `instances` of the ssot-contracts configuration).
-# src/contract-source.ts adds the files to the binding of the Contract it reads a document of or checks a value against.
+# scripts/compile-behaviors.mjs で分割規則を生成し、実行時には入力文書を渡す。
 # A cli-contract.yaml document is composed with the documents its `extends` names (paths from the directory of the file that
 # writes them); the bindings that select the document declare the same `compose`. The document is the Instance of
 # foo.log.contracts.cli.document, or of foo.log.contracts.cli.document-local when the references to other files are not checked; each command and each artifact

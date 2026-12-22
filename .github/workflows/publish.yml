@@ -74,6 +74,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v$(node -p "require('./package.json').version")"
-          # The command (dist/cli-contracts.bundle.mjs) loads the CLI from dist/bundle/, so the asset holds both.
-          tar -czf cli-contracts-bundle.tar.gz -C dist cli-contracts.bundle.mjs bundle
-          gh release upload "$TAG" cli-contracts-bundle.tar.gz --clobber
+          gh release upload "$TAG" dist/cli-contracts.bundle.mjs --clobber
