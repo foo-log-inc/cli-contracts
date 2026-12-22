@@ -145,7 +145,7 @@ export function prepareGo(contracts: ConformanceContract[], workDir: string): st
     join(workDir, "go.mod"),
     `module conformance\n\ngo 1.21\n\nrequire github.com/foo-log-inc/cli-contracts/go v0.0.0\n\nreplace github.com/foo-log-inc/cli-contracts/go => ${join(REPO, "go")}\n`,
   );
-  const lines = [`cd ${JSON.stringify(workDir)}`];
+  const lines = [`cd ${JSON.stringify(workDir)}`, "go mod tidy"];
   for (const c of contracts) {
     const dir = join(workDir, c.name);
     mkdirSync(join(dir, "gen"), { recursive: true });

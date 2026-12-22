@@ -1,10 +1,9 @@
-//! The runtime of the Rust programs and command wrappers cli-contracts
-//! generates from a CLI contract. A generated program holds its command tree
-//! and dispatches to its handlers; this crate parses an invocation over the
-//! tree by commander's rules, so the program behaves as the TypeScript program
-//! generated from the same contract.
+//! 生成した登録列を clap で解析し、契約の検査とハンドラーの実行を行う。
 
+pub mod cli_parser;
 pub mod cli_program;
+mod parser;
+pub use parser::Parser;
 pub mod client;
 pub mod json;
 pub mod program;
@@ -20,4 +19,4 @@ pub use program::{
 };
 
 /// The version of cli-contracts this runtime belongs to.
-pub const VERSION: &str = "0.37.19";
+pub const VERSION: &str = "0.37.18";

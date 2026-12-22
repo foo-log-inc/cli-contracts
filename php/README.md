@@ -1,8 +1,10 @@
 # cli-contracts PHP runtime
 
-The runtime for the PHP programs and command wrappers that [cli-contracts](https://github.com/foo-log-inc/cli-contracts) generates from a CLI contract (`templates: builtin:php`). A generated program holds its command tree and handler interface; this package (namespace `CliContracts\Runtime`) parses an invocation over the tree by the same rules as the TypeScript program generated from the same contract (which uses commander), and writes the same help, errors, `--introspect` policy and `extract` output.
+[cli-contracts](https://github.com/foo-log-inc/cli-contracts) の `builtin:php` が生成するプログラムとコマンドの wrapper 用のパッケージ。PHP 8.1 以上と `ext-mbstring` が必要で、Symfony Console（`^6.4.51 || ^7.4 || ^8.2`）の `ArgvInput` で引数を解析する。生成器と対応する版に更新し、プログラムを再生成する。
 
-PHP 8.1 or later, with `ext-mbstring`. The package is not published to Packagist: add it from a checkout of this repository with a Composer path repository.
+ヘルプは `prog cmd --help` で表示する。`help` という疑似コマンドは登録しない。オプションの負数は `--limit=-5` のように `=` で渡す。ハイフンで始まる位置引数は `--` の後に置く。
+
+Packagist には公開していない。Composer の path リポジトリにこのリポジトリの `php` ディレクトリを指定する。
 
 ```json
 {

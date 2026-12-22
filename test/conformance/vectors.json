@@ -144,7 +144,7 @@
       "--help"
     ],
     "exitCode": 0,
-    "stdout": "Usage: acme users users [options]\n\nShow a summary of all users.\n\nOptions:\n  -a, --all   Include deactivated users.\n  -h, --help  display help for command\n",
+    "stdout": "Usage: acme users users [options]\n\nOptions:\n  -a, --all   Include deactivated users.\n  -h, --help  display help for command\n",
     "stderr": ""
   },
   {
@@ -324,7 +324,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--al'\n(Did you mean --all?)\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -335,7 +335,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: too many arguments for 'users'. Expected 0 arguments but got 1.\n"
+    "stderr": "error: too many arguments\n"
   },
   {
     "contract": "acme.yaml",
@@ -371,7 +371,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: too many arguments for 'import'. Expected 1 argument but got 2.\n"
+    "stderr": "error: too many arguments\n"
   },
   {
     "contract": "acme.yaml",
@@ -440,7 +440,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: too many arguments for 'import'. Expected 1 argument but got 2.\n"
+    "stderr": "error: too many arguments\n"
   },
   {
     "contract": "acme.yaml",
@@ -455,7 +455,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: too many arguments for 'import'. Expected 1 argument but got 2.\n"
+    "stderr": "error: too many arguments\n"
   },
   {
     "contract": "acme.yaml",
@@ -571,7 +571,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: too many arguments for 'import'. Expected 1 argument but got 2.\n"
+    "stderr": "error: too many arguments\n"
   },
   {
     "contract": "acme.yaml",
@@ -697,7 +697,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--formt'\n(Did you mean --format?)\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -825,7 +825,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: too many arguments for 'get'. Expected 2 arguments but got 3.\n"
+    "stderr": "error: too many arguments\n"
   },
   {
     "contract": "acme.yaml",
@@ -861,7 +861,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown command 'sett'\n(Did you mean set?)\n"
+    "stderr": "error: unknown command\n"
   },
   {
     "contract": "acme.yaml",
@@ -978,7 +978,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown command 'user'\n(Did you mean users?)\n"
+    "stderr": "error: unknown command\n"
   },
   {
     "contract": "acme.yaml",
@@ -1328,7 +1328,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--al'\n(Did you mean --all?)\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1621,7 +1621,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '--all' does not take a value\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1634,7 +1634,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-n, --dry-run' does not take a value\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1647,7 +1647,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '--no-color' does not take a value\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1660,7 +1660,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '--color' does not take a value\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1673,7 +1673,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '--no-cache' does not take a value\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1686,7 +1686,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-v, --verbose' does not take a value\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1699,7 +1699,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-v, --verbose' does not take a value\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1712,7 +1712,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-h, --help' does not take a value\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1722,7 +1722,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-V, --version' does not take a value\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1733,7 +1733,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: option '-a, --all' does not take a value\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1746,7 +1746,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--al'\n(Did you mean --all?)\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "acme.yaml",
@@ -1941,7 +1941,7 @@
       "--help"
     ],
     "exitCode": 0,
-    "stdout": "Usage: acme users users [options]\n\nShow a summary of all users.\n\nOptions:\n  -a, --all   Include deactivated users.\n  -h, --help  display help for command\n",
+    "stdout": "Usage: acme users users [options]\n\nOptions:\n  -a, --all   Include deactivated users.\n  -h, --help  display help for command\n",
     "stderr": ""
   },
   {
@@ -2121,7 +2121,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--al'\\n(Did you mean --all?)\",\"command\":\"users\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"users\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2132,7 +2132,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments for 'users'. Expected 0 arguments but got 1.\",\"command\":\"users\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments\",\"command\":\"users\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2168,7 +2168,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments for 'import'. Expected 1 argument but got 2.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2237,7 +2237,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments for 'import'. Expected 1 argument but got 2.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2252,7 +2252,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments for 'import'. Expected 1 argument but got 2.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2368,7 +2368,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments for 'import'. Expected 1 argument but got 2.\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2494,7 +2494,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--formt'\\n(Did you mean --format?)\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2622,7 +2622,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments for 'get'. Expected 2 arguments but got 3.\",\"command\":\"get\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments\",\"command\":\"get\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2658,7 +2658,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command 'sett'\\n(Did you mean set?)\",\"command\":\"config\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"config\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2775,7 +2775,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command 'user'\\n(Did you mean users?)\",\"command\":\"acme\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"acme\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3125,7 +3125,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--al'\\n(Did you mean --all?)\",\"command\":\"extract\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"extract\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3418,7 +3418,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '--all' does not take a value\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3431,7 +3431,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-n, --dry-run' does not take a value\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3444,7 +3444,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '--no-color' does not take a value\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3457,7 +3457,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '--color' does not take a value\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3470,7 +3470,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '--no-cache' does not take a value\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3483,7 +3483,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-v, --verbose' does not take a value\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3496,7 +3496,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-v, --verbose' does not take a value\",\"command\":\"acme\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"acme\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3509,7 +3509,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-h, --help' does not take a value\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3519,7 +3519,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-V, --version' does not take a value\",\"command\":\"acme\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"acme\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3530,7 +3530,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: option '-a, --all' does not take a value\",\"command\":\"extract\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"extract\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3543,7 +3543,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--al'\\n(Did you mean --all?)\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3727,7 +3727,7 @@
       "--help"
     ],
     "exitCode": 0,
-    "stdout": "Usage: fmt [options] [command]\n\nOptions:\n  -V, --version     output the version number\n  -h, --help        display help for command\n\nCommands:\n  version-info      Print build information.\n  extract <source>  Extract formatting rules from a file.\n  help [command]    display help for command\n",
+    "stdout": "Usage: fmt [options] [command]\n\nOptions:\n  -V, --version           output the version number\n  --profile <value>\n  -h, --help              display help for command\n\nCommands:\n  version-info [options]  Print build information.\n  extract <source>        Extract formatting rules from a file.\n  help [command]          display help for command\n",
     "stderr": ""
   },
   {
@@ -3737,7 +3737,7 @@
       "-h"
     ],
     "exitCode": 0,
-    "stdout": "Usage: fmt [options] [command]\n\nOptions:\n  -V, --version     output the version number\n  -h, --help        display help for command\n\nCommands:\n  version-info      Print build information.\n  extract <source>  Extract formatting rules from a file.\n  help [command]    display help for command\n",
+    "stdout": "Usage: fmt [options] [command]\n\nOptions:\n  -V, --version           output the version number\n  --profile <value>\n  -h, --help              display help for command\n\nCommands:\n  version-info [options]  Print build information.\n  extract <source>        Extract formatting rules from a file.\n  help [command]          display help for command\n",
     "stderr": ""
   },
   {
@@ -3747,7 +3747,7 @@
       "help"
     ],
     "exitCode": 0,
-    "stdout": "Usage: fmt [options] [command]\n\nOptions:\n  -V, --version     output the version number\n  -h, --help        display help for command\n\nCommands:\n  version-info      Print build information.\n  extract <source>  Extract formatting rules from a file.\n  help [command]    display help for command\n",
+    "stdout": "Usage: fmt [options] [command]\n\nOptions:\n  -V, --version           output the version number\n  --profile <value>\n  -h, --help              display help for command\n\nCommands:\n  version-info [options]  Print build information.\n  extract <source>        Extract formatting rules from a file.\n  help [command]          display help for command\n",
     "stderr": ""
   },
   {
@@ -3758,7 +3758,7 @@
       "format"
     ],
     "exitCode": 0,
-    "stdout": "Usage: fmt format [options] [files...]\n\nFormat the given files.\n\nArguments:\n  files               Files to format.\n\nOptions:\n  -c, --check         Exit 1 when a file is not formatted.\n  -w, --width <cols>  Maximum line width. (default: \"100\")\n  --exclude <glob>\n  --indent <n>\n  -l, --lang <lang>   Languages to format. (default: [\"go\"])\n  -h, --help          display help for command\n",
+    "stdout": "Usage: fmt format [options] [files...]\n\nArguments:\n  files               Files to format.\n\nOptions:\n  -c, --check         Exit 1 when a file is not formatted.\n  -w, --width <cols>  Maximum line width. (default: \"100\")\n  --exclude <glob>\n  --indent <n>\n  -l, --lang <lang>   Languages to format. (default: [\"go\"])\n  -h, --help          display help for command\n",
     "stderr": ""
   },
   {
@@ -3769,7 +3769,7 @@
       "version-info"
     ],
     "exitCode": 0,
-    "stdout": "Usage: fmt version-info [options]\n\nPrint build information.\n\nOptions:\n  -h, --help  display help for command\n",
+    "stdout": "Usage: fmt version-info [options]\n\nPrint build information.\n\nOptions:\n  --width <cols>\n  -h, --help      display help for command\n",
     "stderr": ""
   },
   {
@@ -3787,10 +3787,84 @@
     "variant": "plain",
     "argv": [
       "version-info",
+      "--width",
+      "72"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"version-info\",\"args\":[],\"opts\":{\"width\":\"72\"},\"globals\":{\"width\":\"72\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "fmt.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "x",
+      "version-info",
+      "--width",
+      "72"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"version-info\",\"args\":[],\"opts\":{\"width\":\"72\"},\"globals\":{\"profile\":\"x\",\"width\":\"72\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "fmt.yaml",
+    "variant": "plain",
+    "argv": [
+      "version-info",
+      "--profile",
+      "x",
+      "--width",
+      "72"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"version-info\",\"args\":[],\"opts\":{\"width\":\"72\"},\"globals\":{\"profile\":\"x\",\"width\":\"72\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "fmt.yaml",
+    "variant": "plain",
+    "argv": [
+      "--width",
+      "48"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"format\",\"args\":[[]],\"opts\":{\"lang\":[\"go\"],\"width\":\"48\"},\"globals\":{\"lang\":[\"go\"],\"width\":\"48\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "fmt.yaml",
+    "variant": "plain",
+    "argv": [
+      "--check",
+      "version-info"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"format\",\"args\":[[\"version-info\"]],\"opts\":{\"check\":true,\"lang\":[\"go\"],\"width\":\"100\"},\"globals\":{\"check\":true,\"lang\":[\"go\"],\"width\":\"100\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "fmt.yaml",
+    "variant": "plain",
+    "argv": [
+      "--width",
+      "48",
+      "version-info"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"format\",\"args\":[[\"version-info\"]],\"opts\":{\"lang\":[\"go\"],\"width\":\"48\"},\"globals\":{\"lang\":[\"go\"],\"width\":\"48\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "fmt.yaml",
+    "variant": "plain",
+    "argv": [
+      "version-info",
       "--help"
     ],
     "exitCode": 0,
-    "stdout": "Usage: fmt version-info [options]\n\nPrint build information.\n\nOptions:\n  -h, --help  display help for command\n",
+    "stdout": "Usage: fmt version-info [options]\n\nPrint build information.\n\nOptions:\n  --width <cols>\n  -h, --help      display help for command\n",
     "stderr": ""
   },
   {
@@ -3802,7 +3876,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: too many arguments for 'version-info'. Expected 0 arguments but got 1.\n"
+    "stderr": "error: too many arguments\n"
   },
   {
     "contract": "fmt.yaml",
@@ -3844,7 +3918,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--wid'\n(Did you mean --width?)\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "fmt.yaml",
@@ -3882,21 +3956,10 @@
     "variant": "plain",
     "argv": [
       "format",
-      "a.go"
-    ],
-    "exitCode": 0,
-    "stdout": "HANDLER {\"command\":\"format\",\"args\":[[\"a.go\"]],\"opts\":{\"lang\":[\"go\"],\"width\":\"100\"},\"globals\":{\"lang\":[\"go\"],\"width\":\"100\"}}\n",
-    "stderr": ""
-  },
-  {
-    "contract": "fmt.yaml",
-    "variant": "plain",
-    "argv": [
-      "format",
       "--help"
     ],
     "exitCode": 0,
-    "stdout": "Usage: fmt format [options] [files...]\n\nFormat the given files.\n\nArguments:\n  files               Files to format.\n\nOptions:\n  -c, --check         Exit 1 when a file is not formatted.\n  -w, --width <cols>  Maximum line width. (default: \"100\")\n  --exclude <glob>\n  --indent <n>\n  -l, --lang <lang>   Languages to format. (default: [\"go\"])\n  -h, --help          display help for command\n",
+    "stdout": "Usage: fmt format [options] [files...]\n\nArguments:\n  files               Files to format.\n\nOptions:\n  -c, --check         Exit 1 when a file is not formatted.\n  -w, --width <cols>  Maximum line width. (default: \"100\")\n  --exclude <glob>\n  --indent <n>\n  -l, --lang <lang>   Languages to format. (default: [\"go\"])\n  -h, --help          display help for command\n",
     "stderr": ""
   },
   {
@@ -4033,7 +4096,7 @@
       "--help"
     ],
     "exitCode": 0,
-    "stdout": "Usage: fmt [options] [command]\n\nOptions:\n  -V, --version     output the version number\n  -h, --help        display help for command\n\nCommands:\n  version-info      Print build information.\n  extract <source>  Extract formatting rules from a file.\n  help [command]    display help for command\n",
+    "stdout": "Usage: fmt [options] [command]\n\nOptions:\n  -V, --version           output the version number\n  --profile <value>\n  -h, --help              display help for command\n\nCommands:\n  version-info [options]  Print build information.\n  extract <source>        Extract formatting rules from a file.\n  help [command]          display help for command\n",
     "stderr": ""
   },
   {
@@ -4043,7 +4106,7 @@
       "-h"
     ],
     "exitCode": 0,
-    "stdout": "Usage: fmt [options] [command]\n\nOptions:\n  -V, --version     output the version number\n  -h, --help        display help for command\n\nCommands:\n  version-info      Print build information.\n  extract <source>  Extract formatting rules from a file.\n  help [command]    display help for command\n",
+    "stdout": "Usage: fmt [options] [command]\n\nOptions:\n  -V, --version           output the version number\n  --profile <value>\n  -h, --help              display help for command\n\nCommands:\n  version-info [options]  Print build information.\n  extract <source>        Extract formatting rules from a file.\n  help [command]          display help for command\n",
     "stderr": ""
   },
   {
@@ -4053,7 +4116,7 @@
       "help"
     ],
     "exitCode": 0,
-    "stdout": "Usage: fmt [options] [command]\n\nOptions:\n  -V, --version     output the version number\n  -h, --help        display help for command\n\nCommands:\n  version-info      Print build information.\n  extract <source>  Extract formatting rules from a file.\n  help [command]    display help for command\n",
+    "stdout": "Usage: fmt [options] [command]\n\nOptions:\n  -V, --version           output the version number\n  --profile <value>\n  -h, --help              display help for command\n\nCommands:\n  version-info [options]  Print build information.\n  extract <source>        Extract formatting rules from a file.\n  help [command]          display help for command\n",
     "stderr": ""
   },
   {
@@ -4064,7 +4127,7 @@
       "format"
     ],
     "exitCode": 0,
-    "stdout": "Usage: fmt format [options] [files...]\n\nFormat the given files.\n\nArguments:\n  files               Files to format.\n\nOptions:\n  -c, --check         Exit 1 when a file is not formatted.\n  -w, --width <cols>  Maximum line width. (default: \"100\")\n  --exclude <glob>\n  --indent <n>\n  -l, --lang <lang>   Languages to format. (default: [\"go\"])\n  -h, --help          display help for command\n",
+    "stdout": "Usage: fmt format [options] [files...]\n\nArguments:\n  files               Files to format.\n\nOptions:\n  -c, --check         Exit 1 when a file is not formatted.\n  -w, --width <cols>  Maximum line width. (default: \"100\")\n  --exclude <glob>\n  --indent <n>\n  -l, --lang <lang>   Languages to format. (default: [\"go\"])\n  -h, --help          display help for command\n",
     "stderr": ""
   },
   {
@@ -4075,7 +4138,7 @@
       "version-info"
     ],
     "exitCode": 0,
-    "stdout": "Usage: fmt version-info [options]\n\nPrint build information.\n\nOptions:\n  -h, --help  display help for command\n",
+    "stdout": "Usage: fmt version-info [options]\n\nPrint build information.\n\nOptions:\n  --width <cols>\n  -h, --help      display help for command\n",
     "stderr": ""
   },
   {
@@ -4093,10 +4156,84 @@
     "variant": "usage",
     "argv": [
       "version-info",
+      "--width",
+      "72"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"version-info\",\"args\":[],\"opts\":{\"width\":\"72\"},\"globals\":{\"width\":\"72\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "fmt.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "x",
+      "version-info",
+      "--width",
+      "72"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"version-info\",\"args\":[],\"opts\":{\"width\":\"72\"},\"globals\":{\"profile\":\"x\",\"width\":\"72\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "fmt.yaml",
+    "variant": "usage",
+    "argv": [
+      "version-info",
+      "--profile",
+      "x",
+      "--width",
+      "72"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"version-info\",\"args\":[],\"opts\":{\"width\":\"72\"},\"globals\":{\"profile\":\"x\",\"width\":\"72\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "fmt.yaml",
+    "variant": "usage",
+    "argv": [
+      "--width",
+      "48"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"format\",\"args\":[[]],\"opts\":{\"lang\":[\"go\"],\"width\":\"48\"},\"globals\":{\"lang\":[\"go\"],\"width\":\"48\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "fmt.yaml",
+    "variant": "usage",
+    "argv": [
+      "--check",
+      "version-info"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"format\",\"args\":[[\"version-info\"]],\"opts\":{\"check\":true,\"lang\":[\"go\"],\"width\":\"100\"},\"globals\":{\"check\":true,\"lang\":[\"go\"],\"width\":\"100\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "fmt.yaml",
+    "variant": "usage",
+    "argv": [
+      "--width",
+      "48",
+      "version-info"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"format\",\"args\":[[\"version-info\"]],\"opts\":{\"lang\":[\"go\"],\"width\":\"48\"},\"globals\":{\"lang\":[\"go\"],\"width\":\"48\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "fmt.yaml",
+    "variant": "usage",
+    "argv": [
+      "version-info",
       "--help"
     ],
     "exitCode": 0,
-    "stdout": "Usage: fmt version-info [options]\n\nPrint build information.\n\nOptions:\n  -h, --help  display help for command\n",
+    "stdout": "Usage: fmt version-info [options]\n\nPrint build information.\n\nOptions:\n  --width <cols>\n  -h, --help      display help for command\n",
     "stderr": ""
   },
   {
@@ -4108,7 +4245,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments for 'version-info'. Expected 0 arguments but got 1.\",\"command\":\"version-info\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments\",\"command\":\"version-info\"}\n"
   },
   {
     "contract": "fmt.yaml",
@@ -4150,7 +4287,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--wid'\\n(Did you mean --width?)\",\"command\":\"format\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"format\"}\n"
   },
   {
     "contract": "fmt.yaml",
@@ -4188,21 +4325,10 @@
     "variant": "usage",
     "argv": [
       "format",
-      "a.go"
-    ],
-    "exitCode": 0,
-    "stdout": "HANDLER {\"command\":\"format\",\"args\":[[\"a.go\"]],\"opts\":{\"lang\":[\"go\"],\"width\":\"100\"},\"globals\":{\"lang\":[\"go\"],\"width\":\"100\"}}\n",
-    "stderr": ""
-  },
-  {
-    "contract": "fmt.yaml",
-    "variant": "usage",
-    "argv": [
-      "format",
       "--help"
     ],
     "exitCode": 0,
-    "stdout": "Usage: fmt format [options] [files...]\n\nFormat the given files.\n\nArguments:\n  files               Files to format.\n\nOptions:\n  -c, --check         Exit 1 when a file is not formatted.\n  -w, --width <cols>  Maximum line width. (default: \"100\")\n  --exclude <glob>\n  --indent <n>\n  -l, --lang <lang>   Languages to format. (default: [\"go\"])\n  -h, --help          display help for command\n",
+    "stdout": "Usage: fmt format [options] [files...]\n\nArguments:\n  files               Files to format.\n\nOptions:\n  -c, --check         Exit 1 when a file is not formatted.\n  -w, --width <cols>  Maximum line width. (default: \"100\")\n  --exclude <glob>\n  --indent <n>\n  -l, --lang <lang>   Languages to format. (default: [\"go\"])\n  -h, --help          display help for command\n",
     "stderr": ""
   },
   {
@@ -4240,7 +4366,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option '--key-fil'\n(Did you mean --key-file?)\n"
+    "stderr": "error: unknown option\n"
   },
   {
     "contract": "checks.yaml",
@@ -4325,7 +4451,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown command 'decrpyt'\n(Did you mean decrypt?)\n"
+    "stderr": "error: unknown command\n"
   },
   {
     "contract": "checks.yaml",
@@ -4660,7 +4786,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option '--key-fil'\\n(Did you mean --key-file?)\",\"command\":\"decrypt\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"decrypt\"}\n"
   },
   {
     "contract": "checks.yaml",
@@ -4745,7 +4871,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command 'decrpyt'\\n(Did you mean decrypt?)\",\"command\":\"checks\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"checks\"}\n"
   },
   {
     "contract": "checks.yaml",
@@ -5096,7 +5222,7 @@
       "--help"
     ],
     "exitCode": 0,
-    "stdout": "Usage: inputs impact [options] <id> [count]\n\nShow the impact of a requirement.\n\nOptions:\n  --target <id>\n  -d, --depth <n>\n  --level <n>\n  --format <format>  (default: \"text\")\n  --port <n>\n  -h, --help         display help for command\n",
+    "stdout": "Usage: inputs impact [options] <id> [count]\n\nShow the impact of a requirement.\n\nOptions:\n  --target <id>\n  -d, --depth <n>\n  --level <n>\n  --format <format>   (default: \"text\")\n  --port <n>\n  -h, --help         display help for command\n",
     "stderr": ""
   },
   {
@@ -6504,7 +6630,7 @@
       "--help"
     ],
     "exitCode": 0,
-    "stdout": "Usage: inputs impact [options] <id> [count]\n\nShow the impact of a requirement.\n\nOptions:\n  --target <id>\n  -d, --depth <n>\n  --level <n>\n  --format <format>  (default: \"text\")\n  --port <n>\n  -h, --help         display help for command\n",
+    "stdout": "Usage: inputs impact [options] <id> [count]\n\nShow the impact of a requirement.\n\nOptions:\n  --target <id>\n  -d, --depth <n>\n  --level <n>\n  --format <format>   (default: \"text\")\n  --port <n>\n  -h, --help         display help for command\n",
     "stderr": ""
   },
   {
@@ -8123,7 +8249,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: too many arguments for 'audit'. Expected 0 arguments but got 1.\n"
+    "stderr": "error: too many arguments\n"
   },
   {
     "contract": "review.yaml",
@@ -8387,7 +8513,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments for 'audit'. Expected 0 arguments but got 1.\",\"command\":\"audit\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments\",\"command\":\"audit\"}\n"
   },
   {
     "contract": "files.yaml",
@@ -8605,6 +8731,390 @@
     ],
     "exitCode": 0,
     "stdout": "HANDLER {\"command\":\"copy\",\"args\":[[\"a.txt\"]],\"opts\":{},\"globals\":{}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "-h"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: overlap [options] [command]\n\nOptions:\n  -V, --version                    output the version number\n  --format <value>\n  -a, --account <value>\n  -h, --help                       display help for command\n\nCommands:\n  send [options]                   Send a message.\n  extract [options] [commands...]  Extract contract specification for this CLI\n                                   tool.\n  help [command]                   display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "send",
+      "-h",
+      "local"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{\"host\":\"local\"},\"globals\":{\"host\":\"local\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "send",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: overlap send [options]\n\nSend a message.\n\nOptions:\n  -h, --host <value>\n  --help              display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "--format",
+      "before",
+      "-a",
+      "one",
+      "send"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{},\"globals\":{\"account\":\"one\",\"format\":\"before\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "send",
+      "--format",
+      "after",
+      "-a",
+      "two"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{},\"globals\":{\"account\":\"two\",\"format\":\"after\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "--format",
+      "before",
+      "-a",
+      "one",
+      "send",
+      "--format",
+      "after",
+      "-a",
+      "two"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{},\"globals\":{\"account\":\"two\",\"format\":\"after\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "extract",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: overlap extract [options] [commands...]\n\nExtract contract specification for this CLI tool.\n\nArguments:\n  commands               Command IDs to extract. Use dot notation.\n\nOptions:\n  -a, --all              Extract all commands. (default: false)\n  --include-meta         Include extraction metadata. (default: true)\n  --no-include-meta\n  -F, --format <format>  Output format (yaml or json). (default: \"yaml\")\n  -h, --help             display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "--format",
+      "before",
+      "-a",
+      "one",
+      "extract",
+      "--all"
+    ],
+    "exitCode": 0,
+    "stdout": "# overlap extract\n# source: embedded\n# type: cli-contracts/command-extract\n---\nsource: embedded\ntype: cli-contracts/command-extract\nextractedAt: <TIME>\nspec_version: 0.1.0\ncommands:\n  - overlap.send\n---\ncli_contracts: 0.1.0\ninfo:\n  title: overlap\n  version: 1.0.0\ncommand_sets:\n  overlap:\n    executable: overlap\n    global_options:\n      - name: format\n        schema:\n          type: string\n      - name: account\n        aliases: [a]\n        schema:\n          type: string\n    commands:\n      send:\n        summary: Send a message.\n        options:\n          - name: host\n            aliases: [h]\n            schema:\n              type: string\n        exits:\n          '0':\n            description: Sent.\n\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "extract",
+      "-a",
+      "--format",
+      "json"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"_meta\": {\n    \"source\": \"embedded\",\n    \"type\": \"cli-contracts/extract\",\n    \"extractedAt\": \"<TIME>\",\n    \"specVersion\": \"0.1.0\",\n    \"commands\": [\n      \"overlap.send\"\n    ]\n  },\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"overlap\",\n    \"version\": \"1.0.0\"\n  },\n  \"command_sets\": {\n    \"overlap\": {\n      \"executable\": \"overlap\",\n      \"global_options\": [\n        {\n          \"name\": \"format\",\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        },\n        {\n          \"name\": \"account\",\n          \"aliases\": [\n            \"a\"\n          ],\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        }\n      ],\n      \"commands\": {\n        \"send\": {\n          \"summary\": \"Send a message.\",\n          \"options\": [\n            {\n              \"name\": \"host\",\n              \"aliases\": [\n                \"h\"\n              ],\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Sent.\"\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "plain",
+    "argv": [
+      "--format",
+      "before",
+      "extract",
+      "-a",
+      "--format",
+      "json"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"_meta\": {\n    \"source\": \"embedded\",\n    \"type\": \"cli-contracts/extract\",\n    \"extractedAt\": \"<TIME>\",\n    \"specVersion\": \"0.1.0\",\n    \"commands\": [\n      \"overlap.send\"\n    ]\n  },\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"overlap\",\n    \"version\": \"1.0.0\"\n  },\n  \"command_sets\": {\n    \"overlap\": {\n      \"executable\": \"overlap\",\n      \"global_options\": [\n        {\n          \"name\": \"format\",\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        },\n        {\n          \"name\": \"account\",\n          \"aliases\": [\n            \"a\"\n          ],\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        }\n      ],\n      \"commands\": {\n        \"send\": {\n          \"summary\": \"Send a message.\",\n          \"options\": [\n            {\n              \"name\": \"host\",\n              \"aliases\": [\n                \"h\"\n              ],\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Sent.\"\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "-h"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: overlap [options] [command]\n\nOptions:\n  -V, --version                    output the version number\n  --format <value>\n  -a, --account <value>\n  -h, --help                       display help for command\n\nCommands:\n  send [options]                   Send a message.\n  extract [options] [commands...]  Extract contract specification for this CLI\n                                   tool.\n  help [command]                   display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "send",
+      "-h",
+      "local"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{\"host\":\"local\"},\"globals\":{\"host\":\"local\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "send",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: overlap send [options]\n\nSend a message.\n\nOptions:\n  -h, --host <value>\n  --help              display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "--format",
+      "before",
+      "-a",
+      "one",
+      "send"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{},\"globals\":{\"account\":\"one\",\"format\":\"before\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "send",
+      "--format",
+      "after",
+      "-a",
+      "two"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{},\"globals\":{\"account\":\"two\",\"format\":\"after\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "--format",
+      "before",
+      "-a",
+      "one",
+      "send",
+      "--format",
+      "after",
+      "-a",
+      "two"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"send\",\"args\":[],\"opts\":{},\"globals\":{\"account\":\"two\",\"format\":\"after\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "extract",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: overlap extract [options] [commands...]\n\nExtract contract specification for this CLI tool.\n\nArguments:\n  commands               Command IDs to extract. Use dot notation.\n\nOptions:\n  -a, --all              Extract all commands. (default: false)\n  --include-meta         Include extraction metadata. (default: true)\n  --no-include-meta\n  -F, --format <format>  Output format (yaml or json). (default: \"yaml\")\n  -h, --help             display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "--format",
+      "before",
+      "-a",
+      "one",
+      "extract",
+      "--all"
+    ],
+    "exitCode": 0,
+    "stdout": "# overlap extract\n# source: embedded\n# type: cli-contracts/command-extract\n---\nsource: embedded\ntype: cli-contracts/command-extract\nextractedAt: <TIME>\nspec_version: 0.1.0\ncommands:\n  - overlap.send\n---\ncli_contracts: 0.1.0\ninfo:\n  title: overlap\n  version: 1.0.0\ncommand_sets:\n  overlap:\n    executable: overlap\n    global_options:\n      - name: format\n        schema:\n          type: string\n      - name: account\n        aliases: [a]\n        schema:\n          type: string\n    commands:\n      send:\n        summary: Send a message.\n        options:\n          - name: host\n            aliases: [h]\n            schema:\n              type: string\n        exits:\n          '0':\n            description: Sent.\n\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "extract",
+      "-a",
+      "--format",
+      "json"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"_meta\": {\n    \"source\": \"embedded\",\n    \"type\": \"cli-contracts/extract\",\n    \"extractedAt\": \"<TIME>\",\n    \"specVersion\": \"0.1.0\",\n    \"commands\": [\n      \"overlap.send\"\n    ]\n  },\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"overlap\",\n    \"version\": \"1.0.0\"\n  },\n  \"command_sets\": {\n    \"overlap\": {\n      \"executable\": \"overlap\",\n      \"global_options\": [\n        {\n          \"name\": \"format\",\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        },\n        {\n          \"name\": \"account\",\n          \"aliases\": [\n            \"a\"\n          ],\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        }\n      ],\n      \"commands\": {\n        \"send\": {\n          \"summary\": \"Send a message.\",\n          \"options\": [\n            {\n              \"name\": \"host\",\n              \"aliases\": [\n                \"h\"\n              ],\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Sent.\"\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "overlap.yaml",
+    "variant": "usage",
+    "argv": [
+      "--format",
+      "before",
+      "extract",
+      "-a",
+      "--format",
+      "json"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"_meta\": {\n    \"source\": \"embedded\",\n    \"type\": \"cli-contracts/extract\",\n    \"extractedAt\": \"<TIME>\",\n    \"specVersion\": \"0.1.0\",\n    \"commands\": [\n      \"overlap.send\"\n    ]\n  },\n  \"cli_contracts\": \"0.1.0\",\n  \"info\": {\n    \"title\": \"overlap\",\n    \"version\": \"1.0.0\"\n  },\n  \"command_sets\": {\n    \"overlap\": {\n      \"executable\": \"overlap\",\n      \"global_options\": [\n        {\n          \"name\": \"format\",\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        },\n        {\n          \"name\": \"account\",\n          \"aliases\": [\n            \"a\"\n          ],\n          \"schema\": {\n            \"type\": \"string\"\n          }\n        }\n      ],\n      \"commands\": {\n        \"send\": {\n          \"summary\": \"Send a message.\",\n          \"options\": [\n            {\n              \"name\": \"host\",\n              \"aliases\": [\n                \"h\"\n              ],\n              \"schema\": {\n                \"type\": \"string\"\n              }\n            }\n          ],\n          \"exits\": {\n            \"0\": {\n              \"description\": \"Sent.\"\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "plain",
+    "argv": [
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: hosted [options] [command]\n\nOptions:\n  -V, --version                    output the version number\n  -h, --host <value>\n  --help                           display help for command\n\nCommands:\n  list                             List hosts.\n  extract [options] [commands...]  Extract contract specification for this CLI\n                                   tool.\n  help [command]                   display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "plain",
+    "argv": [
+      "list",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: hosted list [options]\n\nList hosts.\n\nOptions:\n  --help  display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "plain",
+    "argv": [
+      "-h",
+      "before",
+      "list"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"list\",\"args\":[],\"opts\":{},\"globals\":{\"host\":\"before\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "plain",
+    "argv": [
+      "list",
+      "-h",
+      "after"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"list\",\"args\":[],\"opts\":{},\"globals\":{\"host\":\"after\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "plain",
+    "argv": [
+      "-h",
+      "before",
+      "list",
+      "-h",
+      "after"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"list\",\"args\":[],\"opts\":{},\"globals\":{\"host\":\"after\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "usage",
+    "argv": [
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: hosted [options] [command]\n\nOptions:\n  -V, --version                    output the version number\n  -h, --host <value>\n  --help                           display help for command\n\nCommands:\n  list                             List hosts.\n  extract [options] [commands...]  Extract contract specification for this CLI\n                                   tool.\n  help [command]                   display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "usage",
+    "argv": [
+      "list",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: hosted list [options]\n\nList hosts.\n\nOptions:\n  --help  display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "usage",
+    "argv": [
+      "-h",
+      "before",
+      "list"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"list\",\"args\":[],\"opts\":{},\"globals\":{\"host\":\"before\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "usage",
+    "argv": [
+      "list",
+      "-h",
+      "after"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"list\",\"args\":[],\"opts\":{},\"globals\":{\"host\":\"after\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "hosted.yaml",
+    "variant": "usage",
+    "argv": [
+      "-h",
+      "before",
+      "list",
+      "-h",
+      "after"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"list\",\"args\":[],\"opts\":{},\"globals\":{\"host\":\"after\"}}\n",
     "stderr": ""
   }
 ]

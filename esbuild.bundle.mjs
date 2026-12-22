@@ -46,8 +46,7 @@ const inlineBuildTimeConstants = {
   name: "inline-build-time-constants",
   setup(build) {
     build.onLoad({ filter: /src[\\/]package-info\.ts$/ }, () => ({
-      contents: `export const VERSION = ${JSON.stringify(pkg.version)};
-        export const BC_RUNTIME_VERSION = ${JSON.stringify(pkg.dependencies["behavior-contracts"])};`,
+      contents: `export const VERSION = ${JSON.stringify(pkg.version)};`,
     }));
 
     // 自己生成した CLI と生成器が共有する同一の Behavior を一度だけ含める。
@@ -58,7 +57,8 @@ const inlineBuildTimeConstants = {
     build.onLoad({ filter: /src[\\/]cli\.ts$/ }, async (args) => {
       let contents = readFileSync(args.path, "utf8");
       contents = contents.replace(/^#!.*\n/, "");
-      return { contents, loader: "ts" };
+      const license = readFileSync("node_modules/commander/LICENSE", "utf8");
+      return { contents: `/*! commander\n${license}*/\n${contents}`, loader: "ts" };
     });
 
     // The files runtimeSources() reads (src/generators/typescript.ts): the runtimes and src/bc/.

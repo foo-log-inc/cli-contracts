@@ -1,12 +1,26 @@
 # Changelog
 
-## 0.37.19（2026-12-22）
+## 0.38.0 の次の版（未リリース）
 
 ### 挙動の変更
 
 - Programmatic API の `generateTypeScript` は、生成したファイルの `Promise` を返す。利用者は `await generateTypeScript(ctx)` で受け取る。生成する TypeScript の識別子にできない名前の誤りは、同期の例外ではなく `Promise` の reject になる。生成物と誤りの文言は変わらない（foo-log-inc/cli-contracts#202（src/generators の emitter を behaviors と Renderer Contract に移す設計と、最初の 1 つの写像の置き換え））。
 - TypeScript の生成器の types.ts を、パッケージに加えた Contract `foo.log.contracts.ts.types`・`foo.log.contracts.ts.command`・`foo.log.contracts.ts.argument`・`foo.log.contracts.ts.option`・`foo.log.contracts.ts.exit`・`foo.log.contracts.ts.component` の operation と、Renderer Contract `foo.log.contracts.ts-types` で生成する。JSON Schema の型式の導出と書式は Leaf のモジュール `src/type-expr.ts`（Leaf `TsTypeExpr`）にあり、Go・Rust・Python・PHP の生成器も同じ関数を使う。生成物は変わらない（foo-log-inc/cli-contracts#202（src/generators の emitter を behaviors と Renderer Contract に移す設計と、最初の 1 つの写像の置き換え））。
-- ssot-contracts を 0.21.27 に更新した。利用者の Leaf を呼ばない Contract の Behavior は、生成した JavaScript の本体で直接実行する。validate の診断・docs・生成物は変わらない。生成する program が使う behavior-contracts の版（0.13.29）は変わらない。
+- ssot-contracts を 0.21.27 に更新した。利用者の Leaf を呼ばない Contract の Behavior は、生成した JavaScript の本体で直接実行する。validate の診断・docs・生成物は変わらない。program の behavior を生成する behavior-contracts（0.13.29）は変えない。
+
+## 未リリース
+
+### 破壊的変更
+
+- TypeScript は commander 14.0.3 以上の 14 系または 15 系、Go は Cobra、Rust は clap、Python は標準の argparse、PHP は Symfony Console を使用する。構文、help、診断文は各ライブラリに従い、分類できない構文エラーは `commander.usageError` に統合する。
+- 空の path に対する隠しコマンド名は TypeScript 固有の挙動となる。他の言語では、例えば `fmt format a.go` の `format` は先頭のファイル名として扱う。
+- 生成器と各言語の runtime を揃えて再生成する。TypeScript は生成先で commander が必要になる。`runtimeImport` と従来の `bc/bc-runtime/` のコピーは不要になる。Rust の最小対応版は 1.85。
+- Go の親子同名 flag は子の前に指定しても子に渡る。負数の指定と help の呼び出し方は [構文の互換性](README.md#構文の互換性) を参照。
+
+### 修正
+
+- global option と組み込みの `extract` で名前や別名が重なる場合、`extract` の後では子の option を優先する。親の `-a` が値を取る場合も `extract -a --format json` は全コマンドを JSON で返す。
+- global option が `-h` を使う場合、子コマンドの help にも `--help` だけを表示し、`-h` を help の別名として表示しない。
 
 ## 0.37.18（2026-12-22）
 

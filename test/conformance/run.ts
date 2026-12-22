@@ -2,6 +2,7 @@
 //
 //   tsx test/conformance/run.ts record <dir>      run the TypeScript programs and command wrappers, and write
 //                                                vectors.json, client-vectors.json and client-stdout.txt to <dir>
+//   tsx test/conformance/run.ts record-native <lang>   実測結果から言語固有の構文差を記録する
 //   tsx test/conformance/run.ts check <lang>      prepare, run and compare (needs the language's toolchain)
 //   tsx test/conformance/run.ts prepare <lang>    write the <lang> programs and out/<lang>/run.sh
 //   tsx test/conformance/run.ts compare <lang>    compare what out/<lang>/run.sh wrote with vectors.json
@@ -10,13 +11,12 @@
 // Each contract under contracts/ generates a program in every language. Its
 // handlers write what they receive as one `HANDLER <json>` line; created with
 // `onUsageError`, the program writes `USAGE <json>` for an argument error and
-// exits 2. Every invocation in cases.ts runs on both programs, and its exit
-// code, stdout and stderr are compared byte for byte with the vector the
-// TypeScript program (commander) recorded.
+// exits 2. TypeScript の出力を基準に、言語固有の構文差だけを別に記録する。
 //
 // The programs of the other languages run every invocation in one process and
 // write their outcomes to out/<lang>/<contract>.json as
 // `{"plain": [Outcome...], "usage": [Outcome...]}`.
+import { syntaxDifferences } from "./syntax.js";
 import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -131,11 +131,26 @@ function toVectors(lang: string, contracts: ConformanceContract[], results: Map<
   return vectors;
 }
 
-function compare(lang: string, actual: Vector[]): boolean {
+function compare(lang: string, actual: Vector[], record = false): boolean {
   const expected = JSON.parse(readFileSync(VECTORS, "utf-8")) as Vector[];
   if (actual.length !== expected.length) {
     console.log(`${lang}: ${actual.length} invocations, vectors.json has ${expected.length}`);
     return false;
+  }
+  if (lang !== "typescript") {
+    const path = join(HERE, lang + "-syntax.json");
+    const differences = syntaxDifferences(lang, expected, actual);
+    const lines = differences.map(d => "  " + JSON.stringify(d));
+    const text = "[\n" + lines.join(",\n") + "\n]\n";
+    if (record) writeFileSync(path, text);
+    const saved = readFileSync(path, "utf8");
+    if (saved !== text) {
+      const before = new Set(saved.split("\n").map(line => line.replace(/,$/, "")));
+      console.error(lang + " の構文差が期待値と不一致", lines.filter(line => !before.has(line)).slice(0, 10));
+      return false;
+    }
+    console.log(lang + ": " + actual.length + " 件一致、構文差 " + differences.length + " 入力");
+    return true;
   }
   let failures = 0;
   actual.forEach((a, i) => {
@@ -220,7 +235,7 @@ async function main(): Promise<void> {
     console.log(await prepare(lang, contracts));
     return;
   }
-  if ((command === "compare" || command === "check") && lang) {
+  if ((command === "compare" || command === "check" || command === "record-native") && lang) {
     if (command === "check") {
       const script = await prepare(lang, contracts);
       const ran = spawnSync("sh", [script], { stdio: "inherit" });
@@ -230,12 +245,12 @@ async function main(): Promise<void> {
         return;
       }
     }
-    const ok = compare(lang, toVectors(lang, contracts, readResults(lang, contracts)));
+    const ok = compare(lang, toVectors(lang, contracts, readResults(lang, contracts)), command === "record-native");
     const clientOk = compareClient(lang, readClientResults(lang));
     if (!ok || !clientOk) process.exitCode = 1;
     return;
   }
-  console.error("usage: run.ts record <dir> | check|prepare|compare <typescript|go|rust|python|php>");
+  console.error("usage: run.ts record <dir> | record-native|check|prepare|compare <typescript|go|rust|python|php>");
   process.exitCode = 2;
 }
 

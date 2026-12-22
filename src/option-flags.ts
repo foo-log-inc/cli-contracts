@@ -1,3 +1,4 @@
+import { Option as CommanderOption } from "commander";
 import type { NormalizedOption } from "./generated/contract-types.js";
 
 /** How an option is registered on the command line. */
@@ -20,10 +21,8 @@ export interface OptionFlags {
   noPrefixed: boolean;
 }
 
-/** The prefix of a name that commander reads as negating the rest of the flag. */
-const COMMANDER_NEGATION_PREFIX = "no-";
-
 export { optionTakesManyValues } from "./type-expr.js";
+
 
 /**
  * The registration of an option from its spellings, which the normalizer takes from the operation that declares the rule of the
@@ -37,8 +36,10 @@ export function optionFlags(opt: NormalizedOption): OptionFlags {
   const longWithValue = isBoolean ? long : `${long} <${valueName}>`;
   const alias = opt.aliases?.[0];
   const flags = alias === undefined ? longWithValue : `-${alias}, ${longWithValue}`;
-  const key = camelCase(opt.name);
-  const noPrefixed = opt.name.startsWith(COMMANDER_NEGATION_PREFIX);
+  const declared = new CommanderOption(flags);
+  const noPrefixed = declared.negate;
+  declared.negate = false;
+  const key = declared.attributeName();
   return negated === undefined ? { flags, long, key, noPrefixed } : { flags, long, negated, key, noPrefixed };
 }
 

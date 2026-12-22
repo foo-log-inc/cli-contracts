@@ -4,12 +4,7 @@ declare(strict_types=1);
 
 namespace CliContracts\Runtime;
 
-/**
- * What a command's handler receives: the argument values (a string, null for
- * an optional argument not given, a list for a variadic one), the command's
- * own option values (commander's opts()) and those of the command and its
- * ancestors, an ancestor's value replacing the command's (optsWithGlobals()).
- */
+/** ハンドラーに渡す位置引数、コマンド固有のオプション、グローバル値を優先して統合したオプション。 */
 final class Invocation
 {
     /**

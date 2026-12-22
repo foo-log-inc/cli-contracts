@@ -1,0 +1,26 @@
+cli_contracts: 0.1.0
+info:
+  title: overlap
+  version: 1.0.0
+command_sets:
+  overlap:
+    executable: overlap
+    global_options:
+      - name: format
+        schema:
+          type: string
+      - name: account
+        aliases: [a]
+        schema:
+          type: string
+    commands:
+      send:
+        summary: Send a message.
+        options:
+          - name: host
+            aliases: [h]
+            schema:
+              type: string
+        exits:
+          '0':
+            description: Sent.
