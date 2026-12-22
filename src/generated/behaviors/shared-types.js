@@ -2467,7 +2467,7 @@ export function cf$129(n, v, f) {
     }
     return out;
 }
-export function cf$151(n, v, f) {
+export function cf$163(n, v, f) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
         return cgp_conformShapeFail(n, f, type$128, v);
     const o = v;
@@ -2498,8 +2498,8 @@ export function cf$151(n, v, f) {
         return cgp_conformMissingProp(n, f, "ts", type$10);
     return { "key": m0, "optional": m1, "refs": m2, "ts": m3 };
 }
-export function cf$150(n, v, f) {
+export function cf$162(n, v, f) {
     if (!Array.isArray(v))
         return cgp_conformShapeFail(n, f, type$125, v);
-    return v.map((e, i) => cf$151(n, e, f + "[" + i + "]"));
+    return v.map((e, i) => cf$163(n, e, f + "[" + i + "]"));
 }

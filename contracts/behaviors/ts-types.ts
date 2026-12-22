@@ -17,10 +17,16 @@ export class TsSchemaNode {
     return [...self.$tsPath].reduce((last: string, c) => (c === "\u001F" ? "" : last + c), "");
   }
 
-  /** The values of the enum of the Schema as TypeScript literals, separated by `|`: each value as its JSON text. */
-  @behavior static literals(self: Self): string {
+  /**
+   * The values that a Leaf reads from the Schema: the names of its properties in the order of the document with their JSON strings
+   * (`properties`), and the values of its enum as TypeScript literals separated by `|`, each value as its JSON text (`literals`).
+   * expr and declaration take them through the Relation own, so that they call no Leaf.
+   */
+  @behavior static keywords(self: Self): { properties: { name: string; quoted: string | null }[]; literals: string } {
+    const names: { name: string }[] = Std.memberNames(self.properties).map((n) => ({ name: n }));
+    const properties: { name: string; quoted: string | null }[] = names.map((m) => Std.jsonText(m.name), { into: "quoted" });
     const values: WireValue[] = self.enum ?? [];
-    return values.map((v) => Std.jsonText(v)).join(" | ");
+    return { properties: properties, literals: values.map((v) => Std.jsonText(v)).join(" | ") };
   }
 
   /**
@@ -36,6 +42,7 @@ export class TsSchemaNode {
    */
   @behavior static expr(
     self: Self,
+    own: TsSchemaNode$keywords,
     properties: TsSchemaNode$expr$name[],
     items: TsSchemaNode$expr[],
     values: TsSchemaNode$expr[],
@@ -63,8 +70,7 @@ export class TsSchemaNode {
     const required: string[] = self.required ?? [];
     // The properties: the key of a field is the name when it is an identifier of ASCII letters, digits, `_` and `$` that does not
     // start with a digit, else its JSON string.
-    const memberNames: { name: string }[] = Std.memberNames(self.properties).map((n) => ({ name: n }));
-    const names: { name: string; quoted: string | null }[] = memberNames.map((m) => Std.jsonText(m.name), { into: "quoted" });
+    const names: { name: string; quoted: string | null }[] = own.keywords.properties;
     const fields: { key: string; optional: boolean; ts: string; refs: string[] }[] = names
       .map((n) => ({ name: n.name, quoted: n.quoted ?? "", hits: properties.filter((p) => p.name === n.name) }))
       .map((h) => ({
@@ -129,7 +135,7 @@ export class TsSchemaNode {
     const allOfTs: string = allOfMembers.map((m) => m.ts).join(" & ");
     const objectTs: string = "{ " + fields.map((f) => f.key + (f.optional ? "?" : "") + ": " + f.ts).join("; ") + " }";
     const valuesTs: string = values.map((v) => v.expr.ts).join("");
-    const literals: string = this.literals(self);
+    const literals: string = own.keywords.literals;
     const oneOfRefs: string[] = oneOfMembers.map((m) => m.refs).flat();
     const anyOfRefs: string[] = anyOfMembers.map((m) => m.refs).flat();
     const allOfRefs: string[] = allOfMembers.map((m) => m.refs).flat();
@@ -189,6 +195,7 @@ export class TsSchemaNode {
    */
   @behavior static declaration(
     self: Self,
+    own: TsSchemaNode$keywords,
     properties: TsSchemaNode$expr$name[],
     items: TsSchemaNode$expr[],
     values: TsSchemaNode$expr[],
@@ -203,8 +210,8 @@ export class TsSchemaNode {
     ts: string;
     refs: string[];
   } {
-    const own = this.expr(self, properties, items, values, oneOf, anyOf, allOf);
-    const merged: { key: string; optional: boolean; ts: string; refs: string[] }[] = own.allOfMembers
+    const expr = this.expr(self, own, properties, items, values, oneOf, anyOf, allOf);
+    const merged: { key: string; optional: boolean; ts: string; refs: string[] }[] = expr.allOfMembers
       .filter((s) => s.kind !== "ref" && s.objectWithProperties)
       .map((s) => s.fields)
       .flat();
@@ -229,24 +236,24 @@ export class TsSchemaNode {
       ts: g.single ? g.ts : g.intersection,
       refs: noRefs,
     }));
-    const bases: string[] = own.allOfMembers.filter((s) => s.kind === "ref" || !s.objectWithProperties).map((s) => s.ts);
-    const allOfRefs: string[] = own.allOfMembers.map((s) => (s.kind !== "ref" && s.objectWithProperties ? s.fieldRefs : s.refs)).flat();
+    const bases: string[] = expr.allOfMembers.filter((s) => s.kind === "ref" || !s.objectWithProperties).map((s) => s.ts);
+    const allOfRefs: string[] = expr.allOfMembers.map((s) => (s.kind !== "ref" && s.objectWithProperties ? s.fieldRefs : s.refs)).flat();
     const itemsTs: string = items.map((x) => x.expr.ts).join("");
     const itemRefs: string[] = items.map((x) => x.expr.refs).flat();
-    const literals: string = this.literals(self);
+    const literals: string = own.keywords.literals;
     const name: string = this.name(self);
     const noFields: { key: string; optional: boolean; ts: string; refs: string[] }[] = [];
     return self.allOf !== null
       ? mergedFields.length > 0
         ? { name: name, interface: true, extends: bases.length > 0 ? " extends " + bases.join(", ") : "", fields: mergedFields, ts: "", refs: allOfRefs }
         : { name: name, interface: false, extends: "", fields: noFields, ts: bases.length > 0 ? bases.join(" & ") : "unknown", refs: allOfRefs }
-      : own.objectWithProperties
-        ? { name: name, interface: true, extends: "", fields: own.fields, ts: "", refs: own.fieldRefs }
+      : expr.objectWithProperties
+        ? { name: name, interface: true, extends: "", fields: expr.fields, ts: "", refs: expr.fieldRefs }
         : self.type === "array" && Wire.typeOf(self.items) !== "null"
           ? { name: name, interface: false, extends: "", fields: noFields, ts: (items.length === 0 ? "unknown" : itemsTs) + "[]", refs: itemRefs }
           : self.enum !== null
             ? { name: name, interface: false, extends: "", fields: noFields, ts: literals, refs: noRefs }
-            : { name: name, interface: false, extends: "", fields: noFields, ts: own.ts, refs: own.refs };
+            : { name: name, interface: false, extends: "", fields: noFields, ts: expr.ts, refs: expr.refs };
   }
 }
 

@@ -34,7 +34,7 @@ export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJs
 export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
 
 
-export const digest = "sha256:a179b116988d71b9b4d45a23dc386e4b0075016a7e1dfb8dbda8010f80475320";
+export const digest = "sha256:829159d138b47d3b2afc2a76652405cc6f955f76dea6cc3f96e70d788a5e9a35";
 
 export const className = "TsOption";
 

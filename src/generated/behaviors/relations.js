@@ -6,8 +6,6 @@ let r1x0wvre0;
 let r8x0rx;
 let r9x0rx;
 let r10x0rx;
-let r11x0wvre0;
-let r11x0rx;
 let r11x1wvre0;
 let r11x1rx;
 let r11x2wvre0;
@@ -26,7 +24,9 @@ let r11x8wvre0;
 let r11x8rx;
 let r11x9wvre0;
 let r11x9rx;
-let r11x10wire0;
+let r11x10wvre0;
+let r11x10rx;
+let r11x11wire0;
 function M0(key, value, path, reason, suggestion) {
   return "Unknown key \"" + (key ?? "") + "\" is not a recognized field and will be ignored." + ((suggestion !== undefined) === true ? " Did you mean \"" + (suggestion ?? "") + "\"?" : "") + ((suggestion !== undefined) === false ? " Prefix it with \"x-\" if this is an intentional extension." : "");
 }
@@ -3852,19 +3852,11 @@ const c12 = (function c12(value, original, removed) {
   c12ss0(value, "", e, null);
   return finish(e, value, original, removed);
 });
-const r11x0wvs0 = (function r11x0wvs0(v0, p0, e, h) {
-  const n$1 = e.length;
-  if (!(typeof v0 === "string")) K1(e, v0, "", null);
-  if (typeof v0 === "string") {
-    if (!(r11x0wvre0 ??= new RegExp("\u001fproperties\u001f[^\u001f]+$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
-  }
-  if (e.length !== n$1) under(e, n$1, p0);
-});
 const r11x1wvs0 = (function r11x1wvs0(v0, p0, e, h) {
   const n$1 = e.length;
   if (!(typeof v0 === "string")) K1(e, v0, "", null);
   if (typeof v0 === "string") {
-    if (!(r11x1wvre0 ??= new RegExp("\u001fitems$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
+    if (!(r11x1wvre0 ??= new RegExp("\u001fproperties\u001f[^\u001f]+$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
@@ -3872,7 +3864,7 @@ const r11x2wvs0 = (function r11x2wvs0(v0, p0, e, h) {
   const n$1 = e.length;
   if (!(typeof v0 === "string")) K1(e, v0, "", null);
   if (typeof v0 === "string") {
-    if (!(r11x2wvre0 ??= new RegExp("\u001fadditionalProperties$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
+    if (!(r11x2wvre0 ??= new RegExp("\u001fitems$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
@@ -3880,7 +3872,7 @@ const r11x3wvs0 = (function r11x3wvs0(v0, p0, e, h) {
   const n$1 = e.length;
   if (!(typeof v0 === "string")) K1(e, v0, "", null);
   if (typeof v0 === "string") {
-    if (!(r11x3wvre0 ??= new RegExp("\u001foneOf\u001f[0-9]+$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
+    if (!(r11x3wvre0 ??= new RegExp("\u001fadditionalProperties$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
@@ -3888,7 +3880,7 @@ const r11x4wvs0 = (function r11x4wvs0(v0, p0, e, h) {
   const n$1 = e.length;
   if (!(typeof v0 === "string")) K1(e, v0, "", null);
   if (typeof v0 === "string") {
-    if (!(r11x4wvre0 ??= new RegExp("\u001fanyOf\u001f[0-9]+$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
+    if (!(r11x4wvre0 ??= new RegExp("\u001foneOf\u001f[0-9]+$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
@@ -3896,7 +3888,7 @@ const r11x5wvs0 = (function r11x5wvs0(v0, p0, e, h) {
   const n$1 = e.length;
   if (!(typeof v0 === "string")) K1(e, v0, "", null);
   if (typeof v0 === "string") {
-    if (!(r11x5wvre0 ??= new RegExp("\u001fallOf\u001f[0-9]+$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
+    if (!(r11x5wvre0 ??= new RegExp("\u001fanyOf\u001f[0-9]+$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
@@ -3904,7 +3896,7 @@ const r11x6wvs0 = (function r11x6wvs0(v0, p0, e, h) {
   const n$1 = e.length;
   if (!(typeof v0 === "string")) K1(e, v0, "", null);
   if (typeof v0 === "string") {
-    if (!(r11x6wvre0 ??= new RegExp("^\u001fcommand_sets\u001f[0-9]+\u001fcommands\u001f[0-9]+\u001farguments\u001f[0-9]+\u001fschema$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
+    if (!(r11x6wvre0 ??= new RegExp("\u001fallOf\u001f[0-9]+$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
@@ -3912,7 +3904,7 @@ const r11x7wvs0 = (function r11x7wvs0(v0, p0, e, h) {
   const n$1 = e.length;
   if (!(typeof v0 === "string")) K1(e, v0, "", null);
   if (typeof v0 === "string") {
-    if (!(r11x7wvre0 ??= new RegExp("^\u001fcommand_sets\u001f[0-9]+\u001fcommands\u001f[0-9]+\u001foptions\u001f[0-9]+\u001fschema$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
+    if (!(r11x7wvre0 ??= new RegExp("^\u001fcommand_sets\u001f[0-9]+\u001fcommands\u001f[0-9]+\u001farguments\u001f[0-9]+\u001fschema$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
@@ -3920,7 +3912,7 @@ const r11x8wvs0 = (function r11x8wvs0(v0, p0, e, h) {
   const n$1 = e.length;
   if (!(typeof v0 === "string")) K1(e, v0, "", null);
   if (typeof v0 === "string") {
-    if (!(r11x8wvre0 ??= new RegExp("^\u001fcommand_sets\u001f[0-9]+\u001fcommands\u001f[0-9]+\u001fexits\u001f[0-9]+\u001fstdout\u001fschema$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
+    if (!(r11x8wvre0 ??= new RegExp("^\u001fcommand_sets\u001f[0-9]+\u001fcommands\u001f[0-9]+\u001foptions\u001f[0-9]+\u001fschema$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
@@ -3928,17 +3920,25 @@ const r11x9wvs0 = (function r11x9wvs0(v0, p0, e, h) {
   const n$1 = e.length;
   if (!(typeof v0 === "string")) K1(e, v0, "", null);
   if (typeof v0 === "string") {
-    if (!(r11x9wvre0 ??= new RegExp("^\u001fcommand_sets\u001f[0-9]+\u001fcommands\u001f[0-9]+\u001fexits\u001f[0-9]+\u001fstderr\u001fschema$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
+    if (!(r11x9wvre0 ??= new RegExp("^\u001fcommand_sets\u001f[0-9]+\u001fcommands\u001f[0-9]+\u001fexits\u001f[0-9]+\u001fstdout\u001fschema$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
   }
   if (e.length !== n$1) under(e, n$1, p0);
 });
-const r11x10wis0 = (function r11x10wis0(v0, p0, e, h) {
+const r11x10wvs0 = (function r11x10wvs0(v0, p0, e, h) {
+  const n$1 = e.length;
+  if (!(typeof v0 === "string")) K1(e, v0, "", null);
+  if (typeof v0 === "string") {
+    if (!(r11x10wvre0 ??= new RegExp("^\u001fcommand_sets\u001f[0-9]+\u001fcommands\u001f[0-9]+\u001fexits\u001f[0-9]+\u001fstderr\u001fschema$", "u")).test(v0)) e.push({ p: "", k: "pattern", r: "String does not match pattern.", d: null });
+  }
+  if (e.length !== n$1) under(e, n$1, p0);
+});
+const r11x11wis0 = (function r11x11wis0(v0, p0, e, h) {
   const n$1 = e.length;
   if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
     if (Object.hasOwn(v0, "$tsPath")) {
       const v1 = v0["$tsPath"];
       if (typeof v1 === "string") {
-        if (!(r11x10wire0 ??= new RegExp("^\u001fcomponents\u001fschemas\u001f[^\u001f]+$", "u")).test(v1)) e.push({ p: "/$tsPath", k: "pattern", r: "String does not match pattern.", d: null });
+        if (!(r11x11wire0 ??= new RegExp("^\u001fcomponents\u001fschemas\u001f[^\u001f]+$", "u")).test(v1)) e.push({ p: "/$tsPath", k: "pattern", r: "String does not match pattern.", d: null });
       }
     }
   }
@@ -3965,17 +3965,11 @@ const r11 = (function r11(g, n) {
           const k50 = "$tsPath";
           M = { value: v48, key: k50 };
         }
-        if (M === undefined) {}
+        if (M === undefined) { K9.relationProblem(g.problems, n.index, s, t, h, inner, VIA, g.W.missing({ path: VIA }), undefined, undefined, g.W); }
         else {
-          let D = false;
            {
             const ref$2 = M.value;
-            const cv = ref$2;
-            const cp = "";
-            const e = [];
-            r11x0wvs0(cv, cp, e, null);
-            if (e.length === 0) R.push({ path: VIA, value: ref$2 });
-            else D = true;
+            R.push({ path: VIA, value: ref$2 });
           }
         }
         for (const r$3 of R) {
@@ -3983,21 +3977,16 @@ const r11 = (function r11(g, n) {
           const rref = r$3.value;
           if (typeof rref !== "string" || rref === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
-            const match$6 = (r11x0rx ??= new RegExp("^(.*)\u001fproperties\u001f[^\u001f]+$", "u")).exec(rref);
-            const id$5 = match$6 === null ? undefined : match$6[1];
-            if (id$5 === undefined || id$5 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fproperties\u001f[^\u001f]+$", group: "1" }), rref, undefined, g.W);
-            else {
-              const found$4 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.schema", id$5, g.W);
-              if ("error" in found$4) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
-              else K9.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
-            }
+            const id$5 = rref;
+            const found$4 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.schema", id$5, g.W);
+            if ("error" in found$4) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$4.error, rref, found$4.code, g.W);
+            else K9.relationGive(g.referrers, g.problems, s, t, n, found$4.node, id$5, rpath, g.W);
           }
         }
       }
     }
     if (t.unresolved === 0) {
-      (g.args[n.index] ??= {})["propertyOf"] = ((t.values[0] ?? null));
-      if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
+      if (g.collect) (g.pending[n.index] ??= new Map()).set(s.name, { ...s, many: false, operations: ["keywords"], targets: t.targets });
     }
   }
    {
@@ -4024,34 +4013,34 @@ const r11 = (function r11(g, n) {
         else {
           let D = false;
            {
-            const ref$8 = M.value;
-            const cv = ref$8;
+            const ref$7 = M.value;
+            const cv = ref$7;
             const cp = "";
             const e = [];
             r11x1wvs0(cv, cp, e, null);
-            if (e.length === 0) R.push({ path: VIA, value: ref$8 });
+            if (e.length === 0) R.push({ path: VIA, value: ref$7 });
             else D = true;
           }
         }
-        for (const r$9 of R) {
-          const rpath = r$9.path;
-          const rref = r$9.value;
+        for (const r$8 of R) {
+          const rpath = r$8.path;
+          const rref = r$8.value;
           if (typeof rref !== "string" || rref === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
-            const match$12 = (r11x1rx ??= new RegExp("^(.*)\u001fitems$", "u")).exec(rref);
-            const id$11 = match$12 === null ? undefined : match$12[1];
-            if (id$11 === undefined || id$11 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fitems$", group: "1" }), rref, undefined, g.W);
+            const match$11 = (r11x1rx ??= new RegExp("^(.*)\u001fproperties\u001f[^\u001f]+$", "u")).exec(rref);
+            const id$10 = match$11 === null ? undefined : match$11[1];
+            if (id$10 === undefined || id$10 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fproperties\u001f[^\u001f]+$", group: "1" }), rref, undefined, g.W);
             else {
-              const found$10 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.schema", id$11, g.W);
-              if ("error" in found$10) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$10.error, rref, found$10.code, g.W);
-              else K9.relationGive(g.referrers, g.problems, s, t, n, found$10.node, id$11, rpath, g.W);
+              const found$9 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.schema", id$10, g.W);
+              if ("error" in found$9) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$9.error, rref, found$9.code, g.W);
+              else K9.relationGive(g.referrers, g.problems, s, t, n, found$9.node, id$10, rpath, g.W);
             }
           }
         }
       }
     }
     if (t.unresolved === 0) {
-      (g.args[n.index] ??= {})["itemsOf"] = ((t.values[0] ?? null));
+      (g.args[n.index] ??= {})["propertyOf"] = ((t.values[0] ?? null));
       if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
     }
   }
@@ -4079,34 +4068,34 @@ const r11 = (function r11(g, n) {
         else {
           let D = false;
            {
-            const ref$14 = M.value;
-            const cv = ref$14;
+            const ref$13 = M.value;
+            const cv = ref$13;
             const cp = "";
             const e = [];
             r11x2wvs0(cv, cp, e, null);
-            if (e.length === 0) R.push({ path: VIA, value: ref$14 });
+            if (e.length === 0) R.push({ path: VIA, value: ref$13 });
             else D = true;
           }
         }
-        for (const r$15 of R) {
-          const rpath = r$15.path;
-          const rref = r$15.value;
+        for (const r$14 of R) {
+          const rpath = r$14.path;
+          const rref = r$14.value;
           if (typeof rref !== "string" || rref === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
-            const match$18 = (r11x2rx ??= new RegExp("^(.*)\u001fadditionalProperties$", "u")).exec(rref);
-            const id$17 = match$18 === null ? undefined : match$18[1];
-            if (id$17 === undefined || id$17 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fadditionalProperties$", group: "1" }), rref, undefined, g.W);
+            const match$17 = (r11x2rx ??= new RegExp("^(.*)\u001fitems$", "u")).exec(rref);
+            const id$16 = match$17 === null ? undefined : match$17[1];
+            if (id$16 === undefined || id$16 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fitems$", group: "1" }), rref, undefined, g.W);
             else {
-              const found$16 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.schema", id$17, g.W);
-              if ("error" in found$16) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$16.error, rref, found$16.code, g.W);
-              else K9.relationGive(g.referrers, g.problems, s, t, n, found$16.node, id$17, rpath, g.W);
+              const found$15 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.schema", id$16, g.W);
+              if ("error" in found$15) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$15.error, rref, found$15.code, g.W);
+              else K9.relationGive(g.referrers, g.problems, s, t, n, found$15.node, id$16, rpath, g.W);
             }
           }
         }
       }
     }
     if (t.unresolved === 0) {
-      (g.args[n.index] ??= {})["valuesOf"] = ((t.values[0] ?? null));
+      (g.args[n.index] ??= {})["itemsOf"] = ((t.values[0] ?? null));
       if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
     }
   }
@@ -4134,34 +4123,34 @@ const r11 = (function r11(g, n) {
         else {
           let D = false;
            {
-            const ref$20 = M.value;
-            const cv = ref$20;
+            const ref$19 = M.value;
+            const cv = ref$19;
             const cp = "";
             const e = [];
             r11x3wvs0(cv, cp, e, null);
-            if (e.length === 0) R.push({ path: VIA, value: ref$20 });
+            if (e.length === 0) R.push({ path: VIA, value: ref$19 });
             else D = true;
           }
         }
-        for (const r$21 of R) {
-          const rpath = r$21.path;
-          const rref = r$21.value;
+        for (const r$20 of R) {
+          const rpath = r$20.path;
+          const rref = r$20.value;
           if (typeof rref !== "string" || rref === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
-            const match$24 = (r11x3rx ??= new RegExp("^(.*)\u001foneOf\u001f[0-9]+$", "u")).exec(rref);
-            const id$23 = match$24 === null ? undefined : match$24[1];
-            if (id$23 === undefined || id$23 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001foneOf\u001f[0-9]+$", group: "1" }), rref, undefined, g.W);
+            const match$23 = (r11x3rx ??= new RegExp("^(.*)\u001fadditionalProperties$", "u")).exec(rref);
+            const id$22 = match$23 === null ? undefined : match$23[1];
+            if (id$22 === undefined || id$22 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fadditionalProperties$", group: "1" }), rref, undefined, g.W);
             else {
-              const found$22 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.schema", id$23, g.W);
-              if ("error" in found$22) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$22.error, rref, found$22.code, g.W);
-              else K9.relationGive(g.referrers, g.problems, s, t, n, found$22.node, id$23, rpath, g.W);
+              const found$21 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.schema", id$22, g.W);
+              if ("error" in found$21) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$21.error, rref, found$21.code, g.W);
+              else K9.relationGive(g.referrers, g.problems, s, t, n, found$21.node, id$22, rpath, g.W);
             }
           }
         }
       }
     }
     if (t.unresolved === 0) {
-      (g.args[n.index] ??= {})["oneOfMember"] = ((t.values[0] ?? null));
+      (g.args[n.index] ??= {})["valuesOf"] = ((t.values[0] ?? null));
       if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
     }
   }
@@ -4189,34 +4178,34 @@ const r11 = (function r11(g, n) {
         else {
           let D = false;
            {
-            const ref$26 = M.value;
-            const cv = ref$26;
+            const ref$25 = M.value;
+            const cv = ref$25;
             const cp = "";
             const e = [];
             r11x4wvs0(cv, cp, e, null);
-            if (e.length === 0) R.push({ path: VIA, value: ref$26 });
+            if (e.length === 0) R.push({ path: VIA, value: ref$25 });
             else D = true;
           }
         }
-        for (const r$27 of R) {
-          const rpath = r$27.path;
-          const rref = r$27.value;
+        for (const r$26 of R) {
+          const rpath = r$26.path;
+          const rref = r$26.value;
           if (typeof rref !== "string" || rref === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
-            const match$30 = (r11x4rx ??= new RegExp("^(.*)\u001fanyOf\u001f[0-9]+$", "u")).exec(rref);
-            const id$29 = match$30 === null ? undefined : match$30[1];
-            if (id$29 === undefined || id$29 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fanyOf\u001f[0-9]+$", group: "1" }), rref, undefined, g.W);
+            const match$29 = (r11x4rx ??= new RegExp("^(.*)\u001foneOf\u001f[0-9]+$", "u")).exec(rref);
+            const id$28 = match$29 === null ? undefined : match$29[1];
+            if (id$28 === undefined || id$28 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001foneOf\u001f[0-9]+$", group: "1" }), rref, undefined, g.W);
             else {
-              const found$28 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.schema", id$29, g.W);
-              if ("error" in found$28) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$28.error, rref, found$28.code, g.W);
-              else K9.relationGive(g.referrers, g.problems, s, t, n, found$28.node, id$29, rpath, g.W);
+              const found$27 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.schema", id$28, g.W);
+              if ("error" in found$27) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$27.error, rref, found$27.code, g.W);
+              else K9.relationGive(g.referrers, g.problems, s, t, n, found$27.node, id$28, rpath, g.W);
             }
           }
         }
       }
     }
     if (t.unresolved === 0) {
-      (g.args[n.index] ??= {})["anyOfMember"] = ((t.values[0] ?? null));
+      (g.args[n.index] ??= {})["oneOfMember"] = ((t.values[0] ?? null));
       if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
     }
   }
@@ -4244,34 +4233,34 @@ const r11 = (function r11(g, n) {
         else {
           let D = false;
            {
-            const ref$32 = M.value;
-            const cv = ref$32;
+            const ref$31 = M.value;
+            const cv = ref$31;
             const cp = "";
             const e = [];
             r11x5wvs0(cv, cp, e, null);
-            if (e.length === 0) R.push({ path: VIA, value: ref$32 });
+            if (e.length === 0) R.push({ path: VIA, value: ref$31 });
             else D = true;
           }
         }
-        for (const r$33 of R) {
-          const rpath = r$33.path;
-          const rref = r$33.value;
+        for (const r$32 of R) {
+          const rpath = r$32.path;
+          const rref = r$32.value;
           if (typeof rref !== "string" || rref === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
-            const match$36 = (r11x5rx ??= new RegExp("^(.*)\u001fallOf\u001f[0-9]+$", "u")).exec(rref);
-            const id$35 = match$36 === null ? undefined : match$36[1];
-            if (id$35 === undefined || id$35 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fallOf\u001f[0-9]+$", group: "1" }), rref, undefined, g.W);
+            const match$35 = (r11x5rx ??= new RegExp("^(.*)\u001fanyOf\u001f[0-9]+$", "u")).exec(rref);
+            const id$34 = match$35 === null ? undefined : match$35[1];
+            if (id$34 === undefined || id$34 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fanyOf\u001f[0-9]+$", group: "1" }), rref, undefined, g.W);
             else {
-              const found$34 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.schema", id$35, g.W);
-              if ("error" in found$34) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$34.error, rref, found$34.code, g.W);
-              else K9.relationGive(g.referrers, g.problems, s, t, n, found$34.node, id$35, rpath, g.W);
+              const found$33 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.schema", id$34, g.W);
+              if ("error" in found$33) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$33.error, rref, found$33.code, g.W);
+              else K9.relationGive(g.referrers, g.problems, s, t, n, found$33.node, id$34, rpath, g.W);
             }
           }
         }
       }
     }
     if (t.unresolved === 0) {
-      (g.args[n.index] ??= {})["allOfMember"] = ((t.values[0] ?? null));
+      (g.args[n.index] ??= {})["anyOfMember"] = ((t.values[0] ?? null));
       if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
     }
   }
@@ -4299,34 +4288,34 @@ const r11 = (function r11(g, n) {
         else {
           let D = false;
            {
-            const ref$38 = M.value;
-            const cv = ref$38;
+            const ref$37 = M.value;
+            const cv = ref$37;
             const cp = "";
             const e = [];
             r11x6wvs0(cv, cp, e, null);
-            if (e.length === 0) R.push({ path: VIA, value: ref$38 });
+            if (e.length === 0) R.push({ path: VIA, value: ref$37 });
             else D = true;
           }
         }
-        for (const r$39 of R) {
-          const rpath = r$39.path;
-          const rref = r$39.value;
+        for (const r$38 of R) {
+          const rpath = r$38.path;
+          const rref = r$38.value;
           if (typeof rref !== "string" || rref === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
-            const match$42 = (r11x6rx ??= new RegExp("^(.*)\u001fschema$", "u")).exec(rref);
-            const id$41 = match$42 === null ? undefined : match$42[1];
-            if (id$41 === undefined || id$41 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fschema$", group: "1" }), rref, undefined, g.W);
+            const match$41 = (r11x6rx ??= new RegExp("^(.*)\u001fallOf\u001f[0-9]+$", "u")).exec(rref);
+            const id$40 = match$41 === null ? undefined : match$41[1];
+            if (id$40 === undefined || id$40 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fallOf\u001f[0-9]+$", group: "1" }), rref, undefined, g.W);
             else {
-              const found$40 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.argument", id$41, g.W);
-              if ("error" in found$40) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$40.error, rref, found$40.code, g.W);
-              else K9.relationGive(g.referrers, g.problems, s, t, n, found$40.node, id$41, rpath, g.W);
+              const found$39 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.schema", id$40, g.W);
+              if ("error" in found$39) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$39.error, rref, found$39.code, g.W);
+              else K9.relationGive(g.referrers, g.problems, s, t, n, found$39.node, id$40, rpath, g.W);
             }
           }
         }
       }
     }
     if (t.unresolved === 0) {
-      (g.args[n.index] ??= {})["argumentOf"] = ((t.values[0] ?? null));
+      (g.args[n.index] ??= {})["allOfMember"] = ((t.values[0] ?? null));
       if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
     }
   }
@@ -4354,34 +4343,34 @@ const r11 = (function r11(g, n) {
         else {
           let D = false;
            {
-            const ref$44 = M.value;
-            const cv = ref$44;
+            const ref$43 = M.value;
+            const cv = ref$43;
             const cp = "";
             const e = [];
             r11x7wvs0(cv, cp, e, null);
-            if (e.length === 0) R.push({ path: VIA, value: ref$44 });
+            if (e.length === 0) R.push({ path: VIA, value: ref$43 });
             else D = true;
           }
         }
-        for (const r$45 of R) {
-          const rpath = r$45.path;
-          const rref = r$45.value;
+        for (const r$44 of R) {
+          const rpath = r$44.path;
+          const rref = r$44.value;
           if (typeof rref !== "string" || rref === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
-            const match$48 = (r11x7rx ??= new RegExp("^(.*)\u001fschema$", "u")).exec(rref);
-            const id$47 = match$48 === null ? undefined : match$48[1];
-            if (id$47 === undefined || id$47 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fschema$", group: "1" }), rref, undefined, g.W);
+            const match$47 = (r11x7rx ??= new RegExp("^(.*)\u001fschema$", "u")).exec(rref);
+            const id$46 = match$47 === null ? undefined : match$47[1];
+            if (id$46 === undefined || id$46 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fschema$", group: "1" }), rref, undefined, g.W);
             else {
-              const found$46 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.option", id$47, g.W);
-              if ("error" in found$46) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$46.error, rref, found$46.code, g.W);
-              else K9.relationGive(g.referrers, g.problems, s, t, n, found$46.node, id$47, rpath, g.W);
+              const found$45 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.argument", id$46, g.W);
+              if ("error" in found$45) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$45.error, rref, found$45.code, g.W);
+              else K9.relationGive(g.referrers, g.problems, s, t, n, found$45.node, id$46, rpath, g.W);
             }
           }
         }
       }
     }
     if (t.unresolved === 0) {
-      (g.args[n.index] ??= {})["optionOf"] = ((t.values[0] ?? null));
+      (g.args[n.index] ??= {})["argumentOf"] = ((t.values[0] ?? null));
       if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
     }
   }
@@ -4409,34 +4398,34 @@ const r11 = (function r11(g, n) {
         else {
           let D = false;
            {
-            const ref$50 = M.value;
-            const cv = ref$50;
+            const ref$49 = M.value;
+            const cv = ref$49;
             const cp = "";
             const e = [];
             r11x8wvs0(cv, cp, e, null);
-            if (e.length === 0) R.push({ path: VIA, value: ref$50 });
+            if (e.length === 0) R.push({ path: VIA, value: ref$49 });
             else D = true;
           }
         }
-        for (const r$51 of R) {
-          const rpath = r$51.path;
-          const rref = r$51.value;
+        for (const r$50 of R) {
+          const rpath = r$50.path;
+          const rref = r$50.value;
           if (typeof rref !== "string" || rref === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
-            const match$54 = (r11x8rx ??= new RegExp("^(.*)\u001fstdout\u001fschema$", "u")).exec(rref);
-            const id$53 = match$54 === null ? undefined : match$54[1];
-            if (id$53 === undefined || id$53 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fstdout\u001fschema$", group: "1" }), rref, undefined, g.W);
+            const match$53 = (r11x8rx ??= new RegExp("^(.*)\u001fschema$", "u")).exec(rref);
+            const id$52 = match$53 === null ? undefined : match$53[1];
+            if (id$52 === undefined || id$52 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fschema$", group: "1" }), rref, undefined, g.W);
             else {
-              const found$52 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.exit", id$53, g.W);
-              if ("error" in found$52) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$52.error, rref, found$52.code, g.W);
-              else K9.relationGive(g.referrers, g.problems, s, t, n, found$52.node, id$53, rpath, g.W);
+              const found$51 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.option", id$52, g.W);
+              if ("error" in found$51) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$51.error, rref, found$51.code, g.W);
+              else K9.relationGive(g.referrers, g.problems, s, t, n, found$51.node, id$52, rpath, g.W);
             }
           }
         }
       }
     }
     if (t.unresolved === 0) {
-      (g.args[n.index] ??= {})["stdoutOf"] = ((t.values[0] ?? null));
+      (g.args[n.index] ??= {})["optionOf"] = ((t.values[0] ?? null));
       if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
     }
   }
@@ -4464,27 +4453,82 @@ const r11 = (function r11(g, n) {
         else {
           let D = false;
            {
-            const ref$56 = M.value;
-            const cv = ref$56;
+            const ref$55 = M.value;
+            const cv = ref$55;
             const cp = "";
             const e = [];
             r11x9wvs0(cv, cp, e, null);
-            if (e.length === 0) R.push({ path: VIA, value: ref$56 });
+            if (e.length === 0) R.push({ path: VIA, value: ref$55 });
             else D = true;
           }
         }
-        for (const r$57 of R) {
-          const rpath = r$57.path;
-          const rref = r$57.value;
+        for (const r$56 of R) {
+          const rpath = r$56.path;
+          const rref = r$56.value;
           if (typeof rref !== "string" || rref === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
           else {
-            const match$60 = (r11x9rx ??= new RegExp("^(.*)\u001fstderr\u001fschema$", "u")).exec(rref);
-            const id$59 = match$60 === null ? undefined : match$60[1];
-            if (id$59 === undefined || id$59 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fstderr\u001fschema$", group: "1" }), rref, undefined, g.W);
+            const match$59 = (r11x9rx ??= new RegExp("^(.*)\u001fstdout\u001fschema$", "u")).exec(rref);
+            const id$58 = match$59 === null ? undefined : match$59[1];
+            if (id$58 === undefined || id$58 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fstdout\u001fschema$", group: "1" }), rref, undefined, g.W);
             else {
-              const found$58 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.exit", id$59, g.W);
-              if ("error" in found$58) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$58.error, rref, found$58.code, g.W);
-              else K9.relationGive(g.referrers, g.problems, s, t, n, found$58.node, id$59, rpath, g.W);
+              const found$57 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.exit", id$58, g.W);
+              if ("error" in found$57) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$57.error, rref, found$57.code, g.W);
+              else K9.relationGive(g.referrers, g.problems, s, t, n, found$57.node, id$58, rpath, g.W);
+            }
+          }
+        }
+      }
+    }
+    if (t.unresolved === 0) {
+      (g.args[n.index] ??= {})["stdoutOf"] = ((t.values[0] ?? null));
+      if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, t.targets.map(t => t.node));
+    }
+  }
+   {
+    const s = K31;
+    const t = { unresolved: 0, values: [], targets: g.collect ? [] : undefined };
+     {
+      const h = n;
+      const inner = false;
+       {
+        const R = [];
+        const rv = h.instance.value;
+        const rp = "";
+        const rc = [];
+        const rk = undefined;
+        let M;
+        const VIA = "/$tsPath";
+        const v78 = ((typeof rv === "object" && rv !== null && !Array.isArray(rv)) && Object.hasOwn(rv, "$tsPath") ? rv["$tsPath"] : undefined);
+        if (v78 !== undefined) {
+          const p79 = rp + "/$tsPath";
+          const k80 = "$tsPath";
+          M = { value: v78, key: k80 };
+        }
+        if (M === undefined) {}
+        else {
+          let D = false;
+           {
+            const ref$61 = M.value;
+            const cv = ref$61;
+            const cp = "";
+            const e = [];
+            r11x10wvs0(cv, cp, e, null);
+            if (e.length === 0) R.push({ path: VIA, value: ref$61 });
+            else D = true;
+          }
+        }
+        for (const r$62 of R) {
+          const rpath = r$62.path;
+          const rref = r$62.value;
+          if (typeof rref !== "string" || rref === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
+          else {
+            const match$65 = (r11x10rx ??= new RegExp("^(.*)\u001fstderr\u001fschema$", "u")).exec(rref);
+            const id$64 = match$65 === null ? undefined : match$65[1];
+            if (id$64 === undefined || id$64 === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, g.W.idMismatch({ reference: rref, path: rpath, pattern: "^(.*)\u001fstderr\u001fschema$", group: "1" }), rref, undefined, g.W);
+            else {
+              const found$63 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.exit", id$64, g.W);
+              if ("error" in found$63) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$63.error, rref, found$63.code, g.W);
+              else K9.relationGive(g.referrers, g.problems, s, t, n, found$63.node, id$64, rpath, g.W);
             }
           }
         }
@@ -4496,16 +4540,16 @@ const r11 = (function r11(g, n) {
     }
   }
    {
-    const s = K31;
-    let applies$61 = true;
-    if (applies$61) {
+    const s = K32;
+    let applies$66 = true;
+    if (applies$66) {
       const wv = n.instance.value;
       const wp = "";
       const e = [];
-      r11x10wis0(wv, wp, e, null);
-      if (e.length !== 0) applies$61 = false;
+      r11x11wis0(wv, wp, e, null);
+      if (e.length !== 0) applies$66 = false;
     }
-    if (!applies$61) {
+    if (!applies$66) {
       (g.args[n.index] ??= {})["componentOf"] = (null);
       if (g.collect) (g.targets[n.index] ??= new Map()).set(s.name, []);
     }
@@ -4522,33 +4566,33 @@ const r11 = (function r11(g, n) {
           const rk = undefined;
           let M;
           const VIA = "/info/title";
-          const v78 = ((typeof rv === "object" && rv !== null && !Array.isArray(rv)) && Object.hasOwn(rv, "info") ? rv["info"] : undefined);
-          if (v78 !== undefined) {
-            const p79 = rp + "/info";
-            const k80 = "info";
-            const v81 = ((typeof v78 === "object" && v78 !== null && !Array.isArray(v78)) && Object.hasOwn(v78, "title") ? v78["title"] : undefined);
-            if (v81 !== undefined) {
-              const p82 = p79 + "/title";
-              const k83 = "title";
-              M = { value: v81, key: k83 };
+          const v81 = ((typeof rv === "object" && rv !== null && !Array.isArray(rv)) && Object.hasOwn(rv, "info") ? rv["info"] : undefined);
+          if (v81 !== undefined) {
+            const p82 = rp + "/info";
+            const k83 = "info";
+            const v84 = ((typeof v81 === "object" && v81 !== null && !Array.isArray(v81)) && Object.hasOwn(v81, "title") ? v81["title"] : undefined);
+            if (v84 !== undefined) {
+              const p85 = p82 + "/title";
+              const k86 = "title";
+              M = { value: v84, key: k86 };
             }
           }
           if (M === undefined) { K9.relationProblem(g.problems, n.index, s, t, h, inner, VIA, g.W.missing({ path: VIA }), undefined, undefined, g.W); }
           else {
              {
-              const ref$62 = M.value;
-              R.push({ path: VIA, value: ref$62 });
+              const ref$67 = M.value;
+              R.push({ path: VIA, value: ref$67 });
             }
           }
-          for (const r$63 of R) {
-            const rpath = r$63.path;
-            const rref = r$63.value;
+          for (const r$68 of R) {
+            const rpath = r$68.path;
+            const rref = r$68.value;
             if (typeof rref !== "string" || rref === "") K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, (rref === undefined ? g.W.referenceMissing : g.W.referenceNotString)({ path: rpath, holds: "the ID of the referenced Instance" }), rref, undefined, g.W);
             else {
-              const id$65 = rref;
-              const found$64 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.types", id$65, g.W);
-              if ("error" in found$64) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$64.error, rref, found$64.code, g.W);
-              else K9.relationGive(g.referrers, g.problems, s, t, n, found$64.node, id$65, rpath, g.W);
+              const id$70 = rref;
+              const found$69 = K9.relationFind(g.byContract, h.scopeKey, "foo.log.contracts.ts.types", id$70, g.W);
+              if ("error" in found$69) K9.relationProblem(g.problems, n.index, s, t, h, inner, rpath, found$69.error, rref, found$69.code, g.W);
+              else K9.relationGive(g.referrers, g.problems, s, t, n, found$69.node, id$70, rpath, g.W);
             }
           }
         }
@@ -4639,7 +4683,7 @@ const rv11 = (function rv11(g, n) {
   }
 });
 const rt = (function rt() {
-  return K57;
+  return K58;
 });
 const rr = (function rr(instances, io, prepare) {
   const T$1 = rt();
@@ -4657,7 +4701,7 @@ const rr = (function rr(instances, io, prepare) {
     if (prepare) Object.assign(nodes$2[i$4], { contractKey: key$6, contract: row$7.outputContract });
     rows$3.push(row$7);
   }
-  const g$10 = K9.relationGraph(nodes$2, io, K58);
+  const g$10 = K9.relationGraph(nodes$2, io, K59);
   g$10.collect = prepare;
   for (let i$4 = 0; i$4 < nodes$2.length; i$4++) if (rows$3[i$4].resolve !== null) rows$3[i$4].resolve(g$10, nodes$2[i$4]);
   K9.relationSortReferrers(g$10.referrers);
@@ -5024,44 +5068,45 @@ const K17 = new Set(["foo.log.contracts.ts.argument"]);
 const K18 = new Set(["foo.log.contracts.ts.option"]);
 const K19 = new Set(["foo.log.contracts.ts.exit"]);
 const K20 = { name: "command", severity: "error", inDocument: false };
-const K21 = { name: "propertyOf", severity: "error", inDocument: false };
-const K22 = { name: "itemsOf", severity: "error", inDocument: false };
-const K23 = { name: "valuesOf", severity: "error", inDocument: false };
-const K24 = { name: "oneOfMember", severity: "error", inDocument: false };
-const K25 = { name: "anyOfMember", severity: "error", inDocument: false };
-const K26 = { name: "allOfMember", severity: "error", inDocument: false };
-const K27 = { name: "argumentOf", severity: "error", inDocument: false };
-const K28 = { name: "optionOf", severity: "error", inDocument: false };
-const K29 = { name: "stdoutOf", severity: "error", inDocument: false };
-const K30 = { name: "stderrOf", severity: "error", inDocument: false };
-const K31 = { name: "componentOf", severity: "none", inDocument: true };
-const K32 = new Set(["foo.log.contracts.cli.document"]);
-const K33 = {"relations":{"refs":{"cardinality":"many"}}};
-const K34 = [{"name":"refs","cardinality":"many","format":"pointer","severity":"error","code":"unresolved-ref"}];
-const K35 = [{"name":"commands","source":"foo.log.contracts.cli.command","relation":"document"}];
-const K36 = new Set(["foo.log.contracts.cli.document-local","foo.log.contracts.cli.document"]);
-const K37 = {"relations":{"document":{"target":"foo.log.contracts.cli.document","cardinality":"one"},"reads":{"target":"foo.log.contracts.cli.slot","cardinality":"many"},"writes":{"target":"foo.log.contracts.cli.slot","cardinality":"many"}}};
-const K38 = [{"name":"document","target":"foo.log.contracts.cli.document","cardinality":"one","severity":"none"},{"name":"reads","target":"foo.log.contracts.cli.slot","cardinality":"many","severity":"error","code":"undefined-slot-reference"},{"name":"writes","target":"foo.log.contracts.cli.slot","cardinality":"many","severity":"error","code":"undefined-slot-reference"}];
-const K39 = [];
-const K40 = new Set(["foo.log.contracts.cli.slot"]);
-const K41 = {"relations":{}};
-const K42 = new Set(["foo.log.contracts.cli.config"]);
-const K43 = new Set(["foo.log.contracts.cli.reference-view"]);
-const K44 = new Set(["foo.log.contracts.ts.types"]);
-const K45 = [{"name":"commands","source":"foo.log.contracts.ts.command","relation":"document"},{"name":"components","source":"foo.log.contracts.ts.schema","relation":"componentOf"}];
-const K46 = {"relations":{"document":{"target":"foo.log.contracts.ts.types","cardinality":"one"}}};
-const K47 = [{"name":"document","target":"foo.log.contracts.ts.types","cardinality":"one","severity":"none"}];
-const K48 = [{"name":"arguments","source":"foo.log.contracts.ts.argument","relation":"command"},{"name":"options","source":"foo.log.contracts.ts.option","relation":"command"},{"name":"exits","source":"foo.log.contracts.ts.exit","relation":"command"}];
-const K49 = {"relations":{"command":{"target":"foo.log.contracts.ts.command","cardinality":"one"}}};
-const K50 = [{"name":"command","target":"foo.log.contracts.ts.command","cardinality":"one","severity":"error"}];
-const K51 = [{"name":"schema","source":"foo.log.contracts.ts.schema","relation":"argumentOf"}];
-const K52 = [{"name":"schema","source":"foo.log.contracts.ts.schema","relation":"optionOf"}];
-const K53 = [{"name":"stdout","source":"foo.log.contracts.ts.schema","relation":"stdoutOf"},{"name":"stderr","source":"foo.log.contracts.ts.schema","relation":"stderrOf"}];
-const K54 = {"relations":{"propertyOf":{"target":"foo.log.contracts.ts.schema","cardinality":"one"},"itemsOf":{"target":"foo.log.contracts.ts.schema","cardinality":"one"},"valuesOf":{"target":"foo.log.contracts.ts.schema","cardinality":"one"},"oneOfMember":{"target":"foo.log.contracts.ts.schema","cardinality":"one"},"anyOfMember":{"target":"foo.log.contracts.ts.schema","cardinality":"one"},"allOfMember":{"target":"foo.log.contracts.ts.schema","cardinality":"one"},"argumentOf":{"target":"foo.log.contracts.ts.argument","cardinality":"one"},"optionOf":{"target":"foo.log.contracts.ts.option","cardinality":"one"},"stdoutOf":{"target":"foo.log.contracts.ts.exit","cardinality":"one"},"stderrOf":{"target":"foo.log.contracts.ts.exit","cardinality":"one"},"componentOf":{"target":"foo.log.contracts.ts.types","cardinality":"one"}}};
-const K55 = [{"name":"propertyOf","target":"foo.log.contracts.ts.schema","cardinality":"one","severity":"error"},{"name":"itemsOf","target":"foo.log.contracts.ts.schema","cardinality":"one","severity":"error"},{"name":"valuesOf","target":"foo.log.contracts.ts.schema","cardinality":"one","severity":"error"},{"name":"oneOfMember","target":"foo.log.contracts.ts.schema","cardinality":"one","severity":"error"},{"name":"anyOfMember","target":"foo.log.contracts.ts.schema","cardinality":"one","severity":"error"},{"name":"allOfMember","target":"foo.log.contracts.ts.schema","cardinality":"one","severity":"error"},{"name":"argumentOf","target":"foo.log.contracts.ts.argument","cardinality":"one","severity":"error"},{"name":"optionOf","target":"foo.log.contracts.ts.option","cardinality":"one","severity":"error"},{"name":"stdoutOf","target":"foo.log.contracts.ts.exit","cardinality":"one","severity":"error"},{"name":"stderrOf","target":"foo.log.contracts.ts.exit","cardinality":"one","severity":"error"},{"name":"componentOf","target":"foo.log.contracts.ts.types","cardinality":"one","severity":"none"}];
-const K56 = [{"name":"properties","source":"foo.log.contracts.ts.schema","relation":"propertyOf"},{"name":"items","source":"foo.log.contracts.ts.schema","relation":"itemsOf"},{"name":"values","source":"foo.log.contracts.ts.schema","relation":"valuesOf"},{"name":"oneOf","source":"foo.log.contracts.ts.schema","relation":"oneOfMember"},{"name":"anyOf","source":"foo.log.contracts.ts.schema","relation":"anyOfMember"},{"name":"allOf","source":"foo.log.contracts.ts.schema","relation":"allOfMember"}];
-const K57 = new Map([["foo.log.contracts.cli.document@1.0.0", { contract: {"id":"foo.log.contracts.cli.document","version":"1.0.0"}, chain: K32, identity: ["info","title"], outputContract: K33, judge: a => a.length === 0 ? c1 : undefined, relations: K34, inverseRelations: K35, resolve: r0, inverse: rv0 }], ["foo.log.contracts.cli.document-local@1.0.0", { contract: {"id":"foo.log.contracts.cli.document-local","version":"1.0.0"}, chain: K36, identity: ["info","title"], outputContract: K33, judge: a => a.length === 0 ? c2 : undefined, relations: K34, inverseRelations: K35, resolve: r1, inverse: rv0 }], ["foo.log.contracts.cli.command@1.0.0", { contract: {"id":"foo.log.contracts.cli.command","version":"1.0.0"}, chain: K11, identity: ["id"], outputContract: K37, judge: a => a.length === 2 && a[0] === "$commandSet" && a[1] === "$name" ? c3 : undefined, relations: K38, inverseRelations: K39, resolve: r2, inverse: null }], ["foo.log.contracts.cli.slot@1.0.0", { contract: {"id":"foo.log.contracts.cli.slot","version":"1.0.0"}, chain: K40, identity: ["id"], outputContract: K41, judge: a => a.length === 0 ? c4 : undefined, relations: K39, inverseRelations: K39, resolve: null, inverse: null }], ["foo.log.contracts.cli.config@1.0.0", { contract: {"id":"foo.log.contracts.cli.config","version":"1.0.0"}, chain: K42, identity: ["version"], outputContract: K41, judge: a => a.length === 0 ? c5 : undefined, relations: K39, inverseRelations: K39, resolve: null, inverse: null }], ["foo.log.contracts.cli.reference-view@1.0.0", { contract: {"id":"foo.log.contracts.cli.reference-view","version":"1.0.0"}, chain: K43, identity: ["info","title"], outputContract: K41, judge: a => a.length === 0 ? c6 : undefined, relations: K39, inverseRelations: K39, resolve: null, inverse: null }], ["foo.log.contracts.ts.types@1.0.0", { contract: {"id":"foo.log.contracts.ts.types","version":"1.0.0"}, chain: K44, identity: ["info","title"], outputContract: K41, judge: a => a.length === 0 ? c7 : undefined, relations: K39, inverseRelations: K45, resolve: null, inverse: rv6 }], ["foo.log.contracts.ts.command@1.0.0", { contract: {"id":"foo.log.contracts.ts.command","version":"1.0.0"}, chain: K15, identity: ["id"], outputContract: K46, judge: a => a.length === 1 && a[0] === "$tsPath" ? c8 : undefined, relations: K47, inverseRelations: K48, resolve: r7, inverse: rv7 }], ["foo.log.contracts.ts.argument@1.0.0", { contract: {"id":"foo.log.contracts.ts.argument","version":"1.0.0"}, chain: K17, identity: ["id"], outputContract: K49, judge: a => a.length === 1 && a[0] === "$tsPath" ? c9 : undefined, relations: K50, inverseRelations: K51, resolve: r8, inverse: rv8 }], ["foo.log.contracts.ts.option@1.0.0", { contract: {"id":"foo.log.contracts.ts.option","version":"1.0.0"}, chain: K18, identity: ["id"], outputContract: K49, judge: a => a.length === 1 && a[0] === "$tsPath" ? c10 : undefined, relations: K50, inverseRelations: K52, resolve: r9, inverse: rv9 }], ["foo.log.contracts.ts.exit@1.0.0", { contract: {"id":"foo.log.contracts.ts.exit","version":"1.0.0"}, chain: K19, identity: ["id"], outputContract: K49, judge: a => a.length === 1 && a[0] === "$tsPath" ? c11 : undefined, relations: K50, inverseRelations: K53, resolve: r10, inverse: rv10 }], ["foo.log.contracts.ts.schema@1.0.0", { contract: {"id":"foo.log.contracts.ts.schema","version":"1.0.0"}, chain: K16, identity: ["id"], outputContract: K54, judge: a => a.length === 1 && a[0] === "$tsPath" ? c12 : undefined, relations: K55, inverseRelations: K56, resolve: r11, inverse: rv11 }]]);
-const K58 = { notMember: (v) => "the value at '" + (v["path"] ?? "") + "' is not a member of an object, so it has no name to refer to", missing: (v) => "the value at '" + (v["path"] ?? "") + "' is missing; a Relation holds the ID of the referenced Instance", notArray: (v) => "the value at '" + (v["path"] ?? "") + "' is not an array; the Relation has cardinality many", whenValue: (v) => "the value at '" + (v["path"] ?? "") + "' does not satisfy 'when.value'; a Relation holds the ID of the referenced Instance", referenceMissing: (v) => "the value at '" + (v["path"] ?? "") + "' is missing; a Relation holds " + (v["holds"] ?? ""), referenceNotString: (v) => "the value at '" + (v["path"] ?? "") + "' is not a non-empty string; a Relation holds " + (v["holds"] ?? ""), atValue: (v) => "the value at '" + (v["path"] ?? "") + "': " + (v["reason"] ?? ""), valueViolates: (v) => "the value at '" + (v["reference"] ?? "") + "' violates " + (v["contract"] ?? "") + ": " + ((v["pointer"] !== undefined) === true ? (v["pointer"] ?? "") + ": " : "") + (v["reason"] ?? "") + " (" + (v["count"] ?? "") + " violation" + ((v["plural"] !== undefined) === true ? "s" : "") + ")", idMismatch: (v) => "the value '" + (v["reference"] ?? "") + "' at '" + (v["path"] ?? "") + "' does not match the pattern '" + (v["pattern"] ?? "") + "' of the id with a non-empty group " + (v["group"] ?? "") + "; the group is the ID of the referenced Instance", noInstance: (v) => "no Instance of '" + (v["target"] ?? "") + "' has the ID '" + (v["id"] ?? "") + "'", targetViolates: (v) => "the referenced Instance '" + (v["reference"] ?? "") + "' in " + (v["location"] ?? "") + " violates its Schema", inClosure: (v) => "in the Instance '" + (v["name"] ?? "") + "' in " + (v["location"] ?? "") + " that the closure reaches: " + (v["reason"] ?? ""), referringViolates: (v) => "the referring Instance '" + (v["name"] ?? "") + "' in " + (v["location"] ?? "") + " violates its Schema", textUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference by text is the path or a glob of files under the root directory", globOutside: (v) => "the glob '" + (v["reference"] ?? "") + "' leads outside the root directory", globLink: (v) => "the file '" + (v["file"] ?? "") + "' that the glob '" + (v["reference"] ?? "") + "' matches is a symbolic link to a file outside the root directory", globNone: (v) => "no file matches the glob '" + (v["pattern"] ?? "") + "'", outside: (v) => "'" + (v["reference"] ?? "") + "' leads outside the root directory", fileMissing: (v) => "the file '" + (v["file"] ?? "") + "' does not exist", notFile: (v) => "'" + (v["file"] ?? "") + "' is not a file", unreadable: (v) => "the file '" + (v["file"] ?? "") + "' cannot be read: " + (v["reason"] ?? ""), fileUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference by file is the path of a file under the root directory", ambiguous: (v) => "the file '" + (v["file"] ?? "") + "' holds " + (v["count"] ?? "") + " documents that are Instances of '" + (v["target"] ?? "") + "' (" + (v["locations"] ?? "") + "), so '" + (v["reference"] ?? "") + "' does not name one", notWhole: (v) => "no Instance of '" + (v["target"] ?? "") + "' is the whole document of the file '" + (v["file"] ?? "") + "' in this run", pointerUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference is a position in this document or in a file under the root directory", notPointer: (v) => "the fragment '#" + (v["fragment"] ?? "") + "' of '" + (v["reference"] ?? "") + "' is not a JSON Pointer", badFragment: (v) => "the fragment '#" + (v["fragment"] ?? "") + "' of '" + (v["reference"] ?? "") + "' is not a valid URI fragment", pointerOutside: (v) => "'" + (v["file"] ?? "") + "' of '" + (v["reference"] ?? "") + "' leads outside the root directory", noDocument: (v) => "the file '" + (v["file"] ?? "") + "' holds no document", noValue: (v) => "'" + (v["reference"] ?? "") + "' has no value at its position" };
+const K21 = { name: "own", severity: "error", inDocument: false };
+const K22 = { name: "propertyOf", severity: "error", inDocument: false };
+const K23 = { name: "itemsOf", severity: "error", inDocument: false };
+const K24 = { name: "valuesOf", severity: "error", inDocument: false };
+const K25 = { name: "oneOfMember", severity: "error", inDocument: false };
+const K26 = { name: "anyOfMember", severity: "error", inDocument: false };
+const K27 = { name: "allOfMember", severity: "error", inDocument: false };
+const K28 = { name: "argumentOf", severity: "error", inDocument: false };
+const K29 = { name: "optionOf", severity: "error", inDocument: false };
+const K30 = { name: "stdoutOf", severity: "error", inDocument: false };
+const K31 = { name: "stderrOf", severity: "error", inDocument: false };
+const K32 = { name: "componentOf", severity: "none", inDocument: true };
+const K33 = new Set(["foo.log.contracts.cli.document"]);
+const K34 = {"relations":{"refs":{"cardinality":"many"}}};
+const K35 = [{"name":"refs","cardinality":"many","format":"pointer","severity":"error","code":"unresolved-ref"}];
+const K36 = [{"name":"commands","source":"foo.log.contracts.cli.command","relation":"document"}];
+const K37 = new Set(["foo.log.contracts.cli.document-local","foo.log.contracts.cli.document"]);
+const K38 = {"relations":{"document":{"target":"foo.log.contracts.cli.document","cardinality":"one"},"reads":{"target":"foo.log.contracts.cli.slot","cardinality":"many"},"writes":{"target":"foo.log.contracts.cli.slot","cardinality":"many"}}};
+const K39 = [{"name":"document","target":"foo.log.contracts.cli.document","cardinality":"one","severity":"none"},{"name":"reads","target":"foo.log.contracts.cli.slot","cardinality":"many","severity":"error","code":"undefined-slot-reference"},{"name":"writes","target":"foo.log.contracts.cli.slot","cardinality":"many","severity":"error","code":"undefined-slot-reference"}];
+const K40 = [];
+const K41 = new Set(["foo.log.contracts.cli.slot"]);
+const K42 = {"relations":{}};
+const K43 = new Set(["foo.log.contracts.cli.config"]);
+const K44 = new Set(["foo.log.contracts.cli.reference-view"]);
+const K45 = new Set(["foo.log.contracts.ts.types"]);
+const K46 = [{"name":"commands","source":"foo.log.contracts.ts.command","relation":"document"},{"name":"components","source":"foo.log.contracts.ts.schema","relation":"componentOf"}];
+const K47 = {"relations":{"document":{"target":"foo.log.contracts.ts.types","cardinality":"one"}}};
+const K48 = [{"name":"document","target":"foo.log.contracts.ts.types","cardinality":"one","severity":"none"}];
+const K49 = [{"name":"arguments","source":"foo.log.contracts.ts.argument","relation":"command"},{"name":"options","source":"foo.log.contracts.ts.option","relation":"command"},{"name":"exits","source":"foo.log.contracts.ts.exit","relation":"command"}];
+const K50 = {"relations":{"command":{"target":"foo.log.contracts.ts.command","cardinality":"one"}}};
+const K51 = [{"name":"command","target":"foo.log.contracts.ts.command","cardinality":"one","severity":"error"}];
+const K52 = [{"name":"schema","source":"foo.log.contracts.ts.schema","relation":"argumentOf"}];
+const K53 = [{"name":"schema","source":"foo.log.contracts.ts.schema","relation":"optionOf"}];
+const K54 = [{"name":"stdout","source":"foo.log.contracts.ts.schema","relation":"stdoutOf"},{"name":"stderr","source":"foo.log.contracts.ts.schema","relation":"stderrOf"}];
+const K55 = {"relations":{"own":{"target":"foo.log.contracts.ts.schema","cardinality":"one"},"propertyOf":{"target":"foo.log.contracts.ts.schema","cardinality":"one"},"itemsOf":{"target":"foo.log.contracts.ts.schema","cardinality":"one"},"valuesOf":{"target":"foo.log.contracts.ts.schema","cardinality":"one"},"oneOfMember":{"target":"foo.log.contracts.ts.schema","cardinality":"one"},"anyOfMember":{"target":"foo.log.contracts.ts.schema","cardinality":"one"},"allOfMember":{"target":"foo.log.contracts.ts.schema","cardinality":"one"},"argumentOf":{"target":"foo.log.contracts.ts.argument","cardinality":"one"},"optionOf":{"target":"foo.log.contracts.ts.option","cardinality":"one"},"stdoutOf":{"target":"foo.log.contracts.ts.exit","cardinality":"one"},"stderrOf":{"target":"foo.log.contracts.ts.exit","cardinality":"one"},"componentOf":{"target":"foo.log.contracts.ts.types","cardinality":"one"}}};
+const K56 = [{"name":"own","target":"foo.log.contracts.ts.schema","cardinality":"one","severity":"error"},{"name":"propertyOf","target":"foo.log.contracts.ts.schema","cardinality":"one","severity":"error"},{"name":"itemsOf","target":"foo.log.contracts.ts.schema","cardinality":"one","severity":"error"},{"name":"valuesOf","target":"foo.log.contracts.ts.schema","cardinality":"one","severity":"error"},{"name":"oneOfMember","target":"foo.log.contracts.ts.schema","cardinality":"one","severity":"error"},{"name":"anyOfMember","target":"foo.log.contracts.ts.schema","cardinality":"one","severity":"error"},{"name":"allOfMember","target":"foo.log.contracts.ts.schema","cardinality":"one","severity":"error"},{"name":"argumentOf","target":"foo.log.contracts.ts.argument","cardinality":"one","severity":"error"},{"name":"optionOf","target":"foo.log.contracts.ts.option","cardinality":"one","severity":"error"},{"name":"stdoutOf","target":"foo.log.contracts.ts.exit","cardinality":"one","severity":"error"},{"name":"stderrOf","target":"foo.log.contracts.ts.exit","cardinality":"one","severity":"error"},{"name":"componentOf","target":"foo.log.contracts.ts.types","cardinality":"one","severity":"none"}];
+const K57 = [{"name":"properties","source":"foo.log.contracts.ts.schema","relation":"propertyOf"},{"name":"items","source":"foo.log.contracts.ts.schema","relation":"itemsOf"},{"name":"values","source":"foo.log.contracts.ts.schema","relation":"valuesOf"},{"name":"oneOf","source":"foo.log.contracts.ts.schema","relation":"oneOfMember"},{"name":"anyOf","source":"foo.log.contracts.ts.schema","relation":"anyOfMember"},{"name":"allOf","source":"foo.log.contracts.ts.schema","relation":"allOfMember"}];
+const K58 = new Map([["foo.log.contracts.cli.document@1.0.0", { contract: {"id":"foo.log.contracts.cli.document","version":"1.0.0"}, chain: K33, identity: ["info","title"], outputContract: K34, judge: a => a.length === 0 ? c1 : undefined, relations: K35, inverseRelations: K36, resolve: r0, inverse: rv0 }], ["foo.log.contracts.cli.document-local@1.0.0", { contract: {"id":"foo.log.contracts.cli.document-local","version":"1.0.0"}, chain: K37, identity: ["info","title"], outputContract: K34, judge: a => a.length === 0 ? c2 : undefined, relations: K35, inverseRelations: K36, resolve: r1, inverse: rv0 }], ["foo.log.contracts.cli.command@1.0.0", { contract: {"id":"foo.log.contracts.cli.command","version":"1.0.0"}, chain: K11, identity: ["id"], outputContract: K38, judge: a => a.length === 2 && a[0] === "$commandSet" && a[1] === "$name" ? c3 : undefined, relations: K39, inverseRelations: K40, resolve: r2, inverse: null }], ["foo.log.contracts.cli.slot@1.0.0", { contract: {"id":"foo.log.contracts.cli.slot","version":"1.0.0"}, chain: K41, identity: ["id"], outputContract: K42, judge: a => a.length === 0 ? c4 : undefined, relations: K40, inverseRelations: K40, resolve: null, inverse: null }], ["foo.log.contracts.cli.config@1.0.0", { contract: {"id":"foo.log.contracts.cli.config","version":"1.0.0"}, chain: K43, identity: ["version"], outputContract: K42, judge: a => a.length === 0 ? c5 : undefined, relations: K40, inverseRelations: K40, resolve: null, inverse: null }], ["foo.log.contracts.cli.reference-view@1.0.0", { contract: {"id":"foo.log.contracts.cli.reference-view","version":"1.0.0"}, chain: K44, identity: ["info","title"], outputContract: K42, judge: a => a.length === 0 ? c6 : undefined, relations: K40, inverseRelations: K40, resolve: null, inverse: null }], ["foo.log.contracts.ts.types@1.0.0", { contract: {"id":"foo.log.contracts.ts.types","version":"1.0.0"}, chain: K45, identity: ["info","title"], outputContract: K42, judge: a => a.length === 0 ? c7 : undefined, relations: K40, inverseRelations: K46, resolve: null, inverse: rv6 }], ["foo.log.contracts.ts.command@1.0.0", { contract: {"id":"foo.log.contracts.ts.command","version":"1.0.0"}, chain: K15, identity: ["id"], outputContract: K47, judge: a => a.length === 1 && a[0] === "$tsPath" ? c8 : undefined, relations: K48, inverseRelations: K49, resolve: r7, inverse: rv7 }], ["foo.log.contracts.ts.argument@1.0.0", { contract: {"id":"foo.log.contracts.ts.argument","version":"1.0.0"}, chain: K17, identity: ["id"], outputContract: K50, judge: a => a.length === 1 && a[0] === "$tsPath" ? c9 : undefined, relations: K51, inverseRelations: K52, resolve: r8, inverse: rv8 }], ["foo.log.contracts.ts.option@1.0.0", { contract: {"id":"foo.log.contracts.ts.option","version":"1.0.0"}, chain: K18, identity: ["id"], outputContract: K50, judge: a => a.length === 1 && a[0] === "$tsPath" ? c10 : undefined, relations: K51, inverseRelations: K53, resolve: r9, inverse: rv9 }], ["foo.log.contracts.ts.exit@1.0.0", { contract: {"id":"foo.log.contracts.ts.exit","version":"1.0.0"}, chain: K19, identity: ["id"], outputContract: K50, judge: a => a.length === 1 && a[0] === "$tsPath" ? c11 : undefined, relations: K51, inverseRelations: K54, resolve: r10, inverse: rv10 }], ["foo.log.contracts.ts.schema@1.0.0", { contract: {"id":"foo.log.contracts.ts.schema","version":"1.0.0"}, chain: K16, identity: ["id"], outputContract: K55, judge: a => a.length === 1 && a[0] === "$tsPath" ? c12 : undefined, relations: K56, inverseRelations: K57, resolve: r11, inverse: rv11 }]]);
+const K59 = { notMember: (v) => "the value at '" + (v["path"] ?? "") + "' is not a member of an object, so it has no name to refer to", missing: (v) => "the value at '" + (v["path"] ?? "") + "' is missing; a Relation holds the ID of the referenced Instance", notArray: (v) => "the value at '" + (v["path"] ?? "") + "' is not an array; the Relation has cardinality many", whenValue: (v) => "the value at '" + (v["path"] ?? "") + "' does not satisfy 'when.value'; a Relation holds the ID of the referenced Instance", referenceMissing: (v) => "the value at '" + (v["path"] ?? "") + "' is missing; a Relation holds " + (v["holds"] ?? ""), referenceNotString: (v) => "the value at '" + (v["path"] ?? "") + "' is not a non-empty string; a Relation holds " + (v["holds"] ?? ""), atValue: (v) => "the value at '" + (v["path"] ?? "") + "': " + (v["reason"] ?? ""), valueViolates: (v) => "the value at '" + (v["reference"] ?? "") + "' violates " + (v["contract"] ?? "") + ": " + ((v["pointer"] !== undefined) === true ? (v["pointer"] ?? "") + ": " : "") + (v["reason"] ?? "") + " (" + (v["count"] ?? "") + " violation" + ((v["plural"] !== undefined) === true ? "s" : "") + ")", idMismatch: (v) => "the value '" + (v["reference"] ?? "") + "' at '" + (v["path"] ?? "") + "' does not match the pattern '" + (v["pattern"] ?? "") + "' of the id with a non-empty group " + (v["group"] ?? "") + "; the group is the ID of the referenced Instance", noInstance: (v) => "no Instance of '" + (v["target"] ?? "") + "' has the ID '" + (v["id"] ?? "") + "'", targetViolates: (v) => "the referenced Instance '" + (v["reference"] ?? "") + "' in " + (v["location"] ?? "") + " violates its Schema", inClosure: (v) => "in the Instance '" + (v["name"] ?? "") + "' in " + (v["location"] ?? "") + " that the closure reaches: " + (v["reason"] ?? ""), referringViolates: (v) => "the referring Instance '" + (v["name"] ?? "") + "' in " + (v["location"] ?? "") + " violates its Schema", textUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference by text is the path or a glob of files under the root directory", globOutside: (v) => "the glob '" + (v["reference"] ?? "") + "' leads outside the root directory", globLink: (v) => "the file '" + (v["file"] ?? "") + "' that the glob '" + (v["reference"] ?? "") + "' matches is a symbolic link to a file outside the root directory", globNone: (v) => "no file matches the glob '" + (v["pattern"] ?? "") + "'", outside: (v) => "'" + (v["reference"] ?? "") + "' leads outside the root directory", fileMissing: (v) => "the file '" + (v["file"] ?? "") + "' does not exist", notFile: (v) => "'" + (v["file"] ?? "") + "' is not a file", unreadable: (v) => "the file '" + (v["file"] ?? "") + "' cannot be read: " + (v["reason"] ?? ""), fileUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference by file is the path of a file under the root directory", ambiguous: (v) => "the file '" + (v["file"] ?? "") + "' holds " + (v["count"] ?? "") + " documents that are Instances of '" + (v["target"] ?? "") + "' (" + (v["locations"] ?? "") + "), so '" + (v["reference"] ?? "") + "' does not name one", notWhole: (v) => "no Instance of '" + (v["target"] ?? "") + "' is the whole document of the file '" + (v["file"] ?? "") + "' in this run", pointerUri: (v) => "'" + (v["reference"] ?? "") + "' has a URI scheme; a reference is a position in this document or in a file under the root directory", notPointer: (v) => "the fragment '#" + (v["fragment"] ?? "") + "' of '" + (v["reference"] ?? "") + "' is not a JSON Pointer", badFragment: (v) => "the fragment '#" + (v["fragment"] ?? "") + "' of '" + (v["reference"] ?? "") + "' is not a valid URI fragment", pointerOutside: (v) => "'" + (v["file"] ?? "") + "' of '" + (v["reference"] ?? "") + "' leads outside the root directory", noDocument: (v) => "the file '" + (v["file"] ?? "") + "' holds no document", noValue: (v) => "'" + (v["reference"] ?? "") + "' has no value at its position" };
 
 import { operationRun, findCycle } from "ssot-contracts/operations";
 let identities;
@@ -5074,7 +5119,7 @@ case "foo.log.contracts.ts.argument@1.0.0": switch (name) { case "field": return
 case "foo.log.contracts.ts.command@1.0.0": switch (name) { case "declaration": return operations[5] ??= { load: () => import("./foo.log.contracts.ts.command@1.0.0.js"), relations: ["arguments","options","exits"], references: [], output: undefined }; } break;
 case "foo.log.contracts.ts.exit@1.0.0": switch (name) { case "variant": return operations[6] ??= { load: () => import("./foo.log.contracts.ts.exit@1.0.0.js"), relations: ["stdout","stderr"], references: [], output: undefined }; } break;
 case "foo.log.contracts.ts.option@1.0.0": switch (name) { case "field": return operations[7] ??= { load: () => import("./foo.log.contracts.ts.option@1.0.0.js"), relations: ["schema"], references: [], output: undefined }; } break;
-case "foo.log.contracts.ts.schema@1.0.0": switch (name) { case "name": return operations[8] ??= { load: () => import("./foo.log.contracts.ts.schema@1.0.0.js"), relations: [], references: [], output: undefined }; case "literals": return operations[9] ??= { load: () => import("./foo.log.contracts.ts.schema@1.0.0.js"), relations: [], references: [], output: undefined }; case "expr": return operations[10] ??= { load: () => import("./foo.log.contracts.ts.schema@1.0.0.js"), relations: ["properties","items","values","oneOf","anyOf","allOf"], references: [], output: undefined }; case "declaration": return operations[11] ??= { load: () => import("./foo.log.contracts.ts.schema@1.0.0.js"), relations: ["properties","items","values","oneOf","anyOf","allOf"], references: [], output: undefined }; } break;
+case "foo.log.contracts.ts.schema@1.0.0": switch (name) { case "keywords": return operations[8] ??= { load: () => import("./foo.log.contracts.ts.schema@1.0.0.js"), relations: [], references: [], output: undefined }; case "name": return operations[9] ??= { load: () => import("./foo.log.contracts.ts.schema@1.0.0.js"), relations: [], references: [], output: undefined }; case "expr": return operations[10] ??= { load: () => import("./foo.log.contracts.ts.schema@1.0.0.js"), relations: ["own","properties","items","values","oneOf","anyOf","allOf"], references: [], output: undefined }; case "declaration": return operations[11] ??= { load: () => import("./foo.log.contracts.ts.schema@1.0.0.js"), relations: ["own","properties","items","values","oneOf","anyOf","allOf"], references: [], output: undefined }; } break;
 case "foo.log.contracts.ts.types@1.0.0": switch (name) { case "declarations": return operations[12] ??= { load: () => import("./foo.log.contracts.ts.types@1.0.0.js"), relations: ["commands","components"], references: [], output: undefined }; } break;
   }
 }

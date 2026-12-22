@@ -36,6 +36,8 @@ schema:
     items: {}
 
 relations:
+  # The Schema itself: expr and declaration take the output of keywords (the values a Leaf reads) through it.
+  own: { target: foo.log.contracts.ts.schema, via: /$tsPath, cardinality: one, with: [keywords] }
   propertyOf:
     target: foo.log.contracts.ts.schema
     via: /$tsPath
@@ -123,14 +125,14 @@ inverseRelations:
   allOf: { source: foo.log.contracts.ts.schema, relation: allOfMember, with: [expr, name] }
 
 behaviors:
+  keywords:
+    kind: operation
+    description: The names of the properties of the Schema in the order of the document with their JSON strings, and the literals of its enum.
+    sourceRef: ./behaviors/ts-types.ts#TsSchemaNode.keywords
   name:
     kind: operation
     description: The name of the member at the position of the Schema (the last name of its path; an index for a member of an array).
     sourceRef: ./behaviors/ts-types.ts#TsSchemaNode.name
-  literals:
-    kind: operation
-    description: The values of the enum of the Schema as TypeScript literals separated by "|".
-    sourceRef: ./behaviors/ts-types.ts#TsSchemaNode.literals
   expr:
     kind: operation
     description: The TypeScript type of the Schema, the names of the components it references, and its properties as fields.
