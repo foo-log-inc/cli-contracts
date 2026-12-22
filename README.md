@@ -800,6 +800,7 @@ const program = createProgram(handlers, "1.0.0", {
 - global option は子の前後で指定できる。組み込みの `extract` と名前または別名が重なる場合、その global option は `extract` の前に置く。例えば `prog --format text extract --format json` では、親に `text`、`extract` に `json` が渡る。
 - 契約が `-h` を使うコマンドでは、help は `--help` で表示する。global option が `-h` を使う場合は全コマンドに適用する。
 - Go では pflag が `--color=false` や `--verbose=1` を受理する。共通の構文では値を取らない flag に `=` を付けない。
+- Python では可変長の位置引数を option で分けると、`review a --format q b` はエラーになる。`review --format q a b` のように位置引数をまとめて指定する。
 - 負数を含む option は `--limit=-5`、負の指数表記は `--weight=-5E-1` のように渡す。PHP は空白で区切った負数を、Python は空白で区切った負の指数表記を拒否する場合がある。Rust で負数を許すのは数値型の宣言だけで、指数表記の受理は clap に従う。文字列の位置引数が `-` で始まるときは `users remove -- -1 x` のように `--` を置く。
 
 ### Go, Rust, Python and PHP (`builtin:go`, `builtin:rust`, `builtin:python`, `builtin:php`)
