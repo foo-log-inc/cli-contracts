@@ -216,15 +216,15 @@ import { contractChecks as module13 } from "./foo.log.contracts.ts.schema@1.0.0.
 import { contractChecks as module14 } from "./foo.log.contracts.ts.types@1.0.0.js";
 
 export const compiledBehaviors = {
-  "foo.log.contracts.cli.document@1.0.0": { digest: "sha256:5df9ea56b9c4e16f24cc571897831fec219dc4e23cf62ccc63575baad591f169", load: () => import("./foo.log.contracts.cli.document@1.0.0.js") },
-  "foo.log.contracts.cli.document-local@1.0.0": { digest: "sha256:9f9c1a18fd2cc5dac5800bd41b5d79a31217516870d6967ff39753db81c24047", load: () => import("./foo.log.contracts.cli.document-local@1.0.0.js") },
-  "foo.log.contracts.cli.schema-table@1.0.0": { digest: "sha256:d13d1b7e58663ab22a59fcee57f140dd090d0087b3e2dafe1c6e18268bb306ab", load: () => import("./foo.log.contracts.cli.schema-table@1.0.0.js") },
-  "foo.log.contracts.ts.argument@1.0.0": { digest: "sha256:5be145fd05b802503cc4c387d6691c239928e52a791b1962102e69e58e87c979", load: () => import("./foo.log.contracts.ts.argument@1.0.0.js") },
-  "foo.log.contracts.ts.command@1.0.0": { digest: "sha256:aab4bcdb363595b8a77c28829566f40463609694a88752051d8b12027d3474ce", load: () => import("./foo.log.contracts.ts.command@1.0.0.js") },
-  "foo.log.contracts.ts.exit@1.0.0": { digest: "sha256:7b9e7687df1a741463f850ca339d66f9b53366ce79c108ef889613348cc63b94", load: () => import("./foo.log.contracts.ts.exit@1.0.0.js") },
-  "foo.log.contracts.ts.option@1.0.0": { digest: "sha256:829159d138b47d3b2afc2a76652405cc6f955f76dea6cc3f96e70d788a5e9a35", load: () => import("./foo.log.contracts.ts.option@1.0.0.js") },
-  "foo.log.contracts.ts.schema@1.0.0": { digest: "sha256:3ac4885dd5689b5048eb35def9682568e1623afe474962e9977698d91757d1c8", load: () => import("./foo.log.contracts.ts.schema@1.0.0.js") },
-  "foo.log.contracts.ts.types@1.0.0": { digest: "sha256:d08779b32e388afa5cc6d57d9609c8648be18e48deaed0ced98c79eddb427397", load: () => import("./foo.log.contracts.ts.types@1.0.0.js") },
+  "foo.log.contracts.cli.document@1.0.0": { digest: "sha256:4540f219c78f2d62bb32c99e893919799b93e3468ff53228f6a8c7205ffc50fe", load: () => import("./foo.log.contracts.cli.document@1.0.0.js") },
+  "foo.log.contracts.cli.document-local@1.0.0": { digest: "sha256:6eeee48aeb043c60d9067167dd22e367ea54d78ce67035b8c51d1f8d0e8e77ba", load: () => import("./foo.log.contracts.cli.document-local@1.0.0.js") },
+  "foo.log.contracts.cli.schema-table@1.0.0": { digest: "sha256:faadae4c1954bd72b406ebed3ec3cad135bbb2d7c2d2e940f38eb2867a0fda7e", load: () => import("./foo.log.contracts.cli.schema-table@1.0.0.js") },
+  "foo.log.contracts.ts.argument@1.0.0": { digest: "sha256:63d6a22e359a4535344936a7219ef0112be4834a03284316741dfae7b0e63c17", load: () => import("./foo.log.contracts.ts.argument@1.0.0.js") },
+  "foo.log.contracts.ts.command@1.0.0": { digest: "sha256:0aa83c99e0f8000a13a61667c259ef4aadc00f2f229c41e619df9e4982a7abe3", load: () => import("./foo.log.contracts.ts.command@1.0.0.js") },
+  "foo.log.contracts.ts.exit@1.0.0": { digest: "sha256:7ac12abdd16cda2d7ffbe898c27522dadcb0a4eed6f3b9e73ccc34d388c4cca9", load: () => import("./foo.log.contracts.ts.exit@1.0.0.js") },
+  "foo.log.contracts.ts.option@1.0.0": { digest: "sha256:be32f77872c22f92b63ebe9be41c2f865b0fd656e5d0425a2f35f1b7b5ce3d5c", load: () => import("./foo.log.contracts.ts.option@1.0.0.js") },
+  "foo.log.contracts.ts.schema@1.0.0": { digest: "sha256:3c62ede2358bdfb356a7a27a437df536bac4818533a41abbeeb034e7607057af", load: () => import("./foo.log.contracts.ts.schema@1.0.0.js") },
+  "foo.log.contracts.ts.types@1.0.0": { digest: "sha256:70015a0d4a3beee9b672db93796cd97eb844722d842f47527e48f97c21125fe9", load: () => import("./foo.log.contracts.ts.types@1.0.0.js") },
 };
 
 export const validators = {

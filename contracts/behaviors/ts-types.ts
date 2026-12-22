@@ -17,16 +17,10 @@ export class TsSchemaNode {
     return [...self.$tsPath].reduce((last: string, c) => (c === "\u001F" ? "" : last + c), "");
   }
 
-  /**
-   * The values that a Leaf reads from the Schema: the names of its properties in the order of the document with their JSON strings
-   * (`properties`), and the values of its enum as TypeScript literals separated by `|`, each value as its JSON text (`literals`).
-   * expr and declaration take them through the Relation own, so that they call no Leaf.
-   */
-  @behavior static keywords(self: Self): { properties: { name: string; quoted: string | null }[]; literals: string } {
-    const names: { name: string }[] = Std.memberNames(self.properties).map((n) => ({ name: n }));
-    const properties: { name: string; quoted: string | null }[] = names.map((m) => Std.jsonText(m.name), { into: "quoted" });
+  /** The values of the enum of the Schema as TypeScript literals, separated by `|`: each value as its JSON text. */
+  @behavior static literals(self: Self): string {
     const values: WireValue[] = self.enum ?? [];
-    return { properties: properties, literals: values.map((v) => Std.jsonText(v)).join(" | ") };
+    return values.map((v) => Std.jsonText(v)).join(" | ");
   }
 
   /**
@@ -42,7 +36,6 @@ export class TsSchemaNode {
    */
   @behavior static expr(
     self: Self,
-    own: TsSchemaNode$keywords,
     properties: TsSchemaNode$expr$name[],
     items: TsSchemaNode$expr[],
     values: TsSchemaNode$expr[],
@@ -70,9 +63,19 @@ export class TsSchemaNode {
     const required: string[] = self.required ?? [];
     // The properties: the key of a field is the name when it is an identifier of ASCII letters, digits, `_` and `$` that does not
     // start with a digit, else its JSON string.
-    const names: { name: string; quoted: string | null }[] = own.keywords.properties;
+    // Each name with its JSON string: the strings are in the order of the names, and differ as the names do, so the first string
+    // that is left is that of the next name.
+    const memberNames: string[] = Std.memberNames(self.properties);
+    const quotedNames: string[] = memberNames.map((n) => Std.jsonText(n));
+    const names: { name: string; quoted: string }[] = memberNames.reduce(
+      (acc: { rest: string[]; names: { name: string; quoted: string }[] }, n) => ({
+        rest: acc.rest.filter((q) => q !== acc.rest.reduce((first: string, x) => (first === "" ? x : first), "")),
+        names: [...acc.names, { name: n, quoted: acc.rest.reduce((first: string, x) => (first === "" ? x : first), "") }],
+      }),
+      { rest: quotedNames, names: [] as { name: string; quoted: string }[] },
+    ).names;
     const fields: { key: string; optional: boolean; ts: string; refs: string[] }[] = names
-      .map((n) => ({ name: n.name, quoted: n.quoted ?? "", hits: properties.filter((p) => p.name === n.name) }))
+      .map((n) => ({ name: n.name, quoted: n.quoted, hits: properties.filter((p) => p.name === n.name) }))
       .map((h) => ({
         key: /^[A-Za-z_$][\w$]*$/.test(h.name) ? h.name : h.quoted,
         optional: !required.includes(h.name),
@@ -120,11 +123,11 @@ export class TsSchemaNode {
     const ref: string = [...(self.$ref ?? "")].reduce((last: string, c) => (c === "/" ? "" : last + c), "");
     const kind: string =
       (self.$ref ?? "") !== "" ? "ref"
-      : self.oneOf !== null ? "oneOf"
-      : self.anyOf !== null ? "anyOf"
-      : self.allOf !== null ? "allOf"
-      : self.enum !== null ? "enum"
-      : self.type === "object" ? (self.properties !== null ? "object" : "map")
+      : self.oneOf != null ? "oneOf"
+      : self.anyOf != null ? "anyOf"
+      : self.allOf != null ? "allOf"
+      : self.enum != null ? "enum"
+      : self.type === "object" ? (self.properties != null ? "object" : "map")
       : self.type === "string" || self.type === "integer" || self.type === "number" || self.type === "boolean" || self.type === "array" ? (self.type ?? "")
       : "unknown";
     // Each part is computed outside the choice of the kind (behavior-contracts does not lower a `map` inside a conditional branch);
@@ -135,7 +138,7 @@ export class TsSchemaNode {
     const allOfTs: string = allOfMembers.map((m) => m.ts).join(" & ");
     const objectTs: string = "{ " + fields.map((f) => f.key + (f.optional ? "?" : "") + ": " + f.ts).join("; ") + " }";
     const valuesTs: string = values.map((v) => v.expr.ts).join("");
-    const literals: string = own.keywords.literals;
+    const literals: string = this.literals(self);
     const oneOfRefs: string[] = oneOfMembers.map((m) => m.refs).flat();
     const anyOfRefs: string[] = anyOfMembers.map((m) => m.refs).flat();
     const allOfRefs: string[] = allOfMembers.map((m) => m.refs).flat();
@@ -175,7 +178,7 @@ export class TsSchemaNode {
       compound: compound,
       kind: kind,
       ref: ref,
-      objectWithProperties: self.type === "object" && self.properties !== null,
+      objectWithProperties: self.type === "object" && self.properties != null,
       fields: fields,
       fieldRefs: fieldRefs,
       allOfMembers: allOfMembers,
@@ -195,7 +198,6 @@ export class TsSchemaNode {
    */
   @behavior static declaration(
     self: Self,
-    own: TsSchemaNode$keywords,
     properties: TsSchemaNode$expr$name[],
     items: TsSchemaNode$expr[],
     values: TsSchemaNode$expr[],
@@ -210,7 +212,7 @@ export class TsSchemaNode {
     ts: string;
     refs: string[];
   } {
-    const expr = this.expr(self, own, properties, items, values, oneOf, anyOf, allOf);
+    const expr = this.expr(self, properties, items, values, oneOf, anyOf, allOf);
     const merged: { key: string; optional: boolean; ts: string; refs: string[] }[] = expr.allOfMembers
       .filter((s) => s.kind !== "ref" && s.objectWithProperties)
       .map((s) => s.fields)
@@ -240,18 +242,18 @@ export class TsSchemaNode {
     const allOfRefs: string[] = expr.allOfMembers.map((s) => (s.kind !== "ref" && s.objectWithProperties ? s.fieldRefs : s.refs)).flat();
     const itemsTs: string = items.map((x) => x.expr.ts).join("");
     const itemRefs: string[] = items.map((x) => x.expr.refs).flat();
-    const literals: string = own.keywords.literals;
+    const literals: string = this.literals(self);
     const name: string = this.name(self);
     const noFields: { key: string; optional: boolean; ts: string; refs: string[] }[] = [];
-    return self.allOf !== null
+    return self.allOf != null
       ? mergedFields.length > 0
         ? { name: name, interface: true, extends: bases.length > 0 ? " extends " + bases.join(", ") : "", fields: mergedFields, ts: "", refs: allOfRefs }
         : { name: name, interface: false, extends: "", fields: noFields, ts: bases.length > 0 ? bases.join(" & ") : "unknown", refs: allOfRefs }
       : expr.objectWithProperties
         ? { name: name, interface: true, extends: "", fields: expr.fields, ts: "", refs: expr.fieldRefs }
-        : self.type === "array" && Wire.typeOf(self.items) !== "null"
+        : self.type === "array" && self.items != null
           ? { name: name, interface: false, extends: "", fields: noFields, ts: (items.length === 0 ? "unknown" : itemsTs) + "[]", refs: itemRefs }
-          : self.enum !== null
+          : self.enum != null
             ? { name: name, interface: false, extends: "", fields: noFields, ts: literals, refs: noRefs }
             : { name: name, interface: false, extends: "", fields: noFields, ts: expr.ts, refs: expr.refs };
   }
@@ -309,11 +311,11 @@ export class TsExit {
     return {
       code: self.exit_code,
       stdout:
-        self.stdout === null
+        self.stdout == null
           ? null
           : { optional: self.stdout.required === false, ts: stdout.length === 0 ? "unknown" : stdoutTs, refs: stdoutRefs },
       stderr:
-        self.stderr === null
+        self.stderr == null
           ? null
           : { optional: self.stderr.required === false, ts: stderr.length === 0 ? "unknown" : stderrTs, refs: stderrRefs },
     };
@@ -324,7 +326,7 @@ export class TsExit {
 export class TsCommand {
   @behavior static declaration(
     self: Self,
-    arguments: TsArgument$field[],
+    args: TsArgument$field[],
     options: TsOption$field[],
     exits: TsExit$variant[],
   ): {
@@ -336,7 +338,7 @@ export class TsCommand {
       stderr: { optional: boolean; ts: string; refs: string[] } | null;
     }[];
   } {
-    return { arguments: arguments.map((a) => a.field), options: options.map((o) => o.field), exits: exits.map((e) => e.variant) };
+    return { arguments: args.map((a) => a.field), options: options.map((o) => o.field), exits: exits.map((e) => e.variant) };
   }
 }
 

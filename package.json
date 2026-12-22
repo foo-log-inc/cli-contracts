@@ -98,7 +98,7 @@
     "behavior-contracts": "0.13.29",
     "commander": "^14.0.3",
     "handlebars": "^4.7.10",
-    "ssot-contracts": "0.21.26"
+    "ssot-contracts": "0.21.27"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",

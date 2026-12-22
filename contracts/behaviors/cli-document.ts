@@ -21,11 +21,11 @@ export class CliContractsDocument {
    * that differ from their token, as a `map` over every command inside an expression copies the array at each element.
    */
   @behavior static commandSets(self: Self): { set: string; base: string; ids: string[]; escaped: { name: string; token: string }[] }[] {
-    const setNames: string[] = Object.keys(self.command_sets);
+    const setNames: string[] = Object.keys(self.command_sets).toSorted();
     const names: string[] = [
       ...setNames,
       ...setNames
-        .map((s) => [...Object.keys(self.command_sets[s]?.groups ?? {}), ...Object.keys(self.command_sets[s]?.commands ?? {})])
+        .map((s) => [...Object.keys(self.command_sets[s]?.groups ?? {}).toSorted(), ...Object.keys(self.command_sets[s]?.commands ?? {}).toSorted()])
         .flat(),
     ];
     const escaped: { name: string; token: string }[] = names
@@ -34,7 +34,7 @@ export class CliContractsDocument {
     const sets: { set: string; base: string; ids: string[]; escaped: { name: string; token: string }[] }[] = setNames.map((s) => ({
       set: s,
       base: "/command_sets/" + escaped.reduce((t: string, e) => (e.name === s ? e.token : t), s),
-      ids: Object.keys(self.command_sets[s]?.commands ?? {}),
+      ids: Object.keys(self.command_sets[s]?.commands ?? {}).toSorted(),
       escaped: escaped,
     }));
     return sets;
@@ -85,12 +85,12 @@ export class CliContractsDocument {
           name: o.name,
           aliases: o.aliases ?? [],
           spellings:
-            o.schema !== null && Wire.asString(o.schema.type) === "boolean" && Wire.asBool(o.schema.default) === true
+            o.schema != null && Wire.asString(o.schema.type) === "boolean" && Wire.asBool(o.schema.default) === true
               ? ["--" + o.name, "--no-" + o.name]
               : ["--" + o.name],
-          isBoolean: o.schema !== null && Wire.asString(o.schema.type) === "boolean",
-          hasDefault: o.schema !== null && Wire.typeOf(o.schema.default) !== "null",
-          defaultIsBoolean: o.schema !== null && Wire.asBool(o.schema.default) !== null,
+          isBoolean: o.schema != null && Wire.asString(o.schema.type) === "boolean",
+          hasDefault: o.schema != null && Wire.typeOf(o.schema.default) !== "null",
+          defaultIsBoolean: o.schema != null && Wire.asBool(o.schema.default) != null,
         })),
       })),
     );
@@ -127,10 +127,10 @@ export class CliContractsDocument {
           .filter(
             (c) =>
               c.$commandSet === cs.set &&
-              ((self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path !== null || c.$name.indexOf(" ") >= 0),
+              ((self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path != null || c.$name.indexOf(" ") >= 0),
           )
           .map((c) =>
-            (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path === null
+            (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path == null
               ? [...c.$name].map((ch) => (ch === "." ? " " : ch)).join("")
               : ((self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path ?? []).join(" "),
           ),
@@ -141,7 +141,7 @@ export class CliContractsDocument {
               (c) =>
                 c.$commandSet === cs.set &&
                 special.includes(
-                  (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path === null
+                  (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path == null
                     ? [...c.$name].map((ch) => (ch === "." ? " " : ch)).join("")
                     : ((self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path ?? []).join(" "),
                 ),
@@ -149,7 +149,7 @@ export class CliContractsDocument {
             .map((c) => ({
               id: c.$name,
               spelled:
-                (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path === null
+                (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path == null
                   ? [...c.$name].map((ch) => (ch === "." ? " " : ch)).join("")
                   : ((self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path ?? []).join(" "),
             }))
@@ -191,11 +191,11 @@ export class CliContractsDocument {
     const nested: VerdictItem[][] = sets
       .filter((cs) => cs.ids.length > 0)
       .map((cs) =>
-        Object.keys(self.command_sets[cs.set]?.groups ?? {})
+        Object.keys(self.command_sets[cs.set]?.groups ?? {}).toSorted()
           .filter(
             (g) =>
               !cs.ids.some((c) =>
-                (self.command_sets[cs.set]?.commands ?? {})[c]?.path === null
+                (self.command_sets[cs.set]?.commands ?? {})[c]?.path == null
                   ? c.startsWith(g + ".")
                   : ((self.command_sets[cs.set]?.commands ?? {})[c]?.path ?? [])
                       .reduce(
@@ -222,13 +222,13 @@ export class CliContractsDocument {
 
   @behavior static invalidExitCode(self: Self): VerdictWithItems {
     const sets = this.commandSets(self);
-    // The Schema admits one to three digits as the key of an exit, so a code above 255 has three digits and is greater than "255".
+    // The Schema admits one to three digits as the key of an exit, so a code above 255 is one of the three-digit keys 256 to 999.
     const nested: VerdictItem[][] = sets.map((cs) =>
       cs.ids.reduce(
         (acc: VerdictItem[], c) => [
           ...acc,
-          ...Object.keys((self.command_sets[cs.set]?.commands ?? {})[c]?.exits ?? {})
-            .filter((code) => code.length === 3 && code > "255")
+          ...Object.keys((self.command_sets[cs.set]?.commands ?? {})[c]?.exits ?? {}).toSorted()
+            .filter((code) => /^(25[6-9]|2[6-9][0-9]|[3-9][0-9][0-9])$/.test(code))
             .map((code) => ({
               path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c) + "/exits/" + code,
               reason: "Invalid exit code \"" + code + "\" (must be integer 0-255)",
@@ -248,11 +248,11 @@ export class CliContractsDocument {
     // The names a constraint of a command may reference: its arguments, and its options and the global options with their aliases.
     const nested: VerdictItem[][] = sets.map((cs) =>
       cs.ids
-        .filter((c) => (self.command_sets[cs.set]?.commands ?? {})[c]?.constraints !== null)
+        .filter((c) => (self.command_sets[cs.set]?.commands ?? {})[c]?.constraints != null)
         .reduce(
           (acc: VerdictItem[], c) => [
             ...acc,
-            ...[(self.command_sets[cs.set]?.commands ?? {})[c]].reduce(
+            ...[(self.command_sets[cs.set]?.commands ?? {})[c] ?? null].reduce(
               (_none: VerdictItem[], cmd) =>
                 [
                   [
@@ -302,7 +302,7 @@ export class CliContractsDocument {
                                     {
                                       path:
                                         `${cs.base}/commands/${cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c)}/constraints/requiredOneOf/${g.i as Int}` +
-                                        (Wire.asArray(entry) === null ? "" : `/${n.j as Int}`),
+                                        (Wire.asArray(entry) == null ? "" : `/${n.j as Int}`),
                                       reason: `Constraint references unknown option/argument name "${Wire.asString(member) ?? ""}"; it does not match any option, alias, or argument on this command`,
                                     },
                                   ],
@@ -586,11 +586,11 @@ export class CliContractsDocument {
     // the order low, medium, high, critical).
     const nested: VerdictItem[][] = sets.map((cs) =>
       cs.ids
-        .filter((c) => (self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.risk_level !== null)
+        .filter((c) => (self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.risk_level != null)
         .reduce(
           (acc: VerdictItem[], c) => [
             ...acc,
-            ...[(self.command_sets[cs.set]?.commands ?? {})[c]].reduce(
+            ...[(self.command_sets[cs.set]?.commands ?? {})[c] ?? null].reduce(
               (_none: VerdictItem[], cmd) =>
                 [
                   {
@@ -657,7 +657,7 @@ export class CliContractsDocument {
         .filter(
           (c) =>
             ((self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.side_effects ?? []).length > 0 &&
-            (self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.idempotent === null,
+            (self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.idempotent == null,
         )
         .map((c) => ({
           path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c) + "/x-agent",
@@ -678,32 +678,32 @@ export class CliContractsDocument {
       cs.ids
         .filter(
           (c) =>
-            (self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"] !== null &&
-            ((self.command_sets[cs.set]?.commands ?? {})[c]?.effects !== null ||
-              ((self.command_sets[cs.set]?.commands ?? {})[c]?.options ?? []).some((o) => o.effects !== null)),
+            (self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"] != null &&
+            ((self.command_sets[cs.set]?.commands ?? {})[c]?.effects != null ||
+              ((self.command_sets[cs.set]?.commands ?? {})[c]?.options ?? []).some((o) => o.effects != null)),
         )
         .reduce(
           (acc: VerdictItem[], c) => [
             ...acc,
-            ...[(self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]].reduce(
+            ...[(self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"] ?? null].reduce(
               (_none: VerdictItem[], x) =>
                 [
-                  { field: "risk_level", use: "effects.risk_level + max aggregation", has: x?.risk_level !== null },
-                  { field: "side_effects", use: "effects.writes / effects.network + file.mode", has: x?.side_effects !== null },
-                  { field: "sideEffectNote", use: "effects.writes[].description", has: x !== null && Wire.typeOf(x.sideEffectNote) !== "null" },
-                  { field: "requires_confirmation", use: "risk_level >= high (auto-derived from effects)", has: x?.requires_confirmation !== null },
-                  { field: "requiresConfirmationWhen", use: "option-level effects", has: x !== null && Wire.typeOf(x.requiresConfirmationWhen) !== "null" },
-                  { field: "dangerousOptions", use: "option-level effects.risk_level", has: x !== null && Wire.typeOf(x.dangerousOptions) !== "null" },
-                  { field: "safe_dry_run_option", use: "--introspect global option", has: x?.safe_dry_run_option !== null },
-                  { field: "requires_network", use: "effects.network", has: x?.requires_network !== null },
-                  { field: "requires_secrets", use: "env[].sensitive", has: x?.requires_secrets !== null },
-                  { field: "reads", use: "effects.reads / file.mode", has: x?.reads !== null },
-                  { field: "writes", use: "effects.writes / file.mode", has: x?.writes !== null },
-                  { field: "idempotent", use: "effects.writes[].idempotent / effects.network.idempotent", has: x?.idempotent !== null },
+                  { field: "risk_level", use: "effects.risk_level + max aggregation", has: x?.risk_level != null },
+                  { field: "side_effects", use: "effects.writes / effects.network + file.mode", has: x?.side_effects != null },
+                  { field: "sideEffectNote", use: "effects.writes[].description", has: x != null && Wire.typeOf(x.sideEffectNote) !== "null" },
+                  { field: "requires_confirmation", use: "risk_level >= high (auto-derived from effects)", has: x?.requires_confirmation != null },
+                  { field: "requiresConfirmationWhen", use: "option-level effects", has: x != null && Wire.typeOf(x.requiresConfirmationWhen) !== "null" },
+                  { field: "dangerousOptions", use: "option-level effects.risk_level", has: x != null && Wire.typeOf(x.dangerousOptions) !== "null" },
+                  { field: "safe_dry_run_option", use: "--introspect global option", has: x?.safe_dry_run_option != null },
+                  { field: "requires_network", use: "effects.network", has: x?.requires_network != null },
+                  { field: "requires_secrets", use: "env[].sensitive", has: x?.requires_secrets != null },
+                  { field: "reads", use: "effects.reads / file.mode", has: x?.reads != null },
+                  { field: "writes", use: "effects.writes / file.mode", has: x?.writes != null },
+                  { field: "idempotent", use: "effects.writes[].idempotent / effects.network.idempotent", has: x?.idempotent != null },
                   {
                     field: "idempotent_note",
                     use: "effects.writes[].idempotent_note / effects.network.idempotent_note",
-                    has: x !== null && Wire.typeOf(x.idempotent_note) !== "null",
+                    has: x != null && Wire.typeOf(x.idempotent_note) !== "null",
                   },
                 ]
                   .filter((r) => r.has)
@@ -740,7 +740,7 @@ export class CliContractsDocument {
               ((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.reads ?? ([] as WireValue[])).length > 0 ||
               Wire.asBool((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.network) === true ||
               Wire.typeOf((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.network) === "object" ||
-              (self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.risk_level !== null ||
+              (self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.risk_level != null ||
               ((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.description ?? "") !== ""
             ),
         )
@@ -761,7 +761,7 @@ export class CliContractsDocument {
     // The effects of a command use slot references when its reads or its writes are a non-empty list whose first element is a string
     // (a slot name; the other form is a list of objects). The elements are opaque values, read by their index and Wire.typeOf.
     const nested: VerdictItem[][] = sets.map((cs) =>
-      self.artifact_slots !== null
+      self.artifact_slots != null
         ? ([] as VerdictItem[])
         : cs.ids
             .filter(

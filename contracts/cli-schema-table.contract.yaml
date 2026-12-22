@@ -79,14 +79,14 @@ behaviors:
       @behavior static displayType(self: Self): string {
         const values = self.enumeration ?? [];
         const constraints: string[] = [
-          self.format === null ? "" : "format: " + (self.format ?? ""),
-          self.minimum === null ? "" : "min: " + (self.minimum ?? ""),
-          self.maximum === null ? "" : "max: " + (self.maximum ?? ""),
+          self.format == null ? "" : "format: " + (self.format ?? ""),
+          self.minimum == null ? "" : "min: " + (self.minimum ?? ""),
+          self.maximum == null ? "" : "max: " + (self.maximum ?? ""),
         ].filter(c => c !== "");
         const kind = self.kind ?? "any";
         const type = (self.ref ?? "") !== "" ? this.refName(self) :
           self.nested === true && (self.suffix === "" || self.suffix === "[]") ? "object" :
-          self.enumeration !== null ? (values.length <= 5 ? values.join(" \\| ") : "enum(" + String(values.length as Int) + " values)") :
+          self.enumeration != null ? (values.length <= 5 ? values.join(" \\| ") : "enum(" + String(values.length as Int) + " values)") :
           kind === "array" ? "array" :
           kind === "object" ? (self.record === true ? "Record<string, any>" : "object") :
           constraints.length === 0 ? kind : kind + " (" + constraints.join(", ") + ")";

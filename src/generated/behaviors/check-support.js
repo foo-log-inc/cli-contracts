@@ -222,20 +222,6 @@ export function failsSchema(violations) {
   return violations.some((v) => v.severity === "error");
 }
 
-/** The number of an Int, which fails when the Int is outside the range of a JSON number (±(2^53-1)). */
-export function intNumber(value) {
-  if (value > BigInt(Number.MAX_SAFE_INTEGER) || value < BigInt(Number.MIN_SAFE_INTEGER)) throw new Error("the Int " + value + " is outside the range of a JSON number (±(2^53-1))");
-  return Number(value);
-}
-
-/** The JSON value of a BC value whose type declares no member: an Int is a number, and the items of an array and the members of an object are converted in their order. */
-export function fromWire(value) {
-  if (typeof value === "bigint") return intNumber(value);
-  if (Array.isArray(value)) return value.map(fromWire);
-  if (typeof value !== "object" || value === null) return value;
-  return Object.fromEntries(Object.keys(value).map((key) => [key, fromWire(value[key])]));
-}
-
 function invariantViolation(behavior, severity, code, path, reason) {
   const violation = { kind: "invariant", severity };
   if (code !== undefined) violation.code = code;
