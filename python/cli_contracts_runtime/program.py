@@ -1,13 +1,4 @@
-"""The program's side of the CliProgram behaviors (cli-contracts
-``src/behaviors/cli-program.ts``), generated into ``cli_program.py``.
-
-How an invocation comes out is the ``parse_invocation`` behavior, which follows
-the rules of commander 14 over the command tree the generated program passes
-in. The TypeScript program generated from the same contract is commander
-itself; test/conformance compares the two. This module gives the behaviors
-their inputs and carries out what they return: it writes the text, runs the
-handler and exits. It also finds whether the files the invocation names exist.
-"""
+"""argparse の解析結果を CliProgram の契約検査に渡し、出力と実行を担う。"""
 
 from __future__ import annotations
 
@@ -17,7 +8,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import IO, Any, Callable, Dict, List, Optional
 
-from .cli_program import check_files, extract_document, parse_invocation
+from .cli_program import check_files, extract_document, resolve_invocation
+from .parser import Parser
 from .cli_program import introspect as _introspect
 from .jsonvalue import stringify
 
@@ -88,14 +80,13 @@ def _options(entries: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 class Program:
-    """A generated program: the command tree (``nodes``, and the ``levels`` of
-    steps to parse it in), the version ``--version`` writes, and what
-    ``--introspect`` and the built-in extract command write."""
+    """生成した登録列に対応するパーサーとハンドラーを保持する。"""
 
     def __init__(
         self,
         nodes: List[Dict[str, Any]],
-        levels: List[int],
+        global_options: Dict[str, Any],
+        registrations: Dict[str, Any],
         version: str,
         dispatch: Dispatch,
         on_usage_error: Optional[UsageErrorHandler] = None,
@@ -103,7 +94,8 @@ class Program:
         extract: Any = None,
     ) -> None:
         self.nodes = nodes
-        self.levels = levels
+        self.global_options = global_options
+        self.parser = Parser(registrations, version)
         self.version = version
         self.dispatch = dispatch
         self.on_usage_error = on_usage_error
@@ -114,7 +106,11 @@ class Program:
         """Parses an invocation, runs what it names and returns the exit code."""
         out = stdout or sys.stdout
         err = stderr or sys.stderr
-        inv = _with_files(parse_invocation(self.nodes, self.levels, self.version, list(argv)))
+        parsed = self.parser.parse(argv)
+        inv = _with_files(resolve_invocation(
+            self.nodes[parsed["node"]], self.global_options, parsed["kind"], parsed["args"],
+            parsed["opts"], parsed["globals"], parsed["errorCode"], parsed["message"],
+        ))
         kind = inv["kind"]
         if kind in ("help", "version"):
             out.write(inv["stdout"])
