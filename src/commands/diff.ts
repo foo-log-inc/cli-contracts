@@ -183,15 +183,18 @@ function covers(wide: JsonSchema | undefined, narrow: JsonSchema | undefined): b
     if (narrowValues === undefined || !narrowValues.every((v) => wideValues.some((x) => isDeepStrictEqual(x, v)))) return false;
   }
   if (!(w.required ?? []).every((name) => (n.required ?? []).includes(name))) return false;
+  // `additionalProperties: true` allows what an absent one allows.
+  const wideAdditional = w.additionalProperties === true ? undefined : w.additionalProperties;
+  const narrowAdditional = n.additionalProperties === true ? undefined : n.additionalProperties;
   for (const [name, schema] of Object.entries(w.properties ?? {})) {
     const narrowProperty = n.properties?.[name];
-    if (narrowProperty === undefined && n.additionalProperties === false) continue;
-    const other = typeof n.additionalProperties === "object" ? n.additionalProperties : undefined;
+    if (narrowProperty === undefined && narrowAdditional === false) continue;
+    const other = typeof narrowAdditional === "object" ? narrowAdditional : undefined;
     if (!covers(schema, narrowProperty ?? other)) return false;
   }
-  if (w.additionalProperties === false) {
-    if (n.additionalProperties !== false || !Object.keys(n.properties ?? {}).every((name) => Object.hasOwn(w.properties ?? {}, name))) return false;
-  } else if (w.additionalProperties !== undefined && !isDeepStrictEqual(w.additionalProperties, n.additionalProperties)) {
+  if (wideAdditional === false) {
+    if (narrowAdditional !== false || !Object.keys(n.properties ?? {}).every((name) => Object.hasOwn(w.properties ?? {}, name))) return false;
+  } else if (wideAdditional !== undefined && !isDeepStrictEqual(wideAdditional, narrowAdditional)) {
     return false;
   }
   if (w.items !== undefined && !covers(w.items, n.items)) return false;

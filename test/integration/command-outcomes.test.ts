@@ -47,6 +47,18 @@ command_sets:
             description: OK.
           '1':
             description: Failed.
+      pair:
+        summary: Pair.
+        arguments:
+          - name: first
+            schema:
+              type: string
+          - name: second
+            schema:
+              type: string
+        exits:
+          '0':
+            description: OK.
       run:
         summary: Run.
         exits:
@@ -117,6 +129,23 @@ describe("commands report a failure, a name that is not found and a match as the
 
     expect(ran.exitCode).toBe(6);
     expect(cases![0]!.violations![0]!.message).toContain("was ended by the signal SIGKILL");
+  }, 30000);
+
+  it("test gives the arguments in the order the command declares them, whatever the order of the case's keys", async () => {
+    const { ran, cases } = await runTest(
+      "order",
+      `${process.execPath} ${join(dir, "argv.mjs")}`,
+      'command: pair\nargs:\n  second: b\n  first: a\nexpect:\n  exitCode: 0\n  stdout:\n    contains: \'["pair","a","b"]\'\n',
+    );
+
+    expect([ran.exitCode, cases!.map((c) => [c.status, c.violations])]).toEqual([0, [["passed", undefined]]]);
+  }, 30000);
+
+  it("test rejects a case that gives an argument the command does not declare, as it rejects an undeclared option", async () => {
+    const { ran } = await runTest("undeclared", `${process.execPath} ${join(dir, "argv.mjs")}`, "command: pair\nargs:\n  third: c\nexpect:\n  exitCode: 0\n");
+
+    expect(ran.exitCode).toBe(1);
+    expect(JSON.parse(ran.stderr).message).toContain('argument "third" is not declared for tool.pair');
   }, 30000);
 
   it("test gives each item of an array argument, and each value of a repeatable option with its flag", async () => {

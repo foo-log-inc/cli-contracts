@@ -62,6 +62,7 @@ command_sets:
               schema:
                 type: object
                 required: [status]
+                additionalProperties: true
                 properties:
                   status:
                     type: string
@@ -110,7 +111,7 @@ const BREAKING: [string, string, string][] = [
   ["a removed --no-<name>", changed("              type: boolean\n              default: true\n", "              type: boolean\n"), "/command_sets/tool/commands/run/options/color"],
   ["a repeatable option that is no longer repeatable", changed("            repeatable: true\n", ""), "/command_sets/tool/commands/run/options/tag"],
   ["a removed exit code", changed("          '1':\n            description: Failed.\n            stderr:\n              format: text\n", ""), "/command_sets/tool/commands/run/exits/1"],
-  ["a removed stdout", changed("            stdout:\n              format: json\n              schema:\n                type: object\n                required: [status]\n                properties:\n                  status:\n                    type: string\n                    enum: [ok, partial]\n", ""), "/command_sets/tool/commands/run/exits/0/stdout"],
+  ["a removed stdout", changed("            stdout:\n              format: json\n              schema:\n                type: object\n                required: [status]\n                additionalProperties: true\n                properties:\n                  status:\n                    type: string\n                    enum: [ok, partial]\n", ""), "/command_sets/tool/commands/run/exits/0/stdout"],
   ["a removed stderr", changed("            stderr:\n              format: text\n", ""), "/command_sets/tool/commands/run/exits/1/stderr"],
   ["a changed format", changed("              format: text\n", "              format: json\n"), "/command_sets/tool/commands/run/exits/1/stderr"],
   ["an option type from string to integer", changed("          - name: tag\n            repeatable: true\n            schema:\n              type: string\n", "          - name: tag\n            repeatable: true\n            schema:\n              type: integer\n"), "/command_sets/tool/commands/run/options/tag"],
@@ -132,6 +133,8 @@ const COMPATIBLE: [string, string][] = [
   ["a removed enum value of an output", changed("enum: [ok, partial]", "enum: [ok]")],
   ["an added exit code", changed("      stop:\n        summary: Stop.\n        exits:\n          '0':\n            description: OK.\n", "      stop:\n        summary: Stop.\n        exits:\n          '0':\n            description: OK.\n          '3':\n            description: Busy.\n")],
   ["an added command", changed("      stop:\n", "      start:\n        summary: Start.\n        exits:\n          '0':\n            description: OK.\n      stop:\n")],
+  ["an additionalProperties: true added to the schema of an option", changed("          - name: tag\n            repeatable: true\n            schema:\n              type: string\n", "          - name: tag\n            repeatable: true\n            schema:\n              type: string\n              additionalProperties: true\n")],
+  ["an additionalProperties: true removed from the schema of an output", changed("                additionalProperties: true\n", "")],
   ["a changed description", changed("        summary: Run.\n", "        summary: Run it.\n").replace("description: Failed.", "description: It failed.")],
 ];
 

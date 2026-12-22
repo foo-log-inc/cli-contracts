@@ -5,6 +5,7 @@ import { policyDef } from "../policy-definition.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { requiredOneOfGroups } from "../constraints.js";
 import {
+  BUILTIN_EXTRACT_ARGUMENT,
   BUILTIN_EXTRACT_COMMAND,
   commandIsLlmPowered,
   commandOptions,
@@ -351,11 +352,13 @@ function assertProgramOptions(ctx: NormalizedContext, hasEffects: boolean): void
       }
     }
   }
+  // The description of an option does not change how the program reads it.
+  const parsed = ({ description: _description, ...opt }: NormalizedOption): Omit<NormalizedOption, "description"> => opt;
   for (const cs of later) {
     for (const opt of cs.global_options) {
-      if (!first!.global_options.some((g) => isDeepStrictEqual(g, opt))) {
+      if (!first!.global_options.some((g) => isDeepStrictEqual(parsed(g), parsed(opt)))) {
         fail(
-          `the global option "${opt.name}" of the command set "${cs.id}" is not declared the same way among the global options of the first command set "${first!.id}", ` +
+          `the global option "${opt.name}" of the command set "${cs.id}" is not declared the same way (apart from its description) among the global options of the first command set "${first!.id}", ` +
             `which are the program's global options: declare it the same way there, or declare it as an option of the commands of "${cs.id}"`,
         );
       }
@@ -438,7 +441,7 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
 
   if (hasExtract) {
     const extractArguments: ArgumentRegistration[] = [
-      { name: "commands", required: false, variadic: true, description: "Command IDs to extract. Use dot notation." },
+      { name: BUILTIN_EXTRACT_ARGUMENT, required: false, variadic: true, description: "Command IDs to extract. Use dot notation." },
     ];
     steps.push({
       kind: "extract",

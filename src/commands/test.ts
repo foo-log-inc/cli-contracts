@@ -205,8 +205,17 @@ async function executeTestCase(
   const items = (val: unknown): string[] => (Array.isArray(val) ? val : [val]).map(String);
 
   if (testCase.args) {
-    for (const val of Object.values(testCase.args)) {
-      positionals.push(...items(val));
+    for (const key of Object.keys(testCase.args)) {
+      if (!command.arguments.some((a) => a.name === key)) {
+        throw new Error(
+          `Test case "${testCase.id}": argument "${key}" is not declared for ${testCase.commandSet}.${testCase.command}`,
+        );
+      }
+    }
+    // The arguments in the order the command declares them: by `index`, else by their place in the list.
+    const declared = command.arguments.map((a, i) => ({ name: a.name, at: a.index ?? i })).sort((a, b) => a.at - b.at);
+    for (const { name } of declared) {
+      if (Object.hasOwn(testCase.args, name)) positionals.push(...items(testCase.args[name]));
     }
   }
 

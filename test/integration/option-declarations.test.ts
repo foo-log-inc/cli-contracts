@@ -104,7 +104,7 @@ ${OK}`),
       ls:
         summary: List.
 ${OK}`),
-    error: `the global option "token" of the command set "other" is not declared the same way among the global options of the first command set "tool", which are the program's global options: declare it the same way there, or declare it as an option of the commands of "other"`,
+    error: `the global option "token" of the command set "other" is not declared the same way (apart from its description) among the global options of the first command set "tool", which are the program's global options: declare it the same way there, or declare it as an option of the commands of "other"`,
   },
   "an option with two aliases": {
     yaml: contract(runWith(`          - name: message
@@ -193,6 +193,31 @@ describe("option declarations that a generated program could not read as declare
 
     expect([ran.exitCode, (JSON.parse(ran.stdout) as { valid: boolean }).valid]).toEqual([0, true]);
   }, 30000);
+
+  it("a global option of the second command set that the first declares apart from its description: the program is generated", async () => {
+    const token = (description: string): string =>
+      `    global_options:\n      - name: token\n        description: ${description}\n        value_name: token\n        schema:\n          type: string\n`;
+    const { config } = await files(
+      "same-global",
+      contract(token("The token of tool.") + runWith(`          - name: all
+            schema:
+              type: boolean
+`), `  other:
+${token("The token of other.")}    commands:
+      ls:
+        summary: List.
+${OK}`),
+      generator("typescript", "builtin:typescript") + generator("go", "builtin:go", "    options:\n      package: tool\n"),
+    );
+
+    const generate = await cli(["generate", "-c", config]);
+
+    expect(generate.exitCode).toBe(0);
+    expect((JSON.parse(generate.stdout) as { generators: { name: string; status: string }[] }).generators.map((g) => [g.name, g.status])).toEqual([
+      ["typescript", "success"],
+      ["go", "success"],
+    ]);
+  }, 60000);
 
   for (const [what, { yaml, error }] of Object.entries(PROGRAM_ONLY)) {
     it(`${what}: the generation of the program fails and names the place and the remedy; validate, docs and the generations without a program succeed`, async () => {
