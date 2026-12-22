@@ -49,6 +49,8 @@ npm install --save-dev cli-contracts
 
 CLI Contracts is a development-time toolchain. Install it as a devDependency and run commands via `npx` or npm scripts.
 
+生成したアプリの実行に npm パッケージ `cli-contracts` は不要です。TypeScript の生成コードで `program-runtime.ts` を使う場合は、アプリの依存に `commander` を追加してください。Go・Rust・Python・PHP では、各言語の runtime が必要です（下の言語別の表を参照）。
+
 ## Quick Start
 
 ```bash

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Single-file bundle builder for cli-contracts CLI.
+ * Build the standalone CLI and shared ESM library entries.
  *
  * Produces dist/cli-contracts.bundle.mjs — a self-contained CLI that only
  * requires Node.js 22.5+ and (optionally) the LLM SDK packages that are kept
@@ -15,7 +15,7 @@
 import { build } from "esbuild";
 import ts from "typescript";
 import { buildCli } from "./bundle/build.mjs";
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -96,7 +96,6 @@ const result = await buildCli({
   target: "node22",
   outfile: "dist/cli-contracts.bundle.mjs",
   minify,
-  sourcemap: true,
 
   external: externalSdks,
 
@@ -113,3 +112,26 @@ const stat = statSync("dist/cli-contracts.bundle.mjs");
 const sizeKB = (stat.size / 1024).toFixed(1);
 const sizeMB = (stat.size / 1024 / 1024).toFixed(2);
 console.log(`\n✓ dist/cli-contracts.bundle.mjs  ${sizeKB} KB (${sizeMB} MB)`);
+
+// 公開入口をまとめて生成し、入口間でクラスと関数の同一性を保つ。
+rmSync("dist/chunks", { recursive: true, force: true });
+await build({
+  entryPoints: ["src/index.ts", "src/agent.ts", "src/policy.ts"],
+  outdir: "dist",
+  platform: "node",
+  target: "node22",
+  format: "esm",
+  bundle: true,
+  splitting: true,
+  chunkNames: "chunks/[hash]",
+  minify,
+  keepNames: true,
+  external: Object.keys(pkg.dependencies),
+  plugins: [inlineBuildTimeConstants],
+});
+
+// 公開する CLI とライブラリに組み込んだ第三者コードのライセンスをまとめる。
+const notices = ["commander", "ajv", "fast-deep-equal", "fast-uri", "json-schema-traverse"].map(
+  name => name + "\n" + readFileSync(`node_modules/${name}/LICENSE`, "utf8"),
+);
+writeFileSync("dist/THIRD-PARTY-NOTICES.txt", notices.join("\n\n"));
