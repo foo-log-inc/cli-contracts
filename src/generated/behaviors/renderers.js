@@ -25,14 +25,14 @@ function renderer(render) {
 export function createRenderersSync(options = {}) {
   const handlebarsEngine = createHandlebarsEngine({ helpers: options.helpers, templates });
   function render0(value, request) {
-    const input = renderContext(value, request?.values, "cli-reference", "cli-reference");
+    const input = renderContext(value, request?.values, "foo.log.contracts.cli-reference", "foo.log.contracts.cli-reference");
     checkInput(validate0(input));
     const resources = request?.resources;
     return renderEngine(handlebarsEngine, { input, config: config0, mediaType: "text/markdown",
       resources: resources === undefined ? resources0 : { ...resources0, ...resources }, helpers: {} });
   }
   function render1(value, request) {
-    const input = renderContext(value, request?.values, "custom", "custom");
+    const input = renderContext(value, request?.values, "foo.log.contracts.custom", "foo.log.contracts.custom");
     checkInput(validate1(input));
     const resources = request?.resources;
     requireResources(["template.hbs"], resources ?? {});
@@ -40,16 +40,16 @@ export function createRenderersSync(options = {}) {
       resources: resources === undefined ? {} : resources, helpers: {} });
   }
   function render2(value, request) {
-    const input = renderContext(value, request?.values, "option-lists", "option-lists");
+    const input = renderContext(value, request?.values, "foo.log.contracts.option-lists", "foo.log.contracts.option-lists");
     checkInput(validate2(input));
     const resources = request?.resources;
     return renderEngine(jsonEngine, { input, config: config2, mediaType: "application/json",
       resources: resources === undefined ? {} : resources, helpers: {} });
   }
   return {
-    ["cli-reference"]: renderer(render0),
-    ["custom"]: renderer(render1),
-    ["option-lists"]: renderer(render2),
+    ["foo.log.contracts.cli-reference"]: renderer(render0),
+    ["foo.log.contracts.custom"]: renderer(render1),
+    ["foo.log.contracts.option-lists"]: renderer(render2),
   };
 }
 

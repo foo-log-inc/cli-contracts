@@ -11,9 +11,9 @@ export interface Renderer {
 }
 type RendererOptions = { helpers?: Readonly<Record<string, Helper>>; operations?: RunOperation };
 type Renderers = {
-  readonly "cli-reference": Renderer;
-  readonly "custom": Renderer;
-  readonly "option-lists": Renderer;
+  readonly "foo.log.contracts.cli-reference": Renderer;
+  readonly "foo.log.contracts.custom": Renderer;
+  readonly "foo.log.contracts.option-lists": Renderer;
 };
 export declare function createRenderersSync(options?: RendererOptions): Renderers;
 export declare function createRenderers(options?: RendererOptions): Promise<Renderers>;

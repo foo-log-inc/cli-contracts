@@ -21,14 +21,14 @@ async function documents(): Promise<{ name: string; doc: unknown }[]> {
   return out;
 }
 
-describe("Contract cli.reference-view", () => {
+describe("Contract foo.log.contracts.cli.reference-view", () => {
   it("every normalized context of the fixtures and of the render baseline satisfies the Schema", async () => {
     const docs = await documents();
     expect(docs.length).toBeGreaterThan(20);
     for (const { name, doc } of docs) {
       const ctx = await normalizeContract(doc as never);
       // The normalizer leaves the keys of the values a document does not give as `undefined`; a Contract checks a JSON value.
-      expect(await contractViolations("cli.reference-view", JSON.parse(JSON.stringify(ctx))), name).toEqual([]);
+      expect(await contractViolations("foo.log.contracts.cli.reference-view", JSON.parse(JSON.stringify(ctx))), name).toEqual([]);
     }
   });
 
@@ -37,7 +37,7 @@ describe("Contract cli.reference-view", () => {
     delete ctx.command_sets[0].global_options[0].spellings;
     delete ctx.command_sets[0].commands[0].id;
     ctx.command_sets[0].commands[0].exits[0].exit_code = "0";
-    const paths = [...new Set((await contractViolations("cli.reference-view", ctx)).map((v) => v.path))].sort();
+    const paths = [...new Set((await contractViolations("foo.log.contracts.cli.reference-view", ctx)).map((v) => v.path))].sort();
     expect(paths).toEqual([
       "/command_sets/0/commands/0",
       "/command_sets/0/commands/0/exits/0/exit_code",

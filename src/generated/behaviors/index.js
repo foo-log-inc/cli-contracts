@@ -199,42 +199,42 @@ function fail(code, message, path) {
 }
 return (schema, { file, source }) => expandSchema(schema, file, source, new Map(), path => source.readDocuments(path));
 }
-import { contractChecks as module0 } from "./cli.command@1.0.0.js";
-import { contractChecks as module1 } from "./cli.config@1.0.0.js";
-import { contractChecks as module2 } from "./cli.document@1.0.0.js";
-import { contractChecks as module3 } from "./cli.document-local@1.0.0.js";
-import { contractChecks as module4 } from "./cli.markdown-options@1.0.0.js";
-import { contractChecks as module5 } from "./cli.memory-ref@1.0.0.js";
-import { contractChecks as module6 } from "./cli.reference-view@1.0.0.js";
-import { contractChecks as module7 } from "./cli.schema-table@1.0.0.js";
-import { contractChecks as module8 } from "./cli.slot@1.0.0.js";
+import { contractChecks as module0 } from "./foo.log.contracts.cli.command@1.0.0.js";
+import { contractChecks as module1 } from "./foo.log.contracts.cli.config@1.0.0.js";
+import { contractChecks as module2 } from "./foo.log.contracts.cli.document@1.0.0.js";
+import { contractChecks as module3 } from "./foo.log.contracts.cli.document-local@1.0.0.js";
+import { contractChecks as module4 } from "./foo.log.contracts.cli.markdown-options@1.0.0.js";
+import { contractChecks as module5 } from "./foo.log.contracts.cli.memory-ref@1.0.0.js";
+import { contractChecks as module6 } from "./foo.log.contracts.cli.reference-view@1.0.0.js";
+import { contractChecks as module7 } from "./foo.log.contracts.cli.schema-table@1.0.0.js";
+import { contractChecks as module8 } from "./foo.log.contracts.cli.slot@1.0.0.js";
 
 export const compiledBehaviors = {
-  "cli.document@1.0.0": { digest: "sha256:defe6810a6d2af435ddcd60b5d886f2ce1a0c825b8684410e991f0a8a253ae6f", load: () => import("./cli.document@1.0.0.js") },
-  "cli.document-local@1.0.0": { digest: "sha256:a69576bba658672e68638f65c0b42eb70c660e79ecfc95432e670d1cd91b70dc", load: () => import("./cli.document-local@1.0.0.js") },
-  "cli.schema-table@1.0.0": { digest: "sha256:784512f218c7f67ebce7fc55e8c7b364c8738d7a6ce0c3ae03b19f45bfff7f66", load: () => import("./cli.schema-table@1.0.0.js") },
+  "foo.log.contracts.cli.document@1.0.0": { digest: "sha256:7820093dd9425155fbe1a24f63bed6a40d6936ee3d45b2bcd36aa89a442e8c95", load: () => import("./foo.log.contracts.cli.document@1.0.0.js") },
+  "foo.log.contracts.cli.document-local@1.0.0": { digest: "sha256:1a866e94697a55d9d61f8481648d8074739137b34bfaf6424ef5e20d56a3ae4f", load: () => import("./foo.log.contracts.cli.document-local@1.0.0.js") },
+  "foo.log.contracts.cli.schema-table@1.0.0": { digest: "sha256:37213a36d1568f134c22759d32123cea526327a0182c435786626964f65c821c", load: () => import("./foo.log.contracts.cli.schema-table@1.0.0.js") },
 };
 
 export const validators = {
-  get "cli.command@1.0.0"() { return module0().validate; },
-  get "cli.config@1.0.0"() { return module1().validate; },
-  get "cli.document@1.0.0"() { return module2().validate; },
-  get "cli.document-local@1.0.0"() { return module3().validate; },
-  get "cli.markdown-options@1.0.0"() { return module4().validate; },
-  get "cli.memory-ref@1.0.0"() { return module5().validate; },
-  get "cli.reference-view@1.0.0"() { return module6().validate; },
-  get "cli.schema-table@1.0.0"() { return module7().validate; },
-  get "cli.slot@1.0.0"() { return module8().validate; },
+  get "foo.log.contracts.cli.command@1.0.0"() { return module0().validate; },
+  get "foo.log.contracts.cli.config@1.0.0"() { return module1().validate; },
+  get "foo.log.contracts.cli.document@1.0.0"() { return module2().validate; },
+  get "foo.log.contracts.cli.document-local@1.0.0"() { return module3().validate; },
+  get "foo.log.contracts.cli.markdown-options@1.0.0"() { return module4().validate; },
+  get "foo.log.contracts.cli.memory-ref@1.0.0"() { return module5().validate; },
+  get "foo.log.contracts.cli.reference-view@1.0.0"() { return module6().validate; },
+  get "foo.log.contracts.cli.schema-table@1.0.0"() { return module7().validate; },
+  get "foo.log.contracts.cli.slot@1.0.0"() { return module8().validate; },
 };
 
 export const valueCheckers = {
-  get "cli.command@1.0.0"() { return module0().checkValue; },
-  get "cli.config@1.0.0"() { return module1().checkValue; },
-  get "cli.document@1.0.0"() { return module2().checkValue; },
-  get "cli.document-local@1.0.0"() { return module3().checkValue; },
-  get "cli.markdown-options@1.0.0"() { return module4().checkValue; },
-  get "cli.memory-ref@1.0.0"() { return module5().checkValue; },
-  get "cli.reference-view@1.0.0"() { return module6().checkValue; },
-  get "cli.schema-table@1.0.0"() { return module7().checkValue; },
-  get "cli.slot@1.0.0"() { return module8().checkValue; },
+  get "foo.log.contracts.cli.command@1.0.0"() { return module0().checkValue; },
+  get "foo.log.contracts.cli.config@1.0.0"() { return module1().checkValue; },
+  get "foo.log.contracts.cli.document@1.0.0"() { return module2().checkValue; },
+  get "foo.log.contracts.cli.document-local@1.0.0"() { return module3().checkValue; },
+  get "foo.log.contracts.cli.markdown-options@1.0.0"() { return module4().checkValue; },
+  get "foo.log.contracts.cli.memory-ref@1.0.0"() { return module5().checkValue; },
+  get "foo.log.contracts.cli.reference-view@1.0.0"() { return module6().checkValue; },
+  get "foo.log.contracts.cli.schema-table@1.0.0"() { return module7().checkValue; },
+  get "foo.log.contracts.cli.slot@1.0.0"() { return module8().checkValue; },
 };

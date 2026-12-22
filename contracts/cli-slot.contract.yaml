@@ -1,10 +1,10 @@
-id: cli.slot
+id: foo.log.contracts.cli.slot
 version: 1.0.0
 typeName: CliSlotElement
 
 authority: |
   An artifact slot of a cli-contract.yaml document (an Instance of a binding that selects /artifact_slots/*, whose ID
-  is the name of the slot): the target of the slot references of the effects of a command (cli.command). The Schema
+  is the name of the slot): the target of the slot references of the effects of a command (foo.log.contracts.cli.command). The Schema
   states no rule of a slot, as the Schema of the document checks the slots.
 
 schema:

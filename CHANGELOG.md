@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.37.17（2026-12-22）
+
+### 挙動の変更
+
+- パッケージに含める Contract と Renderer Contract の id を、名前空間 `foo.log.contracts` の下に移した（foo-log-inc/ssot-contracts#141（foolog の側の Contract の id を名前空間 foo.log.contracts.<名前> に揃える））。
+  - Contract: `cli.document`・`cli.document-local`・`cli.command`・`cli.config`・`cli.slot`・`cli.markdown-options`・`cli.memory-ref`・`cli.reference-view`・`cli.schema-table` は `foo.log.contracts.cli.<名前>` になる（例: `cli.document` は `foo.log.contracts.cli.document`）。
+  - Renderer Contract: `cli-reference`・`option-lists`・`custom` は `foo.log.contracts.<名前>` になる。
+  - パッケージの `contracts/`・`renderers/` を ssot-contracts から旧 id で参照している設定（`contract:`・`extends:`・`--contract`・Renderer の入力の `$ref`）は、新しい id に書き替える。生成した Behavior のファイル名（`dist/generated/behaviors/<id>@<版>.js`）も新しい id になる。cli-contracts の command の引数・option・終了コードは変わらない。
+- `cli-contracts agents` の出力と、LLM の command が agent-contracts-runtime に渡す DSL に、`dsl/` で宣言済みの guardrails・guardrail_policies と artifact `ssot-contracts-definitions` が含まれるようになった（foo-log-inc/cli-contracts#199（公開の src/generated/dsl が dsl/ より古く guardrails が runtime に渡らず、CI の生成物の検査もこのずれを検知しない））。
+
+### 修正
+
+- `check-reference` が、effects を宣言した command（command か option の effects）について、`validate` が非推奨とする `x-agent.sideEffectNote` を推奨の項目として LLM への入力に入れていた。推奨から外す条件は `validate` の rule `xagent-deprecated-field` と同じにし、エージェントの定義 `cli-reference-checker` と README の文言もそろえた（foo-log-inc/cli-contracts#198（check-reference が、validate が非推奨とする x-agent.sideEffectNote を推奨の項目として LLM に案内する））。
+- 公開の `src/generated/dsl` を `dsl/` から作り直した。CI の生成物の検査の段で `agent-runtime generate` も実行し、dsl の生成物のずれを失敗にする（foo-log-inc/cli-contracts#199（公開の src/generated/dsl が dsl/ より古く guardrails が runtime に渡らず、CI の生成物の検査もこのずれを検知しない））。
+- cli-contracts 自身の契約の 7 command の `x-agent.sideEffectNote`・`idempotent`（非推奨の項目）を effects に移し、自身の契約の `validate` の warning を 0 件にした。`docs/cli-reference.md` から該当の x-agent の項目が無くなる。
+
+### 文書
+
+- README の引数の `index` と、schemas/cli-contract.schema.json の `index` の説明を実装に合わせた。生成する program とラッパーは引数を `arguments` の並びで扱い、`index` を使わない。生成物は変わらない（foo-log-inc/cli-contracts#223（引数の index の指定を生成する program とラッパーが使わず、README の記載と一致しない））。
+- README の `diff` の schema の比較の説明に、`additionalProperties` が schema の場合、片方にだけある property をその schema で照合することを書いた（foo-log-inc/cli-contracts#221（diff が README の破壊的変更を検出し、契約と README の option・adapter の宣言を実装と一致させる））。
+
 ## 0.37.16（2026-12-22）
 
 ### 挙動の変更

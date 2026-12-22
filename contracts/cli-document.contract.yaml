@@ -1,4 +1,4 @@
-id: cli.document
+id: foo.log.contracts.cli.document
 version: 1.0.0
 typeName: CliContractsDocument
 identity: /info/title
@@ -9,7 +9,7 @@ authority: |
   the methods of contracts/behaviors/cli-document.ts. Each reports a violation for each place that breaks it, with the code
   of the rule as the code of the violation. The Relation refs reports each `$ref` of the document whose target (a JSON
   Pointer in the document, or a file relative to the directory of the document) has no value. The Contract
-  cli.document-local checks the references in the document only.
+  foo.log.contracts.cli.document-local checks the references in the document only.
 
 schema:
   $ref: ../schemas/cli-contract.schema.json
@@ -23,8 +23,8 @@ relations:
     message: 'Unresolved $ref "{value}"'
 
 inverseRelations:
-  # The commands of the document (the Instances of cli.command) in the order the document writes them.
-  commands: { source: cli.command, relation: document }
+  # The commands of the document (the Instances of foo.log.contracts.cli.command) in the order the document writes them.
+  commands: { source: foo.log.contracts.cli.command, relation: document }
 
 behaviors:
   commandSets:

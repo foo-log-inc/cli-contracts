@@ -2,7 +2,7 @@
 
 Contract definition for the cli-contracts command line tool itself. This is a self-referential contract: cli-contracts defines its own interface using the CLI Contracts specification.
 
-**Version:** 0.37.16
+**Version:** 0.37.17
 
 ## Table of Contents
 
@@ -3149,10 +3149,8 @@ cli-contracts propose-agent-policy --file cli-contract.yaml --adapter openai --f
 x-agent:
   riskLevel: low
   requiresConfirmation: false
-  idempotent: true
   sideEffects:
     - network
-  sideEffectNote: Makes network calls to the configured LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:
@@ -3839,10 +3837,8 @@ cli-contracts audit --file cli-contract.yaml --adapter claude --show-prompt
 x-agent:
   riskLevel: low
   requiresConfirmation: false
-  idempotent: true
   sideEffects:
     - network
-  sideEffectNote: Makes network calls to the configured LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:
@@ -4962,10 +4958,8 @@ cli-contracts propose-tests --file cli-contract.yaml --show-prompt
 x-agent:
   riskLevel: low
   requiresConfirmation: false
-  idempotent: true
   sideEffects:
     - network
-  sideEffectNote: Makes network calls to the configured LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:
@@ -5648,10 +5642,8 @@ cli-contracts explain-diff old.yaml new.yaml --show-prompt
 x-agent:
   riskLevel: low
   requiresConfirmation: false
-  idempotent: true
   sideEffects:
     - network
-  sideEffectNote: Makes network calls to the configured LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:
@@ -6338,10 +6330,8 @@ cli-contracts check-reference --file path/to/cli-contract.yaml --show-prompt
 x-agent:
   riskLevel: low
   requiresConfirmation: false
-  idempotent: true
   sideEffects:
     - network
-  sideEffectNote: Makes network calls to the configured LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:
@@ -7026,10 +7016,8 @@ cli-contracts suggest --from-readme README.md --adapter openai
 x-agent:
   riskLevel: low
   requiresConfirmation: false
-  idempotent: true
   sideEffects:
     - network
-  sideEffectNote: Makes network calls to the configured LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:
@@ -7666,10 +7654,8 @@ cli-contracts bundle --adapter claude --output esbuild.bundle.mjs
 x-agent:
   riskLevel: low
   requiresConfirmation: false
-  idempotent: true
   sideEffects:
     - network
-  sideEffectNote: Makes network calls to the configured LLM provider when adapter is not mock. Filesystem write only when --output is specified.
   safeDryRunOption: show-prompt
   expectedDurationMs: 120000
   retryableExitCodes:

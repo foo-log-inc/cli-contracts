@@ -1,8 +1,8 @@
 /**
  * The references of a document through the entry (src/contract-source.ts): the check of the `$ref` and of the slot references
- * (the Relations of the Contracts cli.document, cli.document-local and cli.command), the expansion of the `$ref` (resolveRefs),
+ * (the Relations of the Contracts foo.log.contracts.cli.document, foo.log.contracts.cli.document-local and foo.log.contracts.cli.command), the expansion of the `$ref` (resolveRefs),
  * the relative paths of a value read in a directory, and the order of the commands that duplicate-command-path
- * compares (the Instances of cli.command, in the order of the document).
+ * compares (the Instances of foo.log.contracts.cli.command, in the order of the document).
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

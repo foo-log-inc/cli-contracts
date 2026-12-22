@@ -1,7 +1,7 @@
 import type { JsonSchema } from "./json-schema.js";
 import type { Constraints } from "./generated/contract-types.js";
 import { requiredOneOfGroups } from "./constraints.js";
-import { bindJson, operationLeaves as Std, type SchemaProperty, type SchemaVisit } from "./generated/behaviors/cli.schema-table@1.0.0.js";
+import { bindJson, operationLeaves as Std, type SchemaProperty, type SchemaVisit } from "./generated/behaviors/foo.log.contracts.cli.schema-table@1.0.0.js";
 
 interface BlockOptions {
   fn(context: unknown): string;

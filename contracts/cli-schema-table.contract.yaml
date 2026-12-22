@@ -1,4 +1,4 @@
-id: cli.schema-table
+id: foo.log.contracts.cli.schema-table
 version: 1.0.0
 typeName: SchemaTable
 authority: |

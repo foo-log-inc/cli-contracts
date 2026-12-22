@@ -1,12 +1,12 @@
 /**
- * The Behaviors of the Contract cli.document (contracts/cli-document.contract.yaml): the semantic rules of a cli-contract.yaml
+ * The Behaviors of the Contract foo.log.contracts.cli.document (contracts/cli-document.contract.yaml): the semantic rules of a cli-contract.yaml
  * document, written in the vocabulary of behavior-contracts. The Contract names each method with `sourceRef`; ssot-contracts takes
  * the source of the method from this file, so the file is not compiled on its own and declares no import.
  *
  * Each invariant reports one item for each place that breaks its rule, at the JSON Pointer of that place. A name in a JSON Pointer is
  * written as its token (RFC 6901: `~` as `~0`, `/` as `~1`), which the operation commandSets gives. The commands of a command set are
  * taken in the code point order of their names (the order of `Object.keys` in behavior-contracts), except by duplicateCommandPath, whose
- * report depends on the order: it takes them in the order the document writes them, from the Instances of the Contract cli.command (the
+ * report depends on the order: it takes them in the order the document writes them, from the Instances of the Contract foo.log.contracts.cli.command (the
  * inverse Relation commands).
  *
  * behavior-contracts inlines an operation where it is called, and builds the result of a `map` or a `reduce` inside an expression by
@@ -119,7 +119,7 @@ export class CliContractsDocument {
     // The spelling of a command is its path joined with spaces, else its name with the dots replaced by spaces. Replacing the dots is
     // one-to-one on the names without a space, so only a command with a path or with a space in its name can share its spelling with
     // another command: the commands whose spelling is one of theirs are compared, in the order the document writes them (the order of
-    // the Instances of cli.command, `commands`). A command spelled like a command before it is reported; the other one is the first
+    // the Instances of foo.log.contracts.cli.command, `commands`). A command spelled like a command before it is reported; the other one is the first
     // with that spelling.
     const nested: VerdictItem[][] = sets.map((cs) =>
       [

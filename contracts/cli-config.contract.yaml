@@ -1,4 +1,4 @@
-id: cli.config
+id: foo.log.contracts.cli.config
 version: 1.0.0
 typeName: CliContractsConfig
 identity: /version

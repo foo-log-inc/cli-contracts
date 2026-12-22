@@ -1,5 +1,5 @@
 // compile-behaviors が出力する同期の描画用関数と標準 Leaf の型。
-declare module "*cli.schema-table@1.0.0.js" {
+declare module "*foo.log.contracts.cli.schema-table@1.0.0.js" {
   type Schema = import("./json-schema.js").JsonSchema;
   type Input = { self: import("./generated/contract-types.js").SchemaTable };
   export interface SchemaVisit {

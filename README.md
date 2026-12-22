@@ -240,7 +240,7 @@ An explicit `path` field can override this when the CLI syntax differs from the 
 | Field | Required | Description |
 |---|:---:|---|
 | `name` | Yes | Argument name |
-| `index` | No | Positional index (defaults to array order) |
+| `index` | No | Not used: the generated program and command wrappers take the arguments in the order of the `arguments` array, whatever their `index` |
 | `required` | No | Whether the argument is required |
 | `description` | No | Description |
 | `schema` | No | JSON Schema for the value |
@@ -701,7 +701,7 @@ Conformance checks include:
 
 - Standard LLM option set (`--adapter`, `--model`, `--show-prompt`, `--fail-on`, `--output`, `--report-format`)
 - Exit code coverage (0, 1, 10, 11, 12)
-- `x-agent` metadata (`safe_dry_run_option`, `sideEffectNote`, `expectedDurationMs`, `retryableExitCodes`)
+- `x-agent` metadata (`safe_dry_run_option`, `expectedDurationMs`, `retryableExitCodes`, and `sideEffectNote` for a command that declares no effects on the command or its options; `validate` reports it as deprecated for a command that does)
 - Stdout schema conformance to the agent-contracts canonical `agent-audit-result` / `agent-finding` schema (via `$ref` or compatible inline definition)
 - `agent-evidence` base property alignment (`kind`, `target`, `location`, `excerpt`)
 - `agent-recommended-action` property alignment (`kind`, `title`, `command`, `target`, `rationale`)
@@ -927,7 +927,7 @@ Compares the two contracts as they are after their `$ref` are resolved, and repo
 - Removed `stdout` or `stderr` declarations of an exit, and changed formats
 - Incompatible schema changes: the schema of an argument or an option no longer accepts a value it accepted, or the schema of an output allows a value it did not
 
-A schema accepts every value another accepts when its `type` includes theirs (`number` includes `integer`), its `enum` or `const` includes theirs, it requires no property they do not, its `minimum` and `maximum` are no narrower, `additionalProperties: false` stays only when theirs is (`additionalProperties: true` is the same as none), and the schemas of the properties both declare and of `items` do the same. Another keyword that restricts values (`pattern`, `format`, `oneOf`, …) must be the same; `description`, `title`, `examples` and `default` are not compared. Added commands, command sets, exit codes and optional arguments or options are reported as non-breaking.
+A schema accepts every value another accepts when its `type` includes theirs (`number` includes `integer`), its `enum` or `const` includes theirs, it requires no property they do not, its `minimum` and `maximum` are no narrower, `additionalProperties: false` stays only when theirs is (`additionalProperties: true` is the same as none), and the schemas of the properties both declare and of `items` do the same. When `additionalProperties` is a schema, a property that only one of the two schemas declares is compared with the other's `additionalProperties` schema, and the two `additionalProperties` schemas are compared with each other in the same way. Another keyword that restricts values (`pattern`, `format`, `oneOf`, …) must be the same; `description`, `title`, `examples` and `default` are not compared. Added commands, command sets, exit codes and optional arguments or options are reported as non-breaking.
 
 ## Programmatic API
 
