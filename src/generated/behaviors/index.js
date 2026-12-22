@@ -79,6 +79,9 @@ function readTarget(ref, doc, source, documents, problem, readFile) {
         problem("ref-unresolved", `$ref '#${fragment}' does not point to a value`, target.file);
     return { value, doc: target, fragment, key: `${target.file}#${fragment}` };
 }
+function needsRefScope(a, b) {
+    return (a.additionalProperties !== undefined && (b.properties !== undefined || b.patternProperties !== undefined)) || (a.items !== undefined && (b.prefixItems !== undefined)) || (a.contains !== undefined && (b.minContains !== undefined || b.maxContains !== undefined)) || (a.if !== undefined && (b.then !== undefined || b.else !== undefined)) || (a.unevaluatedProperties !== undefined && (b.properties !== undefined || b.patternProperties !== undefined || b.additionalProperties !== undefined || b.dependentSchemas !== undefined || b.allOf !== undefined || b.anyOf !== undefined || b.oneOf !== undefined || b.if !== undefined)) || (a.unevaluatedItems !== undefined && (b.items !== undefined || b.prefixItems !== undefined || b.contains !== undefined || b.allOf !== undefined || b.anyOf !== undefined || b.oneOf !== undefined || b.if !== undefined)) || (b.additionalProperties !== undefined && (a.properties !== undefined || a.patternProperties !== undefined)) || (b.items !== undefined && (a.prefixItems !== undefined)) || (b.contains !== undefined && (a.minContains !== undefined || a.maxContains !== undefined)) || (b.if !== undefined && (a.then !== undefined || a.else !== undefined));
+}
 function expandSchema(schema, file, source, documents, readFile, origin, external) {
     /** The recursive definitions, by the key of the definition: the name in the `$defs` of the result, the definition and, once inlined, its Schema (a definition of an `external` Schema has it already). */
     const recursive = new Map();
@@ -160,10 +163,16 @@ function expandSchema(schema, file, source, documents, readFile, origin, externa
             return fail("ref-unsupported", "$ref to a boolean Schema cannot have sibling keywords", `${doc.file}#${location}`);
         }
         // `$ref` and its sibling keywords are a conjunction (2020-12). A merge that lets one side win would change the meaning.
+        if (Object.keys(out).length === 0)
+            return referenced;
         for (const [keyword, value] of Object.entries(out)) {
             if (ANNOTATION_KEYWORDS.includes(keyword) || !Object.hasOwn(referenced, keyword) || deepEqual(referenced[keyword], value))
                 continue;
             fail("ref-unsupported", `the keyword '${keyword}' is next to a $ref and also in the referenced Schema with a different value; a conjunction cannot be merged into one keyword`, `${doc.file}#${location}/${keyword}`);
+        }
+        if (needsRefScope(referenced, out)) {
+            const target = out["x-ssot-violation"] === undefined ? referenced : { ...referenced, "x-ssot-violation": out["x-ssot-violation"] };
+            return { ...out, allOf: [target, ...(Array.isArray(out.allOf) ? out.allOf : [])] };
         }
         return { ...referenced, ...out };
     }
@@ -210,9 +219,9 @@ import { contractChecks as module7 } from "./foo.log.contracts.cli.schema-table@
 import { contractChecks as module8 } from "./foo.log.contracts.cli.slot@1.0.0.js";
 
 export const compiledBehaviors = {
-  "foo.log.contracts.cli.document@1.0.0": { digest: "sha256:5369f139bea12be4326d4f34dc44a51622539ce5a9f65248c5af4e2c541018d6", load: () => import("./foo.log.contracts.cli.document@1.0.0.js") },
-  "foo.log.contracts.cli.document-local@1.0.0": { digest: "sha256:f8df0dc66abe6a996f5941464f601e9308d8773437da2322505238d9c2d0c93f", load: () => import("./foo.log.contracts.cli.document-local@1.0.0.js") },
-  "foo.log.contracts.cli.schema-table@1.0.0": { digest: "sha256:15d764a8ceca78a7b12cd8fe60bb02bb2253aaac385296fa82cb311dd9c492a6", load: () => import("./foo.log.contracts.cli.schema-table@1.0.0.js") },
+  "foo.log.contracts.cli.document@1.0.0": { digest: "sha256:f531600217a14ad5ea37c3f359ae0a585e91e1334a7a1f5da602266a4faae5db", load: () => import("./foo.log.contracts.cli.document@1.0.0.js") },
+  "foo.log.contracts.cli.document-local@1.0.0": { digest: "sha256:15c62b96aaf6a1f9ba037c1bc9e7219646da88fd517b66901154a10480ba2ea9", load: () => import("./foo.log.contracts.cli.document-local@1.0.0.js") },
+  "foo.log.contracts.cli.schema-table@1.0.0": { digest: "sha256:44f9ec1a1555bfb6d570598c52106ee829e7d9e654d297890b8a877ab95f98c7", load: () => import("./foo.log.contracts.cli.schema-table@1.0.0.js") },
 };
 
 export const validators = {

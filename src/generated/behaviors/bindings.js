@@ -132,6 +132,7 @@ const K8 = [{ index: 0, contract: {"id":"foo.log.contracts.cli.document","versio
 import { ResolveError } from "ssot-contracts/resolve-error";
 export { ResolveError };
 export const composeDocuments = (() => {
+function unknownOverlay() { throw new RangeError("unknown overlay"); }
 const patternSteps = new WeakMap();
 const specDocumentReader = source => path => source.readDocuments(path);
 const readDocumentsOf = (source, path) => source.readDocuments(path);
@@ -200,44 +201,51 @@ const stepsOf = function stepsOf(pattern) {
         patternSteps.set(pattern, (steps = pattern.map(stepOf)));
     return steps;
 };
-const matchPointer = function matchPointer(root, pattern) {
-    const found = new Map();
+const matchPointer = function matchPointer(root, pattern, tree) {
+    const object = tree?.object ?? isObject;
+    const children = tree?.children ?? childrenOf;
+    const found = [];
     const steps = stepsOf(pattern);
+    const seen = steps.filter(step => "deep" in step).length > 1 ? new Set() : undefined;
     const walk = (value, index, tokens, captures, key, deep) => {
         const step = steps[index];
         if (step === undefined) {
-            const at = pointerOf(...tokens);
-            if (!found.has(at))
-                found.set(at, { tokens, value, captures, ...(deep === undefined ? {} : { deep }), key });
+            if (seen) {
+                const at = pointerOf(...tokens);
+                if (seen.has(at))
+                    return;
+                seen.add(at);
+            }
+            found.push({ tokens, value, captures, ...(deep === undefined ? {} : { deep }), key });
             return;
         }
         if ("deep" in step) {
             const names = deep ?? [];
             walk(value, index + 1, tokens, captures, key, names);
-            for (const [name, child] of childrenOf(value)) {
-                if (isObject(value) && step.deep.some((matches) => matches(name)))
+            for (const [name, child] of children(value)) {
+                if (object(value) && step.deep.some((matches) => matches(name)))
                     continue;
-                walk(child, index, [...tokens, name], captures, isObject(value) ? name : undefined, [...names, name]);
+                walk(child, index, [...tokens, name], captures, object(value) ? name : undefined, [...names, name]);
             }
         }
         else if ("any" in step) {
-            for (const [name, child] of childrenOf(value))
-                walk(child, index + 1, [...tokens, name], [...captures, name], isObject(value) ? name : undefined, deep);
+            for (const [name, child] of children(value))
+                walk(child, index + 1, [...tokens, name], [...captures, name], object(value) ? name : undefined, deep);
         }
         else if ("prefix" in step) {
-            if (isObject(value))
-                for (const [name, child] of Object.entries(value))
+            if (object(value))
+                for (const [name, child] of children(value))
                     if (name.startsWith(step.prefix))
                         walk(child, index + 1, [...tokens, name], [...captures, name], name, deep);
         }
         else {
-            const child = valueAt(value, [step.name]);
+            const child = tree ? tree.child(value, step.name) : valueAt(value, [step.name]);
             if (child !== undefined)
-                walk(child, index + 1, [...tokens, step.name], captures, isObject(value) ? step.name : undefined, deep);
+                walk(child, index + 1, [...tokens, step.name], captures, object(value) ? step.name : undefined, deep);
         }
     };
     walk(root, 0, [], [], undefined, undefined);
-    return [...found.values()];
+    return found;
 };
 const NAME_PLACEHOLDER = /\{(\w+)\}/g;
 const fromValue = function fromValue(value, file, path) {
@@ -258,21 +266,71 @@ const nodeAt = function nodeAt(root, tokens) {
         node = node?.kind === "object" ? node.members.get(token) : node?.kind === "array" ? node.items[Number(token)] : undefined;
     return node;
 };
+const nodeTree = {["object"]:(node) => node.kind === "object",["children"]:(node) => {
+        if (node.kind === "array")
+            return node.items.map((item, index) => [String(index), item]);
+        if (node.kind !== "object")
+            return [];
+        for (const name of node.members.keys()) {
+            if (/^(0|[1-9][0-9]*)$/.test(name) && Number(name) < 4294967295)
+                return Object.entries(Object.fromEntries(node.members));
+        }
+        return node.members;
+    },["child"]:(node, name) => node.kind === "object" ? node.members.get(name)
+        : node.kind === "array" && /^(0|[1-9][0-9]*)$/.test(name) ? node.items[Number(name)] : undefined};
 const problem = function problem(code, message, at, ...tokens) {
     return fail(code, message, `${at.file}#${at.path}${pointerOf(...tokens)}`);
 };
-const replaceAt = function replaceAt(node, tokens, replacement) {
-    const [head, ...rest] = tokens;
+const replaceAt = function replaceAt(node, tokens, replacement, owned, index = 0) {
+    const head = tokens[index];
     if (head === undefined)
         return replacement;
-    if (node.kind === "object")
-        return { ...node, members: new Map([...node.members].map(([key, member]) => [key, key === head ? replaceAt(member, rest, replacement) : member])) };
-    if (node.kind === "array")
-        return { ...node, items: node.items.map((item, i) => (String(i) === head ? replaceAt(item, rest, replacement) : item)) };
+    // 同じ規則で兄弟を順に書き換える場合、共通の親は最初の書き込みでだけ複製する。
+    if (node.kind === "object") {
+        const child = node.members.get(head);
+        if (child === undefined)
+            return node;
+        const result = owned?.has(node) ? node : { ...node, members: new Map(node.members) };
+        owned?.add(result);
+        result.members.set(head, replaceAt(child, tokens, replacement, owned, index + 1));
+        return result;
+    }
+    if (node.kind === "array") {
+        const child = node.items[Number(head)];
+        if (child === undefined)
+            return node;
+        const result = owned?.has(node) ? node : { ...node, items: node.items.slice() };
+        owned?.add(result);
+        result.items[Number(head)] = replaceAt(child, tokens, replacement, owned, index + 1);
+        return result;
+    }
     return node;
 };
-const selectMatches = function selectMatches(root, pattern, condition) {
-    return selectWhere(toValue(root), pattern, condition);
+const selectMatches = function selectMatches(root, pattern, condition, args) {
+    if (condition === false)
+        return [];
+    const matches = matchPointer(root, pattern, nodeTree);
+    if (args === undefined && (condition === undefined || condition === true))
+        return matches;
+    return matches.filter(({ value }) => {
+        const node = value;
+        if (args !== undefined) {
+            const member = node.kind === "object" && node.members.get(args.member);
+            if (!member)
+                return false;
+            if (args.contains === undefined) {
+                if (member.kind === "leaf" && !member.value)
+                    return false;
+            }
+            else if (member.kind === "array") {
+                if (!member.items.some(item => item.kind === "leaf" && item.value === args.contains))
+                    return false;
+            }
+            else if (member.kind !== "leaf" || member.value !== args.contains)
+                return false;
+        }
+        return condition === undefined || condition === true || testNode(condition, node);
+    });
 };
 const substituteStrings = function substituteStrings(node, pattern, replace) {
     if (node.kind === "array")
@@ -284,6 +342,7 @@ const substituteStrings = function substituteStrings(node, pattern, replace) {
     const leaf = node;
     return { ...node, value: leaf.value.replace(pattern, (match, name) => replace(name, match, leaf)) };
 };
+const testNode = (test, node) => test(node);
 const toValue = function toValue(node) {
     switch (node.kind) {
         case "leaf":
@@ -516,8 +575,7 @@ const describe = function describe(node) {
 const methodsContext = function methodsContext(ctx, patterns, overlay, track = false) {
     if (patterns.concat.length === 0 && patterns.shallow.length === 0 && !track)
         return ctx;
-    const value = toValue(overlay);
-    const selected = (list) => list.flatMap((pattern) => matchPointer(value, pattern).map((match) => pointerOf(...match.tokens)));
+    const selected = (list) => list.flatMap((pattern) => selectMatches(overlay, pattern).map((match) => pointerOf(...match.tokens)));
     const replaced = new Set(selected(patterns.replace));
     const positions = new Map();
     for (const method of ["concat", "shallow"]) {
@@ -550,6 +608,33 @@ const identityOf = function identityOf(item, keyed, ctx) {
     return values.every((value) => value !== undefined) ? JSON.stringify(values.map((value) => toValue(value))) : undefined;
 };
 const keyedConcat = function keyedConcat(base, overlay, keyed, ctx) {
+    const indexed = base && ctx.arrays?.get(base);
+    const stable = (item) => item.kind !== "object" || !item.members.has("$ref");
+    const reuse = indexed && indexed.key.length === keyed.key.length && indexed.key.every((k, i) => k === keyed.key[i]);
+    if (ctx.arrays && ctx.writes && overlay.items.every(stable) && (reuse || !base || base.items.every(stable))) {
+        const result = reuse && base ? base : { kind: "array", items: base?.items.slice() ?? [], at: base?.at ?? overlay.at };
+        const positions = reuse ? indexed.positions : new Map();
+        if (!reuse) {
+            result.items.forEach((item, i) => {
+                const id = identityOf(item, keyed, ctx);
+                if (id !== undefined && !positions.has(id))
+                    positions.set(id, i);
+            });
+            ctx.arrays.set(result, { key: keyed.key, positions });
+        }
+        let length = result.items.length;
+        for (const item of overlay.items) {
+            const id = identityOf(item, keyed, ctx);
+            const index = (id === undefined ? undefined : positions.get(id)) ?? length++;
+            if (id !== undefined) {
+                ctx.laid?.(ctx.methods?.pointer ?? "", id, item);
+                positions.set(id, index);
+            }
+            // 同じ merge の別の member が参照する文書には、適用前の配列を見せる。
+            ctx.writes.push(() => { result.items[index] = item; });
+        }
+        return result;
+    }
     const items = [...(base?.items ?? [])];
     for (const item of overlay.items) {
         const identity = identityOf(item, keyed, ctx);
@@ -1016,7 +1101,7 @@ constructor(io) { super(io, specDocumentReader(io), "/extends", ["extends"], und
 positionContext(node) { return methodsContext(ctx, patterns, node); }
 prepare(file, root) {
 return root; } }
-return { run(source, file, location, value, vars, overlay) {
+return {  run(source, file, location, value, vars, rules) {
 const parents = new Parents(source);
 const root = parents.prepare(file, fromValue(value, location, ''));
 let {node,bases} = parents.chain(file, root);
@@ -1037,11 +1122,15 @@ return function composeDocuments(bindings, file, input, source, vars, overlay) {
     if (table[index].group === group) { if (table[index].fill) owners.push(table[index]); }
     else errors.push(entry("compose-conflict", "the file '" + file + "' is composed once, but the bindings #/instances/" + first + " and #/instances/" + index + " give it a different compose", "ssot.config.yaml#/instances/" + index + "/compose"));
   }
+  if (!group.bind && overlay?.applications?.length) unknownOverlay();
+  // 旧形式の超過エラーは親の合成や入力の診断より後、overlay 段で初めて出す。
+  let bound;
+  const rules = () => bound ??= group.bind(overlay);
   if (!input.length) errors.push(entry("no-instance", "the file holds no YAML document, so no Instance", file));
   for (const [i,value] of input.entries()) {
     const location = input.length > 1 ? file + "[" + i + "]" : file;
     if (!isObject(value)) { errors.push(entry("instance-not-object", "an Instance must be a YAML mapping", location)); continue; }
-    try { documents.push(group.run(source, file, location, value, vars, overlay)); }
+    try { documents.push(group.run(source, file, location, value, vars, rules)); }
     catch (e) { if (!(e instanceof ResolveError)) throw e; errors.push(...e.errors); }
   }
   for (const owner of owners) for (const doc of documents) owner.fill(doc.value);
