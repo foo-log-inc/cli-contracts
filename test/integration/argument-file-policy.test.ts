@@ -32,7 +32,7 @@ describe("--introspect derives the policy from the file contracts of the argumen
     expect(generated.stdout).toContain("status: success");
     await writeFile(join(dir, "main.ts"), 'import { createProgram } from "./gen/program.js";\ncreateProgram({} as never, "1.0.0").parse(process.argv);\n', "utf-8");
     program = join(dir, "main.cjs");
-    await build({ entryPoints: [join(dir, "main.ts")], bundle: true, platform: "node", format: "cjs", outfile: program, logLevel: "silent" });
+    await build({ entryPoints: [join(dir, "main.ts")], bundle: true, platform: "node", format: "cjs", outfile: program, nodePaths: [resolve(import.meta.dirname, "../../node_modules")], logLevel: "silent" });
   }, 60000);
 
   afterAll(async () => {

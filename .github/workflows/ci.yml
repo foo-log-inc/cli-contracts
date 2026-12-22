@@ -68,8 +68,7 @@ jobs:
       - name: Verify package contents
         run: npm pack --dry-run
 
-  # The behaviors declared in src/behaviors/cli-program.ts are generated once per language
-  # (npm run bc:generate) and committed as bc emits them. bc needs Node.js 22 (its engines).
+  # 共通の登録処理と契約検査の生成結果を照合する。
   behaviors:
     runs-on: ubuntu-latest
     steps:
@@ -104,7 +103,7 @@ jobs:
         if: matrix.lang == 'go'
         with:
           go-version-file: go/go.mod
-          cache: false
+          cache-dependency-path: go/go.sum
       - uses: dtolnay/rust-toolchain@stable
         if: matrix.lang == 'rust'
         with:

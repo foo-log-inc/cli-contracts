@@ -27,6 +27,7 @@ export interface OptionRegistration {
   /** flag, negate, value, version。宣言名 no-* の flag と否定形は別。 */
   kind: string;
   repeatable: boolean;
+  numeric: boolean;
   /** 既定値は説明にのみ反映する。値の適用は解析後に行う。 */
   description: string;
 }
@@ -36,6 +37,7 @@ export interface ArgumentRegistration {
   name: string;
   required: boolean;
   variadic: boolean;
+  numeric: boolean;
   description: string;
 }
 

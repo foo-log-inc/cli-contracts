@@ -14,12 +14,7 @@ import {
   registeredGlobalOptions,
 } from "../program-options.js";
 
-// The program a contract generates, as the sequence of commander registrations
-// that builds it. Every language's generator renders the command tree that
-// replaying this sequence on commander gives (see commander-tree.ts).
-
-/** The width every generated program wraps its help at. */
-export const HELP_WIDTH = 80;
+// 全言語が同じ順序で、親から子へ登録する。
 
 /** What the program checks of each value of an option or an argument before its command runs. */
 export interface ValueRules {
@@ -105,18 +100,7 @@ export interface CommandAction {
 /** A contract command. */
 export interface CommandStep {
   kind: "command";
-  /**
-   * How the command is registered:
-   * - `chain`: a subcommand of its parent path.
-   * - `default`: an empty path; a hidden default subcommand of the program, named by the command id.
-   * - `self`: a path other commands are nested under; the group at that path runs it as its
-   *   hidden default subcommand of the same name, and lists its options in the group's help.
-   */
-  form: "chain" | "default" | "self";
-  /** The command's path; for `default`, the program's path ([]). */
   path: string[];
-  /** For `self`, whether this registration creates the group (no nested command came first). */
-  createsGroup: boolean;
   name: string;
   description: string;
   arguments: ArgumentRegistration[];
@@ -178,9 +162,7 @@ export function optionRegistrations(opt: NormalizedOption): OptionRegistration[]
   const { flags, negated, key, noPrefixed } = optionFlags(opt);
   const description = opt.description ?? "";
   const def = opt.schema?.default;
-  // commander keeps a boolean default as given and expects a string for any
-  // other option; a repeatable option's default is the array of its values,
-  // which the first value given replaces (cli-program.ts _valueEntry).
+  // 明示値のある反復 option に既定値を混ぜない。
   const many = optionTakesManyValues(opt);
   const defaultValue =
     def === undefined
@@ -378,17 +360,10 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
   // The program takes its name and global options from the first command set.
   const primaryCs = ctx.command_sets[0];
 
-  // commander provides --version and --help itself.
   const globalOptions = registeredGlobalOptions(ctx).flatMap(optionRegistrations);
 
   const createdPrefixes = new Set<string>();
-  const ancestorPrefixes = new Set(
-    ctx.command_sets.flatMap((cs) =>
-      cs.commands.flatMap((cmd) =>
-        cmd.path.slice(0, -1).map((_, i) => prefixKey(cmd.path.slice(0, i + 1))),
-      ),
-    ),
-  );
+
 
   const steps: ProgramStep[] = [];
 
@@ -409,27 +384,15 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
     for (const cmd of cs.commands) {
       const path = cmd.path;
       if (path.length > 1) ensureAncestors(path, cs.groups);
-      // An empty path means the command is invoked without a subcommand name.
-      // commander still needs a name to register it under, so the command id
-      // supplies one and the registration is the program's hidden default.
-      const form: CommandStep["form"] =
-        path.length === 0 ? "default" : ancestorPrefixes.has(prefixKey(path)) ? "self" : "chain";
-      const nameSegments = form === "default" ? cmd.id.split(".") : path;
+      const nameSegments = path.length === 0 ? cmd.id.split(".") : path;
       const name = nameSegments[nameSegments.length - 1];
       if (name === undefined || name === "") {
         throw new Error(`Command ${cmd.id} has no name to register`);
       }
-      let createsGroup = false;
-      if (form === "self") {
-        const key = prefixKey(path);
-        createsGroup = !createdPrefixes.has(key);
-        createdPrefixes.add(key);
-      }
+      createdPrefixes.add(prefixKey(path));
       steps.push({
         kind: "command",
-        form,
         path,
-        createsGroup,
         name,
         description: cmd.summary,
         arguments: argumentRegistrations(cmd),

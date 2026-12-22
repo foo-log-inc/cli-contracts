@@ -5,16 +5,11 @@ import { commandIsLlmPowered, commandOptions } from "../program-options.js";
 import type { ArgumentSpec, ConstraintSpec, Entry, ExtractSet, ExtractSpec, NodeSpec, OptionSpec, PatternSpec } from "../bc/cli-program.js";
 import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { EXTRACTED_AT } from "../program-runtime.js";
-import { buildPolicyDefinitions, buildProgramModel, type ConstraintRegistration } from "./cli-model.js";
-import { buildCommandTree, type TreeArgument, type TreeNode, type TreeOption } from "./commander-tree.js";
+import { PROGRAM_VERSION_OPTION, buildPolicyDefinitions, buildProgramModel, type ConstraintRegistration } from "./cli-model.js";
+import { Option } from "commander";
+import type { ArgumentRegistration, OptionRegistration as SharedOption, CommandRegistration } from "../bc/cli-parser.js";
+import type { ArgumentRegistration as ArgumentModel, OptionRegistration as OptionModel, ProgramModel } from "./cli-model.js";
 import { compilePattern, PatternError } from "./pattern.js";
-
-// What the generators of the languages other than TypeScript emit for their
-// runtime: the program's command tree (commander-tree.ts), the contract's
-// commands as the handlers see them, the policy definitions and the output of
-// the built-in extract command. Everything the TypeScript program computes from
-// the contract alone is computed here, once, so a runtime only parses the
-// invocation and fills in what depends on it.
 
 /** The value a handler receives for an option. */
 export type HandlerOptionType = "boolean" | "string" | "strings";
@@ -65,12 +60,14 @@ export interface SpecCommand {
 // `,\n` + `\n    }`, its `commands` entry being `      "commands": {\n` + each
 // matching command joined by `,\n` + `\n      }`.
 
+type OptionRegistration = SharedOption & { short: string; long: string; numeric: boolean };
+type ArgumentInput = ArgumentRegistration & { numeric: boolean };
+
 export interface RuntimeSpec {
   executable: string;
-  /** The command tree, as the nodes the CliProgram.parseInvocation behavior reads (depth first; the program first). */
+  registrations: { commands: CommandRegistration[]; options: OptionRegistration[]; args: ArgumentInput[] };
   nodes: NodeSpec[];
-  /** One item per step of the parse: three for each level of the tree. */
-  levels: number[];
+  global: NodeSpec;
   commands: SpecCommand[];
   /** Present when the contract declares effects (the program has `--introspect`). */
   policyDefinitions?: Array<[string, PolicyDef]>;
@@ -79,31 +76,6 @@ export interface RuntimeSpec {
   /** The contract, as embedded for extract (YAML source and its JSON). */
   contract?: { yaml: string; json: string };
 }
-
-// The order commander lists the candidates of "(Did you mean ...?)": it sorts
-// the candidates that remain with `String.prototype.localeCompare`, whose order
-// `Intl.Collator` gives. The candidates of a command are fixed by the contract,
-// so they are sorted here, once; the CliProgram.parseInvocation behavior keeps
-// the order of what it is given and only narrows it down.
-const collator = new Intl.Collator();
-
-/** An option's candidate is compared without its `--`, as commander compares it once the word's `--` is removed. */
-function optionCandidateKey(flag: string): string {
-  return flag.startsWith("--") ? flag.slice(2) : flag;
-}
-
-function sortSuggestions(node: TreeNode): TreeNode {
-  return {
-    ...node,
-    optionSuggestions: [...node.optionSuggestions].sort((a, b) => collator.compare(optionCandidateKey(a), optionCandidateKey(b))),
-    commandSuggestions: [...node.commandSuggestions].sort(collator.compare),
-    commands: node.commands.map(sortSuggestions),
-  };
-}
-
-// The command tree as the input of the CliProgram.parseInvocation behavior: the
-// commands in a list, each with its path (the names from the program down,
-// joined by a space; "" is the program) and the paths of its subcommands.
 
 function entryOf(key: string, value: string | boolean | string[]): Entry {
   return {
@@ -131,30 +103,25 @@ function patternsOf(pattern: string | undefined, of: string): PatternSpec[] {
   }
 }
 
-function optionSpec(opt: TreeOption, path: string): OptionSpec {
+function optionSpec(opt: OptionModel, key: string, path: string): OptionSpec {
   return {
     flags: opt.flags,
-    short: opt.short ?? "",
-    long: opt.long ?? "",
-    key: opt.key,
-    kind: opt.kind,
-    repeatable: opt.repeatable,
-    version: opt.version,
+    key,
     hasChoices: opt.choices !== undefined,
     choices: opt.choices ?? [],
     patterns: patternsOf(opt.pattern, `the option '${opt.flags}' of ${commandAt(path)}`),
-    mustExist: opt.mustExist,
-    integer: opt.integer,
-    number: opt.number,
+    mustExist: opt.mustExist ?? false,
+    integer: opt.integer ?? false,
+    number: opt.number ?? false,
     minimum: opt.minimum ?? "",
     maximum: opt.maximum ?? "",
     exclusiveMinimum: opt.exclusiveMinimum ?? "",
     exclusiveMaximum: opt.exclusiveMaximum ?? "",
-    mandatory: opt.mandatory,
+    mandatory: opt.mandatory ?? false,
   };
 }
 
-function argumentSpec(arg: TreeArgument, path: string): ArgumentSpec {
+function argumentSpec(arg: ArgumentModel, path: string): ArgumentSpec {
   return {
     name: arg.name,
     required: arg.required,
@@ -162,9 +129,9 @@ function argumentSpec(arg: TreeArgument, path: string): ArgumentSpec {
     hasChoices: arg.choices !== undefined,
     choices: arg.choices ?? [],
     patterns: patternsOf(arg.pattern, `the argument '${arg.name}' of ${commandAt(path)}`),
-    mustExist: arg.mustExist,
-    integer: arg.integer,
-    number: arg.number,
+    mustExist: arg.mustExist ?? false,
+    integer: arg.integer ?? false,
+    number: arg.number ?? false,
     minimum: arg.minimum ?? "",
     maximum: arg.maximum ?? "",
     exclusiveMinimum: arg.exclusiveMinimum ?? "",
@@ -177,48 +144,75 @@ function constraintSpec(c: ConstraintRegistration): ConstraintSpec {
     kind: c.kind,
     members: c.members.map((m) =>
       m.kind === "option"
-        ? { key: m.key, flags: m.flags, argument: -1n, name: "" }
-        : { key: "", flags: "", argument: BigInt(m.index), name: m.name },
+        ? { key: m.key, flags: m.flags, argument: -1, name: "" }
+        : { key: "", flags: "", argument: m.index, name: m.name },
     ),
   };
 }
 
-function pathOf(parent: string, name: string): string {
-  return parent === "" ? name : `${parent} ${name}`;
+function emptyNode(name: string): NodeSpec {
+  return { name, action: "", commandId: "", llm: false, introspect: false, initial: [], options: [], arguments: [], constraints: [] };
 }
 
-function nodeSpecs(node: TreeNode, path: string): NodeSpec[] {
-  const own: NodeSpec = {
-    path,
-    name: node.name,
-    options: node.options.map((opt) => optionSpec(opt, path)),
-    initial: node.initialValues.map(([key, value]) => entryOf(key, value)),
-    arguments: node.arguments.map((arg) => argumentSpec(arg, path)),
-    children: node.commands.map((sub) => ({ name: sub.name, path: pathOf(path, sub.name) })),
-    defaultCommand: node.defaultCommand ?? "",
-    helpCommand: node.helpCommand ?? "",
-    helpShort: node.helpShort ?? "",
-    helpLong: node.helpLong ?? "",
-    action: node.action?.kind ?? "",
-    commandId: node.action?.kind === "command" ? node.action.commandId : "",
-    llm: node.action?.kind === "command" ? node.action.llm : false,
-    introspect: node.action?.kind === "command" ? node.action.introspect : false,
-    help: node.help,
-    optionSuggestions: node.optionSuggestions,
-    commandSuggestions: node.commandSuggestions,
-    digitShortOption: node.digitShortOption,
-    constraints: node.constraints.map(constraintSpec),
-  };
-  return [own, ...node.commands.flatMap((sub) => nodeSpecs(sub, pathOf(path, sub.name)))];
-}
-
-function height(node: TreeNode): number {
-  return node.commands.reduce((h, sub) => Math.max(h, 1 + height(sub)), 0);
-}
-
-/** The nodes and the steps of the parse (one for each of the `height + 1` levels a command can be reached at). */
-function treeInput(tree: TreeNode): { nodes: NodeSpec[]; levels: number[] } {
-  return { nodes: nodeSpecs(tree, ""), levels: Array.from({ length: height(tree) + 1 }, () => 0) };
+/** buildProgramModel の順を保ち、同一 path のグループとその action を同じ節にまとめる。 */
+function registrations(model: ProgramModel): Pick<RuntimeSpec, "nodes" | "global" | "registrations"> {
+  const commands: CommandRegistration[] = [];
+  const options: OptionRegistration[] = [];
+  const args: ArgumentInput[] = [];
+  const global = emptyNode(model.executable);
+  const nodes: NodeSpec[] = [];
+  const byPath = new Map<string, number>();
+  function add(path: string[], name: string, description: string): number {
+    const key = path.join("\0");
+    const found = byPath.get(key);
+    if (found !== undefined) return found;
+    const node = commands.length;
+    const parent = path.length ? byPath.get(path.slice(0, -1).join("\0"))! : -1;
+    if (parent >= 0) commands[parent]!.hasChildren = true;
+    byPath.set(key, node);
+    nodes.push(emptyNode(name));
+    commands.push({ node, parent, name, path, description, action: "", commandId: "", hasChildren: false });
+    return node;
+  }
+  function option(node: number, reg: OptionModel, target: NodeSpec): void {
+    const opt = new Option(reg.flags);
+    const key = reg.kind === "declared" ? reg.key : opt.attributeName();
+    const kind = opt.required ? "value" : reg.kind !== "declared" && opt.negate ? "negate" : "flag";
+    const description = reg.description ?? "";
+    const suffix = reg.defaultValue === undefined ? "" : " (default: " + JSON.stringify(reg.defaultValue) + ")";
+    options.push({ node, global: target === global, key, flags: reg.flags, short: opt.short ?? "", long: opt.long ?? "",
+      kind, numeric: !!(reg.integer || reg.number), repeatable: reg.repeatable === true, description: description + suffix });
+    if (reg.defaultValue !== undefined) target.initial.push(entryOf(key, reg.defaultValue));
+    if (reg.mandatory || reg.mustExist || reg.choices || reg.pattern !== undefined || reg.integer || reg.number) {
+      target.options.push(optionSpec(reg, key, commands[node]!.path.join(" ")));
+    }
+  }
+  add([], model.executable, model.description);
+  const short = "-" + PROGRAM_VERSION_OPTION.alias;
+  const long = PROGRAM_VERSION_OPTION.long;
+  options.push({node: 0, global: true, key: "version", flags: short + ", " + long, short, long,
+    kind: "version", numeric: false, repeatable: false, description: "output the version number"});
+  for (const reg of model.globalOptions) option(0, reg, global);
+  for (const step of model.steps) {
+    const path = step.kind === "extract" ? [step.name] : step.path;
+    const node = add(path, path.at(-1) ?? model.executable, step.description ?? "");
+    if (step.kind === "group") continue;
+    const command = commands[node]!;
+    const spec = nodes[node]!;
+    if (path.length) command.description = step.description ?? "";
+    command.action = spec.action = step.kind;
+    command.commandId = spec.commandId = step.kind === "command" ? step.action.command.id : "";
+    spec.name = step.name;
+    spec.llm = step.kind === "command" && step.action.llm;
+    spec.introspect = step.kind === "command" && step.action.introspect;
+    spec.constraints = step.constraints.map(constraintSpec);
+    for (const reg of step.options) option(node, reg, spec);
+    for (const arg of step.arguments) {
+      args.push({node, numeric: !!(arg.integer || arg.number), name: arg.name, description: arg.description, required: arg.required, variadic: arg.variadic});
+      spec.arguments.push(argumentSpec(arg, path.join(" ")));
+    }
+  }
+  return { registrations: {commands, options, args}, nodes, global };
 }
 
 /** The contract's commands, one per id (a later command of the same id replaces an earlier one, as in TypeScript). */
@@ -351,7 +345,7 @@ export function buildRuntimeSpec(ctx: NormalizedContext, contractYaml?: string):
   const commands = ctx.command_sets.flatMap((cs) => cs.commands.map((cmd) => specCommand(ctx, cmd)));
   return {
     executable: model.executable,
-    ...treeInput(sortSuggestions(buildCommandTree(model))),
+    ...registrations(model),
     commands,
     ...(model.hasEffects ? { policyDefinitions: buildPolicyDefinitions(ctx) } : {}),
     ...(model.hasExtract && contractYaml !== undefined ? { extract: buildExtract(ctx, contractYaml) } : {}),

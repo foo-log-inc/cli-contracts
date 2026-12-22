@@ -8,22 +8,15 @@
 // option values as their input, and returns the policy as the JSON object a
 // program writes (snake_case keys; a field that has no value is left out).
 
-import { bind } from "./bc/cli-program.js";
+import { CliProgram } from "./bc/cli-program.js";
 import type {
   DerivedPolicy as BcDerivedPolicy,
-  Introspection,
   NetworkEffect,
   OptionValue,
   PolicyDef,
   ReadEffect,
   WriteEffect,
 } from "./bc/cli-program.js";
-
-const behaviors = bind({});
-
-function behavior<T>(name: string, input: Record<string, unknown>): T {
-  return behaviors[name]!(input as never) as T;
-}
 
 export type RiskLevel = "low" | "medium" | "high" | "critical";
 export type ExecutionMode = "normal" | "long-running" | "watch" | "interactive" | "background";
@@ -79,17 +72,7 @@ export interface IntrospectionResult {
   policy: DerivedPolicy;
 }
 
-/** A type with the integers the behaviors read as numbers (the generated types name them bigint, the values a program holds are numbers). */
-type IntsAsNumbers<T> = T extends bigint
-  ? number
-  : T extends readonly (infer U)[]
-    ? IntsAsNumbers<U>[]
-    : T extends object
-      ? { [K in keyof T]: IntsAsNumbers<T[K]> }
-      : T;
-
-/** A command's policy definition, the input of the CliProgram derivePolicy and introspect behaviors. */
-export type PolicyDefinition = IntsAsNumbers<PolicyDef>;
+export type PolicyDefinition = PolicyDef;
 export type EffectsDefinition = PolicyDefinition["effects"];
 export type OptionDefinition = PolicyDefinition["options"][number];
 export type ReadEntry = PolicyDefinition["effects"]["reads"][number];
@@ -161,7 +144,7 @@ function derivedPolicy(p: BcDerivedPolicy): DerivedPolicy {
 
 /** The policy a command derives from the option values given, keyed as the program keys them (`dry-run` is `dryRun`). */
 export function derivePolicy(def: PolicyDefinition, values: Record<string, OptionValue>): DerivedPolicy {
-  return derivedPolicy(behavior<BcDerivedPolicy>("derivePolicy", { def, values }));
+  return derivedPolicy(CliProgram.derivePolicy(def, values));
 }
 
 /** Derives a command's policy from the option values commander parsed for it. */
@@ -175,7 +158,6 @@ export function introspectCommand(
     const value = optionValues[opt.key];
     if (value !== undefined && value !== null) values[opt.key] = optionValueOf(value);
   }
-  const result = behavior<Introspection>("introspect", { commandId, def: definition, values });
+  const result = CliProgram.introspect(commandId, definition, values);
   return { command: result.command, active_options: result.activeOptions, policy: derivedPolicy(result.policy) };
 }
-
