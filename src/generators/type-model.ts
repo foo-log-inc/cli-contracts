@@ -1,6 +1,7 @@
-import type { Components, NormalizedCommand, NormalizedContext, Option } from "../generated/contract-types.js";
+import type { Components, NormalizedCommand, NormalizedContext } from "../generated/contract-types.js";
 import type { JsonSchema } from "../json-schema.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
+import { optionField, schemaType, type Field, type TypeExpr } from "../type-expr.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";
 
 // The types a contract declares, once, for every language: a JSON Schema as a
@@ -9,75 +10,7 @@ import { toCamelCase, toPascalCase } from "./typescript.js";
 // named (an object written inside another type is given a name) and every
 // allOf merged into one record.
 
-export type TypeExpr =
-  | { kind: "unknown" }
-  | { kind: "string" }
-  | { kind: "integer" }
-  | { kind: "number" }
-  | { kind: "boolean" }
-  /** A component, by its name. */
-  | { kind: "ref"; name: string }
-  /** An enum: one of the values. */
-  | { kind: "literals"; values: unknown[] }
-  /** oneOf or anyOf. */
-  | { kind: "union"; members: TypeExpr[] }
-  /** allOf. */
-  | { kind: "intersection"; members: TypeExpr[] }
-  | { kind: "array"; items: TypeExpr }
-  | { kind: "object"; fields: Field[] }
-  /** An object of any keys; `values` is the type of every value when the schema gives one (`additionalProperties`). */
-  | { kind: "map"; values?: TypeExpr };
-
-export interface Field {
-  name: string;
-  optional: boolean;
-  type: TypeExpr;
-}
-
-function refName(ref: string): string {
-  const parts = ref.split("/");
-  return parts[parts.length - 1]!;
-}
-
-/** A JSON Schema as a type expression. */
-export function schemaType(schema?: JsonSchema): TypeExpr {
-  if (!schema) return { kind: "unknown" };
-  if (schema.$ref) return { kind: "ref", name: refName(schema.$ref) };
-  if (schema.oneOf) return { kind: "union", members: schema.oneOf.map(schemaType) };
-  if (schema.anyOf) return { kind: "union", members: schema.anyOf.map(schemaType) };
-  if (schema.allOf) return { kind: "intersection", members: schema.allOf.map(schemaType) };
-  if (schema.enum) return { kind: "literals", values: schema.enum };
-  switch (schema.type) {
-    case "string":
-      return { kind: "string" };
-    case "integer":
-      return { kind: "integer" };
-    case "number":
-      return { kind: "number" };
-    case "boolean":
-      return { kind: "boolean" };
-    case "array":
-      return { kind: "array", items: schemaType(schema.items) };
-    case "object":
-      if (schema.properties) {
-        const required = new Set(schema.required ?? []);
-        return {
-          kind: "object",
-          fields: Object.entries(schema.properties).map(([name, s]) => ({
-            name,
-            optional: !required.has(name),
-            type: schemaType(s),
-          })),
-        };
-      }
-      if (typeof schema.additionalProperties === "object" && schema.additionalProperties !== null) {
-        return { kind: "map", values: schemaType(schema.additionalProperties) };
-      }
-      return { kind: "map" };
-    default:
-      return { kind: "unknown" };
-  }
-}
+export type { Field, TypeExpr } from "../type-expr.js";
 
 // ─── Declarations for the languages without structural types ────────
 
@@ -268,18 +201,6 @@ export function buildTypeModel(ctx: NormalizedContext): TypeModel {
   );
 
   return { decls, commands, schemas: Object.entries(components) };
-}
-
-/**
- * The client's type of an option's value, in every language. A repeatable
- * option is given once for each of its values: its type is the array of the
- * schema's items when the schema is an array, else of the schema (the program
- * checks each value against the same: the items, else the schema).
- */
-export function optionField(opt: Option): TypeExpr {
-  const type = schemaType(opt.schema);
-  if (!optionTakesManyValues(opt)) return type;
-  return type.kind === "array" ? type : { kind: "array", items: type };
 }
 
 function commandTypes(cmd: NormalizedCommand, name: (type: TypeExpr, owner: string) => TypeExpr): CommandTypes {

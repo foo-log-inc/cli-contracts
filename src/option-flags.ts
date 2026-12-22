@@ -1,4 +1,4 @@
-import type { NormalizedOption, Option } from "./generated/contract-types.js";
+import type { NormalizedOption } from "./generated/contract-types.js";
 
 /** How an option is registered on the command line. */
 export interface OptionFlags {
@@ -23,13 +23,7 @@ export interface OptionFlags {
 /** The prefix of a name that commander reads as negating the rest of the flag. */
 const COMMANDER_NEGATION_PREFIX = "no-";
 
-/**
- * Whether the option's values are collected into an array: a value option the
- * contract declares `repeatable`, given once per value (`--tag a --tag b`).
- */
-export function optionTakesManyValues(opt: Option): boolean {
-  return opt.schema?.type !== "boolean" && opt.repeatable === true;
-}
+export { optionTakesManyValues } from "./type-expr.js";
 
 /**
  * The registration of an option from its spellings, which the normalizer takes from the operation that declares the rule of the

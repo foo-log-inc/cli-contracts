@@ -3,3 +3,5 @@
 contracts:
   - contracts
 instances: []
+leaves:
+  TsTypeExpr: ./src/type-expr.ts

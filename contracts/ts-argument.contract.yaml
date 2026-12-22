@@ -4,8 +4,9 @@ typeName: TsArgument
 
 authority: |
   An argument of a command of a normalized document, from which the field of the arguments of the command in types.ts is
-  written. The binding of contracts/bindings.yaml adds its position as the member $tsPath (as foo.log.contracts.ts.schema
-  writes it). The Relation command gives the argument to its command; the inverse Relation schema is its Schema.
+  written. The binding of contracts/bindings.yaml adds its position as the member $tsPath (the names of the members from
+  the root of the document, each after U+001F). The Relation command gives the argument to its command. The type of its
+  Schema is the output of the Leaf TsTypeExpr.schemaTs (src/type-expr.ts).
 
 schema:
   type: object
@@ -14,6 +15,7 @@ schema:
     $tsPath: { type: string }
     required: { type: boolean, x-ssot-violation: { severity: warning, drop: true } }
     variadic: { type: boolean, x-ssot-violation: { severity: warning, drop: true } }
+    schema: {}
 
 relations:
   command:
@@ -21,9 +23,6 @@ relations:
     via: /$tsPath
     cardinality: one
     id: { pattern: "^(.*)\x1Farguments\x1F[0-9]+$", group: 1 }
-
-inverseRelations:
-  schema: { source: foo.log.contracts.ts.schema, relation: argumentOf, with: [expr] }
 
 behaviors:
   field:

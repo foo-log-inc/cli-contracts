@@ -16,9 +16,9 @@ export declare const validators: {
   readonly "foo.log.contracts.cli.slot@1.0.0": ContractValidate;
   readonly "foo.log.contracts.ts.argument@1.0.0": ContractValidate;
   readonly "foo.log.contracts.ts.command@1.0.0": ContractValidate;
+  readonly "foo.log.contracts.ts.component@1.0.0": ContractValidate;
   readonly "foo.log.contracts.ts.exit@1.0.0": ContractValidate;
   readonly "foo.log.contracts.ts.option@1.0.0": ContractValidate;
-  readonly "foo.log.contracts.ts.schema@1.0.0": ContractValidate;
   readonly "foo.log.contracts.ts.types@1.0.0": ContractValidate;
 };
 export declare const valueCheckers: {
@@ -33,8 +33,8 @@ export declare const valueCheckers: {
   readonly "foo.log.contracts.cli.slot@1.0.0": ContractCheckValue;
   readonly "foo.log.contracts.ts.argument@1.0.0": ContractCheckValue;
   readonly "foo.log.contracts.ts.command@1.0.0": ContractCheckValue;
+  readonly "foo.log.contracts.ts.component@1.0.0": ContractCheckValue;
   readonly "foo.log.contracts.ts.exit@1.0.0": ContractCheckValue;
   readonly "foo.log.contracts.ts.option@1.0.0": ContractCheckValue;
-  readonly "foo.log.contracts.ts.schema@1.0.0": ContractCheckValue;
   readonly "foo.log.contracts.ts.types@1.0.0": ContractCheckValue;
 };

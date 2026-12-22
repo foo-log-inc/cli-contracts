@@ -5,8 +5,9 @@ typeName: TsCommand
 authority: |
   A command of a normalized document, from which the types of the command in types.ts are written (its arguments, its
   options, its exit codes and the variants of its result). The binding of contracts/bindings.yaml adds its position as the
-  member $tsPath (as foo.log.contracts.ts.schema writes it). The inverse Relations are its arguments, its options and its exits
-  in the order the document writes them; the Relation document gives the command to the document.
+  member $tsPath (the names of the members from the root of the document, each after U+001F). The inverse Relations are its
+  arguments, its options and its exits in the order the document writes them; the Relation document gives the command to
+  the document.
 
 schema:
   type: object

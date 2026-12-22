@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import type { NormalizedContext, NormalizedCommandSet, NormalizedCommand, NormalizedOption } from "../generated/contract-types.js";
 import { camelCase, optionFlags, optionTakesManyValues } from "../option-flags.js";
+import { propertyName } from "../type-expr.js";
 import {
   commandIsLlmPowered,
   commandOptions,
@@ -331,16 +332,11 @@ export function toCamelCase(str: string): string {
   return camel.charAt(0).toLowerCase() + camel.slice(1);
 }
 
-const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
-
-/** A key as a property name in an object type. */
-function propertyName(key: string): string {
-  return IDENTIFIER.test(key) ? key : JSON.stringify(key);
-}
 
 /** An expression that reads `key` from `object`. */
 function propertyAccess(object: string, key: string): string {
-  return IDENTIFIER.test(key) ? `${object}.${key}` : `${object}[${JSON.stringify(key)}]`;
+  const name = propertyName(key);
+  return name === key ? `${object}.${key}` : `${object}[${name}]`;
 }
 
 const JS_RESERVED = new Set([

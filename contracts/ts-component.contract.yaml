@@ -1,0 +1,25 @@
+id: foo.log.contracts.ts.component
+version: 1.0.0
+typeName: TsComponent
+
+authority: |
+  A component of a normalized document (a JSON Schema under components.schemas), from which its declaration in types.ts is
+  written. The binding of contracts/bindings.yaml adds the name of the component as the member $tsName (no Schema has a
+  member of that name). The declaration reads its Schema through the Leaf TsTypeExpr.componentParts (src/type-expr.ts); the
+  Relation document gives the component to the document.
+
+schema:
+  type: object
+  required: [$tsName]
+  properties:
+    $tsName: { type: string }
+  additionalProperties: {}
+
+relations:
+  document: { target: foo.log.contracts.ts.types, from: document, via: /info/title, cardinality: one, severity: none }
+
+behaviors:
+  declaration:
+    kind: operation
+    description: The declaration of the component (an interface or a type alias).
+    sourceRef: ./behaviors/ts-types.ts#TsComponent.declaration

@@ -19,7 +19,7 @@ schema:
 
 inverseRelations:
   commands: { source: foo.log.contracts.ts.command, relation: document, with: [declaration] }
-  components: { source: foo.log.contracts.ts.schema, relation: componentOf, with: [declaration] }
+  components: { source: foo.log.contracts.ts.component, relation: document, with: [declaration] }
 
 behaviors:
   declarations:

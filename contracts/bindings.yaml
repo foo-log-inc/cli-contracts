@@ -25,9 +25,9 @@ instances:
   - contract: foo.log.contracts.cli.config@1.0.0
   - contract: foo.log.contracts.cli.reference-view@1.0.0
 # The TypeScript types (types.ts) of a normalized document (the input of the generators). The document is the Instance of
-# foo.log.contracts.ts.types; each command, argument, option and exit is an Instance of its own; each object under the
-# Schemas of the components, the arguments, the options and the exits is an Instance of foo.log.contracts.ts.schema. The
-# member $tsPath of an element is its position: the names of the members from the root, each after U+001F.
+# foo.log.contracts.ts.types; each command, argument, option, exit and component is an Instance of its own. The member
+# $tsPath of a command, an argument, an option and an exit is its position: the names of the members from the root, each
+# after U+001F; the member $tsName of a component is its name.
   - contract: foo.log.contracts.ts.types@1.0.0
   - contract: foo.log.contracts.ts.command@1.0.0
     select: /command_sets/*/commands/*
@@ -45,23 +45,7 @@ instances:
     select: /command_sets/*/commands/*/exits/*
     id: "\x1Fcommand_sets\x1F{1}\x1Fcommands\x1F{2}\x1Fexits\x1F{3}"
     members: { $tsPath: "\x1Fcommand_sets\x1F{1}\x1Fcommands\x1F{2}\x1Fexits\x1F{3}" }
-  - contract: foo.log.contracts.ts.schema@1.0.0
-    select: /components/**
-    when: { type: object }
-    id: "\x1Fcomponents\x1F{**:\x1F}"
-    members: { $tsPath: "\x1Fcomponents\x1F{**:\x1F}" }
-  - contract: foo.log.contracts.ts.schema@1.0.0
-    select: /command_sets/*/commands/*/arguments/*/**
-    when: { type: object }
-    id: "\x1Fcommand_sets\x1F{1}\x1Fcommands\x1F{2}\x1Farguments\x1F{3}\x1F{**:\x1F}"
-    members: { $tsPath: "\x1Fcommand_sets\x1F{1}\x1Fcommands\x1F{2}\x1Farguments\x1F{3}\x1F{**:\x1F}" }
-  - contract: foo.log.contracts.ts.schema@1.0.0
-    select: /command_sets/*/commands/*/options/*/**
-    when: { type: object }
-    id: "\x1Fcommand_sets\x1F{1}\x1Fcommands\x1F{2}\x1Foptions\x1F{3}\x1F{**:\x1F}"
-    members: { $tsPath: "\x1Fcommand_sets\x1F{1}\x1Fcommands\x1F{2}\x1Foptions\x1F{3}\x1F{**:\x1F}" }
-  - contract: foo.log.contracts.ts.schema@1.0.0
-    select: /command_sets/*/commands/*/exits/*/**
-    when: { type: object }
-    id: "\x1Fcommand_sets\x1F{1}\x1Fcommands\x1F{2}\x1Fexits\x1F{3}\x1F{**:\x1F}"
-    members: { $tsPath: "\x1Fcommand_sets\x1F{1}\x1Fcommands\x1F{2}\x1Fexits\x1F{3}\x1F{**:\x1F}" }
+  - contract: foo.log.contracts.ts.component@1.0.0
+    select: /components/schemas/*
+    id: "{1}"
+    members: { $tsName: "{1}" }

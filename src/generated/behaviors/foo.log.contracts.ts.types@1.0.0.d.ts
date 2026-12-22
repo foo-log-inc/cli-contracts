@@ -12,7 +12,7 @@ export interface TsCommand$declaration extends TsCommand {
   }[];
 };
 }
-export interface TsSchemaNode$declaration extends TsSchemaNode {
+export interface TsComponent$declaration extends TsComponent {
   declaration: {
   name: string;
   interface: boolean;
@@ -30,22 +30,13 @@ export interface TsCommand {
   $tsPath: string;
   [key: string]: WireValue;
 }
-export interface TsSchemaNode {
-  $tsPath: string;
-  type?: string;
-  $ref?: string;
-  required?: string[];
-  enum?: WireValue[];
-  oneOf?: WireValue[];
-  anyOf?: WireValue[];
-  allOf?: WireValue[];
-  properties?: { [key: string]: WireValue };
-  items?: WireValue;
-  [key: string]: WireValue | undefined;
+export interface TsComponent {
+  $tsName: string;
+  [key: string]: WireValue;
 }
 export declare class TsTypes {
   private constructor();
-  static declarations(self: Self, commands: TsCommand$declaration[], components: TsSchemaNode$declaration[]): {
+  static declarations(self: Self, commands: TsCommand$declaration[], components: TsComponent$declaration[]): {
     commands: {
       arguments: { optional: boolean; ts: string; refs: string[] }[];
       options: { optional: boolean; ts: string; refs: string[] }[];

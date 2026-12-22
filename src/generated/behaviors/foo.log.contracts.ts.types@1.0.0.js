@@ -9,11 +9,11 @@ export { Pure$Direct as TsTypes };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:70015a0d4a3beee9b672db93796cd97eb844722d842f47527e48f97c21125fe9";
+export const digest = "sha256:d37b6c3063770ce814bb167d7ead8a736511f5ec0f4b84d3f56df82627b5c0f1";
 
 export const className = "TsTypes";
 
-export const methods = [{"method":"declarations","behavior":"declarations","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.ts.types","version":"1.0.0","digest":"sha256:020b62389c9d6814476cb1b6a2b43b7336e394b589861d216ab6422ad50000fc"},"relations":["commands","components"],"path":"contracts/ts-types.contract.yaml#/behaviors/declarations"}];
+export const methods = [{"method":"declarations","behavior":"declarations","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.ts.types","version":"1.0.0","digest":"sha256:6de91099a9057653f4f1af0d43382798832965d08fd709744bbab52973d1d473"},"relations":["commands","components"],"path":"contracts/ts-types.contract.yaml#/behaviors/declarations"}];
 let behavior;
 function makeBehavior() {
 function bindDirect(Std) {

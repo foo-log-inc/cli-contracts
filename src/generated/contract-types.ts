@@ -32,10 +32,16 @@ export interface TsArgument {
   $tsPath: string;
   required?: boolean;
   variadic?: boolean;
+  schema?: unknown;
 }
 
 export interface TsCommand {
   $tsPath: string;
+}
+
+export interface TsComponent {
+  $tsName: string;
+  [key: string]: unknown;
 }
 
 export interface TsExit {
@@ -43,9 +49,11 @@ export interface TsExit {
   exit_code: number;
   stdout?: {
     required?: boolean;
+    schema?: unknown;
   };
   stderr?: {
     required?: boolean;
+    schema?: unknown;
   };
 }
 
@@ -53,24 +61,7 @@ export interface TsOption {
   $tsPath: string;
   required?: boolean;
   repeatable?: boolean;
-  schema?: {
-    type?: string;
-  };
-}
-
-export interface TsSchemaNode {
-  $tsPath: string;
-  type?: string;
-  $ref?: string;
-  required?: string[];
-  enum?: unknown[];
-  oneOf?: unknown[];
-  anyOf?: unknown[];
-  allOf?: unknown[];
-  properties?: {
-    [key: string]: unknown;
-  };
-  items?: unknown;
+  schema?: unknown;
 }
 
 export interface TsTypes {

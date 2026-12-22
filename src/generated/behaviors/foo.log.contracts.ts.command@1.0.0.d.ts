@@ -22,20 +22,21 @@ export interface TsArgument {
   $tsPath: string;
   required?: boolean;
   variadic?: boolean;
+  schema?: WireValue;
   [key: string]: WireValue | undefined;
 }
 export interface TsOption {
   $tsPath: string;
   required?: boolean;
   repeatable?: boolean;
-  schema?: { type?: string; [key: string]: WireValue | undefined; };
+  schema?: WireValue;
   [key: string]: WireValue | undefined;
 }
 export interface TsExit {
   $tsPath: string;
   exit_code: Int;
-  stdout?: { required?: boolean; [key: string]: WireValue | undefined; };
-  stderr?: { required?: boolean; [key: string]: WireValue | undefined; };
+  stdout?: { required?: boolean; schema?: WireValue; [key: string]: WireValue | undefined; };
+  stderr?: { required?: boolean; schema?: WireValue; [key: string]: WireValue | undefined; };
   [key: string]: WireValue | undefined;
 }
 export declare class TsCommand {

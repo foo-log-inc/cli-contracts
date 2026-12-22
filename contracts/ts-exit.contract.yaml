@@ -4,9 +4,9 @@ typeName: TsExit
 
 authority: |
   An exit of a command of a normalized document, from which the variant of the result of the command in types.ts is
-  written. The binding of contracts/bindings.yaml adds its position as the member $tsPath (as foo.log.contracts.ts.schema
-  writes it). The Relation command gives the exit to its command; the inverse Relations stdout and stderr are the Schemas
-  of its outputs.
+  written. The binding of contracts/bindings.yaml adds its position as the member $tsPath (the names of the members from
+  the root of the document, each after U+001F). The Relation command gives the exit to its command. The type of the
+  Schema of each of its outputs is the output of the Leaf TsTypeExpr.schemaTs (src/type-expr.ts).
 
 schema:
   type: object
@@ -18,10 +18,12 @@ schema:
       type: object
       properties:
         required: { type: boolean, x-ssot-violation: { severity: warning, drop: true } }
+        schema: {}
     stderr:
       type: object
       properties:
         required: { type: boolean, x-ssot-violation: { severity: warning, drop: true } }
+        schema: {}
 
 relations:
   command:
@@ -29,10 +31,6 @@ relations:
     via: /$tsPath
     cardinality: one
     id: { pattern: "^(.*)\x1Fexits\x1F[0-9]+$", group: 1 }
-
-inverseRelations:
-  stdout: { source: foo.log.contracts.ts.schema, relation: stdoutOf, with: [expr] }
-  stderr: { source: foo.log.contracts.ts.schema, relation: stderrOf, with: [expr] }
 
 behaviors:
   variant:
