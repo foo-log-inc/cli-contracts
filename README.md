@@ -745,6 +745,8 @@ export type UsersImportExitResult =
 
 A command wrapper in `commands.ts` runs the CLI with the command's arguments and options and returns its exit code with what it wrote to stdout and stderr. Its last parameter (optional) sets how the CLI runs: `cwd`, the working directory of the CLI's process (this process's when absent), and `stdio`, `pipe` (the default) or `inherit`. With `inherit`, the CLI reads and writes this process's stdin, stdout and stderr, and the wrapper returns its exit code only (`{ exitCode }`). A CLI that cannot be started, or is ended by a signal, has the exit code 1, with either `stdio`. The command wrappers of the other languages take the same options (see [Go, Rust, Python and PHP](#go-rust-python-and-php-builtingo-builtinrust-builtinpython-builtinphp)).
 
+The wrappers of every language run the CLI with the command's path, its arguments and its options (`--name value`, given once per value for a repeatable option). A value of two characters or more that begins with `-` is given so that the CLI reads it as a value: an option's value as `--name=value`, and when an argument is such a value, the options come before the arguments and the arguments after `--`. A call without such a value runs the CLI with the same arguments as before; a CLI that does not accept `--name=value` or `--` fails a call with such a value. The TypeScript wrapper keeps the whole of what the CLI writes, and with `pipe` closes the CLI's stdin.
+
 ```typescript
 import { microContractsGenerate } from "./generated/commands.js";
 
@@ -878,7 +880,7 @@ Contract tests verify that a real CLI implementation conforms to the contract by
 
 Each test case:
 
-- Invokes the real command via an execution profile
+- Invokes the real command via an execution profile, with its arguments and options given as the command wrappers give them, and the case's `stdin` (or an empty stdin)
 - Asserts the exit code
 - Validates stdout/stderr against JSON Schema when a schema is declared
 - Checks file outputs for existence, media type, and schema when file contracts are declared

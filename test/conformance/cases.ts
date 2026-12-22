@@ -66,6 +66,10 @@ export const CASES: ContractCases[] = [
       ["users", "import", "a.csv", "-5"],
       ["users", "remove", "-5\n"],
       ["users", "import", "--", "-weird.csv"],
+      // What the command wrappers give for values that begin with -: --name=value, and the arguments after --.
+      ["users", "import", "--tag=-x", "--tag", "y", "--limit=-1", "--report=--verbose", "--", "-weird.csv"],
+      ["users", "remove", "--", "1", "--force"],
+      ["config", "get", "--", "-V"],
       ["users", "import", "a.csv", "--all"],
       ["users", "import", "a.csv", "--profile", "prod"],
       ["--profile", "prod", "users", "import", "a.csv", "--profile=stage"],
@@ -412,4 +416,8 @@ export const CLIENT_CASES: ClientCase[] = [
   // A repeatable option whose schema is an array: one value of its items for each time it is given.
   { contract: "inputs.yaml", command: "run", options: { weight: [0.5, -0.25] } },
   { contract: "inputs.yaml", command: "impact", args: { id: "FR-001" }, options: { target: "x", format: "json", port: [80, 443] } },
+  // Values that begin with -: a value of an option as --name=value, and the positional arguments after --.
+  { contract: "acme.yaml", command: "users.import", args: { file: "-weird.csv" }, options: { tag: ["-x", "y"], limit: -1, report: "--verbose" } },
+  { contract: "acme.yaml", command: "users.remove", args: { ids: ["1", "--force"] } },
+  { contract: "acme.yaml", command: "config.get", args: { key: "-V" } },
 ];

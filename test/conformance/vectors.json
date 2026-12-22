@@ -604,6 +604,51 @@
     "argv": [
       "users",
       "import",
+      "--tag=-x",
+      "--tag",
+      "y",
+      "--limit=-1",
+      "--report=--verbose",
+      "--",
+      "-weird.csv"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"users.import\",\"args\":[\"-weird.csv\"],\"opts\":{\"color\":true,\"format\":\"csv\",\"limit\":\"-1\",\"report\":\"--verbose\",\"tag\":[\"-x\",\"y\"]},\"globals\":{\"color\":true,\"format\":\"csv\",\"limit\":\"-1\",\"profile\":\"default\",\"report\":\"--verbose\",\"tag\":[\"-x\",\"y\"],\"verbose\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "remove",
+      "--",
+      "1",
+      "--force"
+    ],
+    "exitCode": 3,
+    "stdout": "HANDLER {\"command\":\"users.remove\",\"args\":[[\"1\",\"--force\"]],\"opts\":{},\"globals\":{\"profile\":\"default\",\"verbose\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "config",
+      "get",
+      "--",
+      "-V"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"config.get\",\"args\":[\"-V\",null],\"opts\":{},\"globals\":{\"profile\":\"default\",\"verbose\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "plain",
+    "argv": [
+      "users",
+      "import",
       "a.csv",
       "--all"
     ],
@@ -2348,6 +2393,51 @@
     ],
     "exitCode": 0,
     "stdout": "HANDLER {\"command\":\"users.import\",\"args\":[\"-weird.csv\"],\"opts\":{\"color\":true,\"format\":\"csv\"},\"globals\":{\"color\":true,\"format\":\"csv\",\"profile\":\"default\",\"verbose\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "import",
+      "--tag=-x",
+      "--tag",
+      "y",
+      "--limit=-1",
+      "--report=--verbose",
+      "--",
+      "-weird.csv"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"users.import\",\"args\":[\"-weird.csv\"],\"opts\":{\"color\":true,\"format\":\"csv\",\"limit\":\"-1\",\"report\":\"--verbose\",\"tag\":[\"-x\",\"y\"]},\"globals\":{\"color\":true,\"format\":\"csv\",\"limit\":\"-1\",\"profile\":\"default\",\"report\":\"--verbose\",\"tag\":[\"-x\",\"y\"],\"verbose\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "users",
+      "remove",
+      "--",
+      "1",
+      "--force"
+    ],
+    "exitCode": 3,
+    "stdout": "HANDLER {\"command\":\"users.remove\",\"args\":[[\"1\",\"--force\"]],\"opts\":{},\"globals\":{\"profile\":\"default\",\"verbose\":false}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "acme.yaml",
+    "variant": "usage",
+    "argv": [
+      "config",
+      "get",
+      "--",
+      "-V"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"config.get\",\"args\":[\"-V\",null],\"opts\":{},\"globals\":{\"profile\":\"default\",\"verbose\":false}}\n",
     "stderr": ""
   },
   {

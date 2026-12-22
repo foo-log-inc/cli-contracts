@@ -617,30 +617,30 @@ function generateRustCommands(model: TypeModel): string {
     lines.push(`    ${name}_with_exec(${[...forwarded, "&rt::ExecOptions::default()"].join(", ")})`, "}", "");
     lines.push(`/// Runs \`${cmd.id}\` with the arguments and options given, as \`exec\` sets.`, "#[rustfmt::skip]");
     lines.push(`pub fn ${name}_with_exec(${[...params, "exec: &rt::ExecOptions"].join(", ")}) -> rt::ExecResult {`);
-    lines.push(`    #[allow(unused_mut)]`, `    let mut cmd_args: Vec<String> = vec![${cmd.path.map((p) => `${rustString(p)}.to_string()`).join(", ")}];`);
+    lines.push(`    #[allow(unused_mut)]`, "    let mut positionals: Vec<String> = Vec::new();", `    #[allow(unused_mut)]`, "    let mut option_argv: Vec<String> = Vec::new();");
     for (const arg of cmd.arguments) {
       const field = `args.${rustSnake(arg.name)}`;
-      if (arg.variadic) lines.push(`    cmd_args.extend(${field}.iter().cloned());`);
-      else if (arg.optional) lines.push(`    if let Some(v) = &${field} {\n        cmd_args.push(${rustArgString(arg.type, "v", decls)});\n    }`);
-      else lines.push(`    {\n        let v = &${field};\n        cmd_args.push(${rustArgString(arg.type, "v", decls)});\n    }`);
+      if (arg.variadic) lines.push(`    positionals.extend(${field}.iter().cloned());`);
+      else if (arg.optional) lines.push(`    if let Some(v) = &${field} {\n        positionals.push(${rustArgString(arg.type, "v", decls)});\n    }`);
+      else lines.push(`    {\n        let v = &${field};\n        positionals.push(${rustArgString(arg.type, "v", decls)});\n    }`);
     }
     if (cmd.options.length > 0) {
       lines.push("    if let Some(options) = options {");
       for (const opt of cmd.options) {
         const field = `options.${rustSnake(opt.name)}`;
         if (opt.negated !== undefined) {
-          lines.push(`        if let Some(v) = ${field} {\n            cmd_args.push(if v { ${rustString(opt.long)} } else { ${rustString(opt.negated)} }.to_string());\n        }`);
+          lines.push(`        if let Some(v) = ${field} {\n            option_argv.push(if v { ${rustString(opt.long)} } else { ${rustString(opt.negated)} }.to_string());\n        }`);
         } else if (opt.boolean) {
-          lines.push(`        if ${field} == Some(true) {\n            cmd_args.push(${rustString(opt.long)}.to_string());\n        }`);
+          lines.push(`        if ${field} == Some(true) {\n            option_argv.push(${rustString(opt.long)}.to_string());\n        }`);
         } else if (opt.repeatable && opt.type.kind === "array") {
-          lines.push(`        for v in ${field}.iter().flatten() {\n            cmd_args.push(${rustString(opt.long)}.to_string());\n            cmd_args.push(${rustArgString(opt.type.items, "v", decls)});\n        }`);
+          lines.push(`        for v in ${field}.iter().flatten() {\n            option_argv.extend(rt::option_args(${rustString(opt.long)}, ${rustArgString(opt.type.items, "v", decls)}));\n        }`);
         } else {
-          lines.push(`        if let Some(v) = &${field} {\n            cmd_args.push(${rustString(opt.long)}.to_string());\n            cmd_args.push(${rustArgString(opt.type, "v", decls)});\n        }`);
+          lines.push(`        if let Some(v) = &${field} {\n            option_argv.extend(rt::option_args(${rustString(opt.long)}, ${rustArgString(opt.type, "v", decls)}));\n        }`);
         }
       }
       lines.push("    }");
     }
-    lines.push("    rt::exec_with(executable, &cmd_args, exec)", "}", "");
+    lines.push(`    rt::exec_with(executable, &rt::command_args(&[${cmd.path.map(rustString).join(", ")}], positionals, option_argv), exec)`, "}", "");
   }
   return lines.join("\n");
 }

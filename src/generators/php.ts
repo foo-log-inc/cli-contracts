@@ -397,30 +397,30 @@ function generatePhpCommands(model: TypeModel, namespace: string): string {
     if (i > 0) lines.push("");
     lines.push(`    /** Runs ${cmd.id} with the arguments and options given, as $exec sets. */`);
     lines.push(`    public static function ${phpMethod(cmd.fullId)}(${params.join(", ")}): Rt\\ExecResult`, "    {");
-    lines.push(`        $cmdArgs = ${phpStrings(cmd.path)};`);
+    lines.push("        $positionals = [];", "        $optionArgv = [];");
     for (const arg of cmd.arguments) {
       const field = `$args->${phpVariable(arg.name)}`;
-      if (arg.variadic) lines.push(`        array_push($cmdArgs, ...(${field} ?? []));`);
-      else if (arg.optional) lines.push(`        if (${field} !== null) {`, `            $cmdArgs[] = ${phpArgString(arg.type, field, decls)};`, "        }");
-      else lines.push(`        $cmdArgs[] = ${phpArgString(arg.type, field, decls)};`);
+      if (arg.variadic) lines.push(`        array_push($positionals, ...(${field} ?? []));`);
+      else if (arg.optional) lines.push(`        if (${field} !== null) {`, `            $positionals[] = ${phpArgString(arg.type, field, decls)};`, "        }");
+      else lines.push(`        $positionals[] = ${phpArgString(arg.type, field, decls)};`);
     }
     if (cmd.options.length > 0) {
       lines.push("        if ($options !== null) {");
       for (const opt of cmd.options) {
         const field = `$options->${phpVariable(opt.name)}`;
         if (opt.negated !== undefined) {
-          lines.push(`            if (${field} !== null) {`, `                $cmdArgs[] = ${field} ? ${phpString(opt.long)} : ${phpString(opt.negated)};`, "            }");
+          lines.push(`            if (${field} !== null) {`, `                $optionArgv[] = ${field} ? ${phpString(opt.long)} : ${phpString(opt.negated)};`, "            }");
         } else if (opt.boolean) {
-          lines.push(`            if (${field} === true) {`, `                $cmdArgs[] = ${phpString(opt.long)};`, "            }");
+          lines.push(`            if (${field} === true) {`, `                $optionArgv[] = ${phpString(opt.long)};`, "            }");
         } else if (opt.repeatable && opt.type.kind === "array") {
-          lines.push(`            foreach (${field} ?? [] as $v) {`, `                $cmdArgs[] = ${phpString(opt.long)};`, `                $cmdArgs[] = ${phpArgString(opt.type.items, "$v", decls)};`, "            }");
+          lines.push(`            foreach (${field} ?? [] as $v) {`, `                array_push($optionArgv, ...Rt\\Client::optionArgs(${phpString(opt.long)}, ${phpArgString(opt.type.items, "$v", decls)}));`, "            }");
         } else {
-          lines.push(`            if (${field} !== null) {`, `                $cmdArgs[] = ${phpString(opt.long)};`, `                $cmdArgs[] = ${phpArgString(opt.type, field, decls)};`, "            }");
+          lines.push(`            if (${field} !== null) {`, `                array_push($optionArgv, ...Rt\\Client::optionArgs(${phpString(opt.long)}, ${phpArgString(opt.type, field, decls)}));`, "            }");
         }
       }
       lines.push("        }");
     }
-    lines.push("        return Rt\\Client::exec($executable, $cmdArgs, $exec);", "    }");
+    lines.push(`        return Rt\\Client::exec($executable, Rt\\Client::commandArgs(${phpStrings(cmd.path)}, $positionals, $optionArgv), $exec);`, "    }");
   });
   lines.push("}", "");
   return lines.join("\n");

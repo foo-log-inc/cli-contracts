@@ -4,6 +4,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { parseContractFile, parseSingleDocument, resolveRefs } from "../contract-source.js";
 import { normalizeContract } from "../normalizer.js";
+import { commandArgs, optionArgs } from "../cli-argv.js";
 import { optionFlags } from "../option-flags.js";
 import { programCommand } from "../program-options.js";
 import type { CliContractsDocument, ExecutionProfile, NormalizedContext } from "../generated/contract-types.js";
@@ -189,11 +190,12 @@ async function executeTestCase(
       `Test case "${testCase.id}": command "${testCase.command}" is not declared for ${testCase.commandSet}`,
     );
   }
-  const allArgs = [...baseArgs, ...command.path];
+  const positionals: string[] = [];
+  const optionArgv: string[] = [];
 
   if (testCase.args) {
     for (const val of Object.values(testCase.args)) {
-      allArgs.push(String(val));
+      positionals.push(String(val));
     }
   }
 
@@ -207,13 +209,14 @@ async function executeTestCase(
       }
       const { long, negated } = optionFlags(definition);
       if (definition.schema?.type === "boolean") {
-        if (val) allArgs.push(long);
-        else if (negated) allArgs.push(negated);
+        if (val) optionArgv.push(long);
+        else if (negated) optionArgv.push(negated);
       } else {
-        allArgs.push(long, String(val));
+        optionArgv.push(...optionArgs(long, String(val)));
       }
     }
   }
+  const allArgs = [...baseArgs, ...commandArgs(command.path, positionals, optionArgv)];
 
   let stdout = "";
   let stderr = "";
@@ -223,14 +226,14 @@ async function executeTestCase(
     const running = execFileAsync(executable, allArgs, {
       timeout: options.timeoutMs ?? 30000,
       env: { ...process.env, ...options.env },
+      maxBuffer: Infinity,
     });
-    if (testCase.stdin !== undefined) {
-      const input = running.child.stdin!;
-      // The command may end without reading all of its input (EPIPE): what the
-      // case checks is how it ended and what it wrote.
-      input.on("error", () => {});
-      input.end(testCase.stdin);
-    }
+    // The case's stdin, or none: the command reads it to its end. The command
+    // may end without reading all of its input (EPIPE): what the case checks is
+    // how it ended and what it wrote.
+    const input = running.child.stdin!;
+    input.on("error", () => {});
+    input.end(testCase.stdin);
     const result = await running;
     stdout = result.stdout;
     stderr = result.stderr;

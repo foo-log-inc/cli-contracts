@@ -59,7 +59,7 @@
       "force": true
     },
     "exitCode": 3,
-    "stdout": "<users>\n<remove>\n<1>\n<-2>\n<--force>\n",
+    "stdout": "<users>\n<remove>\n<--force>\n<-->\n<1>\n<-2>\n",
     "stderr": "stderr line\n"
   },
   {
@@ -152,7 +152,7 @@
       "width": -3
     },
     "exitCode": 3,
-    "stdout": "<--width>\n<-3>\n<--indent>\n<0.000001>\n",
+    "stdout": "<--width=-3>\n<--indent>\n<0.000001>\n",
     "stderr": "stderr line\n"
   },
   {
@@ -238,7 +238,7 @@
       ]
     },
     "exitCode": 3,
-    "stdout": "<run>\n<--weight>\n<0.5>\n<--weight>\n<-0.25>\n",
+    "stdout": "<run>\n<--weight>\n<0.5>\n<--weight=-0.25>\n",
     "stderr": "stderr line\n"
   },
   {
@@ -257,6 +257,47 @@
     },
     "exitCode": 3,
     "stdout": "<impact>\n<FR-001>\n<--target>\n<x>\n<--format>\n<json>\n<--port>\n<80>\n<--port>\n<443>\n",
+    "stderr": "stderr line\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "command": "users.import",
+    "args": {
+      "file": "-weird.csv"
+    },
+    "options": {
+      "tag": [
+        "-x",
+        "y"
+      ],
+      "limit": -1,
+      "report": "--verbose"
+    },
+    "exitCode": 3,
+    "stdout": "<users>\n<import>\n<--tag=-x>\n<--tag>\n<y>\n<--limit=-1>\n<--report=--verbose>\n<-->\n<-weird.csv>\n",
+    "stderr": "stderr line\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "command": "users.remove",
+    "args": {
+      "ids": [
+        "1",
+        "--force"
+      ]
+    },
+    "exitCode": 3,
+    "stdout": "<users>\n<remove>\n<-->\n<1>\n<--force>\n",
+    "stderr": "stderr line\n"
+  },
+  {
+    "contract": "acme.yaml",
+    "command": "config.get",
+    "args": {
+      "key": "-V"
+    },
+    "exitCode": 3,
+    "stdout": "<config>\n<get>\n<-->\n<-V>\n",
     "stderr": "stderr line\n"
   }
 ]

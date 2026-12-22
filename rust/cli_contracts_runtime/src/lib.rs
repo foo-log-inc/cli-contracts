@@ -9,7 +9,10 @@ pub mod client;
 pub mod json;
 pub mod program;
 
-pub use client::{arg_string, exec, exec_with, format_number, ExecOptions, ExecResult, Stdio};
+pub use client::{
+    arg_string, command_args, exec, exec_with, format_number, option_args, ExecOptions, ExecResult,
+    Stdio,
+};
 pub use json::{arr, num, obj, quote, stringify, Object, Value};
 pub use program::{
     introspect, Arg, Command, Dispatch, Invocation, Outcome, Program, ProgramOptions, UsageError,

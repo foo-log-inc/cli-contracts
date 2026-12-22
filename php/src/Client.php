@@ -62,6 +62,43 @@ final class Client
     }
 
     /**
+     * An option's flag and one value: "--name=value" when the value may be
+     * read as an option, "--name value" otherwise.
+     *
+     * @return list<string>
+     */
+    public static function optionArgs(string $flag, string $value): array
+    {
+        return self::maybeOption($value) ? [$flag . '=' . $value] : [$flag, $value];
+    }
+
+    /**
+     * The command's path, its positional arguments and its options. When a
+     * positional argument may be read as an option, the options come first and
+     * the positional arguments after "--".
+     *
+     * @param list<string> $path
+     * @param list<string> $positionals
+     * @param list<string> $options
+     * @return list<string>
+     */
+    public static function commandArgs(array $path, array $positionals, array $options): array
+    {
+        foreach ($positionals as $positional) {
+            if (self::maybeOption($positional)) {
+                return [...$path, ...$options, '--', ...$positionals];
+            }
+        }
+        return [...$path, ...$positionals, ...$options];
+    }
+
+    /** Whether a CLI's parser may read a value as an option: two characters or more, beginning with "-". */
+    private static function maybeOption(string $value): bool
+    {
+        return strlen($value) > 1 && $value[0] === '-';
+    }
+
+    /**
      * Writes a value as an argument the way JavaScript's String(value) does: a
      * number in JavaScript's notation, a list as its items joined by commas
      * (null as nothing), an object as "[object Object]".
