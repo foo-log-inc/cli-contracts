@@ -1,19 +1,18 @@
 name: Publish Runtime to PyPI
 
-# Publishes the Python runtime (`cli-contracts-runtime`) when the GitHub Release
-# of the version is created. A Release created with the default GITHUB_TOKEN does
-# not trigger other workflows, so this chains off the "GitHub Release" workflow.
+# Publishes the Python runtime (`cli-contracts-runtime`).
+#
+# release.yml dispatches this workflow on the release tag. `release` covers a
+# Release a person creates (one created with GITHUB_TOKEN starts no workflow). A
+# manual run goes on the tag as well: `gh workflow run publish-pypi.yml --ref vX.Y.Z`.
 # The job publishes only a version PyPI does not have, so a re-run is safe.
 #
-# Requires the repository secret PYPI_API_TOKEN.
+# Authenticates with PyPI trusted publishing (OIDC): no repository secret. twine
+# uses it when no username or password is given.
 
 on:
   release:
     types: [published]
-  workflow_run:
-    workflows: ["GitHub Release"]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -21,17 +20,14 @@ permissions:
 
 jobs:
   publish:
-    if: >-
-      github.event_name == 'release' ||
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # PyPI trusted publishing (OIDC): the job exchanges its GitHub OIDC token for a short-lived
+      # upload token. Trusted publisher: foo-log-inc/cli-contracts + publish-pypi.yml (no environment).
+      id-token: write
     steps:
-      # A workflow_run event otherwise checks out the default branch's head at run time,
-      # which is not the Release's commit once main moved on during the release run.
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -55,13 +51,22 @@ jobs:
           if [ "$CODE" = "200" ]; then
             echo "publish=false" >> "$GITHUB_OUTPUT"
             echo "cli-contracts-runtime ${VERSION} is already on PyPI"
+            exit 0
+          fi
+
+          # Only the commit the release tag points at is that version.
+          TAG="v${VERSION}"
+          git fetch --no-tags --depth=1 origin "refs/tags/${TAG}:refs/tags/${TAG}"
+          if [ "$(git rev-parse "${TAG}^{commit}")" != "$(git rev-parse HEAD)" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "${TAG} points at $(git rev-parse "${TAG}^{commit}"), not at the checked-out $(git rev-parse HEAD)"
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Install build tooling
         if: steps.need.outputs.publish == 'true'
-        run: python -m pip install --upgrade build twine
+        run: python -m pip install build==1.6.1 twine==7.0.0
 
       - name: Build sdist and wheel
         if: steps.need.outputs.publish == 'true'
@@ -76,7 +81,4 @@ jobs:
       - name: Publish to PyPI
         if: steps.need.outputs.publish == 'true'
         working-directory: python
-        env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
         run: twine upload dist/*
