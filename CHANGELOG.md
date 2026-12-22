@@ -1,5 +1,19 @@
 # Changelog
 
+## 未リリース
+
+### 破壊的変更
+
+- TypeScript は commander 14.0.3 以上の 14 系または 15 系、Go は Cobra、Rust は clap、Python は標準の argparse、PHP は Symfony Console を使用する。構文、help、診断文は各ライブラリに従い、分類できない構文エラーは `commander.usageError` に統合する。
+- 空の path に対する隠しコマンド名は TypeScript 固有の挙動となる。他の言語では、例えば `fmt format a.go` の `format` は先頭のファイル名として扱う。
+- 生成器と各言語の runtime を揃えて再生成する。TypeScript は生成先で commander が必要になる。`runtimeImport` と従来の `bc/bc-runtime/` のコピーは不要になる。Rust の最小対応版は 1.85。
+- Go の親子同名 flag は子の前に指定しても子に渡る。負数の指定と help の呼び出し方は [構文の互換性](README.md#構文の互換性) を参照。
+
+### 修正
+
+- global option と組み込みの `extract` で名前や別名が重なる場合、`extract` の後では子の option を優先する。親の `-a` が値を取る場合も `extract -a --format json` は全コマンドを JSON で返す。
+- global option が `-h` を使う場合、子コマンドの help にも `--help` だけを表示し、`-h` を help の別名として表示しない。
+
 ## 0.37.18（2026-12-22）
 
 ### 破壊的変更

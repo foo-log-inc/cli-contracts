@@ -1,13 +1,8 @@
 # cli_contracts_runtime
 
-The runtime for the Rust programs and command wrappers that [cli-contracts](https://github.com/foo-log-inc/cli-contracts) generates from a CLI contract (`templates: builtin:rust`). A generated program holds its command tree and handler trait; this crate parses an invocation over the tree by the same rules as the TypeScript program generated from the same contract (which uses commander), and writes the same help, errors, `--introspect` policy and `extract` output.
+[cli-contracts](https://github.com/foo-log-inc/cli-contracts) の `builtin:rust` が生成するプログラムとコマンドの wrapper 用の crate。Rust 1.85 以上で clap 4.6 系を使用する。生成器と対応する版の `cli_contracts_runtime` に更新し、プログラムを再生成する。
 
-```toml
-[dependencies]
-cli_contracts_runtime = "0.37.12"
-```
-
-Rust 1.70 or later. The crate has no dependencies.
+子のオプションは `fmt version-info --width 48` のように子の名前の後に指定する。単一値のオプションを複数回指定した場合は最後の値が有効になる。数値型のオプションは `--limit -5` を受け付ける。負の指数表記は `--weight=-5E-1`、ハイフンで始まる文字列の位置引数は `-- -1` のように指定する。
 
 ## Usage
 

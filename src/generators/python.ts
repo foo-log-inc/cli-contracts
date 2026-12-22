@@ -3,10 +3,7 @@ import { buildRuntimeSpec, handlerOptionsName, uniqueCommands, type RuntimeSpec,
 import { toCamelCase, toPascalCase } from "./typescript.js";
 import { buildTypeModel, type Field, type TypeExpr, type TypeModel } from "./type-model.js";
 
-// The Python program of a contract: the command tree, handler protocol and
-// dispatch for the runtime package cli_contracts_runtime, which parses an
-// invocation by commander's rules. Everything here is rendered from the
-// runtime spec (runtime-spec.ts); nothing is decided here.
+// 共通の登録列・検査用の定義と Python のハンドラーを接続する。
 
 export interface PythonGeneratorOptions {
   contractYaml?: string;
@@ -137,7 +134,8 @@ function generateProgram(spec: RuntimeSpec): string {
   lines.push("");
   lines.push("    return rt.Program(");
   lines.push("        _nodes(),");
-  lines.push("        _LEVELS,");
+  lines.push(`        ${pythonPlain(spec.global)},`);
+  lines.push(`        ${pythonPlain(spec.registrations)},`);
   lines.push("        version,");
   lines.push("        dispatch,");
   lines.push("        on_usage_error,");
@@ -145,10 +143,8 @@ function generateProgram(spec: RuntimeSpec): string {
   lines.push(`        ${spec.extract ? "_extract_spec()" : "None"},`);
   lines.push("    )", "", "");
 
-  lines.push("# The steps of the parse of the command tree.");
-  lines.push(`_LEVELS: List[int] = ${pythonPlain(spec.levels)}`, "", "");
   lines.push("def _nodes() -> List[Dict[str, Any]]:");
-  lines.push(`    """The command tree, as commander builds it for the contract."""`);
+  lines.push(`    """契約検査用の定義を登録順に返す。"""`);
   lines.push(`    return ${pythonPlain(spec.nodes)}`);
   lines.push("");
 

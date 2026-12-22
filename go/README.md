@@ -1,12 +1,8 @@
 # cli-contracts Go runtime
 
-The runtime for the Go programs and command wrappers that [cli-contracts](https://github.com/foo-log-inc/cli-contracts) generates from a CLI contract (`templates: builtin:go`). A generated program holds its command tree and handler interface; this module parses an invocation over the tree by the same rules as the TypeScript program generated from the same contract (which uses commander), and writes the same help, errors, `--introspect` policy and `extract` output.
+[cli-contracts](https://github.com/foo-log-inc/cli-contracts) の `builtin:go` が生成するプログラムと wrapper の runtime。Go 1.21 以上で Cobra v1.10.2 と pflag v1.0.9 を使用する。生成器と対応する版に更新し、プログラムを再生成する。
 
-```bash
-go get github.com/foo-log-inc/cli-contracts/go@v0.37.12
-```
-
-Go 1.21 or later. The module uses the standard library only.
+子の option は子の名前の後に指定する。親子に同名の flag がある場合、Cobra は子の名前の前に指定した値も子に渡す。親だけの flag を子に指定するとエラーになる。文字列の位置引数が `-` で始まるときは `--` の後に置く。詳細は [構文の互換性](../README.md#構文の互換性) を参照。
 
 ## Usage
 

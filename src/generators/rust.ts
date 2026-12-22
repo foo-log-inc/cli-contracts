@@ -5,11 +5,7 @@ import { buildTypeModel, type Decl, type Field, type TypeExpr, type TypeModel } 
 import type { Entry, ExtractSpec, NodeSpec, PatternSpec } from "../bc/cli-program.js";
 import type { PolicyDefinition } from "../policy-leaf.js";
 
-// The Rust program of a contract: the command tree, handler trait and
-// dispatch for the runtime crate cli_contracts_runtime, which parses an
-// invocation by commander's rules. Everything here is rendered from the
-// runtime spec (runtime-spec.ts); nothing is decided here. Items whose layout
-// depends on the contract's data carry #[rustfmt::skip].
+// Rust のハンドラーと clap の登録列を生成する。
 
 export interface RustGeneratorOptions {
   contractYaml?: string;
@@ -79,10 +75,10 @@ const rsSome = (v: string | boolean | string[] | null): string | null =>
   v === null ? null : `Some(${typeof v === "string" ? rsString(v) : Array.isArray(v) ? rsStrings(v) : String(v)})`;
 
 /** A struct literal; an entry whose expression is null is left to the default. */
-function rsStruct(type: string, entries: Array<[string, string | null]>): string {
+function rsStruct(type: string, entries: Array<[string, string | null]>, module = CLI_PROGRAM): string {
   const given = entries.filter((e): e is [string, string] => e[1] !== null);
   const rest = given.length < entries.length ? ", ..Default::default()" : "";
-  return `${CLI_PROGRAM}::${type} { ${given.map(([k, v]) => `${k}: ${v}`).join(", ")}${rest} }`;
+  return `${module}::${type} { ${given.map(([k, v]) => `${k}: ${v}`).join(", ")}${rest} }`;
 }
 
 const rsVec = (items: string[]): string => `vec![${items.join(", ")}]`;
@@ -190,7 +186,7 @@ function rsEntry(e: Entry): string {
   ]);
 }
 
-const rsInts = (items: bigint[]): string => `vec![${items.join(", ")}]`;
+const rsInts = (items: number[]): string => `vec![${items.join(", ")}]`;
 
 function rsPatternSpec(p: PatternSpec): string {
   const states = p.states.map((s) =>
@@ -221,17 +217,12 @@ function rsOptionSpec(o: NodeSpec["options"][number]): string {
     ["hasChoices", String(o.hasChoices)],
     ["integer", String(o.integer)],
     ["key", rsString(o.key)],
-    ["kind", rsString(o.kind)],
-    ["long", rsString(o.long)],
     ["mandatory", String(o.mandatory)],
     ["maximum", rsString(o.maximum)],
     ["minimum", rsString(o.minimum)],
     ["mustExist", String(o.mustExist)],
     ["number", String(o.number)],
     ["patterns", rsVec(o.patterns.map(rsPatternSpec))],
-    ["repeatable", String(o.repeatable)],
-    ["short", rsString(o.short)],
-    ["version", String(o.version)],
   ]);
 }
 
@@ -269,23 +260,13 @@ function rsNodeSpec(n: NodeSpec): string {
   return rsStruct("NodeSpec", [
     ["action", rsString(n.action)],
     ["arguments", rsVec(n.arguments.map(rsArgumentSpec))],
-    ["children", rsVec(n.children.map((c) => rsStruct("ChildSpec", [["name", rsString(c.name)], ["path", rsString(c.path)]])))],
     ["commandId", rsString(n.commandId)],
-    ["commandSuggestions", rsStrings(n.commandSuggestions)],
     ["constraints", rsVec(n.constraints.map(rsConstraintSpec))],
-    ["defaultCommand", rsString(n.defaultCommand)],
-    ["digitShortOption", String(n.digitShortOption)],
-    ["help", rsString(n.help)],
-    ["helpCommand", rsString(n.helpCommand)],
-    ["helpLong", rsString(n.helpLong)],
-    ["helpShort", rsString(n.helpShort)],
     ["initial", rsVec(n.initial.map(rsEntry))],
     ["introspect", String(n.introspect)],
     ["llm", String(n.llm)],
     ["name", rsString(n.name)],
-    ["optionSuggestions", rsStrings(n.optionSuggestions)],
     ["options", rsVec(n.options.map(rsOptionSpec))],
-    ["path", rsString(n.path)],
   ]);
 }
 
@@ -330,6 +311,12 @@ function renderDispatchArm(cmd: SpecCommand): string {
     : `        ${rustString(cmd.id)} => rt::Outcome { exit_code: ${call}, prompt: None },`;
 }
 
+function rsRegistrations(type: string, rows: object[]): string {
+  return rsVec(rows.map((row) => rsStruct(type, Object.entries(row).map(([key, value]) => [
+    key, Array.isArray(value) ? rsStrings(value) : typeof value === "string" ? rsString(value) : String(value),
+  ]), "rt::cli_parser")));
+}
+
 function generateProgram(spec: RuntimeSpec): string {
   const commands = uniqueCommands(spec);
   const lines: string[] = [HEADER, "use cli_contracts_runtime as rt;", ""];
@@ -363,8 +350,13 @@ function generateProgram(spec: RuntimeSpec): string {
   lines.push("    pub fn new(handlers: H, version: &str, options: rt::ProgramOptions) -> Self {");
   lines.push("        let program = rt::Program {");
   lines.push("            nodes: nodes(),");
-  lines.push(`            levels: vec![${spec.levels.join(", ")}],`);
-  lines.push("            version: version.to_string(),");
+  lines.push(`            global: ${rsNodeSpec(spec.global)},`);
+  lines.push("            parser: rt::Parser::new(");
+  lines.push(`                ${rsRegistrations("CommandRegistration", spec.registrations.commands)},`);
+  lines.push(`                ${rsRegistrations("OptionRegistration", spec.registrations.options)},`);
+  lines.push(`                ${rsRegistrations("ArgumentRegistration", spec.registrations.args)},`);
+  lines.push("                version,");
+  lines.push("            ),");
   lines.push("            options,");
   lines.push(
     spec.policyDefinitions

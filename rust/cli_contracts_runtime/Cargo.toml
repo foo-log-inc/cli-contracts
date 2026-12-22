@@ -2,9 +2,9 @@
 name = "cli_contracts_runtime"
 version = "0.37.18"
 edition.workspace = true
-rust-version = "1.70"
+rust-version = "1.85"
 license.workspace = true
-description = "Rust runtime for the programs and command wrappers cli-contracts generates from a CLI contract: commander-compatible argument parsing, help, policy derivation and the built-in extract command."
+description = "Rust runtime for the programs and command wrappers cli-contracts generates from a CLI contract: argument parsing with clap, help, policy derivation and the built-in extract command."
 repository = "https://github.com/foo-log-inc/cli-contracts"
 homepage = "https://github.com/foo-log-inc/cli-contracts"
 readme = "README.md"
@@ -12,3 +12,4 @@ keywords = ["cli", "contract", "codegen", "argument-parsing"]
 categories = ["command-line-interface"]
 
 [dependencies]
+clap = { version = "4.6", default-features = false, features = ["std", "string", "help", "usage"] }
