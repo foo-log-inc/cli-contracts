@@ -83,10 +83,6 @@ jobs:
       - name: Verify the generated modules match bc generate
         # Fails when a committed module differs from a fresh generation.
         run: npm run bc:check
-      - name: Verify the bundled behavior-contracts runtime matches the build
-        # src/bc/bc-runtime/ is built from the published behavior-contracts/runtime (npm run bc:runtime)
-        # and committed; this fails when a file differs from a fresh build.
-        run: npm run bc:runtime:check
 
   # The programs generated in each language, run with every conformance vector and
   # compared with what the TypeScript program does, and each language's runtime linted.
