@@ -298,10 +298,9 @@ pub fn leaf_Parse(mut input: WireRow) -> Reply {
                     kind => {
                         out.kind = "usageError";
                         out.code = match kind {
-                            ErrorKind::UnknownArgument => "commander.unknownOption",
                             ErrorKind::InvalidSubcommand => "commander.unknownCommand",
                             ErrorKind::MissingRequiredArgument => "commander.missingArgument",
-                            ErrorKind::TooManyValues => "commander.excessArguments",
+                            // UnknownArgument は余分な位置引数も含み、TooManyValues はフラグの値にも使われる。
                             _ => "commander.usageError",
                         };
                         out.message = "Invalid arguments".into();
