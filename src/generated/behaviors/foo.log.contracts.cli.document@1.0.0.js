@@ -3,20 +3,21 @@ import { Wire } from "ssot-contracts/bc-authoring";
 
 class Pure$Direct {
     static commandSets(self) {
-        const setNames = Object.keys(self.command_sets).toSorted();
+        const commands = Object.keys(self.command_sets).toSorted().map((s) => ({
+            set: s,
+            ids: Object.keys(self.command_sets[s]?.commands ?? {}).toSorted(),
+        }));
         const names = [
-            ...setNames,
-            ...setNames
-                .map((s) => [...Object.keys(self.command_sets[s]?.groups ?? {}).toSorted(), ...Object.keys(self.command_sets[s]?.commands ?? {}).toSorted()])
-                .flat(),
+            ...commands.map((cs) => cs.set),
+            ...commands.map((cs) => [...Object.keys(self.command_sets[cs.set]?.groups ?? {}).toSorted(), ...cs.ids]).flat(),
         ];
         const escaped = names
-            .filter((n) => /[~\/]/.test(n))
+            .filter((n) => /[~\/]/u.test(n))
             .map((n) => ({ name: n, token: [...n].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") }));
-        const sets = setNames.map((s) => ({
-            set: s,
-            base: "/command_sets/" + escaped.reduce((t, e) => (e.name === s ? e.token : t), s),
-            ids: Object.keys(self.command_sets[s]?.commands ?? {}).toSorted(),
+        const sets = commands.map((cs) => ({
+            set: cs.set,
+            base: "/command_sets/" + escaped.reduce((t, e) => (e.name === cs.set ? e.token : t), cs.set),
+            ids: cs.ids,
             escaped: escaped,
         }));
         return sets;
@@ -49,7 +50,7 @@ class Pure$Direct {
                     : ["--" + o.name],
                 isBoolean: o.schema != null && Wire.asString(o.schema.type) === "boolean",
                 hasDefault: o.schema != null && Wire.typeOf(o.schema.default) !== "null",
-                defaultIsBoolean: o.schema != null && Wire.asBool(o.schema.default) != null,
+                defaultIsBoolean: o.schema != null && Wire.asBool(o.schema.default) !== null,
             })),
         })));
         const lists = nested.flat();
@@ -138,11 +139,11 @@ class Pure$Direct {
     }
     static invalidExitCode(self) {
         const sets = this.commandSets__impl(self);
-        // The Schema admits one to three digits as the key of an exit, so a code above 255 is one of the three-digit keys 256 to 999.
+        // The Schema admits one to three digits as the key of an exit, so the invalid range is 256 through 999.
         const nested = sets.map((cs) => cs.ids.reduce((acc, c) => [
             ...acc,
             ...Object.keys((self.command_sets[cs.set]?.commands ?? {})[c]?.exits ?? {}).toSorted()
-                .filter((code) => /^(25[6-9]|2[6-9][0-9]|[3-9][0-9][0-9])$/.test(code))
+                .filter((code) => /^(25[6-9]|2[6-9][0-9]|[3-9][0-9][0-9])$/u.test(code))
                 .map((code) => ({
                 path: cs.base + "/commands/" + cs.escaped.reduce((t, e) => (e.name === c ? e.token : t), c) + "/exits/" + code,
                 reason: "Invalid exit code \"" + code + "\" (must be integer 0-255)",
@@ -198,7 +199,7 @@ class Pure$Direct {
                                     ...n.items,
                                     {
                                         path: `${cs.base}/commands/${cs.escaped.reduce((t, e) => (e.name === c ? e.token : t), c)}/constraints/requiredOneOf/${g.i}` +
-                                            (Wire.asArray(entry) == null ? "" : `/${n.j}`),
+                                            (Wire.asArray(entry) === null ? "" : `/${n.j}`),
                                         reason: `Constraint references unknown option/argument name "${Wire.asString(member) ?? ""}"; it does not match any option, alias, or argument on this command`,
                                     },
                                 ],
@@ -527,9 +528,9 @@ class Pure$Direct {
             ? []
             : cs.ids
                 .filter((c) => (((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.reads ?? []).length > 0 &&
-                Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.reads ?? [])[0]) === "string") ||
+                Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.reads ?? [])[0] ?? null) === "string") ||
                 (((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.writes ?? []).length > 0 &&
-                    Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.writes ?? [])[0]) === "string"))
+                    Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.writes ?? [])[0] ?? null) === "string"))
                 .map((c) => ({
                 path: cs.base + "/commands/" + cs.escaped.reduce((t, e) => (e.name === c ? e.token : t), c) + "/effects",
                 reason: "Effects use slot references but artifact_slots is not declared on the document",
@@ -540,20 +541,21 @@ class Pure$Direct {
             : { valid: false, reason: "", items: items };
     }
     static commandSets__impl(self) {
-        const setNames = Object.keys(self.command_sets).toSorted();
+        const commands = Object.keys(self.command_sets).toSorted().map((s) => ({
+            set: s,
+            ids: Object.keys(self.command_sets[s]?.commands ?? {}).toSorted(),
+        }));
         const names = [
-            ...setNames,
-            ...setNames
-                .map((s) => [...Object.keys(self.command_sets[s]?.groups ?? {}).toSorted(), ...Object.keys(self.command_sets[s]?.commands ?? {}).toSorted()])
-                .flat(),
+            ...commands.map((cs) => cs.set),
+            ...commands.map((cs) => [...Object.keys(self.command_sets[cs.set]?.groups ?? {}).toSorted(), ...cs.ids]).flat(),
         ];
         const escaped = names
-            .filter((n) => /[~\/]/.test(n))
+            .filter((n) => /[~\/]/u.test(n))
             .map((n) => ({ name: n, token: [...n].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") }));
-        const sets = setNames.map((s) => ({
-            set: s,
-            base: "/command_sets/" + escaped.reduce((t, e) => (e.name === s ? e.token : t), s),
-            ids: Object.keys(self.command_sets[s]?.commands ?? {}).toSorted(),
+        const sets = commands.map((cs) => ({
+            set: cs.set,
+            base: "/command_sets/" + escaped.reduce((t, e) => (e.name === cs.set ? e.token : t), cs.set),
+            ids: cs.ids,
             escaped: escaped,
         }));
         return sets;
@@ -586,7 +588,7 @@ class Pure$Direct {
                     : ["--" + o.name],
                 isBoolean: o.schema != null && Wire.asString(o.schema.type) === "boolean",
                 hasDefault: o.schema != null && Wire.typeOf(o.schema.default) !== "null",
-                defaultIsBoolean: o.schema != null && Wire.asBool(o.schema.default) != null,
+                defaultIsBoolean: o.schema != null && Wire.asBool(o.schema.default) !== null,
             })),
         })));
         const lists = nested.flat();
@@ -598,7 +600,7 @@ export { Pure$Direct as CliContractsDocument };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:b55ff858d06df3812602e339b396c3799aa132e9a7171a7a0869617e67b86aae";
+export const digest = "sha256:e467e03a4a8fca8b35bbcf2c14daebc35977691aa3dd94082b10aeac06cbda4e";
 
 export const className = "CliContractsDocument";
 

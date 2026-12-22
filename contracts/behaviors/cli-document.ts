@@ -5,7 +5,7 @@
  *
  * Each invariant reports one item for each place that breaks its rule, at the JSON Pointer of that place. A name in a JSON Pointer is
  * written as its token (RFC 6901: `~` as `~0`, `/` as `~1`), which the operation commandSets gives. The commands of a command set are
- * taken in the code point order of their names (the order of `Object.keys` in behavior-contracts), except by duplicateCommandPath, whose
+ * taken in the UTF-16 order of their names (`toSorted` in behavior-contracts), except by duplicateCommandPath, whose
  * report depends on the order: it takes them in the order the document writes them, from the Instances of the Contract foo.log.contracts.cli.command (the
  * inverse Relation commands).
  *
@@ -21,20 +21,21 @@ export class CliContractsDocument {
    * that differ from their token, as a `map` over every command inside an expression copies the array at each element.
    */
   @behavior static commandSets(self: Self): { set: string; base: string; ids: string[]; escaped: { name: string; token: string }[] }[] {
-    const setNames: string[] = Object.keys(self.command_sets).toSorted();
+    const commands = Object.keys(self.command_sets).toSorted().map((s) => ({
+      set: s,
+      ids: Object.keys(self.command_sets[s]?.commands ?? {}).toSorted(),
+    }));
     const names: string[] = [
-      ...setNames,
-      ...setNames
-        .map((s) => [...Object.keys(self.command_sets[s]?.groups ?? {}).toSorted(), ...Object.keys(self.command_sets[s]?.commands ?? {}).toSorted()])
-        .flat(),
+      ...commands.map((cs) => cs.set),
+      ...commands.map((cs) => [...Object.keys(self.command_sets[cs.set]?.groups ?? {}).toSorted(), ...cs.ids]).flat(),
     ];
     const escaped: { name: string; token: string }[] = names
-      .filter((n) => /[~\/]/.test(n))
+      .filter((n) => /[~\/]/u.test(n))
       .map((n) => ({ name: n, token: [...n].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") }));
-    const sets: { set: string; base: string; ids: string[]; escaped: { name: string; token: string }[] }[] = setNames.map((s) => ({
-      set: s,
-      base: "/command_sets/" + escaped.reduce((t: string, e) => (e.name === s ? e.token : t), s),
-      ids: Object.keys(self.command_sets[s]?.commands ?? {}).toSorted(),
+    const sets: { set: string; base: string; ids: string[]; escaped: { name: string; token: string }[] }[] = commands.map((cs) => ({
+      set: cs.set,
+      base: "/command_sets/" + escaped.reduce((t: string, e) => (e.name === cs.set ? e.token : t), cs.set),
+      ids: cs.ids,
       escaped: escaped,
     }));
     return sets;
@@ -90,7 +91,7 @@ export class CliContractsDocument {
               : ["--" + o.name],
           isBoolean: o.schema != null && Wire.asString(o.schema.type) === "boolean",
           hasDefault: o.schema != null && Wire.typeOf(o.schema.default) !== "null",
-          defaultIsBoolean: o.schema != null && Wire.asBool(o.schema.default) != null,
+          defaultIsBoolean: o.schema != null && Wire.asBool(o.schema.default) !== null,
         })),
       })),
     );
@@ -222,13 +223,13 @@ export class CliContractsDocument {
 
   @behavior static invalidExitCode(self: Self): VerdictWithItems {
     const sets = this.commandSets(self);
-    // The Schema admits one to three digits as the key of an exit, so a code above 255 is one of the three-digit keys 256 to 999.
+    // The Schema admits one to three digits as the key of an exit, so the invalid range is 256 through 999.
     const nested: VerdictItem[][] = sets.map((cs) =>
       cs.ids.reduce(
         (acc: VerdictItem[], c) => [
           ...acc,
           ...Object.keys((self.command_sets[cs.set]?.commands ?? {})[c]?.exits ?? {}).toSorted()
-            .filter((code) => /^(25[6-9]|2[6-9][0-9]|[3-9][0-9][0-9])$/.test(code))
+            .filter((code) => /^(25[6-9]|2[6-9][0-9]|[3-9][0-9][0-9])$/u.test(code))
             .map((code) => ({
               path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c) + "/exits/" + code,
               reason: "Invalid exit code \"" + code + "\" (must be integer 0-255)",
@@ -302,7 +303,7 @@ export class CliContractsDocument {
                                     {
                                       path:
                                         `${cs.base}/commands/${cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c)}/constraints/requiredOneOf/${g.i as Int}` +
-                                        (Wire.asArray(entry) == null ? "" : `/${n.j as Int}`),
+                                        (Wire.asArray(entry) === null ? "" : `/${n.j as Int}`),
                                       reason: `Constraint references unknown option/argument name "${Wire.asString(member) ?? ""}"; it does not match any option, alias, or argument on this command`,
                                     },
                                   ],
@@ -767,9 +768,9 @@ export class CliContractsDocument {
             .filter(
               (c) =>
                 (((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.reads ?? ([] as WireValue[])).length > 0 &&
-                  Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.reads ?? ([] as WireValue[]))[0]) === "string") ||
+                  Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.reads ?? ([] as WireValue[]))[0] ?? null) === "string") ||
                 (((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.writes ?? ([] as WireValue[])).length > 0 &&
-                  Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.writes ?? ([] as WireValue[]))[0]) === "string"),
+                  Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.writes ?? ([] as WireValue[]))[0] ?? null) === "string"),
             )
             .map((c) => ({
               path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c) + "/effects",

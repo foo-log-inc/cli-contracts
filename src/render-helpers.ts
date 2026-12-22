@@ -1,7 +1,7 @@
 import type { JsonSchema } from "./json-schema.js";
 import type { Constraints } from "./generated/contract-types.js";
 import { requiredOneOfGroups } from "./constraints.js";
-import { SchemaTable as table, operationLeaves as Std, type SchemaProperty, type SchemaVisit } from "./generated/behaviors/foo.log.contracts.cli.schema-table@1.0.0.js";
+import { SchemaTable, operationLeaves as Std, type SchemaProperty, type SchemaVisit } from "./generated/behaviors/foo.log.contracts.cli.schema-table@1.0.0.js";
 
 interface BlockOptions {
   fn(context: unknown): string;
@@ -14,7 +14,6 @@ export interface SchemaRow {
   description: string;
 }
 
-
 interface Parent {
   path: string;
   children: string;
@@ -26,7 +25,7 @@ interface Parent {
 function typeOf(visit: SchemaVisit, property: SchemaProperty | undefined, nested: boolean, suffix: string) {
   const schema = visit.schema as JsonSchema;
   const enumeration = (property?.enum ?? schema.enum)?.map(value => typeof value === "string" ? `"${value}"` : String(value));
-  return table.displayType({
+  return SchemaTable.displayType({
     kind: visit.type || String(property?.type ?? schema.type ?? "any"), ref: visit.ref,
     nested, record: !!schema.additionalProperties, enumeration, suffix,
     format: schema.format || undefined, minimum: schema.minimum?.toString(), maximum: schema.maximum?.toString(),
@@ -38,12 +37,12 @@ function schemaRows(schema: JsonSchema): SchemaRow[] {
   const rows: SchemaRow[] = [];
   const parents: Parent[] = [];
   for (const visit of Std.walkSchema(schema)) {
-    const node = visit.schema as JsonSchema;
     const parent = parents[visit.parent];
     const property = visit.keyword === "properties" ? parent?.properties?.get(visit.name) : undefined;
-    const nested = visit.type === "object" && !!node.properties && !visit.ref;
-    const items = visit.type === "array" ? node.items : undefined;
-    const state = table.row({
+    const currentSchema = visit.schema as JsonSchema;
+    const nested = visit.type === "object" && !!currentSchema.properties && !visit.ref;
+    const items = visit.type === "array" ? currentSchema.items : undefined;
+    const state = SchemaTable.row({
       parentKind: parent?.children, prefix: parent?.path, keyword: visit.keyword, name: visit.name,
       nested, arrayObject: !!items?.$ref || (items?.type === "object" && !!items.properties),
     });
@@ -61,7 +60,7 @@ function schemaRows(schema: JsonSchema): SchemaRow[] {
       current.suffix = parent?.suffix ?? "";
     }
     if (!row) continue;
-    if (items && (state.children === "array" || (!visit.ref && !node.enum))) {
+    if (items && (state.children === "array" || (!visit.ref && !currentSchema.enum))) {
       current.suffix += "[]";
       current.arrayRow = row;
     } else {
@@ -73,9 +72,9 @@ function schemaRows(schema: JsonSchema): SchemaRow[] {
 
 export const cliHelpers = {
   schemaRows,
-  refName: (ref: string) => table.refName({ ref }),
+  refName: (ref: string) => SchemaTable.refName({ ref }),
   // 従来の正規表現と同じ UTF-16 の単位で置換する。
-  anchor: (text: string) => table.anchor({ units: text.toLowerCase().split("") }),
+  anchor: (text: string) => SchemaTable.anchor({ units: text.toLowerCase().split("") }),
   jsonInline: Std.jsonText,
   requiredOneOfGroups: (constraints: Constraints | undefined) => requiredOneOfGroups(constraints),
   indent(this: unknown, prefix: string, options: BlockOptions) {

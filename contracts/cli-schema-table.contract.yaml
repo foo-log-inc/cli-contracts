@@ -50,7 +50,7 @@ behaviors:
     description: 章見出しのリンク先を得る。
     source: |
       @behavior static anchor(self: Self): string {
-        return (self.units ?? []).map(c => /[a-z0-9-]/.test(c) ? c : "-").join("");
+        return (self.units ?? []).map(c => /[a-z0-9-]/u.test(c) ? c : "-").join("");
       }
   refName:
     kind: operation
