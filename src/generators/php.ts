@@ -3,11 +3,8 @@ import { buildRuntimeSpec, handlerOptionsName, uniqueCommands, type RuntimeSpec,
 import { toCamelCase, toPascalCase } from "./typescript.js";
 import { buildTypeModel, type Decl, type Field, type TypeExpr, type TypeModel } from "./type-model.js";
 
-// The PHP program of a contract: the command tree, handler interface and
-// dispatch for the runtime package cli-contracts/runtime (namespace
-// CliContracts\Runtime), which parses an invocation by commander's rules.
-// Everything here is rendered from the runtime spec (runtime-spec.ts);
-// nothing is decided here. One class per file, for PSR-4.
+// runtime-spec.ts からコマンド定義、ハンドラーと配送処理を PSR-4 に従い各ファイルに生成する。
+// 引数の解析は CliContracts\Runtime が Symfony Console に委譲する。
 
 export interface PhpGeneratorOptions {
   /** The namespace of the generated classes, e.g. `App\Cli`. */
@@ -155,7 +152,8 @@ function generateProgram(spec: RuntimeSpec, namespace: string): string {
   lines.push("        };");
   lines.push("        return new Rt\\Program(");
   lines.push("            self::nodes(),");
-  lines.push("            self::LEVELS,");
+  lines.push(`            ${phpPlain(spec.global)},`);
+  lines.push(`            ${phpPlain(spec.registrations)},`);
   lines.push("            $version,");
   lines.push("            $dispatch,");
   lines.push("            $onUsageError,");
@@ -163,10 +161,8 @@ function generateProgram(spec: RuntimeSpec, namespace: string): string {
   lines.push(`            ${spec.extract ? "self::extractSpec()" : "null"},`);
   lines.push("        );");
   lines.push("    }", "");
-  lines.push("    /** The steps of the parse of the command tree. */");
-  lines.push(`    private const LEVELS = [${spec.levels.join(", ")}];`, "");
   lines.push("    /**");
-  lines.push("     * The command tree, as commander builds it for the contract.");
+  lines.push("     * 登録順のコマンド検査用定義。");
   lines.push("     *");
   lines.push("     * @return list<\\stdClass>");
   lines.push("     */");

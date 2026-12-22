@@ -8,26 +8,6 @@ import { behavior, type Int } from "behavior-contracts";
 //
 // Lengths and characters are Unicode code points in every language.
 
-/** The edit distance rows of the two previous candidate characters, and the number of candidate characters read. */
-interface Rows {
-  prev2: Int[];
-  prev: Int[];
-  read: Int;
-}
-
-/** The best distance found so far and the candidates at that distance. */
-interface Best {
-  distance: Int;
-  similar: string[];
-}
-
-/** A candidate with its edit distance from the word. */
-interface Scored {
-  name: string;
-  length: Int;
-  distance: Int;
-}
-
 // ─── input check (enum) ─────────────────────────────────────────────
 
 /** An option with an enum, and the values the invocation gave it. */
@@ -391,31 +371,13 @@ export interface ResolvedExit {
 
 
 // ─── invocation ─────────────────────────────────────────────────────
-//
-// The command tree of a program is an input value: a `Record` of nodes keyed by
-// the command's path (the names from the program down, joined by a space; ""
-// is the program). The generator of each language writes it as a literal.
 
 /** An option of a command, as the parsing reads it. */
 export interface OptionSpec {
   /** The flags as the help writes them (`-F, --format <format>`). */
   flags: string;
-  /** The short flag (`-F`); "" when the option has none. */
-  short: string;
-  /** The long flag (`--format`); "" when the option has none. */
-  long: string;
   /** The key the option's value is kept under (`--dry-run` is `dryRun`; `--no-color` is `color`). */
   key: string;
-  /** `flag` sets true, `negate` sets false, `value` takes the next argument. */
-  kind: string;
-  /**
-   * A value option the invocation may give more than once (the contract's
-   * `repeatable`): each time it takes the next argument, and its values are
-   * collected into a list in the order given.
-   */
-  repeatable: boolean;
-  /** The program's `-V, --version`. */
-  version: boolean;
   /** The option has an enum: the values its contract allows are `choices`. */
   hasChoices: boolean;
   choices: string[];
@@ -465,12 +427,6 @@ export interface ArgumentSpec {
   exclusiveMaximum: string;
 }
 
-/** A command a command has, and its path in the tree. */
-export interface ChildSpec {
-  name: string;
-  path: string;
-}
-
 /** An option value: `bool` (the `bool` field), `string` (`text`) or `strings` (`strings`). */
 export interface Entry {
   key: string;
@@ -480,22 +436,12 @@ export interface Entry {
   strings: string[];
 }
 
-/** A command of the tree, as commander holds it. */
 export interface NodeSpec {
-  /** The command's path: the names from the program down, joined by a space; "" for the program. */
-  path: string;
   name: string;
   options: OptionSpec[];
   /** The option values before parsing (the defaults), in the order commander holds them. */
   initial: Entry[];
   arguments: ArgumentSpec[];
-  children: ChildSpec[];
-  /** The name of the command that runs when none is named; "" when none does. */
-  defaultCommand: string;
-  /** The name of the implicit help command; "" when the command has none. */
-  helpCommand: string;
-  helpShort: string;
-  helpLong: string;
   /** What the command runs: `command` (a contract command), `extract` (the built-in extract command) or "". */
   action: string;
   commandId: string;
@@ -503,14 +449,6 @@ export interface NodeSpec {
   llm: boolean;
   /** The command has `--introspect`. */
   introspect: boolean;
-  /** The help commander writes for the command (ends with a newline). */
-  help: string;
-  /** The long flags commander suggests from when an option is unknown. */
-  optionSuggestions: string[];
-  /** The command names commander suggests from when a command is unknown. */
-  commandSuggestions: string[];
-  /** An option of the command or of an ancestor has a digit as its short flag (a negative number is then an option). */
-  digitShortOption: boolean;
   /** The constraints the contract declares for the command, in the order they are checked. */
   constraints: ConstraintSpec[];
 }
@@ -533,7 +471,7 @@ export interface Argument {
  * - `usageError`: the invocation is rejected at the command `commandName` (`commandId` when it is a contract command)
  *   with `errorCode` (commander's code) and `message`; without a handler for it, write `stderr` and exit with `exitCode`.
  *   A command that has subcommands, invoked without one, is rejected with `commander.help` and its help as the message.
- * - `none`: nothing to run; exit 0.
+ * - `none` は子の指定漏れとして usageError に変換する。
  */
 export interface Invocation {
   kind: string;
@@ -554,207 +492,7 @@ export interface Invocation {
   files: FileCheck[];
 }
 
-/** What ends the parse of a command's options before its end: `version`, or a `usageError`. */
-interface Halt {
-  kind: string;
-  code: string;
-  message: string;
-}
-
-/** The options of a command parsed so far. */
-interface Scan {
-  /** The arguments not read yet (a combined short option's rest comes first). */
-  queue: string[];
-  operands: string[];
-  unknown: string[];
-  /** An unknown option was read: the arguments after it are unknown too. */
-  toUnknown: boolean;
-  values: Entry[];
-  /** The keys of the options the invocation gave. */
-  given: string[];
-  /** `--` was read. */
-  stop: boolean;
-  halt: Halt;
-}
-
-/** An ancestor of a command, its option values, and the keys of the options the invocation gave it. */
-interface Frame {
-  node: NodeSpec;
-  values: Entry[];
-  given: string[];
-}
-
-/** The parse of the commands from the program down to the one that has been reached. */
-interface Level {
-  /** The invocation's outcome once it is decided; its `kind` is "" before that. */
-  done: Invocation;
-  ancestors: Frame[];
-  path: string;
-  /** The command at `path`. */
-  node: NodeSpec;
-  values: Entry[];
-  operands: string[];
-  unknown: string[];
-  scan: Scan;
-  /** What follows from the options having been read. */
-  facts: Facts;
-}
-
-/** What follows from a command's options having been read, each worked out once. */
-interface Facts {
-  /** The command's operands (those handed down and those read), the arguments that are not read as options, and both. */
-  ops: string[];
-  rest: string[];
-  args: string[];
-  /** The error of the arguments (message "" when none) and its code. */
-  message: string;
-  code: string;
-  /** The message of an option value outside its enum; "" when none. */
-  choice: string;
-  /** The message of a value that does not match its pattern or is not an integer or a number in its range, or of an argument outside its enum; "" when none. */
-  invalid: string;
-  /** The message of the first option the invocation must give and does not; "" when none. */
-  mandatory: string;
-  /** The constraint of the command the invocation breaks. */
-  violation: Violation;
-  /** The message of an unknown option (the first of `rest`) and of an unknown command (the first of `args`); "" when none. */
-  optionMessage: string;
-  commandMessage: string;
-  /** What a handler receives: the option values of the command and its ancestors, and the arguments. */
-  globals: Entry[];
-  processed: Argument[];
-}
-
-/** The items of a list from an index on. */
-interface Dropped {
-  seen: Int;
-  items: string[];
-}
-
-/** The first required argument that is missing. */
-interface Missing {
-  index: Int;
-  name: string;
-}
-
-/** The arguments a command's handler receives. */
-interface Processed {
-  index: Int;
-  items: Argument[];
-}
-
 export class CliProgram {
-  /**
-   * The "(Did you mean ...?)" of an unknown option or command, by the rules of
-   * commander 14 (lib/suggestSimilar.js): the candidates whose edit distance
-   * from the word is smallest and at most 3, and whose similarity is above 0.4.
-   *
-   * `candidates` are in the order the program's generator sorted them (by
-   * `Intl.Collator`, the order `String.prototype.localeCompare` gives), so the
-   * ones that remain are listed in that order. Returns "" when none is similar.
-   */
-  private static _suggest(word: string, candidates: string[]): string {
-    return this._suggestFor(word.startsWith("--"), [...(word.startsWith("--") ? word.slice(2) : word)], candidates);
-  }
-
-  /** The suggestion for the characters of a word, which are an option's (without its `--`) when `searching`. */
-  private static _suggestFor(searching: boolean, wordChars: string[], candidates: string[]): string {
-    return this._didYouMean(
-      this._best(wordChars, this._scoredAll(wordChars, this._names(searching, candidates))).similar.map<string>((c) =>
-        searching ? "--" + c : c,
-      ),
-    );
-  }
-
-  /** The candidates as they are compared: an option's without its `--`. */
-  private static _names(searching: boolean, candidates: string[]): string[] {
-    return candidates.map<string>((c) => (searching ? c.slice(2) : c));
-  }
-
-  /** Each distinct name with its length and its distance from the word. */
-  private static _scoredAll(wordChars: string[], names: string[]): Scored[] {
-    return names.reduce<Scored[]>(
-      (acc, c) =>
-        acc.some((s) => s.name === c)
-          ? acc
-          : [...acc, { name: c, length: [...c].length as Int, distance: this._editDistance(wordChars, [...c]) }],
-      [],
-    );
-  }
-
-  /** The names nearest the word: at most 3 away and more than 0.4 similar; those at the smallest distance. */
-  private static _best(wordChars: string[], scored: Scored[]): Best {
-    return scored.reduce<Best>(
-      (acc, s) =>
-        s.length > 1 && 5 * (this._max(wordChars.length as Int, s.length) - s.distance) > 2 * this._max(wordChars.length as Int, s.length)
-          ? s.distance < acc.distance
-            ? { distance: s.distance, similar: [s.name] }
-            : s.distance === acc.distance
-              ? { distance: acc.distance, similar: [...acc.similar, s.name] }
-              : acc
-          : acc,
-      { distance: 3 as Int, similar: [] },
-    );
-  }
-
-  /** The text that follows an error message: the names to suggest, or "". */
-  private static _didYouMean(shown: string[]): string {
-    return shown.length > 1
-      ? "\n(Did you mean one of " + shown.join(", ") + "?)"
-      : shown.length === 1
-        ? "\n(Did you mean " + (shown[0] ?? "") + "?)"
-        : "";
-  }
-
-  /** The larger of two integers. */
-  private static _max(a: Int, b: Int): Int {
-    return a > b ? a : b;
-  }
-
-  /** The smaller of two integers. */
-  private static _min2(a: Int, b: Int): Int {
-    return a < b ? a : b;
-  }
-
-  /**
-   * The Damerau-Levenshtein distance (adjacent transposition counts one) of
-   * commander's editDistance, over code points. Rows are indexed by the
-   * candidate's characters, the cells of a row by the word's.
-   */
-  private static _editDistance(a: string[], b: string[]): Int {
-    return a.length - b.length > 3 || b.length - a.length > 3
-      ? this._max(a.length as Int, b.length as Int)
-      : (b.reduce<Rows>(
-          (st, bj) => ({
-            prev2: st.prev,
-            prev: a.reduce<Int[]>(
-              (row, ai) => [
-                ...row,
-                this._min2(
-                  this._min2(
-                    ((st.prev[row.length] ?? 0) + 1) as Int,
-                    ((row[row.length - 1] ?? 0) + 1) as Int,
-                  ),
-                  this._min2(
-                    ((st.prev[row.length - 1] ?? 0) + ((ai === bj ? 0 : 1) as Int)) as Int,
-                    row.length > 1 && st.read > 0 && ai === (b[st.read - 1] ?? "") && (a[row.length - 2] ?? "") === bj
-                      ? (((st.prev2[row.length - 2] ?? 0) + 1) as Int)
-                      : (1000000 as Int),
-                  ),
-                ),
-              ],
-              [(st.read + 1) as Int],
-            ),
-            read: (st.read + 1) as Int,
-          }),
-          {
-            prev2: [],
-            prev: a.reduce<Int[]>((acc, _x) => [...acc, acc.length as Int], [0 as Int]),
-            read: 0 as Int,
-          },
-        ).prev[a.length] ?? 0);
-  }
-
   /**
    * The message of an invalid argument for the first option given a value
    * outside the values its contract allows; "" when every value is allowed. The
@@ -945,20 +683,6 @@ export class CliProgram {
         ? (1000000000 as Int)
         : [...digits].reduce<Int>((n, ch) => (n * 10 + "0123456789".indexOf(ch)) as Int, 0 as Int);
     return (x.startsWith("-") ? 0 - value : value) as Int;
-  }
-
-  /**
-   * The message of the first option the invocation must give and does not
-   * (commander's missingMandatoryOptionValue), as commander checks them: the
-   * options of the command, then of its ancestors from the nearest up, each in
-   * the order the contract declares them. A default gives an option its value.
-   */
-  private static _mandatory(st: Level): string {
-    const frames: Frame[] = [
-      { node: st.node, values: st.scan.values, given: st.scan.given },
-      ...st.ancestors.reduce<Frame[]>((acc, f) => [f, ...acc], []),
-    ];
-    return frames.reduce<string>((found, f) => (found !== "" ? found : this._mandatoryOf(f.node, f.values)), "");
   }
 
   /** The message of the first option of a command the invocation must give and that has no value; "" when none. */
@@ -1216,7 +940,7 @@ export class CliProgram {
                 fileReads: o.fileReads.map<ReadEffect>((t) => ({
                   kind: t.kind,
                   option: t.option,
-                  path: values[o.key]?.string,
+                  path: values[o.key]?.string ?? null,
                   target: t.target,
                   description: t.description,
                   source: t.source,
@@ -1224,7 +948,7 @@ export class CliProgram {
                 fileWrites: o.fileWrites.map<WriteEffect>((t) => ({
                   kind: t.kind,
                   option: t.option,
-                  path: values[o.key]?.string,
+                  path: values[o.key]?.string ?? null,
                   mode: t.mode,
                   target: t.target,
                   description: t.description,
@@ -1315,262 +1039,51 @@ export class CliProgram {
 
   // ─── invocation ───────────────────────────────────────────────────
 
-  /**
-   * How an invocation (`argv`: the arguments after the program's name) comes
-   * out, by the rules of commander 14 (lib/command.js: parseOptions,
-   * _parseCommand, _dispatchSubcommand, _dispatchHelpCommand,
-   * _processArguments, addOption's value handling, optsWithGlobals, version,
-   * _outputHelpIfRequested and the error messages), over the parts of commander
-   * a generated program uses.
-   *
-   * commander parses a command's options, then hands what it did not read to
-   * the subcommand it names, which parses them again. `levels` has an item per
-   * level of the tree (the generator writes `0` as many times as the tree's height plus one): in a step a command's
-   * options are read, what follows from them is worked out, and what comes of the command
-   * is decided. The arguments of a command are read one by one in an
-   * inner step per character of what is left (a combined short option's rest is
-   * read again as an argument of its own).
-   */
+  /** 構文はライブラリが確定する。既定値は明示値に混ぜず、未指定のキーだけに適用する。 */
   @behavior
-  static parseInvocation(tree: NodeSpec[], levels: Int[], version: string, argv: string[]): Invocation {
-    const end: Level = levels.reduce<Level>(
-      (st, _l) => this._level(tree, version, st),
-      {
-        done: this._pending(),
-        ancestors: [],
-        path: "",
-        node: this._nodeAt(tree, ""),
-        values: this._nodeAt(tree, "").initial,
-        operands: [],
-        unknown: argv,
-        scan: this._noScan(),
-        facts: this._noFacts(),
-      },
-    );
-    return end.done;
+  static resolveInvocation(
+    node: NodeSpec, globalOptions: NodeSpec, kind: string, args: Argument[],
+    opts: Entry[], globals: Entry[], errorCode: string, message: string,
+  ): Invocation {
+    const given: string[] = opts.map(e => e.key);
+    const globalGiven: string[] = globals.map(e => e.key);
+    return kind === "usageError" || kind === "none"
+      ? this._usage(node, kind === "none" ? "commander.help" : errorCode, message)
+      : kind === "action"
+        ? this._action(node, globalOptions, args, this._defaults(node, opts), this._defaults(globalOptions, globals),
+            given, globalGiven)
+        : this._text(kind, message, "", 0 as Int);
   }
 
-  /** The parse of the command the invocation has reached, unless it is decided: its options are read, then what follows is worked out, then it is decided. */
-  private static _level(tree: NodeSpec[], version: string, st: Level): Level {
-    return st.done.kind !== "" ? st : this._routed(tree, version, this._prepared(this._scanned(st)));
+  private static _defaults(node: NodeSpec, values: Entry[]): Entry[] {
+    return node.initial.length === 0 ? values : [...node.initial.filter(d => !values.some(e => e.key === d.key)), ...values];
   }
 
-  /** The options of the command are read, into `scan`. */
-  private static _scanned(st: Level): Level {
-    return {
-      done: this._pending(),
-      ancestors: st.ancestors,
-      path: st.path,
-      node: st.node,
-      values: st.values,
-      operands: st.operands,
-      unknown: st.unknown,
-      scan: this._scan(st.node, st),
-      facts: st.facts,
-    };
-  }
-
-  /**
-   * What follows from the options of the command having been read, each worked
-   * out once: the operands and the arguments, the error of the arguments, the
-   * option values outside an enum, and what a handler receives.
-   */
-  private static _prepared(st: Level): Level {
-    return {
-      done: this._pending(),
-      ancestors: st.ancestors,
-      path: st.path,
-      node: st.node,
-      values: st.values,
-      operands: st.operands,
-      unknown: st.unknown,
-      scan: st.scan,
-      facts: this._factsOf(st, [...st.operands, ...st.scan.operands, ...st.scan.unknown]),
-    };
-  }
-
-  /** The options of a command read from what the invocation has left (parseOptions). */
-  private static _scan(node: NodeSpec, st: Level): Scan {
-    return this._ticks(st.unknown).reduce<Scan>(
-      (sc, _t) => this._tick(node, sc),
-      {
-        queue: st.unknown,
-        operands: [],
-        unknown: [],
-        toUnknown: false,
-        values: st.values,
-        given: [],
-        stop: false,
-        halt: { kind: "", code: "", message: "" },
-      },
-    );
-  }
-
-  /** One item per step the reading of the arguments may take: a step reads an argument, or an argument's rest. */
-  private static _ticks(args: string[]): string[] {
-    return [...(args.join(" ") + " ")];
-  }
-
-  /** Reads the next argument, unless the reading has ended. */
-  private static _tick(node: NodeSpec, sc: Scan): Scan {
-    return sc.stop || sc.halt.kind !== "" || sc.queue.length === 0
-      ? sc
-      : this._arg(node, sc, sc.queue[0] ?? "", this._drop(sc.queue, 1 as Int));
-  }
-
-  /** Reads an argument; `rest` are the arguments after it. */
-  private static _arg(node: NodeSpec, sc: Scan, arg: string, rest: string[]): Scan {
-    return arg === "--"
-      ? {
-          queue: [],
-          operands: sc.toUnknown ? sc.operands : [...sc.operands, ...rest],
-          unknown: sc.toUnknown ? [...sc.unknown, arg, ...rest] : sc.unknown,
-          toUnknown: sc.toUnknown,
-          values: sc.values,
-          given: sc.given,
-          stop: true,
-          halt: sc.halt,
-        }
-      : this._plain(node, sc, arg, rest);
-  }
-
-  /** Reads an argument other than `--`: an option the command has, or else an argument no option takes. */
-  private static _plain(node: NodeSpec, sc: Scan, arg: string, rest: string[]): Scan {
-    return this._maybeOption(arg) && this._find(node, arg).flags !== ""
-      ? this._known(sc, this._find(node, arg), rest)
-      : this._grouped(node, sc, arg, rest);
-  }
-
-  /** Reads an option the command has: the next argument is its value when it takes one. */
-  private static _known(sc: Scan, opt: OptionSpec, rest: string[]): Scan {
-    return opt.kind === "value"
-      ? rest.length === 0
-        ? {
-            queue: rest,
-            operands: sc.operands,
-            unknown: sc.unknown,
-            toUnknown: sc.toUnknown,
-            values: sc.values,
-            given: sc.given,
-            stop: sc.stop,
-            halt: { kind: "usageError", code: "commander.optionMissingArgument", message: "error: option '" + opt.flags + "' argument missing" },
-          }
-        : this._emit(sc, opt, this._valueEntry(sc, opt, rest[0] ?? ""), this._drop(rest, 1 as Int))
-      : this._emit(sc, opt, this._flagEntry(opt), rest);
-  }
-
-  /** Reads combined short options (`-abc`): the first one if known. */
-  private static _grouped(node: NodeSpec, sc: Scan, arg: string, rest: string[]): Scan {
-    return arg.length > 2 && arg.startsWith("-") && !arg.startsWith("--") && this._find(node, "-" + arg.slice(1, 2)).flags !== ""
-      ? this._combined(sc, this._find(node, "-" + arg.slice(1, 2)), arg.slice(2), rest)
-      : this._withValue(node, sc, arg, rest);
-  }
-
-  /** A combined short option: its value is the rest of the argument, or else the rest is read as an argument. */
-  private static _combined(sc: Scan, opt: OptionSpec, tail: string, rest: string[]): Scan {
-    return opt.kind === "value"
-      ? this._emit(sc, opt, this._valueEntry(sc, opt, tail), rest)
-      : this._emit(sc, opt, this._flagEntry(opt), ["-" + tail, ...rest]);
-  }
-
-  /** Reads a known long option with its value (`--foo=bar`), or else an argument no option takes. */
-  private static _withValue(node: NodeSpec, sc: Scan, arg: string, rest: string[]): Scan {
-    return arg.startsWith("--") && arg.indexOf("=") > 2 && this._find(node, arg.slice(0, arg.indexOf("="))).kind === "value"
-      ? this._emit(
-          sc,
-          this._find(node, arg.slice(0, arg.indexOf("="))),
-          this._valueEntry(sc, this._find(node, arg.slice(0, arg.indexOf("="))), arg.slice(arg.indexOf("=") + 1)),
-          rest,
-        )
-      : this._pushed(
-          sc,
-          rest,
-          arg,
-          sc.toUnknown || (this._maybeOption(arg) && !(node.children.length === 0 && this._negativeNumber(node, arg))),
-        );
-  }
-
-  /**
-   * An argument no option takes. An unknown option makes the arguments after it
-   * unknown too, so a subcommand parses them again. A negative number in a leaf
-   * command is not an option.
-   */
-  private static _pushed(sc: Scan, rest: string[], arg: string, toUnknown: boolean): Scan {
-    return {
-      queue: rest,
-      operands: toUnknown ? sc.operands : [...sc.operands, arg],
-      unknown: toUnknown ? [...sc.unknown, arg] : sc.unknown,
-      toUnknown: toUnknown,
-      values: sc.values,
-      given: sc.given,
-      stop: false,
-      halt: sc.halt,
-    };
-  }
-
-  /** An option's value taken (commander's addOption); the program's `--version` ends the parse. */
-  private static _emit(sc: Scan, opt: OptionSpec, entry: Entry, queue: string[]): Scan {
-    return opt.version
-      ? {
-          queue: queue,
-          operands: sc.operands,
-          unknown: sc.unknown,
-          toUnknown: sc.toUnknown,
-          values: sc.values,
-          given: sc.given,
-          stop: sc.stop,
-          halt: { kind: "version", code: "", message: "" },
-        }
-      : {
-          queue: queue,
-          operands: sc.operands,
-          unknown: sc.unknown,
-          toUnknown: sc.toUnknown,
-          values: this._setEntry(sc.values, entry),
-          given: sc.given.includes(opt.key) ? sc.given : [...sc.given, opt.key],
-          stop: sc.stop,
-          halt: sc.halt,
-        };
-  }
-
-  /** The value a flag sets: true, or false for a negated one. */
-  private static _flagEntry(opt: OptionSpec): Entry {
-    return { key: opt.key, kind: "bool", bool: opt.kind !== "negate", text: "", strings: [] };
-  }
-
-  /**
-   * The value an option takes: a repeatable option's value replaces the default
-   * and is added to the values given before it.
-   */
-  private static _valueEntry(sc: Scan, opt: OptionSpec, value: string): Entry {
-    return {
-      key: opt.key,
-      kind: opt.repeatable ? "strings" : "string",
-      bool: false,
-      text: opt.repeatable ? "" : value,
-      strings: opt.repeatable
-        ? sc.given.includes(opt.key) && this._isStrings(sc.values, opt.key)
-          ? [...this._stringsOf(sc.values, opt.key), value]
-          : [value]
-        : [],
-    };
-  }
-
-  /** The option values with one set: replaced when the key is held, else added at the end. */
-  private static _setEntry(values: Entry[], entry: Entry): Entry[] {
-    return values.some((x) => x.key === entry.key)
-      ? values.map<Entry>((x) => (x.key === entry.key ? entry : x))
-      : [...values, entry];
-  }
-
-  /** The option holds a list. */
-  private static _isStrings(values: Entry[], key: string): boolean {
-    return values.some((x) => x.key === key && x.kind === "strings");
-  }
-
-  /** The list an option holds. */
-  private static _stringsOf(values: Entry[], key: string): string[] {
-    return values.reduce<string[]>((acc, x) => (x.key === key && x.kind === "strings" ? x.strings : acc), []);
+  private static _action(
+    node: NodeSpec, globalOptions: NodeSpec, args: Argument[], opts: Entry[], globals: Entry[],
+    given: string[], globalGiven: string[],
+  ): Invocation {
+    const choice: string = this._checkChoices([...this._checksOf(globalOptions, globals), ...this._checksOf(node, opts)]);
+    const invalid: string = this._checkValues([
+      ...this._patternChecksOf(globalOptions, globals), ...this._patternChecksOf(node, opts), ...this._argumentChecks(node, args),
+    ]);
+    const all: Entry[] = [...globals, ...opts.filter(e => !globals.some(g => g.key === e.key))];
+    const mandatory: string = this._orElse(this._mandatoryOf(node, opts), this._mandatoryOf(globalOptions, globals));
+    const violation: Violation = this._violated(node, [...globalGiven, ...given], args);
+    return choice !== "" || invalid !== ""
+      ? this._usage(node, "commander.invalidArgument", this._orElse(choice, invalid))
+      : node.introspect && this._truthy(all, "introspect")
+        ? this._invocation("introspect", node, args, opts, [...all, ...this._argumentValues(node, args)], false, [])
+        : mandatory !== ""
+          ? this._usage(node, "commander.missingMandatoryOptionValue", mandatory)
+          : violation.message !== ""
+            ? this._usage(node, violation.code, violation.message)
+            : node.action === "extract"
+              ? this._invocation("extract", node, args, opts, all, false, [])
+              : this._invocation("run", node, args, opts, all, node.llm && this._truthy(opts, "showPrompt"), [
+                  ...this._optionFiles(globalOptions, globals, globalGiven),
+                  ...this._optionFiles(node, opts, given), ...this._argumentFiles(node, args),
+                ]);
   }
 
   /** The text an option holds; "" when it holds none. */
@@ -1591,47 +1104,6 @@ export class CliProgram {
     return values.some((x) => x.key === key && (x.kind === "bool" ? x.bool : x.kind === "string" ? x.text !== "" : true));
   }
 
-  /** The option of a command a flag names; its flags are "" when it has none. */
-  private static _find(node: NodeSpec, flag: string): OptionSpec {
-    return node.options.reduce<OptionSpec>(
-      (found, o) => (found.flags === "" && (o.short === flag || o.long === flag) ? o : found),
-      this._noOption(),
-    );
-  }
-
-  /** The command of the tree at a path. */
-  private static _nodeAt(tree: NodeSpec[], path: string): NodeSpec {
-    return tree.reduce<NodeSpec>((found, n) => (n.path === path ? n : found), this._noNode());
-  }
-
-  /** The command a command has with a name; its path is "" when it has none. */
-  private static _child(node: NodeSpec, name: string): ChildSpec {
-    return node.children.filter((c) => c.name === name)[0] ?? this._noChild();
-  }
-
-  /** Whether commander may read an argument as an option (commander's maybeOption). */
-  private static _maybeOption(arg: string): boolean {
-    return arg.length > 1 && arg.startsWith("-");
-  }
-
-  /** A negative number is an argument, unless an option has a digit as its short flag. */
-  private static _negativeNumber(node: NodeSpec, arg: string): boolean {
-    return arg.startsWith("-") && this._numberBody(arg.slice(1), arg.slice(1).indexOf("e")) && !node.digitShortOption;
-  }
-
-  /** `(\d+|\d*\.\d+)(e[+-]?\d+)?` over the text `s`, whose first `e` is at `at` (-1 when it has none). */
-  private static _numberBody(s: string, at: Int): boolean {
-    return at < 0
-      ? this._mantissa(s, s.indexOf("."))
-      : this._mantissa(s.slice(0, at), s.slice(0, at).indexOf(".")) && this._exponent(s.slice(at + 1));
-  }
-
-  /** `\d+|\d*\.\d+`, the text `m` having its first `.` at `dot` (-1 when it has none). */
-  private static _mantissa(m: string, dot: Int): boolean {
-    return dot < 0 ? this._digits(m, 1 as Int) : this._digits(m.slice(0, dot), 0 as Int) && this._digits(m.slice(dot + 1), 1 as Int);
-  }
-
-  /** `[+-]?\d+`. */
   private static _exponent(x: string): boolean {
     return x.startsWith("+") || x.startsWith("-") ? this._digits(x.slice(1), 1 as Int) : this._digits(x, 1 as Int);
   }
@@ -1639,124 +1111,6 @@ export class CliProgram {
   /** The text is digits only, and at least `least` of them. */
   private static _digits(s: string, least: Int): boolean {
     return s.length >= least && [...s].reduce<boolean>((all, c) => all && "0123456789".indexOf(c) >= 0, true);
-  }
-
-  /** The parse of a command's options ended: the arguments after the options, and what to do with them. */
-  private static _routed(tree: NodeSpec[], version: string, st: Level): Level {
-    return st.scan.halt.kind !== ""
-      ? this._finish(st, this._halted(st.node, version, st.scan.halt))
-      : this._route(tree, st);
-  }
-
-  /** commander's _parseCommand after the options: a subcommand, the help command, the default command, help, or the action. */
-  private static _route(tree: NodeSpec[], st: Level): Level {
-    return st.facts.ops.length > 0 && this._child(st.node, st.facts.ops[0] ?? "").path !== ""
-      ? this._descend(tree, st, this._child(st.node, st.facts.ops[0] ?? "").path, this._drop(st.facts.ops, 1 as Int), st.facts.rest)
-      : st.node.helpCommand !== "" && st.facts.ops.length > 0 && (st.facts.ops[0] ?? "") === st.node.helpCommand
-        ? this._finish(st, this._helpFor(tree, st.node, st.facts.ops[1] ?? ""))
-        : st.node.defaultCommand !== ""
-          ? this._defaulted(tree, st)
-          : st.node.children.length > 0 && st.facts.args.length === 0 && st.node.action === ""
-            ? this._finish(st, this._helpError(st.node))
-            : this._helpRequested(st.node, st.facts.rest)
-              ? this._finish(st, this._help(st.node.help))
-              : this._finish(st, this._act(st));
-  }
-
-  /** The default command, unless help is asked for. */
-  private static _defaulted(tree: NodeSpec[], st: Level): Level {
-    return this._helpRequested(st.node, st.facts.rest)
-      ? this._finish(st, this._help(st.node.help))
-      : this._child(st.node, st.node.defaultCommand).path !== ""
-        ? this._descend(tree, st, this._child(st.node, st.node.defaultCommand).path, st.facts.ops, st.facts.rest)
-        : this._finish(st, this._helpError(st.node));
-  }
-
-  /** The help command (`help [command]`): the help of the command it names, else an error. */
-  private static _helpFor(tree: NodeSpec[], node: NodeSpec, name: string): Invocation {
-    return name === ""
-      ? this._help(node.help)
-      : this._child(node, name).path !== ""
-        ? this._help(this._nodeAt(tree, this._child(node, name).path).help)
-        : this._helpError(node);
-  }
-
-  /** One of the arguments is the command's help flag. */
-  private static _helpRequested(node: NodeSpec, args: string[]): boolean {
-    return args.some((a) => (node.helpShort !== "" && a === node.helpShort) || (node.helpLong !== "" && a === node.helpLong));
-  }
-
-  /** The parse goes on in a subcommand, with what is left. */
-  private static _descend(tree: NodeSpec[], st: Level, path: string, operands: string[], unknown: string[]): Level {
-    return {
-      done: this._pending(),
-      ancestors: [...st.ancestors, { node: st.node, values: st.scan.values, given: st.scan.given }],
-      path: path,
-      node: this._nodeAt(tree, path),
-      values: this._nodeAt(tree, path).initial,
-      operands: operands,
-      unknown: unknown,
-      scan: this._noScan(),
-      facts: this._noFacts(),
-    };
-  }
-
-  /** The parse ends with an outcome. */
-  private static _finish(st: Level, done: Invocation): Level {
-    return {
-      done: done,
-      ancestors: st.ancestors,
-      path: st.path,
-      node: st.node,
-      values: st.values,
-      operands: [],
-      unknown: [],
-      scan: this._noScan(),
-      facts: this._noFacts(),
-    };
-  }
-
-  /**
-   * The command has no subcommand to run: an unknown option or command, a wrong number of arguments, or its action.
-   * `--introspect` writes the policy before the options the invocation must give and the constraints are checked
-   * (it does not run the command), and after the parsing, the arguments and the values are.
-   */
-  private static _act(st: Level): Invocation {
-    return st.node.action !== ""
-      ? st.facts.rest.length > 0
-        ? this._usage(st.node, "commander.unknownOption", st.facts.optionMessage)
-        : st.facts.message !== ""
-          ? this._usage(st.node, st.facts.code, st.facts.message)
-          : st.facts.choice !== ""
-            ? this._usage(st.node, "commander.invalidArgument", st.facts.choice)
-            : st.facts.invalid !== ""
-              ? this._usage(st.node, "commander.invalidArgument", st.facts.invalid)
-              : st.node.introspect && this._truthy(st.facts.globals, "introspect")
-                ? this._invocation(
-                    "introspect",
-                    st.node,
-                    st.facts.processed,
-                    st.scan.values,
-                    [...st.facts.globals, ...this._argumentValues(st.node, st.facts.processed)],
-                    false,
-                    [],
-                  )
-                : st.facts.mandatory !== ""
-                  ? this._usage(st.node, "commander.missingMandatoryOptionValue", st.facts.mandatory)
-                  : st.facts.violation.message !== ""
-                    ? this._usage(st.node, st.facts.violation.code, st.facts.violation.message)
-                    : this._ran(st)
-      : st.facts.ops.length > 0
-        ? st.node.children.length > 0
-          ? this._usage(st.node, "commander.unknownCommand", st.facts.commandMessage)
-          : st.facts.rest.length > 0
-            ? this._usage(st.node, "commander.unknownOption", st.facts.optionMessage)
-            : this._ended(st)
-        : st.facts.rest.length > 0
-          ? this._usage(st.node, "commander.unknownOption", st.facts.optionMessage)
-          : st.node.children.length > 0
-            ? this._helpError(st.node)
-            : this._ended(st);
   }
 
   /** The values of the arguments an invocation gave, keyed `<name>` as the policy definitions key the arguments. */
@@ -1780,39 +1134,6 @@ export class CliProgram {
       }),
       { index: 0 as Int, items: [] },
     ).items;
-  }
-
-  /** A command without an action ends: the error of its arguments, else nothing to run. */
-  private static _ended(st: Level): Invocation {
-    return st.facts.message !== "" ? this._usage(st.node, st.facts.code, st.facts.message) : this._text("none", "", "", 0 as Int);
-  }
-
-  /** What the command's action is: extract, or the command (once the files it names are found). */
-  private static _ran(st: Level): Invocation {
-    return st.node.action === "extract"
-      ? this._invocation("extract", st.node, st.facts.processed, st.scan.values, st.facts.globals, false, [])
-      : this._invocation(
-          "run",
-          st.node,
-          st.facts.processed,
-          st.scan.values,
-          st.facts.globals,
-          st.node.llm && this._truthy(st.scan.values, "showPrompt"),
-          this._files(st),
-        );
-  }
-
-  /**
-   * The files a command's invocation names that must exist: the values the
-   * invocation gave the options of the command's ancestors, then of the
-   * command (a default is not checked), then the command's arguments.
-   */
-  private static _files(st: Level): FileCheck[] {
-    return [
-      ...st.ancestors.reduce<FileCheck[]>((acc, f) => [...acc, ...this._optionFiles(f.node, f.values, f.given)], []),
-      ...this._optionFiles(st.node, st.scan.values, st.scan.given),
-      ...this._argumentFiles(st.node, st.facts.processed),
-    ];
   }
 
   /** The files the options of a command name that must exist, of those the invocation gave (`given`). */
@@ -1855,47 +1176,16 @@ export class CliProgram {
     return (args[index]?.kind ?? "none") === "string" ? [args[index]?.value ?? ""] : (args[index]?.values ?? []);
   }
 
-  /** The option values of the command and its ancestors: from the program down, the first value of a key holds. */
-  private static _globals(st: Level): Entry[] {
-    return [...st.ancestors.reduce<Entry[]>((acc, f) => [...acc, ...f.values], []), ...st.scan.values].reduce<Entry[]>(
-      (acc, e) => (acc.some((x) => x.key === e.key) ? acc : [...acc, e]),
-      [],
-    );
-  }
-
-  /** The options with an enum of the command and its ancestors, and the values the invocation gave them (from the program down). */
-  private static _checks(st: Level): ChoiceCheck[] {
-    return [
-      ...st.ancestors.reduce<ChoiceCheck[]>((acc, f) => [...acc, ...this._checksOf(f.node, f.values)], []),
-      ...this._checksOf(st.node, st.scan.values),
-    ];
-  }
-
   /** The options of a command that have an enum, and the values the invocation gave them. */
   private static _checksOf(node: NodeSpec, values: Entry[]): ChoiceCheck[] {
-    return node.options
-      .filter((o) => o.hasChoices)
-      .map<ChoiceCheck>((o) => ({ flags: o.flags, choices: o.choices, given: this._givenOf(values, o.key) }));
-  }
-
-  /**
-   * The values checked against a pattern, or an argument's enum: of the options
-   * of the command's ancestors and of the command (from the program down), then
-   * of the command's arguments.
-   */
-  private static _valueChecks(st: Level, args: Argument[]): ValueCheck[] {
-    return [
-      ...st.ancestors.reduce<ValueCheck[]>((acc, f) => [...acc, ...this._patternChecksOf(f.node, f.values)], []),
-      ...this._patternChecksOf(st.node, st.scan.values),
-      ...this._argumentChecks(st.node, args),
-    ];
+    return node.options.reduce<ChoiceCheck[]>((items, o) => o.hasChoices
+      ? [...items, { flags: o.flags, choices: o.choices, given: this._givenOf(values, o.key) }]
+      : items, []);
   }
 
   /** The options of a command that have a pattern or are integers or numbers, and the values they hold. */
   private static _patternChecksOf(node: NodeSpec, values: Entry[]): ValueCheck[] {
-    return node.options
-      .filter((o) => o.patterns.length > 0 || o.integer || o.number)
-      .map<ValueCheck>((o) => ({
+    return node.options.reduce<ValueCheck[]>((items, o) => o.patterns.length > 0 || o.integer || o.number ? [...items, {
         label: "option '" + o.flags + "' argument",
         hasChoices: false,
         choices: [],
@@ -1907,7 +1197,7 @@ export class CliProgram {
         exclusiveMinimum: o.exclusiveMinimum,
         exclusiveMaximum: o.exclusiveMaximum,
         given: this._givenOf(values, o.key),
-      }));
+      }] : items, []);
   }
 
   /** The arguments of a command that have an enum or a pattern or are integers or numbers, and the values the invocation gave them. */
@@ -1938,147 +1228,6 @@ export class CliProgram {
       { index: 0 as Int, checks: [] },
     ).checks;
   }
-
-  /** The keys of the options the invocation gave the command and its ancestors. */
-  private static _givenKeys(st: Level): string[] {
-    return [...st.ancestors.reduce<string[]>((acc, f) => [...acc, ...f.given], []), ...st.scan.given];
-  }
-
-  /** The arguments a handler receives: a string, a missing optional one, or the rest for a variadic one. */
-  private static _processed(node: NodeSpec, args: string[]): Argument[] {
-    return node.arguments.reduce<Processed>(
-      (p, a) => ({
-        index: (p.index + 1) as Int,
-        items: [
-          ...p.items,
-          a.variadic
-            ? { kind: "strings", value: "", values: this._drop(args, p.index) }
-            : p.index < args.length
-              ? { kind: "string", value: args[p.index] ?? "", values: [] }
-              : { kind: "none", value: "", values: [] },
-        ],
-      }),
-      { index: 0 as Int, items: [] },
-    ).items;
-  }
-
-  /** The message of the first argument a command requires that is missing, or else of too many arguments; "" when neither. */
-  private static _argMessage(node: NodeSpec, sub: boolean, args: string[]): string {
-    const missing: string = this._missingName(node, args);
-    return missing !== ""
-      ? "error: missing required argument '" + missing + "'"
-      : !node.arguments.some((a) => a.variadic) && args.length > node.arguments.length
-        ? "error: too many arguments" +
-          (sub ? " for '" + node.name + "'" : "") +
-          ". Expected " +
-          String(node.arguments.length as Int) +
-          (node.arguments.length === 1 ? " argument" : " arguments") +
-          " but got " +
-          String(args.length as Int) +
-          "."
-        : "";
-  }
-
-  /** The code of the error `_argMessage` gives. */
-  private static _argCode(node: NodeSpec, args: string[]): string {
-    return this._missingName(node, args) !== "" ? "commander.missingArgument" : "commander.excessArguments";
-  }
-
-  /** The name of the first required argument that `args` does not reach; "" when there is none. */
-  private static _missingName(node: NodeSpec, args: string[]): string {
-    return node.arguments.reduce<Missing>(
-      (m, a) => ({
-        index: (m.index + 1) as Int,
-        name: m.name !== "" ? m.name : a.required && m.index >= args.length ? a.name : "",
-      }),
-      { index: 0 as Int, name: "" },
-    ).name;
-  }
-
-  /**
-   * The message of an unknown command. The word is written only when it is in
-   * the form of a name (`_named`) and a known command is suggested for it
-   * ("Did you mean …"); otherwise it may be a value given in the wrong place,
-   * which may be anything (a secret included), and is not written.
-   */
-  private static _unknownCommand(node: NodeSpec, name: string): string {
-    return this._unknownWord("command", name, this._named(name) ? this._suggest(name, node.commandSuggestions) : "");
-  }
-
-  /**
-   * The message of an unknown option. `--name=value` whose `--name` is an
-   * option that takes no value (`_noValueFlags`) is named by that option's
-   * flags as one that takes no value. Otherwise its name is written only when
-   * it is a long option in the form of a name (`--` and `_named`, what comes
-   * before `=` of `--name=value`) and a known option is suggested for it ("Did
-   * you mean …"). Otherwise (a short option such as `-k` of `-kvalue`, a word
-   * not in the form of a name such as a private key in PEM, or one no known
-   * option is near) the argument is not written: it may hold a value, which may
-   * be anything (a secret included). The value after `=` is never written.
-   */
-  private static _unknownOption(st: Level, arg: string): string {
-    const flag: string = arg.indexOf("=") >= 0 ? arg.slice(0, arg.indexOf("=")) : arg;
-    const noValue: string = flag.length > 2 && flag.length < arg.length && flag.startsWith("--") ? this._noValueFlags(st, flag) : "";
-    return noValue !== ""
-      ? "error: option '" + noValue + "' does not take a value"
-      : this._unknownWord(
-          "option",
-          flag,
-          flag.startsWith("--") && this._named(flag.slice(2)) ? this._suggest(flag, st.node.optionSuggestions) : "",
-        );
-  }
-
-  /**
-   * The flags of the option a long flag names that takes no value (a flag, a
-   * negated flag, the version option, the help option), of the command or else
-   * of its ancestors from the nearest up; "" when none does.
-   */
-  private static _noValueFlags(st: Level, flag: string): string {
-    return [st.node, ...st.ancestors.reduce<NodeSpec[]>((acc, f) => [f.node, ...acc], [])].reduce<string>(
-      (found, n) => (found !== "" ? found : this._noValueFlagsOf(n, flag)),
-      "",
-    );
-  }
-
-  /** The flags of the command's option a long flag names when it takes no value, its help option included; "" when none does. */
-  private static _noValueFlagsOf(node: NodeSpec, flag: string): string {
-    return node.helpLong === flag
-      ? node.helpShort !== ""
-        ? node.helpShort + ", " + flag
-        : flag
-      : this._find(node, flag).kind !== "value"
-        ? this._find(node, flag).flags
-        : "";
-  }
-
-  /** The message of an unknown command or option (`what`): the word, with the known names suggested for it, only when there are some. */
-  private static _unknownWord(what: string, word: string, suggestion: string): string {
-    return suggestion !== "" ? "error: unknown " + what + " '" + word + "'" + suggestion : "error: unknown " + what;
-  }
-
-  /** The word is in the form of a name: letters and digits of ASCII and `-`, the first not `-`. */
-  private static _named(word: string): boolean {
-    return (
-      word.length > 0 &&
-      this._nameChar(word.slice(0, 1), false) &&
-      [...word].reduce<boolean>((all, c) => all && this._nameChar(c, true), true)
-    );
-  }
-
-  /** The character is an ASCII letter or digit, or (when `hyphen`) `-`. */
-  private static _nameChar(c: string, hyphen: boolean): boolean {
-    return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".indexOf(c) >= 0 || (hyphen && c === "-");
-  }
-
-  /** The items of a list from an index on. */
-  private static _drop(items: string[], from: Int): string[] {
-    return items.reduce<Dropped>(
-      (d, x) => ({ seen: (d.seen + 1) as Int, items: d.seen >= from ? [...d.items, x] : d.items }),
-      { seen: 0 as Int, items: [] },
-    ).items;
-  }
-
-  // The values of the structures above.
 
   /** The invocation of a command's action. */
   private static _invocation(
@@ -2126,20 +1275,6 @@ export class CliProgram {
     };
   }
 
-  /** The help of a command, written to stdout; exit 0. */
-  private static _help(text: string): Invocation {
-    return this._text("help", text, "", 0 as Int);
-  }
-
-  /**
-   * An invocation that names no command to run at a command that has subcommands (or a help command naming none of them):
-   * rejected at the command with commander's code `commander.help`; its message is the command's help (without the newline
-   * it ends with), which the program writes to stderr without a handler for it, and exits 1.
-   */
-  private static _helpError(node: NodeSpec): Invocation {
-    return this._usage(node, "commander.help", node.help.slice(0, node.help.length - 1));
-  }
-
   /** An invocation rejected at a command. */
   private static _usage(node: NodeSpec, code: string, message: string): Invocation {
     return this._rejected(node.commandId, node.name, code, message);
@@ -2164,120 +1299,7 @@ export class CliProgram {
     };
   }
 
-  /** The end of a parse that was stopped: the version, or an error at the command. */
-  private static _halted(node: NodeSpec, version: string, halt: Halt): Invocation {
-    return halt.kind === "version" ? this._text("version", version + "\n", "", 0 as Int) : this._usage(node, halt.code, halt.message);
-  }
-
-  /** The outcome of an invocation not yet decided. */
-  private static _pending(): Invocation {
-    return this._text("", "", "", 0 as Int);
-  }
-
-  /** The facts about a command whose options have been read: `args` are the command's operands and the arguments that are not options. */
-  private static _factsOf(st: Level, args: string[]): Facts {
-    const processed: Argument[] = this._processed(st.node, args);
-    return {
-      ops: [...st.operands, ...st.scan.operands],
-      rest: st.scan.unknown,
-      args: args,
-      message: this._argMessage(st.node, st.path !== "", args),
-      code: this._argCode(st.node, args),
-      choice: this._checkChoices(this._checks(st)),
-      invalid: this._checkValues(this._valueChecks(st, processed)),
-      mandatory: this._mandatory(st),
-      violation: this._violated(st.node, this._givenKeys(st), processed),
-      optionMessage: this._unknownOption(st, st.scan.unknown[0] ?? ""),
-      commandMessage: this._unknownCommand(st.node, args[0] ?? ""),
-      globals: this._globals(st),
-      processed: processed,
-    };
-  }
-
-  private static _noFacts(): Facts {
-    return {
-      ops: [],
-      rest: [],
-      args: [],
-      message: "",
-      code: "",
-      choice: "",
-      invalid: "",
-      mandatory: "",
-      violation: { code: "", message: "" },
-      optionMessage: "",
-      commandMessage: "",
-      globals: [],
-      processed: [],
-    };
-  }
-
-  private static _noScan(): Scan {
-    return {
-      queue: [],
-      operands: [],
-      unknown: [],
-      toUnknown: false,
-      values: [],
-      given: [],
-      stop: false,
-      halt: { kind: "", code: "", message: "" },
-    };
-  }
-
-  private static _noOption(): OptionSpec {
-    return {
-      flags: "",
-      short: "",
-      long: "",
-      key: "",
-      kind: "",
-      repeatable: false,
-      version: false,
-      hasChoices: false,
-      choices: [],
-      patterns: [],
-      mustExist: false,
-      integer: false,
-      number: false,
-      minimum: "",
-      maximum: "",
-      exclusiveMinimum: "",
-      exclusiveMaximum: "",
-      mandatory: false,
-    };
-  }
-
   private static _noMember(): ConstraintMember {
     return { key: "", flags: "", argument: -1 as Int, name: "" };
-  }
-
-  private static _noChild(): ChildSpec {
-    return { name: "", path: "" };
-  }
-
-  /** A command the tree does not have (the tree is complete, so this is never read). */
-  private static _noNode(): NodeSpec {
-    return {
-      path: "",
-      name: "",
-      options: [],
-      initial: [],
-      arguments: [],
-      children: [],
-      defaultCommand: "",
-      helpCommand: "",
-      helpShort: "",
-      helpLong: "",
-      action: "",
-      commandId: "",
-      llm: false,
-      introspect: false,
-      help: "",
-      optionSuggestions: [],
-      commandSuggestions: [],
-      digitShortOption: false,
-      constraints: [],
-    };
   }
 }

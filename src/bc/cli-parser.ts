@@ -1,0 +1,90 @@
+// 自動生成元 src/behaviors/cli-parser.ts
+type Int = number;
+import type { Argument, Entry } from "./cli-program.js";
+
+// buildProgramModel が親から子の順で決めた登録列。node は列内の位置。
+// 各 program に閉じたライブラリの参照と action は Leaf の外へ渡さない。
+export interface CommandRegistration {
+  node: Int;
+  /** root は -1。 */
+  parent: Int;
+  path: string[];
+  name: string;
+  description: string;
+  /** "" はグループ、"command" は契約のコマンド、"extract" は組み込み。 */
+  action: string;
+  commandId: string;
+  hasChildren: boolean;
+  /** 契約に -h があるため help は --help のみ。 */
+  longHelp: boolean;
+}
+
+export interface OptionRegistration {
+  node: Int;
+  /** root の global option と、空 path で実行するコマンドの option を区別する。 */
+  global: boolean;
+  /** 同じ綴りを優先する組み込みコマンドの node。衝突なしは -1。 */
+  shadowedAt: Int;
+  key: string;
+  flags: string;
+  /** flag, negate, value, version。宣言名 no-* の flag と否定形は別。 */
+  kind: string;
+  repeatable: boolean;
+  /** 既定値は説明にのみ反映する。値の適用は解析後に行う。 */
+  description: string;
+}
+
+export interface ArgumentRegistration {
+  node: Int;
+  name: string;
+  required: boolean;
+  variadic: boolean;
+  description: string;
+}
+
+
+
+/** ライブラリが受理した明示値。未指定の option は含めない。 */
+export interface ParsedCommand {
+  node: Int;
+  /** action, help, version, usageError, none。 */
+  kind: string;
+  args: Argument[];
+  opts: Entry[];
+  /** 明示した global option のみ。祖先との合成は契約側で行う。 */
+  globals: Entry[];
+  /** 公開 API で分類できない構文エラーは commander.usageError。 */
+  errorCode: string;
+  /** help、version、または入力値を含まない診断。 */
+  message: string;
+}
+
+// 各言語でバインドする同期の Leaf。解析まで handler は実行しない。
+export interface Parser {
+  AddCommand(command: CommandRegistration): void;
+  AddOption(option: OptionRegistration): void;
+  AddArgument(argument: ArgumentRegistration): void;
+  Parse(argv: string[], version: string): ParsedCommand;
+}
+
+// 依存する登録を並列にしない。呼び出し順は commands、options、arguments、parse。
+// argv は実行ファイル名とスクリプト名を除いた配列。
+export function bindParser(Parser: Parser) {
+  return class CliParser {
+  static registerCommands(commands: CommandRegistration[]): void {
+    commands.forEach(command => Parser.AddCommand(command));
+  }
+
+  static registerOptions(options: OptionRegistration[]): void {
+    options.forEach(option => Parser.AddOption(option));
+  }
+
+  static registerArguments(args: ArgumentRegistration[]): void {
+    args.forEach(argument => Parser.AddArgument(argument));
+  }
+
+  static parse(argv: string[], version: string): ParsedCommand {
+    return Parser.Parse(argv, version);
+  }
+};
+}

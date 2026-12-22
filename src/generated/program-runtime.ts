@@ -1,16 +1,9 @@
-// Standalone program runtime. Copied by cli-contracts generate.
-// This file imports the generated behaviors (./bc/cli-program.js) and Node.js's own modules, and nothing else.
-//
-// The runtime of a generated TypeScript program. How an invocation comes out is
-// the CliProgram.parseInvocation behavior (src/behaviors/cli-program.ts), which
-// follows the rules of commander 14 and is generated into ./bc/ for every
-// language; the program writes its command tree to it as an input value.
-// This file is the program's side of it: it gives the behavior the invocation
-// and carries out what it returns (writes the text, finds whether the files the
-// invocation names exist, runs the handler, exits).
-
+// Copied by cli-contracts generate
+// 各 program の登録と解析を commander に委ね、結果を契約の検査に渡す。
+import { Command, CommanderError, Help, Option } from "commander";
+import { bindParser, type CommandRegistration, type OptionRegistration, type ArgumentRegistration, type ParsedCommand } from "./bc/cli-parser.js";
 import { existsSync } from "node:fs";
-import { bind } from "./bc/cli-program.js";
+import { CliProgram } from "./bc/cli-program.js";
 import type { Entry, ExtractSpec, Invocation, NodeSpec } from "./bc/cli-program.js";
 
 /** An invocation the program rejects. `code` is commander's code for the error. */
@@ -55,17 +48,6 @@ export interface Program {
   parse(argv?: readonly string[]): Promise<void>;
 }
 
-// ─── behaviors ────────────────────────────────────────────────────────
-
-// The decisions that depend on a contract alone, and not on a language, are the
-// CliProgram behaviors (src/behaviors/cli-program.ts), generated for TypeScript
-// into ./bc/. This file gives them their inputs and carries out what they return.
-const behaviors = bind({});
-
-function behavior<T>(name: string, input: Record<string, unknown>): T {
-  return behaviors[name]!(input as never) as T;
-}
-
 /** The option values the behavior returns, as the record a handler receives. */
 function record(entries: Entry[]): Record<string, unknown> {
   return Object.fromEntries(entries.map((e) => [e.key, e.kind === "bool" ? e.bool : e.kind === "string" ? e.text : e.strings]));
@@ -80,11 +62,7 @@ export const EXTRACTED_AT_JSON = JSON.stringify(EXTRACTED_AT).slice(1, -1);
 
 /** Runs the built-in extract command: writes what the CliProgram.extractDocument behavior returns, at the time of the invocation. */
 export function runExtract(spec: ExtractSpec, args: ProcessedArgument[], opts: Entry[]): void {
-  const result = behavior<{ stdout: string; stderr: string; exitCode: number | bigint }>("extractDocument", {
-    spec,
-    ids: args[0] as string[],
-    opts,
-  });
+  const result = CliProgram.extractDocument(spec, args[0] as string[], opts);
   const now = new Date().toISOString();
   if (result.stdout !== "") process.stdout.write(result.stdout.split(EXTRACTED_AT_JSON).join(now).split(EXTRACTED_AT).join(now));
   if (result.stderr !== "") process.stderr.write(result.stderr);
@@ -97,8 +75,6 @@ export function runExtract(spec: ExtractSpec, args: ProcessedArgument[], opts: E
 async function carryOut(inv: Invocation, hooks: ProgramHooks): Promise<void> {
   const args: ProcessedArgument[] = inv.args.map((a) => (a.kind === "strings" ? a.values : a.kind === "string" ? a.value : undefined));
   switch (inv.kind) {
-    case "none":
-      return;
     case "help":
     case "version":
       process.stdout.write(inv.stdout);
@@ -138,13 +114,154 @@ async function carryOut(inv: Invocation, hooks: ProgramHooks): Promise<void> {
 function withFiles(inv: Invocation): Invocation {
   return inv.files.length === 0
     ? inv
-    : behavior<Invocation>("checkFiles", { inv, present: inv.files.map((f) => existsSync(f.path)) });
+    : CliProgram.checkFiles(inv, inv.files.map(f => existsSync(f.path)));
 }
 
-/** Creates the program for a command tree (`nodes`, and the `levels` of steps to parse it in). `version` is what `--version` writes. */
-export function createProgramRuntime(nodes: NodeSpec[], levels: number[], version: string, hooks: ProgramHooks): Program {
+export interface RuntimeInput {
+  positional: boolean;
+  commands: CommandRegistration[];
+  options: OptionRegistration[];
+  args: ArgumentRegistration[];
+  nodes: NodeSpec[];
+  global: NodeSpec;
+}
+
+function entries(command: Command): Entry[] {
+  return Object.entries(command.opts())
+    .filter(([key]) => command.getOptionValueSource(key) === "cli")
+    .map(([key, value]) => ({
+      key, kind: typeof value === "boolean" ? "bool" : Array.isArray(value) ? "strings" : "string",
+      bool: value === true, text: typeof value === "string" ? value : "", strings: Array.isArray(value) ? value : [],
+    }));
+}
+
+function parseCommand(input: RuntimeInput, version: string, argv: string[]): ParsedCommand {
+  const root = new Command().showSuggestionAfterError(false);
+  const commands: Command[] = [];
+  const receivers: Command[] = [];
+  // 衝突時は commander に子の名前で親の解析を止めさせ、子で受け付けた global を区別する。
+  const { positional } = input;
+  const inherited = new Map<Command, Set<string>>();
+  let output = "";
+  let active = 0;
+  const parsed: ParsedCommand = { node: 0, kind: "none", args: [], opts: [], globals: [], errorCode: "", message: "" };
+  root.configureOutput({
+    writeOut: text => { output += text; },
+    writeErr: text => { output += text; },
+    getOutHelpWidth: () => 80, getErrHelpWidth: () => 80,
+    getOutHasColors: () => false, getErrHasColors: () => false,
+  });
+  const parser = bindParser({
+    AddCommand({ node, parent, name, description, action, hasChildren, commandId, longHelp }) {
+      const command = parent < 0 ? root.name(name) : commands[parent]!.command(name);
+      commands.push(command);
+      command.description(description);
+      if (longHelp) command.helpOption("--help");
+      const exit = (error: CommanderError): never => { active = node; throw error; };
+      command.exitOverride(exit);
+      // 親自身の option と子の option の同名衝突を避ける。
+      const hidden = action !== "" && (parent < 0 || hasChildren);
+      const receiver = hidden
+        ? command.command(parent < 0 ? commandId.split(".").at(-1)! : name, { isDefault: true, hidden: true }).exitOverride(exit)
+        : command;
+      if (hidden && longHelp) receiver.helpOption("--help");
+      if (hidden && parent >= 0) command.configureHelp({
+        visibleOptions: cmd => new Help().visibleOptions(cmd === command ? receiver : cmd),
+      });
+      receivers.push(receiver);
+      if (action !== "") receiver.action(() => {
+        parsed.node = node;
+        parsed.kind = "action";
+        parsed.args = receiver.processedArgs.map((arg: ProcessedArgument) => ({
+          kind: Array.isArray(arg) ? "strings" : arg === undefined ? "none" : "string",
+          value: typeof arg === "string" ? arg : "", values: Array.isArray(arg) ? arg : [],
+        }));
+        parsed.opts = entries(receiver);
+        parsed.globals = entries(root);
+        if (positional) {
+          let child = receiver;
+          while (child.parent && child.parent !== root) child = child.parent;
+          const keys = inherited.get(child);
+          if (keys) {
+            const supplied = entries(child).filter(e => keys.has(e.key));
+            if (receiver === child) parsed.opts = parsed.opts.filter(e => !keys.has(e.key));
+            parsed.globals = parsed.globals.filter(e => !supplied.some(v => v.key === e.key)).concat(supplied);
+          }
+        }
+      });
+    },
+    AddOption({node, global, flags, description, kind, repeatable, key, shadowedAt}) {
+      const target = global ? root : receivers[node]!;
+      const children = positional && global ? root.commands.filter(c => c !== commands[shadowedAt]) : [];
+      if (kind === "version") {
+        target.version(version, flags, description);
+        for (const child of children) {
+          child.version(version, flags, description);
+          child.options.at(-1)!.hideHelp();
+        }
+        return;
+      }
+      function makeOption() {
+        const option = new Option(flags, description);
+        // 宣言名 no-* と既定値 true の否定形を区別する。
+        option.negate = kind === "negate";
+        if (repeatable) option.argParser<string[]>((value, prior = []) => {
+          prior.push(value);
+          return prior;
+        });
+        return option;
+      }
+      target.addOption(makeOption());
+      for (const child of children) {
+        child.addOption(makeOption().hideHelp());
+        if (!inherited.has(child)) inherited.set(child, new Set());
+        inherited.get(child)!.add(key);
+      }
+    },
+    AddArgument({node, name, required, variadic, description}) {
+      const token = variadic ? name + "..." : name;
+      receivers[node]!.argument(required ? "<" + token + ">" : "[" + token + "]", description);
+    },
+    Parse(args) {
+      try {
+        root.parse(args, { from: "user" });
+      } catch (err) {
+        if (!(err instanceof CommanderError)) throw err;
+        parsed.node = active;
+        if (err.code === "commander.version" || err.code === "commander.helpDisplayed" || (err.code === "commander.help" && err.exitCode === 0)) {
+          parsed.kind = err.code === "commander.version" ? "version" : "help";
+          parsed.message = output;
+        } else {
+          parsed.kind = "usageError";
+          parsed.errorCode = err.code;
+          // 未知の引数を含む文は渡さない。値の内容を解析して種類を推定しない。
+          switch (err.code) {
+            case "commander.unknownOption": parsed.message = "error: unknown option"; break;
+            case "commander.unknownCommand": parsed.message = "error: unknown command"; break;
+            case "commander.help": parsed.kind = "none"; parsed.message = output.trimEnd(); break;
+            case "commander.excessArguments": parsed.message = "error: too many arguments"; break;
+            case "commander.missingArgument":
+            case "commander.optionMissingArgument": parsed.message = err.message; break;
+            default: parsed.message = "error: invalid arguments";
+          }
+        }
+      }
+      return parsed;
+    },
+  });
+  parser.registerCommands(input.commands);
+  if (positional) root.enablePositionalOptions();
+  parser.registerOptions(input.options);
+  parser.registerArguments(input.args);
+  return parser.parse(argv, version);
+}
+
+export function createProgramRuntime(input: RuntimeInput, version: string, hooks: ProgramHooks): Program {
   return {
-    parse: (argv = process.argv) =>
-      carryOut(withFiles(behavior<Invocation>("parseInvocation", { tree: nodes, levels, version, argv: argv.slice(2) })), hooks),
+    async parse(argv = process.argv) {
+      const p = parseCommand(input, version, argv.slice(2));
+      const inv = CliProgram.resolveInvocation(input.nodes[p.node]!, input.global, p.kind, p.args, p.opts, p.globals, p.errorCode, p.message);
+      await carryOut(withFiles(inv), hooks);
+    },
   };
 }

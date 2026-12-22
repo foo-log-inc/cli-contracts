@@ -1,0 +1,18 @@
+cli_contracts: 0.1.0
+info:
+  title: hosted
+  version: 1.0.0
+command_sets:
+  hosted:
+    executable: hosted
+    global_options:
+      - name: host
+        aliases: [h]
+        schema:
+          type: string
+    commands:
+      list:
+        summary: List hosts.
+        exits:
+          '0':
+            description: Listed.

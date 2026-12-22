@@ -4,20 +4,10 @@ declare(strict_types=1);
 
 namespace CliContracts\Runtime;
 
-/**
- * A generated program: the command tree, the version --version writes, and
- * what --introspect and the built-in extract command write.
- *
- * How an invocation comes out is the CliProgram::parseInvocation behavior
- * (src/behaviors/cli-program.ts), generated into CliProgram.php, which follows
- * the rules of commander 14 over the command tree the generated program passes
- * in. The TypeScript program generated from the same contract is commander
- * itself; test/conformance compares the two. This class gives the behaviors
- * their inputs and carries out what they return: it writes the text, runs the
- * handler and exits. It also finds whether the files the invocation names exist.
- */
+/** Symfony Console の解析結果を契約の検査に渡し、ハンドラーを実行する。 */
 final class Program
 {
+    private readonly Parser $parser;
     /** @var resource */
     private $stdout;
     /** @var resource */
@@ -25,7 +15,6 @@ final class Program
 
     /**
      * @param list<\stdClass> $nodes the command tree
-     * @param list<int> $levels the steps of the parse over the tree
      * @param \Closure(string, Invocation): Outcome $dispatch runs a contract command
      * @param (\Closure(UsageError, Command, resource): int)|null $onUsageError ends an invocation the
      *     program rejects: writes what the contract declares for invalid arguments to the stream
@@ -35,13 +24,15 @@ final class Program
      */
     public function __construct(
         private readonly array $nodes,
-        private readonly array $levels,
+        private readonly \stdClass $global,
+        \stdClass $registrations,
         public readonly string $version,
         private readonly \Closure $dispatch,
         private readonly ?\Closure $onUsageError = null,
         private readonly array $policy = [],
         private readonly ?\stdClass $extract = null,
     ) {
+        $this->parser = new Parser($registrations);
     }
 
     /**
@@ -55,7 +46,11 @@ final class Program
     {
         $this->stdout = $stdout ?? STDOUT;
         $this->stderr = $stderr ?? STDERR;
-        $inv = self::withFiles(self::behaviors()::parseInvocation($this->nodes, $this->levels, $this->version, array_values($argv)));
+        $parsed = $this->parser->parse($argv, $this->version);
+        $inv = self::withFiles(self::behaviors()::resolveInvocation(
+            $this->nodes[$parsed->node], $this->global, $parsed->kind, $parsed->args,
+            $parsed->opts, $parsed->globals, $parsed->errorCode, $parsed->message,
+        ));
         switch ($inv->kind) {
             case 'help':
             case 'version':
