@@ -166,7 +166,7 @@ function goInts(items: number[]): string {
 function goPatternSpec(p: PatternSpec): string {
   const states = p.states.map(
     (s) =>
-      `{Negate: ${s.negate}, Next: ${goInts(s.next)}, NextAtEnd: ${goInts(s.nextAtEnd)}, Ranges: ${goList("CharRange", s.ranges.map((r) => `{Hi: ${goString(r.hi)}, Lo: ${goString(r.lo)}}`))}}`,
+      `{Negate: ${s.negate}, Next: ${goInts(s.next)}, NextAtEnd: ${goInts(s.nextAtEnd)}, Ranges: ${goList("CharRange", s.ranges.map((r) => `{Hi: ${r.hi}, Lo: ${r.lo}}`))}}`,
   );
   return `{Accept: ${p.accept}, First: ${goInts(p.first)}, FirstEmpty: ${goInts(p.firstEmpty)}, Later: ${goInts(p.later)}, LaterAtEnd: ${goInts(p.laterAtEnd)}, Source: ${goString(p.source)}, States: ${goList("PatternState", states)}}`;
 }

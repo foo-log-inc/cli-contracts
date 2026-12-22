@@ -24,8 +24,8 @@ export interface ChoiceCheck {
 
 /** The code points from `lo` to `hi` (each one code point), both included. */
 export interface CharRange {
-  lo: string;
-  hi: string;
+  lo: Int;
+  hi: Int;
 }
 
 /** A state of the automaton of a pattern: it reads one code point. */
@@ -673,17 +673,18 @@ export class CliProgram {
    * before each of them and at the end.
    */
   private static _matches(p: PatternSpec, value: string): boolean {
-    const chars: string[] = [...value];
+    const chars: Int[] = [...value].map((c) => c.codePointAt(0) as Int);
+    const last: Int = (chars.length - 1) as Int;
     const end: Run = chars.reduce<Run>(
       (run, c) => ({
         index: (run.index + 1) as Int,
         found: run.found || run.states.includes(p.accept),
         states: this._union(
-          this._step(p, run.states, this._point(c), run.index + 1 === chars.length),
-          run.index + 1 === chars.length ? p.laterAtEnd : p.later,
+          this._step(p, run.states, c, run.index === last),
+          run.index === last ? p.laterAtEnd : p.later,
         ),
       }),
-      { index: 0 as Int, found: false, states: chars.length === 0 ? p.firstEmpty : p.first },
+      { index: 0 as Int, found: false, states: last < 0 ? p.firstEmpty : p.first },
     );
     return end.found || end.states.includes(p.accept);
   }
@@ -701,7 +702,7 @@ export class CliProgram {
 
   /** Whether a state of an automaton reads the code point `c`. */
   private static _reads(s: PatternState, point: Int): boolean {
-    return s.negate !== s.ranges.some((r) => point >= this._point(r.lo) && point <= this._point(r.hi));
+    return s.negate !== s.ranges.some((r) => point >= r.lo && point <= r.hi);
   }
 
   private static _point(c: string): Int {
