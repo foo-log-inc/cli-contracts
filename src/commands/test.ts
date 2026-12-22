@@ -7,6 +7,7 @@ import { normalizeContract } from "../normalizer.js";
 import { commandArgs, optionArgs } from "../cli-argv.js";
 import { optionFlags } from "../option-flags.js";
 import { programCommand } from "../program-options.js";
+import { InvalidArgsError } from "./invalid-args.js";
 import type { CliContractsDocument, ExecutionProfile, NormalizedContext } from "../generated/contract-types.js";
 
 const execFileAsync = promisify(execFile);
@@ -79,8 +80,15 @@ export async function runContractTests(
   options: TestOptions = {},
 ): Promise<TestResult> {
   const startTime = Date.now();
+  if (options.profile !== undefined && !Object.hasOwn(options.executionProfiles ?? {}, options.profile)) {
+    throw new InvalidArgsError("INVALID_ARGS", `The config declares no execution profile ${JSON.stringify(options.profile)}`);
+  }
   const casesDir = resolve(options.casesDir ?? "tests/cli-contracts");
   const cases = await loadTestCases(casesDir);
+  const unknownCases = (options.caseIds ?? []).filter((id) => !cases.some((c) => c.id === id));
+  if (unknownCases.length > 0) {
+    throw new InvalidArgsError("INVALID_ARGS", `No test case in ${casesDir} has the ID ${unknownCases.map((id) => JSON.stringify(id)).join(", ")}`);
+  }
 
   const filteredCases = options.caseIds
     ? cases.filter((c) => options.caseIds!.includes(c.id))
@@ -193,9 +201,12 @@ async function executeTestCase(
   const positionals: string[] = [];
   const optionArgv: string[] = [];
 
+  // An array (a variadic argument, a repeatable option) is given one item at a time.
+  const items = (val: unknown): string[] => (Array.isArray(val) ? val : [val]).map(String);
+
   if (testCase.args) {
     for (const val of Object.values(testCase.args)) {
-      positionals.push(String(val));
+      positionals.push(...items(val));
     }
   }
 
@@ -212,7 +223,7 @@ async function executeTestCase(
         if (val) optionArgv.push(long);
         else if (negated) optionArgv.push(negated);
       } else {
-        optionArgv.push(...optionArgs(long, String(val)));
+        for (const item of items(val)) optionArgv.push(...optionArgs(long, item));
       }
     }
   }
@@ -220,11 +231,14 @@ async function executeTestCase(
 
   let stdout = "";
   let stderr = "";
-  let exitCode: number;
+  let exitCode: number | undefined;
+  /** Why the command has no exit code: it could not be started, did not end in time, or was ended by a signal. */
+  let noExit: string | undefined;
+  const timeoutMs = options.timeoutMs ?? 30000;
 
   try {
     const running = execFileAsync(executable, allArgs, {
-      timeout: options.timeoutMs ?? 30000,
+      timeout: timeoutMs,
       env: { ...process.env, ...options.env },
       maxBuffer: Infinity,
     });
@@ -239,13 +253,22 @@ async function executeTestCase(
     stderr = result.stderr;
     exitCode = 0;
   } catch (err: unknown) {
-    const e = err as { code?: number | string; stdout?: string; stderr?: string };
+    const e = err as { code?: number | string | null; signal?: string | null; killed?: boolean; message?: string; stdout?: string; stderr?: string };
     stdout = e.stdout ?? "";
     stderr = e.stderr ?? "";
-    exitCode = typeof e.code === "number" ? e.code : 1;
+    if (typeof e.code === "number") exitCode = e.code;
+    else if (e.killed) noExit = `did not end within ${timeoutMs} ms`;
+    else if (e.signal) noExit = `was ended by the signal ${e.signal}`;
+    else noExit = `could not be started (${typeof e.code === "string" ? e.code : e.message})`;
   }
 
-  if (exitCode !== testCase.expect.exitCode) {
+  if (noExit !== undefined) {
+    violations.push({
+      type: "exit_code_mismatch",
+      message: `Expected exit code ${testCase.expect.exitCode}, but the command ${noExit}`,
+      expected: testCase.expect.exitCode,
+    });
+  } else if (exitCode !== testCase.expect.exitCode) {
     violations.push({
       type: "exit_code_mismatch",
       message: `Expected exit code ${testCase.expect.exitCode}, got ${exitCode}`,

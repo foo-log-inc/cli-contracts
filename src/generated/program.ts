@@ -908,7 +908,7 @@ const COMMAND_TREE: NodeSpec[] = [
     "commandId": "generate",
     "llm": false,
     "introspect": true,
-    "help": "Usage: cli-contracts generate [options] [generators...]\n\nRun code generators.\n\nArguments:\n  generators          Generator name(s) to run. If omitted, all enabled\n                      generators run.\n\nOptions:\n  -f, --file <file>   Contract file(s) to use as input.\n  -o, --output <dir>  Override output directory.\n  -n, --dry-run       Show what would be generated without writing files.\n                      (default: false)\n  --clean             Remove output directory before generating. (default:\n                      false)\n  -h, --help          display help for command\n",
+    "help": "Usage: cli-contracts generate [options] [generators...]\n\nRun code generators.\n\nArguments:\n  generators          Generator name(s) to run. If omitted, all enabled\n                      generators run.\n\nOptions:\n  -f, --file <file>   Contract file(s) to use as input.\n  -o, --output <dir>  Override output directory.\n  -n, --dry-run       Show what would be generated without writing files.\n                      (default: false)\n  --clean             Remove the output of the generators that run, once, before\n                      any of them writes. (default: false)\n  -h, --help          display help for command\n",
     "optionSuggestions": [
       "--clean",
       "--config",
@@ -1153,7 +1153,7 @@ const COMMAND_TREE: NodeSpec[] = [
     "commandId": "test",
     "llm": false,
     "introspect": true,
-    "help": "Usage: cli-contracts test [options]\n\nRun contract tests.\n\nOptions:\n  -p, --profile <name>  Execution profile to use.\n  --case <id>           Run a specific test case by ID.\n  --cases-dir <dir>     Directory containing test case YAML files.\n  -t, --timeout <ms>    Timeout per test case in milliseconds. Without it,\n                        contract_tests.timeout_ms of the config, else 30000.\n  --bail                Stop on first failure. (default: false)\n  -h, --help            display help for command\n",
+    "help": "Usage: cli-contracts test [options]\n\nRun contract tests.\n\nOptions:\n  -p, --profile <name>  Execution profile to use. A profile the config does not\n                        declare ends the command with exit code 2.\n  --case <id>           Run a specific test case by ID. An ID that no test case\n                        has ends the command with exit code 2.\n  --cases-dir <dir>     Directory containing test case YAML files.\n  -t, --timeout <ms>    Timeout per test case in milliseconds. Without it,\n                        contract_tests.timeout_ms of the config, else 30000.\n  --bail                Stop on first failure. (default: false)\n  -h, --help            display help for command\n",
     "optionSuggestions": [
       "--bail",
       "--case",

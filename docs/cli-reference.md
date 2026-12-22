@@ -1033,7 +1033,7 @@ cli-contracts generate custom-go
 | `--file` | -f | No |  | Contract file(s) to use as input. |
 | `--output` | -o | No |  | Override output directory. |
 | `--dry-run` | -n | No | `false` | Show what would be generated without writing files. |
-| `--clean` |  | No | `false` | Remove output directory before generating. |
+| `--clean` |  | No | `false` | Remove the output of the generators that run, once, before any of them writes. |
 
 #### Exit Codes
 
@@ -1774,8 +1774,8 @@ cli-contracts test --case users.import.success
 
 | Option | Aliases | Required | Default | Description |
 |---|---|---|---|---|
-| `--profile` | -p | No |  | Execution profile to use. |
-| `--case` |  | No |  | Run a specific test case by ID. |
+| `--profile` | -p | No |  | Execution profile to use. A profile the config does not declare ends the command with exit code 2. |
+| `--case` |  | No |  | Run a specific test case by ID. An ID that no test case has ends the command with exit code 2. |
 | `--cases-dir` |  | No |  | Directory containing test case YAML files. |
 | `--timeout` | -t | No |  | Timeout per test case in milliseconds. Without it, contract_tests.timeout_ms of the config, else 30000. |
 | `--bail` |  | No | `false` | Stop on first failure. |
@@ -1941,7 +1941,7 @@ cli-contracts test --case users.import.success
 
   </details>
 
-**Exit 2:** Invalid arguments or missing profile.
+**Exit 2:** Invalid arguments, an execution profile the config does not declare, or a test case ID that no test case has.
 
 - **stderr:** format=`json`
 

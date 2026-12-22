@@ -558,14 +558,14 @@ contract_tests:
 
 | Argument | Description |
 |---|---|
-| `[generators...]` | Generator name(s) to run. If omitted, all enabled generators run |
+| `[generators...]` | Generator name(s) to run. If omitted, all enabled generators run. A name the config does not declare ends the command with exit code 2 |
 
 | Option | Alias | Default | Description |
 |---|---|---|---|
 | `--file <files...>` | `-f` | config input | Contract file(s) |
 | `--output <dir>` | `-o` | | Override output directory |
 | `--dry-run` | `-n` | `false` | Show what would be generated |
-| `--clean` | | `false` | Remove output before generating |
+| `--clean` | | `false` | Remove the output of the generators that run, once, before any of them writes |
 
 ### docs
 
@@ -578,8 +578,8 @@ contract_tests:
 
 | Option | Alias | Default | Description |
 |---|---|---|---|
-| `--profile <name>` | `-p` | | Execution profile to use |
-| `--case <ids...>` | | | Run specific test case(s) by ID |
+| `--profile <name>` | `-p` | | Execution profile to use. A profile the config does not declare ends the command with exit code 2 |
+| `--case <ids...>` | | | Run specific test case(s) by ID. An ID that no test case has ends the command with exit code 2 |
 | `--cases-dir <dir>` | | | Test case directory |
 | `--timeout <ms>` | `-t` | `contract_tests.timeout_ms` of the config, else `30000` | Timeout per test case |
 | `--bail` | | `false` | Stop on first failure |
@@ -883,7 +883,7 @@ Contract tests verify that a real CLI implementation conforms to the contract by
 Each test case:
 
 - Invokes the real command via an execution profile, with its arguments and options given as the command wrappers give them, and the case's `stdin` (or an empty stdin)
-- Asserts the exit code
+- Asserts the exit code: a CLI that cannot be started, is ended by a signal, or does not end within the timeout fails the case
 - Validates stdout/stderr against JSON Schema when a schema is declared
 - Checks file outputs for existence, media type, and schema when file contracts are declared
 - Supports `absent: true` to assert that a stream produces no output

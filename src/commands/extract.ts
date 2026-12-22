@@ -4,6 +4,10 @@ import { parseContractFile, resolveRefs } from "../contract-source.js";
 import type { CliContractsDocument, CommandSet, Command, Components } from "../generated/contract-types.js";
 import type { JsonSchema } from "../json-schema.js";
 import type { OutputFormat } from "../output.js";
+import { InvalidArgsError } from "./invalid-args.js";
+
+/** Exit code the contract declares for extract when a requested command is not found. */
+const EXIT_COMMANDS_NOT_FOUND = 8;
 
 export interface ExtractOptions {
   commandSet?: string;
@@ -32,6 +36,14 @@ export async function runExtract(
   doc = resolveRefs(doc, { basePath: dirname(filePath) });
 
   const matched = findCommands(doc, commandIds, options.commandSet);
+  const notFound = commandIds.filter((id) => !matched.some((m) => commandMatches(id, m.cmdId, m.full_id)));
+  if (notFound.length > 0) {
+    throw new InvalidArgsError(
+      "COMMANDS_NOT_FOUND",
+      `The contract declares no command ${notFound.map((id) => JSON.stringify(id)).join(", ")}`,
+      EXIT_COMMANDS_NOT_FOUND,
+    );
+  }
   const subset = buildSubset(doc, matched);
 
   const format = options.format ?? "yaml";
@@ -65,11 +77,7 @@ function findCommands(
 
     for (const [cmdId, cmd] of Object.entries(cs.commands)) {
       const fullId = `${setId}.${cmdId}`;
-      const matches =
-        commandIds.length === 0 ||
-        commandIds.some(
-          (id) => id === cmdId || id === fullId || cmdId.startsWith(id + "."),
-        );
+      const matches = commandIds.length === 0 || commandIds.some((id) => commandMatches(id, cmdId, fullId));
       if (matches) {
         results.push({ setId, cmdId, full_id: fullId, command: cmd, commandSet: cs });
       }
@@ -215,4 +223,9 @@ function renderExtract(
   lines.push("");
 
   return lines.join("\n");
+}
+
+/** Whether a requested ID names a command: its ID, its full ID (`<set>.<id>`), or a group the command is under. */
+function commandMatches(id: string, cmdId: string, fullId: string): boolean {
+  return id === cmdId || id === fullId || cmdId.startsWith(id + ".");
 }

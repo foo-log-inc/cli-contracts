@@ -474,7 +474,7 @@ command_sets:
               default: false
 
           - name: clean
-            description: Remove output directory before generating.
+            description: Remove the output of the generators that run, once, before any of them writes.
             schema:
               type: boolean
               default: false
@@ -655,13 +655,13 @@ command_sets:
         options:
           - name: profile
             aliases: [p]
-            description: Execution profile to use.
+            description: Execution profile to use. A profile the config does not declare ends the command with exit code 2.
             value_name: name
             schema:
               type: string
 
           - name: case
-            description: Run a specific test case by ID.
+            description: Run a specific test case by ID. An ID that no test case has ends the command with exit code 2.
             value_name: id
             repeatable: true
             schema:
@@ -704,7 +704,7 @@ command_sets:
                 $ref: '#/components/schemas/Error'
 
           '2':
-            description: Invalid arguments or missing profile.
+            description: Invalid arguments, an execution profile the config does not declare, or a test case ID that no test case has.
             stderr:
               format: json
               schema:
