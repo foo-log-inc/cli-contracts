@@ -87,7 +87,7 @@ const PROGRAM_ONLY: Record<string, { yaml: string; error: string }> = {
             schema:
               type: boolean
 ${OK}`),
-    error: 'the option "introspect" of the command "tool.run" uses --introspect, which the program uses to print the policy of a command: rename the option, or change its alias',
+    error: 'the option "introspect" of the command "tool.run" uses --introspect, which the program uses as the global option "introspect": rename the option, or change its alias',
   },
   "a global option of the second command set that the first does not declare": {
     yaml: contract(runWith(`          - name: all
@@ -105,6 +105,23 @@ ${OK}`),
         summary: List.
 ${OK}`),
     error: `the global option "token" of the command set "other" is not declared the same way (apart from its description) among the global options of the first command set "tool", which are the program's global options: declare it the same way there, or declare it as an option of the commands of "other"`,
+  },
+  "an option of a command of the second command set with an alias of a global option of the first": {
+    yaml: contract(GLOBALS + runWith(`          - name: all
+            schema:
+              type: boolean
+`), `  other:
+    commands:
+      ls:
+        summary: List.
+        options:
+          - name: from
+            aliases: [f]
+            value_name: path
+            schema:
+              type: string
+${OK}`),
+    error: 'the option "from" of the command "other.ls" uses -f, which the program uses as the global option "force": rename the option, or change its alias',
   },
   "an option with two aliases": {
     yaml: contract(runWith(`          - name: message

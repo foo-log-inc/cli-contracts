@@ -2292,10 +2292,6 @@ describe("the second parameter of a handler (#178)", () => {
             required: true
             schema:
               type: string
-          - name: root
-            value_name: dir
-            schema:
-              type: string
 `,
     ),
     `    global_options:
@@ -2316,19 +2312,17 @@ describe("the second parameter of a handler (#178)", () => {
 
   it("is typed from the global options and the command's own options, as the program fills it", async () => {
     expect(handlerOptionsInlined(await programOf(contract))).toContain(
-      "build: (options: { out: string; root?: string }, parentOpts: { root: string; verbose?: boolean; profile?: string; out: string }) => Promise<void>",
+      "build: (options: { out: string }, parentOpts: { root: string; verbose?: boolean; profile?: string; out: string }) => Promise<void>",
     );
     await withProgram(contract, async ({ run }) => {
       const received: unknown[] = [];
       const handlers = { build: async (_opts: unknown, parentOpts: unknown) => void received.push(parentOpts) } as unknown as Handlers;
       await run(handlers, ["build", "--out", "dist"]);
-      await run(handlers, ["--root", "/r", "--verbose", "build", "--out", "dist", "--root", "/own"]);
+      await run(handlers, ["--root", "/r", "--verbose", "build", "--out", "dist"]);
 
-      // A global option's value (its default included) replaces the command's option of the same key; as commander
-      // does, the program reads a global option anywhere in the invocation, so the last `--root` is the global one.
       expect(received).toEqual([
         { root: ".", out: "dist" },
-        { root: "/own", verbose: true, out: "dist" },
+        { root: "/r", verbose: true, out: "dist" },
       ]);
     });
   });

@@ -212,9 +212,8 @@ async function executeTestCase(
         );
       }
     }
-    // The arguments in the order the command declares them: by `index`, else by their place in the list.
-    const declared = command.arguments.map((a, i) => ({ name: a.name, at: a.index ?? i })).sort((a, b) => a.at - b.at);
-    for (const { name } of declared) {
+    // The arguments in the order the command declares them, as the generated program reads them.
+    for (const { name } of command.arguments) {
       if (Object.hasOwn(testCase.args, name)) positionals.push(...items(testCase.args[name]));
     }
   }
@@ -260,13 +259,15 @@ async function executeTestCase(
     const result = await running;
     stdout = result.stdout;
     stderr = result.stderr;
-    exitCode = 0;
+    // A command that ends with an exit code once the timeout asked it to end did not end in time.
+    if (running.child.killed) noExit = `did not end within ${timeoutMs} ms`;
+    else exitCode = 0;
   } catch (err: unknown) {
     const e = err as { code?: number | string | null; signal?: string | null; killed?: boolean; message?: string; stdout?: string; stderr?: string };
     stdout = e.stdout ?? "";
     stderr = e.stderr ?? "";
-    if (typeof e.code === "number") exitCode = e.code;
-    else if (e.killed) noExit = `did not end within ${timeoutMs} ms`;
+    if (e.killed) noExit = `did not end within ${timeoutMs} ms`;
+    else if (typeof e.code === "number") exitCode = e.code;
     else if (e.signal) noExit = `was ended by the signal ${e.signal}`;
     else noExit = `could not be started (${typeof e.code === "string" ? e.code : e.message})`;
   }

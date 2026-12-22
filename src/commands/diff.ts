@@ -81,9 +81,9 @@ function diffContracts(oldCtx: NormalizedContext, newCtx: NormalizedContext): Di
   return changes;
 }
 
-/** The position of each argument on the command line: its `index`, else its place in the list. */
+/** The position of each argument on the command line: its place in the list, as the generated program reads it. */
 function positions(args: Argument[]): Map<string, number> {
-  return new Map(args.map((a, i) => [a.name, a.index ?? i]));
+  return new Map(args.map((a, i) => [a.name, i]));
 }
 
 function diffArguments(record: Report, cmdPath: string, cmdId: string, oldArgs: Argument[], newArgs: Argument[]): void {
@@ -171,6 +171,7 @@ const COMPARED = new Set(["type", "enum", "const", "required", "properties", "it
 
 /** Whether `wide` accepts every value that `narrow` accepts (an absent schema accepts every value). */
 function covers(wide: JsonSchema | undefined, narrow: JsonSchema | undefined): boolean {
+  if (narrow === NOTHING) return true;
   const w: JsonSchema = wide ?? {};
   const n: JsonSchema = narrow ?? {};
   if (w.type !== undefined) {
@@ -183,24 +184,30 @@ function covers(wide: JsonSchema | undefined, narrow: JsonSchema | undefined): b
     if (narrowValues === undefined || !narrowValues.every((v) => wideValues.some((x) => isDeepStrictEqual(x, v)))) return false;
   }
   if (!(w.required ?? []).every((name) => (n.required ?? []).includes(name))) return false;
-  // `additionalProperties: true` allows what an absent one allows.
-  const wideAdditional = w.additionalProperties === true ? undefined : w.additionalProperties;
-  const narrowAdditional = n.additionalProperties === true ? undefined : n.additionalProperties;
+  // The schema of the properties a schema does not name: none for `true` or an absent one, NOTHING for `false`.
+  const wideAdditional = additionalSchema(w);
+  const narrowAdditional = additionalSchema(n);
   for (const [name, schema] of Object.entries(w.properties ?? {})) {
-    const narrowProperty = n.properties?.[name];
-    if (narrowProperty === undefined && narrowAdditional === false) continue;
-    const other = typeof narrowAdditional === "object" ? narrowAdditional : undefined;
-    if (!covers(schema, narrowProperty ?? other)) return false;
+    if (!covers(schema, n.properties?.[name] ?? narrowAdditional)) return false;
   }
-  if (wideAdditional === false) {
-    if (narrowAdditional !== false || !Object.keys(n.properties ?? {}).every((name) => Object.hasOwn(w.properties ?? {}, name))) return false;
-  } else if (wideAdditional !== undefined && !isDeepStrictEqual(wideAdditional, narrowAdditional)) {
-    return false;
+  if (wideAdditional !== undefined) {
+    for (const [name, schema] of Object.entries(n.properties ?? {})) {
+      if (!Object.hasOwn(w.properties ?? {}, name) && !covers(wideAdditional, schema)) return false;
+    }
+    if (!covers(wideAdditional, narrowAdditional)) return false;
   }
   if (w.items !== undefined && !covers(w.items, n.items)) return false;
   if (w.minimum !== undefined && (n.minimum === undefined || n.minimum < w.minimum)) return false;
   if (w.maximum !== undefined && (n.maximum === undefined || n.maximum > w.maximum)) return false;
   return Object.keys(w).every((key) => ANNOTATIONS.has(key) || COMPARED.has(key) || isDeepStrictEqual(w[key], n[key]));
+}
+
+/** The schema that accepts no value (`additionalProperties: false`). */
+const NOTHING: JsonSchema = { not: {} };
+
+function additionalSchema(schema: JsonSchema): JsonSchema | undefined {
+  const additional = schema.additionalProperties;
+  return additional === false ? NOTHING : additional === true ? undefined : additional;
 }
 
 function typeList(type: string | string[]): string[] {

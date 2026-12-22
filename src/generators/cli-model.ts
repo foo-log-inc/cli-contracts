@@ -315,12 +315,13 @@ export const PROGRAM_VERSION_OPTION = { alias: "V", long: "--version" } as const
 /**
  * Throws when the contract declares an option the program cannot register as
  * declared: an option of a command that uses the flags of the program's
- * version (or, in a contract with effects, of --introspect), a global option
+ * version or of a global option the program registers (those of the first
+ * command set, and --introspect in a contract with effects), a global option
  * of a later command set that the first command set (whose global options are
  * the program's) does not declare the same way, or an option with more than
  * one alias (the program registers one).
  */
-function assertProgramOptions(ctx: NormalizedContext, hasEffects: boolean): void {
+function assertProgramOptions(ctx: NormalizedContext): void {
   const fail = (message: string): never => {
     throw new Error(`Cannot generate the program: ${message}`);
   };
@@ -330,10 +331,10 @@ function assertProgramOptions(ctx: NormalizedContext, hasEffects: boolean): void
       fail(`${where} has ${aliases.length} aliases (${aliases.map((a) => `-${a}`).join(", ")}), and the program registers one: keep one alias`);
     }
   };
-  const introspect = ctx.builtin_options.introspect;
+  // The program's version, and the global options it registers (those of the first command set, and --introspect).
   const programOptions = [
     { use: "to print its version", aliases: [PROGRAM_VERSION_OPTION.alias], spellings: [PROGRAM_VERSION_OPTION.long] },
-    ...(hasEffects ? [{ use: "to print the policy of a command", aliases: introspect.aliases ?? [], spellings: introspect.spellings }] : []),
+    ...registeredGlobalOptions(ctx).map((g) => ({ use: `as the global option "${g.name}"`, aliases: g.aliases ?? [], spellings: g.spellings })),
   ];
   const [first, ...later] = ctx.command_sets;
   for (const cs of ctx.command_sets) {
@@ -372,7 +373,7 @@ function assertProgramOptions(ctx: NormalizedContext, hasEffects: boolean): void
  */
 export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean): ProgramModel {
   const hasEffects = contextHasEffects(ctx);
-  assertProgramOptions(ctx, hasEffects);
+  assertProgramOptions(ctx);
   const hasExtract = withExtract && hasBuiltinExtract(ctx);
   // The program takes its name and global options from the first command set.
   const primaryCs = ctx.command_sets[0];

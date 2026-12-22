@@ -47,6 +47,20 @@ command_sets:
             description: OK.
           '1':
             description: Failed.
+      indexed:
+        summary: Indexed.
+        arguments:
+          - name: first
+            index: 1
+            schema:
+              type: string
+          - name: second
+            index: 0
+            schema:
+              type: string
+        exits:
+          '0':
+            description: OK.
       pair:
         summary: Pair.
         arguments:
@@ -76,6 +90,9 @@ const SCRIPTS: Record<string, string> = {
   "hang.mjs": "setTimeout(() => {}, 60000);\n",
   // Is ended by a signal.
   "signal.mjs": 'process.kill(process.pid, "SIGKILL");\n',
+  // Ends with exit code 0, or 1, when it is asked to end (SIGTERM), and otherwise runs for a minute.
+  "term0.mjs": "process.on(\"SIGTERM\", () => process.exit(0));\nsetTimeout(() => {}, 60000);\n",
+  "term1.mjs": "process.on(\"SIGTERM\", () => process.exit(1));\nsetTimeout(() => {}, 60000);\n",
 };
 
 describe("commands report a failure, a name that is not found and a match as they are", () => {
@@ -124,6 +141,16 @@ describe("commands report a failure, a name that is not found and a match as the
     expect(cases![0]!.violations![0]!.message).toContain("did not end within 2000 ms");
   }, 30000);
 
+  it("test fails a case whose CLI ends at the timeout with the exit code the case expects", async () => {
+    const zero = await runTest("term0", `${process.execPath} ${join(dir, "term0.mjs")}`, "command: run\nexpect:\n  exitCode: 0\n");
+    const one = await runTest("term1", `${process.execPath} ${join(dir, "term1.mjs")}`, "command: run\nexpect:\n  exitCode: 1\n");
+
+    for (const { ran, cases } of [zero, one]) {
+      expect(ran.exitCode).toBe(6);
+      expect(cases![0]!.violations![0]!.message).toContain("did not end within 2000 ms");
+    }
+  }, 30000);
+
   it("test fails a case whose CLI is ended by a signal, even when the case expects exit code 1", async () => {
     const { ran, cases } = await runTest("signal", `${process.execPath} ${join(dir, "signal.mjs")}`, "command: run\nexpect:\n  exitCode: 1\n");
 
@@ -136,6 +163,16 @@ describe("commands report a failure, a name that is not found and a match as the
       "order",
       `${process.execPath} ${join(dir, "argv.mjs")}`,
       'command: pair\nargs:\n  second: b\n  first: a\nexpect:\n  exitCode: 0\n  stdout:\n    contains: \'["pair","a","b"]\'\n',
+    );
+
+    expect([ran.exitCode, cases!.map((c) => [c.status, c.violations])]).toEqual([0, [["passed", undefined]]]);
+  }, 30000);
+
+  it("test gives the arguments in the order of their declarations, as the program reads them, whatever their index", async () => {
+    const { ran, cases } = await runTest(
+      "indexed",
+      `${process.execPath} ${join(dir, "argv.mjs")}`,
+      'command: indexed\nargs:\n  first: a\n  second: b\nexpect:\n  exitCode: 0\n  stdout:\n    contains: \'["indexed","a","b"]\'\n',
     );
 
     expect([ran.exitCode, cases!.map((c) => [c.status, c.violations])]).toEqual([0, [["passed", undefined]]]);
