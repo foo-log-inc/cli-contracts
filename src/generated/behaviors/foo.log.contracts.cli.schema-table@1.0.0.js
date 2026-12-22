@@ -34,7 +34,7 @@ export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJs
 export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
 
 
-export const digest = "sha256:37213a36d1568f134c22759d32123cea526327a0182c435786626964f65c821c";
+export const digest = "sha256:d13d1b7e58663ab22a59fcee57f140dd090d0087b3e2dafe1c6e18268bb306ab";
 
 export const className = "SchemaTable";
 

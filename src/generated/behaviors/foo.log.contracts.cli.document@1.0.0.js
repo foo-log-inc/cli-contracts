@@ -34,7 +34,7 @@ export function bindJson(handlers) { return (behavior ??= makeBehavior()).bindJs
 export function bindJsonAsync(handlers) { return (behavior ??= makeBehavior()).bindJsonAsync(handlers); }
 
 
-export const digest = "sha256:7820093dd9425155fbe1a24f63bed6a40d6936ee3d45b2bcd36aa89a442e8c95";
+export const digest = "sha256:5df9ea56b9c4e16f24cc571897831fec219dc4e23cf62ccc63575baad591f169";
 
 export const className = "CliContractsDocument";
 
