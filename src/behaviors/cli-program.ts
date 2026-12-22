@@ -614,7 +614,7 @@ export class CliProgram {
 
   private static _readDecimal(s: Decimal, ch: string, point: Int, integer: boolean): Decimal {
     const p: string = s.phase;
-    const numeric: boolean = point >= 48 && point <= 57;
+    const numeric: boolean = "0123456789".indexOf(ch) >= 0;
     const fraction: boolean = p === "dot" || p === "fraction";
     const power: boolean = p === "e" || p === "sign" || p === "exponent";
     // 整数部では先頭ゼロを除く桁数を加え、小数部では先頭ゼロの数を引く。
