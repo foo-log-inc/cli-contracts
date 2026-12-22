@@ -20,7 +20,7 @@ from .program import (
     outcome,
 )
 
-__version__ = "0.37.15"
+__version__ = "0.37.16"
 
 __all__ = [
     "Command",
