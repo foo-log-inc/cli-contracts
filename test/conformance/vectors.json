@@ -1046,7 +1046,7 @@
       "--introspect"
     ],
     "exitCode": 0,
-    "stdout": "{\n  \"command\": \"users.import\",\n  \"active_options\": [\n    \"profile\",\n    \"format\",\n    \"color\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"medium\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [],\n    \"writes\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"user directory\",\n        \"description\": \"imported users\",\n        \"idempotent\": true,\n        \"idempotency_key\": \"email\",\n        \"source\": \"command:users.import\"\n      }\n    ],\n    \"requires_secrets\": [\n      \"ACME_TOKEN\"\n    ]\n  }\n}\n",
+    "stdout": "{\n  \"command\": \"users.import\",\n  \"active_options\": [\n    \"profile\",\n    \"format\",\n    \"color\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"medium\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"file\",\n        \"path\": \"a.csv\",\n        \"source\": \"argument:file\"\n      }\n    ],\n    \"writes\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"user directory\",\n        \"description\": \"imported users\",\n        \"idempotent\": true,\n        \"idempotency_key\": \"email\",\n        \"source\": \"command:users.import\"\n      }\n    ],\n    \"requires_secrets\": [\n      \"ACME_TOKEN\"\n    ]\n  }\n}\n",
     "stderr": ""
   },
   {
@@ -1065,7 +1065,7 @@
       "a"
     ],
     "exitCode": 0,
-    "stdout": "{\n  \"command\": \"users.import\",\n  \"active_options\": [\n    \"profile\",\n    \"log-file\",\n    \"format\",\n    \"tag\",\n    \"color\",\n    \"report\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"medium\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [],\n    \"writes\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"user directory\",\n        \"description\": \"imported users\",\n        \"idempotent\": true,\n        \"idempotency_key\": \"email\",\n        \"source\": \"command:users.import\"\n      },\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"log-file\",\n        \"path\": \"l.log\",\n        \"mode\": \"append\",\n        \"source\": \"option:log-file\"\n      },\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"report\",\n        \"path\": \"r.txt\",\n        \"mode\": \"write\",\n        \"source\": \"option:report\"\n      }\n    ],\n    \"requires_secrets\": [\n      \"ACME_TOKEN\"\n    ]\n  }\n}\n",
+    "stdout": "{\n  \"command\": \"users.import\",\n  \"active_options\": [\n    \"profile\",\n    \"log-file\",\n    \"format\",\n    \"tag\",\n    \"color\",\n    \"report\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"medium\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"file\",\n        \"path\": \"a.csv\",\n        \"source\": \"argument:file\"\n      }\n    ],\n    \"writes\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"user directory\",\n        \"description\": \"imported users\",\n        \"idempotent\": true,\n        \"idempotency_key\": \"email\",\n        \"source\": \"command:users.import\"\n      },\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"log-file\",\n        \"path\": \"l.log\",\n        \"mode\": \"append\",\n        \"source\": \"option:log-file\"\n      },\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"report\",\n        \"path\": \"r.txt\",\n        \"mode\": \"write\",\n        \"source\": \"option:report\"\n      }\n    ],\n    \"requires_secrets\": [\n      \"ACME_TOKEN\"\n    ]\n  }\n}\n",
     "stderr": ""
   },
   {
@@ -1080,7 +1080,7 @@
       "--no-color"
     ],
     "exitCode": 0,
-    "stdout": "{\n  \"command\": \"users.import\",\n  \"active_options\": [\n    \"profile\",\n    \"dry-run\",\n    \"format\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"medium\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [],\n    \"writes\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"user directory\",\n        \"description\": \"imported users\",\n        \"idempotent\": true,\n        \"idempotency_key\": \"email\",\n        \"source\": \"command:users.import\"\n      }\n    ],\n    \"requires_secrets\": [\n      \"ACME_TOKEN\"\n    ]\n  }\n}\n",
+    "stdout": "{\n  \"command\": \"users.import\",\n  \"active_options\": [\n    \"profile\",\n    \"dry-run\",\n    \"format\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"medium\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"file\",\n        \"path\": \"a.csv\",\n        \"source\": \"argument:file\"\n      }\n    ],\n    \"writes\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"user directory\",\n        \"description\": \"imported users\",\n        \"idempotent\": true,\n        \"idempotency_key\": \"email\",\n        \"source\": \"command:users.import\"\n      }\n    ],\n    \"requires_secrets\": [\n      \"ACME_TOKEN\"\n    ]\n  }\n}\n",
     "stderr": ""
   },
   {
@@ -2843,7 +2843,7 @@
       "--introspect"
     ],
     "exitCode": 0,
-    "stdout": "{\n  \"command\": \"users.import\",\n  \"active_options\": [\n    \"profile\",\n    \"format\",\n    \"color\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"medium\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [],\n    \"writes\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"user directory\",\n        \"description\": \"imported users\",\n        \"idempotent\": true,\n        \"idempotency_key\": \"email\",\n        \"source\": \"command:users.import\"\n      }\n    ],\n    \"requires_secrets\": [\n      \"ACME_TOKEN\"\n    ]\n  }\n}\n",
+    "stdout": "{\n  \"command\": \"users.import\",\n  \"active_options\": [\n    \"profile\",\n    \"format\",\n    \"color\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"medium\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"file\",\n        \"path\": \"a.csv\",\n        \"source\": \"argument:file\"\n      }\n    ],\n    \"writes\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"user directory\",\n        \"description\": \"imported users\",\n        \"idempotent\": true,\n        \"idempotency_key\": \"email\",\n        \"source\": \"command:users.import\"\n      }\n    ],\n    \"requires_secrets\": [\n      \"ACME_TOKEN\"\n    ]\n  }\n}\n",
     "stderr": ""
   },
   {
@@ -2862,7 +2862,7 @@
       "a"
     ],
     "exitCode": 0,
-    "stdout": "{\n  \"command\": \"users.import\",\n  \"active_options\": [\n    \"profile\",\n    \"log-file\",\n    \"format\",\n    \"tag\",\n    \"color\",\n    \"report\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"medium\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [],\n    \"writes\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"user directory\",\n        \"description\": \"imported users\",\n        \"idempotent\": true,\n        \"idempotency_key\": \"email\",\n        \"source\": \"command:users.import\"\n      },\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"log-file\",\n        \"path\": \"l.log\",\n        \"mode\": \"append\",\n        \"source\": \"option:log-file\"\n      },\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"report\",\n        \"path\": \"r.txt\",\n        \"mode\": \"write\",\n        \"source\": \"option:report\"\n      }\n    ],\n    \"requires_secrets\": [\n      \"ACME_TOKEN\"\n    ]\n  }\n}\n",
+    "stdout": "{\n  \"command\": \"users.import\",\n  \"active_options\": [\n    \"profile\",\n    \"log-file\",\n    \"format\",\n    \"tag\",\n    \"color\",\n    \"report\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"medium\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"file\",\n        \"path\": \"a.csv\",\n        \"source\": \"argument:file\"\n      }\n    ],\n    \"writes\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"user directory\",\n        \"description\": \"imported users\",\n        \"idempotent\": true,\n        \"idempotency_key\": \"email\",\n        \"source\": \"command:users.import\"\n      },\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"log-file\",\n        \"path\": \"l.log\",\n        \"mode\": \"append\",\n        \"source\": \"option:log-file\"\n      },\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"report\",\n        \"path\": \"r.txt\",\n        \"mode\": \"write\",\n        \"source\": \"option:report\"\n      }\n    ],\n    \"requires_secrets\": [\n      \"ACME_TOKEN\"\n    ]\n  }\n}\n",
     "stderr": ""
   },
   {
@@ -2877,7 +2877,7 @@
       "--no-color"
     ],
     "exitCode": 0,
-    "stdout": "{\n  \"command\": \"users.import\",\n  \"active_options\": [\n    \"profile\",\n    \"dry-run\",\n    \"format\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"medium\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [],\n    \"writes\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"user directory\",\n        \"description\": \"imported users\",\n        \"idempotent\": true,\n        \"idempotency_key\": \"email\",\n        \"source\": \"command:users.import\"\n      }\n    ],\n    \"requires_secrets\": [\n      \"ACME_TOKEN\"\n    ]\n  }\n}\n",
+    "stdout": "{\n  \"command\": \"users.import\",\n  \"active_options\": [\n    \"profile\",\n    \"dry-run\",\n    \"format\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"medium\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"file\",\n        \"path\": \"a.csv\",\n        \"source\": \"argument:file\"\n      }\n    ],\n    \"writes\": [\n      {\n        \"kind\": \"semantic\",\n        \"target\": \"user directory\",\n        \"description\": \"imported users\",\n        \"idempotent\": true,\n        \"idempotency_key\": \"email\",\n        \"source\": \"command:users.import\"\n      }\n    ],\n    \"requires_secrets\": [\n      \"ACME_TOKEN\"\n    ]\n  }\n}\n",
     "stderr": ""
   },
   {
@@ -8388,5 +8388,223 @@
     "exitCode": 2,
     "stdout": "",
     "stderr": "USAGE {\"code\":\"commander.excessArguments\",\"exitCode\":1,\"message\":\"error: too many arguments for 'audit'. Expected 0 arguments but got 1.\",\"command\":\"audit\"}\n"
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "plain",
+    "argv": [
+      "save",
+      "out.txt",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"save\",\n  \"active_options\": [],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [],\n    \"writes\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"out\",\n        \"path\": \"out.txt\",\n        \"mode\": \"write\",\n        \"source\": \"argument:out\"\n      }\n    ]\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "plain",
+    "argv": [
+      "save",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"save\",\n  \"active_options\": [],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [],\n    \"reads\": [],\n    \"writes\": []\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "plain",
+    "argv": [
+      "save",
+      "out.txt",
+      "--accept",
+      "*/*",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"save\",\n  \"active_options\": [\n    \"accept\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [],\n    \"writes\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"out\",\n        \"path\": \"out.txt\",\n        \"mode\": \"write\",\n        \"source\": \"argument:out\"\n      }\n    ]\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "plain",
+    "argv": [
+      "save",
+      "out.txt",
+      "--accept",
+      "text/*"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"save\",\"args\":[\"out.txt\"],\"opts\":{\"accept\":\"text/*\"},\"globals\":{\"accept\":\"text/*\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "plain",
+    "argv": [
+      "save",
+      "out.txt",
+      "--accept",
+      "image/*"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--accept <type>' argument is invalid. Allowed choices are */*, text/*.\n"
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "plain",
+    "argv": [
+      "save",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: files save [options] [out]\n\nSave a document.\n\nOptions:\n  --accept <type>\n  -h, --help       display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "plain",
+    "argv": [
+      "copy",
+      "a.txt",
+      "b.txt",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"copy\",\n  \"active_options\": [],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [],\n    \"reads\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"sources\",\n        \"source\": \"argument:sources\"\n      }\n    ],\n    \"writes\": []\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "plain",
+    "argv": [
+      "copy",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"copy\",\n  \"active_options\": [],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [],\n    \"reads\": [],\n    \"writes\": []\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "plain",
+    "argv": [
+      "copy",
+      "a.txt"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"copy\",\"args\":[[\"a.txt\"]],\"opts\":{},\"globals\":{}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "usage",
+    "argv": [
+      "save",
+      "out.txt",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"save\",\n  \"active_options\": [],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [],\n    \"writes\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"out\",\n        \"path\": \"out.txt\",\n        \"mode\": \"write\",\n        \"source\": \"argument:out\"\n      }\n    ]\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "usage",
+    "argv": [
+      "save",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"save\",\n  \"active_options\": [],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [],\n    \"reads\": [],\n    \"writes\": []\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "usage",
+    "argv": [
+      "save",
+      "out.txt",
+      "--accept",
+      "*/*",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"save\",\n  \"active_options\": [\n    \"accept\"\n  ],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [\n      \"file_write\"\n    ],\n    \"reads\": [],\n    \"writes\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"out\",\n        \"path\": \"out.txt\",\n        \"mode\": \"write\",\n        \"source\": \"argument:out\"\n      }\n    ]\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "usage",
+    "argv": [
+      "save",
+      "out.txt",
+      "--accept",
+      "text/*"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"save\",\"args\":[\"out.txt\"],\"opts\":{\"accept\":\"text/*\"},\"globals\":{\"accept\":\"text/*\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "usage",
+    "argv": [
+      "save",
+      "out.txt",
+      "--accept",
+      "image/*"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--accept <type>' argument is invalid. Allowed choices are */*, text/*.\",\"command\":\"save\"}\n"
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "usage",
+    "argv": [
+      "save",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: files save [options] [out]\n\nSave a document.\n\nOptions:\n  --accept <type>\n  -h, --help       display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "usage",
+    "argv": [
+      "copy",
+      "a.txt",
+      "b.txt",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"copy\",\n  \"active_options\": [],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [],\n    \"reads\": [\n      {\n        \"kind\": \"option-file\",\n        \"option\": \"sources\",\n        \"source\": \"argument:sources\"\n      }\n    ],\n    \"writes\": []\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "usage",
+    "argv": [
+      "copy",
+      "--introspect"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"command\": \"copy\",\n  \"active_options\": [],\n  \"policy\": {\n    \"risk_level\": \"low\",\n    \"requires_confirmation\": false,\n    \"idempotent\": true,\n    \"side_effects\": [],\n    \"reads\": [],\n    \"writes\": []\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "files.yaml",
+    "variant": "usage",
+    "argv": [
+      "copy",
+      "a.txt"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"copy\",\"args\":[[\"a.txt\"]],\"opts\":{},\"globals\":{}}\n",
+    "stderr": ""
   }
 ]

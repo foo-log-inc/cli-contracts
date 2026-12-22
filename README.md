@@ -1052,6 +1052,7 @@ Policy derivation rules:
 - `risk_level` = `max(command.risk_level, ...active_options.risk_level)`
 - `requires_confirmation` = `true` when the command or any active option asks for confirmation; each asks by its own `requires_confirmation`, or by its own `risk_level >= high` when it does not declare one (an explicit `false` lowers only its own part)
 - `side_effects` = union of `file_write` (from writes/file.mode) and `network` (from network effects)
+- `reads` and `writes` list the files of the options given and of the arguments given whose `file.mode` reads or writes (the `source` of an argument's is `argument:<name>`); `active_options` lists options only
 - `idempotent` = `true` only if all semantic writes AND all network effects are explicitly `idempotent: true`; implicitly `true` for read-only commands
 
 ### `x-agent`: Supplementary Agent Metadata

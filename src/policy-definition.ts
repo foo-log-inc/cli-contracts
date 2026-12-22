@@ -1,4 +1,4 @@
-import type { Effects, EnvVar, Option } from "./generated/contract-types.js";
+import type { Argument, Effects, EnvVar, Option } from "./generated/contract-types.js";
 import type {
   EffectsDefinition as EffectsDef,
   NetworkEntry as NetworkEffect,
@@ -26,6 +26,7 @@ type NetworkObject = Exclude<NonNullable<Effects["network"]>, boolean>;
 export interface CommandPolicyContract {
   effects?: Effects | undefined;
   options?: readonly Option[] | undefined;
+  arguments?: readonly Argument[] | undefined;
   env?: Readonly<Record<string, EnvVar>> | undefined;
 }
 
@@ -83,12 +84,12 @@ export function effectsDef(effects: Effects | undefined, source: string): Effect
 }
 
 /**
- * The definition of an option. `key` is the key its value is given under: the
- * key commander keeps the value under, unless the caller keys its values by
+ * The definition of an option, or of an argument (keyed `<name>`, its source
+ * `argument:<name>`). `key` is the key its value is given under: the key
+ * commander keeps the value under, unless the caller keys its values by
  * another name.
  */
-export function optionDef(opt: Option, key: string = camelCase(opt.name), name: string = opt.name): OptionDef {
-  const source = `option:${name}`;
+export function optionDef(opt: Option, key: string = camelCase(opt.name), name: string = opt.name, source: string = `option:${name}`): OptionDef {
   const mode = opt.file?.mode;
   return {
     name,
@@ -133,7 +134,13 @@ function secretsOf(env: Readonly<Record<string, EnvVar>> | undefined): string[] 
 export function policyDef(commandId: string, contract: CommandPolicyContract): PolicyDef {
   return {
     effects: effectsDef(contract.effects, `command:${commandId}`),
-    options: (contract.options ?? []).map((opt) => optionDef(opt)),
+    // The arguments whose file contract reads or writes, after the options, keyed `<name>` (no option has such a key).
+    options: [
+      ...(contract.options ?? []).map((opt) => optionDef(opt)),
+      ...(contract.arguments ?? [])
+        .filter((arg) => arg.file?.mode !== undefined)
+        .map((arg) => optionDef({ name: arg.name, file: arg.file, repeatable: arg.variadic === true }, `<${arg.name}>`, arg.name, `argument:${arg.name}`)),
+    ],
     secrets: secretsOf(contract.env),
   };
 }

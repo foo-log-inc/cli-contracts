@@ -1,0 +1,54 @@
+cli_contracts: 0.1.0
+
+info:
+  title: files
+  version: 0.1.0
+  description: Conformance contract with arguments that name files, and values that hold the characters that end a comment.
+
+command_sets:
+  files:
+    executable: files
+    commands:
+      save:
+        summary: Save a document.
+        arguments:
+          - name: out
+            schema:
+              type: string
+            file:
+              mode: write
+        options:
+          - name: accept
+            value_name: type
+            schema:
+              type: string
+              enum: ["*/*", "text/*"]
+        effects:
+          risk_level: low
+        exits:
+          '0':
+            description: Saved.
+            stdout:
+              format: json
+              schema:
+                $ref: '#/components/schemas/Saved'
+      copy:
+        summary: Copy files.
+        arguments:
+          - name: sources
+            variadic: true
+            schema:
+              type: string
+            file:
+              mode: read
+        exits:
+          '0':
+            description: Copied.
+
+components:
+  schemas:
+    Saved:
+      type: object
+      properties:
+        path:
+          type: string

@@ -159,7 +159,7 @@ export function buildPolicyDefinitions(ctx: NormalizedContext): Array<[string, P
   return ctx.command_sets.flatMap((cs) =>
     cs.commands.map((cmd): [string, PolicyDef] => [
       cmd.id,
-      policyDef(cmd.id, { effects: cmd.effects, options: cmd.all_options, env: cs.env }),
+      policyDef(cmd.id, { effects: cmd.effects, options: cmd.all_options, arguments: cmd.arguments, env: cs.env }),
     ]),
   );
 }

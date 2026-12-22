@@ -374,6 +374,21 @@ export const CASES: ContractCases[] = [
       ["audit", "extra", "--introspect"],
     ],
   },
+  {
+    contract: "files.yaml",
+    argv: [
+      // The policy of a command whose argument names a file it writes, with the argument and without it.
+      ["save", "out.txt", "--introspect"],
+      ["save", "--introspect"],
+      ["save", "out.txt", "--accept", "*/*", "--introspect"],
+      ["save", "out.txt", "--accept", "text/*"],
+      ["save", "out.txt", "--accept", "image/*"],
+      ["save", "--help"],
+      ["copy", "a.txt", "b.txt", "--introspect"],
+      ["copy", "--introspect"],
+      ["copy", "a.txt"],
+    ],
+  },
 ];
 
 /**
