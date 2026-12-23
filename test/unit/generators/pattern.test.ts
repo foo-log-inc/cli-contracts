@@ -1,37 +1,25 @@
 import { describe, it, expect } from "vitest";
-import { bind } from "../../../src/bc/cli-program.js";
-import type { Invocation, NodeSpec } from "../../../src/bc/cli-program.js";
+import { CliProgram } from "../../../src/bc/cli-program.js";
+import type { NodeSpec } from "../../../src/bc/cli-program.js";
 import { compilePattern, PatternError } from "../../../src/generators/pattern.js";
 
 // The automaton a pattern is compiled into, run by the CliProgram behaviors,
 // decides as `new RegExp(pattern, "u").test(value)` does.
 
-const behaviors = bind({});
-
 /** Whether the program accepts `value` for an argument whose schema has the pattern. */
 function accepts(pattern: string, value: string): boolean {
   const node: NodeSpec = {
-    path: "",
     name: "tool",
     options: [],
     initial: [],
     arguments: [{ name: "value", required: true, variadic: false, hasChoices: false, choices: [], patterns: [compilePattern(pattern)], mustExist: false, integer: false, number: false, minimum: "", maximum: "", exclusiveMinimum: "", exclusiveMaximum: "" }],
-    children: [],
-    defaultCommand: "",
-    helpCommand: "",
-    helpShort: "-h",
-    helpLong: "--help",
     action: "command",
     commandId: "tool",
     llm: false,
     introspect: false,
-    help: "",
-    optionSuggestions: [],
-    commandSuggestions: [],
-    digitShortOption: false,
     constraints: [],
   };
-  const inv = behaviors.parseInvocation!({ tree: [node], levels: [0n], version: "0.0.0", argv: ["--", value] }) as unknown as Invocation;
+  const inv = CliProgram.resolveInvocation(node, node, "action", [{kind: "string", value, values: []}], [], [], "", "");
   return inv.kind === "run";
 }
 
@@ -47,6 +35,8 @@ const CASES: Array<[string, string[]]> = [
   ["^a+?b*?$", ["a", "ab", "b", "aabb"]],
   ["^(a*)*$", ["", "aaa", "ab"]],
   ["^.$", ["a", "\n", "\r", " ", "😀", "ab", ""]],
+  ["^[\\uE000-\\u{10000}]$", ["\uD7FF", "\uE000", "\uFFFF", "\u{10000}", "\u{10001}"]],
+  ["^[^\\uE000-\\u{10000}]$", ["\uE000", "\u{10000}", "\u{10001}"]],
   ["^[^a-c]$", ["a", "d", "😀", "\n"]],
   ["^\\d+\\.\\d{2}$", ["1.00", "12.5", "١.٠٠", "a.bc"]],
   ["^\\w+\\s\\S$", ["ab c", "ab\tc", "ab　c", "ab  c", "é c"]],

@@ -1,4 +1,4 @@
-import type { NormalizedCommand, NormalizedCommandSet, NormalizedContext, NormalizedOption, Option } from "./generated/contract-types.js";
+import type { Argument, NormalizedCommand, NormalizedCommandSet, NormalizedContext, NormalizedOption, Option } from "./generated/contract-types.js";
 
 // The options a program generated from a contract accepts: the contract's
 // own, and the ones the TypeScript generator adds to them. The normalizer
@@ -28,6 +28,9 @@ export const BUILTIN_OPTIONS: { introspect: Option; show_prompt: Option; extract
 
 /** The command added to a program whose contract declares no command of that id. */
 export const BUILTIN_EXTRACT_COMMAND = "extract";
+
+/** The argument of the built-in extract command: the IDs of the commands to extract. */
+export const BUILTIN_EXTRACT_ARGUMENT = "commands";
 
 export function contextHasEffects(ctx: NormalizedContext): boolean {
   return ctx.command_sets.some((cs) =>
@@ -72,6 +75,8 @@ export interface ProgramCommand {
   path: string[];
   /** The options the command accepts: its command set's global options and the command's own. */
   options: NormalizedOption[];
+  /** The command's arguments, in the order the command declares them. */
+  arguments: Argument[];
 }
 
 /**
@@ -87,9 +92,13 @@ export function programCommand(
   const cs = ctx.command_sets.find((c) => c.id === commandSetId);
   if (!cs) return undefined;
   const cmd = cs.commands.find((c) => c.id === commandId);
-  if (cmd) return { path: cmd.path, options: [...programGlobalOptions(ctx, cs), ...commandOptions(ctx, cmd)] };
+  if (cmd) return { path: cmd.path, options: [...programGlobalOptions(ctx, cs), ...commandOptions(ctx, cmd)], arguments: cmd.arguments };
   if (commandId === BUILTIN_EXTRACT_COMMAND && hasBuiltinExtract(ctx)) {
-    return { path: [BUILTIN_EXTRACT_COMMAND], options: [...programGlobalOptions(ctx, cs), ...ctx.builtin_options.extract] };
+    return {
+      path: [BUILTIN_EXTRACT_COMMAND],
+      options: [...programGlobalOptions(ctx, cs), ...ctx.builtin_options.extract],
+      arguments: [{ name: BUILTIN_EXTRACT_ARGUMENT, variadic: true }],
+    };
   }
   return undefined;
 }

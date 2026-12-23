@@ -3,11 +3,8 @@ import { buildRuntimeSpec, handlerOptionsName, uniqueCommands, type RuntimeSpec,
 import { toCamelCase, toPascalCase } from "./typescript.js";
 import { buildTypeModel, type Decl, type Field, type TypeExpr, type TypeModel } from "./type-model.js";
 
-// The PHP program of a contract: the command tree, handler interface and
-// dispatch for the runtime package cli-contracts/runtime (namespace
-// CliContracts\Runtime), which parses an invocation by commander's rules.
-// Everything here is rendered from the runtime spec (runtime-spec.ts);
-// nothing is decided here. One class per file, for PSR-4.
+// runtime-spec.ts からコマンド定義、ハンドラーと配送処理を PSR-4 に従い各ファイルに生成する。
+// 引数の解析は CliContracts\Runtime が Symfony Console に委譲する。
 
 export interface PhpGeneratorOptions {
   /** The namespace of the generated classes, e.g. `App\Cli`. */
@@ -79,11 +76,13 @@ function handlerOptionsType(cmd: SpecCommand): string {
 }
 
 function handlerOptionShape(cmd: SpecCommand): string {
-  const fields = cmd.options.map((opt) => {
-    const type = opt.type === "boolean" ? "bool" : opt.type === "strings" ? "list<string>" : "string";
-    return `${/^[A-Za-z_][A-Za-z0-9_]*$/.test(opt.key) ? opt.key : `'${opt.key}'`}?: ${type}`;
-  });
-  return `array{${fields.join(", ")}}`;
+  return phpDocShapeOf(
+    cmd.options.map((opt) => ({
+      key: opt.key,
+      optional: true,
+      type: opt.type === "boolean" ? "bool" : opt.type === "strings" ? "list<string>" : "string",
+    })),
+  );
 }
 
 export function phpHandlerSignature(cmd: SpecCommand): string {
@@ -111,7 +110,7 @@ function generateHandlers(spec: RuntimeSpec, namespace: string): string {
   uniqueCommands(spec).forEach((cmd, i) => {
     if (i > 0) lines.push("");
     lines.push("    /**");
-    lines.push(`     * ${cmd.id}`);
+    lines.push(`     * ${phpDocText(cmd.id)}`);
     lines.push("     *");
     for (const arg of cmd.arguments) {
       lines.push(`     * @param ${arg.variadic ? "list<string>" : arg.required ? "string" : "?string"} $${phpVariable(arg.name)}`);
@@ -153,7 +152,8 @@ function generateProgram(spec: RuntimeSpec, namespace: string): string {
   lines.push("        };");
   lines.push("        return new Rt\\Program(");
   lines.push("            self::nodes(),");
-  lines.push("            self::LEVELS,");
+  lines.push(`            ${phpPlain(spec.global)},`);
+  lines.push(`            ${phpPlain(spec.registrations)},`);
   lines.push("            $version,");
   lines.push("            $dispatch,");
   lines.push("            $onUsageError,");
@@ -161,10 +161,8 @@ function generateProgram(spec: RuntimeSpec, namespace: string): string {
   lines.push(`            ${spec.extract ? "self::extractSpec()" : "null"},`);
   lines.push("        );");
   lines.push("    }", "");
-  lines.push("    /** The steps of the parse of the command tree. */");
-  lines.push(`    private const LEVELS = [${spec.levels.join(", ")}];`, "");
   lines.push("    /**");
-  lines.push("     * The command tree, as commander builds it for the contract.");
+  lines.push("     * 登録順のコマンド検査用定義。");
   lines.push("     *");
   lines.push("     * @return list<\\stdClass>");
   lines.push("     */");
@@ -247,10 +245,10 @@ export function generatePhp(ctx: NormalizedContext, options: PhpGeneratorOptions
   for (const cmd of model.commands) {
     const prefix = phpIdentifier(toPascalCase(cmd.id), cmd.id);
     if (cmd.arguments.length > 0) {
-      output[`${prefix}Args.php`] = phpValueClass(`${prefix}Args`, `The arguments of ${cmd.id}.`, cmd.arguments.map((a) => ({ ...a, optional: a.optional })), options.namespace, decls);
+      output[`${prefix}Args.php`] = phpValueClass(`${prefix}Args`, `The arguments of ${phpDocText(cmd.id)}.`, cmd.arguments.map((a) => ({ ...a, optional: a.optional })), options.namespace, decls);
     }
     if (cmd.options.length > 0) {
-      output[`${prefix}Options.php`] = phpValueClass(`${prefix}Options`, `The options of ${cmd.id}; null is not given.`, cmd.options.map((o) => ({ ...o, optional: true })), options.namespace, decls);
+      output[`${prefix}Options.php`] = phpValueClass(`${prefix}Options`, `The options of ${phpDocText(cmd.id)}; null is not given.`, cmd.options.map((o) => ({ ...o, optional: true })), options.namespace, decls);
     }
   }
   if (spec.policyDefinitions) output["Policy.php"] = generatePolicy(spec, options.namespace);
@@ -288,9 +286,12 @@ function phpDocType(type: TypeExpr): string {
   }
 }
 
+/** The text that ends a doc comment: a contract's text that holds it is not written into a type of a doc comment. */
+const COMMENT_END = "*/";
+
 function phpDocLiteral(v: unknown): string {
   if (v === null) return "null";
-  if (typeof v === "string") return `'${v.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
+  if (typeof v === "string") return v.includes(COMMENT_END) ? "string" : `'${v.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
   return String(v);
 }
 
@@ -298,8 +299,20 @@ function phpDocKey(name: string): string {
   return /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : phpDocLiteral(name);
 }
 
+/** An array shape of keys, whether each is optional, and the type of each; `array<string, mixed>` when a key holds the end of a doc comment. */
+function phpDocShapeOf(entries: Array<{ key: string; optional: boolean; type: string }>): string {
+  return entries.some((e) => e.key.includes(COMMENT_END))
+    ? "array<string, mixed>"
+    : `array{${entries.map((e) => `${phpDocKey(e.key)}${e.optional ? "?" : ""}: ${e.type}`).join(", ")}}`;
+}
+
 function phpDocShape(fields: Field[]): string {
-  return `array{${fields.map((f) => `${phpDocKey(f.name)}${f.optional ? "?" : ""}: ${phpDocType(f.type)}`).join(", ")}}`;
+  return phpDocShapeOf(fields.map((f) => ({ key: f.name, optional: f.optional, type: phpDocType(f.type) })));
+}
+
+/** A contract's text in the prose of a doc comment, with the end of a comment broken. */
+function phpDocText(text: string): string {
+  return text.split(COMMENT_END).join("*\\/");
 }
 
 /** The PHP property type of a type expression. */
@@ -395,32 +408,32 @@ function generatePhpCommands(model: TypeModel, namespace: string): string {
     if (cmd.options.length > 0) params.push(`?${prefix}Options $options = null`);
     params.push("?Rt\\ExecOptions $exec = null");
     if (i > 0) lines.push("");
-    lines.push(`    /** Runs ${cmd.id} with the arguments and options given, as $exec sets. */`);
+    lines.push(`    /** Runs ${phpDocText(cmd.id)} with the arguments and options given, as $exec sets. */`);
     lines.push(`    public static function ${phpMethod(cmd.fullId)}(${params.join(", ")}): Rt\\ExecResult`, "    {");
-    lines.push(`        $cmdArgs = ${phpStrings(cmd.path)};`);
+    lines.push("        $positionals = [];", "        $optionArgv = [];");
     for (const arg of cmd.arguments) {
       const field = `$args->${phpVariable(arg.name)}`;
-      if (arg.variadic) lines.push(`        array_push($cmdArgs, ...(${field} ?? []));`);
-      else if (arg.optional) lines.push(`        if (${field} !== null) {`, `            $cmdArgs[] = ${phpArgString(arg.type, field, decls)};`, "        }");
-      else lines.push(`        $cmdArgs[] = ${phpArgString(arg.type, field, decls)};`);
+      if (arg.variadic) lines.push(`        array_push($positionals, ...(${field} ?? []));`);
+      else if (arg.optional) lines.push(`        if (${field} !== null) {`, `            $positionals[] = ${phpArgString(arg.type, field, decls)};`, "        }");
+      else lines.push(`        $positionals[] = ${phpArgString(arg.type, field, decls)};`);
     }
     if (cmd.options.length > 0) {
       lines.push("        if ($options !== null) {");
       for (const opt of cmd.options) {
         const field = `$options->${phpVariable(opt.name)}`;
         if (opt.negated !== undefined) {
-          lines.push(`            if (${field} !== null) {`, `                $cmdArgs[] = ${field} ? ${phpString(opt.long)} : ${phpString(opt.negated)};`, "            }");
+          lines.push(`            if (${field} !== null) {`, `                $optionArgv[] = ${field} ? ${phpString(opt.long)} : ${phpString(opt.negated)};`, "            }");
         } else if (opt.boolean) {
-          lines.push(`            if (${field} === true) {`, `                $cmdArgs[] = ${phpString(opt.long)};`, "            }");
+          lines.push(`            if (${field} === true) {`, `                $optionArgv[] = ${phpString(opt.long)};`, "            }");
         } else if (opt.repeatable && opt.type.kind === "array") {
-          lines.push(`            foreach (${field} ?? [] as $v) {`, `                $cmdArgs[] = ${phpString(opt.long)};`, `                $cmdArgs[] = ${phpArgString(opt.type.items, "$v", decls)};`, "            }");
+          lines.push(`            foreach (${field} ?? [] as $v) {`, `                array_push($optionArgv, ...Rt\\Client::optionArgs(${phpString(opt.long)}, ${phpArgString(opt.type.items, "$v", decls)}));`, "            }");
         } else {
-          lines.push(`            if (${field} !== null) {`, `                $cmdArgs[] = ${phpString(opt.long)};`, `                $cmdArgs[] = ${phpArgString(opt.type, field, decls)};`, "            }");
+          lines.push(`            if (${field} !== null) {`, `                array_push($optionArgv, ...Rt\\Client::optionArgs(${phpString(opt.long)}, ${phpArgString(opt.type, field, decls)}));`, "            }");
         }
       }
       lines.push("        }");
     }
-    lines.push("        return Rt\\Client::exec($executable, $cmdArgs, $exec);", "    }");
+    lines.push(`        return Rt\\Client::exec($executable, Rt\\Client::commandArgs(${phpStrings(cmd.path)}, $positionals, $optionArgv), $exec);`, "    }");
   });
   lines.push("}", "");
   return lines.join("\n");
@@ -432,7 +445,7 @@ function generatePhpSchemas(model: TypeModel, namespace: string): string {
   lines.push("    /** The components' JSON Schemas as JSON, by name. */");
   lines.push(`    public const SCHEMAS = [${model.schemas.map(([n, s]) => `${phpString(n)} => ${phpString(JSON.stringify(s))}`).join(", ")}];`);
   for (const cmd of model.commands) {
-    lines.push("", `    /** The exit codes ${cmd.id} declares. */`);
+    lines.push("", `    /** The exit codes ${phpDocText(cmd.id)} declares. */`);
     lines.push(`    public const ${toCamelCase(cmd.id).replace(/\p{Lu}/gu, (c) => `_${c}`).toUpperCase()}_EXIT_CODES = [${cmd.exitCodes.join(", ")}];`);
   }
   lines.push("}", "");

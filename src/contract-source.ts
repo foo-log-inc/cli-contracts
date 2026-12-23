@@ -33,10 +33,10 @@ function binding(id: string): BindingRow {
   if (!row) throw new Error(`contracts/bindings.yaml has no binding of the Contract "${id}"`);
   return row;
 }
-const documentRow = binding("cli.document");
-const localRow = binding("cli.document-local");
-const configRow = binding("cli.config");
-const elements = [binding("cli.command"), binding("cli.slot")];
+const documentRow = binding("foo.log.contracts.cli.document");
+const localRow = binding("foo.log.contracts.cli.document-local");
+const configRow = binding("foo.log.contracts.cli.config");
+const elements = [binding("foo.log.contracts.cli.command"), binding("foo.log.contracts.cli.slot")];
 
 function instancesOf(rows: BindingRow[], document: Record<string, unknown>, file: string): RelationInstance[] {
   return rows.flatMap((row, index) => {
@@ -283,7 +283,7 @@ export async function parseConfigFile(filePath: string): Promise<CliContractsCon
 /** The configuration of a text, checked against the Schema of the configuration. Throws `ParseError`. */
 export async function parseConfigString(content: string, filePath = "<string>"): Promise<CliContractsConfig> {
   const raw = parseSingleDocument(content, filePath);
-  const failure = await structureFailure("cli.config", raw);
+  const failure = await structureFailure(configRow.contract.id, raw);
   if (failure !== undefined) throw new ParseError(failure, filePath);
   return raw as CliContractsConfig;
 }
@@ -293,9 +293,9 @@ const STRUCTURE_RULE = "schema-error";
 
 /**
  * The diagnostics of the document `doc`, read as a file of the directory `options.basePath` (the working directory when it is not given): the
- * violations of the Contract cli.document (the rules that its Schema declares, its invariants, and its Relations: a `$ref` whose target has no
- * value, a slot reference of the effects of a command that artifact_slots does not declare). With `resolveExternalRefs: false`, the Contract
- * cli.document-local checks only the `$ref` in the document. A violation with a code is a diagnostic of that rule; a violation without a code
+ * violations of the Contract foo.log.contracts.cli.document (the rules that its Schema declares, its invariants, and its Relations: a `$ref` whose
+ * target has no value, a slot reference of the effects of a command that artifact_slots does not declare). With `resolveExternalRefs: false`, the
+ * Contract foo.log.contracts.cli.document-local checks only the `$ref` in the document. A violation with a code is a diagnostic of that rule; a violation without a code
  * (a failure of the structure, which parseContractFile and parseContractString report as `Schema validation failed`) is an error of the rule
  * `schema-error` at its place. The invariants are not run on a document that has a violation of the Schema with the severity error.
  */
@@ -343,23 +343,39 @@ export function resolveRefs(doc: CliContractsDocument, options: { basePath?: str
   }
 }
 
-/** The place of the x-agent of the one command of the document that validateXAgent builds. */
-const XAGENT_PATH = "/command_sets/x/commands/x/x-agent";
+/** The place of the x-agent of the command `c<i>` of the document that commandXAgentDiagnostics builds. */
+const xAgentPath = (i: number): string => `/command_sets/x/commands/c${i}/x-agent`;
 
 /**
- * The diagnostics of the x-agent `xAgent` of the command at `basePath`: the diagnostics of cli.document at the x-agent of the one
- * command of a document of its own, which satisfies the Schema of the document apart from the x-agent (the rules that the Schema
- * declares for an x-agent, xagent-invalid-type and xagent-schema-error, else the invariants of an x-agent of a command without effects).
+ * The diagnostics of the x-agent `xAgent` given to each command of `commands` (commands that satisfy the Schema of a command), at
+ * `basePath`, in the order of `commands`: the diagnostics of foo.log.contracts.cli.document at the x-agent of each command of one
+ * document, which holds each command with `xAgent` as its x-agent (the rules that the Schema declares for an x-agent,
+ * xagent-invalid-type and xagent-schema-error, else the invariants of an x-agent of that command, which read its effects and the
+ * effects of its options). The document is checked once for all the commands.
  */
-export async function validateXAgent(xAgent: unknown, basePath: string): Promise<Diagnostic[]> {
+export async function commandXAgentDiagnostics(
+  commands: readonly object[], xAgent: unknown, basePath: string,
+): Promise<Diagnostic[][]> {
   const document = {
     cli_contracts: "1.0",
     info: { title: "x-agent", version: "1.0.0" },
-    command_sets: { x: { commands: { x: { summary: "x-agent", exits: {}, "x-agent": xAgent } } } },
+    command_sets: { x: { commands: Object.fromEntries(commands.map((command, i) => [`c${i}`, { ...command, "x-agent": xAgent }])) } },
   };
-  return (await contractDiagnostics(documentRow.contract.id, document))
-    .filter((d) => d.path === XAGENT_PATH || d.path.startsWith(`${XAGENT_PATH}/`))
-    .map((d) => ({ ...d, path: `${basePath}/x-agent${d.path.slice(XAGENT_PATH.length)}` }));
+  const diagnostics = await contractDiagnostics(documentRow.contract.id, document);
+  return commands.map((_, i) => {
+    const path = xAgentPath(i);
+    return diagnostics
+      .filter((d) => d.path === path || d.path.startsWith(`${path}/`))
+      .map((d) => ({ ...d, path: `${basePath}/x-agent${d.path.slice(path.length)}` }));
+  });
+}
+
+/**
+ * The diagnostics of the x-agent `xAgent` of the command at `basePath`: those of commandXAgentDiagnostics for a command without effects,
+ * which satisfies the Schema of the document apart from the x-agent.
+ */
+export async function validateXAgent(xAgent: unknown, basePath: string): Promise<Diagnostic[]> {
+  return (await commandXAgentDiagnostics([{ summary: "x-agent", exits: {} }], xAgent, basePath))[0];
 }
 
 /**
@@ -402,7 +418,7 @@ export async function generateMarkdown(ctx: NormalizedContext, options: Markdown
   const renderers = await (reference ??= import("./generated/behaviors/renderers.js").then(async ({ createRenderers }) =>
     createRenderers({ helpers: (await import("./render-helpers.js")).cliHelpers })));
   try {
-    return renderers["cli-reference"].render(renderInput(ctx), {
+    return renderers["foo.log.contracts.cli-reference"].render(renderInput(ctx), {
       values: { options: { includeExamples, includeSchemas, includeExtensions, includeToc } },
     }).content;
   } catch (error) { renderError(error); }
@@ -434,7 +450,7 @@ export async function renderCustomTemplates(
   entries: readonly CustomEntry[],
   options: Record<string, unknown>,
 ): Promise<RenderedFile[]> {
-  const renderer = (await (custom ??= import("./generated/behaviors/renderers.js").then(({ createRenderers }) => createRenderers()))).custom;
+  const renderer = (await (custom ??= import("./generated/behaviors/renderers.js").then(({ createRenderers }) => createRenderers())))["foo.log.contracts.custom"];
   const input = renderInput(ctx);
   const files: RenderedFile[] = [];
   const writers = new Map<string, { binding: string; instance: string }>();
@@ -468,8 +484,8 @@ export interface OptionSpellings {
 }
 
 /**
- * The spellings of the options of the document `doc` (an Instance of cli.document-local, whose references to other files are not read):
- * the output of the operation optionLists of the Contract cli.document.
+ * The spellings of the options of the document `doc` (an Instance of foo.log.contracts.cli.document-local, whose references to other files are not read):
+ * the output of the operation optionLists of the Contract foo.log.contracts.cli.document.
  */
 export async function optionSpellings(doc: CliContractsDocument): Promise<OptionSpellings> {
   const instances = instancesOf([localRow], doc as unknown as Record<string, unknown>, resolve(INPUT_FILE));

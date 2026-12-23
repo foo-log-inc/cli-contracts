@@ -1,12 +1,4 @@
-//! The program's side of the `CliProgram` behaviors (cli-contracts
-//! `src/behaviors/cli-program.ts`), generated into `cli_program`.
-//!
-//! How an invocation comes out is the `parseInvocation` behavior, which follows
-//! the rules of commander 14 over the command tree the generated program passes
-//! in. The TypeScript program generated from the same contract is commander
-//! itself; test/conformance compares the two. This module gives the behaviors
-//! their inputs and carries out what they return: it writes the text, runs the
-//! handler and exits. It also finds whether the files the invocation names exist.
+//! clap の解析結果を契約の検査に渡し、ハンドラーを実行する。
 
 use std::collections::{BTreeMap, HashMap};
 use std::io::Write;
@@ -16,12 +8,7 @@ use crate::cli_program;
 use crate::cli_program::{Entry, ExtractSpec, NodeSpec, OptionValue, PolicyDef};
 use crate::json::{stringify, Object, Value};
 
-/// An invocation the program rejects: an unknown option or command, an option
-/// without its value, a missing or an excess argument, a value outside the
-/// contract's enum or that does not match its pattern, a broken constraint, a
-/// file that must exist and does not, no subcommand of a command that has
-/// subcommands (code `commander.help`, the command's help as the message).
-/// `code` is commander's code for the error.
+/// 引数の解析または契約の検査で返すエラー。未分類の構文エラーは commander.usageError。
 #[derive(Debug, Clone, PartialEq)]
 pub struct UsageError {
     pub code: String,
@@ -90,10 +77,9 @@ impl Arg {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Invocation {
     pub args: Vec<Arg>,
-    /// The command's own option values (commander's `opts()`).
+    /// コマンド固有のオプション。
     pub opts: Object,
-    /// The option values of the command and its ancestors, an ancestor's value
-    /// replacing the command's (commander's `optsWithGlobals()`).
+    /// グローバル値を優先して統合したオプション。
     pub globals: Object,
 }
 
@@ -105,13 +91,11 @@ pub struct Outcome {
     pub prompt: Option<String>,
 }
 
-/// A generated program: its command tree (`nodes`, and the `levels` of steps to
-/// parse it in), the version `--version` writes, and what `--introspect` and the
-/// built-in extract command write.
+/// 生成したコマンドの定義、パーサー、実行時の設定。
 pub struct Program {
     pub nodes: Vec<NodeSpec>,
-    pub levels: Vec<i64>,
-    pub version: String,
+    pub global: NodeSpec,
+    pub parser: crate::Parser,
     pub options: ProgramOptions,
     /// The policy definitions by command id.
     pub policy: HashMap<String, PolicyDef>,
@@ -120,6 +104,18 @@ pub struct Program {
 
 /// Runs a contract command: given its id and invocation, returns the outcome.
 pub type Dispatch<'a> = dyn FnMut(&str, &Invocation) -> Outcome + 'a;
+
+impl From<crate::cli_parser::Entry> for Entry {
+    fn from(v: crate::cli_parser::Entry) -> Self {
+        Self {
+            key: v.key,
+            kind: v.kind,
+            bool: v.bool,
+            text: v.text,
+            strings: v.strings,
+        }
+    }
+}
 
 impl Program {
     /// Parses an invocation, runs what it names and returns the exit code.
@@ -130,12 +126,25 @@ impl Program {
         stderr: &mut dyn Write,
         dispatch: &mut Dispatch<'_>,
     ) -> i32 {
+        let parsed = self.parser.parse(argv);
         let inv = with_files(
-            cli_program::parseInvocation(
-                self.nodes.clone(),
-                self.levels.clone(),
-                self.version.clone(),
-                argv.to_vec(),
+            cli_program::resolveInvocation(
+                self.nodes[parsed.node as usize].clone(),
+                self.global.clone(),
+                parsed.kind,
+                parsed
+                    .args
+                    .into_iter()
+                    .map(|a| cli_program::Argument {
+                        kind: a.kind,
+                        value: a.value,
+                        values: a.values,
+                    })
+                    .collect(),
+                parsed.opts.into_iter().map(Entry::from).collect(),
+                parsed.globals.into_iter().map(Entry::from).collect(),
+                parsed.errorCode,
+                parsed.message,
             )
             .expect("the behavior is total over its input"),
         );

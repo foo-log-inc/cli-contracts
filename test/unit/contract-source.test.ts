@@ -15,59 +15,59 @@ const document = (command: Record<string, unknown> = {}) => ({
 
 describe("contractViolations", () => {
   it("accepts a document, a configuration and an x-agent that satisfy their Schemas", async () => {
-    expect(await contractViolations("cli.document", document())).toEqual([]);
-    expect(await contractViolations("cli.config", { version: "0.1.0" })).toEqual([]);
-    expect(await contractViolations("cli.document", document({ "x-agent": { risk_level: "low" } }))).toEqual([]);
+    expect(await contractViolations("foo.log.contracts.cli.document", document())).toEqual([]);
+    expect(await contractViolations("foo.log.contracts.cli.config", { version: "0.1.0" })).toEqual([]);
+    expect(await contractViolations("foo.log.contracts.cli.document", document({ "x-agent": { risk_level: "low" } }))).toEqual([]);
   });
 
   it("reports a violation of the Schema at the position of the value", async () => {
-    const violations = await contractViolations("cli.document", { ...document(), info: { title: "", version: "1.0.0" } });
+    const violations = await contractViolations("foo.log.contracts.cli.document", { ...document(), info: { title: "", version: "1.0.0" } });
     expect(violations.map((v) => v.path)).toEqual(["/info/title"]);
   });
 
   it("reports the violation of a configuration", async () => {
-    const violations = await contractViolations("cli.config", { version: "0.1.0", input: { files: [] } });
+    const violations = await contractViolations("foo.log.contracts.cli.config", { version: "0.1.0", input: { files: [] } });
     expect(violations.map((v) => v.path)).toEqual(["/input/files"]);
   });
 
   it("gives a violation the code and the severity that the Schema declares for it", async () => {
-    const violations = await contractViolations("cli.document", document({ "x-agent": { risk_level: "extreme" } }));
+    const violations = await contractViolations("foo.log.contracts.cli.document", document({ "x-agent": { risk_level: "extreme" } }));
     expect(violations.map(({ path, code, severity }) => ({ path, code, severity }))).toEqual([
       { path: "/command_sets/tool/commands/run/x-agent/risk_level", code: "xagent-schema-error", severity: "error" },
     ]);
-    const unknown = await contractViolations("cli.document", document({ descriptio: "a" }));
+    const unknown = await contractViolations("foo.log.contracts.cli.document", document({ descriptio: "a" }));
     expect(unknown.map(({ path, code, severity }) => ({ path, code, severity }))).toEqual([
       { path: "/command_sets/tool/commands/run/descriptio", code: "unknown-key", severity: "warning" },
     ]);
   });
 
   it("reports a violation of an invariant with its code and severity, at the position of the item", async () => {
-    const violations = await contractViolations("cli.document", document({ arguments: [{ name: "a" }, { name: "a" }] }));
+    const violations = await contractViolations("foo.log.contracts.cli.document", document({ arguments: [{ name: "a" }, { name: "a" }] }));
     expect(violations).toEqual([
       { path: "/command_sets/tool/commands/run/arguments/1", message: 'Duplicate argument name "a"', code: "duplicate-argument-name", severity: "error" },
     ]);
   });
 
   it("does not run the invariants on a value that has a violation of the Schema with the severity error", async () => {
-    const violations = await contractViolations("cli.document", document({ arguments: [{ name: "a" }, { name: "a" }], "x-agent": "text" }));
+    const violations = await contractViolations("foo.log.contracts.cli.document", document({ arguments: [{ name: "a" }, { name: "a" }], "x-agent": "text" }));
     expect(violations.map((v) => v.code)).toEqual(["xagent-invalid-type"]);
   });
 
   it("reports a value that is not an object at the root", async () => {
     for (const value of [null, "text", 1, []]) {
-      expect((await contractViolations("cli.document", value)).map((v) => v.path)).toEqual([""]);
+      expect((await contractViolations("foo.log.contracts.cli.document", value)).map((v) => v.path)).toEqual([""]);
     }
   });
 
   it("reports a number that is not finite, which a JSON document cannot hold", async () => {
-    const violations = await contractViolations("cli.document", document({ "x-meta": Number.POSITIVE_INFINITY }));
+    const violations = await contractViolations("foo.log.contracts.cli.document", document({ "x-meta": Number.POSITIVE_INFINITY }));
     expect(violations).toHaveLength(1);
     expect(violations[0]?.message).toMatch(/not finite/);
   });
 
   it("does not take the ID of the Instance for a violation of the structure", async () => {
     // The identity of a configuration is `version`, which the Schema allows to be empty.
-    expect(await contractViolations("cli.config", { version: "" })).toEqual([]);
+    expect(await contractViolations("foo.log.contracts.cli.config", { version: "" })).toEqual([]);
   });
 
   it("fails for a Contract that has no binding", async () => {
@@ -78,19 +78,19 @@ describe("contractViolations", () => {
 describe("structureFailure", () => {
   it("is undefined for a value whose violations all have a code, which are diagnostics of the value", async () => {
     const value = document({ descriptio: "a", "x-agent": "text" });
-    expect((await contractViolations("cli.document", value)).map((v) => v.code)).toEqual(["xagent-invalid-type", "unknown-key"]);
-    expect(await structureFailure("cli.document", value)).toBeUndefined();
-    expect(await structureFailure("cli.document", { ...value, info: { title: "", version: "1.0.0" } })).toBe(
+    expect((await contractViolations("foo.log.contracts.cli.document", value)).map((v) => v.code)).toEqual(["xagent-invalid-type", "unknown-key"]);
+    expect(await structureFailure("foo.log.contracts.cli.document", value)).toBeUndefined();
+    expect(await structureFailure("foo.log.contracts.cli.document", { ...value, info: { title: "", version: "1.0.0" } })).toBe(
       "Schema validation failed:\n  /info/title: String is too short (0 < 1).",
     );
   });
 
   it("is undefined for a value that satisfies the Contract, and lists the violations otherwise", async () => {
-    expect(await structureFailure("cli.config", { version: "0.1.0" })).toBeUndefined();
-    expect(await structureFailure("cli.config", {})).toBe(
+    expect(await structureFailure("foo.log.contracts.cli.config", { version: "0.1.0" })).toBeUndefined();
+    expect(await structureFailure("foo.log.contracts.cli.config", {})).toBe(
       'Schema validation failed:\n  (root): Instance does not have required property "version".',
     );
-    expect(await structureFailure("cli.config", { version: 1 })).toBe(
+    expect(await structureFailure("foo.log.contracts.cli.config", { version: 1 })).toBe(
       "Schema validation failed:\n  /version: Instance type \"number\" is invalid. Expected \"string\".",
     );
   });
@@ -102,7 +102,7 @@ describe("contractDiagnostics", () => {
       descriptio: "a",
       streams: { stdout: { format: "jsonl", framing: { type: "ndjson" }, schema: {} } },
     });
-    expect(await contractDiagnostics("cli.document", { ...value, info: { title: "", version: "1.0.0" } })).toEqual([
+    expect(await contractDiagnostics("foo.log.contracts.cli.document", { ...value, info: { title: "", version: "1.0.0" } })).toEqual([
       {
         path: "/command_sets/tool/commands/run/streams/stdout",
         message: 'Stream "stdout" has both "framing" and "schema"; use "item_schema" with framing',

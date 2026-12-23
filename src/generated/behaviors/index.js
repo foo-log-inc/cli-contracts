@@ -79,6 +79,9 @@ function readTarget(ref, doc, source, documents, problem, readFile) {
         problem("ref-unresolved", `$ref '#${fragment}' does not point to a value`, target.file);
     return { value, doc: target, fragment, key: `${target.file}#${fragment}` };
 }
+function needsRefScope(a, b) {
+    return (a.additionalProperties !== undefined && (b.properties !== undefined || b.patternProperties !== undefined)) || (a.items !== undefined && (b.prefixItems !== undefined)) || (a.contains !== undefined && (b.minContains !== undefined || b.maxContains !== undefined)) || (a.if !== undefined && (b.then !== undefined || b.else !== undefined)) || (a.unevaluatedProperties !== undefined && (b.properties !== undefined || b.patternProperties !== undefined || b.additionalProperties !== undefined || b.dependentSchemas !== undefined || b.allOf !== undefined || b.anyOf !== undefined || b.oneOf !== undefined || b.if !== undefined)) || (a.unevaluatedItems !== undefined && (b.items !== undefined || b.prefixItems !== undefined || b.contains !== undefined || b.allOf !== undefined || b.anyOf !== undefined || b.oneOf !== undefined || b.if !== undefined)) || (b.additionalProperties !== undefined && (a.properties !== undefined || a.patternProperties !== undefined)) || (b.items !== undefined && (a.prefixItems !== undefined)) || (b.contains !== undefined && (a.minContains !== undefined || a.maxContains !== undefined)) || (b.if !== undefined && (a.then !== undefined || a.else !== undefined));
+}
 function expandSchema(schema, file, source, documents, readFile, origin, external) {
     /** The recursive definitions, by the key of the definition: the name in the `$defs` of the result, the definition and, once inlined, its Schema (a definition of an `external` Schema has it already). */
     const recursive = new Map();
@@ -160,10 +163,16 @@ function expandSchema(schema, file, source, documents, readFile, origin, externa
             return fail("ref-unsupported", "$ref to a boolean Schema cannot have sibling keywords", `${doc.file}#${location}`);
         }
         // `$ref` and its sibling keywords are a conjunction (2020-12). A merge that lets one side win would change the meaning.
+        if (Object.keys(out).length === 0)
+            return referenced;
         for (const [keyword, value] of Object.entries(out)) {
             if (ANNOTATION_KEYWORDS.includes(keyword) || !Object.hasOwn(referenced, keyword) || deepEqual(referenced[keyword], value))
                 continue;
             fail("ref-unsupported", `the keyword '${keyword}' is next to a $ref and also in the referenced Schema with a different value; a conjunction cannot be merged into one keyword`, `${doc.file}#${location}/${keyword}`);
+        }
+        if (needsRefScope(referenced, out)) {
+            const target = out["x-ssot-violation"] === undefined ? referenced : { ...referenced, "x-ssot-violation": out["x-ssot-violation"] };
+            return { ...out, allOf: [target, ...(Array.isArray(out.allOf) ? out.allOf : [])] };
         }
         return { ...referenced, ...out };
     }
@@ -199,42 +208,42 @@ function fail(code, message, path) {
 }
 return (schema, { file, source }) => expandSchema(schema, file, source, new Map(), path => source.readDocuments(path));
 }
-import { contractChecks as module0 } from "./cli.command@1.0.0.js";
-import { contractChecks as module1 } from "./cli.config@1.0.0.js";
-import { contractChecks as module2 } from "./cli.document@1.0.0.js";
-import { contractChecks as module3 } from "./cli.document-local@1.0.0.js";
-import { contractChecks as module4 } from "./cli.markdown-options@1.0.0.js";
-import { contractChecks as module5 } from "./cli.memory-ref@1.0.0.js";
-import { contractChecks as module6 } from "./cli.reference-view@1.0.0.js";
-import { contractChecks as module7 } from "./cli.schema-table@1.0.0.js";
-import { contractChecks as module8 } from "./cli.slot@1.0.0.js";
+import { contractChecks as module0 } from "./foo.log.contracts.cli.command@1.0.0.js";
+import { contractChecks as module1 } from "./foo.log.contracts.cli.config@1.0.0.js";
+import { contractChecks as module2 } from "./foo.log.contracts.cli.document@1.0.0.js";
+import { contractChecks as module3 } from "./foo.log.contracts.cli.document-local@1.0.0.js";
+import { contractChecks as module4 } from "./foo.log.contracts.cli.markdown-options@1.0.0.js";
+import { contractChecks as module5 } from "./foo.log.contracts.cli.memory-ref@1.0.0.js";
+import { contractChecks as module6 } from "./foo.log.contracts.cli.reference-view@1.0.0.js";
+import { contractChecks as module7 } from "./foo.log.contracts.cli.schema-table@1.0.0.js";
+import { contractChecks as module8 } from "./foo.log.contracts.cli.slot@1.0.0.js";
 
 export const compiledBehaviors = {
-  "cli.document@1.0.0": { digest: "sha256:7d8c3c4dcf004e8dd44e3a5a7da2d8a98d737b260602568a7724af0940f97c52", load: () => import("./cli.document@1.0.0.js") },
-  "cli.document-local@1.0.0": { digest: "sha256:24d2011d7058298204e0202b624bef553298dc20258d4e012f93f6fe4d59e668", load: () => import("./cli.document-local@1.0.0.js") },
-  "cli.schema-table@1.0.0": { digest: "sha256:784512f218c7f67ebce7fc55e8c7b364c8738d7a6ce0c3ae03b19f45bfff7f66", load: () => import("./cli.schema-table@1.0.0.js") },
+  "foo.log.contracts.cli.document@1.0.0": { digest: "sha256:f531600217a14ad5ea37c3f359ae0a585e91e1334a7a1f5da602266a4faae5db", load: () => import("./foo.log.contracts.cli.document@1.0.0.js") },
+  "foo.log.contracts.cli.document-local@1.0.0": { digest: "sha256:15c62b96aaf6a1f9ba037c1bc9e7219646da88fd517b66901154a10480ba2ea9", load: () => import("./foo.log.contracts.cli.document-local@1.0.0.js") },
+  "foo.log.contracts.cli.schema-table@1.0.0": { digest: "sha256:44f9ec1a1555bfb6d570598c52106ee829e7d9e654d297890b8a877ab95f98c7", load: () => import("./foo.log.contracts.cli.schema-table@1.0.0.js") },
 };
 
 export const validators = {
-  get "cli.command@1.0.0"() { return module0().validate; },
-  get "cli.config@1.0.0"() { return module1().validate; },
-  get "cli.document@1.0.0"() { return module2().validate; },
-  get "cli.document-local@1.0.0"() { return module3().validate; },
-  get "cli.markdown-options@1.0.0"() { return module4().validate; },
-  get "cli.memory-ref@1.0.0"() { return module5().validate; },
-  get "cli.reference-view@1.0.0"() { return module6().validate; },
-  get "cli.schema-table@1.0.0"() { return module7().validate; },
-  get "cli.slot@1.0.0"() { return module8().validate; },
+  get "foo.log.contracts.cli.command@1.0.0"() { return module0().validate; },
+  get "foo.log.contracts.cli.config@1.0.0"() { return module1().validate; },
+  get "foo.log.contracts.cli.document@1.0.0"() { return module2().validate; },
+  get "foo.log.contracts.cli.document-local@1.0.0"() { return module3().validate; },
+  get "foo.log.contracts.cli.markdown-options@1.0.0"() { return module4().validate; },
+  get "foo.log.contracts.cli.memory-ref@1.0.0"() { return module5().validate; },
+  get "foo.log.contracts.cli.reference-view@1.0.0"() { return module6().validate; },
+  get "foo.log.contracts.cli.schema-table@1.0.0"() { return module7().validate; },
+  get "foo.log.contracts.cli.slot@1.0.0"() { return module8().validate; },
 };
 
 export const valueCheckers = {
-  get "cli.command@1.0.0"() { return module0().checkValue; },
-  get "cli.config@1.0.0"() { return module1().checkValue; },
-  get "cli.document@1.0.0"() { return module2().checkValue; },
-  get "cli.document-local@1.0.0"() { return module3().checkValue; },
-  get "cli.markdown-options@1.0.0"() { return module4().checkValue; },
-  get "cli.memory-ref@1.0.0"() { return module5().checkValue; },
-  get "cli.reference-view@1.0.0"() { return module6().checkValue; },
-  get "cli.schema-table@1.0.0"() { return module7().checkValue; },
-  get "cli.slot@1.0.0"() { return module8().checkValue; },
+  get "foo.log.contracts.cli.command@1.0.0"() { return module0().checkValue; },
+  get "foo.log.contracts.cli.config@1.0.0"() { return module1().checkValue; },
+  get "foo.log.contracts.cli.document@1.0.0"() { return module2().checkValue; },
+  get "foo.log.contracts.cli.document-local@1.0.0"() { return module3().checkValue; },
+  get "foo.log.contracts.cli.markdown-options@1.0.0"() { return module4().checkValue; },
+  get "foo.log.contracts.cli.memory-ref@1.0.0"() { return module5().checkValue; },
+  get "foo.log.contracts.cli.reference-view@1.0.0"() { return module6().checkValue; },
+  get "foo.log.contracts.cli.schema-table@1.0.0"() { return module7().checkValue; },
+  get "foo.log.contracts.cli.slot@1.0.0"() { return module8().checkValue; },
 };

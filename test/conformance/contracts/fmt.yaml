@@ -7,6 +7,10 @@ info:
 command_sets:
   fmt:
     executable: fmt
+    global_options:
+      - name: profile
+        schema:
+          type: string
     commands:
       format:
         path: []
@@ -53,6 +57,11 @@ command_sets:
 
       version-info:
         summary: Print build information.
+        options:
+          - name: width
+            value_name: cols
+            schema:
+              type: integer
         exits:
           '0':
             description: Printed.

@@ -5,6 +5,7 @@ import { runGenerators, type GenerateSource } from "../generators/index.js";
 import type { GenerateResult } from "../generated/types.js";
 import type { CliContractsConfig } from "../generated/contract-types.js";
 import type { ValidateResult } from "../generated/types.js";
+import { InvalidArgsError } from "./invalid-args.js";
 
 export interface GenerateOptions {
   file?: string[];
@@ -32,6 +33,13 @@ export async function runGenerate(
 ): Promise<GenerateResult | ValidationFailed> {
   const config = options.config;
   const generatorConfigs = config?.generators ?? {};
+  const unknown = (options.generators ?? []).filter((name) => !Object.hasOwn(generatorConfigs, name));
+  if (unknown.length > 0) {
+    throw new InvalidArgsError(
+      "INVALID_ARGS",
+      `The config declares no generator ${unknown.map((name) => JSON.stringify(name)).join(", ")} (it declares: ${Object.keys(generatorConfigs).join(", ") || "none"})`,
+    );
+  }
 
   if (Object.keys(generatorConfigs).length === 0 || contractFiles.length === 0) {
     return { generators: [] };

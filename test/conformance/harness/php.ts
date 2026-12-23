@@ -52,9 +52,10 @@ use CliContracts\\Runtime as Rt;
 use ${ns}\\CommandHandlers;
 use ${ns}\\Program;
 
+require ${phpString(join(REPO, "php/vendor/autoload.php"))};
+
 spl_autoload_register(static function (string $class): void {
     $roots = [
-        'CliContracts\\\\Runtime\\\\' => ${phpString(join(REPO, "php/src"))},
         ${phpString(`${ns}\\`)} => ${phpString(join(workDir, c.name))},
     ];
     foreach ($roots as $prefix => $dir) {
@@ -173,9 +174,10 @@ declare(strict_types=1);
 
 use CliContracts\\Runtime as Rt;
 
+require ${phpString(join(REPO, "php/vendor/autoload.php"))};
+
 spl_autoload_register(static function (string $class): void {
     $roots = [
-        'CliContracts\\\\Runtime\\\\' => ${phpString(join(REPO, "php/src"))},
 ${roots.join("\n")}
     ];
     foreach ($roots as $prefix => $dir) {

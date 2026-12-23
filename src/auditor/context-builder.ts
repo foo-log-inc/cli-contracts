@@ -1,7 +1,7 @@
 import { stringifyYaml } from "ssot-contracts/yaml";
 import type { CliContractsDocument } from "../generated/contract-types.js";
 import type { DiffResult } from "../generated/types.js";
-import { optionSpellings } from "../contract-source.js";
+import { commandXAgentDiagnostics, optionSpellings } from "../contract-source.js";
 import { normalizeOptions } from "../normalizer.js";
 
 /**
@@ -176,9 +176,27 @@ const REFERENCE_OPTIONS = [
 const REFERENCE_EXIT_CODES = ["0", "1", "10", "11", "12"] as const;
 
 const REFERENCE_XAGENT_REQUIRED = ["safeDryRunOption"] as const;
-const REFERENCE_XAGENT_RECOMMENDED = [
-  "sideEffectNote", "expectedDurationMs", "retryableExitCodes",
-] as const;
+/** The recommended members of an x-agent, each with a value of its type, which the x-agent that asks the validator about them holds. */
+const REFERENCE_XAGENT_RECOMMENDED: Record<string, unknown> = {
+  sideEffectNote: "", expectedDurationMs: 0, retryableExitCodes: [],
+};
+
+/** The rule of the validator that reports a member of an x-agent that the effects of its command replace. */
+const XAGENT_DEPRECATED_FIELD = "xagent-deprecated-field";
+
+/**
+ * The recommended members of an x-agent of each command of `cmds`, in their order, apart from those that the validator reports as
+ * deprecated for it (rule xagent-deprecated-field: the effects of the command or of its options replace them): the diagnostics of an
+ * x-agent with every recommended member, given to each command, checked once for all the commands.
+ */
+async function recommendedXAgentMembers(cmds: readonly Record<string, unknown>[]): Promise<string[][]> {
+  return (await commandXAgentDiagnostics(cmds, REFERENCE_XAGENT_RECOMMENDED, "")).map((diagnostics) => {
+    const failure = diagnostics.find((d) => d.severity === "error");
+    if (failure !== undefined) throw new Error(`the x-agent with the recommended members is invalid: ${failure.path}: ${failure.message}`);
+    const deprecated = new Set(diagnostics.filter((d) => d.rule === XAGENT_DEPRECATED_FIELD).map((d) => d.path.slice("/x-agent/".length)));
+    return Object.keys(REFERENCE_XAGENT_RECOMMENDED).filter((k) => !deprecated.has(k));
+  });
+}
 
 interface CommandPreAnalysis {
   command_id: string;
@@ -206,7 +224,7 @@ function isAuditResultRef(ref: string): boolean {
 }
 
 function analyzeCommand(
-  cmdId: string, setId: string, cmd: Record<string, unknown>,
+  cmdId: string, setId: string, cmd: Record<string, unknown>, recommended: readonly string[],
 ): CommandPreAnalysis {
   const options = (cmd.options ?? []) as Array<{ name: string }>;
   const optionNames = options.map((o) => o.name);
@@ -224,8 +242,8 @@ function analyzeCommand(
     ? REFERENCE_XAGENT_REQUIRED.filter((k) => !(k in xAgent!))
     : [...REFERENCE_XAGENT_REQUIRED];
   const xAgentMissingRecommended = xAgentPresent
-    ? REFERENCE_XAGENT_RECOMMENDED.filter((k) => !(k in xAgent!))
-    : [...REFERENCE_XAGENT_RECOMMENDED];
+    ? recommended.filter((k) => !(k in xAgent!))
+    : [...recommended];
 
   let stdoutSchemaRef: string | null = null;
   let hasAgentAuditResultShape = false;
@@ -267,14 +285,10 @@ export async function buildReferenceCheckContext(
   sections.push("# CLI Contract: Reference Conformance Check");
   sections.push(`## Info\n- Title: ${doc.info.title}\n- Version: ${doc.info.version}`);
 
-  const analyses: CommandPreAnalysis[] = [];
-
-  for (const [setId, cs] of Object.entries(doc.command_sets)) {
-    for (const [cmdId, cmd] of Object.entries(cs.commands)) {
-      const cmdRecord = cmd as unknown as Record<string, unknown>;
-      analyses.push(analyzeCommand(cmdId, setId, cmdRecord));
-    }
-  }
+  const commands = Object.entries(doc.command_sets).flatMap(([setId, cs]) =>
+    Object.entries(cs.commands).map(([cmdId, cmd]) => ({ setId, cmdId, cmd: cmd as unknown as Record<string, unknown> })));
+  const recommended = await recommendedXAgentMembers(commands.map((c) => c.cmd));
+  const analyses: CommandPreAnalysis[] = commands.map((c, i) => analyzeCommand(c.cmdId, c.setId, c.cmd, recommended[i]));
 
   sections.push(`## Total Commands: ${analyses.length}`);
 

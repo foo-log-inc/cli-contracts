@@ -1,9 +1,11 @@
+import { isDeepStrictEqual } from "node:util";
 import type { Argument, Constraints, Group, JsonSchema, NormalizedCommand, NormalizedContext, NormalizedOption } from "../generated/contract-types.js";
 import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { policyDef } from "../policy-definition.js";
 import { optionFlags, optionTakesManyValues } from "../option-flags.js";
 import { requiredOneOfGroups } from "../constraints.js";
 import {
+  BUILTIN_EXTRACT_ARGUMENT,
   BUILTIN_EXTRACT_COMMAND,
   commandIsLlmPowered,
   commandOptions,
@@ -12,12 +14,7 @@ import {
   registeredGlobalOptions,
 } from "../program-options.js";
 
-// The program a contract generates, as the sequence of commander registrations
-// that builds it. Every language's generator renders the command tree that
-// replaying this sequence on commander gives (see commander-tree.ts).
-
-/** The width every generated program wraps its help at. */
-export const HELP_WIDTH = 80;
+// 全言語が同じ順序で、親から子へ登録する。
 
 /** What the program checks of each value of an option or an argument before its command runs. */
 export interface ValueRules {
@@ -103,18 +100,7 @@ export interface CommandAction {
 /** A contract command. */
 export interface CommandStep {
   kind: "command";
-  /**
-   * How the command is registered:
-   * - `chain`: a subcommand of its parent path.
-   * - `default`: an empty path; a hidden default subcommand of the program, named by the command id.
-   * - `self`: a path other commands are nested under; the group at that path runs it as its
-   *   hidden default subcommand of the same name, and lists its options in the group's help.
-   */
-  form: "chain" | "default" | "self";
-  /** The command's path; for `default`, the program's path ([]). */
   path: string[];
-  /** For `self`, whether this registration creates the group (no nested command came first). */
-  createsGroup: boolean;
   name: string;
   description: string;
   arguments: ArgumentRegistration[];
@@ -158,7 +144,7 @@ export function buildPolicyDefinitions(ctx: NormalizedContext): Array<[string, P
   return ctx.command_sets.flatMap((cs) =>
     cs.commands.map((cmd): [string, PolicyDef] => [
       cmd.id,
-      policyDef(cmd.id, { effects: cmd.effects, options: cmd.all_options, env: cs.env }),
+      policyDef(cmd.id, { effects: cmd.effects, options: cmd.all_options, arguments: cmd.arguments, env: cs.env }),
     ]),
   );
 }
@@ -176,9 +162,7 @@ export function optionRegistrations(opt: NormalizedOption): OptionRegistration[]
   const { flags, negated, key, noPrefixed } = optionFlags(opt);
   const description = opt.description ?? "";
   const def = opt.schema?.default;
-  // commander keeps a boolean default as given and expects a string for any
-  // other option; a repeatable option's default is the array of its values,
-  // which the first value given replaces (cli-program.ts _valueEntry).
+  // 明示値のある反復 option に既定値を混ぜない。
   const many = optionTakesManyValues(opt);
   const defaultValue =
     def === undefined
@@ -281,7 +265,7 @@ function argumentRegistrations(cmd: NormalizedCommand): ArgumentRegistration[] {
  * them: the mutuallyExclusive groups, then the requiredOneOf groups, then the
  * requiredTogether groups. A name is one of `options` (those of the command
  * and the global options of its command set; by name or alias), else one of
- * the command's `args` (cli.document's constraint-unknown-reference rejects any
+ * the command's `args` (foo.log.contracts.cli.document's constraint-unknown-reference rejects any
  * other).
  */
 function constraintRegistrations(
@@ -307,27 +291,79 @@ function constraintRegistrations(
   ];
 }
 
+/** The option the program prints its version with (commander's `-V, --version`). */
+export const PROGRAM_VERSION_OPTION = { alias: "V", long: "--version" } as const;
+
+/**
+ * Throws when the contract declares an option the program cannot register as
+ * declared: an option of a command that uses the flags of the program's
+ * version or of a global option the program registers (those of the first
+ * command set, and --introspect in a contract with effects), a global option
+ * of a later command set that the first command set (whose global options are
+ * the program's) does not declare the same way, or an option with more than
+ * one alias (the program registers one).
+ */
+function assertProgramOptions(ctx: NormalizedContext): void {
+  const fail = (message: string): never => {
+    throw new Error(`Cannot generate the program: ${message}`);
+  };
+  const oneAlias = (opt: NormalizedOption, where: string): void => {
+    const aliases = opt.aliases ?? [];
+    if (aliases.length > 1) {
+      fail(`${where} has ${aliases.length} aliases (${aliases.map((a) => `-${a}`).join(", ")}), and the program registers one: keep one alias`);
+    }
+  };
+  // The program's version, and the global options it registers (those of the first command set, and --introspect).
+  const programOptions = [
+    { use: "to print its version", aliases: [PROGRAM_VERSION_OPTION.alias], spellings: [PROGRAM_VERSION_OPTION.long] },
+    ...registeredGlobalOptions(ctx).map((g) => ({ use: `as the global option "${g.name}"`, aliases: g.aliases ?? [], spellings: g.spellings })),
+  ];
+  const [first, ...later] = ctx.command_sets;
+  for (const cs of ctx.command_sets) {
+    for (const opt of cs.global_options) oneAlias(opt, `the global option "${opt.name}" of the command set "${cs.id}"`);
+    for (const cmd of cs.commands) {
+      for (const opt of cmd.options) {
+        const where = `the option "${opt.name}" of the command "${cmd.full_id}"`;
+        for (const own of programOptions) {
+          const used = [
+            ...(opt.aliases ?? []).filter((a) => own.aliases.includes(a)).map((a) => `-${a}`),
+            ...opt.spellings.filter((s) => own.spellings.includes(s)),
+          ];
+          if (used.length > 0) fail(`${where} uses ${used.join(", ")}, which the program uses ${own.use}: rename the option, or change its alias`);
+        }
+        oneAlias(opt, where);
+      }
+    }
+  }
+  // The description of an option does not change how the program reads it.
+  const parsed = ({ description: _description, ...opt }: NormalizedOption): Omit<NormalizedOption, "description"> => opt;
+  for (const cs of later) {
+    for (const opt of cs.global_options) {
+      if (!first!.global_options.some((g) => isDeepStrictEqual(parsed(g), parsed(opt)))) {
+        fail(
+          `the global option "${opt.name}" of the command set "${cs.id}" is not declared the same way (apart from its description) among the global options of the first command set "${first!.id}", ` +
+            `which are the program's global options: declare it the same way there, or declare it as an option of the commands of "${cs.id}"`,
+        );
+      }
+    }
+  }
+}
+
 /**
  * The program generated from a contract. With `withExtract`, the program gets
  * the built-in extract command unless the contract declares one.
  */
 export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean): ProgramModel {
   const hasEffects = contextHasEffects(ctx);
+  assertProgramOptions(ctx);
   const hasExtract = withExtract && hasBuiltinExtract(ctx);
   // The program takes its name and global options from the first command set.
   const primaryCs = ctx.command_sets[0];
 
-  // commander provides --version and --help itself.
   const globalOptions = registeredGlobalOptions(ctx).flatMap(optionRegistrations);
 
   const createdPrefixes = new Set<string>();
-  const ancestorPrefixes = new Set(
-    ctx.command_sets.flatMap((cs) =>
-      cs.commands.flatMap((cmd) =>
-        cmd.path.slice(0, -1).map((_, i) => prefixKey(cmd.path.slice(0, i + 1))),
-      ),
-    ),
-  );
+
 
   const steps: ProgramStep[] = [];
 
@@ -348,27 +384,15 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
     for (const cmd of cs.commands) {
       const path = cmd.path;
       if (path.length > 1) ensureAncestors(path, cs.groups);
-      // An empty path means the command is invoked without a subcommand name.
-      // commander still needs a name to register it under, so the command id
-      // supplies one and the registration is the program's hidden default.
-      const form: CommandStep["form"] =
-        path.length === 0 ? "default" : ancestorPrefixes.has(prefixKey(path)) ? "self" : "chain";
-      const nameSegments = form === "default" ? cmd.id.split(".") : path;
+      const nameSegments = path.length === 0 ? cmd.id.split(".") : path;
       const name = nameSegments[nameSegments.length - 1];
       if (name === undefined || name === "") {
         throw new Error(`Command ${cmd.id} has no name to register`);
       }
-      let createsGroup = false;
-      if (form === "self") {
-        const key = prefixKey(path);
-        createsGroup = !createdPrefixes.has(key);
-        createdPrefixes.add(key);
-      }
+      createdPrefixes.add(prefixKey(path));
       steps.push({
         kind: "command",
-        form,
         path,
-        createsGroup,
         name,
         description: cmd.summary,
         arguments: argumentRegistrations(cmd),
@@ -381,7 +405,7 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
 
   if (hasExtract) {
     const extractArguments: ArgumentRegistration[] = [
-      { name: "commands", required: false, variadic: true, description: "Command IDs to extract. Use dot notation." },
+      { name: BUILTIN_EXTRACT_ARGUMENT, required: false, variadic: true, description: "Command IDs to extract. Use dot notation." },
     ];
     steps.push({
       kind: "extract",

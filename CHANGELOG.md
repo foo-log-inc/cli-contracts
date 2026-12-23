@@ -1,5 +1,97 @@
 # Changelog
 
+## 0.37.21（2026-12-23）
+
+- 公開ライブラリに必要なコードを組み込み、利用側での ssot-contracts と behavior-contracts のインストールを不要にした。配布物から source map と内部用の型宣言を除いた。
+
+## 0.37.20（2026-12-23）
+
+### 破壊的変更
+
+- 正規表現の文字範囲の両端を文字列から整数のコードポイントに変更した。生成物と runtime は同じ版で使い、更新時に再生成が必要になる。
+
+### 修正
+
+- TypeScript で正規表現の文字範囲をコードポイント順に判定する。例えば `^[\uE000-\u{10000}]$` は、正規表現の `u` フラグを指定した場合と同じく U+10000 に一致する。
+
+### 内部変更
+
+- behavior-contracts を 0.13.32、ssot-contracts を 0.21.29 に更新した。数値の符号、整数部、小数部、指数と形式の妥当性を一度の走査で求める。
+
+## 0.37.19（2026-12-22）
+
+### 破壊的変更
+
+- TypeScript は commander 14.0.3 以上の 14 系または 15 系、Go は Cobra、Rust は clap、Python は標準の argparse、PHP は Symfony Console を使用する。構文、help、診断文は各ライブラリに従い、分類できない構文エラーは `commander.usageError` に統合する。
+- 空の path に対する隠しコマンド名は TypeScript 固有の挙動となる。他の言語では、例えば `fmt format a.go` の `format` は先頭のファイル名として扱う。
+- 生成器と各言語の runtime を揃えて再生成する。TypeScript は生成先で commander が必要になる。`runtimeImport` と従来の `bc/bc-runtime/` のコピーは不要になる。Rust の最小対応版は 1.85。
+- Go の親子同名 flag は子の前に指定しても子に渡る。負数の指定と help の呼び出し方は [構文の互換性](README.md#構文の互換性) を参照。
+
+### 修正
+
+- global option と組み込みの `extract` で名前や別名が重なる場合、`extract` の後では子の option を優先する。親の `-a` が値を取る場合も `extract -a --format json` は全コマンドを JSON で返す。
+- 組み込みの `extract` と別名だけが重なる global option（例 `-F, --fmt`）は、長い名前も `extract` の前に置く。TypeScript では `extract other --fmt x` は `commander.unknownOption` になるため、`--fmt x extract other` と指定する。
+- global option が `-h` を使う場合、子コマンドの help にも `--help` だけを表示し、`-h` を help の別名として表示しない。
+
+### 内部変更
+
+- ssot-contracts を 0.21.27 に更新し、CLI 文書と JSON Schema の表を生成する契約を TypeScript で直接実行できるようにした。ssot-contracts は behavior-contracts 0.13.30 を使用し、Go・Rust・Python・PHP の runtime 生成には引き続き 0.13.29 を使用する。TypeScript の runtime は宣言から直接実行用のコードを生成する。
+
+## 0.37.18（2026-12-22）
+
+### 破壊的変更
+
+- ssot-contracts を 0.21.26 に更新した。YAML の明示キー（`?`）は `yaml-error` になる。通常の `key: value` に書き換える。
+
+### 修正
+
+- YAML の引用値や anchor に続くコメントと、字下げのない列の読み取りを修正した。
+
+## 0.37.17（2026-12-22）
+
+### 挙動の変更
+
+- パッケージに含める Contract と Renderer Contract の id を、名前空間 `foo.log.contracts` の下に移した（foo-log-inc/ssot-contracts#141（foolog の側の Contract の id を名前空間 foo.log.contracts.<名前> に揃える））。
+  - Contract: `cli.document`・`cli.document-local`・`cli.command`・`cli.config`・`cli.slot`・`cli.markdown-options`・`cli.memory-ref`・`cli.reference-view`・`cli.schema-table` は `foo.log.contracts.cli.<名前>` になる（例: `cli.document` は `foo.log.contracts.cli.document`）。
+  - Renderer Contract: `cli-reference`・`option-lists`・`custom` は `foo.log.contracts.<名前>` になる。
+  - パッケージの `contracts/`・`renderers/` を ssot-contracts から旧 id で参照している設定（`contract:`・`extends:`・`--contract`・Renderer の入力の `$ref`）は、新しい id に書き替える。生成した Behavior のファイル名（`dist/generated/behaviors/<id>@<版>.js`）も新しい id になる。cli-contracts の command の引数・option・終了コードは変わらない。
+- `cli-contracts agents` の出力と、LLM の command が agent-contracts-runtime に渡す DSL に、`dsl/` で宣言済みの guardrails・guardrail_policies と artifact `ssot-contracts-definitions` が含まれるようになった（foo-log-inc/cli-contracts#199（公開の src/generated/dsl が dsl/ より古く guardrails が runtime に渡らず、CI の生成物の検査もこのずれを検知しない））。
+
+### 修正
+
+- `check-reference` が、effects を宣言した command（command か option の effects）について、`validate` が非推奨とする `x-agent.sideEffectNote` を推奨の項目として LLM への入力に入れていた。推奨から外す条件は `validate` の rule `xagent-deprecated-field` と同じにし、エージェントの定義 `cli-reference-checker` と README の文言もそろえた（foo-log-inc/cli-contracts#198（check-reference が、validate が非推奨とする x-agent.sideEffectNote を推奨の項目として LLM に案内する））。
+- 公開の `src/generated/dsl` を `dsl/` から作り直した。CI の生成物の検査の段で `agent-runtime generate` も実行し、dsl の生成物のずれを失敗にする（foo-log-inc/cli-contracts#199（公開の src/generated/dsl が dsl/ より古く guardrails が runtime に渡らず、CI の生成物の検査もこのずれを検知しない））。
+- cli-contracts 自身の契約の 7 command の `x-agent.sideEffectNote`・`idempotent`（非推奨の項目）を effects に移し、自身の契約の `validate` の warning を 0 件にした。`docs/cli-reference.md` から該当の x-agent の項目が無くなる。
+
+### 文書
+
+- README の引数の `index` と、schemas/cli-contract.schema.json の `index` の説明を実装に合わせた。生成する program とラッパーは引数を `arguments` の並びで扱い、`index` を使わない。生成物は変わらない（foo-log-inc/cli-contracts#223（引数の index の指定を生成する program とラッパーが使わず、README の記載と一致しない））。
+- README の `diff` の schema の比較の説明に、`additionalProperties` が schema の場合、片方にだけある property をその schema で照合することを書いた（foo-log-inc/cli-contracts#221（diff が README の破壊的変更を検出し、契約と README の option・adapter の宣言を実装と一致させる））。
+
+## 0.37.16（2026-12-22）
+
+### 挙動の変更
+
+- これまで成功していた `validate` または program の生成が失敗する契約がある（foo-log-inc/cli-contracts#219（program が宣言どおりに解釈しない option の宣言を validate か program の生成の誤りにする））。
+  - `validate`: command の option が、同じ command set の global option の alias・long flag（`--<name>`、既定が true の boolean の `--no-<name>`）を使う契約は `global-option-overlap` の誤りになる。
+  - program の生成: command の option が `--version`・`-V`、または program が登録する global option（1 つ目の command set の global option と、effects を宣言した契約の `--introspect`）の alias・long flag を使う契約、2 つ目以降の command set の global option が 1 つ目の command set に description を除いて同じ定義で無い契約、alias が 2 件以上の option を持つ契約は、program の生成が誤りになる。誤りの文に対象と直し方を書く。TypeScript の `emitProgram: false`・docs・custom の生成、`validate`・`diff` は成功する。Go・Rust・Python・PHP の生成器は program を必ず生成するため失敗する。
+- `diff` の `--base`・`--head`・`--contract-path`・`--text` を削除し、old と new を必須にした。`diff` は README の「Breaking Change Detection」の変更を全て検出するため、これまで終了コード 0 だった比較が 7 になる場合がある（foo-log-inc/cli-contracts#221（diff の破壊的変更の検出と、契約・README に記載した option・adapter を実装と一致させる））。
+- LLM の command の `--adapter` から `gemini` を、環境変数の宣言から `GEMINI_API_KEY` を削除した（依存の agent-contracts-runtime の adapter は `mock`・`claude`・`openai`）。README の表の `cursor` も削除した（同上）。
+- 生成するラッパー（TypeScript・Go・Python・PHP・Rust）と `test` は、2 文字以上で `-` から始まる値がある呼び出しだけ、option を `--name=値`、位置引数を `--` の後に置く。該当する値の無い呼び出しの引数は変わらない。`--name=値` や `--` を受け付けない CLI に該当する値を渡す呼び出しは失敗する（foo-log-inc/cli-contracts#218（生成ラッパーと test が CLI を契約どおりに呼び出す））。
+
+### 修正
+
+- 生成するラッパーと `test` が、呼び出し側の値を値のまま CLI に渡すようにした。TypeScript のラッパーと `test` は、CLI の出力を全て受け取り、stdin を読む CLI でも終わるようにした（foo-log-inc/cli-contracts#218（生成ラッパーと test が CLI を契約どおりに呼び出す））。
+- command の option と global option が同じ flag を使う契約、program が登録しない宣言（`--version` 等と重なる option、2 つ目以降の command set の global option、2 件目以降の alias）を持つ契約で、program が宣言と異なる解釈をしていた（foo-log-inc/cli-contracts#219（program が宣言どおりに解釈しない option の宣言を validate か program の生成の誤りにする））。
+- command の失敗・名前の不一致を正しく判定する（foo-log-inc/cli-contracts#220（command が失敗・不一致を正しく判定する））。
+  - `test` は、起動できない・signal で終わる・時間内に終わらない CLI の case を失敗にする。配列の値は要素ごとに渡し、repeatable の option は値ごとに flag を付ける。
+  - `test` は、case の `args` を command の引数の宣言の並び（生成した program が読む順）で渡す。command が宣言していない引数の名前は、宣言していない option と同じく誤りにする。
+  - `generate` の未知の生成器名、`test` の未知の `--profile`・`--case` は終了コード 2、`extract` の一致しない command ID は終了コード 8 になる（これまでは 0）。
+  - `version-sync` は info.version を YAML として読んだ値（引用符・行末の comment を除く）で比べる。
+  - `generate --clean` は、全生成器の描画の後、書き込みの前に出力を 1 回だけ削除する。同じ出力先の生成器のファイルが消えなくなった。
+- `diff` が、path の変更、引数の順序の変更、任意から必須への変更、alias・`--no-<name>` の削除、互換性の無い schema の変更などを検出していなかった（foo-log-inc/cli-contracts#221（diff の破壊的変更の検出と、契約・README に記載した option・adapter を実装と一致させる））。
+- 生成する PHP の doc comment が、契約の任意の文字列に対して構文として正しくなるようにした。生成する program の `--introspect` の policy が、file.mode を宣言した引数の読み書きを含んでいなかった。引数の読み書きは `source` が `argument:<name>` の項目になり、`active_options` には含めない。全言語の program に反映するには生成し直す（foo-log-inc/cli-contracts#222（生成する PHP の型注釈と policy に契約の内容を正しく反映する））。
+
 ## 0.37.15（2026-12-22）
 
 ### 破壊的変更

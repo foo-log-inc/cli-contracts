@@ -1,12 +1,12 @@
 /**
- * The Behaviors of the Contract cli.document (contracts/cli-document.contract.yaml): the semantic rules of a cli-contract.yaml
+ * The Behaviors of the Contract foo.log.contracts.cli.document (contracts/cli-document.contract.yaml): the semantic rules of a cli-contract.yaml
  * document, written in the vocabulary of behavior-contracts. The Contract names each method with `sourceRef`; ssot-contracts takes
  * the source of the method from this file, so the file is not compiled on its own and declares no import.
  *
  * Each invariant reports one item for each place that breaks its rule, at the JSON Pointer of that place. A name in a JSON Pointer is
  * written as its token (RFC 6901: `~` as `~0`, `/` as `~1`), which the operation commandSets gives. The commands of a command set are
- * taken in the code point order of their names (the order of `Object.keys` in behavior-contracts), except by duplicateCommandPath, whose
- * report depends on the order: it takes them in the order the document writes them, from the Instances of the Contract cli.command (the
+ * taken in the UTF-16 order of their names (`toSorted` in behavior-contracts), except by duplicateCommandPath, whose
+ * report depends on the order: it takes them in the order the document writes them, from the Instances of the Contract foo.log.contracts.cli.command (the
  * inverse Relation commands).
  *
  * behavior-contracts inlines an operation where it is called, and builds the result of a `map` or a `reduce` inside an expression by
@@ -21,20 +21,21 @@ export class CliContractsDocument {
    * that differ from their token, as a `map` over every command inside an expression copies the array at each element.
    */
   @behavior static commandSets(self: Self): { set: string; base: string; ids: string[]; escaped: { name: string; token: string }[] }[] {
-    const setNames: string[] = Object.keys(self.command_sets);
+    const commands = Object.keys(self.command_sets).toSorted().map((s) => ({
+      set: s,
+      ids: Object.keys(self.command_sets[s]?.commands ?? {}).toSorted(),
+    }));
     const names: string[] = [
-      ...setNames,
-      ...setNames
-        .map((s) => [...Object.keys(self.command_sets[s]?.groups ?? {}), ...Object.keys(self.command_sets[s]?.commands ?? {})])
-        .flat(),
+      ...commands.map((cs) => cs.set),
+      ...commands.map((cs) => [...Object.keys(self.command_sets[cs.set]?.groups ?? {}).toSorted(), ...cs.ids]).flat(),
     ];
     const escaped: { name: string; token: string }[] = names
-      .filter((n) => /[~\/]/.test(n))
+      .filter((n) => /[~\/]/u.test(n))
       .map((n) => ({ name: n, token: [...n].map((ch) => (ch === "/" ? "~1" : ch === "~" ? "~0" : ch)).join("") }));
-    const sets: { set: string; base: string; ids: string[]; escaped: { name: string; token: string }[] }[] = setNames.map((s) => ({
-      set: s,
-      base: "/command_sets/" + escaped.reduce((t: string, e) => (e.name === s ? e.token : t), s),
-      ids: Object.keys(self.command_sets[s]?.commands ?? {}),
+    const sets: { set: string; base: string; ids: string[]; escaped: { name: string; token: string }[] }[] = commands.map((cs) => ({
+      set: cs.set,
+      base: "/command_sets/" + escaped.reduce((t: string, e) => (e.name === cs.set ? e.token : t), cs.set),
+      ids: cs.ids,
       escaped: escaped,
     }));
     return sets;
@@ -85,12 +86,12 @@ export class CliContractsDocument {
           name: o.name,
           aliases: o.aliases ?? [],
           spellings:
-            o.schema !== null && Wire.asString(o.schema.type) === "boolean" && Wire.asBool(o.schema.default) === true
+            o.schema != null && Wire.asString(o.schema.type) === "boolean" && Wire.asBool(o.schema.default) === true
               ? ["--" + o.name, "--no-" + o.name]
               : ["--" + o.name],
-          isBoolean: o.schema !== null && Wire.asString(o.schema.type) === "boolean",
-          hasDefault: o.schema !== null && Wire.typeOf(o.schema.default) !== "null",
-          defaultIsBoolean: o.schema !== null && Wire.asBool(o.schema.default) !== null,
+          isBoolean: o.schema != null && Wire.asString(o.schema.type) === "boolean",
+          hasDefault: o.schema != null && Wire.typeOf(o.schema.default) !== "null",
+          defaultIsBoolean: o.schema != null && Wire.asBool(o.schema.default) !== null,
         })),
       })),
     );
@@ -119,7 +120,7 @@ export class CliContractsDocument {
     // The spelling of a command is its path joined with spaces, else its name with the dots replaced by spaces. Replacing the dots is
     // one-to-one on the names without a space, so only a command with a path or with a space in its name can share its spelling with
     // another command: the commands whose spelling is one of theirs are compared, in the order the document writes them (the order of
-    // the Instances of cli.command, `commands`). A command spelled like a command before it is reported; the other one is the first
+    // the Instances of foo.log.contracts.cli.command, `commands`). A command spelled like a command before it is reported; the other one is the first
     // with that spelling.
     const nested: VerdictItem[][] = sets.map((cs) =>
       [
@@ -127,10 +128,10 @@ export class CliContractsDocument {
           .filter(
             (c) =>
               c.$commandSet === cs.set &&
-              ((self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path !== null || c.$name.indexOf(" ") >= 0),
+              ((self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path != null || c.$name.indexOf(" ") >= 0),
           )
           .map((c) =>
-            (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path === null
+            (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path == null
               ? [...c.$name].map((ch) => (ch === "." ? " " : ch)).join("")
               : ((self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path ?? []).join(" "),
           ),
@@ -141,7 +142,7 @@ export class CliContractsDocument {
               (c) =>
                 c.$commandSet === cs.set &&
                 special.includes(
-                  (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path === null
+                  (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path == null
                     ? [...c.$name].map((ch) => (ch === "." ? " " : ch)).join("")
                     : ((self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path ?? []).join(" "),
                 ),
@@ -149,7 +150,7 @@ export class CliContractsDocument {
             .map((c) => ({
               id: c.$name,
               spelled:
-                (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path === null
+                (self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path == null
                   ? [...c.$name].map((ch) => (ch === "." ? " " : ch)).join("")
                   : ((self.command_sets[cs.set]?.commands ?? {})[c.$name]?.path ?? []).join(" "),
             }))
@@ -191,11 +192,11 @@ export class CliContractsDocument {
     const nested: VerdictItem[][] = sets
       .filter((cs) => cs.ids.length > 0)
       .map((cs) =>
-        Object.keys(self.command_sets[cs.set]?.groups ?? {})
+        Object.keys(self.command_sets[cs.set]?.groups ?? {}).toSorted()
           .filter(
             (g) =>
               !cs.ids.some((c) =>
-                (self.command_sets[cs.set]?.commands ?? {})[c]?.path === null
+                (self.command_sets[cs.set]?.commands ?? {})[c]?.path == null
                   ? c.startsWith(g + ".")
                   : ((self.command_sets[cs.set]?.commands ?? {})[c]?.path ?? [])
                       .reduce(
@@ -222,13 +223,13 @@ export class CliContractsDocument {
 
   @behavior static invalidExitCode(self: Self): VerdictWithItems {
     const sets = this.commandSets(self);
-    // The Schema admits one to three digits as the key of an exit, so a code above 255 has three digits and is greater than "255".
+    // The Schema admits one to three digits as the key of an exit, so the invalid range is 256 through 999.
     const nested: VerdictItem[][] = sets.map((cs) =>
       cs.ids.reduce(
         (acc: VerdictItem[], c) => [
           ...acc,
-          ...Object.keys((self.command_sets[cs.set]?.commands ?? {})[c]?.exits ?? {})
-            .filter((code) => code.length === 3 && code > "255")
+          ...Object.keys((self.command_sets[cs.set]?.commands ?? {})[c]?.exits ?? {}).toSorted()
+            .filter((code) => /^(25[6-9]|2[6-9][0-9]|[3-9][0-9][0-9])$/u.test(code))
             .map((code) => ({
               path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c) + "/exits/" + code,
               reason: "Invalid exit code \"" + code + "\" (must be integer 0-255)",
@@ -248,11 +249,11 @@ export class CliContractsDocument {
     // The names a constraint of a command may reference: its arguments, and its options and the global options with their aliases.
     const nested: VerdictItem[][] = sets.map((cs) =>
       cs.ids
-        .filter((c) => (self.command_sets[cs.set]?.commands ?? {})[c]?.constraints !== null)
+        .filter((c) => (self.command_sets[cs.set]?.commands ?? {})[c]?.constraints != null)
         .reduce(
           (acc: VerdictItem[], c) => [
             ...acc,
-            ...[(self.command_sets[cs.set]?.commands ?? {})[c]].reduce(
+            ...[(self.command_sets[cs.set]?.commands ?? {})[c] ?? null].reduce(
               (_none: VerdictItem[], cmd) =>
                 [
                   [
@@ -541,17 +542,56 @@ export class CliContractsDocument {
       : { valid: false, reason: "", items: items };
   }
 
+  @behavior static globalOptionOverlap(self: Self): VerdictWithItems {
+    const lists = this.optionLists(self);
+    // A global option is an option of every command of its command set, so an option of a command cannot use its alias or a long flag.
+    const nested: VerdictItem[][] = lists
+      .filter((l) => !l.global)
+      .map(
+        (l) =>
+          l.options.reduce(
+            (a: { i: Int; items: VerdictItem[] }, o) => ({
+              i: (a.i + 1) as Int,
+              items: [
+                ...a.items,
+                ...lists
+                  .filter((g) => g.global && g.set === l.set)
+                  .map((g) => g.options)
+                  .flat()
+                  .map((g) => ({
+                    global: g.name,
+                    used: [
+                      ...o.aliases.filter((x) => g.aliases.includes(x)).map((x) => "-" + x),
+                      ...o.spellings.filter((x) => g.spellings.includes(x)),
+                    ],
+                  }))
+                  .filter((u) => u.used.length > 0)
+                  .map((u) => ({
+                    path: `${l.base}/${a.i as Int}`,
+                    reason: `Option "${o.name}" of the command "${l.command}" uses ${u.used.join(", ")}, which the global option "${u.global}" of the command set "${l.set}" uses; a global option is an option of every command of the command set: rename the option of the command, or remove it and use the global option`,
+                  })),
+              ],
+            }),
+            { i: 0 as Int, items: [] as VerdictItem[] },
+          ).items,
+      );
+    const items: VerdictItem[] = nested.flat();
+    return items.length === 0
+      ? { valid: true, reason: "", items: [] as VerdictItem[] }
+      : { valid: false, reason: "", items: items };
+  }
+
   @behavior static xagentEffectsContradiction(self: Self): VerdictWithItems {
     const sets = this.commandSets(self);
     // The risk level of the x-agent is below the highest risk level of the effects of the command and of its options (the levels in
     // the order low, medium, high, critical).
     const nested: VerdictItem[][] = sets.map((cs) =>
       cs.ids
-        .filter((c) => (self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.risk_level !== null)
+        .filter((c) => (self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.risk_level != null)
         .reduce(
           (acc: VerdictItem[], c) => [
             ...acc,
-            ...[(self.command_sets[cs.set]?.commands ?? {})[c]].reduce(
+            ...[(self.command_sets[cs.set]?.commands ?? {})[c] ?? null].reduce(
               (_none: VerdictItem[], cmd) =>
                 [
                   {
@@ -618,7 +658,7 @@ export class CliContractsDocument {
         .filter(
           (c) =>
             ((self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.side_effects ?? []).length > 0 &&
-            (self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.idempotent === null,
+            (self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]?.idempotent == null,
         )
         .map((c) => ({
           path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c) + "/x-agent",
@@ -639,32 +679,32 @@ export class CliContractsDocument {
       cs.ids
         .filter(
           (c) =>
-            (self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"] !== null &&
-            ((self.command_sets[cs.set]?.commands ?? {})[c]?.effects !== null ||
-              ((self.command_sets[cs.set]?.commands ?? {})[c]?.options ?? []).some((o) => o.effects !== null)),
+            (self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"] != null &&
+            ((self.command_sets[cs.set]?.commands ?? {})[c]?.effects != null ||
+              ((self.command_sets[cs.set]?.commands ?? {})[c]?.options ?? []).some((o) => o.effects != null)),
         )
         .reduce(
           (acc: VerdictItem[], c) => [
             ...acc,
-            ...[(self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"]].reduce(
+            ...[(self.command_sets[cs.set]?.commands ?? {})[c]?.["x-agent"] ?? null].reduce(
               (_none: VerdictItem[], x) =>
                 [
-                  { field: "risk_level", use: "effects.risk_level + max aggregation", has: x?.risk_level !== null },
-                  { field: "side_effects", use: "effects.writes / effects.network + file.mode", has: x?.side_effects !== null },
-                  { field: "sideEffectNote", use: "effects.writes[].description", has: x !== null && Wire.typeOf(x.sideEffectNote) !== "null" },
-                  { field: "requires_confirmation", use: "risk_level >= high (auto-derived from effects)", has: x?.requires_confirmation !== null },
-                  { field: "requiresConfirmationWhen", use: "option-level effects", has: x !== null && Wire.typeOf(x.requiresConfirmationWhen) !== "null" },
-                  { field: "dangerousOptions", use: "option-level effects.risk_level", has: x !== null && Wire.typeOf(x.dangerousOptions) !== "null" },
-                  { field: "safe_dry_run_option", use: "--introspect global option", has: x?.safe_dry_run_option !== null },
-                  { field: "requires_network", use: "effects.network", has: x?.requires_network !== null },
-                  { field: "requires_secrets", use: "env[].sensitive", has: x?.requires_secrets !== null },
-                  { field: "reads", use: "effects.reads / file.mode", has: x?.reads !== null },
-                  { field: "writes", use: "effects.writes / file.mode", has: x?.writes !== null },
-                  { field: "idempotent", use: "effects.writes[].idempotent / effects.network.idempotent", has: x?.idempotent !== null },
+                  { field: "risk_level", use: "effects.risk_level + max aggregation", has: x?.risk_level != null },
+                  { field: "side_effects", use: "effects.writes / effects.network + file.mode", has: x?.side_effects != null },
+                  { field: "sideEffectNote", use: "effects.writes[].description", has: x != null && Wire.typeOf(x.sideEffectNote) !== "null" },
+                  { field: "requires_confirmation", use: "risk_level >= high (auto-derived from effects)", has: x?.requires_confirmation != null },
+                  { field: "requiresConfirmationWhen", use: "option-level effects", has: x != null && Wire.typeOf(x.requiresConfirmationWhen) !== "null" },
+                  { field: "dangerousOptions", use: "option-level effects.risk_level", has: x != null && Wire.typeOf(x.dangerousOptions) !== "null" },
+                  { field: "safe_dry_run_option", use: "--introspect global option", has: x?.safe_dry_run_option != null },
+                  { field: "requires_network", use: "effects.network", has: x?.requires_network != null },
+                  { field: "requires_secrets", use: "env[].sensitive", has: x?.requires_secrets != null },
+                  { field: "reads", use: "effects.reads / file.mode", has: x?.reads != null },
+                  { field: "writes", use: "effects.writes / file.mode", has: x?.writes != null },
+                  { field: "idempotent", use: "effects.writes[].idempotent / effects.network.idempotent", has: x?.idempotent != null },
                   {
                     field: "idempotent_note",
                     use: "effects.writes[].idempotent_note / effects.network.idempotent_note",
-                    has: x !== null && Wire.typeOf(x.idempotent_note) !== "null",
+                    has: x != null && Wire.typeOf(x.idempotent_note) !== "null",
                   },
                 ]
                   .filter((r) => r.has)
@@ -701,7 +741,7 @@ export class CliContractsDocument {
               ((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.reads ?? ([] as WireValue[])).length > 0 ||
               Wire.asBool((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.network) === true ||
               Wire.typeOf((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.network) === "object" ||
-              (self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.risk_level !== null ||
+              (self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.risk_level != null ||
               ((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.description ?? "") !== ""
             ),
         )
@@ -722,15 +762,15 @@ export class CliContractsDocument {
     // The effects of a command use slot references when its reads or its writes are a non-empty list whose first element is a string
     // (a slot name; the other form is a list of objects). The elements are opaque values, read by their index and Wire.typeOf.
     const nested: VerdictItem[][] = sets.map((cs) =>
-      self.artifact_slots !== null
+      self.artifact_slots != null
         ? ([] as VerdictItem[])
         : cs.ids
             .filter(
               (c) =>
                 (((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.reads ?? ([] as WireValue[])).length > 0 &&
-                  Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.reads ?? ([] as WireValue[]))[0]) === "string") ||
+                  Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.reads ?? ([] as WireValue[]))[0] ?? null) === "string") ||
                 (((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.writes ?? ([] as WireValue[])).length > 0 &&
-                  Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.writes ?? ([] as WireValue[]))[0]) === "string"),
+                  Wire.typeOf(((self.command_sets[cs.set]?.commands ?? {})[c]?.effects?.writes ?? ([] as WireValue[]))[0] ?? null) === "string"),
             )
             .map((c) => ({
               path: cs.base + "/commands/" + cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c) + "/effects",

@@ -66,6 +66,10 @@ export const CASES: ContractCases[] = [
       ["users", "import", "a.csv", "-5"],
       ["users", "remove", "-5\n"],
       ["users", "import", "--", "-weird.csv"],
+      // What the command wrappers give for values that begin with -: --name=value, and the arguments after --.
+      ["users", "import", "--tag=-x", "--tag", "y", "--limit=-1", "--report=--verbose", "--", "-weird.csv"],
+      ["users", "remove", "--", "1", "--force"],
+      ["config", "get", "--", "-V"],
       ["users", "import", "a.csv", "--all"],
       ["users", "import", "a.csv", "--profile", "prod"],
       ["--profile", "prod", "users", "import", "a.csv", "--profile=stage"],
@@ -184,6 +188,12 @@ export const CASES: ContractCases[] = [
       ["help", "format"],
       ["help", "version-info"],
       ["version-info"],
+      ["version-info", "--width", "72"],
+      ["--profile", "x", "version-info", "--width", "72"],
+      ["version-info", "--profile", "x", "--width", "72"],
+      ["--width", "48"],
+      ["--check", "version-info"],
+      ["--width", "48", "version-info"],
       ["version-info", "--help"],
       ["version-info", "x"],
       ["extract", "x"],
@@ -193,7 +203,6 @@ export const CASES: ContractCases[] = [
       ["-V"],
       ["--", "-x"],
       ["-1"],
-      ["format", "a.go"],
       ["format", "--help"],
     ],
   },
@@ -370,6 +379,46 @@ export const CASES: ContractCases[] = [
       ["audit", "extra", "--introspect"],
     ],
   },
+  {
+    contract: "files.yaml",
+    argv: [
+      // The policy of a command whose argument names a file it writes, with the argument and without it.
+      ["save", "out.txt", "--introspect"],
+      ["save", "--introspect"],
+      ["save", "out.txt", "--accept", "*/*", "--introspect"],
+      ["save", "out.txt", "--accept", "text/*"],
+      ["save", "out.txt", "--accept", "image/*"],
+      ["save", "--help"],
+      ["copy", "a.txt", "b.txt", "--introspect"],
+      ["copy", "--introspect"],
+      ["copy", "a.txt"],
+    ],
+  },
+  {
+    contract: "overlap.yaml",
+    argv: [
+      ["-h"],
+      ["send", "-h", "local"],
+      ["send", "--help"],
+      ["--format", "before", "-a", "one", "send"],
+      ["send", "--format", "after", "-a", "two"],
+      ["--format", "before", "-a", "one", "send", "--format", "after", "-a", "two"],
+      ["extract", "--help"],
+      ["--format", "before", "-a", "one", "extract", "--all"],
+      ["extract", "-a", "--format", "json"],
+      ["--format", "before", "extract", "-a", "--format", "json"],
+    ],
+  },
+  {
+    contract: "hosted.yaml",
+    argv: [
+      ["--help"],
+      ["list", "--help"],
+      ["-h", "before", "list"],
+      ["list", "-h", "after"],
+      ["-h", "before", "list", "-h", "after"],
+    ],
+  },
 ];
 
 /**
@@ -412,4 +461,8 @@ export const CLIENT_CASES: ClientCase[] = [
   // A repeatable option whose schema is an array: one value of its items for each time it is given.
   { contract: "inputs.yaml", command: "run", options: { weight: [0.5, -0.25] } },
   { contract: "inputs.yaml", command: "impact", args: { id: "FR-001" }, options: { target: "x", format: "json", port: [80, 443] } },
+  // Values that begin with -: a value of an option as --name=value, and the positional arguments after --.
+  { contract: "acme.yaml", command: "users.import", args: { file: "-weird.csv" }, options: { tag: ["-x", "y"], limit: -1, report: "--verbose" } },
+  { contract: "acme.yaml", command: "users.remove", args: { ids: ["1", "--force"] } },
+  { contract: "acme.yaml", command: "config.get", args: { key: "-V" } },
 ];

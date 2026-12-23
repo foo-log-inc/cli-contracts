@@ -1,9 +1,9 @@
 apiVersion: render-contracts/v1
 kind: Renderer
-id: custom
+id: foo.log.contracts.custom
 input:
   allOf:
-    - $ref: cli.reference-view
+    - $ref: foo.log.contracts.cli.reference-view
     - type: object
       properties:
         options: { type: object }

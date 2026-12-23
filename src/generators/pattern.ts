@@ -395,7 +395,7 @@ export function compilePattern(source: string): PatternSpec {
   const accept = reads.length;
 
   /** The states that read a code point (as indexes of `reads`, and `accept` for the match) reached from `from` without reading one. */
-  const closure = (from: number, atStart: boolean, atEnd: boolean): bigint[] => {
+  const closure = (from: number, atStart: boolean, atEnd: boolean): number[] => {
     const seen = new Set<number>();
     const found = new Set<number>();
     const stack = [from];
@@ -422,14 +422,13 @@ export function compilePattern(source: string): PatternSpec {
           break;
       }
     }
-    return [...found].sort((a, b) => a - b).map(BigInt);
+    return [...found].sort((a, b) => a - b);
   };
 
-  const char = (cp: number): string => String.fromCodePoint(cp);
   const states: PatternState[] = reads.map((at) => {
     const node = nodes[at] as Extract<NfaNode, { kind: "read" }>;
     return {
-      ranges: node.ranges.map(([lo, hi]): CharRange => ({ lo: char(lo), hi: char(hi) })),
+      ranges: node.ranges.map(([lo, hi]): CharRange => ({ lo, hi })),
       negate: node.negate,
       next: closure(node.out, false, false),
       nextAtEnd: closure(node.out, false, true),
@@ -438,7 +437,7 @@ export function compilePattern(source: string): PatternSpec {
   return {
     source,
     states,
-    accept: BigInt(accept),
+    accept,
     first: closure(entry, true, false),
     firstEmpty: closure(entry, true, true),
     later: closure(entry, false, false),

@@ -1,5 +1,5 @@
 import { DECLARED_EXITS, type CommandHandlers } from "./generated/program.js";
-import { bind } from "./bc/cli-program.js";
+import { CliProgram, type DeclaredExit } from "./bc/cli-program.js";
 import { loadConfig, getContractFiles } from "./config.js";
 import { formatOutput, type OutputFormat } from "./output.js";
 import { ContractValidationError, EXIT_CONTRACT_INVALID, isContractInputError } from "./commands/validated-contract.js";
@@ -9,8 +9,6 @@ import { InvalidArgsError } from "./commands/invalid-args.js";
 // CliProgram.resolveExit behavior (src/behaviors/cli-program.ts), from the exits
 // the contract declares for the command and the global --format option. This
 // file runs the command, and writes what the behavior returns.
-
-const behaviors = bind({});
 
 interface Outcome {
   exitCode: number;
@@ -25,12 +23,8 @@ interface Resolved {
 }
 
 function resolveExit(commandId: string, parentOpts: Record<string, unknown>, outcome: Outcome): Resolved {
-  const resolved = behaviors["resolveExit"]!({
-    exits: DECLARED_EXITS[commandId],
-    formatOption: typeof parentOpts.format === "string" ? parentOpts.format : "",
-    outcome: { exitCode: outcome.exitCode, errorCode: outcome.error?.code ?? "", message: outcome.error?.message ?? "" },
-  } as never) as { stream: Resolved["stream"]; format: Resolved["format"]; exitCode: number | bigint };
-  return { stream: resolved.stream, format: resolved.format, exitCode: Number(resolved.exitCode) };
+  return CliProgram.resolveExit(DECLARED_EXITS[commandId] as DeclaredExit[], typeof parentOpts.format === "string" ? parentOpts.format : "",
+    { exitCode: outcome.exitCode, errorCode: outcome.error?.code ?? "", message: outcome.error?.message ?? "" }) as Resolved;
 }
 
 /** The format a command writes its result in. */
@@ -251,10 +245,6 @@ export const handlers: CommandHandlers = {
 
   async diff(old, newArg, options, parentOpts) {
     try {
-      if (!old || !newArg) {
-        fail("diff", parentOpts, 2, "INVALID_ARGS", "Both old and new contract files are required");
-        return;
-      }
       const { runDiff } = await import("./commands/diff.js");
       const result = await runDiff(old, newArg, {
         breakingOnly: options.breakingOnly,

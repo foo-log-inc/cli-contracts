@@ -56,4 +56,12 @@ export interface OverlayValues {
   mappings?: Readonly<Record<string, string>>;
   values?: Readonly<Record<string, string>>;
 }
-export declare function composeDocuments(bindings: readonly number[], file: string, documents: readonly unknown[], source: CompositionSource, vars?: Record<string, string | string[]>, overlay?: readonly OverlayValues[]): { documents: ComposedDocument[] } | { errors: BindingError[] };
+export interface OverlayApplication {
+  rule: number;
+  file: string;
+  value: string;
+  collision: "error" | "warn" | "last-wins";
+  name: string;
+  args?: { member: string; contains?: string };
+}
+export declare function composeDocuments(bindings: readonly number[], file: string, documents: readonly unknown[], source: CompositionSource, vars?: Record<string, string | string[]>, overlay?: readonly OverlayValues[] | { applications: readonly OverlayApplication[] }): { documents: ComposedDocument[] } | { errors: BindingError[] };

@@ -1,3 +1,4 @@
+import { Option as CommanderOption } from "commander";
 import type { NormalizedOption, Option } from "./generated/contract-types.js";
 
 /** How an option is registered on the command line. */
@@ -20,9 +21,6 @@ export interface OptionFlags {
   noPrefixed: boolean;
 }
 
-/** The prefix of a name that commander reads as negating the rest of the flag. */
-const COMMANDER_NEGATION_PREFIX = "no-";
-
 /**
  * Whether the option's values are collected into an array: a value option the
  * contract declares `repeatable`, given once per value (`--tag a --tag b`).
@@ -33,7 +31,7 @@ export function optionTakesManyValues(opt: Option): boolean {
 
 /**
  * The registration of an option from its spellings, which the normalizer takes from the operation that declares the rule of the
- * spellings (optionLists of the Contract cli.document): the first is the long flag, the second, when there is one, the negated flag.
+ * spellings (optionLists of the Contract foo.log.contracts.cli.document): the first is the long flag, the second, when there is one, the negated flag.
  */
 export function optionFlags(opt: NormalizedOption): OptionFlags {
   const [long, negated] = opt.spellings;
@@ -43,8 +41,10 @@ export function optionFlags(opt: NormalizedOption): OptionFlags {
   const longWithValue = isBoolean ? long : `${long} <${valueName}>`;
   const alias = opt.aliases?.[0];
   const flags = alias === undefined ? longWithValue : `-${alias}, ${longWithValue}`;
-  const key = camelCase(opt.name);
-  const noPrefixed = opt.name.startsWith(COMMANDER_NEGATION_PREFIX);
+  const declared = new CommanderOption(flags);
+  const noPrefixed = declared.negate;
+  declared.negate = false;
+  const key = declared.attributeName();
   return negated === undefined ? { flags, long, key, noPrefixed } : { flags, long, negated, key, noPrefixed };
 }
 

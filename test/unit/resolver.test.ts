@@ -1,7 +1,7 @@
 /**
  * The composition of a contract document with the documents its `extends` names, through the entry (src/contract-source.ts):
  * resolveContractFile and parseContractFile for a file, parseContractString for a text. The composition is ssot-contracts
- * `resolveInstance` with the `compose` of the binding of cli.document (contracts/bindings.yaml).
+ * `resolveInstance` with the `compose` of the binding of foo.log.contracts.cli.document (contracts/bindings.yaml).
  */
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";

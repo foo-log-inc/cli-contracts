@@ -25,7 +25,9 @@ export async function runGenerators(
   dryRun = false,
   clean = false,
 ): Promise<GenerateResult> {
-  const results: GeneratorOutput[] = [];
+  // Every generator renders first; --clean then removes the output of those
+  // that rendered, once, before any of them writes (generators may share an output).
+  const outcomes: ({ name: string; result: GeneratorOutput } | { name: string; output: string; files: GeneratedFile[] })[] = [];
 
   for (const [name, config] of Object.entries(generators)) {
     if (filterNames && filterNames.length > 0 && !filterNames.includes(name)) {
@@ -33,7 +35,7 @@ export async function runGenerators(
     }
 
     if (!config.enabled) {
-      results.push({ name, status: "skipped", files: [] });
+      outcomes.push({ name, result: { name, status: "skipped", files: [] } });
       continue;
     }
 
@@ -47,24 +49,36 @@ export async function runGenerators(
         rendered.push(await renderGenerator(config, source.ctx, output, source.contractYaml));
       }
       assertNoConflict(sources, rendered);
-
-      if (clean && !dryRun) {
-        await rm(output, { recursive: true, force: true });
-      }
-
-      const files = await writeFiles(rendered.flat(), dryRun);
-      results.push({ name, status: "success", files });
+      outcomes.push({ name, output, files: rendered.flat() });
     } catch (err) {
-      results.push({
-        name,
-        status: "failed",
-        files: [],
-        error: (err as Error).message,
-      });
+      outcomes.push({ name, result: failedGenerator(name, err) });
+    }
+  }
+
+  if (clean && !dryRun) {
+    for (const output of new Set(outcomes.flatMap((o) => ("output" in o ? [o.output] : [])))) {
+      await rm(output, { recursive: true, force: true });
+    }
+  }
+
+  const results: GeneratorOutput[] = [];
+  for (const outcome of outcomes) {
+    if ("result" in outcome) {
+      results.push(outcome.result);
+      continue;
+    }
+    try {
+      results.push({ name: outcome.name, status: "success", files: await writeFiles(outcome.files, dryRun) });
+    } catch (err) {
+      results.push(failedGenerator(outcome.name, err));
     }
   }
 
   return { generators: results };
+}
+
+function failedGenerator(name: string, err: unknown): GeneratorOutput {
+  return { name, status: "failed", files: [], error: (err as Error).message };
 }
 
 /** A file a generator writes: its absolute path and its text. */
@@ -105,7 +119,7 @@ async function renderGenerator(
   }
 
   if (templates === "builtin:typescript") {
-    return under(outputPath, Object.entries(await renderTypeScript(ctx, options, outputPath, contractYaml)));
+    return under(outputPath, Object.entries(await renderTypeScript(ctx, options, contractYaml)));
   }
 
   const language = LANGUAGE_GENERATORS[templates];
@@ -159,22 +173,14 @@ async function writeFiles(files: readonly GeneratedFile[], dryRun: boolean): Pro
 async function renderTypeScript(
   ctx: NormalizedContext,
   options: Record<string, unknown>,
-  outputPath: string,
   contractYaml?: string,
 ): Promise<Record<string, string>> {
-  const runtimeImport = options.runtimeImport;
-  if (runtimeImport !== undefined && (typeof runtimeImport !== "string" || runtimeImport === "")) {
-    throw new Error("builtin:typescript options.runtimeImport must be a module specifier");
-  }
-  const { checkRuntimeImport, generateTypeScript } = await import("./typescript.js");
-  // The consumer's behavior-contracts is checked before anything is generated.
-  if (runtimeImport !== undefined) await checkRuntimeImport(runtimeImport, outputPath);
+  const { generateTypeScript } = await import("./typescript.js");
   return generateTypeScript(ctx, {
     emitTypes: (options.emitTypes as boolean) ?? true,
     emitClient: (options.emitClient as boolean) ?? true,
     emitValidators: (options.emitValidators as boolean) ?? true,
     emitProgram: (options.emitProgram as boolean) ?? true,
     contractYaml,
-    ...(runtimeImport !== undefined ? { runtimeImport } : {}),
   });
 }
