@@ -1240,10 +1240,6 @@ func DerivePolicy(ctx context.Context, def PolicyDef, values map[string]OptionVa
 	produced_n2 := false
 	_ = t_n2
 	_ = produced_n2
-	var t_n3 []NetworkEffect
-	produced_n3 := false
-	_ = t_n3
-	_ = produced_n3
 	// ── expr 'n0' — pure Expression (no handler) ──
 	var ex_32 []Source = []Source{Source{Effects: def.Effects, FileReads: []ReadEffect{}, FileWrites: []WriteEffect{}}}
 	for _, ex_33 := range def.Options {
@@ -1403,8 +1399,6 @@ func DerivePolicy(ctx context.Context, def PolicyDef, values map[string]OptionVa
 		t_n1 = ex_68
 		produced_n1 = true
 	}
-	// ── bc#87 real-concurrency stage {"n2", "n3"} — static parallel
-	// orchestration (goroutine per op, bound=16); preflight+commit in ascending index order.
 	// ── map 'n2' (pure expression, per-element, into:null, parent:n1) ──
 	if produced_n1 {
 		over_n2 := t_n1.Writes
@@ -1422,34 +1416,22 @@ func DerivePolicy(ctx context.Context, def PolicyDef, values map[string]OptionVa
 		}
 		produced_n2 = true
 	}
-	// ── map 'n3' (pure expression, per-element, into:null, parent:n1) ──
-	if produced_n1 {
-		over_n3 := t_n1.Network
-		t_n3 = make([]NetworkEffect, 0, len(over_n3))
-		for _, oel_n3 := range over_n3 {
-			if !(!func() bool {
-				if v := oel_n3.Idempotent; v != nil {
-					return *v
-				}
-				return false
-			}()) {
-				continue
-			}
-			t_n3 = append(t_n3, oel_n3)
-		}
-		produced_n3 = true
-	}
 	ex_77, err_78 := bcExpr_lenArr(t_n2)
 	if err_78 != nil {
 		return DerivedPolicy{}, err_78
 	}
 	var ex_81 bool = false
 	if ex_77 <= int64(0) {
-		ex_79, err_80 := bcExpr_lenArr(t_n3)
-		if err_80 != nil {
-			return DerivedPolicy{}, err_80
+		var ex_79 bool = false
+		for _, ex_80 := range t_n1.Network {
+			ex_79 = ((!func() bool {
+				if v := ex_80.Idempotent; v != nil {
+					return *v
+				}
+				return false
+			}()) || ex_79)
 		}
-		ex_81 = (ex_79 <= int64(0))
+		ex_81 = (!ex_79)
 	}
 	return DerivedPolicy{ExecutionMode: t_n1.ExecutionMode, Idempotent: ex_81, Network: t_n1.Network, Reads: t_n1.Reads, RequiresConfirmation: t_n1.Confirmation, RequiresSecrets: def.Secrets, RiskLevel: t_n1.RiskLevel, SideEffects: t_n1.SideEffects, Writes: t_n1.Writes}, nil
 }
@@ -1479,10 +1461,6 @@ func Introspect(ctx context.Context, commandId string, def PolicyDef, values map
 	produced_n2 := false
 	_ = t_n2
 	_ = produced_n2
-	var t_n3 []NetworkEffect
-	produced_n3 := false
-	_ = t_n3
-	_ = produced_n3
 	// ── expr 'n0' — pure Expression (no handler) ──
 	var ex_82 []Source = []Source{Source{Effects: def.Effects, FileReads: []ReadEffect{}, FileWrites: []WriteEffect{}}}
 	for _, ex_83 := range def.Options {
@@ -1642,8 +1620,6 @@ func Introspect(ctx context.Context, commandId string, def PolicyDef, values map
 		t_n1 = ex_118
 		produced_n1 = true
 	}
-	// ── bc#87 real-concurrency stage {"n2", "n3"} — static parallel
-	// orchestration (goroutine per op, bound=16); preflight+commit in ascending index order.
 	// ── map 'n2' (pure expression, per-element, into:null, parent:n1) ──
 	if produced_n1 {
 		over_n2 := t_n1.Writes
@@ -1660,23 +1636,6 @@ func Introspect(ctx context.Context, commandId string, def PolicyDef, values map
 			t_n2 = append(t_n2, oel_n2)
 		}
 		produced_n2 = true
-	}
-	// ── map 'n3' (pure expression, per-element, into:null, parent:n1) ──
-	if produced_n1 {
-		over_n3 := t_n1.Network
-		t_n3 = make([]NetworkEffect, 0, len(over_n3))
-		for _, oel_n3 := range over_n3 {
-			if !(!func() bool {
-				if v := oel_n3.Idempotent; v != nil {
-					return *v
-				}
-				return false
-			}()) {
-				continue
-			}
-			t_n3 = append(t_n3, oel_n3)
-		}
-		produced_n3 = true
 	}
 	var ex_127 []string = []string{}
 	for _, ex_128 := range def.Options {
@@ -1778,11 +1737,16 @@ func Introspect(ctx context.Context, commandId string, def PolicyDef, values map
 	}
 	var ex_160 bool = false
 	if ex_156 <= int64(0) {
-		ex_158, err_159 := bcExpr_lenArr(t_n3)
-		if err_159 != nil {
-			return Introspection{}, err_159
+		var ex_158 bool = false
+		for _, ex_159 := range t_n1.Network {
+			ex_158 = ((!func() bool {
+				if v := ex_159.Idempotent; v != nil {
+					return *v
+				}
+				return false
+			}()) || ex_158)
 		}
-		ex_160 = (ex_158 <= int64(0))
+		ex_160 = (!ex_158)
 	}
 	return Introspection{ActiveOptions: ex_127, Command: commandId, Policy: DerivedPolicy{ExecutionMode: t_n1.ExecutionMode, Idempotent: ex_160, Network: t_n1.Network, Reads: t_n1.Reads, RequiresConfirmation: t_n1.Confirmation, RequiresSecrets: def.Secrets, RiskLevel: t_n1.RiskLevel, SideEffects: t_n1.SideEffects, Writes: t_n1.Writes}}, nil
 }
@@ -2153,7 +2117,8 @@ func ResolveInvocation(ctx context.Context, node NodeSpec, globalOptions NodeSpe
 								var ex_234 bool = false
 								for _, ex_235 := range ex_228.Given {
 									var ex_236 []int64 = []int64{}
-									for _, ex_237 := range bcExpr_chars(ex_235) {
+									for _, ex_237_r := range ex_235 {
+										ex_237 := string(ex_237_r)
 										ex_238, err_239 := bcExpr_codePoint(ex_237)
 										if err_239 != nil {
 											return Invocation{}, err_239
@@ -2254,7 +2219,8 @@ func ResolveInvocation(ctx context.Context, node NodeSpec, globalOptions NodeSpe
 								var ex_266 []Magnitude = []Magnitude{}
 								for _, ex_267 := range ex_228.Given {
 									var ex_268 Decimal = Decimal{Digits: "", Exponent: int64(0), MinusExponent: false, Order: int64(0), Phase: "start"}
-									for _, ex_269 := range bcExpr_chars(ex_267) {
+									for _, ex_269_r := range ex_267 {
+										ex_269 := string(ex_269_r)
 										var ex_290 Decimal
 										if ex_268.Phase == "invalid" {
 											ex_290 = ex_268
@@ -2381,7 +2347,8 @@ func ResolveInvocation(ctx context.Context, node NodeSpec, globalOptions NodeSpe
 										var ex_331 Magnitude
 										if bcExpr_startsWith(ex_228.Minimum, "-") || (bcExpr_indexOf(ex_228.Minimum, ".") >= int64(0)) {
 											var ex_300 Decimal = Decimal{Digits: "", Exponent: int64(0), MinusExponent: false, Order: int64(0), Phase: "start"}
-											for _, ex_301 := range bcExpr_chars(ex_228.Minimum) {
+											for _, ex_301_r := range ex_228.Minimum {
+												ex_301 := string(ex_301_r)
 												var ex_322 Decimal
 												if ex_300.Phase == "invalid" {
 													ex_322 = ex_300
@@ -2548,12 +2515,13 @@ func ResolveInvocation(ctx context.Context, node NodeSpec, globalOptions NodeSpe
 																		ex_355 = ex_341
 																	} else {
 																		var ex_343 int64 = int64(0)
-																		for _, ex_344 := range bcExpr_chars(func() string {
+																		for _, ex_344_r := range func() string {
 																			if v := bcExpr_atArr(ex_335, ex_341.Index); v != nil {
 																				return *v
 																			}
 																			return "0"
-																		}()) {
+																		}() {
+																			ex_344 := string(ex_344_r)
 																			ex_345, err_346 := bcExpr_codePoint(ex_344)
 																			if err_346 != nil {
 																				return Invocation{}, err_346
@@ -2561,12 +2529,13 @@ func ResolveInvocation(ctx context.Context, node NodeSpec, globalOptions NodeSpe
 																			ex_343 = ex_345
 																		}
 																		var ex_347 int64 = int64(0)
-																		for _, ex_348 := range bcExpr_chars(func() string {
+																		for _, ex_348_r := range func() string {
 																			if v := bcExpr_atArr(ex_336, ex_341.Index); v != nil {
 																				return *v
 																			}
 																			return "0"
-																		}()) {
+																		}() {
+																			ex_348 := string(ex_348_r)
 																			ex_349, err_350 := bcExpr_codePoint(ex_348)
 																			if err_350 != nil {
 																				return Invocation{}, err_350
@@ -2647,7 +2616,8 @@ func ResolveInvocation(ctx context.Context, node NodeSpec, globalOptions NodeSpe
 											var ex_400 Magnitude
 											if bcExpr_startsWith(ex_228.ExclusiveMinimum, "-") || (bcExpr_indexOf(ex_228.ExclusiveMinimum, ".") >= int64(0)) {
 												var ex_369 Decimal = Decimal{Digits: "", Exponent: int64(0), MinusExponent: false, Order: int64(0), Phase: "start"}
-												for _, ex_370 := range bcExpr_chars(ex_228.ExclusiveMinimum) {
+												for _, ex_370_r := range ex_228.ExclusiveMinimum {
+													ex_370 := string(ex_370_r)
 													var ex_391 Decimal
 													if ex_369.Phase == "invalid" {
 														ex_391 = ex_369
@@ -2814,12 +2784,13 @@ func ResolveInvocation(ctx context.Context, node NodeSpec, globalOptions NodeSpe
 																			ex_424 = ex_410
 																		} else {
 																			var ex_412 int64 = int64(0)
-																			for _, ex_413 := range bcExpr_chars(func() string {
+																			for _, ex_413_r := range func() string {
 																				if v := bcExpr_atArr(ex_404, ex_410.Index); v != nil {
 																					return *v
 																				}
 																				return "0"
-																			}()) {
+																			}() {
+																				ex_413 := string(ex_413_r)
 																				ex_414, err_415 := bcExpr_codePoint(ex_413)
 																				if err_415 != nil {
 																					return Invocation{}, err_415
@@ -2827,12 +2798,13 @@ func ResolveInvocation(ctx context.Context, node NodeSpec, globalOptions NodeSpe
 																				ex_412 = ex_414
 																			}
 																			var ex_416 int64 = int64(0)
-																			for _, ex_417 := range bcExpr_chars(func() string {
+																			for _, ex_417_r := range func() string {
 																				if v := bcExpr_atArr(ex_405, ex_410.Index); v != nil {
 																					return *v
 																				}
 																				return "0"
-																			}()) {
+																			}() {
+																				ex_417 := string(ex_417_r)
 																				ex_418, err_419 := bcExpr_codePoint(ex_417)
 																				if err_419 != nil {
 																					return Invocation{}, err_419
@@ -2915,7 +2887,8 @@ func ResolveInvocation(ctx context.Context, node NodeSpec, globalOptions NodeSpe
 											var ex_470 Magnitude
 											if bcExpr_startsWith(ex_228.Maximum, "-") || (bcExpr_indexOf(ex_228.Maximum, ".") >= int64(0)) {
 												var ex_439 Decimal = Decimal{Digits: "", Exponent: int64(0), MinusExponent: false, Order: int64(0), Phase: "start"}
-												for _, ex_440 := range bcExpr_chars(ex_228.Maximum) {
+												for _, ex_440_r := range ex_228.Maximum {
+													ex_440 := string(ex_440_r)
 													var ex_461 Decimal
 													if ex_439.Phase == "invalid" {
 														ex_461 = ex_439
@@ -3082,12 +3055,13 @@ func ResolveInvocation(ctx context.Context, node NodeSpec, globalOptions NodeSpe
 																			ex_494 = ex_480
 																		} else {
 																			var ex_482 int64 = int64(0)
-																			for _, ex_483 := range bcExpr_chars(func() string {
+																			for _, ex_483_r := range func() string {
 																				if v := bcExpr_atArr(ex_474, ex_480.Index); v != nil {
 																					return *v
 																				}
 																				return "0"
-																			}()) {
+																			}() {
+																				ex_483 := string(ex_483_r)
 																				ex_484, err_485 := bcExpr_codePoint(ex_483)
 																				if err_485 != nil {
 																					return Invocation{}, err_485
@@ -3095,12 +3069,13 @@ func ResolveInvocation(ctx context.Context, node NodeSpec, globalOptions NodeSpe
 																				ex_482 = ex_484
 																			}
 																			var ex_486 int64 = int64(0)
-																			for _, ex_487 := range bcExpr_chars(func() string {
+																			for _, ex_487_r := range func() string {
 																				if v := bcExpr_atArr(ex_475, ex_480.Index); v != nil {
 																					return *v
 																				}
 																				return "0"
-																			}()) {
+																			}() {
+																				ex_487 := string(ex_487_r)
 																				ex_488, err_489 := bcExpr_codePoint(ex_487)
 																				if err_489 != nil {
 																					return Invocation{}, err_489
@@ -3181,7 +3156,8 @@ func ResolveInvocation(ctx context.Context, node NodeSpec, globalOptions NodeSpe
 												var ex_539 Magnitude
 												if bcExpr_startsWith(ex_228.ExclusiveMaximum, "-") || (bcExpr_indexOf(ex_228.ExclusiveMaximum, ".") >= int64(0)) {
 													var ex_508 Decimal = Decimal{Digits: "", Exponent: int64(0), MinusExponent: false, Order: int64(0), Phase: "start"}
-													for _, ex_509 := range bcExpr_chars(ex_228.ExclusiveMaximum) {
+													for _, ex_509_r := range ex_228.ExclusiveMaximum {
+														ex_509 := string(ex_509_r)
 														var ex_530 Decimal
 														if ex_508.Phase == "invalid" {
 															ex_530 = ex_508
@@ -3348,12 +3324,13 @@ func ResolveInvocation(ctx context.Context, node NodeSpec, globalOptions NodeSpe
 																				ex_563 = ex_549
 																			} else {
 																				var ex_551 int64 = int64(0)
-																				for _, ex_552 := range bcExpr_chars(func() string {
+																				for _, ex_552_r := range func() string {
 																					if v := bcExpr_atArr(ex_543, ex_549.Index); v != nil {
 																						return *v
 																					}
 																					return "0"
-																				}()) {
+																				}() {
+																					ex_552 := string(ex_552_r)
 																					ex_553, err_554 := bcExpr_codePoint(ex_552)
 																					if err_554 != nil {
 																						return Invocation{}, err_554
@@ -3361,12 +3338,13 @@ func ResolveInvocation(ctx context.Context, node NodeSpec, globalOptions NodeSpe
 																					ex_551 = ex_553
 																				}
 																				var ex_555 int64 = int64(0)
-																				for _, ex_556 := range bcExpr_chars(func() string {
+																				for _, ex_556_r := range func() string {
 																					if v := bcExpr_atArr(ex_544, ex_549.Index); v != nil {
 																						return *v
 																					}
 																					return "0"
-																				}()) {
+																				}() {
+																					ex_556 := string(ex_556_r)
 																					ex_557, err_558 := bcExpr_codePoint(ex_556)
 																					if err_558 != nil {
 																						return Invocation{}, err_558

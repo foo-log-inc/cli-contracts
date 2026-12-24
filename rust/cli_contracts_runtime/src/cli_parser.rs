@@ -145,7 +145,7 @@ fn op_failed(node: &str, policy: &str, e: BehaviorError) -> BehaviorError {
             "operation '{node}' failed under '{policy}' policy{exhausted}: {}",
             e.message
         ),
-        detail: e.detail,
+        ..e
     }
 }
 

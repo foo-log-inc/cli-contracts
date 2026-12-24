@@ -379,6 +379,7 @@ const ParentChain = class ParentChain {
         this.entries = entries;
     }
     /** 親の配列は宣言順。依存順は各値の計算にだけ使い、出所の一覧と値の優先順を分離する。 */
+    // @implements req-compose-cycle
     chain(file, root) {
         const references = this.referencesOf(root);
         if (!references) {

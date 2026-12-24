@@ -160,14 +160,18 @@ function jsonProblems(value, rule) {
         if (typeof v === "number" && Number.isFinite(v))
             return;
         if (Array.isArray(v)) {
-            v.forEach((item, i) => {
+            for (let i = 0, length = v.length; i < length; i++) {
+                if (!(i in v))
+                    continue;
                 keys[depth] = i;
-                visit(item, depth + 1);
-            });
+                visit(v[i], depth + 1);
+            }
             return;
         }
         if (typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) {
-            for (const key of Object.keys(v)) {
+            for (const key in v) {
+                if (!Object.prototype.hasOwnProperty.call(v, key))
+                    continue;
                 keys[depth] = key;
                 visit(v[key], depth + 1);
             }
@@ -194,20 +198,26 @@ const jsonProblem = {"kind":"schema","keyword":"not-json-compatible","code":"not
  * those of the value judged last.
  */
 export function checked(judge, value) {
-  const violations = jsonProblems(value, jsonProblem);
-  if (violations.length) return { value, violations };
-  let found = judge(value, value, undefined);
-  if (found.drops === undefined) return { value, violations: found };
-  const removed = new Set();
-  const dropped = [];
-  for (;;) {
-    for (const v of found.drops) {
-      removed.add(v.path);
-      dropped.push({ ...v, dropped: true });
+  try {
+    const violations = jsonProblems(value, jsonProblem);
+    if (violations.length) return { value, violations };
+    let found = judge(value, value, undefined);
+    if (found.drops === undefined) return { value, violations: found };
+    const removed = new Set();
+    const dropped = [];
+    for (;;) {
+      for (const v of found.drops) {
+        removed.add(v.path);
+        dropped.push({ ...v, dropped: true });
+      }
+      const current = withoutPositions(value, removed, "");
+      found = judge(current, value, removed);
+      if (found.drops === undefined) return { value: current, violations: [...dropped, ...found] };
     }
-    const current = withoutPositions(value, removed, "");
-    found = judge(current, value, removed);
-    if (found.drops === undefined) return { value: current, violations: [...dropped, ...found] };
+  } catch (e) {
+    // 実行環境の上限（stack の超過）に達した検査は、全体の失敗にする。
+    if (!(e instanceof RangeError && e.message.startsWith("Maximum call stack size exceeded"))) throw e;
+    return { value, violations: [{ kind: "schema", keyword: "limit-exceeded", code: "limit-exceeded", severity: "error", path: "", reason: "the value exceeds a limit of the runtime" }] };
   }
 }
 
