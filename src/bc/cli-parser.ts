@@ -1,4 +1,4 @@
-// 自動生成元 src/behaviors/cli-parser.ts
+// Auto-generated from src/behaviors/cli-parser.ts by scripts/bc.mjs. Do not edit.
 type Int = number;
 import type { Argument, Entry } from "./cli-program.js";
 

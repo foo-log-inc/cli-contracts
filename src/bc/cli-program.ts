@@ -1,4 +1,4 @@
-// 自動生成元 src/behaviors/cli-program.ts
+// Auto-generated from src/behaviors/cli-program.ts by scripts/bc.mjs. Do not edit.
 type Int = number;
 
 // The behaviors of a generated command line program, declared once and

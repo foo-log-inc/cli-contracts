@@ -41,7 +41,7 @@ const bin = resolve(root, "node_modules/behavior-contracts/dist/cli.js");
 for (const [name, behavior] of [["program", "CliProgram"], ["parser", "CliParser"]]) {
   const from = "src/behaviors/cli-" + name + ".ts";
   const dest = resolve(root, "src/bc/cli-" + name + ".ts");
-  const text = "// 自動生成元 " + from + "\n" + directSource(readFileSync(resolve(root, from), "utf8"));
+  const text = "// Auto-generated from " + from + " by scripts/bc.mjs. Do not edit.\n" + directSource(readFileSync(resolve(root, from), "utf8"));
   if (mode === "generate") writeFileSync(dest, text);
   else if (readFileSync(dest, "utf8") !== text) {
     console.error(dest + " が生成結果と一致しません");
