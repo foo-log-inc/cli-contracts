@@ -1,5 +1,5 @@
 import type { NormalizedContext } from "../generated/contract-types.js";
-import { CODE_GENERATED_MARK } from "../generation-mark.js";
+import { withGeneratedMarks } from "../generation-mark.js";
 import { buildRuntimeSpec, handlerOptionsName, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";
 import { buildTypeModel, type Field, type TypeExpr, type TypeModel } from "./type-model.js";
@@ -57,8 +57,6 @@ function pythonStrings(items: string[]): string {
   return `[${items.map(pythonString).join(", ")}]`;
 }
 
-const HEADER = `# ${CODE_GENERATED_MARK}\n`;
-
 function handlerOptionsType(cmd: SpecCommand): string {
   return handlerOptionsName(pythonType(cmd.id));
 }
@@ -87,7 +85,6 @@ function dispatchCall(cmd: SpecCommand): string {
 function generateProgram(spec: RuntimeSpec): string {
   const commands = uniqueCommands(spec);
   const lines: string[] = [
-    HEADER,
     "from __future__ import annotations",
     "",
     "from typing import IO, Any, Callable, Dict, List, Optional, Tuple, Union",
@@ -157,7 +154,7 @@ function generateProgram(spec: RuntimeSpec): string {
 }
 
 function generatePolicy(spec: RuntimeSpec): string {
-  const lines = [HEADER, "from __future__ import annotations", "", "from typing import Any, Dict", "", "import cli_contracts_runtime as rt", ""];
+  const lines = ["from __future__ import annotations", "", "from typing import Any, Dict", "", "import cli_contracts_runtime as rt", ""];
   lines.push("# By command id, the part of each command's contract its policy is derived from.");
   lines.push("COMMAND_DEFINITIONS: Dict[str, Any] = {");
   for (const [id, def] of spec.policyDefinitions!) lines.push(`    ${pythonString(id)}: ${pythonPlain(def)},`);
@@ -174,7 +171,6 @@ function generatePolicy(spec: RuntimeSpec): string {
 
 function generateContract(spec: RuntimeSpec): string {
   return [
-    HEADER,
     "# The contract the program was generated from.",
     `CONTRACT_YAML = ${pythonString(spec.contract!.yaml)}`,
     "",
@@ -207,8 +203,8 @@ export function generatePython(ctx: NormalizedContext, options: PythonGeneratorO
     output["contract.py"] = generateContract(spec);
     exports.push("from .contract import CONTRACT_JSON, CONTRACT_YAML");
   }
-  output["__init__.py"] = [HEADER, ...exports, ""].join("\n");
-  return output;
+  output["__init__.py"] = [...exports, ""].join("\n");
+  return withGeneratedMarks(output);
 }
 
 // ─── types.py, commands.py, schemas.py ──────────────────────────────
@@ -254,7 +250,6 @@ function typedDict(name: string, fields: Field[]): string {
 
 function generatePythonTypes(model: TypeModel): string {
   const lines: string[] = [
-    HEADER,
     "from typing import Any, Dict, List, Literal, TypedDict, Union  # noqa: F401",
     "",
     "from cli_contracts_runtime import NotRequired  # noqa: F401",
@@ -289,7 +284,6 @@ function generatePythonTypes(model: TypeModel): string {
 
 function generatePythonCommands(model: TypeModel): string {
   const lines: string[] = [
-    HEADER,
     "from __future__ import annotations",
     "",
     "from typing import List, Optional",
@@ -334,7 +328,7 @@ function generatePythonCommands(model: TypeModel): string {
 }
 
 function generatePythonSchemas(model: TypeModel): string {
-  const lines: string[] = [HEADER, "from typing import Any, Dict", ""];
+  const lines: string[] = ["from typing import Any, Dict", ""];
   lines.push("# The components' JSON Schemas, by name.");
   lines.push(`SCHEMAS: Dict[str, Any] = {${model.schemas.map(([n, s]) => `${pythonString(n)}: ${pythonJsonValue(s)}`).join(", ")}}`, "");
   for (const cmd of model.commands) {

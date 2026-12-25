@@ -14,7 +14,7 @@ import { optionField, schemaType, type TypeExpr } from "./type-model.js";
 import { buildPolicyDefinitions } from "./cli-model.js";
 import { buildRuntimeSpec, handlerOptionSpec, handlerOptionsName, uniqueCommands, type HandlerOptionSpec, type HandlerOptionType, type RuntimeSpec } from "./runtime-spec.js";
 import { contractDocument } from "../contract-source.js";
-import { GENERATED_MARK } from "../generation-mark.js";
+import { withGeneratedMark } from "../generation-mark.js";
 
 export interface TypeScriptGeneratorOptions {
   emitTypes?: boolean;
@@ -29,9 +29,6 @@ export interface TypeScriptGeneratorOptions {
 export interface TypeScriptOutput {
   [filename: string]: string;
 }
-
-/** The first line of every TypeScript file this generator writes. */
-const TS_MARK = `// ${GENERATED_MARK}`;
 
 export function generateTypeScript(
   ctx: NormalizedContext,
@@ -58,9 +55,7 @@ export function generateTypeScript(
 
   const runtime = runtimeSources();
 
-  for (const [path, source] of Object.entries(runtime)) {
-    // The files under src/ are written there by hand (src/bc/ by scripts/bc.mjs); each copy of them is a generated file.
-    const text = `${TS_MARK}\n${source}`;
+  for (const [path, text] of Object.entries(runtime)) {
     if (path === "bc/cli-program.ts" && (emitProgram || hasEffects)) output[path] = text;
     if (path === "bc/cli-parser.ts" && emitProgram) output[path] = text;
     if (path === "program-runtime.ts" && emitProgram) output[path] = text;
@@ -80,12 +75,15 @@ export function generateTypeScript(
     output["policy.ts"] = generatePolicyModule(ctx);
   }
 
-  return output;
+  // The copies of src/bc/ carry the mark scripts/bc.mjs wrote; every other file, copies too, gets it here.
+  return Object.fromEntries(
+    Object.entries(output).map(([path, text]) => [path, path.startsWith("bc/") ? text : withGeneratedMark(path, text)]),
+  );
 }
 
 /** The module written in place of one whose generation the options disable. */
 function disabledModule(name: string): string {
-  return `${TS_MARK}\n// ${name} generation disabled\nexport {};\n`;
+  return `// ${name} generation disabled\nexport {};\n`;
 }
 
 function generateIndex(
@@ -93,7 +91,6 @@ function generateIndex(
   opts: { spec: RuntimeSpec | undefined; hasEffects: boolean; hasExtract: boolean },
 ): string {
   const lines: string[] = [];
-  lines.push(TS_MARK);
   lines.push('export * from "./types.js";');
   lines.push('export * from "./commands.js";');
   lines.push('export * from "./schemas.js";');
@@ -114,7 +111,6 @@ function generateIndex(
 
 function generateTypes(ctx: NormalizedContext): string {
   const lines: string[] = [];
-  lines.push(TS_MARK);
   lines.push("");
 
   for (const cs of ctx.command_sets) {
@@ -216,7 +212,6 @@ function resolveOutputType(
 
 function generateCommands(ctx: NormalizedContext): string {
   const lines: string[] = [];
-  lines.push(TS_MARK);
   lines.push('import { execFile, spawn } from "node:child_process";');
   lines.push('import { promisify } from "node:util";');
   const hasValueOption = ctx.command_sets.some((cs) => cs.commands.some((cmd) => cmd.options.some((o) => o.schema?.type !== "boolean")));
@@ -352,7 +347,6 @@ function generateCommandFunction(
 
 function generateSchemas(ctx: NormalizedContext): string {
   const lines: string[] = [];
-  lines.push(TS_MARK);
   lines.push("");
 
   if (!ctx.components.schemas || Object.keys(ctx.components.schemas).length === 0) {
@@ -603,7 +597,6 @@ function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
   const hasEffects = spec.policyDefinitions !== undefined;
   const hasExtract = spec.extract !== undefined;
 
-  lines.push(TS_MARK);
   lines.push(hasExtract ? 'import { createProgramRuntime, runExtract } from "./program-runtime.js";' : 'import { createProgramRuntime } from "./program-runtime.js";');
   lines.push('import type { Program, UsageCommand, UsageError } from "./program-runtime.js";');
   lines.push('import type { RuntimeInput } from "./program-runtime.js";');
@@ -826,7 +819,6 @@ function runtimeSources(): Record<string, string> {
 
 function generatePolicyModule(ctx: NormalizedContext): string {
   const lines: string[] = [];
-  lines.push(TS_MARK);
   lines.push('import { introspectCommand } from "./policy-leaf.js";');
   lines.push('import type { DerivedPolicy, IntrospectionResult, PolicyDefinition } from "./policy-leaf.js";');
   lines.push("");
@@ -866,7 +858,6 @@ function generateContractModule(
   const jsonStr = JSON.stringify(jsonDoc, null, 2);
 
   const lines: string[] = [];
-  lines.push(TS_MARK);
   lines.push("// Embedded contract for the extract subcommand.");
   lines.push("");
   lines.push(`export const CONTRACT_YAML: string = ${JSON.stringify(contractYaml)};`);

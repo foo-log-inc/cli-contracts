@@ -1,5 +1,5 @@
 import type { NormalizedContext } from "../generated/contract-types.js";
-import { CODE_GENERATED_MARK } from "../generation-mark.js";
+import { withGeneratedMarks } from "../generation-mark.js";
 import type { Entry, ExtractSpec, NodeSpec, PatternSpec } from "../bc/cli-program.js";
 import type { PolicyDefinition } from "../policy-leaf.js";
 import { buildRuntimeSpec, handlerOptionsName, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
@@ -57,8 +57,6 @@ export function goString(s: string): string {
 function goStrings(items: string[]): string {
   return `[]string{${items.map(goString).join(", ")}}`;
 }
-
-const HEADER = `// ${CODE_GENERATED_MARK}\n`;
 
 /** The type of the handler's options of a command. */
 function handlerOptionsType(cmd: SpecCommand): string {
@@ -191,7 +189,6 @@ function goNodeSpec(n: NodeSpec): string {
 
 function generateProgram(spec: RuntimeSpec, pkg: string): string {
   const lines: string[] = [
-    HEADER,
     `package ${pkg}`,
     "",
     `import rt ${goString(GO_RUNTIME_IMPORT)}`,
@@ -254,7 +251,6 @@ function generateProgram(spec: RuntimeSpec, pkg: string): string {
 
 function generatePolicy(spec: RuntimeSpec, pkg: string): string {
   const lines: string[] = [
-    HEADER,
     `package ${pkg}`,
     "",
     "import (",
@@ -293,7 +289,6 @@ function generatePolicy(spec: RuntimeSpec, pkg: string): string {
 
 function generateContract(spec: RuntimeSpec, pkg: string): string {
   return [
-    HEADER,
     `package ${pkg}`,
     "",
     "// ContractYAML is the contract the program was generated from.",
@@ -317,7 +312,7 @@ export function generateGo(ctx: NormalizedContext, options: GoGeneratorOptions):
   };
   if (spec.policyDefinitions) output["policy.go"] = generatePolicy(spec, pkg);
   if (spec.contract) output["contract.go"] = generateContract(spec, pkg);
-  return output;
+  return withGeneratedMarks(output);
 }
 
 // ─── types.go, commands.go, schemas.go ──────────────────────────────
@@ -365,7 +360,7 @@ function goStructFields(fields: Field[], decls: Map<string, Decl>): string[] {
 
 function generateGoTypes(model: TypeModel, pkg: string): string {
   const decls = new Map(model.decls.map((d) => [d.name, d]));
-  const lines: string[] = [HEADER, `package ${pkg}`, ""];
+  const lines: string[] = [`package ${pkg}`, ""];
   for (const decl of model.decls) {
     const name = goExported(decl.name);
     if (decl.kind === "record") {
@@ -430,7 +425,7 @@ function goArgString(type: TypeExpr, expr: string, decls: Map<string, Decl>): st
 
 function generateGoCommands(model: TypeModel, pkg: string): string {
   const decls = new Map(model.decls.map((d) => [d.name, d]));
-  const lines: string[] = [HEADER, `package ${pkg}`, "", `import rt ${goString(GO_RUNTIME_IMPORT)}`, ""];
+  const lines: string[] = [`package ${pkg}`, "", `import rt ${goString(GO_RUNTIME_IMPORT)}`, ""];
   for (const cmd of model.commands) {
     const prefix = goExported(cmd.id);
     const funcName = goExported(cmd.fullId);
@@ -477,7 +472,7 @@ function generateGoCommands(model: TypeModel, pkg: string): string {
 }
 
 function generateGoSchemas(model: TypeModel, pkg: string): string {
-  const lines: string[] = [HEADER, `package ${pkg}`, ""];
+  const lines: string[] = [`package ${pkg}`, ""];
   if (model.schemas.length > 0) {
     lines.push("// Schemas holds the components' JSON Schemas as JSON, by name.");
     lines.push("var Schemas = schemas()", "");

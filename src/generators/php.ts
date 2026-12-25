@@ -1,5 +1,5 @@
 import type { NormalizedContext } from "../generated/contract-types.js";
-import { CODE_GENERATED_MARK } from "../generation-mark.js";
+import { withGeneratedMarks } from "../generation-mark.js";
 import { buildRuntimeSpec, handlerOptionsName, uniqueCommands, type RuntimeSpec, type SpecCommand } from "./runtime-spec.js";
 import { toCamelCase, toPascalCase } from "./typescript.js";
 import { buildTypeModel, type Decl, type Field, type TypeExpr, type TypeModel } from "./type-model.js";
@@ -68,7 +68,7 @@ function phpStrings(items: string[]): string {
 }
 
 function fileHeader(namespace: string): string[] {
-  return ["<?php", "", `// ${CODE_GENERATED_MARK}`, "", "declare(strict_types=1);", "", `namespace ${namespace};`, ""];
+  return ["<?php", "", "declare(strict_types=1);", "", `namespace ${namespace};`, ""];
 }
 
 /** The name of the type of the options a command's handler receives (a PHPStan type alias of the interface CommandHandlers). */
@@ -254,7 +254,7 @@ export function generatePhp(ctx: NormalizedContext, options: PhpGeneratorOptions
   }
   if (spec.policyDefinitions) output["Policy.php"] = generatePolicy(spec, options.namespace);
   if (spec.contract) output["Contract.php"] = generateContract(spec, options.namespace);
-  return output;
+  return withGeneratedMarks(output);
 }
 
 // ─── Types.php, <Cmd>Args.php, <Cmd>Options.php, Commands.php, Schemas.php ──

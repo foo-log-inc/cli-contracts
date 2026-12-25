@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { normalizeContract } from "../../src/normalizer.js";
 import { generateMarkdown } from "../../src/contract-source.js";
-import { GENERATED_MARK } from "../../src/generation-mark.js";
+import { withGeneratedMark } from "../../src/generation-mark.js";
 import { runGenerators } from "../../src/generators/index.js";
 import { parseContractFile, resolveRefs } from "../../src/contract-source.js";
 
@@ -38,7 +38,7 @@ export interface TemplatesObserved {
 /** 文書（解決済み）と option から markdown を描画し、生成の印の行を除いた本文を返す（基準は本文の記録）。印が無ければ失敗する。 */
 export async function renderMarkdown(doc: unknown, options: MarkdownOptions | null): Promise<string> {
   const md = await generateMarkdown(await normalizeContract(doc as never), options ?? undefined);
-  const mark = `<!-- ${GENERATED_MARK} -->\n\n`;
+  const mark = withGeneratedMark("reference.md", "");
   if (!md.startsWith(mark)) throw new Error("markdown の先頭に生成の印が無い");
   return md.slice(mark.length);
 }

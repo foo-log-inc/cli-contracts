@@ -8,7 +8,7 @@ import { prepareOperations, relationResolve, type RelationInstance } from "./gen
 import { validators, resolveSchemaRefs } from "./generated/behaviors/index.js";
 import type { createRenderers } from "./generated/behaviors/renderers.js";
 import { propertyNames } from "./generated/known-keys.js";
-import { GENERATED_MARK } from "./generation-mark.js";
+import { withGeneratedMark } from "./generation-mark.js";
 import type { CliContractsConfig, CliContractsDocument, MarkdownGeneratorOptions, NormalizedContext } from "./generated/contract-types.js";
 import type { Diagnostic, ValidateResult } from "./generated/types.js";
 import type { CustomEntry } from "./custom-templates.js";
@@ -422,7 +422,7 @@ export async function generateMarkdown(ctx: NormalizedContext, options: Markdown
     const { content } = renderers["foo.log.contracts.cli-reference"].render(renderInput(ctx), {
       values: { options: { includeExamples, includeSchemas, includeExtensions, includeToc } },
     });
-    return `<!-- ${GENERATED_MARK} -->\n\n${content}`;
+    return withGeneratedMark("cli-reference.md", content);
   } catch (error) { renderError(error); }
 }
 
