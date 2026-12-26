@@ -209,12 +209,26 @@ final class Parser
             public function didYouMean(): string
             {
                 if ($this->unknownLong !== '') {
-                    return Parser::didYouMean($this->unknownLong, array_keys($this->definition->getOptions()), '--');
+                    return $this->nearest($this->unknownLong, array_keys($this->definition->getOptions()), '--');
                 }
                 $word = $this->getArguments()['command'] ?? null;
                 return is_string($word) && !isset($this->children[$this->node][$word])
-                    ? Parser::didYouMean($word, array_keys($this->children[$this->node] ?? []))
+                    ? $this->nearest($word, array_keys($this->children[$this->node] ?? []))
                     : '';
+            }
+
+            /** Symfony Console が command の候補に使う基準で、宣言された名前を選ぶ。 */
+            private function nearest(string $typed, array $names, string $prefix = ''): string
+            {
+                $found = [];
+                foreach ($names as $name) {
+                    $name = (string) $name;
+                    if ($name !== $typed && (levenshtein($typed, $name) <= strlen($typed) / 3 || str_contains($name, $typed))) {
+                        $found[] = $prefix . $name;
+                    }
+                }
+                sort($found);
+                return $found === [] ? '' : "\n(Did you mean " . (count($found) > 1 ? 'one of ' : '') . implode(', ', $found) . "?)";
             }
         };
         try {
@@ -258,20 +272,6 @@ final class Parser
             $result->{$o->global ? 'globals' : 'opts'}[] = self::entry($o, $value);
         }
         return $result;
-    }
-
-    /** Symfony Console が command の候補に使う基準で、宣言された名前を選ぶ。 */
-    public static function didYouMean(string $typed, array $names, string $prefix = ''): string
-    {
-        $found = [];
-        foreach ($names as $name) {
-            $name = (string) $name;
-            if ($name !== $typed && (levenshtein($typed, $name) <= strlen($typed) / 3 || str_contains($name, $typed))) {
-                $found[] = $prefix . $name;
-            }
-        }
-        sort($found);
-        return $found === [] ? '' : "\n(Did you mean " . (count($found) > 1 ? 'one of ' : '') . implode(', ', $found) . "?)";
     }
 
     private static function entry(\stdClass $o, mixed $value): \stdClass
