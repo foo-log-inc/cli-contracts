@@ -5,11 +5,14 @@ import (
 	"testing"
 )
 
-func TestSuggestionsNameOnlyDeclaredSubcommands(t *testing.T) {
-	registrations := Registrations{Commands: []CommandRegistration{
-		{Name: "acme", Node: 0, Parent: -1, HasChildren: true},
-		{Name: "lint", Node: 1, Parent: 0, Action: "lint", CommandId: "lint"},
-	}}
+func TestSuggestionsNameOnlyDeclaredCommandsAndFlags(t *testing.T) {
+	registrations := Registrations{
+		Commands: []CommandRegistration{
+			{Name: "acme", Node: 0, Parent: -1, HasChildren: true},
+			{Name: "lint", Node: 1, Parent: 0, Action: "lint", CommandId: "lint"},
+		},
+		Options: []OptionRegistration{{Node: 1, Long: "--strict", Key: "strict", Kind: "bool", ShadowedAt: -1}},
+	}
 	cases := []struct {
 		argv []string
 		want string
@@ -17,6 +20,8 @@ func TestSuggestionsNameOnlyDeclaredSubcommands(t *testing.T) {
 		{[]string{"lnt"}, "error: invalid arguments\n(Did you mean lint?)"},
 		{[]string{"lnt", "SECRETVALUE"}, "error: invalid arguments\n(Did you mean lint?)"},
 		{[]string{"SECRETVALUE\n(Did you mean SECRETVALUE?)"}, "error: invalid arguments"},
+		{[]string{"lint", "--stict=SECRETVALUE"}, "error: unknown option\n(Did you mean --strict?)"},
+		{[]string{"lint", "--SECRETVALUE"}, "error: unknown option"},
 		{[]string{"--lnit=SECRETVALUE"}, "error: unknown option"},
 	}
 	for _, c := range cases {

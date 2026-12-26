@@ -148,6 +148,7 @@ final class Parser
             public int $node = 0;
             private bool $atPath = true;
             public array $parentOptions = [];
+            private string $unknownLong = '';
 
             public function __construct(array $argv, private array $definitions, private array $children, private array $globals, private array $shadowed)
             {
@@ -171,6 +172,12 @@ final class Parser
 
             protected function parseToken(string $token, bool $parseOptions): bool
             {
+                if ($parseOptions && str_starts_with($token, '--') && strlen($token) > 2) {
+                    $name = explode('=', substr($token, 2), 2)[0];
+                    if (!$this->definition->hasOption($name) && !$this->definition->hasNegation($name)) {
+                        $this->unknownLong = $name;
+                    }
+                }
                 $more = parent::parseToken($token, $parseOptions);
                 if (!$this->atPath || !isset($this->children[$this->node])) {
                     return $more;
@@ -197,6 +204,18 @@ final class Parser
             }
 
             public function explicit(): array { return $this->options; }
+
+            // 打った語と値は含めず、宣言された名前だけを添える。
+            public function didYouMean(): string
+            {
+                if ($this->unknownLong !== '') {
+                    return Parser::didYouMean($this->unknownLong, array_keys($this->definition->getOptions()), '--');
+                }
+                $word = $this->getArguments()['command'] ?? null;
+                return is_string($word) && !isset($this->children[$this->node][$word])
+                    ? Parser::didYouMean($word, array_keys($this->children[$this->node] ?? []))
+                    : '';
+            }
         };
         try {
             $input->read();
@@ -221,7 +240,7 @@ final class Parser
             $result->node = $input->node;
             $result->kind = 'usageError';
             $result->errorCode = 'commander.usageError';
-            $result->message = 'Invalid arguments';
+            $result->message = 'Invalid arguments' . $input->didYouMean();
             return $result;
         }
         foreach ($definition->getArguments() as $a) {
@@ -239,6 +258,20 @@ final class Parser
             $result->{$o->global ? 'globals' : 'opts'}[] = self::entry($o, $value);
         }
         return $result;
+    }
+
+    /** Symfony Console が command の候補に使う基準で、宣言された名前を選ぶ。 */
+    public static function didYouMean(string $typed, array $names, string $prefix = ''): string
+    {
+        $found = [];
+        foreach ($names as $name) {
+            $name = (string) $name;
+            if ($name !== $typed && (levenshtein($typed, $name) <= strlen($typed) / 3 || str_contains($name, $typed))) {
+                $found[] = $prefix . $name;
+            }
+        }
+        sort($found);
+        return $found === [] ? '' : "\n(Did you mean " . (count($found) > 1 ? 'one of ' : '') . implode(', ', $found) . "?)";
     }
 
     private static function entry(\stdClass $o, mixed $value): \stdClass

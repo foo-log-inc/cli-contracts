@@ -12,4 +12,4 @@ keywords = ["cli", "contract", "codegen", "argument-parsing"]
 categories = ["command-line-interface"]
 
 [dependencies]
-clap = { version = "4.6", default-features = false, features = ["std", "string", "help", "usage"] }
+clap = { version = "4.6", default-features = false, features = ["std", "string", "help", "usage", "error-context", "suggestions"] }

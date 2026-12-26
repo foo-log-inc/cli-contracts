@@ -18,7 +18,10 @@ function outcome(plain: Vector, custom: Vector) {
     }
     if (/SECRETVALUE|AKIAIOSFODNN7EXAMPLE|NOT-A-VALID-ID|BEGIN PRIVATE KEY/.test(custom.stderr)) fail("診断に入力値が混入");
     if (code === "commander.help" && !usage.test(message)) fail("help に使用法がない");
-    return contractCodes.has(code) ? { code, command, message } : { code };
+    // 解析ライブラリごとに違う文のうち、宣言された名前の候補は言語をまたいで照らす。
+    const suggestion = /\(Did you mean [^\n]*\?\)$/.exec(message)?.[0];
+    if (contractCodes.has(code)) return { code, command, message };
+    return suggestion ? { code, suggestion } : { code };
   }
   const { stdout, stderr, exitCode } = plain;
   if (custom.exitCode !== exitCode || custom.stdout !== stdout || custom.stderr !== stderr || stderr) fail("出力または終了値が不一致");
