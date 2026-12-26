@@ -15,12 +15,16 @@ import { buildPolicyDefinitions } from "./cli-model.js";
 import { buildRuntimeSpec, handlerOptionSpec, handlerOptionsName, uniqueCommands, type HandlerOptionSpec, type HandlerOptionType, type RuntimeSpec } from "./runtime-spec.js";
 import { contractDocument } from "../contract-source.js";
 
+export type ProgramRuntime = "commander" | "node";
+
 export interface TypeScriptGeneratorOptions {
   emitTypes?: boolean;
   emitClient?: boolean;
   emitValidators?: boolean;
   emitProgram?: boolean;
   contractYaml?: string;
+  /** program の引数を解析する方法。node は外部のパッケージを import しない。 */
+  programRuntime?: ProgramRuntime;
   /** 旧設定との互換用。直接実行版には不要。 */
   runtimeImport?: string;
 }
@@ -38,6 +42,7 @@ export function generateTypeScript(
     emitClient = true,
     emitValidators = true,
     emitProgram = true,
+    programRuntime = "commander",
     contractYaml,
   } = options;
 
@@ -57,7 +62,8 @@ export function generateTypeScript(
   for (const [path, text] of Object.entries(runtime)) {
     if (path === "bc/cli-program.ts" && (emitProgram || hasEffects)) output[path] = text;
     if (path === "bc/cli-parser.ts" && emitProgram) output[path] = text;
-    if (path === "program-runtime.ts" && emitProgram) output[path] = text;
+    if (path === "program-runtime.ts" && emitProgram) output[path] = programRuntimeSource(text, programRuntime);
+    if (path === "program-parser.ts" && emitProgram && programRuntime === "node") output[path] = text;
     if (path === "policy-leaf.ts" && hasEffects) output[path] = text;
     if (path === "cli-argv.ts" && emitClient) output[path] = text;
   }
@@ -808,10 +814,24 @@ function runtimeSources(): Record<string, string> {
     .filter((path) => statSync(resolve(bcDir, path)).isFile())
     .map((path) => `bc/${path.split(sep).join("/")}`);
   return Object.fromEntries(
-    ["cli-argv.ts", "policy-leaf.ts", "program-runtime.ts", ...bc].map((path) => [path, readFileSync(resolve(src, path), "utf-8")]),
+    ["cli-argv.ts", "policy-leaf.ts", "program-parser.ts", "program-runtime.ts", ...bc].map((path) => [path, readFileSync(resolve(src, path), "utf-8")]),
   );
 }
 // </runtime-sources>
+
+/** src/program-runtime.ts の、commander に依存する部分の区切り。1 つ目が import、2 つ目が解析の処理。 */
+const COMMANDER_PART = /^\/\/ <commander>\n([\s\S]*?)^\/\/ <\/commander>\n/m;
+
+/** node では、commander に依存する部分の代わりに program-parser.ts の解析を使う。ほかの部分は共通。 */
+const NODE_IMPORTS = `// 各 program の解析の結果を契約の検査に渡す。
+import type { ArgumentRegistration, CommandRegistration, OptionRegistration } from "./bc/cli-parser.js";
+import { parseCommand } from "./program-parser.js";
+`;
+
+function programRuntimeSource(text: string, programRuntime: ProgramRuntime): string {
+  const [imports, parser] = programRuntime === "node" ? [NODE_IMPORTS, ""] : ["$1", "$1"];
+  return text.replace(COMMANDER_PART, imports).replace(COMMANDER_PART, parser);
+}
 
 function generatePolicyModule(ctx: NormalizedContext): string {
   const lines: string[] = [];

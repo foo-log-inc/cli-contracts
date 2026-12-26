@@ -4,6 +4,7 @@ import type { GeneratorOutput, GenerateResult } from "../generated/types.js";
 import type { GeneratorConfig, NormalizedContext } from "../generated/contract-types.js";
 import { generateMarkdown, renderCustomTemplates } from "../contract-source.js";
 import { loadCustomEntries } from "../custom-templates.js";
+import type { ProgramRuntime } from "./typescript.js";
 
 /** A contract a generator runs on: the file it was read from, its normalized context, and its text (the language generators embed it). */
 export interface GenerateSource {
@@ -170,6 +171,12 @@ async function writeFiles(files: readonly GeneratedFile[], dryRun: boolean): Pro
   return files.map(([filePath]) => filePath);
 }
 
+/** The `programRuntime` of the options of builtin:typescript. */
+function programRuntimeOption({ programRuntime = "commander" }: Record<string, unknown>): ProgramRuntime {
+  if (programRuntime === "commander" || programRuntime === "node") return programRuntime;
+  throw new Error(`builtin:typescript needs options.programRuntime to be "commander" or "node"`);
+}
+
 async function renderTypeScript(
   ctx: NormalizedContext,
   options: Record<string, unknown>,
@@ -181,6 +188,7 @@ async function renderTypeScript(
     emitClient: (options.emitClient as boolean) ?? true,
     emitValidators: (options.emitValidators as boolean) ?? true,
     emitProgram: (options.emitProgram as boolean) ?? true,
+    programRuntime: programRuntimeOption(options),
     contractYaml,
   });
 }

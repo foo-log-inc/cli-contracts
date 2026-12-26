@@ -1,7 +1,9 @@
 // Copied by cli-contracts generate
+// <commander>
 // 各 program の登録と解析を commander に委ね、結果を契約の検査に渡す。
 import { Command, CommanderError, Help, Option } from "commander";
 import { bindParser, type CommandRegistration, type OptionRegistration, type ArgumentRegistration, type ParsedCommand } from "./bc/cli-parser.js";
+// </commander>
 import { existsSync } from "node:fs";
 import { CliProgram } from "./bc/cli-program.js";
 import type { Entry, ExtractSpec, Invocation, NodeSpec } from "./bc/cli-program.js";
@@ -126,6 +128,7 @@ export interface RuntimeInput {
   global: NodeSpec;
 }
 
+// <commander>
 function entries(command: Command): Entry[] {
   return Object.entries(command.opts())
     .filter(([key]) => command.getOptionValueSource(key) === "cli")
@@ -256,6 +259,7 @@ function parseCommand(input: RuntimeInput, version: string, argv: string[]): Par
   return parser.parse(argv, version);
 }
 
+// </commander>
 export function createProgramRuntime(input: RuntimeInput, version: string, hooks: ProgramHooks): Program {
   return {
     async parse(argv = process.argv) {

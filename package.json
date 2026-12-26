@@ -58,6 +58,7 @@
     "src/bc",
     "src/cli-argv.ts",
     "src/policy-leaf.ts",
+    "src/program-parser.ts",
     "src/program-runtime.ts",
     "cli-contract.yaml",
     "docs/cli-reference.md",
