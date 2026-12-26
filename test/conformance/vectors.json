@@ -324,7 +324,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option\n"
+    "stderr": "error: unknown option\n(Did you mean --all?)\n"
   },
   {
     "contract": "acme.yaml",
@@ -697,7 +697,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option\n"
+    "stderr": "error: unknown option\n(Did you mean --format?)\n"
   },
   {
     "contract": "acme.yaml",
@@ -861,7 +861,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown command\n"
+    "stderr": "error: unknown command\n(Did you mean set?)\n"
   },
   {
     "contract": "acme.yaml",
@@ -978,7 +978,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown command\n"
+    "stderr": "error: unknown command\n(Did you mean users?)\n"
   },
   {
     "contract": "acme.yaml",
@@ -1328,7 +1328,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option\n"
+    "stderr": "error: unknown option\n(Did you mean --all?)\n"
   },
   {
     "contract": "acme.yaml",
@@ -1746,7 +1746,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option\n"
+    "stderr": "error: unknown option\n(Did you mean --all?)\n"
   },
   {
     "contract": "acme.yaml",
@@ -2121,7 +2121,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"users\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\\n(Did you mean --all?)\",\"command\":\"users\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2494,7 +2494,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\\n(Did you mean --format?)\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2658,7 +2658,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"config\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\\n(Did you mean set?)\",\"command\":\"config\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -2775,7 +2775,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"acme\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\\n(Did you mean users?)\",\"command\":\"acme\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3125,7 +3125,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"extract\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\\n(Did you mean --all?)\",\"command\":\"extract\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3543,7 +3543,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"import\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\\n(Did you mean --all?)\",\"command\":\"import\"}\n"
   },
   {
     "contract": "acme.yaml",
@@ -3918,7 +3918,7 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown option\n"
+    "stderr": "error: unknown option\n(Did you mean --width?)\n"
   },
   {
     "contract": "fmt.yaml",
@@ -4287,7 +4287,7 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\",\"command\":\"format\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\\n(Did you mean --width?)\",\"command\":\"format\"}\n"
   },
   {
     "contract": "fmt.yaml",
@@ -4451,7 +4451,19 @@
     ],
     "exitCode": 1,
     "stdout": "",
-    "stderr": "error: unknown command\n"
+    "stderr": "error: unknown command\n(Did you mean decrypt?)\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "plain",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdn"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown option\n(Did you mean --key-stdin?)\n"
   },
   {
     "contract": "checks.yaml",
@@ -4871,7 +4883,19 @@
     ],
     "exitCode": 2,
     "stdout": "",
-    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"checks\"}\n"
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\\n(Did you mean decrypt?)\",\"command\":\"checks\"}\n"
+  },
+  {
+    "contract": "checks.yaml",
+    "variant": "usage",
+    "argv": [
+      "decrypt",
+      "projects/acme/dev/db-password",
+      "--key-stdn"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownOption\",\"exitCode\":1,\"message\":\"error: unknown option\\n(Did you mean --key-stdin?)\",\"command\":\"decrypt\"}\n"
   },
   {
     "contract": "checks.yaml",

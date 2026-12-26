@@ -392,8 +392,8 @@ describe("generateTypeScript program.ts", () => {
           { manifest: false, dryRun: false, verbose: undefined, color: false },
           { manifest: true, dryRun: true, verbose: true, color: true },
         ]);
-        expect((await run(handlers, ["build", "--no-dry-run"])).stderr).toBe("error: unknown option\n");
-        expect((await run(handlers, ["build", "--no-verbose"])).stderr).toBe("error: unknown option\n");
+        expect((await run(handlers, ["build", "--no-dry-run"])).stderr).toBe("error: unknown option\n(Did you mean --dry-run?)\n");
+        expect((await run(handlers, ["build", "--no-verbose"])).stderr).toBe("error: unknown option\n(Did you mean --verbose?)\n");
         expect((await run(handlers, ["build", "--help"])).stdout).toMatch(/--manifest +\(default: true\)\n +--no-manifest\n/);
       },
     );
@@ -1315,7 +1315,7 @@ describe("the checks of the contract before a handler runs", () => {
       });
     });
 
-    it("未知のコマンド名と候補を表示しない", async () => {
+    it("未知のコマンド名は書かず、宣言された名前の候補だけを添える", async () => {
       await withProgram(contract, async ({ run }) => {
         const { calls, handlers } = recorder();
         const secret = await run(handlers, ["s3cr3t/SECRETVALUE+=="]);
@@ -1324,7 +1324,7 @@ describe("the checks of the contract before a handler runs", () => {
 
         expect([secret.exitCode, secret.stderr]).toEqual([1, "error: unknown command\n"]);
         expect([multiline.exitCode, multiline.stderr]).toEqual([1, "error: unknown command\n"]);
-        expect([misspelled.exitCode, misspelled.stderr]).toEqual([1, "error: unknown command\n"]);
+        expect([misspelled.exitCode, misspelled.stderr]).toEqual([1, "error: unknown command\n(Did you mean decrypt?)\n"]);
         expect(calls).toEqual([]);
       });
     });
@@ -1346,7 +1346,7 @@ describe("the checks of the contract before a handler runs", () => {
           [1, "error: unknown option\n"],
           [1, "error: unknown option\n"],
         ]);
-        expect(suggested.stderr).toBe("error: unknown option\n");
+        expect(suggested.stderr).toBe("error: unknown option\n(Did you mean --key-stdin?)\n");
         expect(calls).toEqual([]);
       });
     });

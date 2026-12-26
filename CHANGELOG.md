@@ -5,6 +5,7 @@
 - ssot-contracts を 0.22.0、behavior-contracts を 0.14.0 に更新し、生成物を作り直した。
 - PHP の runtime の公開の method の引数と戻り値の型を、`mixed` から具体の型（`array`・`\stdClass` など）に変えた。宣言と違う型の値を渡すと `TypeError` になる。
 - markdown の生成物の先頭、TypeScript の生成先へコピーする runtime（`program-runtime.ts`・`policy-leaf.ts`・`cli-argv.ts`・`bc/`）、Rust の runtime の `cli_parser.rs`・`cli_program.rs` などに、生成の印（generated と do not edit を含む 1 行）を付けた。更新後は再生成で差分が出る。
+- 生成する program は、未知のコマンド・option の誤りに、宣言された名前の候補を添える（例 `error: unknown command` と `(Did you mean lint?)`。TypeScript はコマンドと option、Go はコマンド）。打った語と値は書かない。
 
 ## 0.37.21（2026-12-23）
 

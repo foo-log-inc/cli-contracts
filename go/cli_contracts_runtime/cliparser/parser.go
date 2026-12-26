@@ -57,7 +57,7 @@ func Leaf_AddCommand(ctx context.Context, payload WireRow) (WireValue, error) {
 	node := in.ProbeInt("node").Got
 	parent := in.ProbeInt("parent").Got
 	cmd := &cobra.Command{Use: in.ProbeString("name").Got, Short: in.ProbeString("description").Got,
-		SilenceErrors: true, SilenceUsage: true, DisableSuggestions: true,
+		SilenceErrors: true, SilenceUsage: true, SuggestionsMinimumDistance: 2,
 		CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
 	}
 	if in.ProbeBool("longHelp").Got {
@@ -220,6 +220,13 @@ func Leaf_Parse(ctx context.Context, payload WireRow) (WireValue, error) {
 		if errors.As(err, &unknown) {
 			code = "commander.unknownOption"
 			message = "error: unknown option"
+		} else if words := selected.Flags().Args(); len(words) > 0 && selected.HasAvailableSubCommands() {
+			// 打った語は書かず、宣言された subcommand の名前だけを候補にする。
+			if names := selected.SuggestionsFor(words[0]); len(names) == 1 {
+				message += "\n(Did you mean " + names[0] + "?)"
+			} else if len(names) > 1 {
+				message += "\n(Did you mean one of " + strings.Join(names, ", ") + "?)"
+			}
 		}
 	case p.selected == nil:
 		kind = "help"

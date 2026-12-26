@@ -136,7 +136,7 @@ function entries(command: Command): Entry[] {
 }
 
 function parseCommand(input: RuntimeInput, version: string, argv: string[]): ParsedCommand {
-  const root = new Command().showSuggestionAfterError(false);
+  const root = new Command();
   const commands: Command[] = [];
   const receivers: Command[] = [];
   // 衝突時は commander に子の名前で親の解析を止めさせ、子で受け付けた global を区別する。
@@ -235,9 +235,13 @@ function parseCommand(input: RuntimeInput, version: string, argv: string[]): Par
           parsed.kind = "usageError";
           parsed.errorCode = err.code;
           // 未知の引数を含む文は渡さない。値の内容を解析して種類を推定しない。
+          // commander の文は打った語を含むので渡さず、末尾の候補（宣言された名前だけ）を取り出す。値を取らないオプションに
+          // `=値` を付けた時は、打ったのと同じ名前が候補になるので出さない。
+          const [candidates = "", name = ""] = /\n\(Did you mean (?:one of )?([^\n]*)\?\)$/.exec(err.message) ?? [];
+          const suggestion = err.message.includes(`'${name}=`) ? "" : candidates;
           switch (err.code) {
-            case "commander.unknownOption": parsed.message = "error: unknown option"; break;
-            case "commander.unknownCommand": parsed.message = "error: unknown command"; break;
+            case "commander.unknownOption": parsed.message = "error: unknown option" + suggestion; break;
+            case "commander.unknownCommand": parsed.message = "error: unknown command" + suggestion; break;
             case "commander.help": parsed.kind = "none"; parsed.message = output.trimEnd(); break;
             case "commander.excessArguments": parsed.message = "error: too many arguments"; break;
             case "commander.missingArgument":
