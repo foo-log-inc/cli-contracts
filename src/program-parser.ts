@@ -54,6 +54,9 @@ function findOption(level: Level, name: string): LevelOption | undefined {
 
 // ─── help ───────────────────────────────────────────────────────────
 
+/** 一覧の 1 行の綴りと説明。 */
+type Row = [term: string, description: string];
+
 function wrap(text: string, width: number): string {
   return text.split(/\r\n|\n/).map((line) => {
     const lines: string[] = [];
@@ -80,26 +83,20 @@ function argumentTerms(level: Level): string[] {
 function helpText(level: Level): string {
   const path: string[] = [];
   for (let l: Level | undefined = level; l; l = l.parent) path.unshift(l.name);
-  const commands = subcommands(level).length > 0;
   // 子を持つコマンドの option は fallback にある。
   const own = level.parent && level.fallback ? level.fallback : level;
+  const args: Row[] = level.args.some((a) => a.description !== "") ? level.args.map((a) => [a.name, a.description]) : [];
+  const options: Row[] = own.options.filter((o) => !o.inherited).map((o) => [o.flags, o.description]);
   const helpFlags = own.help.filter((name) => !findOption(own, name)).join(", ");
-  const sections: Array<[string, Array<[string, string]>]> = [
-    ["Arguments:", level.args.some((a) => a.description !== "") ? level.args.map((a) => [a.name, a.description]) : []],
-    ["Options:", [
-      ...own.options.filter((o) => !o.inherited).map((o): [string, string] => [o.flags, o.description]),
-      ...(helpFlags === "" ? [] : [[helpFlags, HELP_DESCRIPTION] satisfies [string, string]]),
-    ]],
-    ["Commands:", [
-      ...level.children.map((c): [string, string] => [
-        [c.name, ...(c.options.length > 0 ? ["[options]"] : []), ...argumentTerms(c)].join(" "), c.description,
-      ]),
-      ...(hasHelpCommand(level) ? [["help [command]", HELP_DESCRIPTION] satisfies [string, string]] : []),
-    ]],
-  ];
-  const termWidth = Math.max(0, ...sections.flatMap(([, rows]) => rows.map(([term]) => term.length)));
+  if (helpFlags !== "") options.push([helpFlags, HELP_DESCRIPTION]);
+  const commands: Row[] = level.children.map((c) => [
+    [c.name, ...(c.options.length > 0 ? ["[options]"] : []), ...argumentTerms(c)].join(" "), c.description,
+  ]);
+  if (hasHelpCommand(level)) commands.push(["help [command]", HELP_DESCRIPTION]);
+
+  const termWidth = Math.max(0, ...[...args, ...options, ...commands].map(([term]) => term.length));
   const room = HELP_WIDTH - termWidth - 4;
-  const row = ([term, description]: [string, string]): string => {
+  const row = ([term, description]: Row): string => {
     if (description === "") return "  " + term;
     // 字下げを含む説明は、書かれた改行のまま表示する。
     const text = room < MIN_WRAP_WIDTH || /\n[^\S\r\n]/.test(description)
@@ -107,10 +104,11 @@ function helpText(level: Level): string {
       : wrap(description, room).replace(/\n/g, "\n" + " ".repeat(termWidth + 2));
     return "  " + term.padEnd(termWidth) + "  " + text.replace(/\n/g, "\n  ");
   };
+  const section = (title: string, rows: Row[]): string[] => (rows.length === 0 ? [] : [title, ...rows.map(row), ""]);
   return [
-    ["Usage:", ...path, "[options]", ...(commands ? ["[command]"] : []), ...argumentTerms(level)].join(" "), "",
+    ["Usage:", ...path, "[options]", ...(subcommands(level).length > 0 ? ["[command]"] : []), ...argumentTerms(level)].join(" "), "",
     ...(level.description === "" ? [] : [wrap(level.description, HELP_WIDTH), ""]),
-    ...sections.flatMap(([title, rows]) => (rows.length === 0 ? [] : [title, ...rows.map(row), ""])),
+    ...section("Arguments:", args), ...section("Options:", options), ...section("Commands:", commands),
   ].join("\n");
 }
 
@@ -118,6 +116,11 @@ function helpText(level: Level): string {
 
 function outcome(level: Level, kind: string, message: string, errorCode = ""): ParsedCommand {
   return { node: level.node, kind, args: [], opts: [], globals: [], errorCode, message };
+}
+
+/** 子の指定が要る段で、子が決まらない。 */
+function commandNeeded(level: Level): ParsedCommand {
+  return outcome(level, "none", helpText(level).trimEnd(), "commander.help");
 }
 
 /** 入力値は値の誤りや秘密を含み得るため、文に含めない。 */
@@ -235,13 +238,13 @@ function parseLevel(level: Level, operands: string[], args: string[], version: s
   if (command) return parseLevel(command, given.slice(1), rest, version, false);
   if (given[0] === "help" && hasHelpCommand(level)) {
     const topic = given[1] ? findCommand(level, given[1]) : level;
-    return topic ? outcome(topic, "help", helpText(topic)) : outcome(level, "none", helpText(level).trimEnd());
+    return topic ? outcome(topic, "help", helpText(topic)) : commandNeeded(level);
   }
   if (rest.some((arg) => level.help.includes(arg))) return outcome(level, "help", helpText(level));
   if (level.fallback) return parseLevel(level.fallback, given, rest, version, false);
   if (level.children.length > 0) {
     if (given.length > 0) return usageError(level, "unknownCommand", "unknown command");
-    if (rest.length === 0) return outcome(level, "none", helpText(level).trimEnd());
+    if (rest.length === 0) return commandNeeded(level);
   }
   if (rest.length > 0) return usageError(level, "unknownOption", "unknown option");
   const missing = level.args.find((a, i) => a.required && given[i] === undefined);
