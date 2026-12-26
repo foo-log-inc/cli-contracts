@@ -1,5 +1,9 @@
 # Changelog
 
+## 未公開
+
+- TypeScript の生成器に `options.programRuntime` を追加した。`node` を指定すると、引数の解析を生成物の `program-parser.ts` で行い、生成したプログラムの実行時の依存に commander が不要になる。既定は `commander` で、生成物は変わらない。
+
 ## 0.37.21（2026-12-23）
 
 - 公開ライブラリに必要なコードを組み込み、利用側での ssot-contracts と behavior-contracts のインストールを不要にした。配布物から source map と内部用の型宣言を除いた。

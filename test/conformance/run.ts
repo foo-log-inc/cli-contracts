@@ -213,7 +213,7 @@ async function main(): Promise<void> {
   const [command, lang] = process.argv.slice(2);
   const contracts = await loadContracts();
   if (command === "record" && lang) {
-    const vectors = toVectors("typescript", contracts, await runTypeScript(contracts, workDirOf("typescript")));
+    const vectors = toVectors("typescript", contracts, await runTypeScript(contracts, workDirOf("typescript"), "commander"));
     const client = await runTypeScriptClient(contracts, workDirOf("typescript"));
     mkdirSync(resolve(lang), { recursive: true });
     writeFileSync(join(resolve(lang), "vectors.json"), JSON.stringify(vectors, null, 2) + "\n");
@@ -226,9 +226,13 @@ async function main(): Promise<void> {
     return;
   }
   if (lang === "typescript" && (command === "check" || command === "compare")) {
-    const ok = compare(lang, toVectors(lang, contracts, await runTypeScript(contracts, workDirOf(lang))));
-    const clientOk = compareClient(lang, await runTypeScriptClient(contracts, workDirOf(lang)));
-    if (!ok || !clientOk) process.exitCode = 1;
+    // 引数を解析する 2 つの方法を、同じ期待値と比べる。
+    for (const programRuntime of ["commander", "node"] as const) {
+      const workDir = workDirOf(`${lang}-${programRuntime}`);
+      console.log(`programRuntime: ${programRuntime}`);
+      if (!compare(lang, toVectors(lang, contracts, await runTypeScript(contracts, workDir, programRuntime)))) process.exitCode = 1;
+    }
+    if (!compareClient(lang, await runTypeScriptClient(contracts, workDirOf(lang)))) process.exitCode = 1;
     return;
   }
   if (command === "prepare" && lang) {

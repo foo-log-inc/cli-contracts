@@ -39,7 +39,7 @@ const CONSUMER_COMPILER_OPTIONS: ts.CompilerOptions = {
   types: ["node"],
 };
 
-async function generateInto(outputDir: string, fixture: string): Promise<void> {
+async function generateInto(outputDir: string, fixture: string, options: Record<string, unknown> = {}): Promise<void> {
   const contractPath = resolve(FIXTURES, fixture);
   let doc = await parseContractFile(contractPath);
   doc = resolveRefs(doc, { basePath: FIXTURES });
@@ -51,6 +51,7 @@ async function generateInto(outputDir: string, fixture: string): Promise<void> {
       enabled: true,
       output: outputDir,
       templates: "builtin:typescript",
+      options,
     },
   };
 
@@ -120,6 +121,13 @@ describe("generated TypeScript compiles under a strict consumer tsconfig", () =>
       expect(diagnostics.join("\n")).toBe("");
     });
   }
+
+  it("programRuntime: node の生成物も診断なしでコンパイルできる", async () => {
+    await generateInto(tmpDir, "valid-contract-with-effects.yaml", { programRuntime: "node" });
+    const files = await collectTsFiles(tmpDir);
+    expect(files).toContain(join(tmpDir, "program-parser.ts"));
+    expect(typecheck(files).join("\n")).toBe("");
+  });
 
   it("writes contract names and values that are not identifiers as quoted keys and string literals", async () => {
     await generateInto(tmpDir, "non-identifier-names-contract.yaml");

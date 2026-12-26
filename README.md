@@ -49,7 +49,7 @@ npm install --save-dev cli-contracts
 
 CLI Contracts is a development-time toolchain. Install it as a devDependency and run commands via `npx` or npm scripts.
 
-生成したアプリの実行に npm パッケージ `cli-contracts` は不要です。TypeScript の生成コードで `program-runtime.ts` を使う場合は、アプリの依存に `commander` を追加してください。Go・Rust・Python・PHP では、各言語の runtime が必要です（下の言語別の表を参照）。
+生成したアプリの実行に npm パッケージ `cli-contracts` は不要です。TypeScript の生成コードで `program-runtime.ts` を使う場合は、アプリの依存に `commander` を追加してください。`programRuntime: node` で生成した場合は追加しません（[引数の解析の選択](#引数の解析の選択)）。Go・Rust・Python・PHP では、各言語の runtime が必要です（下の言語別の表を参照）。
 
 ## Quick Start
 
@@ -488,6 +488,7 @@ generators:
       emitClient: true
       emitValidators: true
       emitProgram: true
+      programRuntime: commander   # commander (default) or node
 
   markdown:
     enabled: true
@@ -786,9 +787,32 @@ const program = createProgram(handlers, "1.0.0", {
 });
 ```
 
+#### 引数の解析の選択
+
+`builtin:typescript` の `options.programRuntime` で、`program.ts` が引数を解析する方法を選ぶ。
+
+| 値 | 生成物の外部依存 | 解析 |
+|---|---|---|
+| `commander`（既定） | `commander`（`^14.0.3 \|\| ^15.0.0`） | `program-runtime.ts` が commander を呼び出す |
+| `node` | なし（import は `node:` と生成物どうしだけ） | 生成物の `program-parser.ts` が解析する |
+
+`node` は、アプリの実行時の依存を増やしたくない場合に使う。Node.js 20 以上を対象とする（commander 14 と同じ）。
+
+```yaml
+generators:
+  typescript:
+    enabled: true
+    output: ./src/generated
+    templates: builtin:typescript
+    options:
+      programRuntime: node
+```
+
+`createProgram` の使い方、handler に渡す値、契約の検査、終了値、`onUsageError` に渡す `code` と `message`、help と version の出力は、2 つの値で同じになる（commander 14.0.3 と比較）。`code` は `node` でも `commander.` で始まる。既存のアプリで切り替える場合は、生成し直した後に `commander` を依存から外す。
+
 #### 0.37.18 以前からの移行
 
-1. TypeScript で `emitProgram: true` の場合、生成先のプロジェクトの実行時依存に `commander`（`^14.0.3 || ^15.0.0`）を加える。ほかの言語では生成器と対応する版の runtime に更新する。Rust は 1.85 以上を使用する。
+1. TypeScript で `emitProgram: true` の場合、生成先のプロジェクトの実行時依存に `commander`（`^14.0.3 || ^15.0.0`）を加える。`programRuntime: node` では加えない。ほかの言語では生成器と対応する版の runtime に更新する。Rust は 1.85 以上を使用する。
 2. 既存の設定で `cli-contracts generate` を実行し、プログラムと runtime の生成ファイルをまとめて更新する。TypeScript の `runtimeImport` は互換用に受け取り、生成には使わない。設定から削除できる。
 3. TypeScript は `bc/cli-parser.ts` と `bc/cli-program.ts` を直接コンパイルする。以前の生成物だけを置いた `bc/bc-runtime/` が残っていれば削除できる。ビルド時にそのディレクトリをコピーする手順も不要になる。
 
