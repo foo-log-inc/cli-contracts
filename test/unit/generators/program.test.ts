@@ -162,15 +162,12 @@ describe("generateTypeScript program.ts", () => {
     );
   });
 
-  it.each([
-    { programRuntime: "commander", packages: ["program-runtime.ts: commander"] },
-    { programRuntime: "node", packages: [] },
-  ] as const)("programRuntime: $programRuntime の外部依存は $packages に限る", async ({ programRuntime, packages }) => {
+  it("生成物は外部のパッケージを import しない", async () => {
     const file = resolve(FIXTURES, "valid-contract-with-effects.yaml");
     const contractYaml = await (await import("node:fs/promises")).readFile(file, "utf-8");
-    const output = generateTypeScript(await normalizeContract(await parseContractFile(file)), { contractYaml, programRuntime });
+    const output = generateTypeScript(await normalizeContract(await parseContractFile(file)), { contractYaml });
 
-    expect(output).toHaveProperty("program-runtime.ts");
+    expect(output).toHaveProperty("program-parser.ts");
     expect(
       Object.entries(output).flatMap(([path, content]) =>
         [...content.matchAll(/^\s*(?:import|export)\b[^"'\n]*from\s+["']([^"']+)["']/gm)]
@@ -178,7 +175,7 @@ describe("generateTypeScript program.ts", () => {
           .filter((s) => !s.startsWith("./") && !s.startsWith("node:"))
           .map((s) => `${path}: ${s}`),
       ),
-    ).toEqual(packages);
+    ).toEqual([]);
   });
 
   it("dispatches each contract command to its handler, nested under its groups", async () => {

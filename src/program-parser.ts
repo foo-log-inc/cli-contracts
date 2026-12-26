@@ -1,6 +1,6 @@
 // Copied by cli-contracts generate
-// 各 program の登録と解析を外部のパッケージなしで行い、結果を契約の検査に渡す（programRuntime: node）。
-// 受理する構文、エラーの種類、help の体裁は commander で解析する program に揃える。
+// 各 program の登録と解析を外部のパッケージなしで行う。
+// 受理する構文、エラーの code、help の体裁は commander 14 と同じにする。
 // 既定値の適用、値と制約の検査、出力、終了は行わない（bc/cli-program.ts と program-runtime.ts が担う）。
 import { bindParser, type ArgumentRegistration, type OptionRegistration, type ParsedCommand } from "./bc/cli-parser.js";
 import type { Entry } from "./bc/cli-program.js";

@@ -2,7 +2,8 @@
 
 ## 未公開
 
-- TypeScript の生成器に `options.programRuntime` を追加した。`node` を指定すると、引数の解析を生成物の `program-parser.ts` で行い、生成したプログラムの実行時の依存に commander が不要になる。既定は `commander` で、生成物は変わらない。
+- 生成する TypeScript の program と cli-contracts 自身は、引数の解析を生成物の `program-parser.ts` で行い、commander を使わない。生成し直した後、アプリの依存から `commander` を外してよい。生成物の実行には Node.js 22 以上を使う。`createProgram` の使い方、handler に渡す値、契約の検査、終了値、`onUsageError` に渡す `code`（`commander.` で始まる）と `message`、help と version の出力は変わらない（commander 14.0.3 と比較）。
+- 次の 3 つの契約では、以前の生成物と結果が異なり、契約のとおりになる。`value_name` が `...` で終わる option は、1 回の指定につき 1 つの値を取る。JavaScript のオブジェクトの組み込みのプロパティと同名の `repeatable` の option は、値を指定の順に集める（foo-log-inc/cli-contracts#235（生成した TypeScript の program が、value_name が ... で終わる option に後続の位置引数を取り込む））。既定の action の名前と同じ名前の子コマンドを宣言した契約は、起動時に失敗せず、宣言した子コマンドを実行する。
 
 ## 0.37.21（2026-12-23）
 

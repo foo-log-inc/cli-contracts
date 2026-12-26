@@ -296,7 +296,7 @@ class Pure$Direct {
     }
     static conflictingOptionFlag(self) {
         const lists = this.optionLists__impl(self);
-        // Two options of a list cannot share a long flag: commander refuses the second one, and the flag could not mean both. A spelling
+        // Two options of a list cannot share a long flag: the flag could not mean both. A spelling
         // belongs to the first option that uses it; an option of the same name is a duplicate name (duplicateOptionName), not a conflict.
         const nested = lists.map((l) => l.options.reduce((a, o) => ({
             i: (a.i + 1),
@@ -600,7 +600,7 @@ export { Pure$Direct as CliContractsDocument };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:f531600217a14ad5ea37c3f359ae0a585e91e1334a7a1f5da602266a4faae5db";
+export const digest = "sha256:62df5de4fcf2b97d2b2fface5777166adab71dcd7653805eef4e269278956872";
 
 export const className = "CliContractsDocument";
 

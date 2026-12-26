@@ -61,7 +61,7 @@ jobs:
         run: npm run sync:versions:check
       - name: Test
         run: npm run test:ci
-      - name: Conformance vectors (TypeScript, the programs commander runs)
+      - name: Conformance vectors (TypeScript)
         # The vectors every language's generated program is compared with are what the
         # TypeScript program does; this checks they still are.
         run: npm run conformance -- typescript

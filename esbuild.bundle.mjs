@@ -57,8 +57,7 @@ const inlineBuildTimeConstants = {
     build.onLoad({ filter: /src[\\/]cli\.ts$/ }, async (args) => {
       let contents = readFileSync(args.path, "utf8");
       contents = contents.replace(/^#!.*\n/, "");
-      const license = readFileSync("node_modules/commander/LICENSE", "utf8");
-      return { contents: `/*! commander\n${license}*/\n${contents}`, loader: "ts" };
+      return { contents, loader: "ts" };
     });
 
     // The files runtimeSources() reads (src/generators/typescript.ts): the runtimes and src/bc/.
@@ -131,7 +130,7 @@ await build({
 });
 
 // 公開する CLI とライブラリに組み込んだ第三者コードのライセンスをまとめる。
-const notices = ["commander", "ajv", "fast-deep-equal", "fast-uri", "json-schema-traverse"].map(
+const notices = ["ajv", "fast-deep-equal", "fast-uri", "json-schema-traverse"].map(
   name => name + "\n" + readFileSync(`node_modules/${name}/LICENSE`, "utf8"),
 );
 writeFileSync("dist/THIRD-PARTY-NOTICES.txt", notices.join("\n\n"));

@@ -1,12 +1,11 @@
 import { contractDocument } from "../contract-source.js";
 import type { NormalizedCommand, NormalizedContext, NormalizedOption } from "../generated/contract-types.js";
-import { optionFlags, optionTakesManyValues } from "../option-flags.js";
+import { camelCase, optionFlags, optionTakesManyValues, splitFlags } from "../option-flags.js";
 import { commandIsLlmPowered, commandOptions } from "../program-options.js";
 import type { ArgumentSpec, ConstraintSpec, Entry, ExtractSet, ExtractSpec, NodeSpec, OptionSpec, PatternSpec } from "../bc/cli-program.js";
 import type { PolicyDefinition as PolicyDef } from "../policy-leaf.js";
 import { EXTRACTED_AT } from "../program-runtime.js";
 import { PROGRAM_VERSION_OPTION, buildPolicyDefinitions, buildProgramModel, type ConstraintRegistration } from "./cli-model.js";
-import { Option } from "commander";
 import type { ArgumentRegistration, OptionRegistration as SharedOption, CommandRegistration } from "../bc/cli-parser.js";
 import type { ArgumentRegistration as ArgumentModel, OptionRegistration as OptionModel, ProgramModel } from "./cli-model.js";
 import { compilePattern, PatternError } from "./pattern.js";
@@ -175,12 +174,13 @@ function registrations(model: ProgramModel): Pick<RuntimeSpec, "nodes" | "global
     return node;
   }
   function option(node: number, reg: OptionModel, target: NodeSpec): void {
-    const opt = new Option(reg.flags);
-    const key = reg.kind === "declared" ? reg.key : opt.attributeName();
-    const kind = opt.required ? "value" : reg.kind !== "declared" && opt.negate ? "negate" : "flag";
+    const { short, long, takesValue } = splitFlags(reg.flags);
+    const negate = long.startsWith("--no-");
+    const key = reg.kind === "declared" ? reg.key : camelCase(long.slice(negate ? "--no-".length : "--".length));
+    const kind = takesValue ? "value" : reg.kind !== "declared" && negate ? "negate" : "flag";
     const description = reg.description ?? "";
     const suffix = reg.defaultValue === undefined ? "" : " (default: " + JSON.stringify(reg.defaultValue) + ")";
-    options.push({ node, global: target === global, shadowedAt: -1, key, flags: reg.flags, short: opt.short ?? "", long: opt.long ?? "",
+    options.push({ node, global: target === global, shadowedAt: -1, key, flags: reg.flags, short, long,
       kind, numeric: !!(reg.integer || reg.number), repeatable: reg.repeatable === true, description: description + suffix });
     if (reg.defaultValue !== undefined) target.initial.push(entryOf(key, reg.defaultValue));
     if (reg.mandatory || reg.mustExist || reg.choices || reg.pattern !== undefined || reg.integer || reg.number) {
