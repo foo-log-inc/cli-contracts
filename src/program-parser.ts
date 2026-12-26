@@ -36,7 +36,8 @@ const HELP_WIDTH = 80;
 const MIN_WRAP_WIDTH = 40;
 
 function subcommands(level: Level): Level[] {
-  return level.fallback ? [level.fallback, ...level.children] : level.children;
+  // 契約が宣言した子の名前を、隠し名より優先する。
+  return level.fallback ? [...level.children, level.fallback] : level.children;
 }
 
 function findCommand(level: Level, name: string | undefined): Level | undefined {
