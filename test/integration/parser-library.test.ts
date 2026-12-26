@@ -15,7 +15,7 @@ async function program() {
   return { command, run: (...args: string[]) => runtime.parse(["node", "fmt", ...args]) };
 }
 
-describe("commander のプログラム", () => {
+describe("生成した program の runtime", () => {
   it("複数の program と再実行で handler と反復値を共有しない", async () => {
     const a = await program();
     const b = await program();

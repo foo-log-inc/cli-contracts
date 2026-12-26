@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { mkdtemp, rm, writeFile, mkdir, readdir, readFile, symlink } from "node:fs/promises";
+import { mkdtemp, rm, writeFile, mkdir, readdir, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -68,13 +68,10 @@ describe("直接実行する TypeScript の runtimeImport 互換性", () => {
     }
   });
 
-  it("commander だけをインストールしたプロジェクトで型検査と実行ができる", async () => {
-      const installed = "commander";
+  it("パッケージを何もインストールしないプロジェクトで型検査と実行ができる", async () => {
       const runtimeImport = "ssot-contracts/bc-runtime";
       const project = join(tmpDir, "consumer");
       await writePackage(project, { name: "consumer", version: "1.0.0", type: "module", private: true });
-      await mkdir(join(project, "node_modules"), { recursive: true });
-      await symlink(join(REPO_ROOT, "node_modules", installed), join(project, "node_modules", installed), "dir");
       await writeFile(
         join(project, "tsconfig.json"),
         JSON.stringify({

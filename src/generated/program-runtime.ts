@@ -1,9 +1,9 @@
 // Copied by cli-contracts generate
-// 各 program の登録と解析を commander に委ね、結果を契約の検査に渡す。
-import { Command, CommanderError, Help, Option } from "commander";
-import { bindParser, type CommandRegistration, type OptionRegistration, type ArgumentRegistration, type ParsedCommand } from "./bc/cli-parser.js";
+// 各 program の解析の結果を契約の検査に渡す。
 import { existsSync } from "node:fs";
+import type { ArgumentRegistration, CommandRegistration, OptionRegistration } from "./bc/cli-parser.js";
 import { CliProgram } from "./bc/cli-program.js";
+import { parseCommand } from "./program-parser.js";
 import type { Entry, ExtractSpec, Invocation, NodeSpec } from "./bc/cli-program.js";
 
 /** An invocation the program rejects. `code` is commander's code for the error. */
@@ -124,136 +124,6 @@ export interface RuntimeInput {
   args: ArgumentRegistration[];
   nodes: NodeSpec[];
   global: NodeSpec;
-}
-
-function entries(command: Command): Entry[] {
-  return Object.entries(command.opts())
-    .filter(([key]) => command.getOptionValueSource(key) === "cli")
-    .map(([key, value]) => ({
-      key, kind: typeof value === "boolean" ? "bool" : Array.isArray(value) ? "strings" : "string",
-      bool: value === true, text: typeof value === "string" ? value : "", strings: Array.isArray(value) ? value : [],
-    }));
-}
-
-function parseCommand(input: RuntimeInput, version: string, argv: string[]): ParsedCommand {
-  const root = new Command().showSuggestionAfterError(false);
-  const commands: Command[] = [];
-  const receivers: Command[] = [];
-  // 衝突時は commander に子の名前で親の解析を止めさせ、子で受け付けた global を区別する。
-  const { positional } = input;
-  const inherited = new Map<Command, Set<string>>();
-  let output = "";
-  let active = 0;
-  const parsed: ParsedCommand = { node: 0, kind: "none", args: [], opts: [], globals: [], errorCode: "", message: "" };
-  root.configureOutput({
-    writeOut: text => { output += text; },
-    writeErr: text => { output += text; },
-    getOutHelpWidth: () => 80, getErrHelpWidth: () => 80,
-    getOutHasColors: () => false, getErrHasColors: () => false,
-  });
-  const parser = bindParser({
-    AddCommand({ node, parent, name, description, action, hasChildren, commandId, longHelp }) {
-      const command = parent < 0 ? root.name(name) : commands[parent]!.command(name);
-      commands.push(command);
-      command.description(description);
-      if (longHelp) command.helpOption("--help");
-      const exit = (error: CommanderError): never => { active = node; throw error; };
-      command.exitOverride(exit);
-      // 親自身の option と子の option の同名衝突を避ける。
-      const hidden = action !== "" && (parent < 0 || hasChildren);
-      const receiver = hidden
-        ? command.command(parent < 0 ? commandId.split(".").at(-1)! : name, { isDefault: true, hidden: true }).exitOverride(exit)
-        : command;
-      if (hidden && longHelp) receiver.helpOption("--help");
-      if (hidden && parent >= 0) command.configureHelp({
-        visibleOptions: cmd => new Help().visibleOptions(cmd === command ? receiver : cmd),
-      });
-      receivers.push(receiver);
-      if (action !== "") receiver.action(() => {
-        parsed.node = node;
-        parsed.kind = "action";
-        parsed.args = receiver.processedArgs.map((arg: ProcessedArgument) => ({
-          kind: Array.isArray(arg) ? "strings" : arg === undefined ? "none" : "string",
-          value: typeof arg === "string" ? arg : "", values: Array.isArray(arg) ? arg : [],
-        }));
-        parsed.opts = entries(receiver);
-        parsed.globals = entries(root);
-        if (positional) {
-          let child = receiver;
-          while (child.parent && child.parent !== root) child = child.parent;
-          const keys = inherited.get(child);
-          if (keys) {
-            const supplied = entries(child).filter(e => keys.has(e.key));
-            if (receiver === child) parsed.opts = parsed.opts.filter(e => !keys.has(e.key));
-            parsed.globals = parsed.globals.filter(e => !supplied.some(v => v.key === e.key)).concat(supplied);
-          }
-        }
-      });
-    },
-    AddOption({node, global, flags, description, kind, repeatable, key, shadowedAt}) {
-      const target = global ? root : receivers[node]!;
-      const children = positional && global ? root.commands.filter(c => c !== commands[shadowedAt]) : [];
-      if (kind === "version") {
-        target.version(version, flags, description);
-        for (const child of children) {
-          child.version(version, flags, description);
-          child.options.at(-1)!.hideHelp();
-        }
-        return;
-      }
-      function makeOption() {
-        const option = new Option(flags, description);
-        // 宣言名 no-* と既定値 true の否定形を区別する。
-        option.negate = kind === "negate";
-        if (repeatable) option.argParser<string[]>((value, prior = []) => {
-          prior.push(value);
-          return prior;
-        });
-        return option;
-      }
-      target.addOption(makeOption());
-      for (const child of children) {
-        child.addOption(makeOption().hideHelp());
-        if (!inherited.has(child)) inherited.set(child, new Set());
-        inherited.get(child)!.add(key);
-      }
-    },
-    AddArgument({node, name, required, variadic, description}) {
-      const token = variadic ? name + "..." : name;
-      receivers[node]!.argument(required ? "<" + token + ">" : "[" + token + "]", description);
-    },
-    Parse(args) {
-      try {
-        root.parse(args, { from: "user" });
-      } catch (err) {
-        if (!(err instanceof CommanderError)) throw err;
-        parsed.node = active;
-        if (err.code === "commander.version" || err.code === "commander.helpDisplayed" || (err.code === "commander.help" && err.exitCode === 0)) {
-          parsed.kind = err.code === "commander.version" ? "version" : "help";
-          parsed.message = output;
-        } else {
-          parsed.kind = "usageError";
-          parsed.errorCode = err.code;
-          // 未知の引数を含む文は渡さない。値の内容を解析して種類を推定しない。
-          switch (err.code) {
-            case "commander.unknownOption": parsed.message = "error: unknown option"; break;
-            case "commander.unknownCommand": parsed.message = "error: unknown command"; break;
-            case "commander.help": parsed.kind = "none"; parsed.message = output.trimEnd(); break;
-            case "commander.excessArguments": parsed.message = "error: too many arguments"; break;
-            case "commander.missingArgument":
-            case "commander.optionMissingArgument": parsed.message = err.message; break;
-            default: parsed.message = "error: invalid arguments";
-          }
-        }
-      }
-      return parsed;
-    },
-  });
-  parser.registerCommands(input.commands);
-  if (positional) root.enablePositionalOptions();
-  parser.registerOptions(input.options);
-  parser.registerArguments(input.args);
-  return parser.parse(argv, version);
 }
 
 export function createProgramRuntime(input: RuntimeInput, version: string, hooks: ProgramHooks): Program {

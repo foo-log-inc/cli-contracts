@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { build } from "esbuild";
 import { writeGenerated } from "../../helpers/write-generated.js";
-import { generateTypeScript, toCamelCase, type ProgramRuntime } from "../../../src/generators/typescript.js";
+import { generateTypeScript, toCamelCase } from "../../../src/generators/typescript.js";
 import { CLIENT_CASES } from "../cases.js";
 import {
   clientCall,
@@ -80,12 +80,12 @@ async function runAll(script: string, argvs: string[][]): Promise<Outcome[]> {
   return outcomes;
 }
 
-export async function runTypeScript(contracts: ConformanceContract[], workDir: string, programRuntime: ProgramRuntime): Promise<Map<string, Outcome[]>> {
+export async function runTypeScript(contracts: ConformanceContract[], workDir: string): Promise<Map<string, Outcome[]>> {
   const results = new Map<string, Outcome[]>();
   for (const c of contracts) {
     const dir = join(workDir, c.name);
     mkdirSync(join(dir, "gen"), { recursive: true });
-    writeGenerated(join(dir, "gen"), generateTypeScript(c.ctx, { contractYaml: c.yaml, programRuntime }));
+    writeGenerated(join(dir, "gen"), generateTypeScript(c.ctx, { contractYaml: c.yaml }));
     for (const variant of VARIANTS) {
       const entry = join(dir, `main-${variant}.ts`);
       const script = join(dir, `main-${variant}.cjs`);

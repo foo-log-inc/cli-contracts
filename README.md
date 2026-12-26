@@ -49,7 +49,7 @@ npm install --save-dev cli-contracts
 
 CLI Contracts is a development-time toolchain. Install it as a devDependency and run commands via `npx` or npm scripts.
 
-生成したアプリの実行に npm パッケージ `cli-contracts` は不要です。TypeScript の生成コードで `program-runtime.ts` を使う場合は、アプリの依存に `commander` を追加してください。`programRuntime: node` で生成した場合は追加しません（[引数の解析の選択](#引数の解析の選択)）。Go・Rust・Python・PHP では、各言語の runtime が必要です（下の言語別の表を参照）。
+生成したアプリの実行に npm パッケージ `cli-contracts` は不要です。TypeScript の生成コードは外部のパッケージを import せず、Node.js 22 以上で実行します。Go・Rust・Python・PHP では、各言語の runtime が必要です（下の言語別の表を参照）。
 
 ## Quick Start
 
@@ -93,7 +93,8 @@ src/generated/
   commands.ts    # typed CLI execution wrappers
   schemas.ts     # JSON Schema constants and exit code arrays
   program.ts     # program definition (createProgram + CommandHandlers + ProgramOptions + --introspect)
-  program-runtime.ts  # commander に登録し、解析結果を契約の検査に渡す
+  program-parser.ts   # 引数の解析と help の組み立て
+  program-runtime.ts  # 解析結果を契約の検査に渡す
   bc/cli-parser.ts    # コマンド、option、位置引数の登録順と解析の呼び出し
   bc/cli-program.ts   # 既定値、契約検査、handler への引数
   policy.ts      # deterministic policy derivation engine (when effects are declared)
@@ -488,7 +489,6 @@ generators:
       emitClient: true
       emitValidators: true
       emitProgram: true
-      programRuntime: commander   # commander (default) or node
 
   markdown:
     enabled: true
@@ -720,7 +720,7 @@ Generated code is intended to keep the CLI interface aligned with the contract. 
 
 ### TypeScript (`builtin:typescript`)
 
-型、コマンドの wrapper、commander を使うプログラム、ポリシーの導出処理を契約から生成する。
+型、コマンドの wrapper、引数を解析するプログラム、ポリシーの導出処理を契約から生成する。生成物の import は `node:` と生成物どうしだけで、実行には Node.js 22 以上を使う。
 
 ```
 src/generated/
@@ -729,7 +729,8 @@ src/generated/
   commands.ts    # typed CLI execution wrappers
   schemas.ts     # JSON Schema constants and exit code arrays
   program.ts     # program definition (createProgram + CommandHandlers + ProgramOptions + --introspect)
-  program-runtime.ts  # commander に登録し、解析結果を契約の検査に渡す
+  program-parser.ts   # 引数の解析と help の組み立て
+  program-runtime.ts  # 解析結果を契約の検査に渡す
   bc/cli-parser.ts    # コマンド、option、位置引数の登録順と解析の呼び出し
   bc/cli-program.ts   # 既定値、契約検査、handler への引数
   policy.ts      # deterministic policy derivation engine (when effects are declared)
@@ -772,11 +773,11 @@ await program.parse();
 
 `createProgram` also takes a loader of the handlers (`CommandHandlersLoader`, a function that returns a promise of the `CommandHandlers`) in place of the handlers. The program calls it when it runs a command, once for the program, so an invocation that only writes the version, the help or an invalid-argument error does not load the modules of the handlers: `createProgram(async () => (await import("./handlers.js")).handlers, "1.0.0")`. The handlers the loader gives are typed by `CommandHandlers` as the handlers given directly are. A failure of the loader is the failure of the command that called it, and of every later command of the same program.
 
-The program passes each option to the handler as given, with its default when the invocation does not give it. It rejects an invocation that leaves out a `required` option (of the command or of its command set's global options) before the handler runs, as commander rejects a missing mandatory option (`error: required option '<flags>' not specified`, code `commander.missingMandatoryOptionValue`); a default gives the option its value. The handler's option type therefore marks a `required` option, and one with a default, as present, and any other option as possibly absent. Only the TypeScript handler's type marks this; the handlers of the other languages keep a `required` option optional in their type (`*string` in Go, `Option<String>` in Rust), and receive a value for it because the program rejects an invocation without it before the handler runs. The type of the options a handler receives is named `<Command>HandlerOptions` in every language (`DeployAppHandlerOptions` for the command `deploy-app`: a type alias exported by `program.ts` and `index.ts` in TypeScript, a struct in Go and Rust, a `TypedDict` in Python, a PHPStan type alias of `CommandHandlers` in PHP). Each option is a string as given, a boolean, or the strings of a repeatable option, whatever the type of its schema; the client's `<Command>Options` (types.ts) is another type, of the values a caller gives the command wrapper (a number for a `number` schema). The handler's second parameter (`parentOpts`) holds the option values of the command and its ancestors: the global options of the command set and the command's own options, typed by the same rule (`global_options: [{ name: root, schema: { type: string, default: "." } }]` gives `parentOpts.root` the type `string`). A command set without global options, and a command without options, give `Record<string, never>`.
+The program passes each option to the handler as given, with its default when the invocation does not give it. It rejects an invocation that leaves out a `required` option (of the command or of its command set's global options) before the handler runs, as a missing mandatory option (`error: required option '<flags>' not specified`, code `commander.missingMandatoryOptionValue`); a default gives the option its value. The handler's option type therefore marks a `required` option, and one with a default, as present, and any other option as possibly absent. Only the TypeScript handler's type marks this; the handlers of the other languages keep a `required` option optional in their type (`*string` in Go, `Option<String>` in Rust), and receive a value for it because the program rejects an invocation without it before the handler runs. The type of the options a handler receives is named `<Command>HandlerOptions` in every language (`DeployAppHandlerOptions` for the command `deploy-app`: a type alias exported by `program.ts` and `index.ts` in TypeScript, a struct in Go and Rust, a `TypedDict` in Python, a PHPStan type alias of `CommandHandlers` in PHP). Each option is a string as given, a boolean, or the strings of a repeatable option, whatever the type of its schema; the client's `<Command>Options` (types.ts) is another type, of the values a caller gives the command wrapper (a number for a `number` schema). The handler's second parameter (`parentOpts`) holds the option values of the command and its ancestors: the global options of the command set and the command's own options, typed by the same rule (`global_options: [{ name: root, schema: { type: string, default: "." } }]` gives `parentOpts.root` the type `string`). A command set without global options, and a command without options, give `Record<string, never>`.
 
 Generating a program fails, with an error that names the option and how to change it, when the contract declares an option the program could not register as declared: an option of a command that uses `--version` or `-V` (the program prints its version with them), or an alias or a long flag of a global option the program registers (the global options of the first command set, and `--introspect` in a contract that declares effects); a global option of a command set after the first that the first command set does not declare the same way apart from its description (the program's global options are those of the first command set); or an option with more than one alias. `validate`, `diff` and the generations without a program (TypeScript with `emitProgram: false`, docs, custom templates) accept these contracts; the Go, Rust, Python and PHP generators always generate a program, so they fail.
 
-Arguments the program rejects before any handler runs (an unknown option, an option without its value, a missing argument, a value outside the enum the contract declares for an option or an argument, a value that does not match the `pattern` of its schema, a value of an `integer` schema that is not an integer in decimal (`-?[0-9]+`) or of a `number` schema that is not a number as JSON writes one (`-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?`, as `80.5`, `1e2` and `5E-1`; the integer digits may begin with zeros, as an integer's; not a sign `+`, spaces, `0x`, `.5`, `5.`, `Infinity` or the empty text), or that is below its `minimum`, at or below its `exclusiveMinimum`, above its `maximum` or at or above its `exclusiveMaximum`, a `required` option left out, an invocation that breaks the command's [constraints](#constraints), the built-in `extract` command given neither a command ID nor `--all` (`error: argument 'commands' or option '-a, --all' is required`, code `commander.missingMandatoryOptionValue`, as a `requiredOneOf` of a command), a file that must exist and does not ([File contracts](#file-contracts)), no subcommand of a command that has subcommands) end with the program's message and exit 1, unless `createProgram` is given `onUsageError`. For an option that takes many values or a variadic argument, the `enum`, `pattern`, `type: integer`, `type: number`, `minimum`, `maximum`, `exclusiveMinimum` and `exclusiveMaximum` of the schema's `items` (else of the schema) apply to each value. An integer or a number is compared with its bounds exactly, whatever its number of digits and its exponent (a bound written with an exponent, `1e-7`, is the number it is); a `minimum` or `maximum` of an integer that is not an integer allows the integers on its side of it (`maximum: 2.5` allows 2). The message of an integer or a number names the bound and not the value (`error: option '-d, --depth <n>' argument is invalid. Expected at least 1.`, `Expected at most 5.`, `Expected more than 0.`, `Expected less than 1.5.`, `Expected an integer.`, `Expected a number.`; code `commander.invalidArgument`). A pattern is matched as ECMA-262 matches it with the `u` flag (`RegExp.prototype.test`: a part of the value matches unless the pattern is anchored with `^` and `$`), by the same automaton in every language; generating a program fails for a pattern that uses a back reference, a lookahead or lookbehind, `\b` or `\B`, or `\p{…}`. 未知のコマンドや option の入力値と候補は診断に含めない。値を取らない option に `--strict=true` と指定すると、TypeScript では `commander.unknownOption` になる。 The messages of a value outside an enum, of a value that does not match a pattern or is not an integer or a number in its range, and of a file that does not exist do not repeat the value, which may be a secret given in the wrong place. These messages therefore differ from commander's, which repeat the value. `onUsageError` receives the error (`code`, `exitCode`, `message`) and the command it arose in (`name()` and `exitCodes`, the exit codes the contract declares for the command), writes what the contract declares for invalid arguments, and returns the exit code; the program then writes nothing of its own. A command that has subcommands, invoked without one, is rejected with the code `commander.help` and its help as the message (without a handler, the program writes that help to stderr). Help and version asked for are not errors and keep their own exits. `program.parse()` returns a promise that settles once the handler has run.
+Arguments the program rejects before any handler runs (an unknown option, an option without its value, a missing argument, a value outside the enum the contract declares for an option or an argument, a value that does not match the `pattern` of its schema, a value of an `integer` schema that is not an integer in decimal (`-?[0-9]+`) or of a `number` schema that is not a number as JSON writes one (`-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?`, as `80.5`, `1e2` and `5E-1`; the integer digits may begin with zeros, as an integer's; not a sign `+`, spaces, `0x`, `.5`, `5.`, `Infinity` or the empty text), or that is below its `minimum`, at or below its `exclusiveMinimum`, above its `maximum` or at or above its `exclusiveMaximum`, a `required` option left out, an invocation that breaks the command's [constraints](#constraints), the built-in `extract` command given neither a command ID nor `--all` (`error: argument 'commands' or option '-a, --all' is required`, code `commander.missingMandatoryOptionValue`, as a `requiredOneOf` of a command), a file that must exist and does not ([File contracts](#file-contracts)), no subcommand of a command that has subcommands) end with the program's message and exit 1, unless `createProgram` is given `onUsageError`. For an option that takes many values or a variadic argument, the `enum`, `pattern`, `type: integer`, `type: number`, `minimum`, `maximum`, `exclusiveMinimum` and `exclusiveMaximum` of the schema's `items` (else of the schema) apply to each value. An integer or a number is compared with its bounds exactly, whatever its number of digits and its exponent (a bound written with an exponent, `1e-7`, is the number it is); a `minimum` or `maximum` of an integer that is not an integer allows the integers on its side of it (`maximum: 2.5` allows 2). The message of an integer or a number names the bound and not the value (`error: option '-d, --depth <n>' argument is invalid. Expected at least 1.`, `Expected at most 5.`, `Expected more than 0.`, `Expected less than 1.5.`, `Expected an integer.`, `Expected a number.`; code `commander.invalidArgument`). A pattern is matched as ECMA-262 matches it with the `u` flag (`RegExp.prototype.test`: a part of the value matches unless the pattern is anchored with `^` and `$`), by the same automaton in every language; generating a program fails for a pattern that uses a back reference, a lookahead or lookbehind, `\b` or `\B`, or `\p{…}`. 未知のコマンドや option の入力値と候補は診断に含めない。値を取らない option に `--strict=true` と指定すると、TypeScript では `commander.unknownOption` になる。 The messages of a value outside an enum, of a value that does not match a pattern or is not an integer or a number in its range, and of a file that does not exist do not repeat the value, which may be a secret given in the wrong place. `onUsageError` receives the error (`code`, `exitCode`, `message`) and the command it arose in (`name()` and `exitCodes`, the exit codes the contract declares for the command), writes what the contract declares for invalid arguments, and returns the exit code; the program then writes nothing of its own. A command that has subcommands, invoked without one, is rejected with the code `commander.help` and its help as the message (without a handler, the program writes that help to stderr). Help and version asked for are not errors and keep their own exits. `program.parse()` returns a promise that settles once the handler has run.
 
 ```typescript
 const program = createProgram(handlers, "1.0.0", {
@@ -787,38 +788,15 @@ const program = createProgram(handlers, "1.0.0", {
 });
 ```
 
-#### 引数の解析の選択
-
-`builtin:typescript` の `options.programRuntime` で、`program.ts` が引数を解析する方法を選ぶ。
-
-| 値 | 生成物の外部依存 | 解析 |
-|---|---|---|
-| `commander`（既定） | `commander`（`^14.0.3 \|\| ^15.0.0`） | `program-runtime.ts` が commander を呼び出す |
-| `node` | なし（import は `node:` と生成物どうしだけ） | 生成物の `program-parser.ts` が解析する |
-
-`node` は、アプリの実行時の依存を増やしたくない場合に使う。Node.js 20 以上を対象とする（commander 14 と同じ）。
-
-```yaml
-generators:
-  typescript:
-    enabled: true
-    output: ./src/generated
-    templates: builtin:typescript
-    options:
-      programRuntime: node
-```
-
-`createProgram` の使い方、handler に渡す値、契約の検査、終了値、`onUsageError` に渡す `code` と `message`、help と version の出力は、2 つの値で同じになる（commander 14.0.3 と比較）。`code` は `node` でも `commander.` で始まる。既存のアプリで切り替える場合は、生成し直した後に `commander` を依存から外す。
-
 #### 0.37.18 以前からの移行
 
-1. TypeScript で `emitProgram: true` の場合、生成先のプロジェクトの実行時依存に `commander`（`^14.0.3 || ^15.0.0`）を加える。`programRuntime: node` では加えない。ほかの言語では生成器と対応する版の runtime に更新する。Rust は 1.85 以上を使用する。
+1. TypeScript の生成物には外部の実行時依存が無い。以前に加えた `commander` は、生成し直した後にアプリの依存から外してよい。ほかの言語では生成器と対応する版の runtime に更新する。Rust は 1.85 以上を使用する。
 2. 既存の設定で `cli-contracts generate` を実行し、プログラムと runtime の生成ファイルをまとめて更新する。TypeScript の `runtimeImport` は互換用に受け取り、生成には使わない。設定から削除できる。
 3. TypeScript は `bc/cli-parser.ts` と `bc/cli-program.ts` を直接コンパイルする。以前の生成物だけを置いた `bc/bc-runtime/` が残っていれば削除できる。ビルド時にそのディレクトリをコピーする手順も不要になる。
 
 #### 構文の互換性
 
-各言語で共通に受理する呼び出しでは、同じコマンドの handler に渡す引数と option、契約の検査、終了値、出力先を揃える。明示した反復値には既定値を混ぜない。構文、help と version の体裁、構文エラーの診断文は各ライブラリに従う。公開 API で種類を区別できない構文エラーの code は `commander.usageError` になる。
+各言語で共通に受理する呼び出しでは、同じコマンドの handler に渡す引数と option、契約の検査、終了値、出力先を揃える。明示した反復値には既定値を混ぜない。構文、help と version の体裁、構文エラーの診断文は、TypeScript では生成物の `program-parser.ts`、ほかの言語では各ライブラリに従う。公開 API で種類を区別できない構文エラーの code は `commander.usageError` になる。
 
 - help は `prog cmd --help` で表示する。Python と PHP には `prog help cmd` の疑似コマンドがない。空の path のコマンドは名前を省略して呼ぶ。TypeScript だけが隠し名も受理する。ほかの言語で `fmt format a.go` と書くと `format` も位置引数になる。
 - 子の option は `fmt version-info --width 48` のように子の後に置く。親子に同名の option があり `fmt --width 48 version-info` と書くと、Go は子の `width` に値を渡し、Rust はエラーになる。
@@ -1330,7 +1308,7 @@ In other words:
 
 | Tool | Focus | Relationship to CLI Contracts |
 |---|---|---|
-| Commander | Node.js command parser | CLI Contracts can generate Commander program definitions |
+| Commander | Node.js command parser | Can be described by CLI Contracts |
 | oclif | Node.js CLI framework | Can be used as the implementation layer |
 | Click / Typer | Python CLI frameworks | Can be described by CLI Contracts |
 | Cobra | Go CLI framework | Can be described by CLI Contracts |

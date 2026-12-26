@@ -86,7 +86,7 @@ export function effectsDef(effects: Effects | undefined, source: string): Effect
 /**
  * The definition of an option, or of an argument (keyed `<name>`, its source
  * `argument:<name>`). `key` is the key its value is given under: the key
- * commander keeps the value under, unless the caller keys its values by
+ * the program keeps the value under, unless the caller keys its values by
  * another name.
  */
 export function optionDef(opt: Option, key: string = camelCase(opt.name), name: string = opt.name, source: string = `option:${name}`): OptionDef {

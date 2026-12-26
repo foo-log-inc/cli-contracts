@@ -219,8 +219,8 @@ import { contractChecks as module7 } from "./foo.log.contracts.cli.schema-table@
 import { contractChecks as module8 } from "./foo.log.contracts.cli.slot@1.0.0.js";
 
 export const compiledBehaviors = {
-  "foo.log.contracts.cli.document@1.0.0": { digest: "sha256:f531600217a14ad5ea37c3f359ae0a585e91e1334a7a1f5da602266a4faae5db", load: () => import("./foo.log.contracts.cli.document@1.0.0.js") },
-  "foo.log.contracts.cli.document-local@1.0.0": { digest: "sha256:15c62b96aaf6a1f9ba037c1bc9e7219646da88fd517b66901154a10480ba2ea9", load: () => import("./foo.log.contracts.cli.document-local@1.0.0.js") },
+  "foo.log.contracts.cli.document@1.0.0": { digest: "sha256:62df5de4fcf2b97d2b2fface5777166adab71dcd7653805eef4e269278956872", load: () => import("./foo.log.contracts.cli.document@1.0.0.js") },
+  "foo.log.contracts.cli.document-local@1.0.0": { digest: "sha256:f85942b446cc98195650ef181cd1e6cafccca54cd3468fd8ae6b0461a207a5b7", load: () => import("./foo.log.contracts.cli.document-local@1.0.0.js") },
   "foo.log.contracts.cli.schema-table@1.0.0": { digest: "sha256:44f9ec1a1555bfb6d570598c52106ee829e7d9e654d297890b8a877ab95f98c7", load: () => import("./foo.log.contracts.cli.schema-table@1.0.0.js") },
 };
 

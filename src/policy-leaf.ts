@@ -147,7 +147,7 @@ export function derivePolicy(def: PolicyDefinition, values: Record<string, Optio
   return derivedPolicy(CliProgram.derivePolicy(def, values));
 }
 
-/** Derives a command's policy from the option values commander parsed for it. */
+/** Derives a command's policy from the option values the program parsed for it. */
 export function introspectCommand(
   commandId: string,
   definition: PolicyDefinition,
