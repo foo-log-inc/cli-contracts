@@ -125,7 +125,7 @@ await build({
   chunkNames: "chunks/[hash]",
   minify,
   keepNames: true,
-  external: Object.keys(pkg.dependencies),
+  external: Object.keys(pkg.dependencies ?? {}),
   plugins: [inlineBuildTimeConstants],
 });
 
