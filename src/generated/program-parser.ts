@@ -159,6 +159,9 @@ function scan(level: Level, args: string[], version: string, positional: boolean
   const operands: string[] = [];
   const rest: string[] = [];
   let target = operands;
+  // value_name が ... で終わる option は、子と位置引数の無い段では値を集め、次の option の手前まで取る（commander と同じ）。
+  const takesMany = level.children.length === 0 && (level.fallback ?? level).args.length === 0;
+  let gathering: LevelOption | undefined;
   for (let arg = queue.shift(); arg !== undefined; arg = queue.shift()) {
     if (arg === "--") {
       if (target === rest) rest.push(arg);
@@ -166,6 +169,8 @@ function scan(level: Level, args: string[], version: string, positional: boolean
       break;
     }
     const dashed = arg.length > 1 && arg.startsWith("-");
+    if (gathering && (!dashed || isNegativeNumber(level, arg))) { store(level, gathering, arg); continue; }
+    gathering = undefined;
     if (dashed) {
       // 綴りの全体、短い綴りの連結（-abc、-w80）、--name=value の順に照らす。
       const equals = arg.indexOf("=");
@@ -184,7 +189,9 @@ function scan(level: Level, args: string[], version: string, positional: boolean
         if (option.kind === "version") return outcome(level, "version", version + "\n");
         const text = option.kind === "value" ? attached ?? queue.shift() : "";
         if (text === undefined) return usageError(level, "optionMissingArgument", `option '${option.flags}' argument missing`);
-        store(level, option, text);
+        const many = takesMany && /\w\.\.\.>$/.test(option.flags) ? { ...option, repeatable: true } : undefined;
+        store(level, many ?? option, text);
+        if (attached === undefined) gathering = many;
         continue;
       }
       if (subcommands(level).length > 0 || !isNegativeNumber(level, arg)) target = rest;

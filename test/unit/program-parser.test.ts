@@ -25,3 +25,30 @@ describe.each([...new Set(CASES.map((c) => c.contract))])("引数の解析（%s�
     expect(parseCommand(await input, "1.2.3", argv)).toEqual(expected);
   });
 });
+
+// value_name が ... で終わる option。commander は、同じ登録と argv に対する公開版 0.37.21（commander 14.0.3）の結果。
+// values は handler に渡る option と位置引数、error は code。expected は公開版と異なる場合だけ書く。
+type Outcome = { opts: Record<string, string[] | string>; args?: string[] } | { error: string };
+const VARIADIC: Array<{ argv: string; commander: Outcome; expected?: Outcome }> = [
+  { argv: "build --map a b", commander: { opts: { map: ["a", "b"] } } },
+  // 位置引数を宣言するコマンドは、後ろの位置引数を option の値にしない。
+  { argv: "load --map a file", commander: { error: "commander.missingArgument" }, expected: { opts: { map: ["a"] }, args: ["file"] } },
+  { argv: "build --map=a b", commander: { error: "commander.excessArguments" } },
+  { argv: "build --map a b --tag t", commander: { opts: { map: ["a", "b"], tag: "t" } } },
+  { argv: "build -m a -1 -", commander: { opts: { map: ["a", "-1", "-"] } } },
+  { argv: "build --stills a b", commander: { opts: { stills: ["a", "b"] } } },
+  { argv: "build --stills=a --stills b", commander: { opts: { stills: ["a", "b"] } } },
+  { argv: "review --check a b", commander: { opts: { check: ["a", "b"] } } },
+  { argv: "review --check a reset", commander: { opts: { check: ["a", "reset"] } } },
+];
+
+describe("value_name が ... で終わる option", () => {
+  const input = inputOf("../../fixtures/variadic-contract.yaml");
+  it.each(VARIADIC)("$argv", async ({ argv, commander, expected = commander }) => {
+    const parsed = parseCommand(await input, "1.2.3", argv.split(" "));
+    const given = parsed.args.map((a) => a.value);
+    expect(parsed.kind === "action"
+      ? { opts: Object.fromEntries(parsed.opts.map((e) => [e.key, e.kind === "strings" ? e.strings : e.text])), ...(given.length > 0 && { args: given }) }
+      : { error: parsed.errorCode }).toEqual(expected);
+  });
+});
