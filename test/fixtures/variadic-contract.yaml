@@ -1,0 +1,65 @@
+cli_contracts: 0.1.0
+
+info:
+  title: pack
+  version: 0.1.0
+  description: Options whose value_name ends with "...".
+
+command_sets:
+  pack:
+    executable: pack
+    commands:
+      build:
+        summary: Build without positional arguments.
+        exits:
+          '0':
+            description: ok
+        options:
+          - name: map
+            aliases: [m]
+            value_name: mapping...
+            repeatable: true
+            schema:
+              type: string
+          - name: stills
+            value_name: time...
+            schema:
+              type: array
+              items:
+                type: string
+          - name: tag
+            value_name: name
+            schema:
+              type: string
+      load:
+        summary: Load with a positional argument.
+        exits:
+          '0':
+            description: ok
+        arguments:
+          - name: file
+            required: true
+            schema:
+              type: string
+        options:
+          - name: map
+            value_name: mapping...
+            repeatable: true
+            schema:
+              type: string
+      review:
+        summary: Review, with an action of its own and a subcommand.
+        exits:
+          '0':
+            description: ok
+        options:
+          - name: check
+            value_name: id...
+            repeatable: true
+            schema:
+              type: string
+      review.reset:
+        summary: Reset the review.
+        exits:
+          '0':
+            description: ok

@@ -264,7 +264,7 @@ An explicit `path` field can override this when the CLI syntax differs from the 
 | `schema` | No | JSON Schema for the value |
 | `file` | No | File contract if the value is a file path |
 | `effects` | No | Execution effects triggered when the option is active |
-| `repeatable` | No | Can be specified multiple times, each time with one value (`--tag a --tag b`); the program collects the values in the order given. The `schema` is that of each value, or an `array` whose `items` are; a command wrapper takes an array of the values (`number[]` for `items: { type: number }`) |
+| `repeatable` | No | Can be specified multiple times, each time with one value (`--tag a --tag b`); the program collects the values in the order given. The `schema` is that of each value, or an `array` whose `items` are; a command wrapper takes an array of the values (`number[]` for `items: { type: number }`). In the TypeScript program, an option of a command without positional arguments whose `value_name` ends with `...` (including a command that has subcommands and an action of its own) also takes the values that follow, up to the next option (`--tag a b`), and the handler receives an array, with or without `repeatable`. Each occurrence takes one value in a command with a positional argument, and for a global option read at a level that has subcommands (as in `prog --tag a sub`) |
 
 ### Exit codes
 
