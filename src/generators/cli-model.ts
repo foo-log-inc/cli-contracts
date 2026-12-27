@@ -38,11 +38,11 @@ export interface ValueRules {
   maximum?: string;
   exclusiveMinimum?: string;
   exclusiveMaximum?: string;
-  /** An option the invocation must give (the contract's `required`, commander's mandatory option); one with a default always has a value. */
+  /** An option the invocation must give (the contract's `required`); one with a default always has a value. */
   mandatory?: boolean;
 }
 
-/** An option as commander registers it. */
+/** An option as the program registers it. */
 export type OptionRegistration =
   | ({
       /** `.option(flags, description, default)`; the `--no-<name>` of a default-true boolean has no description. */
@@ -126,7 +126,7 @@ export type ProgramStep = GroupStep | CommandStep | ExtractStep;
 export interface ProgramModel {
   executable: string;
   description: string;
-  /** Global options, in registration order, without the version and help options commander adds. */
+  /** Global options, in registration order, without the version and help options the program adds. */
   globalOptions: OptionRegistration[];
   steps: ProgramStep[];
   hasEffects: boolean;
@@ -155,8 +155,8 @@ function prefixKey(segments: string[]): string {
 
 /**
  * The registrations of an option. A boolean whose default is true also
- * registers its `--no-<name>` form, so the value false can be given; commander
- * keeps the default of the positive form.
+ * registers its `--no-<name>` form, so the value false can be given; the default
+ * is that of the positive form.
  */
 export function optionRegistrations(opt: NormalizedOption): OptionRegistration[] {
   const { flags, negated, key, noPrefixed } = optionFlags(opt);
@@ -291,7 +291,7 @@ function constraintRegistrations(
   ];
 }
 
-/** The option the program prints its version with (commander's `-V, --version`). */
+/** The option the program prints its version with (`-V, --version`). */
 export const PROGRAM_VERSION_OPTION = { alias: "V", long: "--version" } as const;
 
 /**

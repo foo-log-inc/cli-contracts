@@ -448,7 +448,7 @@ export class CliContractsDocument {
 
   @behavior static conflictingOptionFlag(self: Self): VerdictWithItems {
     const lists = this.optionLists(self);
-    // Two options of a list cannot share a long flag: commander refuses the second one, and the flag could not mean both. A spelling
+    // Two options of a list cannot share a long flag: the flag could not mean both. A spelling
     // belongs to the first option that uses it; an option of the same name is a duplicate name (duplicateOptionName), not a conflict.
     const nested: VerdictItem[][] = lists.map(
       (l) =>

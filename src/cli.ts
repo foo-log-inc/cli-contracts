@@ -5,7 +5,7 @@ import { createProgram } from "./generated/program.js";
 
 const program = createProgram(async () => (await import("./cli-handlers.js")).handlers, VERSION, {
   onUsageError(error, command) {
-    // No command named (none, or `help` given an unknown name): the program's help, as commander writes it.
+    // No command named (none, or `help` given an unknown name): the program's help, as the program writes it.
     if (error.code === "commander.help") {
       process.stderr.write(`${error.message}\n`);
       return error.exitCode;

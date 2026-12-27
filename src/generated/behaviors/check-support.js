@@ -198,26 +198,20 @@ const jsonProblem = {"kind":"schema","keyword":"not-json-compatible","code":"not
  * those of the value judged last.
  */
 export function checked(judge, value) {
-  try {
-    const violations = jsonProblems(value, jsonProblem);
-    if (violations.length) return { value, violations };
-    let found = judge(value, value, undefined);
-    if (found.drops === undefined) return { value, violations: found };
-    const removed = new Set();
-    const dropped = [];
-    for (;;) {
-      for (const v of found.drops) {
-        removed.add(v.path);
-        dropped.push({ ...v, dropped: true });
-      }
-      const current = withoutPositions(value, removed, "");
-      found = judge(current, value, removed);
-      if (found.drops === undefined) return { value: current, violations: [...dropped, ...found] };
+  const violations = jsonProblems(value, jsonProblem);
+  if (violations.length) return { value, violations };
+  let found = judge(value, value, undefined);
+  if (found.drops === undefined) return { value, violations: found };
+  const removed = new Set();
+  const dropped = [];
+  for (;;) {
+    for (const v of found.drops) {
+      removed.add(v.path);
+      dropped.push({ ...v, dropped: true });
     }
-  } catch (e) {
-    // 実行環境の上限（stack の超過）に達した検査は、全体の失敗にする。
-    if (!(e instanceof RangeError && e.message.startsWith("Maximum call stack size exceeded"))) throw e;
-    return { value, violations: [{ kind: "schema", keyword: "limit-exceeded", code: "limit-exceeded", severity: "error", path: "", reason: "the value exceeds a limit of the runtime" }] };
+    const current = withoutPositions(value, removed, "");
+    found = judge(current, value, removed);
+    if (found.drops === undefined) return { value: current, violations: [...dropped, ...found] };
   }
 }
 

@@ -1,24 +1,36 @@
-import { Option as CommanderOption } from "commander";
 import type { NormalizedOption, Option } from "./generated/contract-types.js";
 
 /** How an option is registered on the command line. */
 export interface OptionFlags {
-  /** The option as commander registers it: short alias, long flag, value placeholder. */
+  /** The registration string: short alias, long flag, value placeholder. */
   flags: string;
   /** The long flag alone: the first of the spellings of the option. */
   long: string;
   /**
    * The second of the spellings of the option, when it has one: the spelling
-   * that gives a boolean the value false. commander sets the same key from it.
+   * that gives a boolean the value false. It sets the same key.
    */
   negated?: string;
   /** The key the parsed value is kept under (`dry-run` → `dryRun`). */
   key: string;
   /**
-   * The name starts with the prefix that commander reads as negating the rest
-   * of a flag; the option keeps its declared name and key instead.
+   * The name starts with the prefix that negates the rest
+   * of a flag (`no-`); the option keeps its declared name and key instead.
    */
   noPrefixed: boolean;
+}
+
+/**
+ * The spellings of a registration string (`-w, --width <cols>`). Throws on a
+ * short flag that is not one dash and one character, and on a long flag that
+ * does not start with two dashes and a character other than a dash.
+ */
+export function splitFlags(flags: string): { short: string; long: string; takesValue: boolean } {
+  const names = flags.split(" <")[0]!.split(", ");
+  const long = names.at(-1)!;
+  const short = names.length > 1 ? names[0]! : "";
+  if ((short !== "" && !/^-[^-]$/.test(short)) || !/^--[^-]/.test(long)) throw new Error(`invalid option flags '${flags}'`);
+  return { short, long, takesValue: flags.includes("<") };
 }
 
 /**
@@ -41,16 +53,14 @@ export function optionFlags(opt: NormalizedOption): OptionFlags {
   const longWithValue = isBoolean ? long : `${long} <${valueName}>`;
   const alias = opt.aliases?.[0];
   const flags = alias === undefined ? longWithValue : `-${alias}, ${longWithValue}`;
-  const declared = new CommanderOption(flags);
-  const noPrefixed = declared.negate;
-  declared.negate = false;
-  const key = declared.attributeName();
+  const noPrefixed = splitFlags(flags).long.startsWith("--no-");
+  const key = camelCase(long.slice(2));
   return negated === undefined ? { flags, long, key, noPrefixed } : { flags, long, negated, key, noPrefixed };
 }
 
 /**
- * Joins the `-`-separated words of a name in camelCase, the way commander
- * names the key it keeps a `--<name>` option's value under (`dry-run` →
+ * Joins the `-`-separated words of a name in camelCase: the key a
+ * `--<name>` option's value is kept under (`dry-run` →
  * `dryRun`).
  */
 export function camelCase(name: string): string {

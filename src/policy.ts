@@ -57,7 +57,7 @@ export function derivePolicy(input: PolicyDerivationInput): DerivedPolicy {
 
 /**
  * Builds the introspection result for a command from the option values
- * commander parsed for it, keyed as commander keys them (`dry-run` → `dryRun`).
+ * the program parsed for it, keyed as the program keys them (`dry-run` → `dryRun`).
  * Generated programs reach the same derivation through deriveCommandPolicy.
  */
 export function buildIntrospection(

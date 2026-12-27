@@ -226,9 +226,8 @@ async function main(): Promise<void> {
     return;
   }
   if (lang === "typescript" && (command === "check" || command === "compare")) {
-    const ok = compare(lang, toVectors(lang, contracts, await runTypeScript(contracts, workDirOf(lang))));
-    const clientOk = compareClient(lang, await runTypeScriptClient(contracts, workDirOf(lang)));
-    if (!ok || !clientOk) process.exitCode = 1;
+    if (!compare(lang, toVectors(lang, contracts, await runTypeScript(contracts, workDirOf(lang))))) process.exitCode = 1;
+    if (!compareClient(lang, await runTypeScriptClient(contracts, workDirOf(lang)))) process.exitCode = 1;
     return;
   }
   if (command === "prepare" && lang) {

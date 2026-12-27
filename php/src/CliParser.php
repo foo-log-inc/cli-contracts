@@ -466,7 +466,7 @@ namespace {
         private static function opFailed(string $node, string $policy, \Throwable $e): \BehaviorContractsNative\BehaviorError
         {
             $where = "operation '" . $node . "' failed under '" . $policy . "' policy" . ($policy === 'retry' ? ' (exhausted)' : '');
-            $detail = isset($e->detail) && \is_array($e->detail) ? $e->detail : null;
+            $detail = \property_exists($e, 'detail') && \is_array($e->detail) ? $e->detail : null;
             return new \BehaviorContractsNative\BehaviorError('OP_FAILED', $where . ': ' . $e->getMessage(), $detail, $e);
         }
 

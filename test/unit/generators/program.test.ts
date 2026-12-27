@@ -162,20 +162,20 @@ describe("generateTypeScript program.ts", () => {
     );
   });
 
-  it("外部依存は program-runtime.ts の commander に限る", async () => {
-    const yaml = await (await import("node:fs/promises")).readFile(resolve(FIXTURES, "valid-contract-with-effects.yaml"), "utf-8");
-    const output = generateTypeScript(await normalizeContract(await parseContractFile(resolve(FIXTURES, "valid-contract-with-effects.yaml"))), {
-      contractYaml: yaml,
-    });
+  it("生成物は外部のパッケージを import しない", async () => {
+    const file = resolve(FIXTURES, "valid-contract-with-effects.yaml");
+    const contractYaml = await (await import("node:fs/promises")).readFile(file, "utf-8");
+    const output = generateTypeScript(await normalizeContract(await parseContractFile(file)), { contractYaml });
 
-    expect(output).toHaveProperty("program-runtime.ts");
-    for (const [file, content] of Object.entries(output)) {
-      const specifiers = [...content.matchAll(/^\s*(?:import|export)\b[^"'\n]*from\s+["']([^"']+)["']/gm)].map((m) => m[1]!);
-      expect(
-        specifiers.filter((s) => !s.startsWith("./") && !s.startsWith("node:")),
-        `${file} imports a package`,
-      ).toEqual(file === "program-runtime.ts" ? ["commander"] : []);
-    }
+    expect(output).toHaveProperty("program-parser.ts");
+    expect(
+      Object.entries(output).flatMap(([path, content]) =>
+        [...content.matchAll(/^\s*(?:import|export)\b[^"'\n]*from\s+["']([^"']+)["']/gm)]
+          .map((m) => m[1]!)
+          .filter((s) => !s.startsWith("./") && !s.startsWith("node:"))
+          .map((s) => `${path}: ${s}`),
+      ),
+    ).toEqual([]);
   });
 
   it("dispatches each contract command to its handler, nested under its groups", async () => {

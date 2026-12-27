@@ -58,7 +58,7 @@ export function generateTypeScript(
   for (const [path, text] of Object.entries(runtime)) {
     if (path === "bc/cli-program.ts" && (emitProgram || hasEffects)) output[path] = text;
     if (path === "bc/cli-parser.ts" && emitProgram) output[path] = text;
-    if (path === "program-runtime.ts" && emitProgram) output[path] = text;
+    if ((path === "program-runtime.ts" || path === "program-parser.ts") && emitProgram) output[path] = text;
     if (path === "policy-leaf.ts" && hasEffects) output[path] = text;
     if (path === "cli-argv.ts" && emitClient) output[path] = text;
   }
@@ -590,7 +590,7 @@ function tsLiteral(value: unknown, indent = ""): string {
  * The program: the registration sequence (cli-model.ts) as a
  * literal, the handlers each contract command runs, and the runtime
  * (program-runtime.ts, copied next to the program) that parses an invocation
- * by commander's rules.
+ * by the syntax of commander 14.
  */
 function generateProgram(ctx: NormalizedContext, spec: RuntimeSpec): string {
   const lines: string[] = [];
@@ -812,7 +812,7 @@ function runtimeSources(): Record<string, string> {
     .filter((path) => statSync(resolve(bcDir, path)).isFile())
     .map((path) => `bc/${path.split(sep).join("/")}`);
   return Object.fromEntries(
-    ["cli-argv.ts", "policy-leaf.ts", "program-runtime.ts", ...bc].map((path) => [path, readFileSync(resolve(src, path), "utf-8")]),
+    ["cli-argv.ts", "policy-leaf.ts", "program-parser.ts", "program-runtime.ts", ...bc].map((path) => [path, readFileSync(resolve(src, path), "utf-8")]),
   );
 }
 // </runtime-sources>

@@ -1,11 +1,14 @@
 # Changelog
 
-## 0.38.0（2026-12-24）
+## 0.38.0（未公開）
 
-- ssot-contracts を 0.22.0、behavior-contracts を 0.14.0 に更新し、生成物を作り直した。
+- ssot-contracts を 0.21.32、behavior-contracts を 0.13.36 に更新し、生成物を作り直した。
 - PHP の runtime の公開の method の引数と戻り値の型を、`mixed` から具体の型（`array`・`\stdClass` など）に変えた。宣言と違う型の値を渡すと `TypeError` になる。
-- markdown の生成物の先頭、TypeScript の生成先へコピーする runtime（`program-runtime.ts`・`policy-leaf.ts`・`cli-argv.ts`・`bc/`）、Rust の runtime の `cli_parser.rs`・`cli_program.rs` などに、生成の印（generated と do not edit を含む 1 行）を付けた。更新後は再生成で差分が出る。
+- markdown の生成物の先頭、TypeScript の生成先へコピーする runtime（`program-runtime.ts`・`program-parser.ts`・`policy-leaf.ts`・`cli-argv.ts`・`bc/`）、Rust の runtime の `cli_parser.rs`・`cli_program.rs` などに、生成の印（generated と do not edit を含む 1 行）を付けた。更新後は再生成で差分が出る。
 - 生成する program は、未知のコマンド・option の誤りに、宣言された名前の候補を 5 言語とも添える（例 `error: unknown command` と `(Did you mean lint?)`）。打った語と値は書かない。誤りの文と、どれを近いとするかは、各言語の解析ライブラリの基準による。
+- 実行時の依存から `handlebars` を外した。
+- 生成する TypeScript の program と cli-contracts 自身は、引数の解析を生成物の `program-parser.ts` で行い、commander を使わない。生成し直した後、アプリの依存から `commander` を外してよい。生成物の実行には Node.js 22 以上を使う。`createProgram` の使い方、handler に渡す値、契約の検査、終了値、`onUsageError` に渡す `code`（`commander.` で始まる）と `message`、help と version の出力は変わらない（commander 14.0.3 と比較）。
+- 次の 3 つの契約では、以前の生成物と結果が異なり、契約のとおりになる。`value_name` が `...` で終わる option は、位置引数を宣言するコマンドの option と、子コマンドを持つ段で受ける global option（子コマンドの名前より前に置いた物など）では、1 回の指定につき 1 つの値を取る（それ以外では、以前の生成物と同じく、次の option の手前までの続く値も取り、配列で渡る）。JavaScript のオブジェクトの組み込みのプロパティと同名の `repeatable` の option は、値を指定の順に集める（foo-log-inc/cli-contracts#235（生成した TypeScript の program が、value_name が ... で終わる option に後続の位置引数を取り込む））。既定の action の名前と同じ名前の子コマンドを宣言した契約は、起動時に失敗せず、宣言した子コマンドを実行する。
 
 ## 0.37.21（2026-12-23）
 
