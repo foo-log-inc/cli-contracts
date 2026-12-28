@@ -149,8 +149,10 @@ function didYouMean(typed: string, names: string[], prefix = ""): string {
   let best = 3;
   let near: string[] = [];
   for (const name of new Set(names)) {
+    // 距離は長さの差より小さくならない。長い語では計算しない。
+    if (name.length < 2 || Math.abs(typed.length - name.length) > best) continue;
     const distance = editDistance(typed, name);
-    if (name.length < 2 || distance > best || 1 - distance / Math.max(typed.length, name.length) <= 0.4) continue;
+    if (distance > best || 1 - distance / Math.max(typed.length, name.length) <= 0.4) continue;
     if (distance < best) near = [];
     best = distance;
     near.push(name);

@@ -54,6 +54,10 @@ describe("打ち間違いの候補", () => {
     expect(await usageMessage("decrypt", "projects/acme/dev/db", "--key-stdn")).toBe("error: unknown option\n(Did you mean --key-stdin?)");
   });
 
+  it("長い語でも待たせない", async () => {
+    expect(await usageMessage("x".repeat(2_000_000))).toBe("error: unknown command");
+  }, 1_000);
+
   it.each([
     ["decrypt", "projects/acme/dev/db", "--key-stdin=SECRETVALUE"],
     ["decrypt", "projects/acme/dev/db", "--key-stdin", "--x\n(Did you mean SECRETVALUE?)"],
