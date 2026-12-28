@@ -168,13 +168,11 @@ pub fn leaf_AddOption(input: WireRow) -> Reply {
                 }
                 no
             }
-            "value" => Arg::new(id).value_name(key).action(
-                if repeatable {
-                    ArgAction::Append
-                } else {
-                    ArgAction::Set
-                },
-            ),
+            "value" => Arg::new(id).value_name(key).action(if repeatable {
+                ArgAction::Append
+            } else {
+                ArgAction::Set
+            }),
             _ => Arg::new(id).action(ArgAction::SetTrue),
         };
         if global && repeatable {
@@ -410,8 +408,7 @@ pub fn leaf_Parse(mut input: WireRow) -> Reply {
             }
         }
         for (id, seen) in &p.collected {
-            if m.try_contains_id(id).is_ok()
-                && m.value_source(id) == Some(ValueSource::CommandLine)
+            if m.try_contains_id(id).is_ok() && m.value_source(id) == Some(ValueSource::CommandLine)
             {
                 // 子の値で置き換わった、親で受けた分を先に渡す。
                 let seen = seen.lock().unwrap();
