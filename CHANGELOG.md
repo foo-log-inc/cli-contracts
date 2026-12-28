@@ -1,10 +1,19 @@
 # Changelog
 
-## 未公開
+## 0.38.0（2026-12-28）
 
+- ssot-contracts を 0.21.32、behavior-contracts を 0.13.36 に更新し、生成物を作り直した。
+- PHP の runtime の公開の method の引数と戻り値の型を、`mixed` から具体の型（`array`・`\stdClass` など）に変えた。宣言と違う型の値を渡すと `TypeError` になる。
+- markdown の生成物の先頭、TypeScript の生成先へコピーする runtime（`program-runtime.ts`・`program-parser.ts`・`policy-leaf.ts`・`cli-argv.ts`・`bc/`）、Rust の runtime の `cli_parser.rs`・`cli_program.rs` などに、生成の印（generated と do not edit を含む 1 行）を付けた。更新後は再生成で差分が出る。
+- 生成する program は、未知のコマンド・option の誤りに、宣言された名前の候補を 5 言語とも添える（例 `error: unknown command` と `(Did you mean lint?)`）。打った語と値は書かない。誤りの文と、どれを近いとするかは、各言語の解析ライブラリの基準による。
 - 実行時の依存から `handlebars` を外した。
-- 生成する TypeScript の program と cli-contracts 自身は、引数の解析を生成物の `program-parser.ts` で行い、commander を使わない。生成し直した後、アプリの依存から `commander` を外してよい。生成物の実行には Node.js 22 以上を使う。`createProgram` の使い方、handler に渡す値、契約の検査、終了値、`onUsageError` に渡す `code`（`commander.` で始まる）と `message`、help と version の出力は変わらない（commander 14.0.3 と比較）。
-- 次の 3 つの契約では、以前の生成物と結果が異なり、契約のとおりになる。`value_name` が `...` で終わる option は、位置引数を宣言するコマンドの option と、子コマンドを持つ段で受ける global option（子コマンドの名前より前に置いた物など）では、1 回の指定につき 1 つの値を取る（それ以外では、以前の生成物と同じく、次の option の手前までの続く値も取り、配列で渡る）。JavaScript のオブジェクトの組み込みのプロパティと同名の `repeatable` の option は、値を指定の順に集める（foo-log-inc/cli-contracts#235（生成した TypeScript の program が、value_name が ... で終わる option に後続の位置引数を取り込む））。既定の action の名前と同じ名前の子コマンドを宣言した契約は、起動時に失敗せず、宣言した子コマンドを実行する。
+- 生成する TypeScript の program と cli-contracts 自身は、引数の解析を生成物の `program-parser.ts` で行い、commander を使わない。生成し直した後、アプリの依存から `commander` を外してよい。生成物の実行には Node.js 22 以上を使う。`createProgram` の使い方、handler に渡す値、契約の検査、終了値、`onUsageError` に渡す `code`（`commander.` で始まる）と `message`（上の候補を除く）、help と version の出力は変わらない（commander 14.0.3 と比較）。
+- 次の 3 つの契約では、以前の生成物と結果が異なり、契約のとおりになる。`value_name` が `...` で終わる option は、位置引数を宣言するコマンドの option と、子コマンドを持つ段で受ける global option（子コマンドの名前より前に置いた物など）では、1 回の指定につき 1 つの値を取る（それ以外で、コマンド自身の option と、`repeatable` を指定した global option では、以前の生成物と同じく、次の option の手前までの続く値も取り、配列で渡る）。JavaScript のオブジェクトの組み込みのプロパティと同名の `repeatable` の option は、値を指定の順に集める（foo-log-inc/cli-contracts#235（生成した TypeScript の program が、value_name が ... で終わる option に後続の位置引数を取り込む））。既定の action の名前と同じ名前の子コマンドを宣言した契約は、起動時に失敗せず、宣言した子コマンドを実行する。
+- `schema.type` が `array` で `repeatable: true` の無い option と、`variadic: true` の無い引数を、契約の誤りにした（`option-value-type`・`argument-value-type`）。command wrapper が配列をカンマでつないだ 1 つの値で渡し、program の handler で元の配列に戻せなかった。`type: object` の option・引数と、`repeatable: true` の option で `items` の型が `array`・`object` の物も、値を戻せないので誤りにする（command wrapper が `[object Object]` などの文字を渡していた）。`validate` と `generate` が、直す場所を示して止まる。`$ref` の先の schema は見ない。
+  移行: 複数の値を取る option には `repeatable: true`、引数には `variadic: true` を足す。handler の型は、カンマを含む 1 つの文字列から文字列の配列になる。1 つの値だけを取る物は `schema` を `type: string` などにする。JSON を受け取る物は `type: string` とし、呼び出す側で JSON の文字列にして渡す。
+- 位置引数の無いコマンドで、`value_name` が `...` で終わり `repeatable` を指定しない option（`schema.type` が `array` でない物）について、生成する TypeScript の handler の型を、実際に渡る値と同じ `string[]` に直した（以前は `string`）。既定値も配列で渡す。global option は、`repeatable` を指定しない限り、どこに置いても 1 つの値を文字列で渡す（foo-log-inc/cli-contracts#240）。
+  移行: 生成し直した後、この option を `string` として扱う handler と、型の誤りを `@ts-expect-error` で抑えた行は型の検査で止まるので、`string[]` として扱う形に直す。`as unknown as string[]` のような型の打ち消しはそのままでも通り、外してよい。`as string[]` も通る。`repeatable` を指定しない global option に続けて複数の値を渡していた場合（例 `run --tag a b`）は引数の誤りになるので、契約に `repeatable: true` を指定する。
+- 生成する Rust の command wrapper が、`$ref` の先の配列や object を値に取る option などで rustc と clippy の警告を出さないようにした（`-D warnings` で止まっていた）。CLI に渡す引数は変わらない。
 
 ## 0.37.21（2026-12-23）
 

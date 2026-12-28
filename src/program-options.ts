@@ -69,6 +69,22 @@ export function commandOptions(ctx: NormalizedContext, cmd: NormalizedCommand): 
   return addsShowPrompt ? [...cmd.options, showPrompt] : cmd.options;
 }
 
+/**
+ * The contract with `repeatable` on every option whose values the TypeScript program collects into an array: one of a
+ * command without arguments whose `value_name` ends with `...`, which also takes the values that follow.
+ */
+export function withCollectedOptions(ctx: NormalizedContext): NormalizedContext {
+  const collected = (o: NormalizedOption): NormalizedOption =>
+    o.schema?.type !== "boolean" && /\w\.\.\.$/.test(o.value_name ?? "") ? { ...o, repeatable: true } : o;
+  return {
+    ...ctx,
+    command_sets: ctx.command_sets.map((cs) => ({
+      ...cs,
+      commands: cs.commands.map((cmd) => (cmd.arguments.length === 0 ? { ...cmd, options: cmd.options.map(collected) } : cmd)),
+    })),
+  };
+}
+
 /** A command of the program generated from the contract. */
 export interface ProgramCommand {
   /** The words that name the command on the command line (the contract's `path` of the command). */

@@ -697,8 +697,6 @@ def derive_policy(def_, values):
     produced_n1 = False
     t_n2 = None
     produced_n2 = False
-    t_n3 = None
-    produced_n3 = False
     # expr 'n0'
     x1 = [{"effects": def_["effects"], "fileReads": [], "fileWrites": []}]
     for x2 in def_["options"]:
@@ -791,23 +789,15 @@ def derive_policy(def_, values):
             col_n2.append(e_n2)
         t_n2 = col_n2
         produced_n2 = True
-    # map 'n3' (pure expression)
-    if produced_n1:
-        over_n3 = t_n1["network"]
-        col_n3 = []
-        for e_n3 in over_n3:
-            if (not (not (False if e_n3["idempotent"] is None else e_n3["idempotent"]))):
-                continue
-            col_n3.append(e_n3)
-        t_n3 = col_n3
-        produced_n3 = True
     x33 = _bc_len(t_n2)
     if (x33 <= 0):
-        x34 = _bc_len(t_n3)
-        x35 = (x34 <= 0)
+        x34 = False
+        for x35 in t_n1["network"]:
+            x34 = ((not (False if x35["idempotent"] is None else x35["idempotent"])) or x34)
+        x36 = (not x34)
     else:
-        x35 = False
-    return {"executionMode": t_n1["executionMode"], "idempotent": x35, "network": t_n1["network"], "reads": t_n1["reads"], "requiresConfirmation": t_n1["confirmation"], "requiresSecrets": def_["secrets"], "riskLevel": t_n1["riskLevel"], "sideEffects": t_n1["sideEffects"], "writes": t_n1["writes"]}
+        x36 = False
+    return {"executionMode": t_n1["executionMode"], "idempotent": x36, "network": t_n1["network"], "reads": t_n1["reads"], "requiresConfirmation": t_n1["confirmation"], "requiresSecrets": def_["secrets"], "riskLevel": t_n1["riskLevel"], "sideEffects": t_n1["sideEffects"], "writes": t_n1["writes"]}
 
 
 def introspect(commandId, def_, values):
@@ -1221,8 +1211,6 @@ def introspect(commandId, def_, values):
     produced_n1 = False
     t_n2 = None
     produced_n2 = False
-    t_n3 = None
-    produced_n3 = False
     # expr 'n0'
     x1 = [{"effects": def_["effects"], "fileReads": [], "fileWrites": []}]
     for x2 in def_["options"]:
@@ -1315,16 +1303,6 @@ def introspect(commandId, def_, values):
             col_n2.append(e_n2)
         t_n2 = col_n2
         produced_n2 = True
-    # map 'n3' (pure expression)
-    if produced_n1:
-        over_n3 = t_n1["network"]
-        col_n3 = []
-        for e_n3 in over_n3:
-            if (not (not (False if e_n3["idempotent"] is None else e_n3["idempotent"]))):
-                continue
-            col_n3.append(e_n3)
-        t_n3 = col_n3
-        produced_n3 = True
     x33 = []
     for x34 in def_["options"]:
         if (not x34["key"].startswith("<")):
@@ -1377,11 +1355,13 @@ def introspect(commandId, def_, values):
             x33.append(x34["name"])
     x51 = _bc_len(t_n2)
     if (x51 <= 0):
-        x52 = _bc_len(t_n3)
-        x53 = (x52 <= 0)
+        x52 = False
+        for x53 in t_n1["network"]:
+            x52 = ((not (False if x53["idempotent"] is None else x53["idempotent"])) or x52)
+        x54 = (not x52)
     else:
-        x53 = False
-    return {"activeOptions": x33, "command": commandId, "policy": {"executionMode": t_n1["executionMode"], "idempotent": x53, "network": t_n1["network"], "reads": t_n1["reads"], "requiresConfirmation": t_n1["confirmation"], "requiresSecrets": def_["secrets"], "riskLevel": t_n1["riskLevel"], "sideEffects": t_n1["sideEffects"], "writes": t_n1["writes"]}}
+        x54 = False
+    return {"activeOptions": x33, "command": commandId, "policy": {"executionMode": t_n1["executionMode"], "idempotent": x54, "network": t_n1["network"], "reads": t_n1["reads"], "requiresConfirmation": t_n1["confirmation"], "requiresSecrets": def_["secrets"], "riskLevel": t_n1["riskLevel"], "sideEffects": t_n1["sideEffects"], "writes": t_n1["writes"]}}
 
 
 def resolve_exit(exits, formatOption, outcome):
@@ -2114,7 +2094,7 @@ def resolve_invocation(node, globalOptions, kind, args, opts, globals, errorCode
                                 x59 = False
                                 for x60 in x53["given"]:
                                     x61 = []
-                                    for x62 in _bc_list(x60):
+                                    for x62 in x60:
                                         x63 = _bc_code_point(x62)
                                         x61.append(x63)
                                     x64 = x61
@@ -2169,7 +2149,7 @@ def resolve_invocation(node, globalOptions, kind, args, opts, globals, errorCode
                                 x86 = []
                                 for x87 in x53["given"]:
                                     x88 = {"digits": "", "exponent": 0, "minusExponent": False, "order": 0, "phase": "start"}
-                                    for x89 in _bc_list(x87):
+                                    for x89 in x87:
                                         if (x88["phase"] == "invalid"):
                                             x104 = x88
                                         else:
@@ -2221,7 +2201,7 @@ def resolve_invocation(node, globalOptions, kind, args, opts, globals, errorCode
                                     else:
                                         if (x53["minimum"].startswith("-") or (x53["minimum"].find(".") >= 0)):
                                             x112 = {"digits": "", "exponent": 0, "minusExponent": False, "order": 0, "phase": "start"}
-                                            for x113 in _bc_list(x53["minimum"]):
+                                            for x113 in x53["minimum"]:
                                                 if (x112["phase"] == "invalid"):
                                                     x128 = x112
                                                 else:
@@ -2292,11 +2272,11 @@ def resolve_invocation(node, globalOptions, kind, args, opts, globals, errorCode
                                                                         x152 = x142
                                                                     else:
                                                                         x144 = 0
-                                                                        for x145 in _bc_list(("0" if _bc_at_arr(x138, x142["index"]) is None else _bc_at_arr(x138, x142["index"]))):
+                                                                        for x145 in ("0" if _bc_at_arr(x138, x142["index"]) is None else _bc_at_arr(x138, x142["index"])):
                                                                             x146 = _bc_code_point(x145)
                                                                             x144 = x146
                                                                         x147 = 0
-                                                                        for x148 in _bc_list(("0" if _bc_at_arr(x139, x142["index"]) is None else _bc_at_arr(x139, x142["index"]))):
+                                                                        for x148 in ("0" if _bc_at_arr(x139, x142["index"]) is None else _bc_at_arr(x139, x142["index"])):
                                                                             x149 = _bc_code_point(x148)
                                                                             x147 = x149
                                                                         x150 = _bc_i64(x144 - x147)
@@ -2330,7 +2310,7 @@ def resolve_invocation(node, globalOptions, kind, args, opts, globals, errorCode
                                         else:
                                             if (x53["exclusiveMinimum"].startswith("-") or (x53["exclusiveMinimum"].find(".") >= 0)):
                                                 x165 = {"digits": "", "exponent": 0, "minusExponent": False, "order": 0, "phase": "start"}
-                                                for x166 in _bc_list(x53["exclusiveMinimum"]):
+                                                for x166 in x53["exclusiveMinimum"]:
                                                     if (x165["phase"] == "invalid"):
                                                         x181 = x165
                                                     else:
@@ -2401,11 +2381,11 @@ def resolve_invocation(node, globalOptions, kind, args, opts, globals, errorCode
                                                                             x205 = x195
                                                                         else:
                                                                             x197 = 0
-                                                                            for x198 in _bc_list(("0" if _bc_at_arr(x191, x195["index"]) is None else _bc_at_arr(x191, x195["index"]))):
+                                                                            for x198 in ("0" if _bc_at_arr(x191, x195["index"]) is None else _bc_at_arr(x191, x195["index"])):
                                                                                 x199 = _bc_code_point(x198)
                                                                                 x197 = x199
                                                                             x200 = 0
-                                                                            for x201 in _bc_list(("0" if _bc_at_arr(x192, x195["index"]) is None else _bc_at_arr(x192, x195["index"]))):
+                                                                            for x201 in ("0" if _bc_at_arr(x192, x195["index"]) is None else _bc_at_arr(x192, x195["index"])):
                                                                                 x202 = _bc_code_point(x201)
                                                                                 x200 = x202
                                                                             x203 = _bc_i64(x197 - x200)
@@ -2440,7 +2420,7 @@ def resolve_invocation(node, globalOptions, kind, args, opts, globals, errorCode
                                         else:
                                             if (x53["maximum"].startswith("-") or (x53["maximum"].find(".") >= 0)):
                                                 x219 = {"digits": "", "exponent": 0, "minusExponent": False, "order": 0, "phase": "start"}
-                                                for x220 in _bc_list(x53["maximum"]):
+                                                for x220 in x53["maximum"]:
                                                     if (x219["phase"] == "invalid"):
                                                         x235 = x219
                                                     else:
@@ -2511,11 +2491,11 @@ def resolve_invocation(node, globalOptions, kind, args, opts, globals, errorCode
                                                                             x259 = x249
                                                                         else:
                                                                             x251 = 0
-                                                                            for x252 in _bc_list(("0" if _bc_at_arr(x245, x249["index"]) is None else _bc_at_arr(x245, x249["index"]))):
+                                                                            for x252 in ("0" if _bc_at_arr(x245, x249["index"]) is None else _bc_at_arr(x245, x249["index"])):
                                                                                 x253 = _bc_code_point(x252)
                                                                                 x251 = x253
                                                                             x254 = 0
-                                                                            for x255 in _bc_list(("0" if _bc_at_arr(x246, x249["index"]) is None else _bc_at_arr(x246, x249["index"]))):
+                                                                            for x255 in ("0" if _bc_at_arr(x246, x249["index"]) is None else _bc_at_arr(x246, x249["index"])):
                                                                                 x256 = _bc_code_point(x255)
                                                                                 x254 = x256
                                                                             x257 = _bc_i64(x251 - x254)
@@ -2549,7 +2529,7 @@ def resolve_invocation(node, globalOptions, kind, args, opts, globals, errorCode
                                             else:
                                                 if (x53["exclusiveMaximum"].startswith("-") or (x53["exclusiveMaximum"].find(".") >= 0)):
                                                     x272 = {"digits": "", "exponent": 0, "minusExponent": False, "order": 0, "phase": "start"}
-                                                    for x273 in _bc_list(x53["exclusiveMaximum"]):
+                                                    for x273 in x53["exclusiveMaximum"]:
                                                         if (x272["phase"] == "invalid"):
                                                             x288 = x272
                                                         else:
@@ -2620,11 +2600,11 @@ def resolve_invocation(node, globalOptions, kind, args, opts, globals, errorCode
                                                                                 x312 = x302
                                                                             else:
                                                                                 x304 = 0
-                                                                                for x305 in _bc_list(("0" if _bc_at_arr(x298, x302["index"]) is None else _bc_at_arr(x298, x302["index"]))):
+                                                                                for x305 in ("0" if _bc_at_arr(x298, x302["index"]) is None else _bc_at_arr(x298, x302["index"])):
                                                                                     x306 = _bc_code_point(x305)
                                                                                     x304 = x306
                                                                                 x307 = 0
-                                                                                for x308 in _bc_list(("0" if _bc_at_arr(x299, x302["index"]) is None else _bc_at_arr(x299, x302["index"]))):
+                                                                                for x308 in ("0" if _bc_at_arr(x299, x302["index"]) is None else _bc_at_arr(x299, x302["index"])):
                                                                                     x309 = _bc_code_point(x308)
                                                                                     x307 = x309
                                                                                 x310 = _bc_i64(x304 - x307)

@@ -190,6 +190,64 @@ command_sets:
     ]);
   });
 
+  it("detects an array without repeatable or variadic, and values that are arrays or objects", async () => {
+    const doc = await parseContractString(`
+cli_contracts: 0.1.0
+info:
+  title: T
+  version: 0.1.0
+command_sets:
+  tool:
+    global_options:
+      - { name: tags, schema: { type: array, items: { type: string } } }
+      - { name: ok-tags, repeatable: true, schema: { type: array, items: { type: string } } }
+    commands:
+      run:
+        summary: Run.
+        arguments:
+          - { name: files, schema: { type: array } }
+          - { name: record, schema: { type: object } }
+          - { name: ok-rest, variadic: true, schema: { type: array, items: { type: string } } }
+        options:
+          - { name: stills, value_name: time..., schema: { type: array } }
+          - { name: nullable, schema: { type: [array, 'null'] } }
+          - { name: record, schema: { type: object } }
+          - { name: grid, repeatable: true, schema: { type: array, items: { type: array } } }
+          - { name: records, repeatable: true, schema: { type: array, items: { type: [object, 'null'] } } }
+          - { name: metas, repeatable: true, schema: { type: [object, 'null'] } }
+          - { name: ok-ref, schema: { $ref: '#/components/schemas/Record' } }
+          - { name: ok-times, value_name: time..., schema: { type: string } }
+          - { name: ok-counts, repeatable: true, schema: { type: array, items: { type: integer } } }
+          - { name: ok-any }
+        exits:
+          '0':
+            description: OK.
+components:
+  schemas:
+    Record: { type: object }
+`);
+    const { valid, errors } = await validateContract(doc);
+    const [option, argument] = ["option-value-type", "argument-value-type"].map((rule) =>
+      errors.filter((e) => e.rule === rule).map((e) => [e.path, e.message]));
+    const repeatable = (name: string) => `Option "${name}" takes one value, but the type of its schema is array: set repeatable: true to take more than one`;
+    const scalar = (name: string) => `Each value of option "${name}" must be a string, a number or a boolean, not an array or an object`;
+
+    expect(valid).toBe(false);
+    expect(option).toEqual([
+      ["/command_sets/tool/global_options/0/schema/type", repeatable("tags")],
+      ["/command_sets/tool/commands/run/options/0/schema/type", repeatable("stills")],
+      ["/command_sets/tool/commands/run/options/1/schema/type", repeatable("nullable")],
+      ["/command_sets/tool/commands/run/options/2/schema/type", scalar("record")],
+      ["/command_sets/tool/commands/run/options/3/schema/items/type", scalar("grid")],
+      ["/command_sets/tool/commands/run/options/4/schema/items/type", scalar("records")],
+      ["/command_sets/tool/commands/run/options/5/schema/type", scalar("metas")],
+    ]);
+    expect(argument).toEqual([
+      ["/command_sets/tool/commands/run/arguments/0/schema/type", 'Argument "files" takes one value, but the type of its schema is array: set variadic: true to take more than one'],
+      ["/command_sets/tool/commands/run/arguments/1/schema/type", 'Each value of argument "record" must be a string, a number or a boolean, not an object'],
+    ]);
+  });
+
   it("detects duplicate option aliases", async () => {
     const doc = await parseContractFile(
       resolve(FIXTURES, "invalid-contract.yaml"),

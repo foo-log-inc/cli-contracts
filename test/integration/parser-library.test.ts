@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { parseContractFile } from "../../src/contract-source.js";
 import { normalizeContract } from "../../src/normalizer.js";
 import { buildRuntimeSpec } from "../../src/generators/runtime-spec.js";
-import { createProgramRuntime } from "../../src/program-runtime.js";
+import { createProgramRuntime, type UsageError } from "../../src/program-runtime.js";
 
 async function program() {
   const file = resolve(import.meta.dirname, "../conformance/contracts/fmt.yaml");
@@ -29,5 +29,40 @@ describe("生成した program の runtime", () => {
     const p = await program();
     await p.run("format", "a.go");
     expect(p.command.mock.calls[0]?.slice(0, 2)).toEqual(["format", [["a.go"]]]);
+  });
+});
+
+describe("打ち間違いの候補", () => {
+  async function usageMessage(...args: string[]): Promise<string> {
+    const file = resolve(import.meta.dirname, "../conformance/contracts/checks.yaml");
+    const ctx = await normalizeContract(await parseContractFile(file));
+    const { nodes, global, registrations } = buildRuntimeSpec(ctx);
+    let message = "";
+    const runtime = createProgramRuntime({ ...registrations, nodes, global, positional: false }, "1.0.0", {
+      command: async () => undefined,
+      exitCodes: {},
+      onUsageError: (error: UsageError) => { message = error.message; return 2; },
+    });
+    const exit = vi.spyOn(process, "exit").mockImplementation((() => { throw new Error("exit"); }) as never);
+    await expect(runtime.parse(["node", "checks", ...args])).rejects.toThrow("exit");
+    exit.mockRestore();
+    return message;
+  }
+
+  it("宣言された名前だけを候補にする", async () => {
+    expect(await usageMessage("decrpyt")).toBe("error: unknown command\n(Did you mean decrypt?)");
+    expect(await usageMessage("decrypt", "projects/acme/dev/db", "--key-stdn")).toBe("error: unknown option\n(Did you mean --key-stdin?)");
+  });
+
+  it("長い語でも待たせない", async () => {
+    expect(await usageMessage("x".repeat(2_000_000))).toBe("error: unknown command");
+  }, 1_000);
+
+  it.each([
+    ["decrypt", "projects/acme/dev/db", "--key-stdin=SECRETVALUE"],
+    ["decrypt", "projects/acme/dev/db", "--key-stdin", "--x\n(Did you mean SECRETVALUE?)"],
+    ["SECRETVALUE\n(Did you mean SECRETVALUE?)"],
+  ])("打った値は出さない: %s %s %s", async (...args) => {
+    expect(await usageMessage(...args.filter(Boolean) as string[])).not.toContain("SECRETVALUE");
   });
 });

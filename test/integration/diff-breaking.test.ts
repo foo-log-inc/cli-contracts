@@ -56,16 +56,10 @@ command_sets:
               maximum: 10
           - name: meta
             schema:
-              type: object
-              properties:
-                n:
-                  type: integer
-              additionalProperties:
-                type: string
+              $ref: '#/components/schemas/Meta'
           - name: flags
             schema:
-              type: object
-              additionalProperties: false
+              $ref: '#/components/schemas/Flags'
         exits:
           '0':
             description: OK.
@@ -88,6 +82,18 @@ command_sets:
         exits:
           '0':
             description: OK.
+components:
+  schemas:
+    Meta:
+      type: object
+      properties:
+        n:
+          type: integer
+      additionalProperties:
+        type: string
+    Flags:
+      type: object
+      additionalProperties: false
 `;
 
 /** Replaces `from` in the base contract (which must have it once) with `to`. */
@@ -130,7 +136,7 @@ const BREAKING: [string, string, string][] = [
   ["a removed enum value of an option", changed("enum: [fast, slow]", "enum: [fast]"), "/command_sets/tool/commands/run/options/mode"],
   ["a raised minimum of an option", changed("              minimum: 0\n", "              minimum: 1\n"), "/command_sets/tool/commands/run/options/count"],
   ["an added pattern of an argument", changed("          - name: dest\n            schema:\n              type: string\n", "          - name: dest\n            schema:\n              type: string\n              pattern: '^a'\n"), "/command_sets/tool/commands/run/arguments/dest"],
-  ["a removed property of an option whose additionalProperties does not accept its values", changed("              properties:\n                n:\n                  type: integer\n", ""), "/command_sets/tool/commands/run/options/meta"],
+  ["a removed property of an option whose additionalProperties does not accept its values", changed("      properties:\n        n:\n          type: integer\n", ""), "/command_sets/tool/commands/run/options/meta"],
   ["an added enum value of an output", changed("enum: [ok, partial]", "enum: [ok, partial, failed]"), "/command_sets/tool/commands/run/exits/0/stdout"],
   ["an output property that is no longer required", changed("                required: [status]\n", ""), "/command_sets/tool/commands/run/exits/0/stdout"],
 ];
@@ -148,7 +154,7 @@ const COMPATIBLE: [string, string][] = [
   ["an added command", changed("      stop:\n", "      start:\n        summary: Start.\n        exits:\n          '0':\n            description: OK.\n      stop:\n")],
   ["an additionalProperties: true added to the schema of an option", changed("          - name: tag\n            repeatable: true\n            schema:\n              type: string\n", "          - name: tag\n            repeatable: true\n            schema:\n              type: string\n              additionalProperties: true\n")],
   ["an additionalProperties: true removed from the schema of an output", changed("                additionalProperties: true\n", "")],
-  ["an additionalProperties: false of an option relaxed to a schema", changed("              additionalProperties: false\n", "              additionalProperties:\n                type: string\n")],
+  ["an additionalProperties: false of an option relaxed to a schema", changed("      additionalProperties: false\n", "      additionalProperties:\n        type: string\n")],
   ["a changed index of an argument, which does not move it", changed("          - name: src\n            required: true\n", "          - name: src\n            index: 2\n            required: true\n")],
   ["a changed description", changed("        summary: Run.\n", "        summary: Run it.\n").replace("description: Failed.", "description: It failed.")],
 ];

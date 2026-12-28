@@ -1,6 +1,10 @@
 //! clap と CliParser の同期 Leaf を接続する。
 use crate::cli_parser::{self as bc, BehaviorError, WireList, WireRow, WireValue as V};
-use clap::{error::ErrorKind, parser::ValueSource, Arg, ArgAction, ArgMatches, Command};
+use clap::{
+    error::{ContextKind, ContextValue, ErrorKind},
+    parser::ValueSource,
+    Arg, ArgAction, ArgMatches, Command,
+};
 use std::{cell::RefCell, collections::HashMap, mem};
 
 type Reply = Result<V, BehaviorError>;
@@ -304,6 +308,26 @@ fn option_entry(arg: &Arg, m: &ArgMatches) -> V {
     ])
 }
 
+/// 打った語と値は含めず、clap が挙げる宣言された名前だけを添える。
+fn did_you_mean(error: &clap::Error) -> String {
+    let mut names: Vec<String> = [ContextKind::SuggestedSubcommand, ContextKind::SuggestedArg]
+        .into_iter()
+        .filter_map(|kind| error.get(kind))
+        .flat_map(|value| match value {
+            ContextValue::String(name) => vec![name.clone()],
+            ContextValue::Strings(names) => names.clone(),
+            _ => Vec::new(),
+        })
+        .collect();
+    names.sort();
+    names.dedup();
+    match names.as_slice() {
+        [] => String::new(),
+        [name] => format!("\n(Did you mean {name}?)"),
+        _ => format!("\n(Did you mean one of {}?)", names.join(", ")),
+    }
+}
+
 #[allow(non_snake_case)]
 pub fn leaf_Parse(mut input: WireRow) -> Reply {
     let argv = strings(input.take("argv").unwrap());
@@ -329,7 +353,7 @@ pub fn leaf_Parse(mut input: WireRow) -> Reply {
                             // UnknownArgument は余分な位置引数も含み、TooManyValues はフラグの値にも使われる。
                             _ => "commander.usageError",
                         };
-                        out.message = "Invalid arguments".into();
+                        out.message = format!("Invalid arguments{}", did_you_mean(&e));
                     }
                 }
                 return out.wire();

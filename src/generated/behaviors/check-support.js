@@ -160,14 +160,18 @@ function jsonProblems(value, rule) {
         if (typeof v === "number" && Number.isFinite(v))
             return;
         if (Array.isArray(v)) {
-            v.forEach((item, i) => {
+            for (let i = 0, length = v.length; i < length; i++) {
+                if (!(i in v))
+                    continue;
                 keys[depth] = i;
-                visit(item, depth + 1);
-            });
+                visit(v[i], depth + 1);
+            }
             return;
         }
         if (typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) {
-            for (const key of Object.keys(v)) {
+            for (const key in v) {
+                if (!Object.prototype.hasOwnProperty.call(v, key))
+                    continue;
                 keys[depth] = key;
                 visit(v[key], depth + 1);
             }

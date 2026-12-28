@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -57,7 +58,7 @@ func Leaf_AddCommand(ctx context.Context, payload WireRow) (WireValue, error) {
 	node := in.ProbeInt("node").Got
 	parent := in.ProbeInt("parent").Got
 	cmd := &cobra.Command{Use: in.ProbeString("name").Got, Short: in.ProbeString("description").Got,
-		SilenceErrors: true, SilenceUsage: true, DisableSuggestions: true,
+		SilenceErrors: true, SilenceUsage: true, SuggestionsMinimumDistance: 2,
 		CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
 	}
 	if in.ProbeBool("longHelp").Got {
@@ -220,6 +221,11 @@ func Leaf_Parse(ctx context.Context, payload WireRow) (WireValue, error) {
 		if errors.As(err, &unknown) {
 			code = "commander.unknownOption"
 			message = "error: unknown option"
+			if name := unknown.GetSpecifiedName(); len(name) > 1 {
+				message += didYouMean(similarFlags(selected, name), "--")
+			}
+		} else if words := selected.Flags().Args(); len(words) > 0 && selected.HasAvailableSubCommands() {
+			message += didYouMean(selected.SuggestionsFor(words[0]), "")
 		}
 	case p.selected == nil:
 		kind = "help"
@@ -233,4 +239,31 @@ func Leaf_Parse(ctx context.Context, payload WireRow) (WireValue, error) {
 		message = strings.TrimRight(output.String(), "\n")
 	}
 	return WireRowOf([]WireField{{"node", WireInt(node)}, {"kind", WireStr(kind)}, {"args", argumentsWire(c, p.operands)}, {"opts", entriesWire(c.opts)}, {"globals", entriesWire(p.globals)}, {"errorCode", WireStr(code)}, {"message", WireStr(message)}}), nil
+}
+
+// similarFlags は Cobra の subcommand の候補の基準を flag の名前に使う。
+func similarFlags(cmd *cobra.Command, typed string) []string {
+	names := &cobra.Command{SuggestionsMinimumDistance: 2}
+	cmd.Flags().VisitAll(func(f *pflag.Flag) {
+		if f.Name != typed && !f.Hidden {
+			names.AddCommand(&cobra.Command{Use: f.Name, Run: func(*cobra.Command, []string) {}})
+		}
+	})
+	return names.SuggestionsFor(typed)
+}
+
+// didYouMean は打った語と値を含めず、宣言された名前だけを添える。
+func didYouMean(names []string, prefix string) string {
+	if len(names) == 0 {
+		return ""
+	}
+	listed := make([]string, len(names))
+	for i, name := range names {
+		listed[i] = prefix + name
+	}
+	sort.Strings(listed)
+	if len(listed) == 1 {
+		return "\n(Did you mean " + listed[0] + "?)"
+	}
+	return "\n(Did you mean one of " + strings.Join(listed, ", ") + "?)"
 }

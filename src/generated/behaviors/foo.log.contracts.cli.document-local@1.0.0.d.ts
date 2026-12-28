@@ -31,7 +31,7 @@ export declare class CliContractsDocumentLocal {
     global: boolean;
     command: string;
     base: string;
-    options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean }[];
+    options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean; repeatable: boolean; isArray: boolean; isObject: boolean; compoundItems: boolean }[];
   }[];
   static emptyCommands(self: Self): VerdictWithItems;
   static duplicateCommandPath(self: Self, commands: CliCommandElement[]): VerdictWithItems;
@@ -40,9 +40,11 @@ export declare class CliContractsDocumentLocal {
   static constraintUnknownReference(self: Self): VerdictWithItems;
   static duplicateArgumentName(self: Self): VerdictWithItems;
   static variadicNotLast(self: Self): VerdictWithItems;
+  static argumentValueType(self: Self): VerdictWithItems;
   static duplicateOptionName(self: Self): VerdictWithItems;
   static conflictingOptionFlag(self: Self): VerdictWithItems;
   static optionDefaultType(self: Self): VerdictWithItems;
+  static optionValueType(self: Self): VerdictWithItems;
   static duplicateOptionAlias(self: Self): VerdictWithItems;
   static globalOptionOverlap(self: Self): VerdictWithItems;
   static xagentEffectsContradiction(self: Self): VerdictWithItems;

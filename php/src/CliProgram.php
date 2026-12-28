@@ -39,7 +39,7 @@ namespace {
         /** The components on the native path (declaration order) — each a 1:1 entry <name>(<positional params>). */
         public const COMPONENT_NAMES_NATIVE = ["checkFiles", "extractDocument", "derivePolicy", "introspect", "resolveExit", "resolveInvocation"];
 
-        public static function checkFiles(mixed $inv, mixed $present): mixed
+        public static function checkFiles(\stdClass $inv, array $present): \stdClass
         {
             $in1 = $inv;
             if (($inv instanceof \stdClass)) {
@@ -191,7 +191,7 @@ namespace {
             return (($t_n0 === "") ? $inv : (object) ["args" => [], "commandId" => $inv->commandId, "commandName" => $inv->commandName, "errorCode" => "commander.invalidArgument", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $t_n0, "opts" => [], "showPrompt" => false, "stderr" => ($t_n0 . "\n"), "stdout" => ""]);
         }
 
-        public static function extractDocument(mixed $spec, mixed $ids, mixed $opts): mixed
+        public static function extractDocument(\stdClass $spec, array $ids, array $opts): \stdClass
         {
             $in1 = $spec;
             if (($spec instanceof \stdClass)) {
@@ -364,7 +364,7 @@ namespace {
             return (object) ["exitCode" => 0, "stderr" => "", "stdout" => $x25];
         }
 
-        public static function derivePolicy(mixed $def, mixed $values): mixed
+        public static function derivePolicy(\stdClass $def, \stdClass $values): \stdClass
         {
             $in1 = $def;
             if (($def instanceof \stdClass)) {
@@ -905,8 +905,6 @@ namespace {
             $produced_n1 = false;
             $t_n2 = null;
             $produced_n2 = false;
-            $t_n3 = null;
-            $produced_n3 = false;
             // expr 'n0'
             $x1 = [(object) ["effects" => $def->effects, "fileReads" => [], "fileWrites" => []]];
             foreach ($def->options as $x2) {
@@ -1020,31 +1018,21 @@ namespace {
                 }
                 $t_n2 = $col_n2;
                 $produced_n2 = true;
-            }
-            // map 'n3' (pure expression)
-            if ($produced_n1) {
-                $over_n3 = $t_n1->network;
-                $col_n3 = [];
-                foreach ($over_n3 as $e_n3) {
-                    if ((!(!($e_n3->idempotent ?? false)))) {
-                        continue;
-                    }
-                    $col_n3[] = $e_n3;
-                }
-                $t_n3 = $col_n3;
-                $produced_n3 = true;
             }
             $x33 = \count($t_n2);
             if (($x33 <= 0)) {
-                $x34 = \count($t_n3);
-                $x35 = ($x34 <= 0);
+                $x34 = false;
+                foreach ($t_n1->network as $x35) {
+                    $x34 = ((!($x35->idempotent ?? false)) || $x34);
+                }
+                $x36 = (!$x34);
             } else {
-                $x35 = false;
+                $x36 = false;
             }
-            return (object) ["executionMode" => $t_n1->executionMode, "idempotent" => $x35, "network" => $t_n1->network, "reads" => $t_n1->reads, "requiresConfirmation" => $t_n1->confirmation, "requiresSecrets" => $def->secrets, "riskLevel" => $t_n1->riskLevel, "sideEffects" => $t_n1->sideEffects, "writes" => $t_n1->writes];
+            return (object) ["executionMode" => $t_n1->executionMode, "idempotent" => $x36, "network" => $t_n1->network, "reads" => $t_n1->reads, "requiresConfirmation" => $t_n1->confirmation, "requiresSecrets" => $def->secrets, "riskLevel" => $t_n1->riskLevel, "sideEffects" => $t_n1->sideEffects, "writes" => $t_n1->writes];
         }
 
-        public static function introspect(mixed $commandId, mixed $def, mixed $values): mixed
+        public static function introspect(string $commandId, \stdClass $def, \stdClass $values): \stdClass
         {
             $in1 = $def;
             if (($def instanceof \stdClass)) {
@@ -1585,8 +1573,6 @@ namespace {
             $produced_n1 = false;
             $t_n2 = null;
             $produced_n2 = false;
-            $t_n3 = null;
-            $produced_n3 = false;
             // expr 'n0'
             $x1 = [(object) ["effects" => $def->effects, "fileReads" => [], "fileWrites" => []]];
             foreach ($def->options as $x2) {
@@ -1700,19 +1686,6 @@ namespace {
                 }
                 $t_n2 = $col_n2;
                 $produced_n2 = true;
-            }
-            // map 'n3' (pure expression)
-            if ($produced_n1) {
-                $over_n3 = $t_n1->network;
-                $col_n3 = [];
-                foreach ($over_n3 as $e_n3) {
-                    if ((!(!($e_n3->idempotent ?? false)))) {
-                        continue;
-                    }
-                    $col_n3[] = $e_n3;
-                }
-                $t_n3 = $col_n3;
-                $produced_n3 = true;
             }
             $x33 = [];
             foreach ($def->options as $x34) {
@@ -1778,15 +1751,18 @@ namespace {
             }
             $x51 = \count($t_n2);
             if (($x51 <= 0)) {
-                $x52 = \count($t_n3);
-                $x53 = ($x52 <= 0);
+                $x52 = false;
+                foreach ($t_n1->network as $x53) {
+                    $x52 = ((!($x53->idempotent ?? false)) || $x52);
+                }
+                $x54 = (!$x52);
             } else {
-                $x53 = false;
+                $x54 = false;
             }
-            return (object) ["activeOptions" => $x33, "command" => $commandId, "policy" => (object) ["executionMode" => $t_n1->executionMode, "idempotent" => $x53, "network" => $t_n1->network, "reads" => $t_n1->reads, "requiresConfirmation" => $t_n1->confirmation, "requiresSecrets" => $def->secrets, "riskLevel" => $t_n1->riskLevel, "sideEffects" => $t_n1->sideEffects, "writes" => $t_n1->writes]];
+            return (object) ["activeOptions" => $x33, "command" => $commandId, "policy" => (object) ["executionMode" => $t_n1->executionMode, "idempotent" => $x54, "network" => $t_n1->network, "reads" => $t_n1->reads, "requiresConfirmation" => $t_n1->confirmation, "requiresSecrets" => $def->secrets, "riskLevel" => $t_n1->riskLevel, "sideEffects" => $t_n1->sideEffects, "writes" => $t_n1->writes]];
         }
 
-        public static function resolveExit(mixed $exits, mixed $formatOption, mixed $outcome): mixed
+        public static function resolveExit(array $exits, string $formatOption, \stdClass $outcome): \stdClass
         {
             $in1 = $exits;
             if ((\is_array($exits) && \array_is_list($exits))) {
@@ -1839,7 +1815,7 @@ namespace {
             return (object) ["exitCode" => $outcome->exitCode, "format" => ($x3 ? ($t_n0->text ? "text" : "json") : (($t_n0->stdout && ($formatOption !== "json")) ? "yaml" : "json")), "stream" => ($x3 ? "stderr" : ($t_n0->stdout ? "stdout" : ($t_n0->stderr ? "stderr" : "none")))];
         }
 
-        public static function resolveInvocation(mixed $node, mixed $globalOptions, mixed $kind, mixed $args, mixed $opts, mixed $globals, mixed $errorCode, mixed $message): mixed
+        public static function resolveInvocation(\stdClass $node, \stdClass $globalOptions, string $kind, array $args, array $opts, array $globals, string $errorCode, string $message): \stdClass
         {
             $in1 = $node;
             if (($node instanceof \stdClass)) {

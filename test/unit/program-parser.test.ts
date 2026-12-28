@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { parseContractFile, resolveRefs } from "../../src/contract-source.js";
 import { normalizeContract } from "../../src/normalizer.js";
+import { withCollectedOptions } from "../../src/program-options.js";
 import { buildRuntimeSpec } from "../../src/generators/runtime-spec.js";
 import { parseCommand } from "../../src/program-parser.js";
 import type { ParsedCommand } from "../../src/bc/cli-parser.js";
 
-// expected は commander 14.0.3 で同じ登録と argv を解析した結果。
+// expected は commander 14.0.3 で同じ登録と argv を解析した結果（文は、打った語を除いて候補を残す）。
 const CASES: Array<{ contract: string; category: string; argv: string[]; expected: ParsedCommand }> = JSON.parse(
   readFileSync(resolve(import.meta.dirname, "program-parser-cases.json"), "utf-8"),
 );
@@ -15,7 +16,7 @@ const CASES: Array<{ contract: string; category: string; argv: string[]; expecte
 async function inputOf(contract: string) {
   const file = resolve(import.meta.dirname, "../conformance/contracts", contract);
   const doc = resolveRefs(await parseContractFile(file), { basePath: dirname(file) });
-  const { nodes, global, registrations } = buildRuntimeSpec(await normalizeContract(doc), readFileSync(file, "utf-8"));
+  const { nodes, global, registrations } = buildRuntimeSpec(withCollectedOptions(await normalizeContract(doc)), readFileSync(file, "utf-8"));
   return { ...registrations, nodes, global, positional: registrations.options.some((o) => o.shadowedAt >= 0) };
 }
 

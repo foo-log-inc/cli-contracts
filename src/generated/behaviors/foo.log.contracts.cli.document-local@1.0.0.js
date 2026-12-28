@@ -51,6 +51,11 @@ class Pure$Direct {
                 isBoolean: o.schema != null && Wire.asString(o.schema.type) === "boolean",
                 hasDefault: o.schema != null && Wire.typeOf(o.schema.default) !== "null",
                 defaultIsBoolean: o.schema != null && Wire.asBool(o.schema.default) !== null,
+                repeatable: o.repeatable ?? false,
+                isArray: o.schema != null && (Wire.asArray(o.schema.type) ?? [o.schema.type ?? null]).some((t) => Wire.asString(t) === "array"),
+                isObject: o.schema != null && (Wire.asArray(o.schema.type) ?? [o.schema.type ?? null]).some((t) => Wire.asString(t) === "object"),
+                compoundItems: o.schema != null &&
+                    (Wire.asArray(o.schema.items?.type ?? null) ?? [o.schema.items?.type ?? null]).some((t) => ["array", "object"].includes(Wire.asString(t) ?? "")),
             })),
         })));
         const lists = nested.flat();
@@ -280,6 +285,40 @@ class Pure$Direct {
             ? { valid: true, reason: "", items: [] }
             : { valid: false, reason: "", items: items };
     }
+    static argumentValueType(self) {
+        const sets = this.commandSets__impl(self);
+        const nested = sets.map((cs) => cs.ids
+            .filter((c) => ((self.command_sets[cs.set]?.commands ?? {})[c]?.arguments ?? []).some((a) => a.schema != null))
+            .reduce((acc, c) => [
+            ...acc,
+            ...[(self.command_sets[cs.set]?.commands ?? {})[c]?.arguments ?? []].reduce((_none, args) => args
+                .map((arg) => ({
+                name: arg.name,
+                isArray: arg.schema != null &&
+                    !(arg.variadic ?? false) &&
+                    (Wire.asArray(arg.schema.type) ?? [arg.schema.type ?? null]).some((t) => Wire.asString(t) === "array"),
+                isObject: arg.schema != null && (Wire.asArray(arg.schema.type) ?? [arg.schema.type ?? null]).some((t) => Wire.asString(t) === "object"),
+            }))
+                .reduce((a, arg) => ({
+                i: (a.i + 1),
+                items: arg.isArray || arg.isObject
+                    ? [
+                        ...a.items,
+                        {
+                            path: `${cs.base}/commands/${cs.escaped.reduce((t, e) => (e.name === c ? e.token : t), c)}/arguments/${a.i}/schema/type`,
+                            reason: arg.isObject
+                                ? `Each value of argument "${arg.name}" must be a string, a number or a boolean, not an object`
+                                : `Argument "${arg.name}" takes one value, but the type of its schema is array: set variadic: true to take more than one`,
+                        },
+                    ]
+                    : a.items,
+            }), { i: 0, items: [] }).items, []),
+        ], []));
+        const items = nested.flat();
+        return items.length === 0
+            ? { valid: true, reason: "", items: [] }
+            : { valid: false, reason: "", items: items };
+    }
     static duplicateOptionName(self) {
         const lists = this.optionLists__impl(self);
         const nested = lists.map((l) => l.options.reduce((a, o) => ({
@@ -332,6 +371,28 @@ class Pure$Direct {
                         reason: o.isBoolean
                             ? `The default of boolean option "${o.name}" must be true or false`
                             : `Option "${o.name}" takes a value; its default must not be true or false`,
+                    },
+                ]
+                : a.items,
+        }), { i: 0, items: [] }).items);
+        const items = nested.flat();
+        return items.length === 0
+            ? { valid: true, reason: "", items: [] }
+            : { valid: false, reason: "", items: items };
+    }
+    static optionValueType(self) {
+        const lists = this.optionLists__impl(self);
+        // An option is given one text for each value: the program gets back the values of an array only when it is given one at a time, and no object.
+        const nested = lists.map((l) => l.options.reduce((a, o) => ({
+            i: (a.i + 1),
+            items: o.isObject || (o.isArray && (!o.repeatable || o.compoundItems))
+                ? [
+                    ...a.items,
+                    {
+                        path: `${l.base}/${a.i}/schema${o.repeatable && !o.isObject ? "/items" : ""}/type`,
+                        reason: o.repeatable || o.isObject
+                            ? `Each value of option "${o.name}" must be a string, a number or a boolean, not an array or an object`
+                            : `Option "${o.name}" takes one value, but the type of its schema is array: set repeatable: true to take more than one`,
                     },
                 ]
                 : a.items,
@@ -589,6 +650,11 @@ class Pure$Direct {
                 isBoolean: o.schema != null && Wire.asString(o.schema.type) === "boolean",
                 hasDefault: o.schema != null && Wire.typeOf(o.schema.default) !== "null",
                 defaultIsBoolean: o.schema != null && Wire.asBool(o.schema.default) !== null,
+                repeatable: o.repeatable ?? false,
+                isArray: o.schema != null && (Wire.asArray(o.schema.type) ?? [o.schema.type ?? null]).some((t) => Wire.asString(t) === "array"),
+                isObject: o.schema != null && (Wire.asArray(o.schema.type) ?? [o.schema.type ?? null]).some((t) => Wire.asString(t) === "object"),
+                compoundItems: o.schema != null &&
+                    (Wire.asArray(o.schema.items?.type ?? null) ?? [o.schema.items?.type ?? null]).some((t) => ["array", "object"].includes(Wire.asString(t) ?? "")),
             })),
         })));
         const lists = nested.flat();
@@ -600,11 +666,11 @@ export { Pure$Direct as CliContractsDocumentLocal };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:f85942b446cc98195650ef181cd1e6cafccca54cd3468fd8ae6b0461a207a5b7";
+export const digest = "sha256:576b46b8979ceb1d69fcfa89f9506742815939f29c17a4527d2ded8c38cfbc83";
 
 export const className = "CliContractsDocumentLocal";
 
-export const methods = [{"method":"commandSets","behavior":"commandSets","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/commandSets"},{"method":"optionLists","behavior":"optionLists","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/optionLists"},{"method":"emptyCommands","behavior":"emptyCommands","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/emptyCommands"},{"method":"duplicateCommandPath","behavior":"duplicateCommandPath","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":["commands"],"path":"contracts/cli-document.contract.yaml#/behaviors/duplicateCommandPath"},{"method":"orphanGroup","behavior":"orphanGroup","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/orphanGroup"},{"method":"invalidExitCode","behavior":"invalidExitCode","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/invalidExitCode"},{"method":"constraintUnknownReference","behavior":"constraintUnknownReference","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/constraintUnknownReference"},{"method":"duplicateArgumentName","behavior":"duplicateArgumentName","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/duplicateArgumentName"},{"method":"variadicNotLast","behavior":"variadicNotLast","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/variadicNotLast"},{"method":"duplicateOptionName","behavior":"duplicateOptionName","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/duplicateOptionName"},{"method":"conflictingOptionFlag","behavior":"conflictingOptionFlag","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/conflictingOptionFlag"},{"method":"optionDefaultType","behavior":"optionDefaultType","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/optionDefaultType"},{"method":"duplicateOptionAlias","behavior":"duplicateOptionAlias","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/duplicateOptionAlias"},{"method":"globalOptionOverlap","behavior":"globalOptionOverlap","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/globalOptionOverlap"},{"method":"xagentEffectsContradiction","behavior":"xagentEffectsContradiction","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/xagentEffectsContradiction"},{"method":"xagentHighRiskNoConfirmation","behavior":"xagentHighRiskNoConfirmation","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/xagentHighRiskNoConfirmation"},{"method":"xagentSideEffectsNoIdempotent","behavior":"xagentSideEffectsNoIdempotent","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/xagentSideEffectsNoIdempotent"},{"method":"xagentDeprecatedField","behavior":"xagentDeprecatedField","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/xagentDeprecatedField"},{"method":"memoryRefOutputNoSideEffects","behavior":"memoryRefOutputNoSideEffects","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/memoryRefOutputNoSideEffects"},{"method":"slotReferenceWithoutArtifactSlots","behavior":"slotReferenceWithoutArtifactSlots","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:61d0e45e0ded448252159b06eb470bae9519d420256208e62105b29bf517ba0f"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/slotReferenceWithoutArtifactSlots"}];
+export const methods = [{"method":"commandSets","behavior":"commandSets","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/commandSets"},{"method":"optionLists","behavior":"optionLists","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/optionLists"},{"method":"emptyCommands","behavior":"emptyCommands","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/emptyCommands"},{"method":"duplicateCommandPath","behavior":"duplicateCommandPath","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":["commands"],"path":"contracts/cli-document.contract.yaml#/behaviors/duplicateCommandPath"},{"method":"orphanGroup","behavior":"orphanGroup","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/orphanGroup"},{"method":"invalidExitCode","behavior":"invalidExitCode","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/invalidExitCode"},{"method":"constraintUnknownReference","behavior":"constraintUnknownReference","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/constraintUnknownReference"},{"method":"duplicateArgumentName","behavior":"duplicateArgumentName","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/duplicateArgumentName"},{"method":"variadicNotLast","behavior":"variadicNotLast","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/variadicNotLast"},{"method":"argumentValueType","behavior":"argumentValueType","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/argumentValueType"},{"method":"duplicateOptionName","behavior":"duplicateOptionName","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/duplicateOptionName"},{"method":"conflictingOptionFlag","behavior":"conflictingOptionFlag","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/conflictingOptionFlag"},{"method":"optionDefaultType","behavior":"optionDefaultType","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/optionDefaultType"},{"method":"optionValueType","behavior":"optionValueType","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/optionValueType"},{"method":"duplicateOptionAlias","behavior":"duplicateOptionAlias","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/duplicateOptionAlias"},{"method":"globalOptionOverlap","behavior":"globalOptionOverlap","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/globalOptionOverlap"},{"method":"xagentEffectsContradiction","behavior":"xagentEffectsContradiction","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/xagentEffectsContradiction"},{"method":"xagentHighRiskNoConfirmation","behavior":"xagentHighRiskNoConfirmation","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/xagentHighRiskNoConfirmation"},{"method":"xagentSideEffectsNoIdempotent","behavior":"xagentSideEffectsNoIdempotent","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/xagentSideEffectsNoIdempotent"},{"method":"xagentDeprecatedField","behavior":"xagentDeprecatedField","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/xagentDeprecatedField"},{"method":"memoryRefOutputNoSideEffects","behavior":"memoryRefOutputNoSideEffects","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/memoryRefOutputNoSideEffects"},{"method":"slotReferenceWithoutArtifactSlots","behavior":"slotReferenceWithoutArtifactSlots","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"foo.log.contracts.cli.document","version":"1.0.0","digest":"sha256:ae8063fbb525c12c8141414c3410b5425ed5fa78a3a8cd6c3684ae2751872c73"},"relations":[],"path":"contracts/cli-document.contract.yaml#/behaviors/slotReferenceWithoutArtifactSlots"}];
 let behavior;
 function makeBehavior() {
 function bindDirect(Std) {
@@ -618,9 +684,11 @@ function bindDirect(Std) {
         ["constraintUnknownReference"]: input => Pure$Direct.constraintUnknownReference(input["self"]),
         ["duplicateArgumentName"]: input => Pure$Direct.duplicateArgumentName(input["self"]),
         ["variadicNotLast"]: input => Pure$Direct.variadicNotLast(input["self"]),
+        ["argumentValueType"]: input => Pure$Direct.argumentValueType(input["self"]),
         ["duplicateOptionName"]: input => Pure$Direct.duplicateOptionName(input["self"]),
         ["conflictingOptionFlag"]: input => Pure$Direct.conflictingOptionFlag(input["self"]),
         ["optionDefaultType"]: input => Pure$Direct.optionDefaultType(input["self"]),
+        ["optionValueType"]: input => Pure$Direct.optionValueType(input["self"]),
         ["duplicateOptionAlias"]: input => Pure$Direct.duplicateOptionAlias(input["self"]),
         ["globalOptionOverlap"]: input => Pure$Direct.globalOptionOverlap(input["self"]),
         ["xagentEffectsContradiction"]: input => Pure$Direct.xagentEffectsContradiction(input["self"]),
@@ -1601,12 +1669,16 @@ function runInvariants(value, found) {
   catch (e) { invariantThrew(found, "duplicateArgumentName", "duplicate-argument-name", e); }
   try { invariantVerdict(found, "variadicNotLast", "error", "variadic-not-last", directMethods()["variadicNotLast"]({ self: value })); }
   catch (e) { invariantThrew(found, "variadicNotLast", "variadic-not-last", e); }
+  try { invariantVerdict(found, "argumentValueType", "error", "argument-value-type", directMethods()["argumentValueType"]({ self: value })); }
+  catch (e) { invariantThrew(found, "argumentValueType", "argument-value-type", e); }
   try { invariantVerdict(found, "duplicateOptionName", "error", "duplicate-option-name", directMethods()["duplicateOptionName"]({ self: value })); }
   catch (e) { invariantThrew(found, "duplicateOptionName", "duplicate-option-name", e); }
   try { invariantVerdict(found, "conflictingOptionFlag", "error", "conflicting-option-flag", directMethods()["conflictingOptionFlag"]({ self: value })); }
   catch (e) { invariantThrew(found, "conflictingOptionFlag", "conflicting-option-flag", e); }
   try { invariantVerdict(found, "optionDefaultType", "error", "option-default-type", directMethods()["optionDefaultType"]({ self: value })); }
   catch (e) { invariantThrew(found, "optionDefaultType", "option-default-type", e); }
+  try { invariantVerdict(found, "optionValueType", "error", "option-value-type", directMethods()["optionValueType"]({ self: value })); }
+  catch (e) { invariantThrew(found, "optionValueType", "option-value-type", e); }
   try { invariantVerdict(found, "duplicateOptionAlias", "error", "duplicate-option-alias", directMethods()["duplicateOptionAlias"]({ self: value })); }
   catch (e) { invariantThrew(found, "duplicateOptionAlias", "duplicate-option-alias", e); }
   try { invariantVerdict(found, "globalOptionOverlap", "error", "global-option-overlap", directMethods()["globalOptionOverlap"]({ self: value })); }
@@ -1641,12 +1713,16 @@ function runAvailableInvariants(value, found, relations) {
   catch (e) { invariantThrew(found, "duplicateArgumentName", "duplicate-argument-name", e); }
   try { invariantVerdict(found, "variadicNotLast", "error", "variadic-not-last", directMethods()["variadicNotLast"]({ self: value })); }
   catch (e) { invariantThrew(found, "variadicNotLast", "variadic-not-last", e); }
+  try { invariantVerdict(found, "argumentValueType", "error", "argument-value-type", directMethods()["argumentValueType"]({ self: value })); }
+  catch (e) { invariantThrew(found, "argumentValueType", "argument-value-type", e); }
   try { invariantVerdict(found, "duplicateOptionName", "error", "duplicate-option-name", directMethods()["duplicateOptionName"]({ self: value })); }
   catch (e) { invariantThrew(found, "duplicateOptionName", "duplicate-option-name", e); }
   try { invariantVerdict(found, "conflictingOptionFlag", "error", "conflicting-option-flag", directMethods()["conflictingOptionFlag"]({ self: value })); }
   catch (e) { invariantThrew(found, "conflictingOptionFlag", "conflicting-option-flag", e); }
   try { invariantVerdict(found, "optionDefaultType", "error", "option-default-type", directMethods()["optionDefaultType"]({ self: value })); }
   catch (e) { invariantThrew(found, "optionDefaultType", "option-default-type", e); }
+  try { invariantVerdict(found, "optionValueType", "error", "option-value-type", directMethods()["optionValueType"]({ self: value })); }
+  catch (e) { invariantThrew(found, "optionValueType", "option-value-type", e); }
   try { invariantVerdict(found, "duplicateOptionAlias", "error", "duplicate-option-alias", directMethods()["duplicateOptionAlias"]({ self: value })); }
   catch (e) { invariantThrew(found, "duplicateOptionAlias", "duplicate-option-alias", e); }
   try { invariantVerdict(found, "globalOptionOverlap", "error", "global-option-overlap", directMethods()["globalOptionOverlap"]({ self: value })); }
@@ -1691,4 +1767,4 @@ export function checkValue(value, relations) { return contractChecks().checkValu
 export function checkInputSchema(value) { return contractChecks().checkInputSchema(value); }
 export const operationLeaves = {  };
 
-export const codes = {"emptyCommands":"empty-commands","duplicateCommandPath":"duplicate-command-path","orphanGroup":"orphan-group","invalidExitCode":"invalid-exit-code","constraintUnknownReference":"constraint-unknown-reference","duplicateArgumentName":"duplicate-argument-name","variadicNotLast":"variadic-not-last","duplicateOptionName":"duplicate-option-name","conflictingOptionFlag":"conflicting-option-flag","optionDefaultType":"option-default-type","duplicateOptionAlias":"duplicate-option-alias","globalOptionOverlap":"global-option-overlap","xagentEffectsContradiction":"xagent-effects-contradiction","xagentHighRiskNoConfirmation":"xagent-high-risk-no-confirmation","xagentSideEffectsNoIdempotent":"xagent-side-effects-no-idempotent","xagentDeprecatedField":"xagent-deprecated-field","memoryRefOutputNoSideEffects":"memory-ref-output-no-side-effects","slotReferenceWithoutArtifactSlots":"slot-reference-without-artifact-slots"};
+export const codes = {"emptyCommands":"empty-commands","duplicateCommandPath":"duplicate-command-path","orphanGroup":"orphan-group","invalidExitCode":"invalid-exit-code","constraintUnknownReference":"constraint-unknown-reference","duplicateArgumentName":"duplicate-argument-name","variadicNotLast":"variadic-not-last","argumentValueType":"argument-value-type","duplicateOptionName":"duplicate-option-name","conflictingOptionFlag":"conflicting-option-flag","optionDefaultType":"option-default-type","optionValueType":"option-value-type","duplicateOptionAlias":"duplicate-option-alias","globalOptionOverlap":"global-option-overlap","xagentEffectsContradiction":"xagent-effects-contradiction","xagentHighRiskNoConfirmation":"xagent-high-risk-no-confirmation","xagentSideEffectsNoIdempotent":"xagent-side-effects-no-idempotent","xagentDeprecatedField":"xagent-deprecated-field","memoryRefOutputNoSideEffects":"memory-ref-output-no-side-effects","slotReferenceWithoutArtifactSlots":"slot-reference-without-artifact-slots"};

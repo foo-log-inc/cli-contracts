@@ -40,7 +40,7 @@ export { Pure$Direct as SchemaTable };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:44f9ec1a1555bfb6d570598c52106ee829e7d9e654d297890b8a877ab95f98c7";
+export const digest = "sha256:e6c37d2429aa35c657a8254d6c58eca2ba97689478a750a81e2548a4f7c1fc21";
 
 export const className = "SchemaTable";
 

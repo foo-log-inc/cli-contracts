@@ -221,6 +221,7 @@ export const CASES: ContractCases[] = [
       ["decrypt", "projects/acme/dev/db-password", "--key-stdin", "--key\nSECRETVALUE"],
       ["s3cr3t/SECRETVALUE+=="],
       ["decrpyt"],
+      ["decrypt", "projects/acme/dev/db-password", "--key-stdn"],
       ["AKIAIOSFODNN7EXAMPLE"],
       ["decrypt", "projects/acme/dev/db-password", "--key-stdin", "--AKIAIOSFODNN7EXAMPLE"],
       ["decrypt", "projects/acme/dev/db-password", "--key-stdin", "-AKIAIOSFODNN7EXAMPLE"],

@@ -3,11 +3,20 @@
 from __future__ import annotations
 
 import argparse
+import difflib
 from contextvars import ContextVar
 
 
 def _result(node, kind, message="", code=""):
     return dict(node=node, kind=kind, args=[], opts=[], globals=[], message=message, errorCode=code)
+
+
+def _did_you_mean(typed, names, prefix=""):
+    # 打った語と値は含めず、宣言された名前だけを添える。
+    found = sorted(prefix + name for name in difflib.get_close_matches(typed, names) if name != typed)
+    if not found:
+        return ""
+    return "\n(Did you mean " + ("one of " if len(found) > 1 else "") + ", ".join(found) + "?)"
 
 
 class _Stop(Exception):
@@ -37,6 +46,12 @@ class _Parser(argparse.ArgumentParser):
 
     def print_help(self, file=None):
         raise _Stop(_result(self.node, "help", self.format_help()))
+
+    def _check_value(self, action, value):
+        if action is getattr(self, "children", None) and value not in action.choices:
+            hint = _did_you_mean(value, list(action.choices))
+            raise _Stop(_result(self.node, "usageError", "Invalid arguments" + hint, "commander.usageError"))
+        super()._check_value(action, value)
 
     def error(self, message):
         raise _Stop(_result(self.node, "usageError", "Invalid arguments", "commander.usageError"))
@@ -141,9 +156,14 @@ def leaf_Parse(payload):
         return stop.args[0]
     p = commands[args.selected]
     if rest:
+        children = getattr(p, "children", None)
         if rest[0].startswith("-"):
-            return _result(p.node, "usageError", "Unknown option", "commander.unknownOption")
-        return _result(p.node, "usageError", "Invalid arguments", "commander.usageError")
+            name = rest[0].partition("=")[0]
+            longs = [s[2:] for s in p._option_string_actions if s.startswith("--")]
+            hint = _did_you_mean(name[2:], longs, "--") if name.startswith("--") else ""
+            return _result(p.node, "usageError", "Unknown option" + hint, "commander.unknownOption")
+        hint = _did_you_mean(rest[0], list(children.choices)) if children else ""
+        return _result(p.node, "usageError", "Invalid arguments" + hint, "commander.usageError")
     if not p.action:
         return _result(p.node, "none", p.format_help().rstrip("\n"))
     parsed = _result(p.node, "action")

@@ -392,8 +392,8 @@ describe("generateTypeScript program.ts", () => {
           { manifest: false, dryRun: false, verbose: undefined, color: false },
           { manifest: true, dryRun: true, verbose: true, color: true },
         ]);
-        expect((await run(handlers, ["build", "--no-dry-run"])).stderr).toBe("error: unknown option\n");
-        expect((await run(handlers, ["build", "--no-verbose"])).stderr).toBe("error: unknown option\n");
+        expect((await run(handlers, ["build", "--no-dry-run"])).stderr).toBe("error: unknown option\n(Did you mean --dry-run?)\n");
+        expect((await run(handlers, ["build", "--no-verbose"])).stderr).toBe("error: unknown option\n(Did you mean --verbose?)\n");
         expect((await run(handlers, ["build", "--help"])).stdout).toMatch(/--manifest +\(default: true\)\n +--no-manifest\n/);
       },
     );
@@ -703,6 +703,73 @@ describe("generateTypeScript program.ts", () => {
       await run(handlers, ["run", "-t", "x", "--name", "n", "-t", "y"]);
 
       expect(received).toEqual([{ target: ["a", "b"] }, { target: ["x", "y"], name: "n" }]);
+    });
+  });
+
+  it("types an option whose value_name ends with ... as the value the handler receives (#240)", async () => {
+    const stills = (more = "") => `        options:
+          - name: stills
+            value_name: time...
+            schema:
+              type: string
+${more}`;
+    const file = `        arguments:
+          - name: file
+            required: true
+            schema:
+              type: string
+`;
+    const contract = contractOf(
+      command("pack", "No arguments.", stills()) +
+        command("copy", "An argument.", file + stills()) +
+        command("cut", "A default and allowed values.", stills(`              enum: [a, b]
+              default: a
+`)),
+    );
+    const program = handlerOptionsInlined(await programOf(contract));
+    expect(program).toContain("pack: (options: { stills?: string[] }, parentOpts: { stills?: string[] }) => ");
+    expect(program).toContain("copy: (file: string, options: { stills?: string }, parentOpts: { stills?: string }) => ");
+    expect(program).toContain("cut: (options: { stills: string[] }, parentOpts: { stills: string[] }) => ");
+    await withProgram(contract, async ({ run }) => {
+      const received: unknown[] = [];
+      const record = async (...params: unknown[]) => void received.push(params);
+      const handlers = { pack: record, copy: record, cut: record } as unknown as Handlers;
+      for (const argv of [["pack", "--stills", "a", "b"], ["pack", "--stills", "a"], ["copy", "f", "--stills", "a"], ["cut"], ["cut", "--stills", "b", "a"]]) {
+        await run(handlers, argv);
+      }
+      const refused = await run(handlers, ["cut", "--stills", "b", "c"]);
+
+      expect(received).toEqual([
+        [{ stills: ["a", "b"] }, { stills: ["a", "b"] }],
+        [{ stills: ["a"] }, { stills: ["a"] }],
+        ["f", { stills: "a" }, { stills: "a" }],
+        [{ stills: ["a"] }, { stills: ["a"] }],
+        [{ stills: ["b", "a"] }, { stills: ["b", "a"] }],
+      ]);
+      expect(refused.exitCode).toBe(1);
+    });
+  });
+
+  it("gives one value of a global option that is not repeatable, before and after the command (#240)", async () => {
+    // extract も --format を持つので、global option は子コマンドの後でも読む。
+    const contract = contractOf(command("run", "Run."), `    global_options:
+      - name: format
+        value_name: name
+        schema:
+          type: string
+      - name: stills
+        value_name: time...
+        schema:
+          type: string
+`);
+    expect(handlerOptionsInlined(await programOf(contract))).toContain("parentOpts: { format?: string; stills?: string }) => ");
+    await withProgram(contract, async ({ run }) => {
+      const received: unknown[] = [];
+      const handlers = { run: async (_own: unknown, globals: unknown) => void received.push(globals) } as unknown as Handlers;
+      await run(handlers, ["--stills", "a", "run"]);
+      await run(handlers, ["run", "--stills", "a"]);
+
+      expect(received).toEqual([{ stills: "a" }, { stills: "a" }]);
     });
   });
 
@@ -1315,7 +1382,7 @@ describe("the checks of the contract before a handler runs", () => {
       });
     });
 
-    it("未知のコマンド名と候補を表示しない", async () => {
+    it("未知のコマンド名は書かず、宣言された名前の候補だけを添える", async () => {
       await withProgram(contract, async ({ run }) => {
         const { calls, handlers } = recorder();
         const secret = await run(handlers, ["s3cr3t/SECRETVALUE+=="]);
@@ -1324,7 +1391,7 @@ describe("the checks of the contract before a handler runs", () => {
 
         expect([secret.exitCode, secret.stderr]).toEqual([1, "error: unknown command\n"]);
         expect([multiline.exitCode, multiline.stderr]).toEqual([1, "error: unknown command\n"]);
-        expect([misspelled.exitCode, misspelled.stderr]).toEqual([1, "error: unknown command\n"]);
+        expect([misspelled.exitCode, misspelled.stderr]).toEqual([1, "error: unknown command\n(Did you mean decrypt?)\n"]);
         expect(calls).toEqual([]);
       });
     });
@@ -1346,7 +1413,7 @@ describe("the checks of the contract before a handler runs", () => {
           [1, "error: unknown option\n"],
           [1, "error: unknown option\n"],
         ]);
-        expect(suggested.stderr).toBe("error: unknown option\n");
+        expect(suggested.stderr).toBe("error: unknown option\n(Did you mean --key-stdin?)\n");
         expect(calls).toEqual([]);
       });
     });

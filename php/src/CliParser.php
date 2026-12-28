@@ -39,7 +39,7 @@ namespace {
         /** The components on the native path (declaration order) — each a 1:1 entry <name>(<positional params>). */
         public const COMPONENT_NAMES_NATIVE = ["registerCommands", "registerOptions", "registerArguments", "parse"];
 
-        public static function registerCommands(mixed $commands): mixed
+        public static function registerCommands(array $commands): array
         {
             $in1 = $commands;
             if ((\is_array($commands) && \array_is_list($commands))) {
@@ -121,7 +121,7 @@ namespace {
             return $t_n0;
         }
 
-        public static function registerOptions(mixed $options): mixed
+        public static function registerOptions(array $options): array
         {
             $in1 = $options;
             if ((\is_array($options) && \array_is_list($options))) {
@@ -209,7 +209,7 @@ namespace {
             return $t_n0;
         }
 
-        public static function registerArguments(mixed $args): mixed
+        public static function registerArguments(array $args): array
         {
             $in1 = $args;
             if ((\is_array($args) && \array_is_list($args))) {
@@ -282,7 +282,7 @@ namespace {
             return $t_n0;
         }
 
-        public static function parse(mixed $argv, mixed $version): mixed
+        public static function parse(array $argv, string $version): \stdClass
         {
             $t_n0 = null;
             $produced_n0 = false;
