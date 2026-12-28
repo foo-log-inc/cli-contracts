@@ -31,7 +31,7 @@ export declare class CliContractsDocumentLocal {
     global: boolean;
     command: string;
     base: string;
-    options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean; repeatable: boolean; isArray: boolean; compoundItems: boolean }[];
+    options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean; repeatable: boolean; isArray: boolean; isObject: boolean; compoundItems: boolean }[];
   }[];
   static emptyCommands(self: Self): VerdictWithItems;
   static duplicateCommandPath(self: Self, commands: CliCommandElement[]): VerdictWithItems;
