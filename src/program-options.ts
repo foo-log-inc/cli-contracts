@@ -43,9 +43,9 @@ export function commandIsLlmPowered(cmd: NormalizedCommand): boolean {
   return cmd.options.some((o) => o.name === "adapter");
 }
 
-/** The program gets the built-in extract command unless the contract declares one. */
+/** The program gets the built-in extract command unless the contract declares one, or that the program has none. */
 export function hasBuiltinExtract(ctx: NormalizedContext): boolean {
-  return !ctx.command_sets.some((cs) => cs.commands.some((c) => c.id === BUILTIN_EXTRACT_COMMAND));
+  return ctx.program.builtin_extract !== false && !ctx.command_sets.some((cs) => cs.commands.some((c) => c.id === BUILTIN_EXTRACT_COMMAND));
 }
 
 /** The global options of the program generated for a command set. */

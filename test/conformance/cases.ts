@@ -420,6 +420,38 @@ export const CASES: ContractCases[] = [
       ["-h", "before", "list", "-h", "after"],
     ],
   },
+  // The settings of `program`: an option that takes one value is given once, however it is spelled and on whichever side
+  // of the command's name; one that is repeatable, or takes no value, is not limited. There is no built-in extract.
+  {
+    contract: "once.yaml",
+    argv: [
+      ["--help"],
+      ["run", "--help"],
+      ["run"],
+      ["run", "--stack", "a"],
+      ["run", "--stack", "a", "--stack", "b"],
+      ["run", "--stack", "a", "--stack", "a"],
+      ["run", "-s", "a", "--stack=b"],
+      ["run", "--region", "a"],
+      ["run", "--region", "a", "--region", "b"],
+      ["run", "--count", "1", "--mode", "full"],
+      ["run", "--count", "x"],
+      ["run", "--mode", "bad"],
+      ["run", "--mode", "bad", "--mode", "full"],
+      ["run", "--force", "--force"],
+      ["run", "--tag", "a", "--tag", "b"],
+      ["--profile", "x", "run"],
+      ["run", "--profile", "x"],
+      ["--profile", "x", "--profile", "y", "run"],
+      ["run", "--profile", "x", "-p", "y"],
+      ["--profile", "x", "run", "--profile", "y"],
+      ["run", "--label", "a", "--label", "b"],
+      ["plan"],
+      ["plan", "--out", "f"],
+      ["plan", "--out", "f", "--out", "g"],
+      ["extract", "--all"],
+    ],
+  },
 ];
 
 /**

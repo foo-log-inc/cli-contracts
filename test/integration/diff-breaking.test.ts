@@ -127,6 +127,8 @@ const BREAKING: [string, string, string][] = [
   ["a removed alias", changed("          - name: mode\n            aliases: [m]\n", "          - name: mode\n"), "/command_sets/tool/commands/run/options/mode"],
   ["a removed alias of a global option", changed("        aliases: [v]\n", ""), "/command_sets/tool/global_options/verbose"],
   ["a removed --no-<name>", changed("              type: boolean\n              default: true\n", "              type: boolean\n"), "/command_sets/tool/commands/run/options/color"],
+  ["an option given twice that is no longer accepted", changed("command_sets:\n", "program:\n  repeated_options: reject\ncommand_sets:\n"), "/program/repeated_options"],
+  ["a removed built-in extract command", changed("command_sets:\n", "program:\n  builtin_extract: false\ncommand_sets:\n"), "/program/builtin_extract"],
   ["a repeatable option that is no longer repeatable", changed("            repeatable: true\n", ""), "/command_sets/tool/commands/run/options/tag"],
   ["a removed exit code", changed("          '1':\n            description: Failed.\n            stderr:\n              format: text\n", ""), "/command_sets/tool/commands/run/exits/1"],
   ["a removed stdout", changed("            stdout:\n              format: json\n              schema:\n                type: object\n                required: [status]\n                additionalProperties: true\n                properties:\n                  status:\n                    type: string\n                    enum: [ok, partial]\n", ""), "/command_sets/tool/commands/run/exits/0/stdout"],
@@ -143,6 +145,7 @@ const BREAKING: [string, string, string][] = [
 
 /** Changes that keep every invocation and every output of the old contract valid. */
 const COMPATIBLE: [string, string][] = [
+  ["a built-in extract command that the contract says the program has", changed("command_sets:\n", "program:\n  builtin_extract: true\ncommand_sets:\n")],
   ["an added optional option", changed("        options:\n", "        options:\n          - name: dry-run\n            schema:\n              type: boolean\n")],
   ["an added optional argument of a command", BASE.replace("      stop:\n        summary: Stop.\n", "      stop:\n        summary: Stop.\n        arguments:\n          - name: id\n            schema:\n              type: string\n")],
   ["an added enum value of an option", changed("enum: [fast, slow]", "enum: [fast, slow, auto]")],

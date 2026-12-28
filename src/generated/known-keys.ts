@@ -212,9 +212,14 @@ export const propertyNames: Record<string, string[]> = {
     "stream_items",
     "file_schemas"
   ],
+  "ProgramSettings": [
+    "repeated_options",
+    "builtin_extract"
+  ],
   "CliContractsDocument": [
     "cli_contracts",
     "info",
+    "program",
     "artifact_slots",
     "command_sets",
     "components"

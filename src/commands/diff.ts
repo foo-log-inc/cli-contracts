@@ -2,6 +2,7 @@ import { resolve, dirname } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { parseContractFile, resolveRefs } from "../contract-source.js";
 import { normalizeContract } from "../normalizer.js";
+import { hasBuiltinExtract } from "../program-options.js";
 import type { DiffChange, DiffResult } from "../generated/types.js";
 import type { Argument, NormalizedContext, NormalizedExit, NormalizedOption } from "../generated/contract-types.js";
 import type { JsonSchema } from "../json-schema.js";
@@ -38,6 +39,13 @@ type Report = (type: DiffChange["type"], path: string, breaking: boolean, descri
 function diffContracts(oldCtx: NormalizedContext, newCtx: NormalizedContext): DiffChange[] {
   const changes: DiffChange[] = [];
   const record: Report = (type, path, breaking, description) => changes.push({ type, path, breaking, description });
+
+  if (oldCtx.program.repeated_options !== "reject" && newCtx.program.repeated_options === "reject") {
+    record("changed", "/program/repeated_options", true, "The program no longer accepts an option that takes one value given more than once");
+  }
+  if (hasBuiltinExtract(oldCtx) && newCtx.program.builtin_extract === false) {
+    record("removed", "/program/builtin_extract", true, "The program no longer has the built-in extract command");
+  }
 
   for (const oldCs of oldCtx.command_sets) {
     const setPath = `/command_sets/${oldCs.id}`;

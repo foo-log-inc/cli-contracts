@@ -132,6 +132,8 @@ export interface ProgramModel {
   hasEffects: boolean;
   /** The program has the built-in extract command (the last step). */
   hasExtract: boolean;
+  /** The program rejects an invocation that gives an option that takes one value more than once. */
+  rejectsRepeated: boolean;
 }
 
 /**
@@ -441,5 +443,6 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
     steps,
     hasEffects,
     hasExtract,
+    rejectsRepeated: ctx.program.repeated_options === "reject",
   };
 }

@@ -48,5 +48,6 @@
   {"contract":"inputs.yaml","argv":["--profile","p","run","--ratio","-0E5"],"result":{"code":"commander.usageError"}},
   {"contract":"inputs.yaml","argv":["--profile","p","run","--ratio","-1e-30"],"result":{"code":"commander.usageError"}},
   {"contract":"inputs.yaml","argv":["--profile","p","run","--weight","-5E-1","--weight","0.25e0"],"result":{"code":"commander.usageError"}},
-  {"contract":"review.yaml","argv":["audit","extra","--introspect"],"result":{"code":"commander.usageError"}}
+  {"contract":"review.yaml","argv":["audit","extra","--introspect"],"result":{"code":"commander.usageError"}},
+  {"contract":"once.yaml","argv":["extract","--all"],"result":{"code":"commander.usageError"}}
 ]

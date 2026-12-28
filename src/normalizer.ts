@@ -155,6 +155,7 @@ export async function normalizeContract(
   return {
     spec_version: doc.cli_contracts,
     info: doc.info,
+    program: doc.program ?? {},
     command_sets,
     components: doc.components ?? {},
     builtin_options: await normalizedBuiltinOptions(),

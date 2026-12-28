@@ -13,6 +13,9 @@
         "info": {
           "$ref": "./cli-contract.schema.json#/$defs/Info"
         },
+        "program": {
+          "$ref": "./cli-contract.schema.json#/$defs/ProgramSettings"
+        },
         "command_sets": {
           "type": "array",
           "items": {
@@ -29,6 +32,7 @@
       "required": [
         "spec_version",
         "info",
+        "program",
         "command_sets",
         "components",
         "builtin_options"

@@ -9140,5 +9140,635 @@
     "exitCode": 0,
     "stdout": "HANDLER {\"command\":\"list\",\"args\":[],\"opts\":{},\"globals\":{\"host\":\"after\"}}\n",
     "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: once [options] [command]\n\nOptions:\n  -V, --version         output the version number\n  -p, --profile <name>\n  --label <label>\n  -h, --help            display help for command\n\nCommands:\n  run [options]         Run the checks of a stack.\n  plan [options]        Print the plan.\n  help [command]        display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: once run [options]\n\nRun the checks of a stack.\n\nOptions:\n  -s, --stack <name>\n  --mode <mode>\n  --region <name>      (default: \"tokyo\")\n  --count <n>\n  --force\n  --tag <tag>\n  -h, --help          display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"region\":\"tokyo\"},\"globals\":{\"region\":\"tokyo\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--stack",
+      "a"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"region\":\"tokyo\",\"stack\":\"a\"},\"globals\":{\"region\":\"tokyo\",\"stack\":\"a\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--stack",
+      "a",
+      "--stack",
+      "b"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-s, --stack <name>' cannot be given more than once\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--stack",
+      "a",
+      "--stack",
+      "a"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-s, --stack <name>' cannot be given more than once\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "-s",
+      "a",
+      "--stack=b"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-s, --stack <name>' cannot be given more than once\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--region",
+      "a"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"region\":\"a\"},\"globals\":{\"region\":\"a\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--region",
+      "a",
+      "--region",
+      "b"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--region <name>' cannot be given more than once\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--count",
+      "1",
+      "--mode",
+      "full"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"count\":\"1\",\"mode\":\"full\",\"region\":\"tokyo\"},\"globals\":{\"count\":\"1\",\"mode\":\"full\",\"region\":\"tokyo\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--count",
+      "x"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--count <n>' argument is invalid. Expected an integer.\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--mode",
+      "bad"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--mode <mode>' argument is invalid. Allowed choices are fast, full.\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--mode",
+      "bad",
+      "--mode",
+      "full"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--mode <mode>' cannot be given more than once\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--force",
+      "--force"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"force\":true,\"region\":\"tokyo\"},\"globals\":{\"force\":true,\"region\":\"tokyo\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--tag",
+      "a",
+      "--tag",
+      "b"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"region\":\"tokyo\",\"tag\":[\"a\",\"b\"]},\"globals\":{\"region\":\"tokyo\",\"tag\":[\"a\",\"b\"]}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "x",
+      "run"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"region\":\"tokyo\"},\"globals\":{\"profile\":\"x\",\"region\":\"tokyo\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--profile",
+      "x"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"region\":\"tokyo\"},\"globals\":{\"profile\":\"x\",\"region\":\"tokyo\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "x",
+      "--profile",
+      "y",
+      "run"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-p, --profile <name>' cannot be given more than once\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--profile",
+      "x",
+      "-p",
+      "y"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-p, --profile <name>' cannot be given more than once\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "--profile",
+      "x",
+      "run",
+      "--profile",
+      "y"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '-p, --profile <name>' cannot be given more than once\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "run",
+      "--label",
+      "a",
+      "--label",
+      "b"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"region\":\"tokyo\"},\"globals\":{\"label\":[\"a\",\"b\"],\"region\":\"tokyo\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "plan"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: required option '--out <file>' not specified\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "plan",
+      "--out",
+      "f"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"plan\",\"args\":[],\"opts\":{\"out\":\"f\"},\"globals\":{\"out\":\"f\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "plan",
+      "--out",
+      "f",
+      "--out",
+      "g"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: option '--out <file>' cannot be given more than once\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "plain",
+    "argv": [
+      "extract",
+      "--all"
+    ],
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "error: unknown command\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: once [options] [command]\n\nOptions:\n  -V, --version         output the version number\n  -p, --profile <name>\n  --label <label>\n  -h, --help            display help for command\n\nCommands:\n  run [options]         Run the checks of a stack.\n  plan [options]        Print the plan.\n  help [command]        display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--help"
+    ],
+    "exitCode": 0,
+    "stdout": "Usage: once run [options]\n\nRun the checks of a stack.\n\nOptions:\n  -s, --stack <name>\n  --mode <mode>\n  --region <name>      (default: \"tokyo\")\n  --count <n>\n  --force\n  --tag <tag>\n  -h, --help          display help for command\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"region\":\"tokyo\"},\"globals\":{\"region\":\"tokyo\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--stack",
+      "a"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"region\":\"tokyo\",\"stack\":\"a\"},\"globals\":{\"region\":\"tokyo\",\"stack\":\"a\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--stack",
+      "a",
+      "--stack",
+      "b"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.repeatedOption\",\"exitCode\":1,\"message\":\"error: option '-s, --stack <name>' cannot be given more than once\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--stack",
+      "a",
+      "--stack",
+      "a"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.repeatedOption\",\"exitCode\":1,\"message\":\"error: option '-s, --stack <name>' cannot be given more than once\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "-s",
+      "a",
+      "--stack=b"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.repeatedOption\",\"exitCode\":1,\"message\":\"error: option '-s, --stack <name>' cannot be given more than once\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--region",
+      "a"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"region\":\"a\"},\"globals\":{\"region\":\"a\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--region",
+      "a",
+      "--region",
+      "b"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.repeatedOption\",\"exitCode\":1,\"message\":\"error: option '--region <name>' cannot be given more than once\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--count",
+      "1",
+      "--mode",
+      "full"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"count\":\"1\",\"mode\":\"full\",\"region\":\"tokyo\"},\"globals\":{\"count\":\"1\",\"mode\":\"full\",\"region\":\"tokyo\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--count",
+      "x"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--count <n>' argument is invalid. Expected an integer.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--mode",
+      "bad"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.invalidArgument\",\"exitCode\":1,\"message\":\"error: option '--mode <mode>' argument is invalid. Allowed choices are fast, full.\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--mode",
+      "bad",
+      "--mode",
+      "full"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.repeatedOption\",\"exitCode\":1,\"message\":\"error: option '--mode <mode>' cannot be given more than once\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--force",
+      "--force"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"force\":true,\"region\":\"tokyo\"},\"globals\":{\"force\":true,\"region\":\"tokyo\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--tag",
+      "a",
+      "--tag",
+      "b"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"region\":\"tokyo\",\"tag\":[\"a\",\"b\"]},\"globals\":{\"region\":\"tokyo\",\"tag\":[\"a\",\"b\"]}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "x",
+      "run"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"region\":\"tokyo\"},\"globals\":{\"profile\":\"x\",\"region\":\"tokyo\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--profile",
+      "x"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"region\":\"tokyo\"},\"globals\":{\"profile\":\"x\",\"region\":\"tokyo\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "x",
+      "--profile",
+      "y",
+      "run"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.repeatedOption\",\"exitCode\":1,\"message\":\"error: option '-p, --profile <name>' cannot be given more than once\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--profile",
+      "x",
+      "-p",
+      "y"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.repeatedOption\",\"exitCode\":1,\"message\":\"error: option '-p, --profile <name>' cannot be given more than once\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "--profile",
+      "x",
+      "run",
+      "--profile",
+      "y"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.repeatedOption\",\"exitCode\":1,\"message\":\"error: option '-p, --profile <name>' cannot be given more than once\",\"command\":\"run\"}\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "run",
+      "--label",
+      "a",
+      "--label",
+      "b"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"run\",\"args\":[],\"opts\":{\"region\":\"tokyo\"},\"globals\":{\"label\":[\"a\",\"b\"],\"region\":\"tokyo\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "plan"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.missingMandatoryOptionValue\",\"exitCode\":1,\"message\":\"error: required option '--out <file>' not specified\",\"command\":\"plan\"}\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "plan",
+      "--out",
+      "f"
+    ],
+    "exitCode": 0,
+    "stdout": "HANDLER {\"command\":\"plan\",\"args\":[],\"opts\":{\"out\":\"f\"},\"globals\":{\"out\":\"f\"}}\n",
+    "stderr": ""
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "plan",
+      "--out",
+      "f",
+      "--out",
+      "g"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.repeatedOption\",\"exitCode\":1,\"message\":\"error: option '--out <file>' cannot be given more than once\",\"command\":\"plan\"}\n"
+  },
+  {
+    "contract": "once.yaml",
+    "variant": "usage",
+    "argv": [
+      "extract",
+      "--all"
+    ],
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "USAGE {\"code\":\"commander.unknownCommand\",\"exitCode\":1,\"message\":\"error: unknown command\",\"command\":\"once\"}\n"
   }
 ]
