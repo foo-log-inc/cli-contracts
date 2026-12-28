@@ -349,6 +349,14 @@ function assertProgramOptions(ctx: NormalizedContext): void {
   }
 }
 
+/** What the built-in extract command takes as an ID: that of a command, with or without its command set, and its parts before a `.`. */
+function extractIds(ctx: NormalizedContext): string[] {
+  return [...new Set(ctx.command_sets.flatMap((cs) => cs.commands.flatMap((c) => {
+    const parts = c.id.split(".");
+    return [...parts.map((_, i) => parts.slice(0, i + 1).join(".")), c.full_id];
+  })))];
+}
+
 /**
  * The program generated from a contract. With `withExtract`, the program gets
  * the built-in extract command unless the contract declares one.
@@ -405,7 +413,10 @@ export function buildProgramModel(ctx: NormalizedContext, withExtract: boolean):
 
   if (hasExtract) {
     const extractArguments: ArgumentRegistration[] = [
-      { name: BUILTIN_EXTRACT_ARGUMENT, required: false, variadic: true, description: "Command IDs to extract. Use dot notation." },
+      {
+        name: BUILTIN_EXTRACT_ARGUMENT, required: false, variadic: true, description: "Command IDs to extract. Use dot notation.",
+        choices: extractIds(ctx),
+      },
     ];
     steps.push({
       kind: "extract",

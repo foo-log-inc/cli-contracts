@@ -173,7 +173,7 @@ describe("generated code standalone compilation", () => {
     expect(output).not.toHaveProperty("policy.ts");
   });
 
-  it("generated extract delivers the whole of an output larger than one pipe buffer", async () => {
+  it("the built-in extract and the help deliver the whole of an output larger than one pipe buffer", async () => {
     const commandCount = 3000;
     const contractPath = join(tmpDir, "cli-contract.yaml");
     const contractYaml = largeContractYaml(commandCount);
@@ -211,6 +211,14 @@ describe("generated code standalone compilation", () => {
     expect(
       Object.keys(doc.command_sets[LARGE_CONTRACT_COMMAND_SET].commands),
     ).toHaveLength(commandCount);
+
+    const help = await execFileAsync(process.execPath, [bin, "--help"], { timeout: 30000, maxBuffer: 16 * 1024 * 1024 });
+    expect(help.stdout.length).toBeGreaterThan(256 * 1024);
+    expect(help.stdout).toContain(`cmd${commandCount - 1} `);
+
+    // A reader that ends before it has read the whole is not a failure of the program.
+    const early = await execFileAsync("bash", ["-c", `"$0" "$1" --help | head -c 1; echo " \${PIPESTATUS[0]}"`, process.execPath, bin], { timeout: 30000 });
+    expect(early).toEqual({ stdout: `${help.stdout[0]} 0\n`, stderr: "" });
   }, 60000);
 
   it("a missing required option is rejected before the handler runs, and ends with the exit and stderr onUsageError gives it, as the contract declares", async () => {
