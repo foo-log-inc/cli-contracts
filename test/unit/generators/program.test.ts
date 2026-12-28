@@ -711,9 +711,7 @@ describe("generateTypeScript program.ts", () => {
           - name: stills
             value_name: time...
             schema:
-              type: array
-              items:
-                type: string
+              type: string
 ${more}`;
     const file = `        arguments:
           - name: file
@@ -724,8 +722,8 @@ ${more}`;
     const contract = contractOf(
       command("pack", "No arguments.", stills()) +
         command("copy", "An argument.", file + stills()) +
-        command("cut", "A default and allowed values.", stills(`                enum: [a, b]
-              default: [a]
+        command("cut", "A default and allowed values.", stills(`              enum: [a, b]
+              default: a
 `)),
     );
     const program = handlerOptionsInlined(await programOf(contract));
@@ -762,9 +760,7 @@ ${more}`;
       - name: stills
         value_name: time...
         schema:
-          type: array
-          items:
-            type: string
+          type: string
 `);
     expect(handlerOptionsInlined(await programOf(contract))).toContain("parentOpts: { format?: string; stills?: string }) => ");
     await withProgram(contract, async ({ run }) => {

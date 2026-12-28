@@ -24,9 +24,7 @@ command_sets:
           - name: stills
             value_name: time...
             schema:
-              type: array
-              items:
-                type: string
+              type: string
           - name: tag
             value_name: name
             schema:

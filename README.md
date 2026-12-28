@@ -248,7 +248,7 @@ An explicit `path` field can override this when the CLI syntax differs from the 
 | `index` | No | Not used: the generated program and command wrappers take the arguments in the order of the `arguments` array, whatever their `index` |
 | `required` | No | Whether the argument is required |
 | `description` | No | Description |
-| `schema` | No | JSON Schema for the value |
+| `schema` | No | JSON Schema for the value. The type `array` needs `variadic: true` (`validate` reports it as `argument-value-type`; the schema that a `$ref` names is not read) |
 | `file` | No | File contract if the value is a file path |
 | `variadic` | No | Accepts multiple values |
 
@@ -261,10 +261,10 @@ An explicit `path` field can override this when the CLI syntax differs from the 
 | `required` | No | Whether the option is required: a generated program rejects an invocation that leaves it out, unless it has a default (see [Generators](#generators)) |
 | `value_name` | No | Display name for the value |
 | `description` | No | Description |
-| `schema` | No | JSON Schema for the value |
+| `schema` | No | JSON Schema for the value. The type `array` needs `repeatable: true`, and `items` of a type other than `array` and `object` (`validate` reports it as `option-value-type`; the schema that a `$ref` names is not read) |
 | `file` | No | File contract if the value is a file path |
 | `effects` | No | Execution effects triggered when the option is active |
-| `repeatable` | No | Can be specified multiple times, each time with one value (`--tag a --tag b`); the program collects the values in the order given. The `schema` is that of each value, or an `array` whose `items` are; a command wrapper takes an array of the values (`number[]` for `items: { type: number }`). In the TypeScript program, an option of a command without positional arguments whose `value_name` ends with `...` (including a command that has subcommands and an action of its own) also takes the values that follow, up to the next option (`--tag a b`), and the handler receives an array, with or without `repeatable`. Each occurrence takes one value in a command with a positional argument, for a global option read at a level that has subcommands (as in `prog --tag a sub`), and for a global option without `repeatable` |
+| `repeatable` | No | Can be specified multiple times, each time with one value (`--tag a --tag b`); the program collects the values in the order given. The `schema` is that of each value, or an `array` whose `items` are; a command wrapper takes an array of the values (`number[]` for `items: { type: number }`). In the TypeScript program, an option of a command without positional arguments whose `value_name` ends with `...` (including a command that has subcommands and an action of its own) also takes the values that follow, up to the next option (`--tag a b`), and the handler receives an array, with `repeatable` or without it (a schema of the type `array` needs `repeatable`). Each occurrence takes one value in a command with a positional argument, for a global option read at a level that has subcommands (as in `prog --tag a sub`), and for a global option without `repeatable` |
 
 ### Exit codes
 

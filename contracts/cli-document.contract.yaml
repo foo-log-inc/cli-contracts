@@ -72,6 +72,11 @@ behaviors:
     code: variadic-not-last
     description: A variadic argument is the last argument of its command.
     sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.variadicNotLast
+  argumentValueType:
+    kind: invariant
+    code: argument-value-type
+    description: An argument whose schema has the type array is variadic. The schema that a `$ref` names is not read.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.argumentValueType
   duplicateOptionName:
     kind: invariant
     code: duplicate-option-name
@@ -87,6 +92,11 @@ behaviors:
     code: option-default-type
     description: The default of a boolean option is true or false, and the default of any other option is not.
     sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.optionDefaultType
+  optionValueType:
+    kind: invariant
+    code: option-value-type
+    description: An option whose schema has the type array is repeatable, and the type of its items is neither array nor object. The schema that a `$ref` names is not read.
+    sourceRef: ./behaviors/cli-document.ts#CliContractsDocument.optionValueType
   duplicateOptionAlias:
     kind: invariant
     code: duplicate-option-alias

@@ -53,7 +53,7 @@ export class CliContractsDocument {
     global: boolean;
     command: string;
     base: string;
-    options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean }[];
+    options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean; repeatable: boolean; isArray: boolean; compoundItems: boolean }[];
   }[] {
     const sets = this.commandSets(self);
     // The lists of a command set: its global options (`global`), then each command that has options (`command`).
@@ -62,7 +62,7 @@ export class CliContractsDocument {
       global: boolean;
       command: string;
       base: string;
-      options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean }[];
+      options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean; repeatable: boolean; isArray: boolean; compoundItems: boolean }[];
     }[][] = sets.map((cs) =>
       [
         { global: true, command: "" },
@@ -92,6 +92,11 @@ export class CliContractsDocument {
           isBoolean: o.schema != null && Wire.asString(o.schema.type) === "boolean",
           hasDefault: o.schema != null && Wire.typeOf(o.schema.default) !== "null",
           defaultIsBoolean: o.schema != null && Wire.asBool(o.schema.default) !== null,
+          repeatable: o.repeatable ?? false,
+          isArray: o.schema != null && (Wire.asArray(o.schema.type) ?? ([o.schema.type ?? null] as WireValue[])).some((t) => Wire.asString(t) === "array"),
+          compoundItems:
+            o.schema != null &&
+            (Wire.asArray(o.schema.items?.type ?? null) ?? ([o.schema.items?.type ?? null] as WireValue[])).some((t) => ["array", "object"].includes(Wire.asString(t) ?? "")),
         })),
       })),
     );
@@ -100,7 +105,7 @@ export class CliContractsDocument {
       global: boolean;
       command: string;
       base: string;
-      options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean }[];
+      options: { name: string; aliases: string[]; spellings: string[]; isBoolean: boolean; hasDefault: boolean; defaultIsBoolean: boolean; repeatable: boolean; isArray: boolean; compoundItems: boolean }[];
     }[] = nested.flat();
     return lists;
   }
@@ -425,6 +430,46 @@ export class CliContractsDocument {
       : { valid: false, reason: "", items: items };
   }
 
+  @behavior static argumentValueType(self: Self): VerdictWithItems {
+    const sets = this.commandSets(self);
+    const nested: VerdictItem[][] = sets.map((cs) =>
+      cs.ids
+        .filter((c) => ((self.command_sets[cs.set]?.commands ?? {})[c]?.arguments ?? []).some((a) => a.schema != null && !(a.variadic ?? false)))
+        .reduce(
+          (acc: VerdictItem[], c) => [
+            ...acc,
+            ...[(self.command_sets[cs.set]?.commands ?? {})[c]?.arguments ?? []].reduce(
+              (_none: VerdictItem[], args) =>
+                args.reduce(
+                  (a: { i: Int; items: VerdictItem[] }, arg) => ({
+                    i: (a.i + 1) as Int,
+                    items:
+                      arg.schema != null &&
+                      !(arg.variadic ?? false) &&
+                      (Wire.asArray(arg.schema.type) ?? ([arg.schema.type ?? null] as WireValue[])).some((t) => Wire.asString(t) === "array")
+                        ? [
+                            ...a.items,
+                            {
+                              path: `${cs.base}/commands/${cs.escaped.reduce((t: string, e) => (e.name === c ? e.token : t), c)}/arguments/${a.i as Int}/schema/type`,
+                              reason: `Argument "${arg.name}" takes one value, but the type of its schema is array: set variadic: true to take more than one`,
+                            },
+                          ]
+                        : a.items,
+                  }),
+                  { i: 0 as Int, items: [] as VerdictItem[] },
+                ).items,
+              [] as VerdictItem[],
+            ),
+          ],
+          [] as VerdictItem[],
+        ),
+    );
+    const items: VerdictItem[] = nested.flat();
+    return items.length === 0
+      ? { valid: true, reason: "", items: [] as VerdictItem[] }
+      : { valid: false, reason: "", items: items };
+  }
+
   @behavior static duplicateOptionName(self: Self): VerdictWithItems {
     const lists = this.optionLists(self);
     const nested: VerdictItem[][] = lists.map(
@@ -495,6 +540,36 @@ export class CliContractsDocument {
                       reason: o.isBoolean
                         ? `The default of boolean option "${o.name}" must be true or false`
                         : `Option "${o.name}" takes a value; its default must not be true or false`,
+                    },
+                  ]
+                : a.items,
+          }),
+          { i: 0 as Int, items: [] as VerdictItem[] },
+        ).items,
+    );
+    const items: VerdictItem[] = nested.flat();
+    return items.length === 0
+      ? { valid: true, reason: "", items: [] as VerdictItem[] }
+      : { valid: false, reason: "", items: items };
+  }
+
+  @behavior static optionValueType(self: Self): VerdictWithItems {
+    const lists = this.optionLists(self);
+    // An option is given one text for each value: the program gets back the values of an array only when it is given one at a time.
+    const nested: VerdictItem[][] = lists.map(
+      (l) =>
+        l.options.reduce(
+          (a: { i: Int; items: VerdictItem[] }, o) => ({
+            i: (a.i + 1) as Int,
+            items:
+              o.isArray && (!o.repeatable || o.compoundItems)
+                ? [
+                    ...a.items,
+                    {
+                      path: `${l.base}/${a.i as Int}/schema${o.repeatable ? "/items" : ""}/type`,
+                      reason: o.repeatable
+                        ? `Each value of option "${o.name}" must be a string, a number or a boolean, not an array or an object`
+                        : `Option "${o.name}" takes one value, but the type of its schema is array: set repeatable: true to take more than one`,
                     },
                   ]
                 : a.items,

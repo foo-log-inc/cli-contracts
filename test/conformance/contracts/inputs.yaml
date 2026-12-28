@@ -140,25 +140,36 @@ command_sets:
                 type: number
                 minimum: -0.5
                 maximum: 0.5
-          # Arrays that are not repeatable: the wrappers of every language are built and linted with them.
+          # Arrays behind a $ref, which validation does not read: the wrappers of every language are built and linted with them.
           - name: labels
             schema:
-              type: array
-              items:
-                type: string
+              $ref: '#/components/schemas/Labels'
           - name: extras
             schema:
-              type: array
+              $ref: '#/components/schemas/Extras'
           - name: records
             schema:
-              type: array
-              items:
-                type: object
-                properties:
-                  id:
-                    type: string
+              $ref: '#/components/schemas/Records'
         exits:
           '0':
             description: Ran.
           '2':
             description: Invalid arguments.
+
+components:
+  schemas:
+    Labels:
+      type: array
+      items:
+        type: string
+    Extras:
+      type: array
+    Records:
+      type: array
+      items:
+        $ref: '#/components/schemas/Record'
+    Record:
+      type: object
+      properties:
+        id:
+          type: string
