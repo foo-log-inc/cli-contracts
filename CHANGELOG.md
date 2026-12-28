@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.38.0（未公開）
+## 0.38.0（2026-12-28）
 
 - ssot-contracts を 0.21.32、behavior-contracts を 0.13.36 に更新し、生成物を作り直した。
 - PHP の runtime の公開の method の引数と戻り値の型を、`mixed` から具体の型（`array`・`\stdClass` など）に変えた。宣言と違う型の値を渡すと `TypeError` になる。
