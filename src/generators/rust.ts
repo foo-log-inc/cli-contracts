@@ -581,13 +581,17 @@ function rustArgString(type: TypeExpr, expr: string, decls: Decls): string {
       return `rt::format_number(*${expr})`;
     case "literals":
       return type.values.every((v) => typeof v === "string") ? `${expr}.clone()` : `rt::arg_string(${expr})`;
-    case "array":
-      return `${expr}.iter().map(|v| ${rustArgString(type.items, "v", decls)}).collect::<Vec<String>>().join(",")`;
+    case "array": {
+      // clippy が警告する書き方（文字列の写しと、関数を包むだけの closure）を避ける。
+      const item = rustArgString(type.items, "v", decls);
+      if (item === "v.clone()") return `${expr}.join(",")`;
+      return `${expr}.iter().map(${item === "rt::arg_string(v)" ? "rt::arg_string" : `|v| ${item}`}).collect::<Vec<String>>().join(",")`;
+    }
     case "ref": {
       const decl = decls.get(type.name);
       if (decl?.kind === "enum") return `${expr}.as_str().to_string()`;
       if (decl?.kind === "alias") return rustArgString(decl.type, expr, decls);
-      return '"[object Object]".to_string()';
+      return `{ let _ = ${expr}; "[object Object]".to_string() }`;
     }
     default:
       return `rt::arg_string(${expr})`;

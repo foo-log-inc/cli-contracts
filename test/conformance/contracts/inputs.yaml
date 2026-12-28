@@ -140,6 +140,23 @@ command_sets:
                 type: number
                 minimum: -0.5
                 maximum: 0.5
+          # Arrays that are not repeatable: the wrappers of every language are built and linted with them.
+          - name: labels
+            schema:
+              type: array
+              items:
+                type: string
+          - name: extras
+            schema:
+              type: array
+          - name: records
+            schema:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
         exits:
           '0':
             description: Ran.
