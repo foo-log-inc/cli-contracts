@@ -9,6 +9,7 @@ import {
   commandOptions,
   contextHasEffects,
   registeredGlobalOptions,
+  withCollectedOptions,
 } from "../program-options.js";
 import { optionField, schemaType, type TypeExpr } from "./type-model.js";
 import { buildPolicyDefinitions } from "./cli-model.js";
@@ -45,7 +46,8 @@ export function generateTypeScript(
   const hasEffects = contextHasEffects(ctx);
   const hasExtract = contractYaml !== undefined;
 
-  const spec = emitProgram ? buildRuntimeSpec(ctx, contractYaml) : undefined;
+  const program = withCollectedOptions(ctx);
+  const spec = emitProgram ? buildRuntimeSpec(program, contractYaml) : undefined;
   const output: TypeScriptOutput = {
     "index.ts": generateIndex(ctx, { spec, hasEffects, hasExtract }),
     "types.ts": emitTypes ? generateTypes(ctx) : disabledModule("types"),
@@ -64,7 +66,7 @@ export function generateTypeScript(
   }
 
   if (spec !== undefined) {
-    output["program.ts"] = generateProgram(ctx, spec);
+    output["program.ts"] = generateProgram(program, spec);
   }
 
   if (hasExtract && contractYaml) {

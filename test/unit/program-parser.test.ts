@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { parseContractFile, resolveRefs } from "../../src/contract-source.js";
 import { normalizeContract } from "../../src/normalizer.js";
+import { withCollectedOptions } from "../../src/program-options.js";
 import { buildRuntimeSpec } from "../../src/generators/runtime-spec.js";
 import { parseCommand } from "../../src/program-parser.js";
 import type { ParsedCommand } from "../../src/bc/cli-parser.js";
@@ -15,7 +16,7 @@ const CASES: Array<{ contract: string; category: string; argv: string[]; expecte
 async function inputOf(contract: string) {
   const file = resolve(import.meta.dirname, "../conformance/contracts", contract);
   const doc = resolveRefs(await parseContractFile(file), { basePath: dirname(file) });
-  const { nodes, global, registrations } = buildRuntimeSpec(await normalizeContract(doc), readFileSync(file, "utf-8"));
+  const { nodes, global, registrations } = buildRuntimeSpec(withCollectedOptions(await normalizeContract(doc)), readFileSync(file, "utf-8"));
   return { ...registrations, nodes, global, positional: registrations.options.some((o) => o.shadowedAt >= 0) };
 }
 

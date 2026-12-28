@@ -706,6 +706,77 @@ describe("generateTypeScript program.ts", () => {
     });
   });
 
+  it("types an option whose value_name ends with ... as the value the handler receives (#240)", async () => {
+    const stills = (more = "") => `        options:
+          - name: stills
+            value_name: time...
+            schema:
+              type: array
+              items:
+                type: string
+${more}`;
+    const file = `        arguments:
+          - name: file
+            required: true
+            schema:
+              type: string
+`;
+    const contract = contractOf(
+      command("pack", "No arguments.", stills()) +
+        command("copy", "An argument.", file + stills()) +
+        command("cut", "A default and allowed values.", stills(`                enum: [a, b]
+              default: [a]
+`)),
+    );
+    const program = handlerOptionsInlined(await programOf(contract));
+    expect(program).toContain("pack: (options: { stills?: string[] }, parentOpts: { stills?: string[] }) => ");
+    expect(program).toContain("copy: (file: string, options: { stills?: string }, parentOpts: { stills?: string }) => ");
+    expect(program).toContain("cut: (options: { stills: string[] }, parentOpts: { stills: string[] }) => ");
+    await withProgram(contract, async ({ run }) => {
+      const received: unknown[] = [];
+      const record = async (...params: unknown[]) => void received.push(params);
+      const handlers = { pack: record, copy: record, cut: record } as unknown as Handlers;
+      for (const argv of [["pack", "--stills", "a", "b"], ["pack", "--stills", "a"], ["copy", "f", "--stills", "a"], ["cut"], ["cut", "--stills", "b", "a"]]) {
+        await run(handlers, argv);
+      }
+      const refused = await run(handlers, ["cut", "--stills", "b", "c"]);
+
+      expect(received).toEqual([
+        [{ stills: ["a", "b"] }, { stills: ["a", "b"] }],
+        [{ stills: ["a"] }, { stills: ["a"] }],
+        ["f", { stills: "a" }, { stills: "a" }],
+        [{ stills: ["a"] }, { stills: ["a"] }],
+        [{ stills: ["b", "a"] }, { stills: ["b", "a"] }],
+      ]);
+      expect(refused.exitCode).toBe(1);
+    });
+  });
+
+  it("gives one value of a global option that is not repeatable, before and after the command (#240)", async () => {
+    // extract も --format を持つので、global option は子コマンドの後でも読む。
+    const contract = contractOf(command("run", "Run."), `    global_options:
+      - name: format
+        value_name: name
+        schema:
+          type: string
+      - name: stills
+        value_name: time...
+        schema:
+          type: array
+          items:
+            type: string
+`);
+    expect(handlerOptionsInlined(await programOf(contract))).toContain("parentOpts: { format?: string; stills?: string }) => ");
+    await withProgram(contract, async ({ run }) => {
+      const received: unknown[] = [];
+      const handlers = { run: async (_own: unknown, globals: unknown) => void received.push(globals) } as unknown as Handlers;
+      await run(handlers, ["--stills", "a", "run"]);
+      await run(handlers, ["run", "--stills", "a"]);
+
+      expect(received).toEqual([{ stills: "a" }, { stills: "a" }]);
+    });
+  });
+
   it("a value option takes the next argument as its value, a negative number included", async () => {
     await withProgram(
       contractOf(
