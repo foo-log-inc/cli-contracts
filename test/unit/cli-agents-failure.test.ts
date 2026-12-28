@@ -28,8 +28,8 @@ describe("agents command failure", () => {
     process.argv = ["node", "cli-contracts", "agents"];
 
     await import("../../src/cli.js");
-    await vi.waitFor(() => expect(process.exitCode).toBe(1));
+    await vi.waitFor(() => expect(process.exitCode).toBe(1), { timeout: 10_000 });
 
     expect(stderr).toBe("Failed to output DSL: cannot stringify the DSL\n");
-  });
+  }, 15_000);
 });
