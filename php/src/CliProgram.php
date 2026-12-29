@@ -2602,6 +2602,16 @@ namespace {
             $produced_n0 = false;
             $t_n1 = null;
             $produced_n1 = false;
+            $t_n2 = null;
+            $produced_n2 = false;
+            $t_n3 = null;
+            $produced_n3 = false;
+            $t_n5 = null;
+            $produced_n5 = false;
+            $t_n4 = null;
+            $produced_n4 = false;
+            $t_n6 = null;
+            $produced_n6 = false;
             // map 'n0' (pure expression)
             $over_n0 = $opts;
             $col_n0 = [];
@@ -2618,1159 +2628,1255 @@ namespace {
             }
             $t_n1 = $col_n1;
             $produced_n1 = true;
+            // expr 'n2'
+            $x3 = "";
+            $x1 = [];
+            foreach ($globalOptions->constraints as $x2) {
+                $x1 = (($x2->kind === "givenOnce") ? $x2->members : $x1);
+            }
+            foreach ($x1 as $x4) {
+                if (($x3 === "")) {
+                    $x5 = [];
+                    foreach ($globals as $x6) {
+                        if (($x6->key === $x4->key)) {
+                            $x5 = \array_merge($x5, $x6->strings);
+                        }
+                    }
+                    $x7 = \count($x5);
+                    $x8 = ($x7 > 1);
+                } else {
+                    $x8 = false;
+                }
+                $x3 = ($x8 ? ("error: " . (($x4->argument < 0) ? ("option '" . $x4->flags . "'") : ("argument '" . $x4->name . "'")) . " cannot be given more than once") : $x3);
+            }
+            $x9 = $x3;
+            if (($x9 !== "")) {
+                $x18 = $x9;
+            } else {
+                $x12 = "";
+                $x10 = [];
+                foreach ($node->constraints as $x11) {
+                    $x10 = (($x11->kind === "givenOnce") ? $x11->members : $x10);
+                }
+                foreach ($x10 as $x13) {
+                    if (($x12 === "")) {
+                        $x14 = [];
+                        foreach ($opts as $x15) {
+                            if (($x15->key === $x13->key)) {
+                                $x14 = \array_merge($x14, $x15->strings);
+                            }
+                        }
+                        $x16 = \count($x14);
+                        $x17 = ($x16 > 1);
+                    } else {
+                        $x17 = false;
+                    }
+                    $x12 = ($x17 ? ("error: " . (($x13->argument < 0) ? ("option '" . $x13->flags . "'") : ("argument '" . $x13->name . "'")) . " cannot be given more than once") : $x12);
+                }
+                $x18 = $x12;
+            }
+            $t_n2 = $x18;
+            $produced_n2 = true;
+            // expr 'n3'
+            $x19 = [];
+            foreach ($node->constraints as $x20) {
+                $x19 = (($x20->kind === "givenOnce") ? $x20->members : $x19);
+            }
+            $t_n3 = $x19;
+            $produced_n3 = true;
+            // expr 'n5'
+            $x21 = [];
+            foreach ($globalOptions->constraints as $x22) {
+                $x21 = (($x22->kind === "givenOnce") ? $x22->members : $x21);
+            }
+            $t_n5 = $x21;
+            $produced_n5 = true;
+            // map 'n4' (pure expression)
+            if ($produced_n3) {
+                $over_n4 = $opts;
+                $col_n4 = [];
+                foreach ($over_n4 as $e_n4) {
+                    $x23 = false;
+                    foreach ($t_n3 as $x24) {
+                        $x23 = (($x24->key === $e_n4->key) || $x23);
+                    }
+                    $col_n4[] = ($x23 ? (object) ["bool" => false, "key" => $e_n4->key, "kind" => "string", "strings" => [], "text" => (self::vocabAtArr($e_n4->strings, 0) ?? "")] : $e_n4);
+                }
+                $t_n4 = $col_n4;
+                $produced_n4 = true;
+            }
+            // map 'n6' (pure expression)
+            if ($produced_n5) {
+                $over_n6 = $globals;
+                $col_n6 = [];
+                foreach ($over_n6 as $e_n6) {
+                    $x25 = false;
+                    foreach ($t_n5 as $x26) {
+                        $x25 = (($x26->key === $e_n6->key) || $x25);
+                    }
+                    $col_n6[] = ($x25 ? (object) ["bool" => false, "key" => $e_n6->key, "kind" => "string", "strings" => [], "text" => (self::vocabAtArr($e_n6->strings, 0) ?? "")] : $e_n6);
+                }
+                $t_n6 = $col_n6;
+                $produced_n6 = true;
+            }
             if ((($kind === "usageError") || ($kind === "none"))) {
-                $x454 = (object) ["args" => [], "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => (($kind === "none") ? "commander.help" : $errorCode), "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $message, "opts" => [], "showPrompt" => false, "stderr" => ($message . "\n"), "stdout" => ""];
+                $x481 = (object) ["args" => [], "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => (($kind === "none") ? "commander.help" : $errorCode), "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $message, "opts" => [], "showPrompt" => false, "stderr" => ($message . "\n"), "stdout" => ""];
             } else {
                 if (($kind === "action")) {
-                    $x1 = \count($node->initial);
-                    if (($x1 === 0)) {
-                        $x6 = $opts;
+                    if (($t_n2 !== "")) {
+                        $x479 = (object) ["args" => [], "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => "commander.repeatedOption", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $t_n2, "opts" => [], "showPrompt" => false, "stderr" => ($t_n2 . "\n"), "stdout" => ""];
                     } else {
-                        $x2 = [];
-                        foreach ($node->initial as $x3) {
-                            $x4 = false;
-                            foreach ($opts as $x5) {
-                                $x4 = (($x5->key === $x3->key) || $x4);
-                            }
-                            if ((!$x4)) {
-                                $x2[] = $x3;
-                            }
-                        }
-                        $x6 = \array_merge($x2, $opts);
-                    }
-                    $x7 = $x6;
-                    $x8 = \count($globalOptions->initial);
-                    if (($x8 === 0)) {
-                        $x13 = $globals;
-                    } else {
-                        $x9 = [];
-                        foreach ($globalOptions->initial as $x10) {
-                            $x11 = false;
-                            foreach ($globals as $x12) {
-                                $x11 = (($x12->key === $x10->key) || $x11);
-                            }
-                            if ((!$x11)) {
-                                $x9[] = $x10;
-                            }
-                        }
-                        $x13 = \array_merge($x9, $globals);
-                    }
-                    $x14 = $x13;
-                    $x23 = "";
-                    $x15 = [];
-                    foreach ($globalOptions->options as $x16) {
-                        if ($x16->hasChoices) {
-                            $x17 = [];
-                            foreach ($x14 as $x18) {
-                                $x17 = (($x18->key === $x16->key) ? (($x18->kind === "bool") ? [($x18->bool ? "true" : "false")] : (($x18->kind === "string") ? [$x18->text] : $x18->strings)) : $x17);
-                            }
-                            $x15[] = (object) ["choices" => $x16->choices, "flags" => $x16->flags, "given" => $x17];
-                        }
-                    }
-                    $x19 = [];
-                    foreach ($node->options as $x20) {
-                        if ($x20->hasChoices) {
-                            $x21 = [];
-                            foreach ($x7 as $x22) {
-                                $x21 = (($x22->key === $x20->key) ? (($x22->kind === "bool") ? [($x22->bool ? "true" : "false")] : (($x22->kind === "string") ? [$x22->text] : $x22->strings)) : $x21);
-                            }
-                            $x19[] = (object) ["choices" => $x20->choices, "flags" => $x20->flags, "given" => $x21];
-                        }
-                    }
-                    foreach (\array_merge($x15, $x19) as $x24) {
-                        if (($x23 !== "")) {
-                            $x27 = $x23;
+                        $x27 = \count($node->initial);
+                        if (($x27 === 0)) {
+                            $x32 = $t_n4;
                         } else {
-                            $x25 = false;
-                            foreach ($x24->given as $x26) {
-                                $x25 = ((!\in_array($x26, $x24->choices, true)) || $x25);
+                            $x28 = [];
+                            foreach ($node->initial as $x29) {
+                                $x30 = false;
+                                foreach ($t_n4 as $x31) {
+                                    $x30 = (($x31->key === $x29->key) || $x30);
+                                }
+                                if ((!$x30)) {
+                                    $x28[] = $x29;
+                                }
                             }
-                            $x27 = ($x25 ? ("error: option '" . $x24->flags . "' argument is invalid. Allowed choices are " . \implode(", ", $x24->choices) . ".") : "");
+                            $x32 = \array_merge($x28, $t_n4);
                         }
-                        $x23 = $x27;
-                    }
-                    $x28 = $x23;
-                    $x52 = "";
-                    $x29 = [];
-                    foreach ($globalOptions->options as $x30) {
-                        $x31 = \count($x30->patterns);
-                        if (((($x31 > 0) || $x30->integer) || $x30->number)) {
-                            $x32 = [];
-                            foreach ($x14 as $x33) {
-                                $x32 = (($x33->key === $x30->key) ? (($x33->kind === "bool") ? [($x33->bool ? "true" : "false")] : (($x33->kind === "string") ? [$x33->text] : $x33->strings)) : $x32);
-                            }
-                            $x29[] = (object) ["choices" => [], "exclusiveMaximum" => $x30->exclusiveMaximum, "exclusiveMinimum" => $x30->exclusiveMinimum, "given" => $x32, "hasChoices" => false, "integer" => $x30->integer, "label" => ("option '" . $x30->flags . "' argument"), "maximum" => $x30->maximum, "minimum" => $x30->minimum, "number" => $x30->number, "patterns" => $x30->patterns];
-                        }
-                    }
-                    $x34 = [];
-                    foreach ($node->options as $x35) {
-                        $x36 = \count($x35->patterns);
-                        if (((($x36 > 0) || $x35->integer) || $x35->number)) {
-                            $x37 = [];
-                            foreach ($x7 as $x38) {
-                                $x37 = (($x38->key === $x35->key) ? (($x38->kind === "bool") ? [($x38->bool ? "true" : "false")] : (($x38->kind === "string") ? [$x38->text] : $x38->strings)) : $x37);
-                            }
-                            $x34[] = (object) ["choices" => [], "exclusiveMaximum" => $x35->exclusiveMaximum, "exclusiveMinimum" => $x35->exclusiveMinimum, "given" => $x37, "hasChoices" => false, "integer" => $x35->integer, "label" => ("option '" . $x35->flags . "' argument"), "maximum" => $x35->maximum, "minimum" => $x35->minimum, "number" => $x35->number, "patterns" => $x35->patterns];
-                        }
-                    }
-                    $x39 = (object) ["checks" => [], "index" => 0];
-                    foreach ($node->arguments as $x40) {
-                        if ($x40->hasChoices) {
-                            $x42 = true;
+                        $x33 = $x32;
+                        $x34 = \count($globalOptions->initial);
+                        if (($x34 === 0)) {
+                            $x39 = $t_n6;
                         } else {
-                            $x41 = \count($x40->patterns);
-                            $x42 = ($x41 > 0);
+                            $x35 = [];
+                            foreach ($globalOptions->initial as $x36) {
+                                $x37 = false;
+                                foreach ($t_n6 as $x38) {
+                                    $x37 = (($x38->key === $x36->key) || $x37);
+                                }
+                                if ((!$x37)) {
+                                    $x35[] = $x36;
+                                }
+                            }
+                            $x39 = \array_merge($x35, $t_n6);
                         }
-                        if ((($x42 || $x40->integer) || $x40->number)) {
-                            $x44 = self::vocabAtArr($args, $x39->index);
-                            if ($x44 !== null) {
-                                $x43 = $x44->kind;
+                        $x40 = $x39;
+                        $x49 = "";
+                        $x41 = [];
+                        foreach ($globalOptions->options as $x42) {
+                            if ($x42->hasChoices) {
+                                $x43 = [];
+                                foreach ($x40 as $x44) {
+                                    $x43 = (($x44->key === $x42->key) ? (($x44->kind === "bool") ? [($x44->bool ? "true" : "false")] : (($x44->kind === "string") ? [$x44->text] : $x44->strings)) : $x43);
+                                }
+                                $x41[] = (object) ["choices" => $x42->choices, "flags" => $x42->flags, "given" => $x43];
+                            }
+                        }
+                        $x45 = [];
+                        foreach ($node->options as $x46) {
+                            if ($x46->hasChoices) {
+                                $x47 = [];
+                                foreach ($x33 as $x48) {
+                                    $x47 = (($x48->key === $x46->key) ? (($x48->kind === "bool") ? [($x48->bool ? "true" : "false")] : (($x48->kind === "string") ? [$x48->text] : $x48->strings)) : $x47);
+                                }
+                                $x45[] = (object) ["choices" => $x46->choices, "flags" => $x46->flags, "given" => $x47];
+                            }
+                        }
+                        foreach (\array_merge($x41, $x45) as $x50) {
+                            if (($x49 !== "")) {
+                                $x53 = $x49;
                             } else {
-                                $x43 = null;
+                                $x51 = false;
+                                foreach ($x50->given as $x52) {
+                                    $x51 = ((!\in_array($x52, $x50->choices, true)) || $x51);
+                                }
+                                $x53 = ($x51 ? ("error: option '" . $x50->flags . "' argument is invalid. Allowed choices are " . \implode(", ", $x50->choices) . ".") : "");
                             }
-                            if ((($x43 ?? "none") === "string")) {
-                                $x46 = self::vocabAtArr($args, $x39->index);
-                                if ($x46 !== null) {
-                                    $x45 = $x46->value;
+                            $x49 = $x53;
+                        }
+                        $x54 = $x49;
+                        $x78 = "";
+                        $x55 = [];
+                        foreach ($globalOptions->options as $x56) {
+                            $x57 = \count($x56->patterns);
+                            if (((($x57 > 0) || $x56->integer) || $x56->number)) {
+                                $x58 = [];
+                                foreach ($x40 as $x59) {
+                                    $x58 = (($x59->key === $x56->key) ? (($x59->kind === "bool") ? [($x59->bool ? "true" : "false")] : (($x59->kind === "string") ? [$x59->text] : $x59->strings)) : $x58);
+                                }
+                                $x55[] = (object) ["choices" => [], "exclusiveMaximum" => $x56->exclusiveMaximum, "exclusiveMinimum" => $x56->exclusiveMinimum, "given" => $x58, "hasChoices" => false, "integer" => $x56->integer, "label" => ("option '" . $x56->flags . "' argument"), "maximum" => $x56->maximum, "minimum" => $x56->minimum, "number" => $x56->number, "patterns" => $x56->patterns];
+                            }
+                        }
+                        $x60 = [];
+                        foreach ($node->options as $x61) {
+                            $x62 = \count($x61->patterns);
+                            if (((($x62 > 0) || $x61->integer) || $x61->number)) {
+                                $x63 = [];
+                                foreach ($x33 as $x64) {
+                                    $x63 = (($x64->key === $x61->key) ? (($x64->kind === "bool") ? [($x64->bool ? "true" : "false")] : (($x64->kind === "string") ? [$x64->text] : $x64->strings)) : $x63);
+                                }
+                                $x60[] = (object) ["choices" => [], "exclusiveMaximum" => $x61->exclusiveMaximum, "exclusiveMinimum" => $x61->exclusiveMinimum, "given" => $x63, "hasChoices" => false, "integer" => $x61->integer, "label" => ("option '" . $x61->flags . "' argument"), "maximum" => $x61->maximum, "minimum" => $x61->minimum, "number" => $x61->number, "patterns" => $x61->patterns];
+                            }
+                        }
+                        $x65 = (object) ["checks" => [], "index" => 0];
+                        foreach ($node->arguments as $x66) {
+                            if ($x66->hasChoices) {
+                                $x68 = true;
+                            } else {
+                                $x67 = \count($x66->patterns);
+                                $x68 = ($x67 > 0);
+                            }
+                            if ((($x68 || $x66->integer) || $x66->number)) {
+                                $x70 = self::vocabAtArr($args, $x65->index);
+                                if ($x70 !== null) {
+                                    $x69 = $x70->kind;
                                 } else {
-                                    $x45 = null;
+                                    $x69 = null;
                                 }
-                                $x49 = [($x45 ?? "")];
-                            } else {
-                                $x48 = self::vocabAtArr($args, $x39->index);
-                                if ($x48 !== null) {
-                                    $x47 = $x48->values;
-                                } else {
-                                    $x47 = null;
-                                }
-                                $x49 = ($x47 ?? []);
-                            }
-                            $x50 = \array_merge($x39->checks, [(object) ["choices" => $x40->choices, "exclusiveMaximum" => $x40->exclusiveMaximum, "exclusiveMinimum" => $x40->exclusiveMinimum, "given" => $x49, "hasChoices" => $x40->hasChoices, "integer" => $x40->integer, "label" => ("argument '" . $x40->name . "'"), "maximum" => $x40->maximum, "minimum" => $x40->minimum, "number" => $x40->number, "patterns" => $x40->patterns]]);
-                        } else {
-                            $x50 = $x39->checks;
-                        }
-                        $x51 = self::i64($x39->index + 1);
-                        $x39 = (object) ["checks" => $x50, "index" => $x51];
-                    }
-                    foreach (\array_merge($x29, $x34, $x39->checks) as $x53) {
-                        if (($x52 !== "")) {
-                            $x330 = $x52;
-                        } else {
-                            if ($x53->hasChoices) {
-                                $x54 = false;
-                                foreach ($x53->given as $x55) {
-                                    $x54 = ((!\in_array($x55, $x53->choices, true)) || $x54);
-                                }
-                                $x56 = $x54;
-                            } else {
-                                $x56 = false;
-                            }
-                            if ($x56) {
-                                $x329 = ("error: " . $x53->label . " is invalid. Allowed choices are " . \implode(", ", $x53->choices) . ".");
-                            } else {
-                                $x57 = "";
-                                foreach ($x53->patterns as $x58) {
-                                    if (($x57 === "")) {
-                                        $x59 = false;
-                                        foreach ($x53->given as $x60) {
-                                            $x61 = [];
-                                            foreach (\mb_str_split($x60, 1, 'UTF-8') as $x62) {
-                                                $x63 = self::vocabCodePoint($x62);
-                                                $x61[] = $x63;
-                                            }
-                                            $x64 = $x61;
-                                            $x65 = \count($x64);
-                                            $x66 = self::i64($x65 - 1);
-                                            $x67 = $x66;
-                                            $x68 = (object) ["found" => false, "index" => 0, "states" => (($x67 < 0) ? $x58->firstEmpty : $x58->first)];
-                                            foreach ($x64 as $x69) {
-                                                $x70 = self::i64($x68->index + 1);
-                                                $x71 = ($x68->index === $x67);
-                                                $x72 = (object) ["index" => 0, "states" => []];
-                                                foreach ($x58->states as $x73) {
-                                                    $x74 = self::i64($x72->index + 1);
-                                                    if (\in_array($x72->index, $x68->states, true)) {
-                                                        $x75 = false;
-                                                        foreach ($x73->ranges as $x76) {
-                                                            $x75 = ((($x69 >= $x76->lo) && ($x69 <= $x76->hi)) || $x75);
-                                                        }
-                                                        $x77 = ($x73->negate !== $x75);
-                                                    } else {
-                                                        $x77 = false;
-                                                    }
-                                                    if ($x77) {
-                                                        $x78 = $x72->states;
-                                                        foreach (($x71 ? $x73->nextAtEnd : $x73->next) as $x79) {
-                                                            if (\in_array($x79, $x78, true)) {
-                                                            } else {
-                                                                $x78[] = $x79;
-                                                            }
-                                                        }
-                                                        $x80 = $x78;
-                                                    } else {
-                                                        $x80 = $x72->states;
-                                                    }
-                                                    $x72 = (object) ["index" => $x74, "states" => $x80];
-                                                }
-                                                $x81 = $x72->states;
-                                                foreach ((($x68->index === $x67) ? $x58->laterAtEnd : $x58->later) as $x82) {
-                                                    if (\in_array($x82, $x81, true)) {
-                                                    } else {
-                                                        $x81[] = $x82;
-                                                    }
-                                                }
-                                                $x68 = (object) ["found" => ($x68->found || \in_array($x58->accept, $x68->states, true)), "index" => $x70, "states" => $x81];
-                                            }
-                                            $x83 = $x68;
-                                            $x59 = ((!($x83->found || \in_array($x58->accept, $x83->states, true))) || $x59);
-                                        }
-                                        $x84 = $x59;
+                                if ((($x69 ?? "none") === "string")) {
+                                    $x72 = self::vocabAtArr($args, $x65->index);
+                                    if ($x72 !== null) {
+                                        $x71 = $x72->value;
                                     } else {
-                                        $x84 = false;
+                                        $x71 = null;
                                     }
-                                    $x57 = ($x84 ? ("error: " . $x53->label . " is invalid. It must match the pattern '" . $x58->source . "'.") : $x57);
-                                }
-                                $x85 = $x57;
-                                if (($x85 !== "")) {
-                                    $x328 = $x85;
+                                    $x75 = [($x71 ?? "")];
                                 } else {
-                                    if (((!$x53->integer) && (!$x53->number))) {
-                                        $x327 = "";
+                                    $x74 = self::vocabAtArr($args, $x65->index);
+                                    if ($x74 !== null) {
+                                        $x73 = $x74->values;
                                     } else {
-                                        $x86 = [];
-                                        foreach ($x53->given as $x87) {
-                                            $x88 = (object) ["digits" => "", "exponent" => 0, "minusExponent" => false, "order" => 0, "phase" => "start"];
-                                            foreach (\mb_str_split($x87, 1, 'UTF-8') as $x89) {
-                                                if (($x88->phase === "invalid")) {
-                                                    $x104 = $x88;
-                                                } else {
-                                                    $x90 = (self::vocabIndexOf("0123456789", $x89) >= 0);
-                                                    $x91 = (($x88->phase === "dot") || ($x88->phase === "fraction"));
-                                                    $x92 = ((($x88->phase === "e") || ($x88->phase === "sign")) || ($x88->phase === "exponent"));
-                                                    $x93 = (($x88->digits === "") && ($x89 === "0"));
-                                                    if (($x90 && $x92)) {
-                                                        if (($x88->exponent >= 100000000)) {
-                                                            $x98 = 1000000000;
-                                                        } else {
-                                                            $x94 = self::i64($x88->exponent * 10);
-                                                            $x95 = self::vocabCodePoint($x89);
-                                                            $x96 = self::i64($x95 - 48);
-                                                            $x97 = self::i64($x94 + $x96);
-                                                            $x98 = $x97;
-                                                        }
-                                                        $x99 = $x98;
-                                                    } else {
-                                                        $x99 = $x88->exponent;
-                                                    }
-                                                    if ((((!$x90) || $x92) || ($x91 !== $x93))) {
-                                                        $x103 = $x88->order;
-                                                    } else {
-                                                        if ($x91) {
-                                                            $x100 = self::i64($x88->order - 1);
-                                                            $x102 = $x100;
-                                                        } else {
-                                                            $x101 = self::i64($x88->order + 1);
-                                                            $x102 = $x101;
-                                                        }
-                                                        $x103 = $x102;
-                                                    }
-                                                    $x104 = (object) ["digits" => ((($x90 && (!$x92)) && (!$x93)) ? ($x88->digits . $x89) : $x88->digits), "exponent" => $x99, "minusExponent" => ($x88->minusExponent || (($x88->phase === "e") && ($x89 === "-"))), "order" => $x103, "phase" => ($x90 ? ($x92 ? "exponent" : ($x91 ? "fraction" : "whole")) : ((($x88->phase === "start") && ($x89 === "-")) ? "minus" : ((((!$x53->integer) && ($x88->phase === "whole")) && ($x89 === ".")) ? "dot" : ((((!$x53->integer) && (($x88->phase === "whole") || ($x88->phase === "fraction"))) && (($x89 === "e") || ($x89 === "E"))) ? "e" : ((($x88->phase === "e") && (($x89 === "+") || ($x89 === "-"))) ? "sign" : "invalid")))))];
+                                        $x73 = null;
+                                    }
+                                    $x75 = ($x73 ?? []);
+                                }
+                                $x76 = \array_merge($x65->checks, [(object) ["choices" => $x66->choices, "exclusiveMaximum" => $x66->exclusiveMaximum, "exclusiveMinimum" => $x66->exclusiveMinimum, "given" => $x75, "hasChoices" => $x66->hasChoices, "integer" => $x66->integer, "label" => ("argument '" . $x66->name . "'"), "maximum" => $x66->maximum, "minimum" => $x66->minimum, "number" => $x66->number, "patterns" => $x66->patterns]]);
+                            } else {
+                                $x76 = $x65->checks;
+                            }
+                            $x77 = self::i64($x65->index + 1);
+                            $x65 = (object) ["checks" => $x76, "index" => $x77];
+                        }
+                        foreach (\array_merge($x55, $x60, $x65->checks) as $x79) {
+                            if (($x78 !== "")) {
+                                $x356 = $x78;
+                            } else {
+                                if ($x79->hasChoices) {
+                                    $x80 = false;
+                                    foreach ($x79->given as $x81) {
+                                        $x80 = ((!\in_array($x81, $x79->choices, true)) || $x80);
+                                    }
+                                    $x82 = $x80;
+                                } else {
+                                    $x82 = false;
+                                }
+                                if ($x82) {
+                                    $x355 = ("error: " . $x79->label . " is invalid. Allowed choices are " . \implode(", ", $x79->choices) . ".");
+                                } else {
+                                    $x83 = "";
+                                    foreach ($x79->patterns as $x84) {
+                                        if (($x83 === "")) {
+                                            $x85 = false;
+                                            foreach ($x79->given as $x86) {
+                                                $x87 = [];
+                                                foreach (\mb_str_split($x86, 1, 'UTF-8') as $x88) {
+                                                    $x89 = self::vocabCodePoint($x88);
+                                                    $x87[] = $x89;
                                                 }
-                                                $x88 = $x104;
+                                                $x90 = $x87;
+                                                $x91 = \count($x90);
+                                                $x92 = self::i64($x91 - 1);
+                                                $x93 = $x92;
+                                                $x94 = (object) ["found" => false, "index" => 0, "states" => (($x93 < 0) ? $x84->firstEmpty : $x84->first)];
+                                                foreach ($x90 as $x95) {
+                                                    $x96 = self::i64($x94->index + 1);
+                                                    $x97 = ($x94->index === $x93);
+                                                    $x98 = (object) ["index" => 0, "states" => []];
+                                                    foreach ($x84->states as $x99) {
+                                                        $x100 = self::i64($x98->index + 1);
+                                                        if (\in_array($x98->index, $x94->states, true)) {
+                                                            $x101 = false;
+                                                            foreach ($x99->ranges as $x102) {
+                                                                $x101 = ((($x95 >= $x102->lo) && ($x95 <= $x102->hi)) || $x101);
+                                                            }
+                                                            $x103 = ($x99->negate !== $x101);
+                                                        } else {
+                                                            $x103 = false;
+                                                        }
+                                                        if ($x103) {
+                                                            $x104 = $x98->states;
+                                                            foreach (($x97 ? $x99->nextAtEnd : $x99->next) as $x105) {
+                                                                if (\in_array($x105, $x104, true)) {
+                                                                } else {
+                                                                    $x104[] = $x105;
+                                                                }
+                                                            }
+                                                            $x106 = $x104;
+                                                        } else {
+                                                            $x106 = $x98->states;
+                                                        }
+                                                        $x98 = (object) ["index" => $x100, "states" => $x106];
+                                                    }
+                                                    $x107 = $x98->states;
+                                                    foreach ((($x94->index === $x93) ? $x84->laterAtEnd : $x84->later) as $x108) {
+                                                        if (\in_array($x108, $x107, true)) {
+                                                        } else {
+                                                            $x107[] = $x108;
+                                                        }
+                                                    }
+                                                    $x94 = (object) ["found" => ($x94->found || \in_array($x84->accept, $x94->states, true)), "index" => $x96, "states" => $x107];
+                                                }
+                                                $x109 = $x94;
+                                                $x85 = ((!($x109->found || \in_array($x84->accept, $x109->states, true))) || $x85);
                                             }
-                                            $x105 = $x88;
-                                            if ($x105->minusExponent) {
-                                                $x106 = self::i64($x105->order - $x105->exponent);
-                                                $x108 = $x106;
-                                            } else {
-                                                $x107 = self::i64($x105->order + $x105->exponent);
-                                                $x108 = $x107;
-                                            }
-                                            $x86[] = (object) ["negative" => (($x105->digits !== "") && \str_starts_with($x87, "-")), "order" => $x108, "significand" => $x105->digits, "valid" => ((($x105->phase === "whole") || ($x105->phase === "fraction")) || ($x105->phase === "exponent"))];
-                                        }
-                                        $x109 = $x86;
-                                        $x110 = false;
-                                        foreach ($x109 as $x111) {
-                                            $x110 = ((!$x111->valid) || $x110);
-                                        }
-                                        if ($x110) {
-                                            $x326 = ("error: " . $x53->label . " is invalid. " . ($x53->integer ? "Expected an integer." : "Expected a number."));
+                                            $x110 = $x85;
                                         } else {
-                                            if (($x53->minimum === "")) {
-                                                $x163 = "";
-                                            } else {
-                                                if ((\str_starts_with($x53->minimum, "-") || (self::vocabIndexOf($x53->minimum, ".") >= 0))) {
-                                                    $x112 = (object) ["digits" => "", "exponent" => 0, "minusExponent" => false, "order" => 0, "phase" => "start"];
-                                                    foreach (\mb_str_split($x53->minimum, 1, 'UTF-8') as $x113) {
-                                                        if (($x112->phase === "invalid")) {
-                                                            $x128 = $x112;
-                                                        } else {
-                                                            $x114 = (self::vocabIndexOf("0123456789", $x113) >= 0);
-                                                            $x115 = (($x112->phase === "dot") || ($x112->phase === "fraction"));
-                                                            $x116 = ((($x112->phase === "e") || ($x112->phase === "sign")) || ($x112->phase === "exponent"));
-                                                            $x117 = (($x112->digits === "") && ($x113 === "0"));
-                                                            if (($x114 && $x116)) {
-                                                                if (($x112->exponent >= 100000000)) {
-                                                                    $x122 = 1000000000;
-                                                                } else {
-                                                                    $x118 = self::i64($x112->exponent * 10);
-                                                                    $x119 = self::vocabCodePoint($x113);
-                                                                    $x120 = self::i64($x119 - 48);
-                                                                    $x121 = self::i64($x118 + $x120);
-                                                                    $x122 = $x121;
-                                                                }
-                                                                $x123 = $x122;
-                                                            } else {
-                                                                $x123 = $x112->exponent;
-                                                            }
-                                                            if ((((!$x114) || $x116) || ($x115 !== $x117))) {
-                                                                $x127 = $x112->order;
-                                                            } else {
-                                                                if ($x115) {
-                                                                    $x124 = self::i64($x112->order - 1);
-                                                                    $x126 = $x124;
-                                                                } else {
-                                                                    $x125 = self::i64($x112->order + 1);
-                                                                    $x126 = $x125;
-                                                                }
-                                                                $x127 = $x126;
-                                                            }
-                                                            $x128 = (object) ["digits" => ((($x114 && (!$x116)) && (!$x117)) ? ($x112->digits . $x113) : $x112->digits), "exponent" => $x123, "minusExponent" => ($x112->minusExponent || (($x112->phase === "e") && ($x113 === "-"))), "order" => $x127, "phase" => ($x114 ? ($x116 ? "exponent" : ($x115 ? "fraction" : "whole")) : ((($x112->phase === "start") && ($x113 === "-")) ? "minus" : (((true && ($x112->phase === "whole")) && ($x113 === ".")) ? "dot" : (((true && (($x112->phase === "whole") || ($x112->phase === "fraction"))) && (($x113 === "e") || ($x113 === "E"))) ? "e" : ((($x112->phase === "e") && (($x113 === "+") || ($x113 === "-"))) ? "sign" : "invalid")))))];
-                                                        }
-                                                        $x112 = $x128;
-                                                    }
-                                                    $x129 = $x112;
-                                                    if ($x129->minusExponent) {
-                                                        $x130 = self::i64($x129->order - $x129->exponent);
-                                                        $x132 = $x130;
+                                            $x110 = false;
+                                        }
+                                        $x83 = ($x110 ? ("error: " . $x79->label . " is invalid. It must match the pattern '" . $x84->source . "'.") : $x83);
+                                    }
+                                    $x111 = $x83;
+                                    if (($x111 !== "")) {
+                                        $x354 = $x111;
+                                    } else {
+                                        if (((!$x79->integer) && (!$x79->number))) {
+                                            $x353 = "";
+                                        } else {
+                                            $x112 = [];
+                                            foreach ($x79->given as $x113) {
+                                                $x114 = (object) ["digits" => "", "exponent" => 0, "minusExponent" => false, "order" => 0, "phase" => "start"];
+                                                foreach (\mb_str_split($x113, 1, 'UTF-8') as $x115) {
+                                                    if (($x114->phase === "invalid")) {
+                                                        $x130 = $x114;
                                                     } else {
-                                                        $x131 = self::i64($x129->order + $x129->exponent);
-                                                        $x132 = $x131;
+                                                        $x116 = (self::vocabIndexOf("0123456789", $x115) >= 0);
+                                                        $x117 = (($x114->phase === "dot") || ($x114->phase === "fraction"));
+                                                        $x118 = ((($x114->phase === "e") || ($x114->phase === "sign")) || ($x114->phase === "exponent"));
+                                                        $x119 = (($x114->digits === "") && ($x115 === "0"));
+                                                        if (($x116 && $x118)) {
+                                                            if (($x114->exponent >= 100000000)) {
+                                                                $x124 = 1000000000;
+                                                            } else {
+                                                                $x120 = self::i64($x114->exponent * 10);
+                                                                $x121 = self::vocabCodePoint($x115);
+                                                                $x122 = self::i64($x121 - 48);
+                                                                $x123 = self::i64($x120 + $x122);
+                                                                $x124 = $x123;
+                                                            }
+                                                            $x125 = $x124;
+                                                        } else {
+                                                            $x125 = $x114->exponent;
+                                                        }
+                                                        if ((((!$x116) || $x118) || ($x117 !== $x119))) {
+                                                            $x129 = $x114->order;
+                                                        } else {
+                                                            if ($x117) {
+                                                                $x126 = self::i64($x114->order - 1);
+                                                                $x128 = $x126;
+                                                            } else {
+                                                                $x127 = self::i64($x114->order + 1);
+                                                                $x128 = $x127;
+                                                            }
+                                                            $x129 = $x128;
+                                                        }
+                                                        $x130 = (object) ["digits" => ((($x116 && (!$x118)) && (!$x119)) ? ($x114->digits . $x115) : $x114->digits), "exponent" => $x125, "minusExponent" => ($x114->minusExponent || (($x114->phase === "e") && ($x115 === "-"))), "order" => $x129, "phase" => ($x116 ? ($x118 ? "exponent" : ($x117 ? "fraction" : "whole")) : ((($x114->phase === "start") && ($x115 === "-")) ? "minus" : ((((!$x79->integer) && ($x114->phase === "whole")) && ($x115 === ".")) ? "dot" : ((((!$x79->integer) && (($x114->phase === "whole") || ($x114->phase === "fraction"))) && (($x115 === "e") || ($x115 === "E"))) ? "e" : ((($x114->phase === "e") && (($x115 === "+") || ($x115 === "-"))) ? "sign" : "invalid")))))];
                                                     }
-                                                    $x134 = (object) ["negative" => (($x129->digits !== "") && \str_starts_with($x53->minimum, "-")), "order" => $x132, "significand" => $x129->digits, "valid" => ((($x129->phase === "whole") || ($x129->phase === "fraction")) || ($x129->phase === "exponent"))];
+                                                    $x114 = $x130;
+                                                }
+                                                $x131 = $x114;
+                                                if ($x131->minusExponent) {
+                                                    $x132 = self::i64($x131->order - $x131->exponent);
+                                                    $x134 = $x132;
                                                 } else {
-                                                    $x133 = \count(\mb_str_split($x53->minimum, 1, 'UTF-8'));
-                                                    $x134 = (object) ["negative" => false, "order" => $x133, "significand" => (($x53->minimum === "0") ? "" : $x53->minimum), "valid" => true];
+                                                    $x133 = self::i64($x131->order + $x131->exponent);
+                                                    $x134 = $x133;
                                                 }
-                                                $x135 = $x134;
-                                                $x136 = false;
-                                                foreach ($x109 as $x137) {
-                                                    if (($x137->significand === "")) {
-                                                        $x158 = (($x135->significand === "") ? 0 : -1);
-                                                    } else {
-                                                        if (($x135->significand === "")) {
-                                                            $x157 = 1;
-                                                        } else {
-                                                            if (($x137->order < $x135->order)) {
-                                                                $x156 = -1;
-                                                            } else {
-                                                                if (($x137->order > $x135->order)) {
-                                                                    $x155 = 1;
-                                                                } else {
-                                                                    if (($x137->significand === $x135->significand)) {
-                                                                        $x154 = 0;
-                                                                    } else {
-                                                                        $x138 = \mb_str_split($x137->significand, 1, 'UTF-8');
-                                                                        $x139 = \mb_str_split($x135->significand, 1, 'UTF-8');
-                                                                        $x142 = (object) ["diff" => 0, "index" => 0];
-                                                                        $x140 = \count($x138);
-                                                                        $x141 = \count($x139);
-                                                                        foreach ((($x140 >= $x141) ? $x138 : $x139) as $_) {
-                                                                            if (($x142->diff !== 0)) {
-                                                                                $x152 = $x142;
-                                                                            } else {
-                                                                                $x144 = 0;
-                                                                                foreach (\mb_str_split((self::vocabAtArr($x138, $x142->index) ?? "0"), 1, 'UTF-8') as $x145) {
-                                                                                    $x146 = self::vocabCodePoint($x145);
-                                                                                    $x144 = $x146;
-                                                                                }
-                                                                                $x147 = 0;
-                                                                                foreach (\mb_str_split((self::vocabAtArr($x139, $x142->index) ?? "0"), 1, 'UTF-8') as $x148) {
-                                                                                    $x149 = self::vocabCodePoint($x148);
-                                                                                    $x147 = $x149;
-                                                                                }
-                                                                                $x150 = self::i64($x144 - $x147);
-                                                                                $x151 = self::i64($x142->index + 1);
-                                                                                $x152 = (object) ["diff" => $x150, "index" => $x151];
-                                                                            }
-                                                                            $x142 = $x152;
-                                                                        }
-                                                                        $x153 = $x142->diff;
-                                                                        $x154 = (($x153 < 0) ? -1 : (($x153 > 0) ? 1 : 0));
-                                                                    }
-                                                                    $x155 = $x154;
-                                                                }
-                                                                $x156 = $x155;
-                                                            }
-                                                            $x157 = $x156;
-                                                        }
-                                                        $x158 = $x157;
-                                                    }
-                                                    $x159 = $x158;
-                                                    if (($x137->negative !== $x135->negative)) {
-                                                        $x162 = ($x137->negative ? -1 : 1);
-                                                    } else {
-                                                        if ($x137->negative) {
-                                                            $x160 = self::i64(0 - $x159);
-                                                            $x161 = $x160;
-                                                        } else {
-                                                            $x161 = $x159;
-                                                        }
-                                                        $x162 = $x161;
-                                                    }
-                                                    $x136 = (\in_array($x162, [-1], true) || $x136);
-                                                }
-                                                $x163 = ($x136 ? ("error: " . $x53->label . " is invalid. Expected " . "at least " . $x53->minimum . ".") : "");
+                                                $x112[] = (object) ["negative" => (($x131->digits !== "") && \str_starts_with($x113, "-")), "order" => $x134, "significand" => $x131->digits, "valid" => ((($x131->phase === "whole") || ($x131->phase === "fraction")) || ($x131->phase === "exponent"))];
                                             }
-                                            $x164 = $x163;
-                                            if (($x164 !== "")) {
-                                                $x217 = $x164;
-                                            } else {
-                                                if (($x53->exclusiveMinimum === "")) {
-                                                    $x216 = "";
-                                                } else {
-                                                    if ((\str_starts_with($x53->exclusiveMinimum, "-") || (self::vocabIndexOf($x53->exclusiveMinimum, ".") >= 0))) {
-                                                        $x165 = (object) ["digits" => "", "exponent" => 0, "minusExponent" => false, "order" => 0, "phase" => "start"];
-                                                        foreach (\mb_str_split($x53->exclusiveMinimum, 1, 'UTF-8') as $x166) {
-                                                            if (($x165->phase === "invalid")) {
-                                                                $x181 = $x165;
-                                                            } else {
-                                                                $x167 = (self::vocabIndexOf("0123456789", $x166) >= 0);
-                                                                $x168 = (($x165->phase === "dot") || ($x165->phase === "fraction"));
-                                                                $x169 = ((($x165->phase === "e") || ($x165->phase === "sign")) || ($x165->phase === "exponent"));
-                                                                $x170 = (($x165->digits === "") && ($x166 === "0"));
-                                                                if (($x167 && $x169)) {
-                                                                    if (($x165->exponent >= 100000000)) {
-                                                                        $x175 = 1000000000;
-                                                                    } else {
-                                                                        $x171 = self::i64($x165->exponent * 10);
-                                                                        $x172 = self::vocabCodePoint($x166);
-                                                                        $x173 = self::i64($x172 - 48);
-                                                                        $x174 = self::i64($x171 + $x173);
-                                                                        $x175 = $x174;
-                                                                    }
-                                                                    $x176 = $x175;
-                                                                } else {
-                                                                    $x176 = $x165->exponent;
-                                                                }
-                                                                if ((((!$x167) || $x169) || ($x168 !== $x170))) {
-                                                                    $x180 = $x165->order;
-                                                                } else {
-                                                                    if ($x168) {
-                                                                        $x177 = self::i64($x165->order - 1);
-                                                                        $x179 = $x177;
-                                                                    } else {
-                                                                        $x178 = self::i64($x165->order + 1);
-                                                                        $x179 = $x178;
-                                                                    }
-                                                                    $x180 = $x179;
-                                                                }
-                                                                $x181 = (object) ["digits" => ((($x167 && (!$x169)) && (!$x170)) ? ($x165->digits . $x166) : $x165->digits), "exponent" => $x176, "minusExponent" => ($x165->minusExponent || (($x165->phase === "e") && ($x166 === "-"))), "order" => $x180, "phase" => ($x167 ? ($x169 ? "exponent" : ($x168 ? "fraction" : "whole")) : ((($x165->phase === "start") && ($x166 === "-")) ? "minus" : (((true && ($x165->phase === "whole")) && ($x166 === ".")) ? "dot" : (((true && (($x165->phase === "whole") || ($x165->phase === "fraction"))) && (($x166 === "e") || ($x166 === "E"))) ? "e" : ((($x165->phase === "e") && (($x166 === "+") || ($x166 === "-"))) ? "sign" : "invalid")))))];
-                                                            }
-                                                            $x165 = $x181;
-                                                        }
-                                                        $x182 = $x165;
-                                                        if ($x182->minusExponent) {
-                                                            $x183 = self::i64($x182->order - $x182->exponent);
-                                                            $x185 = $x183;
-                                                        } else {
-                                                            $x184 = self::i64($x182->order + $x182->exponent);
-                                                            $x185 = $x184;
-                                                        }
-                                                        $x187 = (object) ["negative" => (($x182->digits !== "") && \str_starts_with($x53->exclusiveMinimum, "-")), "order" => $x185, "significand" => $x182->digits, "valid" => ((($x182->phase === "whole") || ($x182->phase === "fraction")) || ($x182->phase === "exponent"))];
-                                                    } else {
-                                                        $x186 = \count(\mb_str_split($x53->exclusiveMinimum, 1, 'UTF-8'));
-                                                        $x187 = (object) ["negative" => false, "order" => $x186, "significand" => (($x53->exclusiveMinimum === "0") ? "" : $x53->exclusiveMinimum), "valid" => true];
-                                                    }
-                                                    $x188 = $x187;
-                                                    $x189 = false;
-                                                    foreach ($x109 as $x190) {
-                                                        if (($x190->significand === "")) {
-                                                            $x211 = (($x188->significand === "") ? 0 : -1);
-                                                        } else {
-                                                            if (($x188->significand === "")) {
-                                                                $x210 = 1;
-                                                            } else {
-                                                                if (($x190->order < $x188->order)) {
-                                                                    $x209 = -1;
-                                                                } else {
-                                                                    if (($x190->order > $x188->order)) {
-                                                                        $x208 = 1;
-                                                                    } else {
-                                                                        if (($x190->significand === $x188->significand)) {
-                                                                            $x207 = 0;
-                                                                        } else {
-                                                                            $x191 = \mb_str_split($x190->significand, 1, 'UTF-8');
-                                                                            $x192 = \mb_str_split($x188->significand, 1, 'UTF-8');
-                                                                            $x195 = (object) ["diff" => 0, "index" => 0];
-                                                                            $x193 = \count($x191);
-                                                                            $x194 = \count($x192);
-                                                                            foreach ((($x193 >= $x194) ? $x191 : $x192) as $_) {
-                                                                                if (($x195->diff !== 0)) {
-                                                                                    $x205 = $x195;
-                                                                                } else {
-                                                                                    $x197 = 0;
-                                                                                    foreach (\mb_str_split((self::vocabAtArr($x191, $x195->index) ?? "0"), 1, 'UTF-8') as $x198) {
-                                                                                        $x199 = self::vocabCodePoint($x198);
-                                                                                        $x197 = $x199;
-                                                                                    }
-                                                                                    $x200 = 0;
-                                                                                    foreach (\mb_str_split((self::vocabAtArr($x192, $x195->index) ?? "0"), 1, 'UTF-8') as $x201) {
-                                                                                        $x202 = self::vocabCodePoint($x201);
-                                                                                        $x200 = $x202;
-                                                                                    }
-                                                                                    $x203 = self::i64($x197 - $x200);
-                                                                                    $x204 = self::i64($x195->index + 1);
-                                                                                    $x205 = (object) ["diff" => $x203, "index" => $x204];
-                                                                                }
-                                                                                $x195 = $x205;
-                                                                            }
-                                                                            $x206 = $x195->diff;
-                                                                            $x207 = (($x206 < 0) ? -1 : (($x206 > 0) ? 1 : 0));
-                                                                        }
-                                                                        $x208 = $x207;
-                                                                    }
-                                                                    $x209 = $x208;
-                                                                }
-                                                                $x210 = $x209;
-                                                            }
-                                                            $x211 = $x210;
-                                                        }
-                                                        $x212 = $x211;
-                                                        if (($x190->negative !== $x188->negative)) {
-                                                            $x215 = ($x190->negative ? -1 : 1);
-                                                        } else {
-                                                            if ($x190->negative) {
-                                                                $x213 = self::i64(0 - $x212);
-                                                                $x214 = $x213;
-                                                            } else {
-                                                                $x214 = $x212;
-                                                            }
-                                                            $x215 = $x214;
-                                                        }
-                                                        $x189 = (\in_array($x215, [-1, 0], true) || $x189);
-                                                    }
-                                                    $x216 = ($x189 ? ("error: " . $x53->label . " is invalid. Expected " . "more than " . $x53->exclusiveMinimum . ".") : "");
-                                                }
-                                                $x217 = $x216;
+                                            $x135 = $x112;
+                                            $x136 = false;
+                                            foreach ($x135 as $x137) {
+                                                $x136 = ((!$x137->valid) || $x136);
                                             }
-                                            $x218 = $x217;
-                                            if (($x218 !== "")) {
-                                                $x325 = $x218;
+                                            if ($x136) {
+                                                $x352 = ("error: " . $x79->label . " is invalid. " . ($x79->integer ? "Expected an integer." : "Expected a number."));
                                             } else {
-                                                if (($x53->maximum === "")) {
-                                                    $x270 = "";
+                                                if (($x79->minimum === "")) {
+                                                    $x189 = "";
                                                 } else {
-                                                    if ((\str_starts_with($x53->maximum, "-") || (self::vocabIndexOf($x53->maximum, ".") >= 0))) {
-                                                        $x219 = (object) ["digits" => "", "exponent" => 0, "minusExponent" => false, "order" => 0, "phase" => "start"];
-                                                        foreach (\mb_str_split($x53->maximum, 1, 'UTF-8') as $x220) {
-                                                            if (($x219->phase === "invalid")) {
-                                                                $x235 = $x219;
+                                                    if ((\str_starts_with($x79->minimum, "-") || (self::vocabIndexOf($x79->minimum, ".") >= 0))) {
+                                                        $x138 = (object) ["digits" => "", "exponent" => 0, "minusExponent" => false, "order" => 0, "phase" => "start"];
+                                                        foreach (\mb_str_split($x79->minimum, 1, 'UTF-8') as $x139) {
+                                                            if (($x138->phase === "invalid")) {
+                                                                $x154 = $x138;
                                                             } else {
-                                                                $x221 = (self::vocabIndexOf("0123456789", $x220) >= 0);
-                                                                $x222 = (($x219->phase === "dot") || ($x219->phase === "fraction"));
-                                                                $x223 = ((($x219->phase === "e") || ($x219->phase === "sign")) || ($x219->phase === "exponent"));
-                                                                $x224 = (($x219->digits === "") && ($x220 === "0"));
-                                                                if (($x221 && $x223)) {
-                                                                    if (($x219->exponent >= 100000000)) {
-                                                                        $x229 = 1000000000;
+                                                                $x140 = (self::vocabIndexOf("0123456789", $x139) >= 0);
+                                                                $x141 = (($x138->phase === "dot") || ($x138->phase === "fraction"));
+                                                                $x142 = ((($x138->phase === "e") || ($x138->phase === "sign")) || ($x138->phase === "exponent"));
+                                                                $x143 = (($x138->digits === "") && ($x139 === "0"));
+                                                                if (($x140 && $x142)) {
+                                                                    if (($x138->exponent >= 100000000)) {
+                                                                        $x148 = 1000000000;
                                                                     } else {
-                                                                        $x225 = self::i64($x219->exponent * 10);
-                                                                        $x226 = self::vocabCodePoint($x220);
-                                                                        $x227 = self::i64($x226 - 48);
-                                                                        $x228 = self::i64($x225 + $x227);
-                                                                        $x229 = $x228;
+                                                                        $x144 = self::i64($x138->exponent * 10);
+                                                                        $x145 = self::vocabCodePoint($x139);
+                                                                        $x146 = self::i64($x145 - 48);
+                                                                        $x147 = self::i64($x144 + $x146);
+                                                                        $x148 = $x147;
                                                                     }
-                                                                    $x230 = $x229;
+                                                                    $x149 = $x148;
                                                                 } else {
-                                                                    $x230 = $x219->exponent;
+                                                                    $x149 = $x138->exponent;
                                                                 }
-                                                                if ((((!$x221) || $x223) || ($x222 !== $x224))) {
-                                                                    $x234 = $x219->order;
+                                                                if ((((!$x140) || $x142) || ($x141 !== $x143))) {
+                                                                    $x153 = $x138->order;
                                                                 } else {
-                                                                    if ($x222) {
-                                                                        $x231 = self::i64($x219->order - 1);
-                                                                        $x233 = $x231;
+                                                                    if ($x141) {
+                                                                        $x150 = self::i64($x138->order - 1);
+                                                                        $x152 = $x150;
                                                                     } else {
-                                                                        $x232 = self::i64($x219->order + 1);
-                                                                        $x233 = $x232;
+                                                                        $x151 = self::i64($x138->order + 1);
+                                                                        $x152 = $x151;
                                                                     }
-                                                                    $x234 = $x233;
+                                                                    $x153 = $x152;
                                                                 }
-                                                                $x235 = (object) ["digits" => ((($x221 && (!$x223)) && (!$x224)) ? ($x219->digits . $x220) : $x219->digits), "exponent" => $x230, "minusExponent" => ($x219->minusExponent || (($x219->phase === "e") && ($x220 === "-"))), "order" => $x234, "phase" => ($x221 ? ($x223 ? "exponent" : ($x222 ? "fraction" : "whole")) : ((($x219->phase === "start") && ($x220 === "-")) ? "minus" : (((true && ($x219->phase === "whole")) && ($x220 === ".")) ? "dot" : (((true && (($x219->phase === "whole") || ($x219->phase === "fraction"))) && (($x220 === "e") || ($x220 === "E"))) ? "e" : ((($x219->phase === "e") && (($x220 === "+") || ($x220 === "-"))) ? "sign" : "invalid")))))];
+                                                                $x154 = (object) ["digits" => ((($x140 && (!$x142)) && (!$x143)) ? ($x138->digits . $x139) : $x138->digits), "exponent" => $x149, "minusExponent" => ($x138->minusExponent || (($x138->phase === "e") && ($x139 === "-"))), "order" => $x153, "phase" => ($x140 ? ($x142 ? "exponent" : ($x141 ? "fraction" : "whole")) : ((($x138->phase === "start") && ($x139 === "-")) ? "minus" : (((true && ($x138->phase === "whole")) && ($x139 === ".")) ? "dot" : (((true && (($x138->phase === "whole") || ($x138->phase === "fraction"))) && (($x139 === "e") || ($x139 === "E"))) ? "e" : ((($x138->phase === "e") && (($x139 === "+") || ($x139 === "-"))) ? "sign" : "invalid")))))];
                                                             }
-                                                            $x219 = $x235;
+                                                            $x138 = $x154;
                                                         }
-                                                        $x236 = $x219;
-                                                        if ($x236->minusExponent) {
-                                                            $x237 = self::i64($x236->order - $x236->exponent);
-                                                            $x239 = $x237;
+                                                        $x155 = $x138;
+                                                        if ($x155->minusExponent) {
+                                                            $x156 = self::i64($x155->order - $x155->exponent);
+                                                            $x158 = $x156;
                                                         } else {
-                                                            $x238 = self::i64($x236->order + $x236->exponent);
-                                                            $x239 = $x238;
+                                                            $x157 = self::i64($x155->order + $x155->exponent);
+                                                            $x158 = $x157;
                                                         }
-                                                        $x241 = (object) ["negative" => (($x236->digits !== "") && \str_starts_with($x53->maximum, "-")), "order" => $x239, "significand" => $x236->digits, "valid" => ((($x236->phase === "whole") || ($x236->phase === "fraction")) || ($x236->phase === "exponent"))];
+                                                        $x160 = (object) ["negative" => (($x155->digits !== "") && \str_starts_with($x79->minimum, "-")), "order" => $x158, "significand" => $x155->digits, "valid" => ((($x155->phase === "whole") || ($x155->phase === "fraction")) || ($x155->phase === "exponent"))];
                                                     } else {
-                                                        $x240 = \count(\mb_str_split($x53->maximum, 1, 'UTF-8'));
-                                                        $x241 = (object) ["negative" => false, "order" => $x240, "significand" => (($x53->maximum === "0") ? "" : $x53->maximum), "valid" => true];
+                                                        $x159 = \count(\mb_str_split($x79->minimum, 1, 'UTF-8'));
+                                                        $x160 = (object) ["negative" => false, "order" => $x159, "significand" => (($x79->minimum === "0") ? "" : $x79->minimum), "valid" => true];
                                                     }
-                                                    $x242 = $x241;
-                                                    $x243 = false;
-                                                    foreach ($x109 as $x244) {
-                                                        if (($x244->significand === "")) {
-                                                            $x265 = (($x242->significand === "") ? 0 : -1);
+                                                    $x161 = $x160;
+                                                    $x162 = false;
+                                                    foreach ($x135 as $x163) {
+                                                        if (($x163->significand === "")) {
+                                                            $x184 = (($x161->significand === "") ? 0 : -1);
                                                         } else {
-                                                            if (($x242->significand === "")) {
-                                                                $x264 = 1;
+                                                            if (($x161->significand === "")) {
+                                                                $x183 = 1;
                                                             } else {
-                                                                if (($x244->order < $x242->order)) {
-                                                                    $x263 = -1;
+                                                                if (($x163->order < $x161->order)) {
+                                                                    $x182 = -1;
                                                                 } else {
-                                                                    if (($x244->order > $x242->order)) {
-                                                                        $x262 = 1;
+                                                                    if (($x163->order > $x161->order)) {
+                                                                        $x181 = 1;
                                                                     } else {
-                                                                        if (($x244->significand === $x242->significand)) {
-                                                                            $x261 = 0;
+                                                                        if (($x163->significand === $x161->significand)) {
+                                                                            $x180 = 0;
                                                                         } else {
-                                                                            $x245 = \mb_str_split($x244->significand, 1, 'UTF-8');
-                                                                            $x246 = \mb_str_split($x242->significand, 1, 'UTF-8');
-                                                                            $x249 = (object) ["diff" => 0, "index" => 0];
-                                                                            $x247 = \count($x245);
-                                                                            $x248 = \count($x246);
-                                                                            foreach ((($x247 >= $x248) ? $x245 : $x246) as $_) {
-                                                                                if (($x249->diff !== 0)) {
-                                                                                    $x259 = $x249;
+                                                                            $x164 = \mb_str_split($x163->significand, 1, 'UTF-8');
+                                                                            $x165 = \mb_str_split($x161->significand, 1, 'UTF-8');
+                                                                            $x168 = (object) ["diff" => 0, "index" => 0];
+                                                                            $x166 = \count($x164);
+                                                                            $x167 = \count($x165);
+                                                                            foreach ((($x166 >= $x167) ? $x164 : $x165) as $_) {
+                                                                                if (($x168->diff !== 0)) {
+                                                                                    $x178 = $x168;
                                                                                 } else {
-                                                                                    $x251 = 0;
-                                                                                    foreach (\mb_str_split((self::vocabAtArr($x245, $x249->index) ?? "0"), 1, 'UTF-8') as $x252) {
-                                                                                        $x253 = self::vocabCodePoint($x252);
-                                                                                        $x251 = $x253;
+                                                                                    $x170 = 0;
+                                                                                    foreach (\mb_str_split((self::vocabAtArr($x164, $x168->index) ?? "0"), 1, 'UTF-8') as $x171) {
+                                                                                        $x172 = self::vocabCodePoint($x171);
+                                                                                        $x170 = $x172;
                                                                                     }
-                                                                                    $x254 = 0;
-                                                                                    foreach (\mb_str_split((self::vocabAtArr($x246, $x249->index) ?? "0"), 1, 'UTF-8') as $x255) {
-                                                                                        $x256 = self::vocabCodePoint($x255);
-                                                                                        $x254 = $x256;
+                                                                                    $x173 = 0;
+                                                                                    foreach (\mb_str_split((self::vocabAtArr($x165, $x168->index) ?? "0"), 1, 'UTF-8') as $x174) {
+                                                                                        $x175 = self::vocabCodePoint($x174);
+                                                                                        $x173 = $x175;
                                                                                     }
-                                                                                    $x257 = self::i64($x251 - $x254);
-                                                                                    $x258 = self::i64($x249->index + 1);
-                                                                                    $x259 = (object) ["diff" => $x257, "index" => $x258];
+                                                                                    $x176 = self::i64($x170 - $x173);
+                                                                                    $x177 = self::i64($x168->index + 1);
+                                                                                    $x178 = (object) ["diff" => $x176, "index" => $x177];
                                                                                 }
-                                                                                $x249 = $x259;
+                                                                                $x168 = $x178;
                                                                             }
-                                                                            $x260 = $x249->diff;
-                                                                            $x261 = (($x260 < 0) ? -1 : (($x260 > 0) ? 1 : 0));
+                                                                            $x179 = $x168->diff;
+                                                                            $x180 = (($x179 < 0) ? -1 : (($x179 > 0) ? 1 : 0));
                                                                         }
-                                                                        $x262 = $x261;
+                                                                        $x181 = $x180;
                                                                     }
-                                                                    $x263 = $x262;
+                                                                    $x182 = $x181;
                                                                 }
-                                                                $x264 = $x263;
+                                                                $x183 = $x182;
                                                             }
-                                                            $x265 = $x264;
+                                                            $x184 = $x183;
                                                         }
-                                                        $x266 = $x265;
-                                                        if (($x244->negative !== $x242->negative)) {
-                                                            $x269 = ($x244->negative ? -1 : 1);
+                                                        $x185 = $x184;
+                                                        if (($x163->negative !== $x161->negative)) {
+                                                            $x188 = ($x163->negative ? -1 : 1);
                                                         } else {
-                                                            if ($x244->negative) {
-                                                                $x267 = self::i64(0 - $x266);
-                                                                $x268 = $x267;
+                                                            if ($x163->negative) {
+                                                                $x186 = self::i64(0 - $x185);
+                                                                $x187 = $x186;
                                                             } else {
-                                                                $x268 = $x266;
+                                                                $x187 = $x185;
                                                             }
-                                                            $x269 = $x268;
+                                                            $x188 = $x187;
                                                         }
-                                                        $x243 = (\in_array($x269, [1], true) || $x243);
+                                                        $x162 = (\in_array($x188, [-1], true) || $x162);
                                                     }
-                                                    $x270 = ($x243 ? ("error: " . $x53->label . " is invalid. Expected " . "at most " . $x53->maximum . ".") : "");
+                                                    $x189 = ($x162 ? ("error: " . $x79->label . " is invalid. Expected " . "at least " . $x79->minimum . ".") : "");
                                                 }
-                                                $x271 = $x270;
-                                                if (($x271 !== "")) {
-                                                    $x324 = $x271;
+                                                $x190 = $x189;
+                                                if (($x190 !== "")) {
+                                                    $x243 = $x190;
                                                 } else {
-                                                    if (($x53->exclusiveMaximum === "")) {
-                                                        $x323 = "";
+                                                    if (($x79->exclusiveMinimum === "")) {
+                                                        $x242 = "";
                                                     } else {
-                                                        if ((\str_starts_with($x53->exclusiveMaximum, "-") || (self::vocabIndexOf($x53->exclusiveMaximum, ".") >= 0))) {
-                                                            $x272 = (object) ["digits" => "", "exponent" => 0, "minusExponent" => false, "order" => 0, "phase" => "start"];
-                                                            foreach (\mb_str_split($x53->exclusiveMaximum, 1, 'UTF-8') as $x273) {
-                                                                if (($x272->phase === "invalid")) {
-                                                                    $x288 = $x272;
+                                                        if ((\str_starts_with($x79->exclusiveMinimum, "-") || (self::vocabIndexOf($x79->exclusiveMinimum, ".") >= 0))) {
+                                                            $x191 = (object) ["digits" => "", "exponent" => 0, "minusExponent" => false, "order" => 0, "phase" => "start"];
+                                                            foreach (\mb_str_split($x79->exclusiveMinimum, 1, 'UTF-8') as $x192) {
+                                                                if (($x191->phase === "invalid")) {
+                                                                    $x207 = $x191;
                                                                 } else {
-                                                                    $x274 = (self::vocabIndexOf("0123456789", $x273) >= 0);
-                                                                    $x275 = (($x272->phase === "dot") || ($x272->phase === "fraction"));
-                                                                    $x276 = ((($x272->phase === "e") || ($x272->phase === "sign")) || ($x272->phase === "exponent"));
-                                                                    $x277 = (($x272->digits === "") && ($x273 === "0"));
-                                                                    if (($x274 && $x276)) {
-                                                                        if (($x272->exponent >= 100000000)) {
-                                                                            $x282 = 1000000000;
+                                                                    $x193 = (self::vocabIndexOf("0123456789", $x192) >= 0);
+                                                                    $x194 = (($x191->phase === "dot") || ($x191->phase === "fraction"));
+                                                                    $x195 = ((($x191->phase === "e") || ($x191->phase === "sign")) || ($x191->phase === "exponent"));
+                                                                    $x196 = (($x191->digits === "") && ($x192 === "0"));
+                                                                    if (($x193 && $x195)) {
+                                                                        if (($x191->exponent >= 100000000)) {
+                                                                            $x201 = 1000000000;
                                                                         } else {
-                                                                            $x278 = self::i64($x272->exponent * 10);
-                                                                            $x279 = self::vocabCodePoint($x273);
-                                                                            $x280 = self::i64($x279 - 48);
-                                                                            $x281 = self::i64($x278 + $x280);
-                                                                            $x282 = $x281;
+                                                                            $x197 = self::i64($x191->exponent * 10);
+                                                                            $x198 = self::vocabCodePoint($x192);
+                                                                            $x199 = self::i64($x198 - 48);
+                                                                            $x200 = self::i64($x197 + $x199);
+                                                                            $x201 = $x200;
                                                                         }
-                                                                        $x283 = $x282;
+                                                                        $x202 = $x201;
                                                                     } else {
-                                                                        $x283 = $x272->exponent;
+                                                                        $x202 = $x191->exponent;
                                                                     }
-                                                                    if ((((!$x274) || $x276) || ($x275 !== $x277))) {
-                                                                        $x287 = $x272->order;
+                                                                    if ((((!$x193) || $x195) || ($x194 !== $x196))) {
+                                                                        $x206 = $x191->order;
                                                                     } else {
-                                                                        if ($x275) {
-                                                                            $x284 = self::i64($x272->order - 1);
-                                                                            $x286 = $x284;
+                                                                        if ($x194) {
+                                                                            $x203 = self::i64($x191->order - 1);
+                                                                            $x205 = $x203;
                                                                         } else {
-                                                                            $x285 = self::i64($x272->order + 1);
-                                                                            $x286 = $x285;
+                                                                            $x204 = self::i64($x191->order + 1);
+                                                                            $x205 = $x204;
                                                                         }
-                                                                        $x287 = $x286;
+                                                                        $x206 = $x205;
                                                                     }
-                                                                    $x288 = (object) ["digits" => ((($x274 && (!$x276)) && (!$x277)) ? ($x272->digits . $x273) : $x272->digits), "exponent" => $x283, "minusExponent" => ($x272->minusExponent || (($x272->phase === "e") && ($x273 === "-"))), "order" => $x287, "phase" => ($x274 ? ($x276 ? "exponent" : ($x275 ? "fraction" : "whole")) : ((($x272->phase === "start") && ($x273 === "-")) ? "minus" : (((true && ($x272->phase === "whole")) && ($x273 === ".")) ? "dot" : (((true && (($x272->phase === "whole") || ($x272->phase === "fraction"))) && (($x273 === "e") || ($x273 === "E"))) ? "e" : ((($x272->phase === "e") && (($x273 === "+") || ($x273 === "-"))) ? "sign" : "invalid")))))];
+                                                                    $x207 = (object) ["digits" => ((($x193 && (!$x195)) && (!$x196)) ? ($x191->digits . $x192) : $x191->digits), "exponent" => $x202, "minusExponent" => ($x191->minusExponent || (($x191->phase === "e") && ($x192 === "-"))), "order" => $x206, "phase" => ($x193 ? ($x195 ? "exponent" : ($x194 ? "fraction" : "whole")) : ((($x191->phase === "start") && ($x192 === "-")) ? "minus" : (((true && ($x191->phase === "whole")) && ($x192 === ".")) ? "dot" : (((true && (($x191->phase === "whole") || ($x191->phase === "fraction"))) && (($x192 === "e") || ($x192 === "E"))) ? "e" : ((($x191->phase === "e") && (($x192 === "+") || ($x192 === "-"))) ? "sign" : "invalid")))))];
                                                                 }
-                                                                $x272 = $x288;
+                                                                $x191 = $x207;
                                                             }
-                                                            $x289 = $x272;
-                                                            if ($x289->minusExponent) {
-                                                                $x290 = self::i64($x289->order - $x289->exponent);
-                                                                $x292 = $x290;
+                                                            $x208 = $x191;
+                                                            if ($x208->minusExponent) {
+                                                                $x209 = self::i64($x208->order - $x208->exponent);
+                                                                $x211 = $x209;
                                                             } else {
-                                                                $x291 = self::i64($x289->order + $x289->exponent);
-                                                                $x292 = $x291;
+                                                                $x210 = self::i64($x208->order + $x208->exponent);
+                                                                $x211 = $x210;
                                                             }
-                                                            $x294 = (object) ["negative" => (($x289->digits !== "") && \str_starts_with($x53->exclusiveMaximum, "-")), "order" => $x292, "significand" => $x289->digits, "valid" => ((($x289->phase === "whole") || ($x289->phase === "fraction")) || ($x289->phase === "exponent"))];
+                                                            $x213 = (object) ["negative" => (($x208->digits !== "") && \str_starts_with($x79->exclusiveMinimum, "-")), "order" => $x211, "significand" => $x208->digits, "valid" => ((($x208->phase === "whole") || ($x208->phase === "fraction")) || ($x208->phase === "exponent"))];
                                                         } else {
-                                                            $x293 = \count(\mb_str_split($x53->exclusiveMaximum, 1, 'UTF-8'));
-                                                            $x294 = (object) ["negative" => false, "order" => $x293, "significand" => (($x53->exclusiveMaximum === "0") ? "" : $x53->exclusiveMaximum), "valid" => true];
+                                                            $x212 = \count(\mb_str_split($x79->exclusiveMinimum, 1, 'UTF-8'));
+                                                            $x213 = (object) ["negative" => false, "order" => $x212, "significand" => (($x79->exclusiveMinimum === "0") ? "" : $x79->exclusiveMinimum), "valid" => true];
                                                         }
-                                                        $x295 = $x294;
-                                                        $x296 = false;
-                                                        foreach ($x109 as $x297) {
-                                                            if (($x297->significand === "")) {
-                                                                $x318 = (($x295->significand === "") ? 0 : -1);
+                                                        $x214 = $x213;
+                                                        $x215 = false;
+                                                        foreach ($x135 as $x216) {
+                                                            if (($x216->significand === "")) {
+                                                                $x237 = (($x214->significand === "") ? 0 : -1);
                                                             } else {
-                                                                if (($x295->significand === "")) {
-                                                                    $x317 = 1;
+                                                                if (($x214->significand === "")) {
+                                                                    $x236 = 1;
                                                                 } else {
-                                                                    if (($x297->order < $x295->order)) {
-                                                                        $x316 = -1;
+                                                                    if (($x216->order < $x214->order)) {
+                                                                        $x235 = -1;
                                                                     } else {
-                                                                        if (($x297->order > $x295->order)) {
-                                                                            $x315 = 1;
+                                                                        if (($x216->order > $x214->order)) {
+                                                                            $x234 = 1;
                                                                         } else {
-                                                                            if (($x297->significand === $x295->significand)) {
-                                                                                $x314 = 0;
+                                                                            if (($x216->significand === $x214->significand)) {
+                                                                                $x233 = 0;
                                                                             } else {
-                                                                                $x298 = \mb_str_split($x297->significand, 1, 'UTF-8');
-                                                                                $x299 = \mb_str_split($x295->significand, 1, 'UTF-8');
-                                                                                $x302 = (object) ["diff" => 0, "index" => 0];
-                                                                                $x300 = \count($x298);
-                                                                                $x301 = \count($x299);
-                                                                                foreach ((($x300 >= $x301) ? $x298 : $x299) as $_) {
-                                                                                    if (($x302->diff !== 0)) {
-                                                                                        $x312 = $x302;
+                                                                                $x217 = \mb_str_split($x216->significand, 1, 'UTF-8');
+                                                                                $x218 = \mb_str_split($x214->significand, 1, 'UTF-8');
+                                                                                $x221 = (object) ["diff" => 0, "index" => 0];
+                                                                                $x219 = \count($x217);
+                                                                                $x220 = \count($x218);
+                                                                                foreach ((($x219 >= $x220) ? $x217 : $x218) as $_) {
+                                                                                    if (($x221->diff !== 0)) {
+                                                                                        $x231 = $x221;
                                                                                     } else {
-                                                                                        $x304 = 0;
-                                                                                        foreach (\mb_str_split((self::vocabAtArr($x298, $x302->index) ?? "0"), 1, 'UTF-8') as $x305) {
-                                                                                            $x306 = self::vocabCodePoint($x305);
-                                                                                            $x304 = $x306;
+                                                                                        $x223 = 0;
+                                                                                        foreach (\mb_str_split((self::vocabAtArr($x217, $x221->index) ?? "0"), 1, 'UTF-8') as $x224) {
+                                                                                            $x225 = self::vocabCodePoint($x224);
+                                                                                            $x223 = $x225;
                                                                                         }
-                                                                                        $x307 = 0;
-                                                                                        foreach (\mb_str_split((self::vocabAtArr($x299, $x302->index) ?? "0"), 1, 'UTF-8') as $x308) {
-                                                                                            $x309 = self::vocabCodePoint($x308);
-                                                                                            $x307 = $x309;
+                                                                                        $x226 = 0;
+                                                                                        foreach (\mb_str_split((self::vocabAtArr($x218, $x221->index) ?? "0"), 1, 'UTF-8') as $x227) {
+                                                                                            $x228 = self::vocabCodePoint($x227);
+                                                                                            $x226 = $x228;
                                                                                         }
-                                                                                        $x310 = self::i64($x304 - $x307);
-                                                                                        $x311 = self::i64($x302->index + 1);
-                                                                                        $x312 = (object) ["diff" => $x310, "index" => $x311];
+                                                                                        $x229 = self::i64($x223 - $x226);
+                                                                                        $x230 = self::i64($x221->index + 1);
+                                                                                        $x231 = (object) ["diff" => $x229, "index" => $x230];
                                                                                     }
-                                                                                    $x302 = $x312;
+                                                                                    $x221 = $x231;
                                                                                 }
-                                                                                $x313 = $x302->diff;
-                                                                                $x314 = (($x313 < 0) ? -1 : (($x313 > 0) ? 1 : 0));
+                                                                                $x232 = $x221->diff;
+                                                                                $x233 = (($x232 < 0) ? -1 : (($x232 > 0) ? 1 : 0));
                                                                             }
-                                                                            $x315 = $x314;
+                                                                            $x234 = $x233;
                                                                         }
-                                                                        $x316 = $x315;
+                                                                        $x235 = $x234;
                                                                     }
-                                                                    $x317 = $x316;
+                                                                    $x236 = $x235;
                                                                 }
-                                                                $x318 = $x317;
+                                                                $x237 = $x236;
                                                             }
-                                                            $x319 = $x318;
-                                                            if (($x297->negative !== $x295->negative)) {
-                                                                $x322 = ($x297->negative ? -1 : 1);
+                                                            $x238 = $x237;
+                                                            if (($x216->negative !== $x214->negative)) {
+                                                                $x241 = ($x216->negative ? -1 : 1);
                                                             } else {
-                                                                if ($x297->negative) {
-                                                                    $x320 = self::i64(0 - $x319);
-                                                                    $x321 = $x320;
+                                                                if ($x216->negative) {
+                                                                    $x239 = self::i64(0 - $x238);
+                                                                    $x240 = $x239;
                                                                 } else {
-                                                                    $x321 = $x319;
+                                                                    $x240 = $x238;
                                                                 }
-                                                                $x322 = $x321;
+                                                                $x241 = $x240;
                                                             }
-                                                            $x296 = (\in_array($x322, [0, 1], true) || $x296);
+                                                            $x215 = (\in_array($x241, [-1, 0], true) || $x215);
                                                         }
-                                                        $x323 = ($x296 ? ("error: " . $x53->label . " is invalid. Expected " . "less than " . $x53->exclusiveMaximum . ".") : "");
+                                                        $x242 = ($x215 ? ("error: " . $x79->label . " is invalid. Expected " . "more than " . $x79->exclusiveMinimum . ".") : "");
                                                     }
-                                                    $x324 = $x323;
+                                                    $x243 = $x242;
                                                 }
-                                                $x325 = $x324;
-                                            }
-                                            $x326 = $x325;
-                                        }
-                                        $x327 = $x326;
-                                    }
-                                    $x328 = $x327;
-                                }
-                                $x329 = $x328;
-                            }
-                            $x330 = $x329;
-                        }
-                        $x52 = $x330;
-                    }
-                    $x331 = $x52;
-                    $x332 = [];
-                    foreach ($x7 as $x333) {
-                        $x334 = false;
-                        foreach ($x14 as $x335) {
-                            $x334 = (($x335->key === $x333->key) || $x334);
-                        }
-                        if ((!$x334)) {
-                            $x332[] = $x333;
-                        }
-                    }
-                    $x336 = \array_merge($x14, $x332);
-                    $x337 = "";
-                    foreach ($node->options as $x338) {
-                        if ((($x337 !== "") || (!$x338->mandatory))) {
-                            $x341 = true;
-                        } else {
-                            $x339 = false;
-                            foreach ($x7 as $x340) {
-                                $x339 = (($x340->key === $x338->key) || $x339);
-                            }
-                            $x341 = $x339;
-                        }
-                        $x337 = ($x341 ? $x337 : ("error: required option '" . $x338->flags . "' not specified"));
-                    }
-                    $x342 = $x337;
-                    if (($x342 !== "")) {
-                        $x348 = $x342;
-                    } else {
-                        $x343 = "";
-                        foreach ($globalOptions->options as $x344) {
-                            if ((($x343 !== "") || (!$x344->mandatory))) {
-                                $x347 = true;
-                            } else {
-                                $x345 = false;
-                                foreach ($x14 as $x346) {
-                                    $x345 = (($x346->key === $x344->key) || $x345);
-                                }
-                                $x347 = $x345;
-                            }
-                            $x343 = ($x347 ? $x343 : ("error: required option '" . $x344->flags . "' not specified"));
-                        }
-                        $x348 = $x343;
-                    }
-                    $x349 = $x348;
-                    $x350 = \array_merge($t_n1, $t_n0);
-                    $x351 = (object) ["code" => "", "message" => ""];
-                    foreach ($node->constraints as $x352) {
-                        if (($x351->message !== "")) {
-                            $x398 = $x351;
-                        } else {
-                            $x353 = [];
-                            foreach ($x352->members as $x354) {
-                                if (($x354->argument < 0)) {
-                                    $x363 = \in_array($x354->key, $x350, true);
-                                } else {
-                                    $x356 = self::vocabAtArr($args, $x354->argument);
-                                    if ($x356 !== null) {
-                                        $x355 = $x356->kind;
-                                    } else {
-                                        $x355 = null;
-                                    }
-                                    if ((($x355 ?? "none") === "string")) {
-                                        $x360 = self::vocabAtArr($args, $x354->argument);
-                                        if ($x360 !== null) {
-                                            $x359 = $x360->value;
-                                        } else {
-                                            $x359 = null;
-                                        }
-                                        $x361 = [($x359 ?? "")];
-                                    } else {
-                                        $x358 = self::vocabAtArr($args, $x354->argument);
-                                        if ($x358 !== null) {
-                                            $x357 = $x358->values;
-                                        } else {
-                                            $x357 = null;
-                                        }
-                                        $x361 = ($x357 ?? []);
-                                    }
-                                    $x362 = \count($x361);
-                                    $x363 = ($x362 > 0);
-                                }
-                                if ($x363) {
-                                    $x353[] = $x354;
-                                }
-                            }
-                            $x364 = $x353;
-                            $x365 = [];
-                            foreach ($x352->members as $x366) {
-                                if (($x366->argument < 0)) {
-                                    $x375 = \in_array($x366->key, $x350, true);
-                                } else {
-                                    $x368 = self::vocabAtArr($args, $x366->argument);
-                                    if ($x368 !== null) {
-                                        $x367 = $x368->kind;
-                                    } else {
-                                        $x367 = null;
-                                    }
-                                    if ((($x367 ?? "none") === "string")) {
-                                        $x372 = self::vocabAtArr($args, $x366->argument);
-                                        if ($x372 !== null) {
-                                            $x371 = $x372->value;
-                                        } else {
-                                            $x371 = null;
-                                        }
-                                        $x373 = [($x371 ?? "")];
-                                    } else {
-                                        $x370 = self::vocabAtArr($args, $x366->argument);
-                                        if ($x370 !== null) {
-                                            $x369 = $x370->values;
-                                        } else {
-                                            $x369 = null;
-                                        }
-                                        $x373 = ($x369 ?? []);
-                                    }
-                                    $x374 = \count($x373);
-                                    $x375 = ($x374 > 0);
-                                }
-                                if ((!$x375)) {
-                                    $x365[] = $x366;
-                                }
-                            }
-                            $x376 = $x365;
-                            if (($x352->kind === "mutuallyExclusive")) {
-                                $x377 = \count($x364);
-                                $x378 = ($x377 > 1);
-                            } else {
-                                $x378 = false;
-                            }
-                            if ($x378) {
-                                $x379 = (self::vocabAtArr($x364, 0) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
-                                $x380 = (self::vocabAtArr($x364, 1) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
-                                $x397 = (object) ["code" => "commander.conflictingOption", "message" => ("error: " . (($x379->argument < 0) ? ("option '" . $x379->flags . "'") : ("argument '" . $x379->name . "'")) . " cannot be used with " . (($x380->argument < 0) ? ("option '" . $x380->flags . "'") : ("argument '" . $x380->name . "'")))];
-                            } else {
-                                if (($x352->kind === "requiredOneOf")) {
-                                    $x381 = \count($x364);
-                                    $x382 = ($x381 === 0);
-                                } else {
-                                    $x382 = false;
-                                }
-                                if ($x382) {
-                                    $x383 = (object) ["index" => 0, "text" => ""];
-                                    foreach ($x352->members as $x384) {
-                                        $x385 = self::i64($x383->index + 1);
-                                        if (($x383->index === 0)) {
-                                            $x388 = (($x384->argument < 0) ? ("option '" . $x384->flags . "'") : ("argument '" . $x384->name . "'"));
-                                        } else {
-                                            $x386 = \count($x352->members);
-                                            $x387 = self::i64($x386 - 1);
-                                            $x388 = ($x383->text . (($x383->index === $x387) ? " or " : ", ") . (($x384->argument < 0) ? ("option '" . $x384->flags . "'") : ("argument '" . $x384->name . "'")));
-                                        }
-                                        $x383 = (object) ["index" => $x385, "text" => $x388];
-                                    }
-                                    $x396 = (object) ["code" => "commander.missingMandatoryOptionValue", "message" => ("error: " . $x383->text . " is required")];
-                                } else {
-                                    if (($x352->kind === "requiredTogether")) {
-                                        $x389 = \count($x364);
-                                        $x390 = ($x389 > 0);
-                                    } else {
-                                        $x390 = false;
-                                    }
-                                    if ($x390) {
-                                        $x391 = \count($x376);
-                                        $x392 = ($x391 > 0);
-                                    } else {
-                                        $x392 = false;
-                                    }
-                                    if ($x392) {
-                                        $x393 = (self::vocabAtArr($x364, 0) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
-                                        $x394 = (self::vocabAtArr($x376, 0) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
-                                        $x395 = (object) ["code" => "commander.missingMandatoryOptionValue", "message" => ("error: " . (($x393->argument < 0) ? ("option '" . $x393->flags . "'") : ("argument '" . $x393->name . "'")) . " cannot be used without " . (($x394->argument < 0) ? ("option '" . $x394->flags . "'") : ("argument '" . $x394->name . "'")))];
-                                    } else {
-                                        $x395 = (object) ["code" => "", "message" => ""];
-                                    }
-                                    $x396 = $x395;
-                                }
-                                $x397 = $x396;
-                            }
-                            $x398 = $x397;
-                        }
-                        $x351 = $x398;
-                    }
-                    $x399 = $x351;
-                    if ((($x28 !== "") || ($x331 !== ""))) {
-                        $x400 = (($x28 !== "") ? $x28 : $x331);
-                        $x452 = (object) ["args" => [], "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => "commander.invalidArgument", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x400, "opts" => [], "showPrompt" => false, "stderr" => ($x400 . "\n"), "stdout" => ""];
-                    } else {
-                        if ($node->introspect) {
-                            $x401 = false;
-                            foreach ($x336 as $x402) {
-                                $x401 = ((($x402->key === "introspect") && (($x402->kind === "bool") ? $x402->bool : (($x402->kind === "string") ? ($x402->text !== "") : true))) || $x401);
-                            }
-                            $x403 = $x401;
-                        } else {
-                            $x403 = false;
-                        }
-                        if ($x403) {
-                            $x404 = (object) ["index" => 0, "items" => []];
-                            foreach ($node->arguments as $x405) {
-                                $x406 = self::i64($x404->index + 1);
-                                $x408 = self::vocabAtArr($args, $x404->index);
-                                if ($x408 !== null) {
-                                    $x407 = $x408->kind;
-                                } else {
-                                    $x407 = null;
-                                }
-                                if ((($x407 ?? "none") === "none")) {
-                                    $x415 = $x404->items;
-                                } else {
-                                    $x410 = self::vocabAtArr($args, $x404->index);
-                                    if ($x410 !== null) {
-                                        $x409 = $x410->kind;
-                                    } else {
-                                        $x409 = null;
-                                    }
-                                    $x412 = self::vocabAtArr($args, $x404->index);
-                                    if ($x412 !== null) {
-                                        $x411 = $x412->values;
-                                    } else {
-                                        $x411 = null;
-                                    }
-                                    $x414 = self::vocabAtArr($args, $x404->index);
-                                    if ($x414 !== null) {
-                                        $x413 = $x414->value;
-                                    } else {
-                                        $x413 = null;
-                                    }
-                                    $x415 = \array_merge($x404->items, [(object) ["bool" => false, "key" => ("<" . $x405->name . ">"), "kind" => ($x409 ?? "none"), "strings" => ($x411 ?? []), "text" => ($x413 ?? "")]]);
-                                }
-                                $x404 = (object) ["index" => $x406, "items" => $x415];
-                            }
-                            $x451 = (object) ["args" => $args, "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => \array_merge($x336, $x404->items), "kind" => "introspect", "message" => "", "opts" => $x7, "showPrompt" => false, "stderr" => "", "stdout" => ""];
-                        } else {
-                            if (($x349 !== "")) {
-                                $x450 = (object) ["args" => [], "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => "commander.missingMandatoryOptionValue", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x349, "opts" => [], "showPrompt" => false, "stderr" => ($x349 . "\n"), "stdout" => ""];
-                            } else {
-                                if (($x399->message !== "")) {
-                                    $x449 = (object) ["args" => [], "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => $x399->code, "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x399->message, "opts" => [], "showPrompt" => false, "stderr" => ($x399->message . "\n"), "stdout" => ""];
-                                } else {
-                                    if (($node->action === "extract")) {
-                                        $x448 = (object) ["args" => $args, "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => $x336, "kind" => "extract", "message" => "", "opts" => $x7, "showPrompt" => false, "stderr" => "", "stdout" => ""];
-                                    } else {
-                                        $x418 = [];
-                                        $x416 = [];
-                                        foreach ($globalOptions->options as $x417) {
-                                            if (($x417->mustExist && \in_array($x417->key, $t_n1, true))) {
-                                                $x416[] = $x417;
-                                            }
-                                        }
-                                        foreach ($x416 as $x419) {
-                                            $x422 = [];
-                                            $x420 = [];
-                                            foreach ($x14 as $x421) {
-                                                $x420 = (($x421->key === $x419->key) ? (($x421->kind === "bool") ? [($x421->bool ? "true" : "false")] : (($x421->kind === "string") ? [$x421->text] : $x421->strings)) : $x420);
-                                            }
-                                            foreach ($x420 as $x423) {
-                                                $x422[] = (object) ["message" => ("error: option '" . $x419->flags . "' argument is invalid. It must name a file that exists."), "path" => $x423];
-                                            }
-                                            $x418 = \array_merge($x418, $x422);
-                                        }
-                                        $x426 = [];
-                                        $x424 = [];
-                                        foreach ($node->options as $x425) {
-                                            if (($x425->mustExist && \in_array($x425->key, $t_n0, true))) {
-                                                $x424[] = $x425;
-                                            }
-                                        }
-                                        foreach ($x424 as $x427) {
-                                            $x430 = [];
-                                            $x428 = [];
-                                            foreach ($x7 as $x429) {
-                                                $x428 = (($x429->key === $x427->key) ? (($x429->kind === "bool") ? [($x429->bool ? "true" : "false")] : (($x429->kind === "string") ? [$x429->text] : $x429->strings)) : $x428);
-                                            }
-                                            foreach ($x428 as $x431) {
-                                                $x430[] = (object) ["message" => ("error: option '" . $x427->flags . "' argument is invalid. It must name a file that exists."), "path" => $x431];
-                                            }
-                                            $x426 = \array_merge($x426, $x430);
-                                        }
-                                        $x432 = (object) ["files" => [], "index" => 0];
-                                        foreach ($node->arguments as $x433) {
-                                            if ($x433->mustExist) {
-                                                $x441 = [];
-                                                $x435 = self::vocabAtArr($args, $x432->index);
-                                                if ($x435 !== null) {
-                                                    $x434 = $x435->kind;
+                                                $x244 = $x243;
+                                                if (($x244 !== "")) {
+                                                    $x351 = $x244;
                                                 } else {
-                                                    $x434 = null;
-                                                }
-                                                if ((($x434 ?? "none") === "string")) {
-                                                    $x439 = self::vocabAtArr($args, $x432->index);
-                                                    if ($x439 !== null) {
-                                                        $x438 = $x439->value;
+                                                    if (($x79->maximum === "")) {
+                                                        $x296 = "";
                                                     } else {
-                                                        $x438 = null;
+                                                        if ((\str_starts_with($x79->maximum, "-") || (self::vocabIndexOf($x79->maximum, ".") >= 0))) {
+                                                            $x245 = (object) ["digits" => "", "exponent" => 0, "minusExponent" => false, "order" => 0, "phase" => "start"];
+                                                            foreach (\mb_str_split($x79->maximum, 1, 'UTF-8') as $x246) {
+                                                                if (($x245->phase === "invalid")) {
+                                                                    $x261 = $x245;
+                                                                } else {
+                                                                    $x247 = (self::vocabIndexOf("0123456789", $x246) >= 0);
+                                                                    $x248 = (($x245->phase === "dot") || ($x245->phase === "fraction"));
+                                                                    $x249 = ((($x245->phase === "e") || ($x245->phase === "sign")) || ($x245->phase === "exponent"));
+                                                                    $x250 = (($x245->digits === "") && ($x246 === "0"));
+                                                                    if (($x247 && $x249)) {
+                                                                        if (($x245->exponent >= 100000000)) {
+                                                                            $x255 = 1000000000;
+                                                                        } else {
+                                                                            $x251 = self::i64($x245->exponent * 10);
+                                                                            $x252 = self::vocabCodePoint($x246);
+                                                                            $x253 = self::i64($x252 - 48);
+                                                                            $x254 = self::i64($x251 + $x253);
+                                                                            $x255 = $x254;
+                                                                        }
+                                                                        $x256 = $x255;
+                                                                    } else {
+                                                                        $x256 = $x245->exponent;
+                                                                    }
+                                                                    if ((((!$x247) || $x249) || ($x248 !== $x250))) {
+                                                                        $x260 = $x245->order;
+                                                                    } else {
+                                                                        if ($x248) {
+                                                                            $x257 = self::i64($x245->order - 1);
+                                                                            $x259 = $x257;
+                                                                        } else {
+                                                                            $x258 = self::i64($x245->order + 1);
+                                                                            $x259 = $x258;
+                                                                        }
+                                                                        $x260 = $x259;
+                                                                    }
+                                                                    $x261 = (object) ["digits" => ((($x247 && (!$x249)) && (!$x250)) ? ($x245->digits . $x246) : $x245->digits), "exponent" => $x256, "minusExponent" => ($x245->minusExponent || (($x245->phase === "e") && ($x246 === "-"))), "order" => $x260, "phase" => ($x247 ? ($x249 ? "exponent" : ($x248 ? "fraction" : "whole")) : ((($x245->phase === "start") && ($x246 === "-")) ? "minus" : (((true && ($x245->phase === "whole")) && ($x246 === ".")) ? "dot" : (((true && (($x245->phase === "whole") || ($x245->phase === "fraction"))) && (($x246 === "e") || ($x246 === "E"))) ? "e" : ((($x245->phase === "e") && (($x246 === "+") || ($x246 === "-"))) ? "sign" : "invalid")))))];
+                                                                }
+                                                                $x245 = $x261;
+                                                            }
+                                                            $x262 = $x245;
+                                                            if ($x262->minusExponent) {
+                                                                $x263 = self::i64($x262->order - $x262->exponent);
+                                                                $x265 = $x263;
+                                                            } else {
+                                                                $x264 = self::i64($x262->order + $x262->exponent);
+                                                                $x265 = $x264;
+                                                            }
+                                                            $x267 = (object) ["negative" => (($x262->digits !== "") && \str_starts_with($x79->maximum, "-")), "order" => $x265, "significand" => $x262->digits, "valid" => ((($x262->phase === "whole") || ($x262->phase === "fraction")) || ($x262->phase === "exponent"))];
+                                                        } else {
+                                                            $x266 = \count(\mb_str_split($x79->maximum, 1, 'UTF-8'));
+                                                            $x267 = (object) ["negative" => false, "order" => $x266, "significand" => (($x79->maximum === "0") ? "" : $x79->maximum), "valid" => true];
+                                                        }
+                                                        $x268 = $x267;
+                                                        $x269 = false;
+                                                        foreach ($x135 as $x270) {
+                                                            if (($x270->significand === "")) {
+                                                                $x291 = (($x268->significand === "") ? 0 : -1);
+                                                            } else {
+                                                                if (($x268->significand === "")) {
+                                                                    $x290 = 1;
+                                                                } else {
+                                                                    if (($x270->order < $x268->order)) {
+                                                                        $x289 = -1;
+                                                                    } else {
+                                                                        if (($x270->order > $x268->order)) {
+                                                                            $x288 = 1;
+                                                                        } else {
+                                                                            if (($x270->significand === $x268->significand)) {
+                                                                                $x287 = 0;
+                                                                            } else {
+                                                                                $x271 = \mb_str_split($x270->significand, 1, 'UTF-8');
+                                                                                $x272 = \mb_str_split($x268->significand, 1, 'UTF-8');
+                                                                                $x275 = (object) ["diff" => 0, "index" => 0];
+                                                                                $x273 = \count($x271);
+                                                                                $x274 = \count($x272);
+                                                                                foreach ((($x273 >= $x274) ? $x271 : $x272) as $_) {
+                                                                                    if (($x275->diff !== 0)) {
+                                                                                        $x285 = $x275;
+                                                                                    } else {
+                                                                                        $x277 = 0;
+                                                                                        foreach (\mb_str_split((self::vocabAtArr($x271, $x275->index) ?? "0"), 1, 'UTF-8') as $x278) {
+                                                                                            $x279 = self::vocabCodePoint($x278);
+                                                                                            $x277 = $x279;
+                                                                                        }
+                                                                                        $x280 = 0;
+                                                                                        foreach (\mb_str_split((self::vocabAtArr($x272, $x275->index) ?? "0"), 1, 'UTF-8') as $x281) {
+                                                                                            $x282 = self::vocabCodePoint($x281);
+                                                                                            $x280 = $x282;
+                                                                                        }
+                                                                                        $x283 = self::i64($x277 - $x280);
+                                                                                        $x284 = self::i64($x275->index + 1);
+                                                                                        $x285 = (object) ["diff" => $x283, "index" => $x284];
+                                                                                    }
+                                                                                    $x275 = $x285;
+                                                                                }
+                                                                                $x286 = $x275->diff;
+                                                                                $x287 = (($x286 < 0) ? -1 : (($x286 > 0) ? 1 : 0));
+                                                                            }
+                                                                            $x288 = $x287;
+                                                                        }
+                                                                        $x289 = $x288;
+                                                                    }
+                                                                    $x290 = $x289;
+                                                                }
+                                                                $x291 = $x290;
+                                                            }
+                                                            $x292 = $x291;
+                                                            if (($x270->negative !== $x268->negative)) {
+                                                                $x295 = ($x270->negative ? -1 : 1);
+                                                            } else {
+                                                                if ($x270->negative) {
+                                                                    $x293 = self::i64(0 - $x292);
+                                                                    $x294 = $x293;
+                                                                } else {
+                                                                    $x294 = $x292;
+                                                                }
+                                                                $x295 = $x294;
+                                                            }
+                                                            $x269 = (\in_array($x295, [1], true) || $x269);
+                                                        }
+                                                        $x296 = ($x269 ? ("error: " . $x79->label . " is invalid. Expected " . "at most " . $x79->maximum . ".") : "");
                                                     }
-                                                    $x440 = [($x438 ?? "")];
-                                                } else {
-                                                    $x437 = self::vocabAtArr($args, $x432->index);
-                                                    if ($x437 !== null) {
-                                                        $x436 = $x437->values;
+                                                    $x297 = $x296;
+                                                    if (($x297 !== "")) {
+                                                        $x350 = $x297;
                                                     } else {
-                                                        $x436 = null;
+                                                        if (($x79->exclusiveMaximum === "")) {
+                                                            $x349 = "";
+                                                        } else {
+                                                            if ((\str_starts_with($x79->exclusiveMaximum, "-") || (self::vocabIndexOf($x79->exclusiveMaximum, ".") >= 0))) {
+                                                                $x298 = (object) ["digits" => "", "exponent" => 0, "minusExponent" => false, "order" => 0, "phase" => "start"];
+                                                                foreach (\mb_str_split($x79->exclusiveMaximum, 1, 'UTF-8') as $x299) {
+                                                                    if (($x298->phase === "invalid")) {
+                                                                        $x314 = $x298;
+                                                                    } else {
+                                                                        $x300 = (self::vocabIndexOf("0123456789", $x299) >= 0);
+                                                                        $x301 = (($x298->phase === "dot") || ($x298->phase === "fraction"));
+                                                                        $x302 = ((($x298->phase === "e") || ($x298->phase === "sign")) || ($x298->phase === "exponent"));
+                                                                        $x303 = (($x298->digits === "") && ($x299 === "0"));
+                                                                        if (($x300 && $x302)) {
+                                                                            if (($x298->exponent >= 100000000)) {
+                                                                                $x308 = 1000000000;
+                                                                            } else {
+                                                                                $x304 = self::i64($x298->exponent * 10);
+                                                                                $x305 = self::vocabCodePoint($x299);
+                                                                                $x306 = self::i64($x305 - 48);
+                                                                                $x307 = self::i64($x304 + $x306);
+                                                                                $x308 = $x307;
+                                                                            }
+                                                                            $x309 = $x308;
+                                                                        } else {
+                                                                            $x309 = $x298->exponent;
+                                                                        }
+                                                                        if ((((!$x300) || $x302) || ($x301 !== $x303))) {
+                                                                            $x313 = $x298->order;
+                                                                        } else {
+                                                                            if ($x301) {
+                                                                                $x310 = self::i64($x298->order - 1);
+                                                                                $x312 = $x310;
+                                                                            } else {
+                                                                                $x311 = self::i64($x298->order + 1);
+                                                                                $x312 = $x311;
+                                                                            }
+                                                                            $x313 = $x312;
+                                                                        }
+                                                                        $x314 = (object) ["digits" => ((($x300 && (!$x302)) && (!$x303)) ? ($x298->digits . $x299) : $x298->digits), "exponent" => $x309, "minusExponent" => ($x298->minusExponent || (($x298->phase === "e") && ($x299 === "-"))), "order" => $x313, "phase" => ($x300 ? ($x302 ? "exponent" : ($x301 ? "fraction" : "whole")) : ((($x298->phase === "start") && ($x299 === "-")) ? "minus" : (((true && ($x298->phase === "whole")) && ($x299 === ".")) ? "dot" : (((true && (($x298->phase === "whole") || ($x298->phase === "fraction"))) && (($x299 === "e") || ($x299 === "E"))) ? "e" : ((($x298->phase === "e") && (($x299 === "+") || ($x299 === "-"))) ? "sign" : "invalid")))))];
+                                                                    }
+                                                                    $x298 = $x314;
+                                                                }
+                                                                $x315 = $x298;
+                                                                if ($x315->minusExponent) {
+                                                                    $x316 = self::i64($x315->order - $x315->exponent);
+                                                                    $x318 = $x316;
+                                                                } else {
+                                                                    $x317 = self::i64($x315->order + $x315->exponent);
+                                                                    $x318 = $x317;
+                                                                }
+                                                                $x320 = (object) ["negative" => (($x315->digits !== "") && \str_starts_with($x79->exclusiveMaximum, "-")), "order" => $x318, "significand" => $x315->digits, "valid" => ((($x315->phase === "whole") || ($x315->phase === "fraction")) || ($x315->phase === "exponent"))];
+                                                            } else {
+                                                                $x319 = \count(\mb_str_split($x79->exclusiveMaximum, 1, 'UTF-8'));
+                                                                $x320 = (object) ["negative" => false, "order" => $x319, "significand" => (($x79->exclusiveMaximum === "0") ? "" : $x79->exclusiveMaximum), "valid" => true];
+                                                            }
+                                                            $x321 = $x320;
+                                                            $x322 = false;
+                                                            foreach ($x135 as $x323) {
+                                                                if (($x323->significand === "")) {
+                                                                    $x344 = (($x321->significand === "") ? 0 : -1);
+                                                                } else {
+                                                                    if (($x321->significand === "")) {
+                                                                        $x343 = 1;
+                                                                    } else {
+                                                                        if (($x323->order < $x321->order)) {
+                                                                            $x342 = -1;
+                                                                        } else {
+                                                                            if (($x323->order > $x321->order)) {
+                                                                                $x341 = 1;
+                                                                            } else {
+                                                                                if (($x323->significand === $x321->significand)) {
+                                                                                    $x340 = 0;
+                                                                                } else {
+                                                                                    $x324 = \mb_str_split($x323->significand, 1, 'UTF-8');
+                                                                                    $x325 = \mb_str_split($x321->significand, 1, 'UTF-8');
+                                                                                    $x328 = (object) ["diff" => 0, "index" => 0];
+                                                                                    $x326 = \count($x324);
+                                                                                    $x327 = \count($x325);
+                                                                                    foreach ((($x326 >= $x327) ? $x324 : $x325) as $_) {
+                                                                                        if (($x328->diff !== 0)) {
+                                                                                            $x338 = $x328;
+                                                                                        } else {
+                                                                                            $x330 = 0;
+                                                                                            foreach (\mb_str_split((self::vocabAtArr($x324, $x328->index) ?? "0"), 1, 'UTF-8') as $x331) {
+                                                                                                $x332 = self::vocabCodePoint($x331);
+                                                                                                $x330 = $x332;
+                                                                                            }
+                                                                                            $x333 = 0;
+                                                                                            foreach (\mb_str_split((self::vocabAtArr($x325, $x328->index) ?? "0"), 1, 'UTF-8') as $x334) {
+                                                                                                $x335 = self::vocabCodePoint($x334);
+                                                                                                $x333 = $x335;
+                                                                                            }
+                                                                                            $x336 = self::i64($x330 - $x333);
+                                                                                            $x337 = self::i64($x328->index + 1);
+                                                                                            $x338 = (object) ["diff" => $x336, "index" => $x337];
+                                                                                        }
+                                                                                        $x328 = $x338;
+                                                                                    }
+                                                                                    $x339 = $x328->diff;
+                                                                                    $x340 = (($x339 < 0) ? -1 : (($x339 > 0) ? 1 : 0));
+                                                                                }
+                                                                                $x341 = $x340;
+                                                                            }
+                                                                            $x342 = $x341;
+                                                                        }
+                                                                        $x343 = $x342;
+                                                                    }
+                                                                    $x344 = $x343;
+                                                                }
+                                                                $x345 = $x344;
+                                                                if (($x323->negative !== $x321->negative)) {
+                                                                    $x348 = ($x323->negative ? -1 : 1);
+                                                                } else {
+                                                                    if ($x323->negative) {
+                                                                        $x346 = self::i64(0 - $x345);
+                                                                        $x347 = $x346;
+                                                                    } else {
+                                                                        $x347 = $x345;
+                                                                    }
+                                                                    $x348 = $x347;
+                                                                }
+                                                                $x322 = (\in_array($x348, [0, 1], true) || $x322);
+                                                            }
+                                                            $x349 = ($x322 ? ("error: " . $x79->label . " is invalid. Expected " . "less than " . $x79->exclusiveMaximum . ".") : "");
+                                                        }
+                                                        $x350 = $x349;
                                                     }
-                                                    $x440 = ($x436 ?? []);
+                                                    $x351 = $x350;
                                                 }
-                                                foreach ($x440 as $x442) {
-                                                    $x441[] = (object) ["message" => ("error: argument '" . $x433->name . "' is invalid. It must name a file that exists."), "path" => $x442];
-                                                }
-                                                $x443 = \array_merge($x432->files, $x441);
+                                                $x352 = $x351;
+                                            }
+                                            $x353 = $x352;
+                                        }
+                                        $x354 = $x353;
+                                    }
+                                    $x355 = $x354;
+                                }
+                                $x356 = $x355;
+                            }
+                            $x78 = $x356;
+                        }
+                        $x357 = $x78;
+                        $x358 = [];
+                        foreach ($x33 as $x359) {
+                            $x360 = false;
+                            foreach ($x40 as $x361) {
+                                $x360 = (($x361->key === $x359->key) || $x360);
+                            }
+                            if ((!$x360)) {
+                                $x358[] = $x359;
+                            }
+                        }
+                        $x362 = \array_merge($x40, $x358);
+                        $x363 = "";
+                        foreach ($node->options as $x364) {
+                            if ((($x363 !== "") || (!$x364->mandatory))) {
+                                $x367 = true;
+                            } else {
+                                $x365 = false;
+                                foreach ($x33 as $x366) {
+                                    $x365 = (($x366->key === $x364->key) || $x365);
+                                }
+                                $x367 = $x365;
+                            }
+                            $x363 = ($x367 ? $x363 : ("error: required option '" . $x364->flags . "' not specified"));
+                        }
+                        $x368 = $x363;
+                        if (($x368 !== "")) {
+                            $x374 = $x368;
+                        } else {
+                            $x369 = "";
+                            foreach ($globalOptions->options as $x370) {
+                                if ((($x369 !== "") || (!$x370->mandatory))) {
+                                    $x373 = true;
+                                } else {
+                                    $x371 = false;
+                                    foreach ($x40 as $x372) {
+                                        $x371 = (($x372->key === $x370->key) || $x371);
+                                    }
+                                    $x373 = $x371;
+                                }
+                                $x369 = ($x373 ? $x369 : ("error: required option '" . $x370->flags . "' not specified"));
+                            }
+                            $x374 = $x369;
+                        }
+                        $x375 = $x374;
+                        $x376 = \array_merge($t_n1, $t_n0);
+                        $x377 = (object) ["code" => "", "message" => ""];
+                        foreach ($node->constraints as $x378) {
+                            if (($x377->message !== "")) {
+                                $x424 = $x377;
+                            } else {
+                                $x379 = [];
+                                foreach ($x378->members as $x380) {
+                                    if (($x380->argument < 0)) {
+                                        $x389 = \in_array($x380->key, $x376, true);
+                                    } else {
+                                        $x382 = self::vocabAtArr($args, $x380->argument);
+                                        if ($x382 !== null) {
+                                            $x381 = $x382->kind;
+                                        } else {
+                                            $x381 = null;
+                                        }
+                                        if ((($x381 ?? "none") === "string")) {
+                                            $x386 = self::vocabAtArr($args, $x380->argument);
+                                            if ($x386 !== null) {
+                                                $x385 = $x386->value;
                                             } else {
-                                                $x443 = $x432->files;
+                                                $x385 = null;
                                             }
-                                            $x444 = self::i64($x432->index + 1);
-                                            $x432 = (object) ["files" => $x443, "index" => $x444];
-                                        }
-                                        if ($node->llm) {
-                                            $x445 = false;
-                                            foreach ($x7 as $x446) {
-                                                $x445 = ((($x446->key === "showPrompt") && (($x446->kind === "bool") ? $x446->bool : (($x446->kind === "string") ? ($x446->text !== "") : true))) || $x445);
-                                            }
-                                            $x447 = $x445;
+                                            $x387 = [($x385 ?? "")];
                                         } else {
-                                            $x447 = false;
+                                            $x384 = self::vocabAtArr($args, $x380->argument);
+                                            if ($x384 !== null) {
+                                                $x383 = $x384->values;
+                                            } else {
+                                                $x383 = null;
+                                            }
+                                            $x387 = ($x383 ?? []);
                                         }
-                                        $x448 = (object) ["args" => $args, "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => "", "exitCode" => 0, "files" => \array_merge($x418, $x426, $x432->files), "globals" => $x336, "kind" => "run", "message" => "", "opts" => $x7, "showPrompt" => $x447, "stderr" => "", "stdout" => ""];
+                                        $x388 = \count($x387);
+                                        $x389 = ($x388 > 0);
                                     }
-                                    $x449 = $x448;
+                                    if ($x389) {
+                                        $x379[] = $x380;
+                                    }
                                 }
-                                $x450 = $x449;
+                                $x390 = $x379;
+                                $x391 = [];
+                                foreach ($x378->members as $x392) {
+                                    if (($x392->argument < 0)) {
+                                        $x401 = \in_array($x392->key, $x376, true);
+                                    } else {
+                                        $x394 = self::vocabAtArr($args, $x392->argument);
+                                        if ($x394 !== null) {
+                                            $x393 = $x394->kind;
+                                        } else {
+                                            $x393 = null;
+                                        }
+                                        if ((($x393 ?? "none") === "string")) {
+                                            $x398 = self::vocabAtArr($args, $x392->argument);
+                                            if ($x398 !== null) {
+                                                $x397 = $x398->value;
+                                            } else {
+                                                $x397 = null;
+                                            }
+                                            $x399 = [($x397 ?? "")];
+                                        } else {
+                                            $x396 = self::vocabAtArr($args, $x392->argument);
+                                            if ($x396 !== null) {
+                                                $x395 = $x396->values;
+                                            } else {
+                                                $x395 = null;
+                                            }
+                                            $x399 = ($x395 ?? []);
+                                        }
+                                        $x400 = \count($x399);
+                                        $x401 = ($x400 > 0);
+                                    }
+                                    if ((!$x401)) {
+                                        $x391[] = $x392;
+                                    }
+                                }
+                                $x402 = $x391;
+                                if (($x378->kind === "mutuallyExclusive")) {
+                                    $x403 = \count($x390);
+                                    $x404 = ($x403 > 1);
+                                } else {
+                                    $x404 = false;
+                                }
+                                if ($x404) {
+                                    $x405 = (self::vocabAtArr($x390, 0) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
+                                    $x406 = (self::vocabAtArr($x390, 1) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
+                                    $x423 = (object) ["code" => "commander.conflictingOption", "message" => ("error: " . (($x405->argument < 0) ? ("option '" . $x405->flags . "'") : ("argument '" . $x405->name . "'")) . " cannot be used with " . (($x406->argument < 0) ? ("option '" . $x406->flags . "'") : ("argument '" . $x406->name . "'")))];
+                                } else {
+                                    if (($x378->kind === "requiredOneOf")) {
+                                        $x407 = \count($x390);
+                                        $x408 = ($x407 === 0);
+                                    } else {
+                                        $x408 = false;
+                                    }
+                                    if ($x408) {
+                                        $x409 = (object) ["index" => 0, "text" => ""];
+                                        foreach ($x378->members as $x410) {
+                                            $x411 = self::i64($x409->index + 1);
+                                            if (($x409->index === 0)) {
+                                                $x414 = (($x410->argument < 0) ? ("option '" . $x410->flags . "'") : ("argument '" . $x410->name . "'"));
+                                            } else {
+                                                $x412 = \count($x378->members);
+                                                $x413 = self::i64($x412 - 1);
+                                                $x414 = ($x409->text . (($x409->index === $x413) ? " or " : ", ") . (($x410->argument < 0) ? ("option '" . $x410->flags . "'") : ("argument '" . $x410->name . "'")));
+                                            }
+                                            $x409 = (object) ["index" => $x411, "text" => $x414];
+                                        }
+                                        $x422 = (object) ["code" => "commander.missingMandatoryOptionValue", "message" => ("error: " . $x409->text . " is required")];
+                                    } else {
+                                        if (($x378->kind === "requiredTogether")) {
+                                            $x415 = \count($x390);
+                                            $x416 = ($x415 > 0);
+                                        } else {
+                                            $x416 = false;
+                                        }
+                                        if ($x416) {
+                                            $x417 = \count($x402);
+                                            $x418 = ($x417 > 0);
+                                        } else {
+                                            $x418 = false;
+                                        }
+                                        if ($x418) {
+                                            $x419 = (self::vocabAtArr($x390, 0) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
+                                            $x420 = (self::vocabAtArr($x402, 0) ?? (object) ["argument" => -1, "flags" => "", "key" => "", "name" => ""]);
+                                            $x421 = (object) ["code" => "commander.missingMandatoryOptionValue", "message" => ("error: " . (($x419->argument < 0) ? ("option '" . $x419->flags . "'") : ("argument '" . $x419->name . "'")) . " cannot be used without " . (($x420->argument < 0) ? ("option '" . $x420->flags . "'") : ("argument '" . $x420->name . "'")))];
+                                        } else {
+                                            $x421 = (object) ["code" => "", "message" => ""];
+                                        }
+                                        $x422 = $x421;
+                                    }
+                                    $x423 = $x422;
+                                }
+                                $x424 = $x423;
                             }
-                            $x451 = $x450;
+                            $x377 = $x424;
                         }
-                        $x452 = $x451;
+                        $x425 = $x377;
+                        if ((($x54 !== "") || ($x357 !== ""))) {
+                            $x426 = (($x54 !== "") ? $x54 : $x357);
+                            $x478 = (object) ["args" => [], "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => "commander.invalidArgument", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x426, "opts" => [], "showPrompt" => false, "stderr" => ($x426 . "\n"), "stdout" => ""];
+                        } else {
+                            if ($node->introspect) {
+                                $x427 = false;
+                                foreach ($x362 as $x428) {
+                                    $x427 = ((($x428->key === "introspect") && (($x428->kind === "bool") ? $x428->bool : (($x428->kind === "string") ? ($x428->text !== "") : true))) || $x427);
+                                }
+                                $x429 = $x427;
+                            } else {
+                                $x429 = false;
+                            }
+                            if ($x429) {
+                                $x430 = (object) ["index" => 0, "items" => []];
+                                foreach ($node->arguments as $x431) {
+                                    $x432 = self::i64($x430->index + 1);
+                                    $x434 = self::vocabAtArr($args, $x430->index);
+                                    if ($x434 !== null) {
+                                        $x433 = $x434->kind;
+                                    } else {
+                                        $x433 = null;
+                                    }
+                                    if ((($x433 ?? "none") === "none")) {
+                                        $x441 = $x430->items;
+                                    } else {
+                                        $x436 = self::vocabAtArr($args, $x430->index);
+                                        if ($x436 !== null) {
+                                            $x435 = $x436->kind;
+                                        } else {
+                                            $x435 = null;
+                                        }
+                                        $x438 = self::vocabAtArr($args, $x430->index);
+                                        if ($x438 !== null) {
+                                            $x437 = $x438->values;
+                                        } else {
+                                            $x437 = null;
+                                        }
+                                        $x440 = self::vocabAtArr($args, $x430->index);
+                                        if ($x440 !== null) {
+                                            $x439 = $x440->value;
+                                        } else {
+                                            $x439 = null;
+                                        }
+                                        $x441 = \array_merge($x430->items, [(object) ["bool" => false, "key" => ("<" . $x431->name . ">"), "kind" => ($x435 ?? "none"), "strings" => ($x437 ?? []), "text" => ($x439 ?? "")]]);
+                                    }
+                                    $x430 = (object) ["index" => $x432, "items" => $x441];
+                                }
+                                $x477 = (object) ["args" => $args, "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => \array_merge($x362, $x430->items), "kind" => "introspect", "message" => "", "opts" => $x33, "showPrompt" => false, "stderr" => "", "stdout" => ""];
+                            } else {
+                                if (($x375 !== "")) {
+                                    $x476 = (object) ["args" => [], "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => "commander.missingMandatoryOptionValue", "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x375, "opts" => [], "showPrompt" => false, "stderr" => ($x375 . "\n"), "stdout" => ""];
+                                } else {
+                                    if (($x425->message !== "")) {
+                                        $x475 = (object) ["args" => [], "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => $x425->code, "exitCode" => 1, "files" => [], "globals" => [], "kind" => "usageError", "message" => $x425->message, "opts" => [], "showPrompt" => false, "stderr" => ($x425->message . "\n"), "stdout" => ""];
+                                    } else {
+                                        if (($node->action === "extract")) {
+                                            $x474 = (object) ["args" => $args, "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => $x362, "kind" => "extract", "message" => "", "opts" => $x33, "showPrompt" => false, "stderr" => "", "stdout" => ""];
+                                        } else {
+                                            $x444 = [];
+                                            $x442 = [];
+                                            foreach ($globalOptions->options as $x443) {
+                                                if (($x443->mustExist && \in_array($x443->key, $t_n1, true))) {
+                                                    $x442[] = $x443;
+                                                }
+                                            }
+                                            foreach ($x442 as $x445) {
+                                                $x448 = [];
+                                                $x446 = [];
+                                                foreach ($x40 as $x447) {
+                                                    $x446 = (($x447->key === $x445->key) ? (($x447->kind === "bool") ? [($x447->bool ? "true" : "false")] : (($x447->kind === "string") ? [$x447->text] : $x447->strings)) : $x446);
+                                                }
+                                                foreach ($x446 as $x449) {
+                                                    $x448[] = (object) ["message" => ("error: option '" . $x445->flags . "' argument is invalid. It must name a file that exists."), "path" => $x449];
+                                                }
+                                                $x444 = \array_merge($x444, $x448);
+                                            }
+                                            $x452 = [];
+                                            $x450 = [];
+                                            foreach ($node->options as $x451) {
+                                                if (($x451->mustExist && \in_array($x451->key, $t_n0, true))) {
+                                                    $x450[] = $x451;
+                                                }
+                                            }
+                                            foreach ($x450 as $x453) {
+                                                $x456 = [];
+                                                $x454 = [];
+                                                foreach ($x33 as $x455) {
+                                                    $x454 = (($x455->key === $x453->key) ? (($x455->kind === "bool") ? [($x455->bool ? "true" : "false")] : (($x455->kind === "string") ? [$x455->text] : $x455->strings)) : $x454);
+                                                }
+                                                foreach ($x454 as $x457) {
+                                                    $x456[] = (object) ["message" => ("error: option '" . $x453->flags . "' argument is invalid. It must name a file that exists."), "path" => $x457];
+                                                }
+                                                $x452 = \array_merge($x452, $x456);
+                                            }
+                                            $x458 = (object) ["files" => [], "index" => 0];
+                                            foreach ($node->arguments as $x459) {
+                                                if ($x459->mustExist) {
+                                                    $x467 = [];
+                                                    $x461 = self::vocabAtArr($args, $x458->index);
+                                                    if ($x461 !== null) {
+                                                        $x460 = $x461->kind;
+                                                    } else {
+                                                        $x460 = null;
+                                                    }
+                                                    if ((($x460 ?? "none") === "string")) {
+                                                        $x465 = self::vocabAtArr($args, $x458->index);
+                                                        if ($x465 !== null) {
+                                                            $x464 = $x465->value;
+                                                        } else {
+                                                            $x464 = null;
+                                                        }
+                                                        $x466 = [($x464 ?? "")];
+                                                    } else {
+                                                        $x463 = self::vocabAtArr($args, $x458->index);
+                                                        if ($x463 !== null) {
+                                                            $x462 = $x463->values;
+                                                        } else {
+                                                            $x462 = null;
+                                                        }
+                                                        $x466 = ($x462 ?? []);
+                                                    }
+                                                    foreach ($x466 as $x468) {
+                                                        $x467[] = (object) ["message" => ("error: argument '" . $x459->name . "' is invalid. It must name a file that exists."), "path" => $x468];
+                                                    }
+                                                    $x469 = \array_merge($x458->files, $x467);
+                                                } else {
+                                                    $x469 = $x458->files;
+                                                }
+                                                $x470 = self::i64($x458->index + 1);
+                                                $x458 = (object) ["files" => $x469, "index" => $x470];
+                                            }
+                                            if ($node->llm) {
+                                                $x471 = false;
+                                                foreach ($x33 as $x472) {
+                                                    $x471 = ((($x472->key === "showPrompt") && (($x472->kind === "bool") ? $x472->bool : (($x472->kind === "string") ? ($x472->text !== "") : true))) || $x471);
+                                                }
+                                                $x473 = $x471;
+                                            } else {
+                                                $x473 = false;
+                                            }
+                                            $x474 = (object) ["args" => $args, "commandId" => $node->commandId, "commandName" => $node->name, "errorCode" => "", "exitCode" => 0, "files" => \array_merge($x444, $x452, $x458->files), "globals" => $x362, "kind" => "run", "message" => "", "opts" => $x33, "showPrompt" => $x473, "stderr" => "", "stdout" => ""];
+                                        }
+                                        $x475 = $x474;
+                                    }
+                                    $x476 = $x475;
+                                }
+                                $x477 = $x476;
+                            }
+                            $x478 = $x477;
+                        }
+                        $x479 = $x478;
                     }
-                    $x453 = $x452;
+                    $x480 = $x479;
                 } else {
-                    $x453 = (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => $kind, "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => $message];
+                    $x480 = (object) ["args" => [], "commandId" => "", "commandName" => "", "errorCode" => "", "exitCode" => 0, "files" => [], "globals" => [], "kind" => $kind, "message" => "", "opts" => [], "showPrompt" => false, "stderr" => "", "stdout" => $message];
                 }
-                $x454 = $x453;
+                $x481 = $x480;
             }
-            return $x454;
+            return $x481;
         }
 
         /** php widens an int that leaves i64 to a float — that widening IS the overflow. */

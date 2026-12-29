@@ -111,7 +111,8 @@ export interface ConstraintMember {
 
 /**
  * A constraint of a command: `mutuallyExclusive` (at most one of the members is
- * given), `requiredOneOf` (at least one is) or `requiredTogether` (all or none are).
+ * given), `requiredOneOf` (at least one is) or `requiredTogether` (all or none are);
+ * or `givenOnce`, the options that take one value, each of which the invocation gives once at most.
  */
 export interface ConstraintSpec {
   kind: string;
@@ -1019,12 +1020,41 @@ export class CliProgram {
   ): Invocation {
     const given: string[] = opts.map(e => e.key);
     const globalGiven: string[] = globals.map(e => e.key);
+    const repeated: string = this._orElse(this._repeated(globalOptions, globals), this._repeated(node, opts));
+    const own: Entry[] = this._single(node, opts);
+    const shared: Entry[] = this._single(globalOptions, globals);
     return kind === "usageError" || kind === "none"
       ? this._usage(node, kind === "none" ? "commander.help" : errorCode, message)
       : kind === "action"
-        ? this._action(node, globalOptions, args, this._defaults(node, opts), this._defaults(globalOptions, globals),
-            given, globalGiven)
+        ? repeated !== ""
+          ? this._usage(node, "commander.repeatedOption", repeated)
+          : this._action(node, globalOptions, args, this._defaults(node, own), this._defaults(globalOptions, shared),
+              given, globalGiven)
         : this._text(kind, message, "", 0 as Int);
+  }
+
+  /** The options of a node the invocation may give once. */
+  private static _onceOf(node: NodeSpec): ConstraintMember[] {
+    return node.constraints.reduce<ConstraintMember[]>((once, c) => (c.kind === "givenOnce" ? c.members : once), []);
+  }
+
+  /** The message of the first of them the invocation gives more than once; "" when there is none. */
+  private static _repeated(node: NodeSpec, values: Entry[]): string {
+    return this._onceOf(node).reduce<string>(
+      (found, m) =>
+        found === "" && values.reduce<string[]>((given, e) => (e.key === m.key ? [...given, ...e.strings] : given), []).length > 1
+          ? "error: " + this._memberLabel(m) + " cannot be given more than once"
+          : found,
+      "",
+    );
+  }
+
+  /** The values of the options, those of the options given once as one text (the parsers collect them). */
+  private static _single(node: NodeSpec, values: Entry[]): Entry[] {
+    const once: ConstraintMember[] = this._onceOf(node);
+    return values.map((e) =>
+      once.some((m) => m.key === e.key) ? { key: e.key, kind: "string", bool: false, text: e.strings[0] ?? "", strings: [] } : e,
+    );
   }
 
   private static _defaults(node: NodeSpec, values: Entry[]): Entry[] {

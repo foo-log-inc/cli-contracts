@@ -1,0 +1,70 @@
+# A program that rejects an option given twice, and has no built-in extract command.
+cli_contracts: 0.1.0
+
+info:
+  title: once
+  version: 1.0.0
+
+program:
+  repeated_options: reject
+  builtin_extract: false
+
+command_sets:
+  once:
+    executable: once
+    global_options:
+      - name: profile
+        aliases: [p]
+        value_name: name
+        schema:
+          type: string
+      - name: label
+        value_name: label
+        repeatable: true
+        schema:
+          type: string
+    commands:
+      run:
+        summary: Run the checks of a stack.
+        options:
+          - name: stack
+            aliases: [s]
+            value_name: name
+            schema:
+              type: string
+          - name: mode
+            value_name: mode
+            schema:
+              type: string
+              enum: [fast, full]
+          - name: region
+            value_name: name
+            schema:
+              type: string
+              default: tokyo
+          - name: count
+            value_name: n
+            schema:
+              type: integer
+          - name: force
+            schema:
+              type: boolean
+          - name: tag
+            value_name: tag
+            repeatable: true
+            schema:
+              type: string
+        exits:
+          '0':
+            description: Passed.
+      plan:
+        summary: Print the plan.
+        options:
+          - name: out
+            required: true
+            value_name: file
+            schema:
+              type: string
+        exits:
+          '0':
+            description: Printed.

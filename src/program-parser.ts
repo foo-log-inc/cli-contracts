@@ -284,7 +284,8 @@ function run(level: Level, given: string[]): ParsedCommand {
         : { kind: value === undefined ? "none" : "string", value: value ?? "", values: [] };
     }),
     opts: [...level.values.values()].filter((e) => !own.has(e.key)),
-    globals: [...(top.parent?.values.values() ?? [])].filter((e) => !supplied.some((s) => s.key === e.key)).concat(supplied),
+    // The values collected before the name of a command stay, for the program to see an option given on both sides of it.
+    globals: [...(top.parent?.values.values() ?? [])].filter((e) => e.kind === "strings" || !supplied.some((s) => s.key === e.key)).concat(supplied),
   };
 }
 

@@ -72,6 +72,15 @@ export function runExtract(spec: ExtractSpec, args: ProcessedArgument[], opts: E
 
 // ─── invocation ─────────────────────────────────────────────────────
 
+/** Ends the process once what was written is out: a pipe that has not taken all of it takes the rest after the write returns. */
+async function exit(code: number): Promise<void> {
+  for (const stream of [process.stdout, process.stderr]) {
+    // A reader that ends before it has read the whole ends the wait, not in a failure.
+    if (stream.writableLength > 0) await new Promise((done) => stream.once("error", done).write("", done));
+  }
+  process.exit(code);
+}
+
 /** Carries out what the invocation came to. */
 async function carryOut(inv: Invocation, hooks: ProgramHooks): Promise<void> {
   const args: ProcessedArgument[] = inv.args.map((a) => (a.kind === "strings" ? a.values : a.kind === "string" ? a.value : undefined));
@@ -80,18 +89,15 @@ async function carryOut(inv: Invocation, hooks: ProgramHooks): Promise<void> {
     case "version":
       process.stdout.write(inv.stdout);
       process.stderr.write(inv.stderr);
-      process.exit(Number(inv.exitCode));
-      return;
+      return exit(Number(inv.exitCode));
     case "usageError": {
       const { onUsageError } = hooks;
       if (onUsageError) {
         const exitCodes = hooks.exitCodes[inv.commandId] ?? [];
-        process.exit(onUsageError({ code: inv.errorCode, exitCode: Number(inv.exitCode), message: inv.message }, { name: () => inv.commandName, exitCodes }));
-        return;
+        return exit(onUsageError({ code: inv.errorCode, exitCode: Number(inv.exitCode), message: inv.message }, { name: () => inv.commandName, exitCodes }));
       }
       process.stderr.write(inv.stderr);
-      process.exit(Number(inv.exitCode));
-      return;
+      return exit(Number(inv.exitCode));
     }
     case "extract":
       await hooks.extract!(args, inv.opts);

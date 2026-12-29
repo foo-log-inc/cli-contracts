@@ -1108,6 +1108,24 @@
         }
       }
     },
+    "ProgramSettings": {
+      "type": "object",
+      "description": "What the generated program does beyond the commands the contract declares.",
+      "properties": {
+        "repeated_options": {
+          "type": "string",
+          "enum": [
+            "reject"
+          ],
+          "description": "`reject`: the program rejects an invocation that gives an option that takes one value more than once. Without it, the last value given is used."
+        },
+        "builtin_extract": {
+          "type": "boolean",
+          "description": "`false`: the program does not get the built-in extract command."
+        }
+      },
+      "additionalProperties": false
+    },
     "CliContractsDocument": {
       "type": "object",
       "properties": {
@@ -1117,6 +1135,9 @@
         },
         "info": {
           "$ref": "#/$defs/Info"
+        },
+        "program": {
+          "$ref": "#/$defs/ProgramSettings"
         },
         "artifact_slots": {
           "type": "object",

@@ -17,6 +17,7 @@ const s0 = (function s0(v0, p0, e, h) {
     if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
       if (!Object.hasOwn(v0, "spec_version")) e.push({ p: "", k: "required", r: "Instance does not have required property \"spec_version\".", d: null });
       if (!Object.hasOwn(v0, "info")) e.push({ p: "", k: "required", r: "Instance does not have required property \"info\".", d: null });
+      if (!Object.hasOwn(v0, "program")) e.push({ p: "", k: "required", r: "Instance does not have required property \"program\".", d: null });
       if (!Object.hasOwn(v0, "command_sets")) e.push({ p: "", k: "required", r: "Instance does not have required property \"command_sets\".", d: null });
       if (!Object.hasOwn(v0, "components")) e.push({ p: "", k: "required", r: "Instance does not have required property \"components\".", d: null });
       if (!Object.hasOwn(v0, "builtin_options")) e.push({ p: "", k: "required", r: "Instance does not have required property \"builtin_options\".", d: null });
@@ -48,311 +49,326 @@ const s0 = (function s0(v0, p0, e, h) {
           }
         }
       }
+      if (Object.hasOwn(v0, "program")) {
+        const v21 = v0["program"];
+        if (!((typeof v21 === "object" && v21 !== null && !Array.isArray(v21)))) K0(e, v21, "/program", null);
+        if ((typeof v21 === "object" && v21 !== null && !Array.isArray(v21))) {
+          if (Object.hasOwn(v21, "repeated_options")) {
+            const v23 = v21["repeated_options"];
+            if (!(typeof v23 === "string")) K1(e, v23, "/program/repeated_options", null);
+            if (!(v23 === "reject")) e.push({ p: "/program/repeated_options", k: "enum", r: "Instance does not match any of [\"reject\"].", d: null });
+          }
+          if (Object.hasOwn(v21, "builtin_extract")) {
+            const v25 = v21["builtin_extract"];
+            if (!(typeof v25 === "boolean")) K2(e, v25, "/program/builtin_extract", null);
+          }
+        }
+      }
       if (Object.hasOwn(v0, "command_sets")) {
-        const v21 = v0["command_sets"];
-        if (!(Array.isArray(v21))) K1(e, v21, "/command_sets", null);
-        if (Array.isArray(v21)) {
-          let i23 = 0;
-          for (; i23 < v21.length; i23++) {
+        const v27 = v0["command_sets"];
+        if (!(Array.isArray(v27))) K3(e, v27, "/command_sets", null);
+        if (Array.isArray(v27)) {
+          let i29 = 0;
+          for (; i29 < v27.length; i29++) {
             const n$3 = e.length;
-            const v24 = v21[i23];
-            if (!((typeof v24 === "object" && v24 !== null && !Array.isArray(v24)))) K0(e, v24, "", null);
-            if ((typeof v24 === "object" && v24 !== null && !Array.isArray(v24))) {
-              if (!Object.hasOwn(v24, "id")) e.push({ p: "", k: "required", r: "Instance does not have required property \"id\".", d: null });
-              if (!Object.hasOwn(v24, "executable")) e.push({ p: "", k: "required", r: "Instance does not have required property \"executable\".", d: null });
-              if (!Object.hasOwn(v24, "global_options")) e.push({ p: "", k: "required", r: "Instance does not have required property \"global_options\".", d: null });
-              if (!Object.hasOwn(v24, "env")) e.push({ p: "", k: "required", r: "Instance does not have required property \"env\".", d: null });
-              if (!Object.hasOwn(v24, "commands")) e.push({ p: "", k: "required", r: "Instance does not have required property \"commands\".", d: null });
-              if (!Object.hasOwn(v24, "groups")) e.push({ p: "", k: "required", r: "Instance does not have required property \"groups\".", d: null });
-              if (!Object.hasOwn(v24, "extensions")) e.push({ p: "", k: "required", r: "Instance does not have required property \"extensions\".", d: null });
-              if (Object.hasOwn(v24, "id")) s1(v24["id"], "/id", e, null);
-              if (Object.hasOwn(v24, "executable")) s1(v24["executable"], "/executable", e, null);
-              if (Object.hasOwn(v24, "summary")) s1(v24["summary"], "/summary", e, null);
-              if (Object.hasOwn(v24, "description")) s1(v24["description"], "/description", e, null);
-              if (Object.hasOwn(v24, "global_options")) s3(v24["global_options"], "/global_options", e, null);
-              if (Object.hasOwn(v24, "env")) {
-                const v36 = v24["env"];
-                if (!((typeof v36 === "object" && v36 !== null && !Array.isArray(v36)))) K0(e, v36, "/env", null);
-                if ((typeof v36 === "object" && v36 !== null && !Array.isArray(v36))) {
-                  for (const k$4 in v36) {
+            const v30 = v27[i29];
+            if (!((typeof v30 === "object" && v30 !== null && !Array.isArray(v30)))) K0(e, v30, "", null);
+            if ((typeof v30 === "object" && v30 !== null && !Array.isArray(v30))) {
+              if (!Object.hasOwn(v30, "id")) e.push({ p: "", k: "required", r: "Instance does not have required property \"id\".", d: null });
+              if (!Object.hasOwn(v30, "executable")) e.push({ p: "", k: "required", r: "Instance does not have required property \"executable\".", d: null });
+              if (!Object.hasOwn(v30, "global_options")) e.push({ p: "", k: "required", r: "Instance does not have required property \"global_options\".", d: null });
+              if (!Object.hasOwn(v30, "env")) e.push({ p: "", k: "required", r: "Instance does not have required property \"env\".", d: null });
+              if (!Object.hasOwn(v30, "commands")) e.push({ p: "", k: "required", r: "Instance does not have required property \"commands\".", d: null });
+              if (!Object.hasOwn(v30, "groups")) e.push({ p: "", k: "required", r: "Instance does not have required property \"groups\".", d: null });
+              if (!Object.hasOwn(v30, "extensions")) e.push({ p: "", k: "required", r: "Instance does not have required property \"extensions\".", d: null });
+              if (Object.hasOwn(v30, "id")) s1(v30["id"], "/id", e, null);
+              if (Object.hasOwn(v30, "executable")) s1(v30["executable"], "/executable", e, null);
+              if (Object.hasOwn(v30, "summary")) s1(v30["summary"], "/summary", e, null);
+              if (Object.hasOwn(v30, "description")) s1(v30["description"], "/description", e, null);
+              if (Object.hasOwn(v30, "global_options")) s3(v30["global_options"], "/global_options", e, null);
+              if (Object.hasOwn(v30, "env")) {
+                const v42 = v30["env"];
+                if (!((typeof v42 === "object" && v42 !== null && !Array.isArray(v42)))) K0(e, v42, "/env", null);
+                if ((typeof v42 === "object" && v42 !== null && !Array.isArray(v42))) {
+                  for (const k$4 in v42) {
                     const n$5 = e.length;
-                    const v38 = v36[k$4];
-                    if (!((typeof v38 === "object" && v38 !== null && !Array.isArray(v38)))) K0(e, v38, "", null);
-                    if ((typeof v38 === "object" && v38 !== null && !Array.isArray(v38))) {
-                      if (Object.hasOwn(v38, "description")) s1(v38["description"], "/description", e, null);
-                      if (Object.hasOwn(v38, "schema")) s4(v38["schema"], "/schema", e, null);
-                      if (Object.hasOwn(v38, "required")) s5(v38["required"], "/required", e, null);
-                      if (Object.hasOwn(v38, "sensitive")) s5(v38["sensitive"], "/sensitive", e, null);
+                    const v44 = v42[k$4];
+                    if (!((typeof v44 === "object" && v44 !== null && !Array.isArray(v44)))) K0(e, v44, "", null);
+                    if ((typeof v44 === "object" && v44 !== null && !Array.isArray(v44))) {
+                      if (Object.hasOwn(v44, "description")) s1(v44["description"], "/description", e, null);
+                      if (Object.hasOwn(v44, "schema")) s4(v44["schema"], "/schema", e, null);
+                      if (Object.hasOwn(v44, "required")) s5(v44["required"], "/required", e, null);
+                      if (Object.hasOwn(v44, "sensitive")) s5(v44["sensitive"], "/sensitive", e, null);
                     }
                     if (e.length !== n$5) under(e, n$5, "/env", k$4);
                   }
                 }
               }
-              if (Object.hasOwn(v24, "commands")) {
-                const v48 = v24["commands"];
-                if (!(Array.isArray(v48))) K1(e, v48, "/commands", null);
-                if (Array.isArray(v48)) {
-                  let i50 = 0;
-                  for (; i50 < v48.length; i50++) {
+              if (Object.hasOwn(v30, "commands")) {
+                const v54 = v30["commands"];
+                if (!(Array.isArray(v54))) K3(e, v54, "/commands", null);
+                if (Array.isArray(v54)) {
+                  let i56 = 0;
+                  for (; i56 < v54.length; i56++) {
                     const n$6 = e.length;
-                    const v51 = v48[i50];
-                    if (!((typeof v51 === "object" && v51 !== null && !Array.isArray(v51)))) K0(e, v51, "", null);
-                    if ((typeof v51 === "object" && v51 !== null && !Array.isArray(v51))) {
-                      if (!Object.hasOwn(v51, "id")) e.push({ p: "", k: "required", r: "Instance does not have required property \"id\".", d: null });
-                      if (!Object.hasOwn(v51, "full_id")) e.push({ p: "", k: "required", r: "Instance does not have required property \"full_id\".", d: null });
-                      if (!Object.hasOwn(v51, "path")) e.push({ p: "", k: "required", r: "Instance does not have required property \"path\".", d: null });
-                      if (!Object.hasOwn(v51, "invocation")) e.push({ p: "", k: "required", r: "Instance does not have required property \"invocation\".", d: null });
-                      if (!Object.hasOwn(v51, "summary")) e.push({ p: "", k: "required", r: "Instance does not have required property \"summary\".", d: null });
-                      if (!Object.hasOwn(v51, "arguments")) e.push({ p: "", k: "required", r: "Instance does not have required property \"arguments\".", d: null });
-                      if (!Object.hasOwn(v51, "options")) e.push({ p: "", k: "required", r: "Instance does not have required property \"options\".", d: null });
-                      if (!Object.hasOwn(v51, "all_options")) e.push({ p: "", k: "required", r: "Instance does not have required property \"all_options\".", d: null });
-                      if (!Object.hasOwn(v51, "exits")) e.push({ p: "", k: "required", r: "Instance does not have required property \"exits\".", d: null });
-                      if (!Object.hasOwn(v51, "extensions")) e.push({ p: "", k: "required", r: "Instance does not have required property \"extensions\".", d: null });
-                      if (Object.hasOwn(v51, "id")) s1(v51["id"], "/id", e, null);
-                      if (Object.hasOwn(v51, "full_id")) s1(v51["full_id"], "/full_id", e, null);
-                      if (Object.hasOwn(v51, "path")) s6(v51["path"], "/path", e, null);
-                      if (Object.hasOwn(v51, "invocation")) s1(v51["invocation"], "/invocation", e, null);
-                      if (Object.hasOwn(v51, "summary")) s1(v51["summary"], "/summary", e, null);
-                      if (Object.hasOwn(v51, "description")) s1(v51["description"], "/description", e, null);
-                      if (Object.hasOwn(v51, "usage")) s6(v51["usage"], "/usage", e, null);
-                      if (Object.hasOwn(v51, "arguments")) {
-                        const v67 = v51["arguments"];
-                        if (!(Array.isArray(v67))) K1(e, v67, "/arguments", null);
-                        if (Array.isArray(v67)) {
-                          let i69 = 0;
-                          for (; i69 < v67.length; i69++) {
+                    const v57 = v54[i56];
+                    if (!((typeof v57 === "object" && v57 !== null && !Array.isArray(v57)))) K0(e, v57, "", null);
+                    if ((typeof v57 === "object" && v57 !== null && !Array.isArray(v57))) {
+                      if (!Object.hasOwn(v57, "id")) e.push({ p: "", k: "required", r: "Instance does not have required property \"id\".", d: null });
+                      if (!Object.hasOwn(v57, "full_id")) e.push({ p: "", k: "required", r: "Instance does not have required property \"full_id\".", d: null });
+                      if (!Object.hasOwn(v57, "path")) e.push({ p: "", k: "required", r: "Instance does not have required property \"path\".", d: null });
+                      if (!Object.hasOwn(v57, "invocation")) e.push({ p: "", k: "required", r: "Instance does not have required property \"invocation\".", d: null });
+                      if (!Object.hasOwn(v57, "summary")) e.push({ p: "", k: "required", r: "Instance does not have required property \"summary\".", d: null });
+                      if (!Object.hasOwn(v57, "arguments")) e.push({ p: "", k: "required", r: "Instance does not have required property \"arguments\".", d: null });
+                      if (!Object.hasOwn(v57, "options")) e.push({ p: "", k: "required", r: "Instance does not have required property \"options\".", d: null });
+                      if (!Object.hasOwn(v57, "all_options")) e.push({ p: "", k: "required", r: "Instance does not have required property \"all_options\".", d: null });
+                      if (!Object.hasOwn(v57, "exits")) e.push({ p: "", k: "required", r: "Instance does not have required property \"exits\".", d: null });
+                      if (!Object.hasOwn(v57, "extensions")) e.push({ p: "", k: "required", r: "Instance does not have required property \"extensions\".", d: null });
+                      if (Object.hasOwn(v57, "id")) s1(v57["id"], "/id", e, null);
+                      if (Object.hasOwn(v57, "full_id")) s1(v57["full_id"], "/full_id", e, null);
+                      if (Object.hasOwn(v57, "path")) s6(v57["path"], "/path", e, null);
+                      if (Object.hasOwn(v57, "invocation")) s1(v57["invocation"], "/invocation", e, null);
+                      if (Object.hasOwn(v57, "summary")) s1(v57["summary"], "/summary", e, null);
+                      if (Object.hasOwn(v57, "description")) s1(v57["description"], "/description", e, null);
+                      if (Object.hasOwn(v57, "usage")) s6(v57["usage"], "/usage", e, null);
+                      if (Object.hasOwn(v57, "arguments")) {
+                        const v73 = v57["arguments"];
+                        if (!(Array.isArray(v73))) K3(e, v73, "/arguments", null);
+                        if (Array.isArray(v73)) {
+                          let i75 = 0;
+                          for (; i75 < v73.length; i75++) {
                             const n$7 = e.length;
-                            const v70 = v67[i69];
-                            if (!((typeof v70 === "object" && v70 !== null && !Array.isArray(v70)))) K0(e, v70, "", null);
-                            if ((typeof v70 === "object" && v70 !== null && !Array.isArray(v70))) {
-                              if (!Object.hasOwn(v70, "name")) e.push({ p: "", k: "required", r: "Instance does not have required property \"name\".", d: null });
-                              if (Object.hasOwn(v70, "name")) s2(v70["name"], "/name", e, D0);
-                              if (Object.hasOwn(v70, "index")) {
-                                const v74 = v70["index"];
-                                if (!(Number.isInteger(v74))) K2(e, v74, "/index", null);
-                                if (typeof v74 === "number") {
-                                  if (v74 < 0) e.push({ p: "/index", k: "minimum", r: String(v74) + " is less than 0.", d: null });
-                                  if (v74 > 9007199254740991) e.push({ p: "/index", k: "maximum", r: String(v74) + " is greater than 9007199254740991.", d: null });
+                            const v76 = v73[i75];
+                            if (!((typeof v76 === "object" && v76 !== null && !Array.isArray(v76)))) K0(e, v76, "", null);
+                            if ((typeof v76 === "object" && v76 !== null && !Array.isArray(v76))) {
+                              if (!Object.hasOwn(v76, "name")) e.push({ p: "", k: "required", r: "Instance does not have required property \"name\".", d: null });
+                              if (Object.hasOwn(v76, "name")) s2(v76["name"], "/name", e, D0);
+                              if (Object.hasOwn(v76, "index")) {
+                                const v80 = v76["index"];
+                                if (!(Number.isInteger(v80))) K4(e, v80, "/index", null);
+                                if (typeof v80 === "number") {
+                                  if (v80 < 0) e.push({ p: "/index", k: "minimum", r: String(v80) + " is less than 0.", d: null });
+                                  if (v80 > 9007199254740991) e.push({ p: "/index", k: "maximum", r: String(v80) + " is greater than 9007199254740991.", d: null });
                                 }
                               }
-                              if (Object.hasOwn(v70, "required")) s5(v70["required"], "/required", e, D0);
-                              if (Object.hasOwn(v70, "description")) s1(v70["description"], "/description", e, D0);
-                              if (Object.hasOwn(v70, "schema")) s4(v70["schema"], "/schema", e, D0);
-                              if (Object.hasOwn(v70, "file")) s7(v70["file"], "/file", e, D0);
-                              if (Object.hasOwn(v70, "variadic")) s5(v70["variadic"], "/variadic", e, D0);
+                              if (Object.hasOwn(v76, "required")) s5(v76["required"], "/required", e, D0);
+                              if (Object.hasOwn(v76, "description")) s1(v76["description"], "/description", e, D0);
+                              if (Object.hasOwn(v76, "schema")) s4(v76["schema"], "/schema", e, D0);
+                              if (Object.hasOwn(v76, "file")) s7(v76["file"], "/file", e, D0);
+                              if (Object.hasOwn(v76, "variadic")) s5(v76["variadic"], "/variadic", e, D0);
                             }
-                            if (e.length !== n$7) under(e, n$7, "/arguments", i69);
+                            if (e.length !== n$7) under(e, n$7, "/arguments", i75);
                           }
                         }
                       }
-                      if (Object.hasOwn(v51, "options")) s3(v51["options"], "/options", e, null);
-                      if (Object.hasOwn(v51, "all_options")) s3(v51["all_options"], "/all_options", e, null);
-                      if (Object.hasOwn(v51, "effects")) s8(v51["effects"], "/effects", e, null);
-                      if (Object.hasOwn(v51, "constraints")) {
-                        const v92 = v51["constraints"];
-                        if (!((typeof v92 === "object" && v92 !== null && !Array.isArray(v92)))) K0(e, v92, "/constraints", null);
-                        if ((typeof v92 === "object" && v92 !== null && !Array.isArray(v92))) {
-                          if (Object.hasOwn(v92, "mutuallyExclusive")) s9(v92["mutuallyExclusive"], "/constraints/mutuallyExclusive", e, null);
-                          if (Object.hasOwn(v92, "requiredOneOf")) {
-                            const v96 = v92["requiredOneOf"];
+                      if (Object.hasOwn(v57, "options")) s3(v57["options"], "/options", e, null);
+                      if (Object.hasOwn(v57, "all_options")) s3(v57["all_options"], "/all_options", e, null);
+                      if (Object.hasOwn(v57, "effects")) s8(v57["effects"], "/effects", e, null);
+                      if (Object.hasOwn(v57, "constraints")) {
+                        const v98 = v57["constraints"];
+                        if (!((typeof v98 === "object" && v98 !== null && !Array.isArray(v98)))) K0(e, v98, "/constraints", null);
+                        if ((typeof v98 === "object" && v98 !== null && !Array.isArray(v98))) {
+                          if (Object.hasOwn(v98, "mutuallyExclusive")) s9(v98["mutuallyExclusive"], "/constraints/mutuallyExclusive", e, null);
+                          if (Object.hasOwn(v98, "requiredOneOf")) {
+                            const v102 = v98["requiredOneOf"];
                             const n$8 = e.length;
                             let any$9 = false;
                             const n$10 = e.length;
                              {
-                              s6(v96, "/constraints/requiredOneOf", e, null);
+                              s6(v102, "/constraints/requiredOneOf", e, null);
                             }
                             if (e.length === n$10) any$9 = true;
                             const n$11 = e.length;
                              {
-                              s9(v96, "/constraints/requiredOneOf", e, null);
+                              s9(v102, "/constraints/requiredOneOf", e, null);
                             }
                             if (e.length === n$11) any$9 = true;
                             if (any$9) e.length = n$8;
                             else e.splice(n$8, 0, { p: "/constraints/requiredOneOf", k: "anyOf", r: "Instance does not match any subschemas.", d: null });
                           }
-                          if (Object.hasOwn(v92, "requiredTogether")) s9(v92["requiredTogether"], "/constraints/requiredTogether", e, null);
+                          if (Object.hasOwn(v98, "requiredTogether")) s9(v98["requiredTogether"], "/constraints/requiredTogether", e, null);
                         }
                       }
-                      if (Object.hasOwn(v51, "streams")) {
-                        const v100 = v51["streams"];
-                        if (!((typeof v100 === "object" && v100 !== null && !Array.isArray(v100)))) K0(e, v100, "/streams", null);
-                        if ((typeof v100 === "object" && v100 !== null && !Array.isArray(v100))) {
-                          if (Object.hasOwn(v100, "stdin")) s10(v100["stdin"], "/streams/stdin", e, null);
-                          if (Object.hasOwn(v100, "stdout")) s10(v100["stdout"], "/streams/stdout", e, null);
-                          if (Object.hasOwn(v100, "stderr")) s10(v100["stderr"], "/streams/stderr", e, null);
+                      if (Object.hasOwn(v57, "streams")) {
+                        const v106 = v57["streams"];
+                        if (!((typeof v106 === "object" && v106 !== null && !Array.isArray(v106)))) K0(e, v106, "/streams", null);
+                        if ((typeof v106 === "object" && v106 !== null && !Array.isArray(v106))) {
+                          if (Object.hasOwn(v106, "stdin")) s10(v106["stdin"], "/streams/stdin", e, null);
+                          if (Object.hasOwn(v106, "stdout")) s10(v106["stdout"], "/streams/stdout", e, null);
+                          if (Object.hasOwn(v106, "stderr")) s10(v106["stderr"], "/streams/stderr", e, null);
                         }
                       }
-                      if (Object.hasOwn(v51, "signals")) {
-                        const v108 = v51["signals"];
-                        if (!((typeof v108 === "object" && v108 !== null && !Array.isArray(v108)))) K0(e, v108, "/signals", null);
-                        if ((typeof v108 === "object" && v108 !== null && !Array.isArray(v108))) {
-                          for (const k$12 in v108) {
+                      if (Object.hasOwn(v57, "signals")) {
+                        const v114 = v57["signals"];
+                        if (!((typeof v114 === "object" && v114 !== null && !Array.isArray(v114)))) K0(e, v114, "/signals", null);
+                        if ((typeof v114 === "object" && v114 !== null && !Array.isArray(v114))) {
+                          for (const k$12 in v114) {
                             const n$13 = e.length;
-                            const v110 = v108[k$12];
-                            if (!((typeof v110 === "object" && v110 !== null && !Array.isArray(v110)))) K0(e, v110, "", null);
-                            if ((typeof v110 === "object" && v110 !== null && !Array.isArray(v110))) {
-                              if (!Object.hasOwn(v110, "description")) e.push({ p: "", k: "required", r: "Instance does not have required property \"description\".", d: null });
-                              if (Object.hasOwn(v110, "description")) s1(v110["description"], "/description", e, null);
+                            const v116 = v114[k$12];
+                            if (!((typeof v116 === "object" && v116 !== null && !Array.isArray(v116)))) K0(e, v116, "", null);
+                            if ((typeof v116 === "object" && v116 !== null && !Array.isArray(v116))) {
+                              if (!Object.hasOwn(v116, "description")) e.push({ p: "", k: "required", r: "Instance does not have required property \"description\".", d: null });
+                              if (Object.hasOwn(v116, "description")) s1(v116["description"], "/description", e, null);
                             }
                             if (e.length !== n$13) under(e, n$13, "/signals", k$12);
                           }
                         }
                       }
-                      if (Object.hasOwn(v51, "exits")) {
-                        const v114 = v51["exits"];
-                        if (!(Array.isArray(v114))) K1(e, v114, "/exits", null);
-                        if (Array.isArray(v114)) {
-                          let i116 = 0;
-                          for (; i116 < v114.length; i116++) {
+                      if (Object.hasOwn(v57, "exits")) {
+                        const v120 = v57["exits"];
+                        if (!(Array.isArray(v120))) K3(e, v120, "/exits", null);
+                        if (Array.isArray(v120)) {
+                          let i122 = 0;
+                          for (; i122 < v120.length; i122++) {
                             const n$14 = e.length;
-                            const v117 = v114[i116];
-                            if (!((typeof v117 === "object" && v117 !== null && !Array.isArray(v117)))) K0(e, v117, "", null);
-                            if ((typeof v117 === "object" && v117 !== null && !Array.isArray(v117))) {
-                              if (!Object.hasOwn(v117, "exit_code")) e.push({ p: "", k: "required", r: "Instance does not have required property \"exit_code\".", d: null });
-                              if (!Object.hasOwn(v117, "description")) e.push({ p: "", k: "required", r: "Instance does not have required property \"description\".", d: null });
-                              if (Object.hasOwn(v117, "exit_code")) s11(v117["exit_code"], "/exit_code", e, null);
-                              if (Object.hasOwn(v117, "description")) s1(v117["description"], "/description", e, null);
-                              if (Object.hasOwn(v117, "stdout")) s12(v117["stdout"], "/stdout", e, null);
-                              if (Object.hasOwn(v117, "stderr")) s12(v117["stderr"], "/stderr", e, null);
-                              if (Object.hasOwn(v117, "files")) s13(v117["files"], "/files", e, null);
+                            const v123 = v120[i122];
+                            if (!((typeof v123 === "object" && v123 !== null && !Array.isArray(v123)))) K0(e, v123, "", null);
+                            if ((typeof v123 === "object" && v123 !== null && !Array.isArray(v123))) {
+                              if (!Object.hasOwn(v123, "exit_code")) e.push({ p: "", k: "required", r: "Instance does not have required property \"exit_code\".", d: null });
+                              if (!Object.hasOwn(v123, "description")) e.push({ p: "", k: "required", r: "Instance does not have required property \"description\".", d: null });
+                              if (Object.hasOwn(v123, "exit_code")) s11(v123["exit_code"], "/exit_code", e, null);
+                              if (Object.hasOwn(v123, "description")) s1(v123["description"], "/description", e, null);
+                              if (Object.hasOwn(v123, "stdout")) s12(v123["stdout"], "/stdout", e, null);
+                              if (Object.hasOwn(v123, "stderr")) s12(v123["stderr"], "/stderr", e, null);
+                              if (Object.hasOwn(v123, "files")) s13(v123["files"], "/files", e, null);
                             }
-                            if (e.length !== n$14) under(e, n$14, "/exits", i116);
+                            if (e.length !== n$14) under(e, n$14, "/exits", i122);
                           }
                         }
                       }
-                      if (Object.hasOwn(v51, "examples")) {
-                        const v129 = v51["examples"];
-                        if (!(Array.isArray(v129))) K1(e, v129, "/examples", null);
-                        if (Array.isArray(v129)) {
-                          let i131 = 0;
-                          for (; i131 < v129.length; i131++) {
+                      if (Object.hasOwn(v57, "examples")) {
+                        const v135 = v57["examples"];
+                        if (!(Array.isArray(v135))) K3(e, v135, "/examples", null);
+                        if (Array.isArray(v135)) {
+                          let i137 = 0;
+                          for (; i137 < v135.length; i137++) {
                             const n$15 = e.length;
-                            const v132 = v129[i131];
-                            if (!((typeof v132 === "object" && v132 !== null && !Array.isArray(v132)))) K0(e, v132, "", null);
-                            if ((typeof v132 === "object" && v132 !== null && !Array.isArray(v132))) {
-                              if (Object.hasOwn(v132, "name")) s1(v132["name"], "/name", e, null);
-                              if (Object.hasOwn(v132, "description")) s1(v132["description"], "/description", e, null);
-                              if (Object.hasOwn(v132, "command")) s1(v132["command"], "/command", e, null);
-                              if (Object.hasOwn(v132, "args")) s4(v132["args"], "/args", e, null);
-                              if (Object.hasOwn(v132, "options")) s4(v132["options"], "/options", e, null);
-                              if (Object.hasOwn(v132, "expected_exit_code")) s11(v132["expected_exit_code"], "/expected_exit_code", e, null);
+                            const v138 = v135[i137];
+                            if (!((typeof v138 === "object" && v138 !== null && !Array.isArray(v138)))) K0(e, v138, "", null);
+                            if ((typeof v138 === "object" && v138 !== null && !Array.isArray(v138))) {
+                              if (Object.hasOwn(v138, "name")) s1(v138["name"], "/name", e, null);
+                              if (Object.hasOwn(v138, "description")) s1(v138["description"], "/description", e, null);
+                              if (Object.hasOwn(v138, "command")) s1(v138["command"], "/command", e, null);
+                              if (Object.hasOwn(v138, "args")) s4(v138["args"], "/args", e, null);
+                              if (Object.hasOwn(v138, "options")) s4(v138["options"], "/options", e, null);
+                              if (Object.hasOwn(v138, "expected_exit_code")) s11(v138["expected_exit_code"], "/expected_exit_code", e, null);
                             }
-                            if (e.length !== n$15) under(e, n$15, "/examples", i131);
+                            if (e.length !== n$15) under(e, n$15, "/examples", i137);
                           }
                         }
                       }
-                      if (Object.hasOwn(v51, "deprecated")) s14(v51["deprecated"], "/deprecated", e, null);
-                      if (Object.hasOwn(v51, "extensions")) s4(v51["extensions"], "/extensions", e, null);
+                      if (Object.hasOwn(v57, "deprecated")) s14(v57["deprecated"], "/deprecated", e, null);
+                      if (Object.hasOwn(v57, "extensions")) s4(v57["extensions"], "/extensions", e, null);
                     }
-                    if (e.length !== n$6) under(e, n$6, "/commands", i50);
+                    if (e.length !== n$6) under(e, n$6, "/commands", i56);
                   }
                 }
               }
-              if (Object.hasOwn(v24, "groups")) {
-                const v150 = v24["groups"];
-                if (!((typeof v150 === "object" && v150 !== null && !Array.isArray(v150)))) K0(e, v150, "/groups", null);
-                if ((typeof v150 === "object" && v150 !== null && !Array.isArray(v150))) {
-                  for (const k$16 in v150) {
+              if (Object.hasOwn(v30, "groups")) {
+                const v156 = v30["groups"];
+                if (!((typeof v156 === "object" && v156 !== null && !Array.isArray(v156)))) K0(e, v156, "/groups", null);
+                if ((typeof v156 === "object" && v156 !== null && !Array.isArray(v156))) {
+                  for (const k$16 in v156) {
                     const n$17 = e.length;
-                    const v152 = v150[k$16];
-                    if (!((typeof v152 === "object" && v152 !== null && !Array.isArray(v152)))) K0(e, v152, "", null);
-                    if ((typeof v152 === "object" && v152 !== null && !Array.isArray(v152))) {
-                      if (Object.hasOwn(v152, "summary")) s1(v152["summary"], "/summary", e, null);
-                      if (Object.hasOwn(v152, "description")) s1(v152["description"], "/description", e, null);
+                    const v158 = v156[k$16];
+                    if (!((typeof v158 === "object" && v158 !== null && !Array.isArray(v158)))) K0(e, v158, "", null);
+                    if ((typeof v158 === "object" && v158 !== null && !Array.isArray(v158))) {
+                      if (Object.hasOwn(v158, "summary")) s1(v158["summary"], "/summary", e, null);
+                      if (Object.hasOwn(v158, "description")) s1(v158["description"], "/description", e, null);
                     }
                     if (e.length !== n$17) under(e, n$17, "/groups", k$16);
                   }
                 }
               }
-              if (Object.hasOwn(v24, "extensions")) s4(v24["extensions"], "/extensions", e, null);
+              if (Object.hasOwn(v30, "extensions")) s4(v30["extensions"], "/extensions", e, null);
             }
-            if (e.length !== n$3) under(e, n$3, "/command_sets", i23);
+            if (e.length !== n$3) under(e, n$3, "/command_sets", i29);
           }
         }
       }
       if (Object.hasOwn(v0, "components")) {
-        const v160 = v0["components"];
-        if (!((typeof v160 === "object" && v160 !== null && !Array.isArray(v160)))) K0(e, v160, "/components", null);
-        if ((typeof v160 === "object" && v160 !== null && !Array.isArray(v160))) {
-          if (Object.hasOwn(v160, "schemas")) {
-            const v162 = v160["schemas"];
-            if (!((typeof v162 === "object" && v162 !== null && !Array.isArray(v162)))) K0(e, v162, "/components/schemas", null);
-            if ((typeof v162 === "object" && v162 !== null && !Array.isArray(v162))) {
-              for (const k$18 in v162) {
+        const v166 = v0["components"];
+        if (!((typeof v166 === "object" && v166 !== null && !Array.isArray(v166)))) K0(e, v166, "/components", null);
+        if ((typeof v166 === "object" && v166 !== null && !Array.isArray(v166))) {
+          if (Object.hasOwn(v166, "schemas")) {
+            const v168 = v166["schemas"];
+            if (!((typeof v168 === "object" && v168 !== null && !Array.isArray(v168)))) K0(e, v168, "/components/schemas", null);
+            if ((typeof v168 === "object" && v168 !== null && !Array.isArray(v168))) {
+              for (const k$18 in v168) {
                 const n$19 = e.length;
-                const v164 = v162[k$18];
-                s4(v164, "", e, null);
+                const v170 = v168[k$18];
+                s4(v170, "", e, null);
                 if (e.length !== n$19) under(e, n$19, "/components/schemas", k$18);
               }
             }
           }
-          if (Object.hasOwn(v160, "examples")) s4(v160["examples"], "/components/examples", e, null);
-          if (Object.hasOwn(v160, "exits")) {
-            const v168 = v160["exits"];
-            if (!((typeof v168 === "object" && v168 !== null && !Array.isArray(v168)))) K0(e, v168, "/components/exits", null);
-            if ((typeof v168 === "object" && v168 !== null && !Array.isArray(v168))) {
-              for (const k$20 in v168) {
+          if (Object.hasOwn(v166, "examples")) s4(v166["examples"], "/components/examples", e, null);
+          if (Object.hasOwn(v166, "exits")) {
+            const v174 = v166["exits"];
+            if (!((typeof v174 === "object" && v174 !== null && !Array.isArray(v174)))) K0(e, v174, "/components/exits", null);
+            if ((typeof v174 === "object" && v174 !== null && !Array.isArray(v174))) {
+              for (const k$20 in v174) {
                 const n$21 = e.length;
-                const v170 = v168[k$20];
-                if (!((typeof v170 === "object" && v170 !== null && !Array.isArray(v170)))) K0(e, v170, "", null);
-                if ((typeof v170 === "object" && v170 !== null && !Array.isArray(v170))) {
-                  if (!Object.hasOwn(v170, "description")) e.push({ p: "", k: "required", r: "Instance does not have required property \"description\".", d: null });
-                  if (Object.hasOwn(v170, "description")) s2(v170["description"], "/description", e, D1);
-                  if (Object.hasOwn(v170, "stdout")) s12(v170["stdout"], "/stdout", e, D1);
-                  if (Object.hasOwn(v170, "stderr")) s12(v170["stderr"], "/stderr", e, D1);
-                  if (Object.hasOwn(v170, "files")) s13(v170["files"], "/files", e, D1);
+                const v176 = v174[k$20];
+                if (!((typeof v176 === "object" && v176 !== null && !Array.isArray(v176)))) K0(e, v176, "", null);
+                if ((typeof v176 === "object" && v176 !== null && !Array.isArray(v176))) {
+                  if (!Object.hasOwn(v176, "description")) e.push({ p: "", k: "required", r: "Instance does not have required property \"description\".", d: null });
+                  if (Object.hasOwn(v176, "description")) s2(v176["description"], "/description", e, D1);
+                  if (Object.hasOwn(v176, "stdout")) s12(v176["stdout"], "/stdout", e, D1);
+                  if (Object.hasOwn(v176, "stderr")) s12(v176["stderr"], "/stderr", e, D1);
+                  if (Object.hasOwn(v176, "files")) s13(v176["files"], "/files", e, D1);
                 }
                 if (e.length !== n$21) under(e, n$21, "/components/exits", k$20);
               }
             }
           }
-          if (Object.hasOwn(v160, "stream_items")) s4(v160["stream_items"], "/components/stream_items", e, null);
-          if (Object.hasOwn(v160, "file_schemas")) s4(v160["file_schemas"], "/components/file_schemas", e, null);
+          if (Object.hasOwn(v166, "stream_items")) s4(v166["stream_items"], "/components/stream_items", e, null);
+          if (Object.hasOwn(v166, "file_schemas")) s4(v166["file_schemas"], "/components/file_schemas", e, null);
         }
       }
       if (Object.hasOwn(v0, "builtin_options")) {
-        const v184 = v0["builtin_options"];
-        if (!((typeof v184 === "object" && v184 !== null && !Array.isArray(v184)))) K0(e, v184, "/builtin_options", null);
-        if ((typeof v184 === "object" && v184 !== null && !Array.isArray(v184))) {
-          if (!Object.hasOwn(v184, "introspect")) e.push({ p: "/builtin_options", k: "required", r: "Instance does not have required property \"introspect\".", d: null });
-          if (!Object.hasOwn(v184, "show_prompt")) e.push({ p: "/builtin_options", k: "required", r: "Instance does not have required property \"show_prompt\".", d: null });
-          if (!Object.hasOwn(v184, "extract")) e.push({ p: "/builtin_options", k: "required", r: "Instance does not have required property \"extract\".", d: null });
-          if (Object.hasOwn(v184, "introspect")) {
-            const v186 = v184["introspect"];
+        const v190 = v0["builtin_options"];
+        if (!((typeof v190 === "object" && v190 !== null && !Array.isArray(v190)))) K0(e, v190, "/builtin_options", null);
+        if ((typeof v190 === "object" && v190 !== null && !Array.isArray(v190))) {
+          if (!Object.hasOwn(v190, "introspect")) e.push({ p: "/builtin_options", k: "required", r: "Instance does not have required property \"introspect\".", d: null });
+          if (!Object.hasOwn(v190, "show_prompt")) e.push({ p: "/builtin_options", k: "required", r: "Instance does not have required property \"show_prompt\".", d: null });
+          if (!Object.hasOwn(v190, "extract")) e.push({ p: "/builtin_options", k: "required", r: "Instance does not have required property \"extract\".", d: null });
+          if (Object.hasOwn(v190, "introspect")) {
+            const v192 = v190["introspect"];
             const n$22 = e.length;
              {
-              s15(v186, "/builtin_options/introspect", e, null);
+              s15(v192, "/builtin_options/introspect", e, null);
             }
             if (e.length === n$22) {}
             const n$23 = e.length;
              {
-              s16(v186, "/builtin_options/introspect", e, null);
+              s16(v192, "/builtin_options/introspect", e, null);
             }
             if (e.length === n$23) {}
           }
-          if (Object.hasOwn(v184, "show_prompt")) {
-            const v188 = v184["show_prompt"];
+          if (Object.hasOwn(v190, "show_prompt")) {
+            const v194 = v190["show_prompt"];
             const n$24 = e.length;
              {
-              s15(v188, "/builtin_options/show_prompt", e, null);
+              s15(v194, "/builtin_options/show_prompt", e, null);
             }
             if (e.length === n$24) {}
             const n$25 = e.length;
              {
-              s16(v188, "/builtin_options/show_prompt", e, null);
+              s16(v194, "/builtin_options/show_prompt", e, null);
             }
             if (e.length === n$25) {}
           }
-          if (Object.hasOwn(v184, "extract")) {
-            const v190 = v184["extract"];
-            if (!(Array.isArray(v190))) K1(e, v190, "/builtin_options/extract", null);
-            if (Array.isArray(v190)) {
-              let i192 = 0;
-              for (; i192 < v190.length; i192++) {
+          if (Object.hasOwn(v190, "extract")) {
+            const v196 = v190["extract"];
+            if (!(Array.isArray(v196))) K3(e, v196, "/builtin_options/extract", null);
+            if (Array.isArray(v196)) {
+              let i198 = 0;
+              for (; i198 < v196.length; i198++) {
                 const n$26 = e.length;
-                const v193 = v190[i192];
-                s17(v193, "", e, null);
-                if (e.length !== n$26) under(e, n$26, "/builtin_options/extract", i192);
+                const v199 = v196[i198];
+                s17(v199, "", e, null);
+                if (e.length !== n$26) under(e, n$26, "/builtin_options/extract", i198);
               }
             }
           }
@@ -367,13 +383,13 @@ const s0 = (function s0(v0, p0, e, h) {
     if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
       if (!Object.hasOwn(v0, "options")) e.push({ p: "", k: "required", r: "Instance does not have required property \"options\".", d: null });
       if (Object.hasOwn(v0, "options")) {
-        const v195 = v0["options"];
-        if (!((typeof v195 === "object" && v195 !== null && !Array.isArray(v195)))) K0(e, v195, "/options", null);
-        if ((typeof v195 === "object" && v195 !== null && !Array.isArray(v195))) {
-          if (Object.hasOwn(v195, "includeExamples")) s5(v195["includeExamples"], "/options/includeExamples", e, null);
-          if (Object.hasOwn(v195, "includeSchemas")) s5(v195["includeSchemas"], "/options/includeSchemas", e, null);
-          if (Object.hasOwn(v195, "includeExtensions")) s5(v195["includeExtensions"], "/options/includeExtensions", e, null);
-          if (Object.hasOwn(v195, "includeToc")) s5(v195["includeToc"], "/options/includeToc", e, null);
+        const v201 = v0["options"];
+        if (!((typeof v201 === "object" && v201 !== null && !Array.isArray(v201)))) K0(e, v201, "/options", null);
+        if ((typeof v201 === "object" && v201 !== null && !Array.isArray(v201))) {
+          if (Object.hasOwn(v201, "includeExamples")) s5(v201["includeExamples"], "/options/includeExamples", e, null);
+          if (Object.hasOwn(v201, "includeSchemas")) s5(v201["includeSchemas"], "/options/includeSchemas", e, null);
+          if (Object.hasOwn(v201, "includeExtensions")) s5(v201["includeExtensions"], "/options/includeExtensions", e, null);
+          if (Object.hasOwn(v201, "includeToc")) s5(v201["includeToc"], "/options/includeToc", e, null);
         }
       }
     }
@@ -383,12 +399,12 @@ const s0 = (function s0(v0, p0, e, h) {
 });
 const s1 = (function s1(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(typeof v0 === "string")) K3(e, v0, "", null);
+  if (!(typeof v0 === "string")) K1(e, v0, "", null);
   if (e.length !== n$1) under(e, n$1, p0);
 });
 const s2 = (function s2(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(typeof v0 === "string")) K3(e, v0, "", null);
+  if (!(typeof v0 === "string")) K1(e, v0, "", null);
   if (typeof v0 === "string") {
     const n1 = v0.length;
     if (n1 < 1) e.push({ p: "", k: "minLength", r: "String is too short (" + String(n1) + " < 1).", d: null });
@@ -397,7 +413,7 @@ const s2 = (function s2(v0, p0, e, h) {
 });
 const s3 = (function s3(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(Array.isArray(v0))) K1(e, v0, "", null);
+  if (!(Array.isArray(v0))) K3(e, v0, "", null);
   if (Array.isArray(v0)) {
     let i1 = 0;
     for (; i1 < v0.length; i1++) {
@@ -416,12 +432,12 @@ const s4 = (function s4(v0, p0, e, h) {
 });
 const s5 = (function s5(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(typeof v0 === "boolean")) K4(e, v0, "", null);
+  if (!(typeof v0 === "boolean")) K2(e, v0, "", null);
   if (e.length !== n$1) under(e, n$1, p0);
 });
 const s6 = (function s6(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(Array.isArray(v0))) K1(e, v0, "", null);
+  if (!(Array.isArray(v0))) K3(e, v0, "", null);
   if (Array.isArray(v0)) {
     let i1 = 0;
     for (; i1 < v0.length; i1++) {
@@ -464,7 +480,7 @@ const s8 = (function s8(v0, p0, e, h) {
 });
 const s9 = (function s9(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(Array.isArray(v0))) K1(e, v0, "", null);
+  if (!(Array.isArray(v0))) K3(e, v0, "", null);
   if (Array.isArray(v0)) {
     let i1 = 0;
     for (; i1 < v0.length; i1++) {
@@ -500,7 +516,7 @@ const s10 = (function s10(v0, p0, e, h) {
 });
 const s11 = (function s11(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(Number.isInteger(v0))) K2(e, v0, "", null);
+  if (!(Number.isInteger(v0))) K4(e, v0, "", null);
   if (typeof v0 === "number") {
     if (v0 < -9007199254740991) e.push({ p: "", k: "minimum", r: String(v0) + " is less than -9007199254740991.", d: null });
     if (v0 > 9007199254740991) e.push({ p: "", k: "maximum", r: String(v0) + " is greater than 9007199254740991.", d: null });
@@ -521,7 +537,7 @@ const s12 = (function s12(v0, p0, e, h) {
 });
 const s13 = (function s13(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(Array.isArray(v0))) K1(e, v0, "", null);
+  if (!(Array.isArray(v0))) K3(e, v0, "", null);
   if (Array.isArray(v0)) {
     let i1 = 0;
     for (; i1 < v0.length; i1++) {
@@ -586,7 +602,7 @@ const s17 = (function s17(v0, p0, e, h) {
 });
 const s18 = (function s18(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(typeof v0 === "string")) K3(e, v0, "", null);
+  if (!(typeof v0 === "string")) K1(e, v0, "", null);
   if (!(v0 === "read" || v0 === "write" || v0 === "append" || v0 === "readWrite")) e.push({ p: "", k: "enum", r: "Instance does not match any of [\"read\",\"write\",\"append\",\"readWrite\"].", d: null });
   if (e.length !== n$1) under(e, n$1, p0);
 });
@@ -603,7 +619,7 @@ const s19 = (function s19(v0, p0, e, h) {
 });
 const s20 = (function s20(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(typeof v0 === "string")) K3(e, v0, "", null);
+  if (!(typeof v0 === "string")) K1(e, v0, "", null);
   if (!(v0 === "low" || v0 === "medium" || v0 === "high" || v0 === "critical")) e.push({ p: "", k: "enum", r: "Instance does not match any of [\"low\",\"medium\",\"high\",\"critical\"].", d: null });
   if (e.length !== n$1) under(e, n$1, p0);
 });
@@ -663,7 +679,7 @@ const s23 = (function s23(v0, p0, e, h) {
 });
 const s24 = (function s24(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(typeof v0 === "string")) K3(e, v0, "", null);
+  if (!(typeof v0 === "string")) K1(e, v0, "", null);
   if (!(K5.has(v0))) e.push({ p: "", k: "enum", r: "Instance does not match any of [\"normal\",\"long-running\",\"watch\",\"interactive\",\"background\"].", d: null });
   if (e.length !== n$1) under(e, n$1, p0);
 });
@@ -733,7 +749,7 @@ const s30 = (function s30(v0, p0, e, h) {
 });
 const s31 = (function s31(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(Array.isArray(v0))) K1(e, v0, "", null);
+  if (!(Array.isArray(v0))) K3(e, v0, "", null);
   if (Array.isArray(v0)) {
     let i1 = 0;
     for (; i1 < v0.length; i1++) {
@@ -747,7 +763,7 @@ const s31 = (function s31(v0, p0, e, h) {
 });
 const s32 = (function s32(v0, p0, e, h) {
   const n$1 = e.length;
-  if (!(Array.isArray(v0))) K1(e, v0, "", null);
+  if (!(Array.isArray(v0))) K3(e, v0, "", null);
   if (Array.isArray(v0)) {
     let i1 = 0;
     for (; i1 < v0.length; i1++) {
@@ -838,8 +854,8 @@ export function validate(value) {
   return violationsOf(checkValue(value));
 }
 const K0 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"object\".", d });
-const K1 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"array\".", d });
-const K2 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"integer\".", d });
-const K3 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"string\".", d });
-const K4 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"boolean\".", d });
+const K1 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"string\".", d });
+const K2 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"boolean\".", d });
+const K3 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"array\".", d });
+const K4 = (e, value, p, d) => e.push({ p, k: "type", r: "Instance type \"" + String(typeName(value)) + "\" is invalid. Expected \"integer\".", d });
 const K5 = new Set(["normal","long-running","watch","interactive","background"]);

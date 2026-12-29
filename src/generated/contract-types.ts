@@ -67,6 +67,7 @@ export interface CliContractsConfig {
 export interface CliContractsDocument {
   cli_contracts: string;
   info: Info;
+  program?: ProgramSettings;
   artifact_slots?: {
     [key: string]: ArtifactSlot;
   };
@@ -362,6 +363,7 @@ export interface NormalizedCommandSet {
 export interface NormalizedContext {
   spec_version: string;
   info: Info;
+  program: ProgramSettings;
   command_sets: NormalizedCommandSet[];
   components: Components;
   builtin_options: BuiltinOptions;
@@ -404,6 +406,11 @@ export interface OutputContract {
       value: unknown;
     };
   };
+}
+
+export interface ProgramSettings {
+  repeated_options?: "reject";
+  builtin_extract?: boolean;
 }
 
 export type RiskLevel = "low" | "medium" | "high" | "critical";

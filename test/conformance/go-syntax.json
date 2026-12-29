@@ -44,5 +44,6 @@
   {"contract":"checks.yaml","argv":["s3cr3t/SECRETVALUE+=="],"result":{"code":"commander.usageError"}},
   {"contract":"checks.yaml","argv":["decrpyt"],"result":{"code":"commander.usageError","suggestion":"(Did you mean decrypt?)"}},
   {"contract":"checks.yaml","argv":["AKIAIOSFODNN7EXAMPLE"],"result":{"code":"commander.usageError"}},
-  {"contract":"review.yaml","argv":["audit","extra","--introspect"],"result":{"code":"commander.usageError"}}
+  {"contract":"review.yaml","argv":["audit","extra","--introspect"],"result":{"code":"commander.usageError"}},
+  {"contract":"once.yaml","argv":["extract","--all"],"result":{"code":"commander.unknownOption"}}
 ]

@@ -5,7 +5,13 @@ use clap::{
     parser::ValueSource,
     Arg, ArgAction, ArgMatches, Command,
 };
-use std::{cell::RefCell, collections::HashMap, mem};
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    convert::Infallible,
+    mem,
+    sync::{Arc, Mutex},
+};
 
 type Reply = Result<V, BehaviorError>;
 
@@ -40,6 +46,8 @@ pub struct Parser {
     root: Command,
     nodes: Vec<Node>,
     has_shadowed: bool,
+    /// 集める global の id と、受け取った値。clap は子の値で親の値を置き換える。
+    collected: Vec<(String, Arc<Mutex<Vec<String>>>)>,
 }
 
 // BC の同期呼び出しにはレシーバーがない。所有権は呼び出しの間だけ移す。
@@ -145,6 +153,11 @@ pub fn leaf_AddOption(input: WireRow) -> Reply {
         let kind = string(r.take("kind").unwrap());
         let scope = if global { "g" } else { "o" };
         let id = format!("{scope}:{key}");
+        let repeatable = r.take("repeatable").unwrap().bool_or_none().unwrap();
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        if global && repeatable {
+            p.collected.push((id.clone(), seen.clone()));
+        }
         let cmd = p.command(node);
         let mut arg = match kind.as_str() {
             "version" => Arg::new(id).action(ArgAction::Version),
@@ -155,15 +168,19 @@ pub fn leaf_AddOption(input: WireRow) -> Reply {
                 }
                 no
             }
-            "value" => Arg::new(id).value_name(key).action(
-                if r.take("repeatable").unwrap().bool_or_none().unwrap() {
-                    ArgAction::Append
-                } else {
-                    ArgAction::Set
-                },
-            ),
+            "value" => Arg::new(id).value_name(key).action(if repeatable {
+                ArgAction::Append
+            } else {
+                ArgAction::Set
+            }),
             _ => Arg::new(id).action(ArgAction::SetTrue),
         };
+        if global && repeatable {
+            arg = arg.value_parser(move |value: &str| {
+                seen.lock().unwrap().push(value.to_owned());
+                Ok::<_, Infallible>(value.to_owned())
+            });
+        }
         if let Some(c) = short.strip_prefix('-').and_then(|s| s.chars().next()) {
             arg = arg.short(c);
         }
@@ -333,6 +350,9 @@ pub fn leaf_Parse(mut input: WireRow) -> Reply {
     let argv = strings(input.take("argv").unwrap());
     Ok(ACTIVE.with_borrow_mut(|p| {
         let mut out = Output::default();
+        for (_, seen) in &p.collected {
+            seen.lock().unwrap().clear();
+        }
         let matches = match p.root.try_get_matches_from_mut(argv) {
             Ok(m) => m,
             Err(e) => {
@@ -384,6 +404,23 @@ pub fn leaf_Parse(mut input: WireRow) -> Reply {
                         && m.value_source(id) == Some(ValueSource::CommandLine))
                 {
                     out.globals.push(option_entry(arg, &matches));
+                }
+            }
+        }
+        for (id, seen) in &p.collected {
+            if m.try_contains_id(id).is_ok() && m.value_source(id) == Some(ValueSource::CommandLine)
+            {
+                // 子の値で置き換わった、親で受けた分を先に渡す。
+                let seen = seen.lock().unwrap();
+                let before = seen.len() - m.get_many::<String>(id).unwrap().len();
+                if before > 0 {
+                    out.globals.push(row([
+                        ("key", text(&id[2..])),
+                        ("kind", text("strings")),
+                        ("bool", V::Bool(false)),
+                        ("text", text("")),
+                        ("strings", list(seen[..before].iter().map(text).collect())),
+                    ]));
                 }
             }
         }

@@ -76,6 +76,12 @@ class _Version(argparse.Action):
         raise _Stop(_result(parser.node, "version", formatter.format_help()))
 
 
+class _Collect(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        setattr(namespace, self.dest, [*getattr(namespace, self.dest, ()), values])
+        _active.get().collected.setdefault(self.dest, []).append(values)
+
+
 _active: ContextVar[Parser] = ContextVar("cli_parser")
 
 
@@ -94,6 +100,7 @@ class Parser:
 
     def parse(self, argv):
         from . import cli_parser
+        self.collected = {}
         token = _active.set(self)
         try:
             return cli_parser.parse(argv, self.version)
@@ -119,7 +126,7 @@ def leaf_AddOption(payload):
     if o["kind"] == "version":
         kwargs.update(action=_Version, nargs=0)
     elif o["kind"] == "value":
-        kwargs.update(action="append" if o["repeatable"] else "store", metavar=o["key"].upper())
+        kwargs.update(action=_Collect if o["repeatable"] else "store", metavar=o["key"].upper())
     else:
         kwargs.update(action="store_false" if o["kind"] == "negate" else "store_true")
     for command in commands if o["global"] else [commands[o["node"]]]:
@@ -174,12 +181,17 @@ def leaf_Parse(payload):
                                    values=values.get(dest, []) if many else []))
     for dest, value in values.items():
         if dest.startswith(("g:", "o:")):
+            target = parsed["globals" if dest.startswith("g:") else "opts"]
             entry = dict(key=dest[2:], kind="bool", bool=False, strings=[], text="")
             if isinstance(value, list):
+                # argparse は子の値で親の値を置き換えるので、親で受けた分を先に渡す。
+                before = _active.get().collected[dest][:-len(value)]
+                if before:
+                    target.append({**entry, "kind": "strings", "strings": before})
                 entry.update(kind="strings", strings=value)
             elif isinstance(value, str):
                 entry.update(kind="string", text=value)
             else:
                 entry["bool"] = value
-            parsed["globals" if dest.startswith("g:") else "opts"].append(entry)
+            target.append(entry)
     return parsed

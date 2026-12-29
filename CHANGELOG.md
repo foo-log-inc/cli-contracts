@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.38.1（2026-12-29）
+
+- 契約の最上位に `program` を足した。どちらの設定も、書かなければ生成する program の動きは変わらない。5 言語とも同じ動きになる。
+  - `repeated_options: reject`: 1 つの値を取る option を 2 回以上指定した呼び出しを、引数の誤りとして断る（`code` は `commander.repeatedOption`）。書かなければ、これまでどおり後の値を使う。`repeatable` の option と、値を取らない option は対象外。
+  - `builtin_extract: false`: 組み込みの `extract` を付けない。
+  - `diff` は、この 2 つを足した契約を互換性の無い変更として報告する。
+- 生成する program の組み込みの `extract` は、契約に無い command ID を指定すると、引数の誤りとして断る（foo-log-inc/cli-contracts#234（組み込みの extract が、契約に無い command ID でも終了コード 0 で終わる））。以前は、その ID を無視して終了コード 0 で終わっていた。
+- 生成した TypeScript の program は、大きいヘルプをパイプへ全部出力してから終わる（foo-log-inc/cli-contracts#242（長いヘルプが、パイプへ出力すると途中で切れる））。
+- 引数を宣言するコマンドが無い契約から生成した Go の program が、gofmt の整形と一致するようにした。
+
 ## 0.38.0（2026-12-28）
 
 - ssot-contracts を 0.21.32、behavior-contracts を 0.13.36 に更新し、生成物を作り直した。

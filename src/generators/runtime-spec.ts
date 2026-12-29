@@ -153,6 +153,13 @@ function emptyNode(name: string): NodeSpec {
   return { name, action: "", commandId: "", llm: false, introspect: false, initial: [], options: [], arguments: [], constraints: [] };
 }
 
+/** The options of a node the invocation may give once. The parsers collect their values, as a repeatable option's, so that a second one is seen. */
+function givenOnce(node: NodeSpec): ConstraintSpec["members"] {
+  let once = node.constraints.find((c) => c.kind === "givenOnce");
+  if (!once) node.constraints.push((once = { kind: "givenOnce", members: [] }));
+  return once.members;
+}
+
 /** buildProgramModel の順を保ち、同一 path のグループとその action を同じ節にまとめる。 */
 function registrations(model: ProgramModel): Pick<RuntimeSpec, "nodes" | "global" | "registrations"> {
   const commands: CommandRegistration[] = [];
@@ -179,9 +186,11 @@ function registrations(model: ProgramModel): Pick<RuntimeSpec, "nodes" | "global
     const key = reg.kind === "declared" ? reg.key : camelCase(long.slice(negate ? "--no-".length : "--".length));
     const kind = takesValue ? "value" : reg.kind !== "declared" && negate ? "negate" : "flag";
     const description = reg.description ?? "";
+    const once = model.rejectsRepeated && kind === "value" && reg.repeatable !== true;
     const suffix = reg.defaultValue === undefined ? "" : " (default: " + JSON.stringify(reg.defaultValue) + ")";
     options.push({ node, global: target === global, shadowedAt: -1, key, flags: reg.flags, short, long,
-      kind, numeric: !!(reg.integer || reg.number), repeatable: reg.repeatable === true, description: description + suffix });
+      kind, numeric: !!(reg.integer || reg.number), repeatable: reg.repeatable === true || once, description: description + suffix });
+    if (once) givenOnce(target).push({ key, flags: reg.flags, argument: -1, name: "" });
     if (reg.defaultValue !== undefined) target.initial.push(entryOf(key, reg.defaultValue));
     if (reg.mandatory || reg.mustExist || reg.choices || reg.pattern !== undefined || reg.integer || reg.number) {
       target.options.push(optionSpec(reg, key, commands[node]!.path.join(" ")));

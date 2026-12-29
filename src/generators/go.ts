@@ -227,11 +227,9 @@ function generateProgram(spec: RuntimeSpec, pkg: string): string {
   for (const o of spec.registrations.options) {
     lines.push(`\t\t\t{Node: ${o.node}, Global: ${o.global}, ShadowedAt: ${o.shadowedAt}, Key: ${goString(o.key)}, Short: ${goString(o.short)}, Long: ${goString(o.long)}, Kind: ${goString(o.kind)}, Numeric: ${o.numeric}, Repeatable: ${o.repeatable}, Description: ${goString(o.description)}},`);
   }
-  lines.push("\t\t},", "\t\tArgs: []parser.ArgumentRegistration{");
-  for (const a of spec.registrations.args) {
-    lines.push(`\t\t\t{Node: ${a.node}, Numeric: ${a.numeric}, Name: ${goString(a.name)}, Required: ${a.required}, Variadic: ${a.variadic}, Description: ${goString(a.description)}},`);
-  }
-  lines.push("\t\t},", "\t}", "}", "");
+  const args = spec.registrations.args.map((a) => `\t\t\t{Node: ${a.node}, Numeric: ${a.numeric}, Name: ${goString(a.name)}, Required: ${a.required}, Variadic: ${a.variadic}, Description: ${goString(a.description)}},`);
+  lines.push("\t\t},", ...(args.length > 0 ? ["\t\tArgs: []parser.ArgumentRegistration{", ...args, "\t\t},"] : ["\t\tArgs: []parser.ArgumentRegistration{},"]));
+  lines.push("\t}", "}", "");
   lines.push(`func commandNodes() []${CLIPROGRAM}.NodeSpec {`);
   lines.push(`\treturn []${CLIPROGRAM}.NodeSpec{`);
   for (const node of spec.nodes) lines.push(`\t\t${goNodeSpec(node)},`);
