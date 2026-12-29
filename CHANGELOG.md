@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.38.1（未公開）
+## 0.38.1（2026-12-29）
 
 - 契約の最上位に `program` を足した。どちらの設定も、書かなければ生成する program の動きは変わらない。5 言語とも同じ動きになる。
   - `repeated_options: reject`: 1 つの値を取る option を 2 回以上指定した呼び出しを、引数の誤りとして断る（`code` は `commander.repeatedOption`）。書かなければ、これまでどおり後の値を使う。`repeatable` の option と、値を取らない option は対象外。
