@@ -19,6 +19,8 @@ export interface ContractTestCase {
   profile?: string;
   args?: Record<string, unknown>;
   options?: Record<string, unknown>;
+  /** The arguments after the profile's command, given as they are (the command's path included), in place of `args` and `options`. */
+  argv?: string[];
   stdin?: string;
   expect: {
     exitCode: number;
@@ -151,6 +153,17 @@ async function loadTestCases(casesDir: string): Promise<ContractTestCase[]> {
   return cases;
 }
 
+/** The arguments a case writes out in `argv`. */
+function writtenArgv({ id, argv, args, options }: ContractTestCase): string[] {
+  if (args !== undefined || options !== undefined) {
+    throw new Error(`Test case "${id}": argv is not given with args or options`);
+  }
+  if (!Array.isArray(argv) || !argv.every((item) => typeof item === "string")) {
+    throw new Error(`Test case "${id}": argv is a list of strings`);
+  }
+  return argv;
+}
+
 async function executeTestCase(
   testCase: ContractTestCase,
   contract: LoadedContract | undefined,
@@ -235,7 +248,7 @@ async function executeTestCase(
       }
     }
   }
-  const allArgs = [...baseArgs, ...commandArgs(command.path, positionals, optionArgv)];
+  const allArgs = [...baseArgs, ...(testCase.argv === undefined ? commandArgs(command.path, positionals, optionArgv) : writtenArgv(testCase))];
 
   let stdout = "";
   let stderr = "";

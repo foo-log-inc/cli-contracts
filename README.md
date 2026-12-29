@@ -907,6 +907,7 @@ Contract tests verify that a real CLI implementation conforms to the contract by
 Each test case:
 
 - Invokes the real command via an execution profile, with its arguments and options given as the command wrappers give them, and the case's `stdin` (or an empty stdin)
+- A case that writes `argv` (a list of strings) in place of `args` and `options` gives the command exactly those arguments after the profile's command, the command's path included: an unknown option, an extra argument or a flag spelled by hand
 - Asserts the exit code: a CLI that cannot be started, is ended by a signal, or does not end within the timeout fails the case
 - Validates stdout/stderr against JSON Schema when a schema is declared
 - Checks file outputs for existence, media type, and schema when file contracts are declared

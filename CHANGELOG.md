@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `cli-contracts test` の試験ケースに `argv`（文字列の list）を足した。`args`・`options` の代わりに、実行 profile の command の後ろへ書いたとおりの引数（command の path を含む）を渡す。同時には書けない。
+
 ## 0.38.1（2026-12-29）
 
 - 契約の最上位に `program` を足した。どちらの設定も、書かなければ生成する program の動きは変わらない。5 言語とも同じ動きになる。
