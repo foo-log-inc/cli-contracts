@@ -19,4 +19,4 @@ pub use program::{
 };
 
 /// The version of cli-contracts this runtime belongs to.
-pub const VERSION: &str = "0.38.4";
+pub const VERSION: &str = "0.38.5";
