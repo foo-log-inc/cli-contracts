@@ -379,6 +379,7 @@ const ParentChain = class ParentChain {
         this.entries = entries;
     }
     /** 親の配列は宣言順。依存順は各値の計算にだけ使い、出所の一覧と値の優先順を分離する。 */
+    // @implements req-compose-cycle
     chain(file, root) {
         const references = this.referencesOf(root);
         if (!references) {
@@ -857,29 +858,38 @@ const cloneLevel = function cloneLevel(members, ctx) {
     if (declared.size === 0)
         return members;
     const done = new Map();
-    const visiting = [];
-    const resolveOne = (key) => {
-        const finished = done.get(key);
-        if (finished !== undefined)
-            return finished;
-        const { spec, member } = declared.get(key);
-        if (visiting.includes(key))
-            return problem("clone-cycle", `circular ${CLONE}: ${[...visiting.slice(visiting.indexOf(key)), key].join(" -> ")}`, member.at, CLONE, "from");
-        const raw = members.get(spec.from);
-        if (raw === undefined)
-            return problem("clone-source-missing", `${CLONE}.from names ${JSON.stringify(spec.from)}, which is not a sibling member`, member.at, CLONE, "from");
-        visiting.push(key);
-        const source = declared.has(spec.from) ? resolveOne(spec.from) : raw;
-        visiting.pop();
-        let copy = source;
-        if (spec.merge !== undefined) {
-            if (source.kind !== "object")
-                return problem("clone-format", `${CLONE}.merge is laid over an object, but ${JSON.stringify(spec.from)} is ${describe(source)}`, member.at, CLONE, "merge");
-            copy = mergeValue(source, spec.merge, ctx, false);
+    // 複製元の連鎖をたどって積み、端から順に写しを作る。連鎖の長さだけ関数を重ねない。
+    const resolveOne = (name) => {
+        const chain = [];
+        const position = new Map();
+        let key = name;
+        let source;
+        for (;;) {
+            const entry = done.has(key) ? undefined : declared.get(key);
+            if (entry === undefined) {
+                source = (done.get(key) ?? members.get(key));
+                break;
+            }
+            const { spec, member } = entry;
+            const at = position.get(key);
+            if (at !== undefined)
+                return problem("clone-cycle", `circular ${CLONE}: ${[...chain.slice(at).map((each) => each.key), key].join(" -> ")}`, member.at, CLONE, "from");
+            if (!members.has(spec.from))
+                return problem("clone-source-missing", `${CLONE}.from names ${JSON.stringify(spec.from)}, which is not a sibling member`, member.at, CLONE, "from");
+            position.set(key, chain.length);
+            chain.push({ key, spec, member });
+            key = spec.from;
         }
-        const result = { ...copy, at: member.at };
-        done.set(key, result);
-        return result;
+        for (const { key, spec, member } of chain.reverse()) {
+            let copy = source;
+            if (spec.merge !== undefined) {
+                if (source.kind !== "object")
+                    return problem("clone-format", `${CLONE}.merge is laid over an object, but ${JSON.stringify(spec.from)} is ${describe(source)}`, member.at, CLONE, "merge");
+                copy = mergeValue(source, spec.merge, ctx, false);
+            }
+            source = { ...copy, at: member.at };
+            done.set(key, source);
+        }
     };
     for (const key of declared.keys())
         resolveOne(key);
