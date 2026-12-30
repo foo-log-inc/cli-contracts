@@ -37,18 +37,9 @@ class Pure$Direct {
 }
 
 export { Pure$Direct as SchemaTable };
-export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
-
-export const digest = "sha256:e6c37d2429aa35c657a8254d6c58eca2ba97689478a750a81e2548a4f7c1fc21";
-
-export const className = "SchemaTable";
-
-export const methods = [{"method":"visits","behavior":"visits","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.schema-table","version":"1.0.0","digest":"sha256:6e999ace228923e555793ea0bfc2fdced2b12a35a90de0c8e2ff3ac2771ce9d9"},"relations":[],"path":"contracts/cli-schema-table.contract.yaml#/behaviors/visits"},{"method":"properties","behavior":"properties","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.schema-table","version":"1.0.0","digest":"sha256:6e999ace228923e555793ea0bfc2fdced2b12a35a90de0c8e2ff3ac2771ce9d9"},"relations":[],"path":"contracts/cli-schema-table.contract.yaml#/behaviors/properties"},{"method":"jsonInline","behavior":"jsonInline","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.schema-table","version":"1.0.0","digest":"sha256:6e999ace228923e555793ea0bfc2fdced2b12a35a90de0c8e2ff3ac2771ce9d9"},"relations":[],"path":"contracts/cli-schema-table.contract.yaml#/behaviors/jsonInline"},{"method":"anchor","behavior":"anchor","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.schema-table","version":"1.0.0","digest":"sha256:6e999ace228923e555793ea0bfc2fdced2b12a35a90de0c8e2ff3ac2771ce9d9"},"relations":[],"path":"contracts/cli-schema-table.contract.yaml#/behaviors/anchor"},{"method":"refName","behavior":"refName","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.schema-table","version":"1.0.0","digest":"sha256:6e999ace228923e555793ea0bfc2fdced2b12a35a90de0c8e2ff3ac2771ce9d9"},"relations":[],"path":"contracts/cli-schema-table.contract.yaml#/behaviors/refName"},{"method":"row","behavior":"row","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.schema-table","version":"1.0.0","digest":"sha256:6e999ace228923e555793ea0bfc2fdced2b12a35a90de0c8e2ff3ac2771ce9d9"},"relations":[],"path":"contracts/cli-schema-table.contract.yaml#/behaviors/row"},{"method":"displayType","behavior":"displayType","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.schema-table","version":"1.0.0","digest":"sha256:6e999ace228923e555793ea0bfc2fdced2b12a35a90de0c8e2ff3ac2771ce9d9"},"relations":[],"path":"contracts/cli-schema-table.contract.yaml#/behaviors/displayType"}];
-let behavior;
-function makeBehavior() {
-function bindDirect(Std) {
-    class Bound$Direct extends Pure$Direct {
+function bindStandard$Direct(Std) {
+    return class Bound$Direct extends Pure$Direct {
         static visits(self) {
             return Std.walkSchema(self.schema);
         }
@@ -58,7 +49,20 @@ function bindDirect(Std) {
         static jsonInline(self) {
             return Std.jsonText(self.schema);
         }
-    }
+    };
+}
+export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
+
+
+export const digest = "sha256:7159ec671dab25c87d79bbc8372e83766da58231f71ebd4b5601ebaaa4cd3f0c";
+
+export const className = "SchemaTable";
+
+export const methods = [{"method":"visits","behavior":"visits","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.schema-table","version":"1.0.0","digest":"sha256:6e999ace228923e555793ea0bfc2fdced2b12a35a90de0c8e2ff3ac2771ce9d9"},"relations":[],"path":"contracts/cli-schema-table.contract.yaml#/behaviors/visits"},{"method":"properties","behavior":"properties","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.schema-table","version":"1.0.0","digest":"sha256:6e999ace228923e555793ea0bfc2fdced2b12a35a90de0c8e2ff3ac2771ce9d9"},"relations":[],"path":"contracts/cli-schema-table.contract.yaml#/behaviors/properties"},{"method":"jsonInline","behavior":"jsonInline","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.schema-table","version":"1.0.0","digest":"sha256:6e999ace228923e555793ea0bfc2fdced2b12a35a90de0c8e2ff3ac2771ce9d9"},"relations":[],"path":"contracts/cli-schema-table.contract.yaml#/behaviors/jsonInline"},{"method":"anchor","behavior":"anchor","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.schema-table","version":"1.0.0","digest":"sha256:6e999ace228923e555793ea0bfc2fdced2b12a35a90de0c8e2ff3ac2771ce9d9"},"relations":[],"path":"contracts/cli-schema-table.contract.yaml#/behaviors/anchor"},{"method":"refName","behavior":"refName","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.schema-table","version":"1.0.0","digest":"sha256:6e999ace228923e555793ea0bfc2fdced2b12a35a90de0c8e2ff3ac2771ce9d9"},"relations":[],"path":"contracts/cli-schema-table.contract.yaml#/behaviors/refName"},{"method":"row","behavior":"row","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.schema-table","version":"1.0.0","digest":"sha256:6e999ace228923e555793ea0bfc2fdced2b12a35a90de0c8e2ff3ac2771ce9d9"},"relations":[],"path":"contracts/cli-schema-table.contract.yaml#/behaviors/row"},{"method":"displayType","behavior":"displayType","kind":"operation","effective":true,"definedIn":{"id":"foo.log.contracts.cli.schema-table","version":"1.0.0","digest":"sha256:6e999ace228923e555793ea0bfc2fdced2b12a35a90de0c8e2ff3ac2771ce9d9"},"relations":[],"path":"contracts/cli-schema-table.contract.yaml#/behaviors/displayType"}];
+let behavior;
+function makeBehavior() {
+function bindDirect(Std) {
+    const Bound$Direct = bindStandard$Direct(Std);
     return {
         ["visits"]: input => Bound$Direct.visits(input["self"]),
         ["properties"]: input => Bound$Direct.properties(input["self"]),
