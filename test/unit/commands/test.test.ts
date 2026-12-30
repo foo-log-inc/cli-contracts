@@ -166,6 +166,24 @@ expect:
       'Test case "undeclared": option "manifets" is not declared for tool.build',
     );
   });
+
+  it("gives a case's argv to the command as it is written", async () => {
+    const argv = ["build", "--no-such", "extra", "--out-dir=a", "--out-dir", "b", "-x", "", "日本語", "--", "-y"];
+    await writeFile(join(dir, "cases", "argv.yaml"), JSON.stringify({ id: "argv", commandSet: "tool", command: "build", argv, expect: { exitCode: 0, stdout: { contains: JSON.stringify(argv) } } }), "utf-8");
+
+    expect((await run("argv")).cases).toEqual([expect.objectContaining({ status: "passed" })]);
+  }, 30000);
+
+  it.each([
+    ["options", { argv: ["build"], options: { manifest: true } }, "argv is not given with args or options"],
+    ["args", { argv: ["build"], args: {} }, "argv is not given with args or options"],
+    ["a number", { argv: ["build", 1] }, "argv is a list of strings"],
+    ["a text", { argv: "build" }, "argv is a list of strings"],
+  ])("rejects a case whose argv comes with %s", async (_name, fields, message) => {
+    await writeFile(join(dir, "cases", "bad.yaml"), JSON.stringify({ id: "bad", commandSet: "tool", command: "build", ...fields, expect: { exitCode: 0 } }), "utf-8");
+
+    await expect(run("bad")).rejects.toThrow(`Test case "bad": ${message}`);
+  }, 30000);
 });
 
 // A contract whose commands the CLI under test (cli.mjs) tells apart by its first argument.
