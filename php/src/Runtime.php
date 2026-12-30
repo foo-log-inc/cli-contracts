@@ -7,5 +7,5 @@ namespace CliContracts\Runtime;
 final class Runtime
 {
     /** The version of cli-contracts this runtime belongs to. */
-    public const VERSION = '0.38.3';
+    public const VERSION = '0.38.4';
 }
