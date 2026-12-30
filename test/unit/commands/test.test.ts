@@ -184,6 +184,16 @@ expect:
 
     await expect(run("bad")).rejects.toThrow(`Test case "bad": ${message}`);
   }, 30000);
+
+  it.each([
+    ["a key of the case", { descripton: "x", expect: { exitCode: 0 } }, "descripton"],
+    ["a key of expect", { expect: { exitCode: 0, stdOut: { absent: true } } }, "expect.stdOut"],
+    ["a key of a stream", { expect: { exitCode: 0, stderr: { contain: "x" } } }, "expect.stderr.contain"],
+  ])("rejects %s that the format does not declare", async (_name, fields, key) => {
+    await writeFile(join(dir, "cases", "typo.yaml"), JSON.stringify({ id: "typo", commandSet: "tool", command: "build", ...fields }), "utf-8");
+
+    await expect(run("typo")).rejects.toThrow(`unknown key ${JSON.stringify(key)}`);
+  }, 30000);
 });
 
 // A contract whose commands the CLI under test (cli.mjs) tells apart by its first argument.

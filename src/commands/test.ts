@@ -7,6 +7,7 @@ import { normalizeContract } from "../normalizer.js";
 import { commandArgs, optionArgs } from "../cli-argv.js";
 import { optionFlags } from "../option-flags.js";
 import { programCommand } from "../program-options.js";
+import { assertDeclaredKeys } from "./test-case-keys.js";
 import { InvalidArgsError } from "./invalid-args.js";
 import type { CliContractsDocument, ExecutionProfile, NormalizedContext } from "../generated/contract-types.js";
 
@@ -148,6 +149,7 @@ async function loadTestCases(casesDir: string): Promise<ContractTestCase[]> {
     const path = join(casesDir, file);
     const content = await readFile(path, "utf-8");
     const testCase = parseSingleDocument(content, path) as ContractTestCase;
+    assertDeclaredKeys(testCase, path);
     cases.push(testCase);
   }
   return cases;
