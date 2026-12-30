@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.38.2（2026-12-30）
 
 - `cli-contracts test` の試験ケースに `argv`（文字列の list）を足した。`args`・`options` の代わりに、実行 profile の command の後ろへ書いたとおりの引数（command の path を含む）を渡す。同時には書けない。
 
