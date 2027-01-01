@@ -58,9 +58,13 @@ for (const tree of trees) {
   try {
     report = JSON.parse(raw ?? "");
   } catch {
-    continue;
+    // JSON を読めない場合も、検査結果の欠落として扱う。
   }
-  for (const vulnerability of Object.values(report.vulnerabilities ?? {})) {
+  if (!report?.vulnerabilities) {
+    console.error(`::error::npm audit failed for ${tree}/package-lock.json: ${report?.error?.summary || report?.message || "no audit report"}`);
+    process.exit(1);
+  }
+  for (const vulnerability of Object.values(report.vulnerabilities)) {
     // A `via` string is this entry re-exporting a parent entry's advisory; only the objects
     // carry one of their own.
     for (const via of vulnerability.via ?? []) {
